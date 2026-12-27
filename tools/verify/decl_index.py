@@ -36,9 +36,10 @@ from pathlib import Path
 
 THEOREM_KINDS = frozenset({"theorem"})
 
-# The type of every parser Lean stores as a declaration: attribute parsers, and the auxiliary
-# definition of a notation whose token is an identifier. A proof writes the token, not the name.
-PARSER_DESCR = "Lean.ParserDescr"
+# The types of the parsers Lean stores as declarations: attribute parsers, and the auxiliary
+# definition of a notation (`termγ` of the first type for `notation "γ" => …`, `term_⊹_` of the
+# second for `infixl " ⊹ " => …`). A proof writes the token or the attribute, not the name.
+PARSER_DESCRS = frozenset({"Lean.ParserDescr", "Lean.TrailingParserDescr"})
 
 
 @dataclass(frozen=True)
@@ -180,17 +181,18 @@ class DeclIndex:
         Structure fields, instances and parsers are left out: the textual index resolves the
         constants a benchmark proof cites by name, and Lean generates those kinds (fields from
         the structure, instance names from the instance's type, the attribute parsers
-        `Lean.Parser.Attr.*` from `register_grind_attr` and its kin, and one definition of type
-        `Lean.ParserDescr` per notation whose token is an identifier: `termγ` for
-        `notation "γ" => …`), so they are cited through the structure, found by instance search,
-        or written as an attribute or as the token, never by a written name.
+        `Lean.Parser.Attr.*` from `register_grind_attr` and its kin, and the parser definition of
+        each notation, of type `Lean.ParserDescr` or `Lean.TrailingParserDescr`: `termγ` for
+        `notation "γ" => …`, `term_⊹_` for `infixl " ⊹ " => …`), so they are cited through the
+        structure, found by instance search, or written as an attribute or as the token, never
+        by a written name.
         """
         structures = {d.name for d in self.decls.values() if d.kind == "structure"}
         env_names = {d.name for d in self.decls.values()
                      if not d.private and "instance" not in d.attrs
                      and d.name.rsplit(".", 1)[0] not in structures
                      and not d.name.startswith("Lean.Parser.Attr.")
-                     and d.type != PARSER_DESCR}
+                     and d.type not in PARSER_DESCRS}
         all_env = {_user_name(n) for n in self.decls}
         return env_names - textual_names, textual_names - all_env
 

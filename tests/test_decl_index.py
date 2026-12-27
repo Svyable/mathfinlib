@@ -72,10 +72,13 @@ def test_textual_drift_skips_generated_names(tmp_path: Path) -> None:
 
 def test_textual_drift_skips_notation_auxiliaries(tmp_path: Path) -> None:
     """A notation is written by its token. Lean stores a parser definition for the token
-    (`termγ` for `notation "γ" => …`), and the textual index has no line to read it from."""
+    (`termγ` for `notation "γ" => …`; an infix stores `term_⊹_`, of type
+    `Lean.TrailingParserDescr`), and the textual index has no line to read it from."""
     idx = _index(tmp_path, [_rec("MathFinLib.a"),
                             _rec("MathFinLib.StandardNormal.termγ", kind="def",
                                  typ="Lean.ParserDescr"),
+                            _rec("MathFinLib.N.«term_⊹_»", kind="def",
+                                 typ="Lean.TrailingParserDescr"),
                             _rec("MathFinLib.b", h="2")])
     assert idx.textual_drift({"MathFinLib.a"}) == ({"MathFinLib.b"}, set())
 
@@ -114,7 +117,7 @@ def test_diff_leaves_out_the_parsers_a_notation_stores(tmp_path: Path) -> None:
     """Every parser definition has the statement `Lean.ParserDescr`. Kept in, the ones a change
     removed pair with the ones it added, and the summary reports renames nobody made."""
     parser = {"kind": "def", "typ": "Lean.ParserDescr"}
-    base = _index(tmp_path, [_rec("MathFinLib.a", h="1"), _rec("MathFinLib.termγ", **parser)], "b.json")
+    base = _index(tmp_path, [_rec("MathFinLib.a"), _rec("MathFinLib.termγ", **parser)], "b.json")
     head = _index(tmp_path, [_rec("MathFinLib.a", h="1"),
                              _rec("MathFinLib.StandardNormal.termν", **parser)], "h.json")
     assert decl_diff.diff(base, head) == ([], [], [], [])

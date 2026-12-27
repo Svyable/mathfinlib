@@ -600,6 +600,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Monotonicity and convexity of the exponential indifference ask (2026-12-28)
+
+`mf-indifference-price-monotone-convex` (`benchmarks/risk_measures.json`, `full`). Issue #956
+asked for the two risk-measure properties of the seller's exponential indifference price on a
+finite state space. `monotone_exponentialSellerPrice` prices a larger liability at least the
+smaller one: the optimal hedge of the larger claim is feasible for the smaller, and the
+entropic risk is monotone. `convexOn_exponentialSellerPrice` mixes the two optimal hedges:
+the gains submodule is closed under the mixture, and Hölder's inequality
+(`entropicRisk_convex`) bounds the mixed residual risk by the mixture of the two prices. The
+proof of `exponentialSellerPrice_le_superhedgingPriceForGains` now derives the superhedging
+bound from that monotonicity, so the bound is proved once in the file. The statement is the
+issue's with `univ` written `Set.univ`: bare `univ` auto-binds as a free set in that file's
+context. Corpus counts: 1612 to 1613 entries, 1574 to 1575 full. Not proved: any
+continuous-time analogue, and the buyer's side beyond the negation identity already on
+`main`.
+
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 
 All `full`. Twenty entries that were a lemma of a stronger one are folded into it

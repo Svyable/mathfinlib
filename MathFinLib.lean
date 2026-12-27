@@ -684,6 +684,7 @@ public import MathFinLib.Contracts.Claim
 public import MathFinLib.Contracts.Core
 public import MathFinLib.Contracts.Adapted
 public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Contracts.Instruments.StructuredNotes
 public import MathFinLib.Contracts.StaticHedge
 public import MathFinLib.Contracts.Instruments.FixedIncome
 public import MathFinLib.Contracts.Instruments.Rates
@@ -871,6 +872,7 @@ public import MathFinLib.Pricing.UpperPrice
 public import MathFinLib.Pricing.MonteCarlo
 public import MathFinLib.Pricing.BondPrice
 public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Pricing.AmericanSuperhedge
 public import MathFinLib.Pricing.ExerciseSuperhedge
 public import MathFinLib.Pricing.OneDateMarket
 public import MathFinLib.Pricing.StockPriceModel
@@ -1352,6 +1354,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesTimeValue
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
+public import MathFinLib.Models.BlackScholes.American.StockSuperhedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.GirsanovDriver
@@ -1672,6 +1675,8 @@ public import MathFinLib.Risk.DelbaenFatou
 public import MathFinLib.Choice.Portfolio.Markowitz
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
+public import MathFinLib.Choice.Portfolio.FunctionalGeneration
+public import MathFinLib.Choice.Portfolio.EntropyGeneration
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
 public import MathFinLib.Choice.Portfolio.RiskParity
@@ -1812,6 +1817,12 @@ public import MathFinLib.Markets.DeFi.StableSwap
 public import MathFinLib.Markets.DeFi.UniswapMechanics
 -- DeFi/lending group: Aave kinked-rate + health factor, Compound cToken exchange rate
 public import MathFinLib.Markets.DeFi.Aave
+public import MathFinLib.Markets.DeFi.LiquidationSettlement
+public import MathFinLib.Markets.DeFi.LiquidityShares
+public import MathFinLib.Markets.DeFi.ExecutionContracts
+public import MathFinLib.Markets.DeFi.ProtocolCashflows
+public import MathFinLib.Markets.DeFi.SwapExecution
+public import MathFinLib.Markets.DeFi.VaultShares
 public import MathFinLib.Markets.DeFi.Compound
 -- Dai stability fee and vault liquidation condition
 public import MathFinLib.Markets.DeFi.Dai
@@ -1848,6 +1859,8 @@ public import MathFinLib.Models.Binomial.WillowTree
 public import MathFinLib.Models.Binomial.RobustDuality
 public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.CallPriceInterpolation
+public import MathFinLib.Models.ModelFree.BidAskCallQuotes
+public import MathFinLib.Models.ModelFree.SingleMaturityCalibration
 public import MathFinLib.Models.ModelFree.CubicSplineSmile
 public import MathFinLib.Markets.FxSmileQuotes
 public import MathFinLib.Markets.FxVannaVolga

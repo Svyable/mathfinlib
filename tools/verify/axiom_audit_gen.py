@@ -67,6 +67,12 @@ EXPECTED_OVERRIDES: dict[str, str] = {
     "MathFinLib.ContinuousMarket.sampledFiltration": (
         "info: 'MathFinLib.ContinuousMarket.sampledFiltration' depends on axioms: [propext, Quot.sound]"
     ),
+    "MathFinLib.DeFi.VaultShares.deposit": (
+        "info: 'MathFinLib.DeFi.VaultShares.deposit' does not depend on any axioms"
+    ),
+    "MathFinLib.DeFi.VaultShares.redeem": (
+        "info: 'MathFinLib.DeFi.VaultShares.redeem' does not depend on any axioms"
+    ),
     "MathFinLib.Contracts.exerciseSide": (
         "info: 'MathFinLib.Contracts.exerciseSide' does not depend on any axioms"
     ),

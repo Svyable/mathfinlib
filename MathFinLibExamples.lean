@@ -35,6 +35,7 @@ public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
 public import MathFinLibExamples.Applications.DefaultableBondCIR
@@ -120,6 +121,7 @@ public import MathFinLibExamples.Applications.SquareRootAbsorption
 public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
+public import MathFinLibExamples.Applications.StructuredSettlement
 public import MathFinLibExamples.Applications.StopLossStartGain
 public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
@@ -157,6 +159,7 @@ public import MathFinLibExamples.Applications.LimitsOfPortfolios
 public import MathFinLibExamples.Applications.MarketComparison
 public import MathFinLibExamples.Applications.ModelErrorHedge
 public import MathFinLibExamples.Applications.OutageNews
+public import MathFinLibExamples.Applications.QuotedCallsAndPortfolios
 public import MathFinLibExamples.Applications.QuotedClaim
 public import MathFinLibExamples.Applications.SameTargetSameWealth
 public import MathFinLibExamples.Applications.TwoFunds
@@ -543,6 +546,11 @@ Each application states what the library supplies and what it does not.
   of a holding, uniformly in time.
 * `Applications.OutageNews`: a power price moves once, by an unbounded amount. Nobody can trade with
   bounded losses, and a pricing law is as near to the real law as one likes.
+* `Applications.DeFiSettlement`: orders across two pools, partial repayment, vault rounding,
+  treasury income and hedging a funding schedule.
+* `Applications.StructuredSettlement`: note redemption, range accruals and vault strips.
+* `Applications.QuotedCallsAndPortfolios`: one-date calibration, the two-date cash bound, and
+  the time needed for an entropy portfolio to outperform at a given rate of variation.
 * `Applications.QuotedClaim`: the quotes of a new claim which leave no free lunch with vanishing
   risk are the conditional means of its payoff under one pricing law.
 * `Applications.SameTargetSameWealth`: two investors whose final wealths approach the same maximal

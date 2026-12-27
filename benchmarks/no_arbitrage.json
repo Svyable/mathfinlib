@@ -2986,6 +2986,46 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. It answers the first half of MF-OP-075, which stays open for the closure. Lives in MathFinLib/Pricing/BidAskDecomposition.lean. The second asset costs S₀ = 2^(N+1) at the first date, with P(N = n) = 2^(−n−1), and S₀ ± 1 at the second with a fair sign; there is no spread. The claim pays the sign in cash. A trade known at date t is an F_t-measurable portfolio of which every bounded nonnegative F_t-measurable multiple is attainable. The first trade of any decomposition holds −S₀ in cash. LIMITS: one market and the weight 1; the field at the first date is not trivial, which the source does not ask for. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-finite-calibration-positive-shadow",
+      "name": "Single-maturity calibration by exercise-cell moments",
+      "domain": "mathematical_finance",
+      "description": "A one-date finite joint reference and strictly positive shadow model fits the stock and call spreads exactly when its finite system of exercise-cell moment constraints is feasible.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SingleMaturityCalibration\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.BidAskCalls\nvariable {ι : Type} [Fintype ι] [DecidableEq ι]\n  {K bid ask : ι → ℝ} {ε sb sa : ℝ}\n\ntheorem finite_calibration_iff_benchmark :\n    (∃ (α : Type) (_ : Fintype α) (w x y : α → ℝ), FitsSheet K bid ask ε sb sa w x y) ↔\n      ∃ p u v, CellCertificate K bid ask ε sb sa p u v :=\n  MathFinLib.BidAskCalls.finite_calibration_iff\n"
+      },
+      "metadata": {
+        "reference": "GerholdGulum2020",
+        "citations": [
+          {
+            "key": "GerholdGulum2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite model, unit discount factor, real quotes and a bounded absolute spread. A positive shadow first moment is required in every occupied cell. The cell formulation is an alternative characterization."
+      }
+    },
+    {
+      "id": "mf-one-date-strict-shadow-counterexample",
+      "name": "Single-date call sheet incompatible with a positive stock shadow",
+      "domain": "mathematical_finance",
+      "description": "A stock ask of three, a strike-two call bid of five halves, and a strike-three call ask of two exclude a strictly positive shadow lying at most one below settlement.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.BidAskCallQuotes\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.BidAskCalls\nopen MeasureTheory MathFinLib.Contracts\n\ntheorem singleDate_no_positive_model_benchmark {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X Y : Ω → ℝ} (hX : Integrable X P) (hY : Integrable Y P)\n    (hpos : ∀ᵐ ω ∂P, 0 < Y ω ∧ X ω - 1 ≤ Y ω) (hstock : (∫ ω, Y ω ∂P) ≤ 3)\n    (hcall₂ : 5 / 2 ≤ ∫ ω, (europeanCall 2 1).pathPV (fun _ ↦ 1) (fun _ _ ↦ X ω) ∂P)\n    (hcall₃ : (∫ ω, (europeanCall 3 1).pathPV (fun _ ↦ 1) (fun _ _ ↦ X ω) ∂P) ≤ 2) :\n    False :=\n  MathFinLib.BidAskCalls.singleDate_no_positive_model hX hY hpos hstock hcall₂ hcall₃\n"
+      },
+      "metadata": {
+        "reference": "GerholdGulum2020",
+        "citations": [
+          {
+            "key": "GerholdGulum2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The explicit quote inequalities and the contradiction use the selected normalization. The theorem quantifies over all probability spaces and integrable fixings satisfying the stated bounds."
+      }
     }
   ]
 }

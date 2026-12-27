@@ -50,7 +50,7 @@ namespace MathFinLib.BidAskCalls
 open MeasureTheory Set Contracts
 open scoped NNReal ENNReal
 
-/-- In the single-date sheet the synthetic strike is 1 and the stock is quoted at [5/2,3].
+/-- For stock quotes [5/2,3] and spread bound 1, the auxiliary strike 1 has bid 1/2 and ask 3.
 The strikes 2 and 3 quote calls at [5/2,13/5] and [19/10,2]. -/
 theorem singleDate_tests :
     let k : Fin 3 → ℝ := ![1, 2, 3]
@@ -87,7 +87,7 @@ private theorem butterflyCash_bounds {x b : ℝ} (hb : 0 < b) (hspread : x - 1 �
 positive probability, the butterfly pays strictly on that event. Otherwise stock less one written
 call repays a borrowing of 1/2 with at least 1/2 to spare. -/
 theorem singleDate_modelDependentArbitrage {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (x b : Ω → ℝ) (hb : ∀ ω, 0 < b ω)
+    (x b : Ω → ℝ) (hb : ∀ ω, 0 < b ω)
     (hs : ∀ ω, x ω - 1 ≤ b ω) :
     (3 - 2 * (5/2) + 2 = (0 : ℝ)) ∧ (3 - 5/2 - 1/2 = (0 : ℝ)) ∧
     ((∀ ω, 0 ≤ butterflyCash (x ω) (b ω)) ∧ 0 < P {ω | 0 < butterflyCash (x ω) (b ω)} ∨

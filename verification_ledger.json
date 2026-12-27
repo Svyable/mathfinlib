@@ -5799,6 +5799,13 @@
       "input_hash": "443d11f6234c1f1a5565f9fe928e242861d65047e4d2849eebc13a1b730f4c54",
       "verified_at_commit": "52e276a"
     },
+    "mf-integrable-trade-decomposition-fails": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-27",
+      "elapsed_s": 4.0,
+      "input_hash": "cb0a4673ca4732e8b3943c7a500d5436189cf5fac19d2c4c5dd449190e2b6c08",
+      "verified_at_commit": "03e519d"
+    },
     "mf-integral-gains-no-arbitrage": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-26",
@@ -7850,6 +7857,13 @@
       "input_hash": "d2389c8ab8bbc147b6de8fb30c1cdc795de99c08473e9ed17e4b45a0275b2e57",
       "verified_at_commit": "52e276a"
     },
+    "mf-prospect-value-parameter-boundary": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 13.2,
+      "input_hash": "aa7b2331cdab279dd32c3ddab7af08af02fbcc313a95353ea4d5b5859bae47e9",
+      "verified_at_commit": "03e519d"
+    },
     "mf-purged-cv-no-leakage-brownian": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-22",
@@ -7933,6 +7947,13 @@
       "elapsed_s": 2.2,
       "input_hash": "712e695a266964997152688462e63fa96b4a87cb569aa70b6a152fba9021813d",
       "verified_at_commit": "9995805"
+    },
+    "mf-realized-variance-order-fails": {
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "date": "2026-12-27",
+      "elapsed_s": 4.5,
+      "input_hash": "618e1a840bda06bdf65e0877cd8c3ea55c1b9a95a043d48a67b90ceaed88885b",
+      "verified_at_commit": "03e519d"
     },
     "mf-recovery-conventions": {
       "benchmark_file": "credit.json",
@@ -8969,6 +8990,13 @@
       "elapsed_s": 2.0,
       "input_hash": "4807ea820fbff901d38a5bb94f6d856e93780176ff830365e76861f81d7bf8b1",
       "verified_at_commit": "9995805"
+    },
+    "mf-thin-market-equilibrium-unique": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 4.0,
+      "input_hash": "ddb5a1320e8652cc2eab32d5c8e888a8f697ebcebbc6eb7c21c85b619c4ed4e7",
+      "verified_at_commit": "03e519d"
     },
     "mf-time-dependent-vol-market-pricing-measure": {
       "benchmark_file": "black_scholes.json",

@@ -217,72 +217,64 @@ lemma hasDerivAt_integral_comp_add_gaussianReal_of_le_exp (hp : Measurable p) {A
           refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (abs_nonneg A)
           have := mul_le_mul_of_nonneg_left h1 (abs_nonneg B)
           linarith
+  have hK0 : 0 ≤ K := by rw [hK]; positivity
+  have hC0 : 0 ≤ C := by rw [hC]; positivity
   have hsq : ∀ z : ℝ, |B| * |z| ≤ z ^ 2 / 16 + 4 * B ^ 2 := fun z ↦ by
     nlinarith [sq_nonneg (|z| - 8 * |B|), sq_abs z, sq_abs B]
-  have hexp : ∀ z : ℝ, Real.exp (|B| * |z| - z ^ 2 / 4)
-      ≤ Real.exp (4 * B ^ 2) * Real.exp (-(1 / 8) * z ^ 2) := by
-    intro z
-    rw [show -(1 / 8 : ℝ) * z ^ 2 = -z ^ 2 / 8 from by ring, ← Real.exp_add, Real.exp_le_exp]
-    have h1 := hsq z
-    linarith [sq_nonneg z]
-  have hsplit : ∀ z : ℝ, Real.exp (|B| * |z| - z ^ 2 / 4)
-      = Real.exp (-z ^ 2 / 4) * Real.exp (|B| * |z|) := fun z ↦ by
-    rw [← Real.exp_add]; congr 1; ring
-  have ha : ∀ y, (1 : ℝ) ≤ |y - x₀| + 1 := fun y ↦ by linarith [abs_nonneg (y - x₀)]
-  have hb : ∀ᵐ y, ∀ x ∈ Metric.ball x₀ 1, ‖(y - x) * ρ (y - x) * p y‖ ≤ bd y := by
-    filter_upwards [hg'] with y hy x hx
-    have hx : |x - x₀| ≤ 1 := by rw [← Real.dist_eq]; exact (Metric.mem_ball.1 hx).le
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hρ0 _)]
-    have h1 : |y - x| ≤ |y - x₀| + 1 := by
-      have := abs_sub_le y x₀ x; rw [abs_sub_comm x₀ x] at this; linarith
-    calc |y - x| * ρ (y - x) * |p y|
-        ≤ (|y - x₀| + 1) * (K * Real.exp (-(y - x₀) ^ 2 / 4))
-            * (|A| * Real.exp (|B| * |x₀|) * Real.exp (|B| * |y - x₀|)) :=
-          mul_le_mul (mul_le_mul h1 (hρb y x hx) (hρ0 _) (by positivity)) hy (abs_nonneg _)
-            (by positivity)
-      _ = K * (|A| * Real.exp (|B| * |x₀|))
-            * ((|y - x₀| + 1)
-              * (Real.exp (-(y - x₀) ^ 2 / 4) * Real.exp (|B| * |y - x₀|))) := by ring
-      _ ≤ K * (|A| * Real.exp (|B| * |x₀|))
-            * ((|y - x₀| + 1) * (Real.exp (4 * B ^ 2) * Real.exp (-(1 / 8) * (y - x₀) ^ 2))) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left ((le_of_eq (hsplit (y - x₀)).symm).trans (hexp (y - x₀)))
-            (by positivity)) (by positivity)
-      _ = K * (|A| * (Real.exp (|B| * |x₀|) * Real.exp (4 * B ^ 2)))
-            * ((|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) := by ring
-      _ ≤ bd y := by
-          simp only [bd, hC, ← Real.exp_add]
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc (|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)
-              ≤ (|y - x₀| + 1) * ((|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) :=
-                mul_le_mul_of_nonneg_left
-                  (le_mul_of_one_le_left (Real.exp_nonneg _) (ha y)) (by positivity)
-            _ = (|y - x₀| + 1) * (|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := by ring
-  have hi : Integrable fun y ↦ ρ (y - x₀) * p y := by
-    refine hbd.mono' (by fun_prop) ?_
+  have hexp : ∀ z : ℝ, Real.exp (-z ^ 2 / 4) * Real.exp (|B| * |z|)
+      ≤ Real.exp (4 * B ^ 2) * Real.exp (-(1 / 8) * z ^ 2) := fun z ↦ by
+    rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+    linarith [sq_nonneg z, hsq z]
+  have hdom : ∀ᵐ y, K * Real.exp (-(y - x₀) ^ 2 / 4) * |p y|
+      ≤ K * C * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := by
     filter_upwards [hg'] with y hy
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hρ0 _)]
-    calc ρ (y - x₀) * |p y|
-        ≤ (K * Real.exp (-(y - x₀) ^ 2 / 4))
+    calc K * Real.exp (-(y - x₀) ^ 2 / 4) * |p y|
+        ≤ K * Real.exp (-(y - x₀) ^ 2 / 4)
             * (|A| * Real.exp (|B| * |x₀|) * Real.exp (|B| * |y - x₀|)) :=
-          mul_le_mul (hρb y x₀ (by simp)) hy (abs_nonneg _) (by positivity)
+          mul_le_mul_of_nonneg_left hy (mul_nonneg hK0 (Real.exp_nonneg _))
       _ = K * (|A| * Real.exp (|B| * |x₀|))
             * (Real.exp (-(y - x₀) ^ 2 / 4) * Real.exp (|B| * |y - x₀|)) := by ring
       _ ≤ K * (|A| * Real.exp (|B| * |x₀|))
             * (Real.exp (4 * B ^ 2) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) :=
-        mul_le_mul_of_nonneg_left
-          ((le_of_eq (hsplit (y - x₀)).symm).trans (hexp (y - x₀))) (by positivity)
-      _ = K * (|A| * (Real.exp (|B| * |x₀|) * Real.exp (4 * B ^ 2)))
-            * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := by ring
-      _ ≤ bd y := by
-          simp only [bd, hC, ← Real.exp_add]
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc Real.exp (-(1 / 8) * (y - x₀) ^ 2)
-              ≤ (|y - x₀| + 1) * ((|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) :=
-                (le_mul_of_one_le_left (Real.exp_nonneg _) (ha y)).trans
-                  (mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (Real.exp_nonneg _) (ha y))
-                    (by positivity))
-            _ = (|y - x₀| + 1) * (|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := by ring
+        mul_le_mul_of_nonneg_left (hexp (y - x₀))
+          (mul_nonneg hK0 (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _)))
+      _ = K * C * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := by rw [hC, Real.exp_add]; ring
+  have hmono : ∀ y, (1 : ℝ) ≤ |y - x₀| + 1 := fun y ↦ by linarith [abs_nonneg (y - x₀)]
+  have hmono0 : ∀ y, (0 : ℝ) ≤ |y - x₀| + 1 :=
+    fun y ↦ add_nonneg (abs_nonneg (y - x₀)) zero_le_one
+  have hmul1 : ∀ y : ℝ, Real.exp (-(1 / 8) * (y - x₀) ^ 2)
+      ≤ (|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2) :=
+    fun y ↦ le_mul_of_one_le_left (Real.exp_nonneg _) (hmono y)
+  have hbd1 : ∀ y, K * C * ((|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) ≤ bd y :=
+    fun y ↦ mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (hmono0 y) (hmono y))
+        (Real.exp_nonneg _)) (mul_nonneg hK0 hC0)
+  have hbdE : ∀ y, K * C * Real.exp (-(1 / 8) * (y - x₀) ^ 2) ≤ bd y := fun y ↦
+    (mul_le_mul_of_nonneg_left (hmul1 y) (mul_nonneg hK0 hC0)).trans (hbd1 y)
+  have hb : ∀ᵐ y, ∀ x ∈ Metric.ball x₀ 1, ‖(y - x) * ρ (y - x) * p y‖ ≤ bd y := by
+    filter_upwards [hdom] with y hy x hx
+    have hx : |x - x₀| ≤ 1 := by rw [← Real.dist_eq]; exact (Metric.mem_ball.1 hx).le
+    have h1 : |y - x| ≤ |y - x₀| + 1 := by
+      have := abs_sub_le y x₀ x; rw [abs_sub_comm x₀ x] at this; linarith
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hρ0 _)]
+    calc |y - x| * ρ (y - x) * |p y|
+        ≤ (|y - x₀| + 1) * (K * Real.exp (-(y - x₀) ^ 2 / 4)) * |p y| :=
+          mul_le_mul_of_nonneg_right (mul_le_mul h1 (hρb y x hx) (hρ0 _) (hmono0 y))
+            (abs_nonneg (p y))
+      _ = (|y - x₀| + 1) * (K * Real.exp (-(y - x₀) ^ 2 / 4) * |p y|) := by ring
+      _ ≤ (|y - x₀| + 1) * (K * C * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) :=
+        mul_le_mul_of_nonneg_left hy (hmono0 y)
+      _ = K * C * ((|y - x₀| + 1) * Real.exp (-(1 / 8) * (y - x₀) ^ 2)) := by ring
+      _ ≤ bd y := hbd1 y
+  have hi : Integrable fun y ↦ ρ (y - x₀) * p y := by
+    refine hbd.mono' (by fun_prop) ?_
+    filter_upwards [hdom] with y hy
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hρ0 _)]
+    calc ρ (y - x₀) * |p y|
+        ≤ K * Real.exp (-(y - x₀) ^ 2 / 4) * |p y| :=
+          mul_le_mul_of_nonneg_right (hρb y x₀ (by simp)) (abs_nonneg (p y))
+      _ ≤ K * C * Real.exp (-(1 / 8) * (y - x₀) ^ 2) := hy
+      _ ≤ bd y := hbdE y
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (bound := bd)
     (F := fun x y ↦ ρ (y - x) * p y) (F' := fun x y ↦ (y - x) * ρ (y - x) * p y)
     (Metric.ball_mem_nhds x₀ one_pos)

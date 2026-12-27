@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Choice.Equilibrium.ThinRiskSharing
+public import MathFinLib.Risk.ThinRiskSharing
 
 /-!
 # MF-OP-087: the solution

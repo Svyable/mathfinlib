@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Pricing.FTAP.NoArbitrageLocal
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Layercake
@@ -26,11 +27,13 @@ bounded by `p^γ` from above and `p^δ` from below. Rásonyi and Rodríguez-Vill
 leave open whether they are sufficient.
 
 On the boundary `α / γ = β / δ` they are not
-(`exists_prospectPart_gain_eq_top_at_parameter_boundary`). Take two dates, a first price increment
-uniform on `[−1, 1]`, a second one `±1` with a fair independent sign, no benchmark, zero capital,
-`u₊ = x^(1/4)`, `u₋ = x^(1/2)`, `w₊ = p^(1/2)` and `w₋ = p`. The investor holds nothing over the
-first period and then `16^m` shares with probability of order `4^(−m) m^(−3/2)`, read off the first
-increment. The losses are integrable after distortion, since `∑ m^(−3/2)` converges, and the gains
+(`exists_prospectPart_gain_eq_top_at_parameter_boundary`). The market is the one with which Carassus
+and Rásonyi show, in §3, that `α / γ ≤ β / δ` is necessary: two dates, a first price increment
+uniform on `[−1, 1]`, a second one `±1` with a fair independent sign, no benchmark and zero capital.
+As in their example, the investor holds nothing over the first period and then an unbounded number
+of shares read off the first increment. They take a power tail for that number. Here it is `16^m`
+with probability of order `4^(−m) m^(−3/2)`, for `u₊ = x^(1/4)`, `u₋ = x^(1/2)`, `w₊ = p^(1/2)` and
+`w₋ = p`. The losses are integrable after distortion, since `∑ m^(−3/2)` converges, and the gains
 are not, since `∑ m^(−3/4)` diverges. Bounded strategies with finite `V₊` have values above every
 bound.
 
@@ -47,15 +50,17 @@ which the source proves, stays open.** The example has one asset and two dates.
 ## Main results
 
 * `prospectPart_id_eq_expectedUtility`: without distortion each side is an expected utility.
+* `noArbitrage_of_hasUniformNoArbitrageStep`: the uniform condition in each period gives the no
+  arbitrage of the fundamental theorem.
 * `exists_prospectPart_gain_eq_top_at_parameter_boundary`: a market and preferences with
   `α < β` and `α / γ = β / δ` in which an admissible strategy has `V₊ = ∞`.
 
 ## References
 
 * [Rásonyi and Rodríguez-Villarreal, *Optimal investment under behavioural criteria: a dual
-  approach*][RasonyiRodriguezVillarreal2014], §3
+  approach*][RasonyiRodriguezVillarreal2015], §3
 * [Carassus and Rásonyi, *On optimal investment for a behavioural investor in multiperiod
-  incomplete market models*][CarassusRasonyi2015], §3
+  incomplete market models*][CarassusRasonyi2015], §3, the market of the example
 
 ## Tags
 
@@ -70,7 +75,7 @@ namespace MathFinLib
 open MeasureTheory Set
 open scoped ENNReal
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℕ mΩ}
 
 /-- The **prospect value of one side**, `∫₀^∞ w(P(u(Y) > y)) dy`: the Choquet integral of `u(Y)`
 under the distorted probability `w ∘ P`. It is `∞` when the integral diverges. -/
@@ -79,7 +84,7 @@ noncomputable def prospectPart (P : Measure Ω) (w u : ℝ → ℝ) (Y : Ω → 
 
 /-- **Without distortion the prospect value of one side is an expectation**, of the utility of the
 gains or of the losses. -/
-theorem prospectPart_id_eq_lintegral {P : Measure Ω} [IsFiniteMeasure P] {u : ℝ → ℝ} {Y : Ω → ℝ}
+theorem prospectPart_id_eq_lintegral [IsFiniteMeasure P] {u : ℝ → ℝ} {Y : Ω → ℝ}
     (hu : ∀ ω, 0 ≤ u (Y ω)) (hm : AEMeasurable (fun ω ↦ u (Y ω)) P) :
     prospectPart P id u Y = ∫⁻ ω, ENNReal.ofReal (u (Y ω)) ∂P := by
   rw [lintegral_eq_lintegral_meas_lt P (ae_of_all _ hu) hm]
@@ -88,7 +93,7 @@ theorem prospectPart_id_eq_lintegral {P : Measure Ω} [IsFiniteMeasure P] {u : �
 /-- **Without distortion, on a finite probability space, the prospect value of one side is an
 expected utility.** -/
 theorem prospectPart_id_eq_expectedUtility [Fintype Ω] [MeasurableSingletonClass Ω]
-    {P : Measure Ω} [IsFiniteMeasure P] {u : ℝ → ℝ} {Y : Ω → ℝ} (hu : ∀ ω, 0 ≤ u (Y ω)) :
+    [IsFiniteMeasure P] {u : ℝ → ℝ} {Y : Ω → ℝ} (hu : ∀ ω, 0 ≤ u (Y ω)) :
     prospectPart P id u Y =
       ENNReal.ofReal (expectedUtility Finset.univ (fun ω ↦ u (Y ω)) fun ω ↦ P.real {ω}) := by
   rw [prospectPart_id_eq_lintegral hu (measurable_of_finite _).aemeasurable,
@@ -115,6 +120,50 @@ def HasUniformNoArbitrageStep (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) (ΔS 
     (κ β : ℝ) : Prop :=
   ∀ ξ : Ω → ℝ, Measurable[𝓕 t] ξ → ∀ᵐ ω ∂P,
     β ≤ (P[{ω | ξ ω * ΔS (t + 1) ω ≤ -(κ * |ξ ω|)}.indicator (fun _ ↦ (1 : ℝ)) | 𝓕 t]) ω
+
+/-- **Uniform no-arbitrage over a period gives no arbitrage in that period.** A position whose gain
+is almost surely nonnegative loses nothing, so it is zero almost surely. -/
+theorem HasUniformNoArbitrageStep.noArbitrageAt [IsFiniteMeasure P] {S ΔS : ℕ → Ω → ℝ} {t : ℕ}
+    {κ β : ℝ} (h : HasUniformNoArbitrageStep P 𝓕 ΔS t κ β) (hκ : 0 < κ) (hβ : 0 < β)
+    (hm : Measurable (ΔS (t + 1))) (hS : ∀ ω, ΔS (t + 1) ω = S (t + 1) ω - S t ω) :
+    NoArbitrageAt 𝓕 P S t := by
+  intro θ hθ hnn
+  have hθ' : Measurable θ := hθ.measurable.mono (𝓕.le t) le_rfl
+  have hN : MeasurableSet[𝓕 t] {ω | θ ω ≠ 0} := hθ.measurable (measurableSet_singleton 0).compl
+  have hA : MeasurableSet {ω | θ ω * ΔS (t + 1) ω ≤ -(κ * |θ ω|)} :=
+    measurableSet_le (hθ'.mul hm) ((continuous_abs.measurable.comp hθ').const_mul κ).neg
+  have h0 : ∫ ω in {ω | θ ω ≠ 0}, {ω | θ ω * ΔS (t + 1) ω ≤ -(κ * |θ ω|)}.indicator
+      (fun _ ↦ (1 : ℝ)) ω ∂P = 0 := by
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [ae_restrict_of_ae hnn, ae_restrict_mem (𝓕.le t _ hN)] with ω hω hne
+    refine indicator_of_notMem (fun hmem : θ ω * ΔS (t + 1) ω ≤ -(κ * |θ ω|) ↦ ?_) _
+    have hω' : 0 ≤ θ ω * ΔS (t + 1) ω := by
+      simpa [hS, mul_comm] using hω
+    linarith [mul_pos hκ (abs_pos.2 hne)]
+  have h1 : β * P.real {ω | θ ω ≠ 0} ≤ 0 := by
+    refine le_trans ?_ ((setIntegral_condExp (𝓕.le t)
+      ((integrable_const (1 : ℝ)).indicator hA) hN).trans h0).le
+    rw [mul_comm, ← smul_eq_mul, ← setIntegral_const]
+    exact setIntegral_mono_ae (integrable_const β).integrableOn integrable_condExp.integrableOn
+      (h θ hθ.measurable)
+  have h2 : P {ω | θ ω ≠ 0} = 0 :=
+    (measureReal_eq_zero_iff).1 (le_antisymm (nonpos_of_mul_nonpos_right h1 hβ) measureReal_nonneg)
+  filter_upwards [measure_eq_zero_iff_ae_notMem.1 h2] with ω hω
+  simp [not_not.1 hω]
+
+/-- **Uniform no-arbitrage in each period gives no arbitrage up to the horizon**, for an adapted
+price: Assumption 2.1 is stronger than the condition of the fundamental theorem. -/
+theorem noArbitrage_of_hasUniformNoArbitrageStep [IsFiniteMeasure P] {S ΔS : ℕ → Ω → ℝ} {T : ℕ}
+    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))
+    (hΔ : ∀ t < T, ∀ ω, ΔS (t + 1) ω = S (t + 1) ω - S t ω)
+    (h : ∀ t < T, ∃ κ > 0, ∃ β > 0, HasUniformNoArbitrageStep P 𝓕 ΔS t κ β) :
+    NoArbitrage 𝓕 P S T := by
+  refine noArbitrage_of_noArbitrageLocal hS fun t ht ↦ ?_
+  obtain ⟨κ, hκ, β, hβ, hstep⟩ := h t ht
+  refine hstep.noArbitrageAt hκ hβ ?_ (hΔ t ht)
+  rw [funext (hΔ t ht)]
+  exact ((hS (t + 1) ht).measurable.mono (𝓕.le _) le_rfl).sub
+    ((hS t ht.le).measurable.mono (𝓕.le _) le_rfl)
 
 /-! ### The market and the strategy -/
 
@@ -346,7 +395,8 @@ private lemma lossPart_shares_lt_top : lossPart shares < ∞ := by
 /-- **The distorted gains dominate the harmonic series**, as far as the holding is not truncated. -/
 private lemma sum_le_gainPart {g : ℝ → ℝ} (hg0 : ∀ x, 0 ≤ g x) (n : ℕ)
     (h : ∀ c < (16 : ℝ) ^ n, ∀ x, c < g x ↔ c < shares x) :
-    ENNReal.ofReal (∑ m ∈ Finset.range n, 1 / 4 * (1 / ((m : ℝ) + 1))) ≤ gainPart g := by
+    ENNReal.ofReal (1 / 4 * ∑ m ∈ Finset.range n, 1 / ((m : ℝ) + 1)) ≤ gainPart g := by
+  rw [Finset.mul_sum]
   set F : ℝ → ℝ≥0∞ := fun y ↦ ENNReal.ofReal
     (law.real {ω | y < max (wealth g ω) 0 ^ (1 / 4 : ℝ)} ^ (1 / 2 : ℝ)) with hF
   have h16 (k : ℕ) : (16 : ℝ) ^ k = (2 ^ k) ^ 4 := by
@@ -409,15 +459,11 @@ private lemma sum_le_gainPart {g : ℝ → ℝ} (hg0 : ∀ x, 0 ≤ g x) (n : �
           lt_of_lt_of_le (by positivity : (0 : ℝ) < 2 ^ m) hy.1
     _ = gainPart g := rfl
 
-private lemma tendsto_harmonic_quarter :
-    Filter.Tendsto (fun n : ℕ ↦ ∑ m ∈ Finset.range n, (1 / 4 : ℝ) * (1 / ((m : ℝ) + 1)))
-      Filter.atTop Filter.atTop := by
-  simp_rw [← Finset.mul_sum]
-  exact Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop (by norm_num)
-
 private lemma gainPart_shares_eq_top : gainPart shares = ∞ := by
   refine top_unique (le_of_tendsto_of_tendsto'
-    (ENNReal.tendsto_ofReal_atTop.comp tendsto_harmonic_quarter) tendsto_const_nhds fun n ↦ ?_)
+    (ENNReal.tendsto_ofReal_atTop.comp
+      (Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
+        (by norm_num : (0 : ℝ) < 1 / 4))) tendsto_const_nhds fun n ↦ ?_)
   exact sum_le_gainPart (g := shares) (fun _ ↦ by unfold shares; positivity) n
     fun _ _ _ ↦ Iff.rfl
 
@@ -426,8 +472,8 @@ private lemma exists_bounded_gainPart_gt (M : ℕ) :
     ∃ g : ℝ → ℝ, Measurable g ∧ (∀ x, 0 ≤ g x) ∧ (∃ C, ∀ x, g x ≤ C) ∧
       lossPart g < ∞ ∧ gainPart g < ∞ ∧ lossPart g + M < gainPart g := by
   have hfin := lossPart_shares_lt_top
-  obtain ⟨n, hn⟩ := (tendsto_harmonic_quarter.eventually_gt_atTop
-    ((lossPart shares).toReal + M)).exists
+  obtain ⟨n, hn⟩ := ((Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
+    (by norm_num : (0 : ℝ) < 1 / 4)).eventually_gt_atTop ((lossPart shares).toReal + M)).exists
   set g : ℝ → ℝ := fun x ↦ min (shares x) (16 ^ n) with hgdef
   have hg : Measurable g := measurable_shares.min measurable_const
   have hg0 (x) : 0 ≤ g x := le_min (by unfold shares; positivity) (by positivity)

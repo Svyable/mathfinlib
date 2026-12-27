@@ -87,6 +87,7 @@ candidate_processes = [
 # Spot and log-price processes supplied to valuation.
 asset_dynamics = [
   "MathFinLib.bsLogPrice",
+  "MathFinLib.poissonLogPrice",
   "MathFinLib.gbmValue",
   "MathFinLib.jumpDiffusionPrice",
   "MathFinLib.storageSpotPrice",

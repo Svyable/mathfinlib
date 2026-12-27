@@ -39,8 +39,8 @@ upper one. Along the curve of such a trader `k`, where `s k ≥ 1/2`, the shares
 divided by `1 - s k` decrease as `s k` falls, once their sum is at most `1`. This rests on an
 inequality between polynomials (`crossing`), and no derivative at the fold is studied.
 
-The payoff comes from a Gaussian market with exponential utilities, here with one security
-(`neg_entropicRisk_trade_eq_payoff`).
+The payoff is the certainty equivalent of the trader's position after the trade in a Gaussian market
+with exponential utilities, here with one security (`neg_entropicRisk_postTradePosition`).
 
 Not covered: the case `a_I = 0` of no aggregate exposure, where every profile is an equilibrium;
 the payoff with several securities; prices, allocations and the comparison with the competitive
@@ -51,12 +51,15 @@ equilibrium.
 * `ThinMarket.bestResponse`: the best response to the total report of the others.
 * `ThinMarket.IsEquilibrium`: Definition 3.1 of the source.
 * `ThinMarket.payoff`: the part of the trader's utility that the report moves.
+* `ThinMarket.postTradePosition`: the position of a trader after the trade.
 
 ## Main results
 
-* `ThinMarket.neg_entropicRisk_trade_eq_payoff`: the certainty equivalent of the trader's position
-  after the trade is an increasing affine function of the payoff.
 * `ThinMarket.forall_payoff_le_iff`: the best response is the unique maximiser of the payoff.
+* `ThinMarket.forall_neg_entropicRisk_postTradePosition_le_iff`: it is the unique maximiser of the
+  certainty equivalent of the trader's position after the trade.
+* `ThinMarket.IsEquilibrium.neg_entropicRisk_postTradePosition_le`: in an equilibrium no trader
+  gains by another report.
 * `ThinMarket.existsUnique_isEquilibrium`: there is exactly one Nash equilibrium.
 
 ## References
@@ -106,39 +109,6 @@ noncomputable def reportShare (T : ℝ) (θ : ℝ≥0∞) : ℝ :=
 /-- The part of the trader's utility that the report moves, as a function of the share `k`: the
 source's (2.4) without the constant and the factor `⟨a_I, C a_I⟩`. -/
 noncomputable def payoff (δ β T k : ℝ) : ℝ := (1 - k) * k / T - k ^ 2 / (2 * δ) - β * (1 - k) / T
-
-section Gaussian
-
-open MeasureTheory ProbabilityTheory
-open scoped NNReal
-
-/-- **The payoff is the certainty equivalent of the position after the trade**, up to a constant and
-a positive factor. The security pays `S ~ N(0, v)`, the traders together are exposed to `a` units of
-it, and the endowment of this trader is `R + β a S` with `R ~ N(m, w)` independent of `S`. When the
-trader's report has the share `k` of the total and the others report `T`, the trader buys
-`k a - β a` units at the price `-v a (1 - k) / T` (the source's (1.3) and (1.4)). -/
-theorem neg_entropicRisk_trade_eq_payoff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {R S : Ω → ℝ} {m : ℝ} {w v : ℝ≥0} (hR : HasLaw R (gaussianReal m w) P)
-    (hS : HasLaw S (gaussianReal 0 v) P) (hRS : R ⟂ᵢ[P] S) {δ : ℝ} (hδ : 0 < δ) (β T a k : ℝ) :
-    -entropicRisk (-fun ω ↦ R ω + β * a * S ω +
-        (k * a - β * a) * (S ω - -(v * a * (1 - k) / T))) P δ⁻¹ =
-      m - w / (2 * δ) + v * a ^ 2 * payoff δ β T k := by
-  have hS' := gaussianReal_const_mul hS (k * a)
-  have h := gaussianReal_add_const (X := R + fun ω ↦ k * a * S ω)
-    ⟨hR.aemeasurable.add hS'.aemeasurable, gaussianReal_add_gaussianReal_of_indepFun
-      (hRS.comp measurable_id (measurable_const_mul (k * a))) hR hS'⟩
-    ((k * a - β * a) * (v * a * (1 - k) / T))
-  have hW : (fun ω ↦ R ω + β * a * S ω + (k * a - β * a) * (S ω - -(v * a * (1 - k) / T))) =
-      fun ω ↦ (R + fun ω ↦ k * a * S ω) ω + (k * a - β * a) * (v * a * (1 - k) / T) := by
-    ext ω
-    simp only [Pi.add_apply]
-    ring
-  rw [hW, entropicRisk_neg_gaussianReal h (inv_pos.2 hδ).ne', payoff]
-  simp only [NNReal.coe_add, NNReal.coe_mul, NNReal.coe_mk]
-  field_simp
-  ring
-
-end Gaussian
 
 section Payoff
 
@@ -255,28 +225,93 @@ theorem forall_payoff_le_iff (hδ : 0 < δ) (hT : 0 < T) (θ : ℝ≥0∞) :
 
 end Payoff
 
+section Gaussian
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {R S : Ω → ℝ} {m δ T : ℝ} {w v : ℝ≥0}
+
+/-- **The position of a trader after the trade.** The traders together are exposed to `a` units of a
+security that pays `S` and has the variance `v`, and the endowment of this trader is `R + β a S`.
+When the trader's report has the share `k` of the total and the others report `T`, the trader buys
+`k a - β a` units at the price `-v a (1 - k) / T` (the source's (1.3) and (1.4)). -/
+noncomputable def postTradePosition (R S : Ω → ℝ) (v a β T k : ℝ) (ω : Ω) : ℝ :=
+  R ω + β * a * S ω + (k * a - β * a) * (S ω - -(v * a * (1 - k) / T))
+
+/-- **The payoff is the certainty equivalent of the position after the trade**, up to a constant and
+the factor `v a²`: the security pays `S ~ N(0, v)`, the rest of the endowment is `R ~ N(m, w)`
+independent of `S`, and the trader has an exponential utility with the risk tolerance `δ`. -/
+theorem neg_entropicRisk_postTradePosition (hR : HasLaw R (gaussianReal m w) P)
+    (hS : HasLaw S (gaussianReal 0 v) P) (hRS : R ⟂ᵢ[P] S) (hδ : 0 < δ) (a β T k : ℝ) :
+    -entropicRisk (-postTradePosition R S v a β T k) P δ⁻¹ =
+      m - w / (2 * δ) + v * a ^ 2 * payoff δ β T k := by
+  have hS' := gaussianReal_const_mul hS (k * a)
+  have h := gaussianReal_add_const (X := R + fun ω ↦ k * a * S ω)
+    ⟨hR.aemeasurable.add hS'.aemeasurable, gaussianReal_add_gaussianReal_of_indepFun
+      (hRS.comp measurable_id (measurable_const_mul (k * a))) hR hS'⟩
+    ((k * a - β * a) * (v * a * (1 - k) / T))
+  have hW : postTradePosition R S v a β T k =
+      fun ω ↦ (R + fun ω ↦ k * a * S ω) ω + (k * a - β * a) * (v * a * (1 - k) / T) := by
+    ext ω
+    simp only [postTradePosition, Pi.add_apply]
+    ring
+  rw [hW, entropicRisk_neg_gaussianReal h (inv_pos.2 hδ).ne', payoff]
+  simp only [NNReal.coe_add, NNReal.coe_mul, NNReal.coe_mk]
+  field_simp
+  ring
+
+/-- **The best response maximises the trader's certainty equivalent** (the source's
+Proposition 2.2, with one security): against a finite positive total `T` it is the only report that
+does, as soon as the traders together are exposed to a security with a positive variance. -/
+theorem forall_neg_entropicRisk_postTradePosition_le_iff (hR : HasLaw R (gaussianReal m w) P)
+    (hS : HasLaw S (gaussianReal 0 v) P) (hRS : R ⟂ᵢ[P] S) (hδ : 0 < δ) (hT : 0 < T) (hv : v ≠ 0)
+    {a : ℝ} (ha : a ≠ 0) (β : ℝ) (θ : ℝ≥0∞) :
+    (∀ θ', -entropicRisk (-postTradePosition R S v a β T (reportShare T θ')) P δ⁻¹ ≤
+        -entropicRisk (-postTradePosition R S v a β T (reportShare T θ)) P δ⁻¹) ↔
+      θ = bestResponse δ β (ENNReal.ofReal T) := by
+  have h : 0 < (v : ℝ) * a ^ 2 := by positivity
+  simp only [neg_entropicRisk_postTradePosition hR hS hRS hδ, add_le_add_iff_left,
+    mul_le_mul_iff_right₀ h, forall_payoff_le_iff hδ hT]
+
+/-- **In an equilibrium no trader gains by another report.** When the others report a finite
+positive total, the certainty equivalent of the trader's position after the trade is largest at the
+equilibrium report. The rest `R` of the endowment may be a different one for each trader. -/
+theorem IsEquilibrium.neg_entropicRisk_postTradePosition_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {δ β : ι → ℝ} {θ : ι → ℝ≥0∞} (h : IsEquilibrium δ β θ) {i : ι}
+    (hR : HasLaw R (gaussianReal m w) P) (hS : HasLaw S (gaussianReal 0 v) P) (hRS : R ⟂ᵢ[P] S)
+    (hδ : 0 < δ i) (hv : v ≠ 0) {a : ℝ} (ha : a ≠ 0) (h0 : ∑ j ∈ univ.erase i, θ j ≠ 0)
+    (htop : ∑ j ∈ univ.erase i, θ j ≠ ∞) (θ' : ℝ≥0∞) :
+    letI T := (∑ j ∈ univ.erase i, θ j).toReal
+    (-entropicRisk (-postTradePosition R S v a (β i) T (reportShare T θ')) P (δ i)⁻¹) ≤
+      -entropicRisk (-postTradePosition R S v a (β i) T (reportShare T (θ i))) P (δ i)⁻¹ :=
+  (forall_neg_entropicRisk_postTradePosition_le_iff hR hS hRS hδ (ENNReal.toReal_pos h0 htop) hv ha
+    (β i) (θ i)).2 (by rw [ENNReal.ofReal_toReal htop]; exact h.eq_bestResponse i) θ'
+
+end Gaussian
+
 /-! ### The shares of a finite equilibrium -/
 
 /-- The share equation of one trader at `x = δ / ∑ θ`. -/
-def IsShare (β x s : ℝ) : Prop :=
+private def IsShare (β x s : ℝ) : Prop :=
   0 ≤ s ∧ s < 1 ∧ (β ≤ -1 → s = 0) ∧ (-1 < β → s * (1 - s) = x * (1 + β - 2 * s))
 
 /-- The lower root of the share equation, `0` when `β ≤ -1`. -/
-noncomputable def lowShare (β x : ℝ) : ℝ :=
+private noncomputable def lowShare (β x : ℝ) : ℝ :=
   max 0 ((1 + 2 * x - √((1 + 2 * x) ^ 2 - 4 * x * (1 + β))) / 2)
 
 /-- `x` is not past the point where the two roots of a trader with `β > 1` merge. -/
-def BelowFold (β x : ℝ) : Prop := 1 < β → x ≤ (β - √(β ^ 2 - 1)) / 2
+private def BelowFold (β x : ℝ) : Prop := 1 < β → x ≤ (β - √(β ^ 2 - 1)) / 2
 
 section Roots
 
 variable {β x y s : ℝ}
 
-lemma lt_half_of_belowFold (hβ : 1 < β) (h : BelowFold β x) : x < 1 / 2 := by
+private lemma lt_half_of_belowFold (hβ : 1 < β) (h : BelowFold β x) : x < 1 / 2 := by
   have : β - 1 < √(β ^ 2 - 1) := (Real.lt_sqrt (by linarith)).2 (by nlinarith)
   linarith [h hβ]
 
-lemma disc_nonneg (hx : 0 ≤ x) (h : BelowFold β x) :
+private lemma disc_nonneg (hx : 0 ≤ x) (h : BelowFold β x) :
     0 ≤ (1 + 2 * x) ^ 2 - 4 * x * (1 + β) := by
   rcases lt_or_ge 1 β with hβ | hβ
   · have hr := Real.sq_sqrt (show 0 ≤ β ^ 2 - 1 by nlinarith)
@@ -287,7 +322,7 @@ lemma disc_nonneg (hx : 0 ≤ x) (h : BelowFold β x) :
   · nlinarith [sq_nonneg (2 * x - β), mul_nonneg (sub_nonneg.2 hβ) (neg_le_iff_add_nonneg.1 hβ')]
   · nlinarith [mul_nonneg hx (show 0 ≤ -β by linarith)]
 
-lemma belowFold_of_root_lt (hx : 0 ≤ x) (hy : 0 < y) (hy' : y ≤ 1 / 2)
+private lemma belowFold_of_root_lt (hx : 0 ≤ x) (hy : 0 < y) (hy' : y ≤ 1 / 2)
     (hq : x * (1 + β - 2 * y) < y * (1 - y)) : BelowFold β x := by
   intro hβ
   have h1 : 2 * x < y := by
@@ -299,12 +334,12 @@ lemma belowFold_of_root_lt (hx : 0 ≤ x) (hy : 0 < y) (hy' : y ≤ 1 / 2)
     nlinarith [sq_nonneg (1 + 2 * x - 2 * y)]
   linarith
 
-lemma lowShare_nonneg : 0 ≤ lowShare β x := le_max_left _ _
+private lemma lowShare_nonneg : 0 ≤ lowShare β x := le_max_left _ _
 
-lemma lowShare_le_half_add (hx : 0 ≤ x) : lowShare β x ≤ (1 + 2 * x) / 2 :=
+private lemma lowShare_le_half_add (hx : 0 ≤ x) : lowShare β x ≤ (1 + 2 * x) / 2 :=
   max_le (by linarith) (by linarith [Real.sqrt_nonneg ((1 + 2 * x) ^ 2 - 4 * x * (1 + β))])
 
-lemma lowShare_lt_of_root_lt (hy : 0 < y) (hq : x * (1 + β - 2 * y) < y * (1 - y)) :
+private lemma lowShare_lt_of_root_lt (hy : 0 < y) (hq : x * (1 + β - 2 * y) < y * (1 - y)) :
     lowShare β x < y := by
   refine max_lt hy ?_
   have : 1 + 2 * x - 2 * y < √((1 + 2 * x) ^ 2 - 4 * x * (1 + β)) := by
@@ -313,23 +348,23 @@ lemma lowShare_lt_of_root_lt (hy : 0 < y) (hq : x * (1 + β - 2 * y) < y * (1 - 
     · exact (Real.lt_sqrt h).2 (by nlinarith)
   linarith
 
-lemma le_lowShare (hy : y ≤ (1 + 2 * x) / 2) (hq : y * (1 - y) ≤ x * (1 + β - 2 * y)) :
+private lemma le_lowShare (hy : y ≤ (1 + 2 * x) / 2) (hq : y * (1 - y) ≤ x * (1 + β - 2 * y)) :
     y ≤ lowShare β x := by
   refine le_max_of_le_right ?_
   have : √((1 + 2 * x) ^ 2 - 4 * x * (1 + β)) ≤ 1 + 2 * x - 2 * y :=
     Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
   linarith
 
-lemma lowShare_of_le_neg_one (hβ : β ≤ -1) (hx : 0 ≤ x) : lowShare β x = 0 := by
+private lemma lowShare_of_le_neg_one (hβ : β ≤ -1) (hx : 0 ≤ x) : lowShare β x = 0 := by
   refine max_eq_left ?_
   have : 1 + 2 * x ≤ √((1 + 2 * x) ^ 2 - 4 * x * (1 + β)) :=
     (Real.le_sqrt' (by linarith)).2
       (by nlinarith [mul_nonneg hx (show 0 ≤ -(1 + β) by linarith)])
   linarith
 
-lemma lowShare_zero : lowShare β 0 = 0 := by simp [lowShare]
+private lemma lowShare_zero : lowShare β 0 = 0 := by simp [lowShare]
 
-lemma lowShare_root (hβ : -1 < β) (hx : 0 ≤ x) (h : BelowFold β x) :
+private lemma lowShare_root (hβ : -1 < β) (hx : 0 ≤ x) (h : BelowFold β x) :
     lowShare β x * (1 - lowShare β x) = x * (1 + β - 2 * lowShare β x) := by
   have hsq := Real.sq_sqrt (disc_nonneg hx h)
   have hle : √((1 + 2 * x) ^ 2 - 4 * x * (1 + β)) ≤ 1 + 2 * x :=
@@ -338,13 +373,13 @@ lemma lowShare_root (hβ : -1 < β) (hx : 0 ≤ x) (h : BelowFold β x) :
   rw [lowShare, max_eq_right (by linarith)]
   linear_combination (-1 / 4 : ℝ) * hsq
 
-lemma lowShare_pos (hβ : -1 < β) (hx : 0 < x) (h : BelowFold β x) : 0 < lowShare β x := by
+private lemma lowShare_pos (hβ : -1 < β) (hx : 0 < x) (h : BelowFold β x) : 0 < lowShare β x := by
   refine lowShare_nonneg.lt_of_ne fun h0 ↦ ?_
   have := lowShare_root hβ hx.le h
   rw [← h0] at this
   nlinarith [mul_pos hx (show 0 < 1 + β by linarith)]
 
-lemma lowShare_lt_lowShare {x' : ℝ} (hβ : -1 < β) (hx : 0 ≤ x) (hxx : x < x')
+private lemma lowShare_lt_lowShare {x' : ℝ} (hβ : -1 < β) (hx : 0 ≤ x) (hxx : x < x')
     (h : BelowFold β x') (h1 : lowShare β x < 1) : lowShare β x < lowShare β x' := by
   have hF : BelowFold β x := fun hb ↦ hxx.le.trans (h hb)
   have hr := lowShare_root hβ hx hF
@@ -361,7 +396,7 @@ lemma lowShare_lt_lowShare {x' : ℝ} (hβ : -1 < β) (hx : 0 ≤ x) (hxx : x < 
   · rw [he] at hlt
     exact hlt.ne (lowShare_root hβ (hx.trans hxx.le) h)
 
-lemma lowShare_mono {x' : ℝ} (hx : 0 ≤ x) (hxx : x ≤ x') (h : BelowFold β x')
+private lemma lowShare_mono {x' : ℝ} (hx : 0 ≤ x) (hxx : x ≤ x') (h : BelowFold β x')
     (h1 : lowShare β x < 1) : lowShare β x ≤ lowShare β x' := by
   rcases le_or_gt β (-1) with hβ | hβ
   · rw [lowShare_of_le_neg_one hβ hx, lowShare_of_le_neg_one hβ (hx.trans hxx)]
@@ -369,12 +404,12 @@ lemma lowShare_mono {x' : ℝ} (hx : 0 ≤ x) (hxx : x ≤ x') (h : BelowFold β
   · exact le_rfl
   exact (lowShare_lt_lowShare hβ hx hlt h h1).le
 
-lemma isShare_lowShare (hx : 0 ≤ x) (h : BelowFold β x) (h1 : lowShare β x < 1) :
+private lemma isShare_lowShare (hx : 0 ≤ x) (h : BelowFold β x) (h1 : lowShare β x < 1) :
     IsShare β x (lowShare β x) :=
   ⟨lowShare_nonneg, h1, fun hβ ↦ lowShare_of_le_neg_one hβ hx, fun hβ ↦ lowShare_root hβ hx h⟩
 
 /-- A share is the lower root, or `β > 1` and it is the upper root, above one half. -/
-lemma IsShare.belowFold_and (hs : IsShare β x s) (hx : 0 < x) :
+private lemma IsShare.belowFold_and (hs : IsShare β x s) (hx : 0 < x) :
     BelowFold β x ∧
       (s = lowShare β x ∨ 1 < β ∧ s + lowShare β x = 1 + 2 * x ∧ 1 / 2 < s) := by
   obtain ⟨hs0, hs1, hz, hq⟩ := hs
@@ -409,7 +444,7 @@ lemma IsShare.belowFold_and (hs : IsShare β x s) (hx : 0 < x) :
   have : 0 < x * (β - 1) := hprod ▸ mul_pos (by linarith) (by linarith)
   linarith [pos_of_mul_pos_right this hx.le]
 
-lemma isShare_upper (hβ : 1 < β) (hx : 0 < x) (h : BelowFold β x) :
+private lemma isShare_upper (hβ : 1 < β) (hx : 0 < x) (h : BelowFold β x) :
     IsShare β x (1 + 2 * x - lowShare β x) ∧ 1 / 2 < 1 + 2 * x - lowShare β x := by
   have hr := lowShare_root (by linarith : -1 < β) hx.le h
   have hmid := lowShare_le_half_add (β := β) hx.le
@@ -454,20 +489,20 @@ lemma crossing {t c b B v₁ v₂ : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) (hc : 0 < 
   linear_combination this - heq
 
 /-- The value of `z = 1 / ∑ θ` at which a trader with tolerance `δ` and beta `β` has share `u`. -/
-noncomputable def curve (δ β u : ℝ) : ℝ := u * (1 - u) / (δ * (1 + β - 2 * u))
+private noncomputable def curve (δ β u : ℝ) : ℝ := u * (1 - u) / (δ * (1 + β - 2 * u))
 
-lemma curve_pos {δ β u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (h0 : 0 < u) (h1 : u < 1) :
+private lemma curve_pos {δ β u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (h0 : 0 < u) (h1 : u < 1) :
     0 < curve δ β u :=
   div_pos (mul_pos h0 (by linarith)) (mul_pos hδ (by linarith))
 
-lemma eq_curve {δ β z u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (hu : IsShare β (δ * z) u) :
+private lemma eq_curve {δ β z u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (hu : IsShare β (δ * z) u) :
     z = curve δ β u := by
   have h := hu.2.2.2 (by linarith)
   have : 0 < 1 + β - 2 * u := by linarith [hu.2.1]
   rw [curve, eq_div_iff (by positivity)]
   linear_combination (-1 : ℝ) * h
 
-lemma isShare_curve {δ β u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (h0 : 0 ≤ u) (h1 : u < 1) :
+private lemma isShare_curve {δ β u : ℝ} (hδ : 0 < δ) (hβ : 1 < β) (h0 : 0 ≤ u) (h1 : u < 1) :
     IsShare β (δ * curve δ β u) u := by
   refine ⟨h0, h1, fun h ↦ by linarith, fun _ ↦ ?_⟩
   have h : 1 + β - 2 * u ≠ 0 := by linarith
@@ -477,7 +512,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {δ β : ι → ℝ} {k : ι
 
 /-- If the others' shares at `v₁`, scaled by `1 - u`, are bounded by `t` with `∑ t ≤ 1`, then on
 the curve of `k` the others take less than `1 - u`. -/
-lemma sum_lowShare_lt_of_scaled (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u v₁ : ℝ}
+private lemma sum_lowShare_lt_of_scaled (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u v₁ : ℝ}
     (hu : 1 / 2 ≤ u) (hv : 0 ≤ v₁) (huv : v₁ < 1 - u) (t : ι → ℝ) (ht : ∀ j, 0 ≤ t j)
     (hsum : ∑ j ∈ univ.erase k, t j ≤ 1)
     (heq : ∀ j ≠ k, -1 < β j → 0 < t j ∧
@@ -538,7 +573,7 @@ lemma sum_lowShare_lt_of_scaled (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u v₁ 
 
 /-- Along the curve of `k`: once the others take at most `1 - u'`, they take less than `1 - u`
 for every smaller `u ≥ 1/2`. -/
-lemma sum_lowShare_lt (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u u' : ℝ} (hu : 1 / 2 ≤ u)
+private lemma sum_lowShare_lt (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u u' : ℝ} (hu : 1 / 2 ≤ u)
     (huu : u < u') (hu' : u' < 1)
     (hF : ∀ j ≠ k, BelowFold (β j) (δ j * curve (δ k) (β k) u'))
     (hsum : ∑ j ∈ univ.erase k, lowShare (β j) (δ j * curve (δ k) (β k) u') ≤ 1 - u') :
@@ -578,7 +613,7 @@ lemma sum_lowShare_lt (hδ : ∀ i, 0 < δ i) (hk : 1 < β k) {u u' : ℝ} (hu :
   linear_combination h3 + (1 - s) * (β k - 1 + 2 * v) * e2
 
 /-- The same when `k` can report `∞`: then the others take less than `1 - u` everywhere. -/
-lemma sum_lowShare_lt_of_extreme (hδ : ∀ i, 0 < δ i) (hk : 1 < β k)
+private lemma sum_lowShare_lt_of_extreme (hδ : ∀ i, 0 < δ i) (hk : 1 < β k)
     (hC : ∑ j ∈ univ.erase k, δ j * max (1 + β j) 0 ≤ δ k * (β k - 1))
     {u : ℝ} (hu : 1 / 2 ≤ u) (hu1 : u < 1) :
     (∀ j ≠ k, BelowFold (β j) (δ j * curve (δ k) (β k) u)) ∧
@@ -600,7 +635,7 @@ lemma sum_lowShare_lt_of_extreme (hδ : ∀ i, 0 < δ i) (hk : 1 < β k)
 /-! ### Finite equilibria in shares -/
 
 /-- A finite equilibrium: `z = 1 / ∑ θ` and the shares `s`. -/
-structure IsShareProfile (δ β : ι → ℝ) (z : ℝ) (s : ι → ℝ) : Prop where
+private structure IsShareProfile (δ β : ι → ℝ) (z : ℝ) (s : ι → ℝ) : Prop where
   /-- The total is finite. -/
   pos : 0 < z
   /-- The shares add up to one. -/
@@ -613,34 +648,35 @@ namespace IsShareProfile
 variable {z z' : ℝ} {s s' : ι → ℝ}
 
 omit [DecidableEq ι] in
-lemma belowFold (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) (i : ι) :
+private lemma belowFold (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) (i : ι) :
     BelowFold (β i) (δ i * z) :=
   ((h.isShare i).belowFold_and (mul_pos (hδ i) h.pos)).1
 
 omit [DecidableEq ι] in
-lemma upper (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) {i : ι}
+private lemma upper (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) {i : ι}
     (hi : s i ≠ lowShare (β i) (δ i * z)) :
     1 < β i ∧ s i + lowShare (β i) (δ i * z) = 1 + 2 * (δ i * z) ∧ 1 / 2 < s i :=
   ((h.isShare i).belowFold_and (mul_pos (hδ i) h.pos)).2.resolve_left hi
 
 omit [DecidableEq ι] in
-lemma add_le_one (h : IsShareProfile δ β z s) {i j : ι} (hij : i ≠ j) : s i + s j ≤ 1 := by
+private lemma add_le_one (h : IsShareProfile δ β z s) {i j : ι} (hij : i ≠ j) : s i + s j ≤ 1 := by
   classical
   rw [← h.sum_eq, ← sum_pair (f := s) hij]
   exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun l _ _ ↦ (h.isShare l).1
 
 omit [DecidableEq ι] in
-lemma eq_lowShare_of_ne (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i)
+private lemma eq_lowShare_of_ne (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i)
     (hk : s k ≠ lowShare (β k) (δ k * z)) {j : ι} (hj : j ≠ k) :
     s j = lowShare (β j) (δ j * z) := by
   classical
   by_contra hne
   linarith [(h.upper hδ hk).2.2, (h.upper hδ hne).2.2, h.add_le_one hj]
 
-lemma sum_erase (h : IsShareProfile δ β z s) (k : ι) : ∑ j ∈ univ.erase k, s j = 1 - s k := by
+private lemma sum_erase (h : IsShareProfile δ β z s) (k : ι) :
+    ∑ j ∈ univ.erase k, s j = 1 - s k := by
   rw [sum_erase_eq_sub (mem_univ k), h.sum_eq]
 
-lemma sum_erase_lowShare (h : IsShareProfile δ β z s)
+private lemma sum_erase_lowShare (h : IsShareProfile δ β z s)
     (hs : ∀ j ≠ k, s j = lowShare (β j) (δ j * z)) :
     ∑ j ∈ univ.erase k, lowShare (β j) (δ j * z) = 1 - s k := by
   rw [← h.sum_erase]
@@ -652,7 +688,7 @@ variable {z z' : ℝ} {s s' : ι → ℝ}
 
 omit [DecidableEq ι] in
 /-- Two profiles with every share on the lower root are equal. -/
-lemma eq_of_forall_lowShare (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
+private lemma eq_of_forall_lowShare (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
     (h : IsShareProfile δ β z s) (h' : IsShareProfile δ β z' s')
     (hs : ∀ j, s j = lowShare (β j) (δ j * z)) (hs' : ∀ j, s' j = lowShare (β j) (δ j * z')) :
     z = z' := by
@@ -682,7 +718,7 @@ lemma eq_of_forall_lowShare (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
 
 omit [DecidableEq ι] in
 /-- Two different traders cannot be on their upper roots in two profiles. -/
-lemma false_of_two_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
+private lemma false_of_two_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
     (h' : IsShareProfile δ β z' s') {k m : ι} (hkm : k ≠ m) (hzz : z ≤ z')
     (hk : s k ≠ lowShare (β k) (δ k * z)) (hm : s' m ≠ lowShare (β m) (δ m * z')) : False := by
   classical
@@ -730,7 +766,7 @@ lemma false_of_two_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
 
 omit [DecidableEq ι] in
 /-- Two profiles in which only `k` may be on its upper root are equal if it is there in one. -/
-lemma eq_of_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
+private lemma eq_of_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
     (h' : IsShareProfile δ β z' s') (hk : s k ≠ lowShare (β k) (δ k * z))
     (hs' : ∀ j ≠ k, s' j = lowShare (β j) (δ j * z')) : z = z' ∧ s k = s' k := by
   classical
@@ -776,7 +812,7 @@ lemma eq_of_upper (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s)
 
 omit [DecidableEq ι] in
 /-- There is at most one finite equilibrium. -/
-theorem IsShareProfile.unique (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
+private theorem IsShareProfile.unique (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
     (h : IsShareProfile δ β z s) (h' : IsShareProfile δ β z' s') : z = z' ∧ s = s' := by
   classical
   have main : ∀ {z z' : ℝ} {s s' : ι → ℝ} {k : ι}, IsShareProfile δ β z s →
@@ -803,7 +839,7 @@ theorem IsShareProfile.unique (hδ : ∀ i, 0 < δ i) (hβ : ∑ i, β i = 1)
   exact ⟨hzz, funext fun j ↦ by rw [hu, hu', hzz]⟩
 
 /-- A trader who can report `∞` excludes every finite equilibrium. -/
-lemma false_of_extreme (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s) (hk : 1 < β k)
+private lemma false_of_extreme (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s) (hk : 1 < β k)
     (hC : ∑ j ∈ univ.erase k, δ j * max (1 + β j) 0 ≤ δ k * (β k - 1)) : False := by
   by_cases hsk : s k = lowShare (β k) (δ k * z)
   swap
@@ -834,6 +870,8 @@ lemma false_of_extreme (hδ : ∀ i, 0 < δ i) (h : IsShareProfile δ β z s) (h
 /-! ### Existence of a finite equilibrium -/
 
 omit [DecidableEq ι] in
+/-- When the beta of one of at least two traders is below two, another trader has a beta above `-1`,
+and so reports a positive tolerance. -/
 lemma exists_ne_neg_one_lt (hcard : 2 ≤ Fintype.card ι) (hβ : ∑ i, β i = 1) {i : ι}
     (hi : β i < 2) : ∃ j ≠ i, -1 < β j := by
   classical
@@ -848,14 +886,14 @@ lemma exists_ne_neg_one_lt (hcard : 2 ≤ Fintype.card ι) (hβ : ∑ i, β i = 
   linarith
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma continuous_sum_lowShare (t : Finset ι) :
+private lemma continuous_sum_lowShare (t : Finset ι) :
     Continuous fun z ↦ ∑ j ∈ t, lowShare (β j) (δ j * z) := by
   unfold lowShare
   fun_prop
 
 omit [DecidableEq ι] in
 /-- A total of one on the lower roots is an equilibrium. -/
-lemma isShareProfile_lowShare (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
+private lemma isShareProfile_lowShare (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
     (hβ : ∑ i, β i = 1) (hz : 0 < z) (hF : ∀ i, BelowFold (β i) (δ i * z))
     (hsum : ∑ i, lowShare (β i) (δ i * z) = 1) :
     IsShareProfile δ β z fun i ↦ lowShare (β i) (δ i * z) := by
@@ -873,7 +911,7 @@ lemma isShareProfile_lowShare (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < 
 
 omit [DecidableEq ι] in
 /-- The lower roots reach a total of one below `z₁`, or `z₁` itself. -/
-lemma exists_of_one_le_sum (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
+private lemma exists_of_one_le_sum (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
     (hβ : ∑ i, β i = 1) {z₁ : ℝ} (hz₁ : 0 ≤ z₁) (hF : ∀ i, BelowFold (β i) (δ i * z₁))
     (h1 : 1 ≤ ∑ i, lowShare (β i) (δ i * z₁)) : ∃ z s, IsShareProfile δ β z s := by
   classical
@@ -889,7 +927,7 @@ lemma exists_of_one_le_sum (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ 
     (fun i hi ↦ (mul_le_mul_of_nonneg_left hz.2 (hδ i).le).trans (hF i hi)) hsum⟩
 
 /-- If no trader can report `∞`, there is a finite equilibrium. -/
-lemma exists_isShareProfile (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
+private lemma exists_isShareProfile (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ i)
     (hβ : ∑ i, β i = 1)
     (hC : ∀ k, 1 < β k → δ k * (β k - 1) < ∑ j ∈ univ.erase k, δ j * max (1 + β j) 0) :
     ∃ z s, IsShareProfile δ β z s := by
@@ -1069,7 +1107,7 @@ lemma exists_isShareProfile (hcard : 2 ≤ Fintype.card ι) (hδ : ∀ i, 0 < δ
 
 /-! ### From shares to reports -/
 
-lemma eq_bestResponse_iff_isShare {δ β T s : ℝ} (hδ : 0 < δ) (hT : 0 < T) (hs : 0 ≤ s)
+private lemma eq_bestResponse_iff_isShare {δ β T s : ℝ} (hδ : 0 < δ) (hT : 0 < T) (hs : 0 ≤ s)
     (hs1 : s < 1) :
     ENNReal.ofReal (s * T) = bestResponse δ β (ENNReal.ofReal (T * (1 - s)))
       ↔ IsShare β (δ / T) s := by
@@ -1109,11 +1147,7 @@ lemma eq_bestResponse_iff_isShare {δ β T s : ℝ} (hδ : 0 < δ) (hT : 0 < T) 
     nlinarith [mul_pos (div_pos hδ hT) (sub_pos.2 hs1),
       mul_nonneg (sub_pos.2 hs1).le (sub_pos.2 hs1).le]
 
-lemma sum_erase_ofReal {f : ι → ℝ} (hf : ∀ i, 0 ≤ f i) (i : ι) :
-    ∑ j ∈ univ.erase i, ENNReal.ofReal (f j) = ENNReal.ofReal (∑ j ∈ univ.erase i, f j) :=
-  (ENNReal.ofReal_sum_of_nonneg fun j _ ↦ hf j).symm
-
-lemma IsShareProfile.isEquilibrium (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) :
+private lemma IsShareProfile.isEquilibrium (h : IsShareProfile δ β z s) (hδ : ∀ i, 0 < δ i) :
     IsEquilibrium δ β fun i ↦ ENNReal.ofReal (s i / z) := by
   have hz := h.pos
   have hf : ∀ i, 0 ≤ s i / z := fun i ↦ div_nonneg (h.isShare i).1 hz.le
@@ -1124,12 +1158,12 @@ lemma IsShareProfile.isEquilibrium (h : IsShareProfile δ β z s) (hδ : ∀ i, 
   have e2 : ∑ j ∈ univ.erase i, s j / z = 1 / z * (1 - s i) := by
     rw [← sum_div, h.sum_erase]
     ring
-  rw [sum_erase_ofReal hf, e1, e2,
+  rw [← ENNReal.ofReal_sum_of_nonneg fun j _ ↦ hf j, e1, e2,
     eq_bestResponse_iff_isShare (hδ i) (one_div_pos.2 hz) (h.isShare i).1 (h.isShare i).2.1,
     div_div_eq_mul_div, div_one]
   exact h.isShare i
 
-lemma IsEquilibrium.exists_isShareProfile {θ : ι → ℝ≥0∞} (h : IsEquilibrium δ β θ)
+private lemma IsEquilibrium.exists_isShareProfile {θ : ι → ℝ≥0∞} (h : IsEquilibrium δ β θ)
     (hδ : ∀ i, 0 < δ i) (hfin : ∀ i, θ i ≠ ∞) :
     ∃ z s, IsShareProfile δ β z s ∧ θ = fun i ↦ ENNReal.ofReal (s i / z) := by
   set f : ι → ℝ := fun i ↦ (θ i).toReal with hf
@@ -1142,7 +1176,7 @@ lemma IsEquilibrium.exists_isShareProfile {θ : ι → ℝ≥0∞} (h : IsEquili
     rwa [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ hf0 i, ENNReal.ofReal_pos] at this
   have hrest : ∀ i, ∑ j ∈ univ.erase i, θ j = ENNReal.ofReal (T - f i) := fun i ↦ by
     simp_rw [hθ]
-    rw [sum_erase_ofReal hf0, sum_erase_eq_sub (mem_univ i)]
+    rw [← ENNReal.ofReal_sum_of_nonneg fun j _ ↦ hf0 j, sum_erase_eq_sub (mem_univ i)]
   have hlt : ∀ i, f i < T := by
     intro i
     by_contra hc
@@ -1164,26 +1198,26 @@ lemma IsEquilibrium.exists_isShareProfile {θ : ι → ℝ≥0∞} (h : IsEquili
 /-! ### Extreme equilibria -/
 
 /-- The profile in which `k` reports `∞` and the others respond to it. -/
-noncomputable def extremeReport (δ β : ι → ℝ) (k : ι) : ι → ℝ≥0∞ :=
+private noncomputable def extremeReport (δ β : ι → ℝ) (k : ι) : ι → ℝ≥0∞ :=
   Function.update (fun j ↦ ENNReal.ofReal (δ j * max (1 + β j) 0)) k ∞
 
-lemma bestResponse_top {δ β : ℝ} (hδ : 0 ≤ δ) :
+private lemma bestResponse_top {δ β : ℝ} (hδ : 0 ≤ δ) :
     bestResponse δ β ∞ = ENNReal.ofReal (δ * max (1 + β) 0) := by
   rw [bestResponse, ite_eq_left rfl, mul_max_of_nonneg _ _ hδ, mul_zero, ENNReal.ofReal_max,
     ENNReal.ofReal_zero, max_eq_left zero_le]
 
-lemma sum_erase_extremeReport (hδ : ∀ i, 0 < δ i) (k : ι) :
+private lemma sum_erase_extremeReport (hδ : ∀ i, 0 < δ i) (k : ι) :
     ∑ j ∈ univ.erase k, extremeReport δ β k j
       = ENNReal.ofReal (∑ j ∈ univ.erase k, δ j * max (1 + β j) 0) := by
-  rw [← sum_erase_ofReal fun j ↦ mul_nonneg (hδ j).le (le_max_right _ _)]
+  rw [ENNReal.ofReal_sum_of_nonneg fun j _ ↦ mul_nonneg (hδ j).le (le_max_right _ _)]
   exact sum_congr rfl fun j hj ↦ Function.update_of_ne (ne_of_mem_erase hj) _ _
 
-lemma sum_erase_extremeReport_of_ne {j : ι} (hj : j ≠ k) :
+private lemma sum_erase_extremeReport_of_ne {j : ι} (hj : j ≠ k) :
     ∑ i ∈ univ.erase j, extremeReport δ β k i = ∞ :=
   ENNReal.sum_eq_top.2 ⟨k, mem_erase.2 ⟨hj.symm, mem_univ k⟩, Function.update_self ..⟩
 
 /-- A trader reports `∞` in equilibrium only if the others report it and `k` can afford it. -/
-lemma IsEquilibrium.eq_extremeReport {θ : ι → ℝ≥0∞} (h : IsEquilibrium δ β θ)
+private lemma IsEquilibrium.eq_extremeReport {θ : ι → ℝ≥0∞} (h : IsEquilibrium δ β θ)
     (hδ : ∀ i, 0 < δ i) (hcard : 2 ≤ Fintype.card ι) (hβ : ∑ i, β i = 1) (hk : θ k = ∞) :
     θ = extremeReport δ β k ∧ 1 < β k ∧
       ∑ j ∈ univ.erase k, δ j * max (1 + β j) 0 ≤ δ k * (β k - 1) := by
@@ -1219,7 +1253,7 @@ lemma IsEquilibrium.eq_extremeReport {θ : ι → ℝ≥0∞} (h : IsEquilibrium
     linarith [div_pos h0 (hδ k), not_lt.1 h2]
   exact ⟨hθ, hC.2, hC.1⟩
 
-lemma isEquilibrium_extremeReport (hδ : ∀ i, 0 < δ i) (hk : 1 < β k)
+private lemma isEquilibrium_extremeReport (hδ : ∀ i, 0 < δ i) (hk : 1 < β k)
     (hC : ∑ j ∈ univ.erase k, δ j * max (1 + β j) 0 ≤ δ k * (β k - 1)) :
     IsEquilibrium δ β (extremeReport δ β k) := by
   have htop : extremeReport δ β k k = ∞ := Function.update_self ..

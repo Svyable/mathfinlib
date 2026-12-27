@@ -2644,6 +2644,52 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The budget is an inequality, both for the market with costs and for the market without spread. The price X need not be adapted or a semimartingale: the two budgets are pathwise integrals. Lives in MathFinLib/Pricing/ProportionalCosts.lean. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-prospect-value-parameter-boundary",
+      "name": "On the Boundary of the Parameter Range a Behavioural Investor Has an Infinite Value",
+      "domain": "mathematical_finance",
+      "description": "An investor of cumulative prospect theory has the utilities x^(1/4) of gains and x^(1/2) of losses and distorts probabilities by p^(1/2) and p, so that α < β and α/γ = β/δ for the four powers. There is a market with two dates, bounded price increments and uniform no-arbitrage in which some holding in the second period has finite distorted losses and infinite distorted gains, and bounded holdings have values above every bound. So the conditions α < β and α/γ ≤ β/δ, known to be necessary, are not sufficient. The market is the one with which Carassus and Rásonyi show that the second condition is necessary. Whether α < β and α/γ < β/δ suffice is not treated.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped ENNReal\n\n/-- The powers `α = 1/4`, `β = 1/2` of the utilities and `γ = 1/2`, `δ = 1` of the distortions satisfy\n`α < β` and `α / γ = β / δ`. In some market with two dates, bounded increments and uniform\nno-arbitrage, a holding `θ` in the second period has finite distorted losses and infinite distorted\ngains, and bounded holdings have values above every natural number. -/\ntheorem prospect_value_infinite_at_parameter_boundary :\n    ∃ (P : Measure (ℝ × ℝ)) (_ : IsProbabilityMeasure P)\n      (𝓕 : Filtration ℕ (inferInstance : MeasurableSpace (ℝ × ℝ))) (ΔS : ℕ → ℝ × ℝ → ℝ),\n      let uGain : ℝ → ℝ := fun x ↦ x ^ (1 / 4 : ℝ)\n      let uLoss : ℝ → ℝ := fun x ↦ x ^ (1 / 2 : ℝ)\n      let wGain : ℝ → ℝ := fun p ↦ p ^ (1 / 2 : ℝ)\n      let wLoss : ℝ → ℝ := fun p ↦ p ^ (1 : ℝ)\n      (∀ t, Measurable[𝓕 t] (ΔS t)) ∧ (∀ t, ∀ᵐ ω ∂P, |ΔS t ω| ≤ 1) ∧\n      HasUniformNoArbitrageStep P 𝓕 ΔS 0 (1 / 2) (1 / 4) ∧\n      HasUniformNoArbitrageStep P 𝓕 ΔS 1 1 (1 / 2) ∧\n      IsPowerBoundedPreference (1 / 4) (1 / 2) (1 / 2) 1 uGain uLoss wGain wLoss ∧\n      (∃ θ : ℝ × ℝ → ℝ, Measurable[𝓕 1] θ ∧\n        prospectPart P wLoss uLoss (fun ω ↦ max (-(θ ω * ΔS 2 ω)) 0) < ∞ ∧\n        prospectPart P wGain uGain (fun ω ↦ max (θ ω * ΔS 2 ω) 0) = ∞) ∧\n      ∀ M : ℕ, ∃ θ : ℝ × ℝ → ℝ, Measurable[𝓕 1] θ ∧ (∃ C, ∀ ω, |θ ω| ≤ C) ∧\n        prospectPart P wLoss uLoss (fun ω ↦ max (-(θ ω * ΔS 2 ω)) 0) < ∞ ∧\n        prospectPart P wGain uGain (fun ω ↦ max (θ ω * ΔS 2 ω) 0) < ∞ ∧\n        prospectPart P wLoss uLoss (fun ω ↦ max (-(θ ω * ΔS 2 ω)) 0) + M <\n          prospectPart P wGain uGain (fun ω ↦ max (θ ω * ΔS 2 ω) 0) :=\n  exists_prospectPart_gain_eq_top_at_parameter_boundary"
+      },
+      "metadata": {
+        "reference": "M. Rásonyi and J. G. Rodríguez-Villarreal, Optimal investment under behavioural criteria: a dual approach, Banach Center Publications 104 (2015); arXiv:1405.3812v2, p. 4, before Theorem 3.2",
+        "citations": [
+          {
+            "key": "RasonyiRodriguezVillarreal2015",
+            "locator": "p. 4 of arXiv v2, before Theorem 3.2: whether the two conditions are sufficient"
+          },
+          {
+            "key": "CarassusRasonyi2015",
+            "locator": "Section 3 (arXiv:1107.1617v3): the market of the example, used there for α/γ > β/δ"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It answers MF-OP-051 on the boundary α/γ = β/δ only; the record stays open for α/γ < β/δ. Lives in MathFinLib/Choice/Portfolio/BehaviouralWellPosedness.lean. The first price increment is uniform on [−1, 1] and the second is ±1 with a fair independent sign, zero capital and zero benchmark, as in Carassus and Rásonyi. The investor holds 16^m shares in the second period with probability of order 4^(−m) m^(−3/2), read off the first increment. prospectPart is one side of the value, the distorted tail integral with values in [0, ∞]; without distortion it is an expected utility (prospectPart_id_eq_expectedUtility). Uniform no-arbitrage in each period gives no arbitrage in the sense of the fundamental theorem (noArbitrage_of_hasUniformNoArbitrageStep). LIMITS: one choice of the four powers, one asset and two dates. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-thin-market-equilibrium-unique",
+      "name": "The Thin Risk-Sharing Market Has Exactly One Nash Equilibrium",
+      "domain": "mathematical_finance",
+      "description": "Finitely many traders, at least two, have risk tolerances δ_i > 0 and pre-transaction betas β_i that sum to one, and each reports a tolerance in [0, ∞]. There is exactly one profile of reports with a positive total in which every report is the best response to the total of the others, for all betas. Anthropelos, Kardaras and Vichos proved it when at most one beta exceeds one and conjectured the general case. The best response is given by their formula. The equilibrium prices and allocations, and the case of no aggregate exposure, are not treated.",
+      "code": {
+        "lean": "import MathFinLib.Risk.ThinRiskSharing\n\nopen Finset MathFinLib\nopen scoped ENNReal\n\n/-- For risk tolerances `δ i > 0` and betas `β i` that sum to `1` there is exactly one profile `θ` of\nreports with a positive total in which every report is the best response `best (δ i) (β i)` to the\ntotal of the others. -/\ntheorem thin_market_equilibrium_unique {ι : Type*} [Fintype ι]\n    [DecidableEq ι] (hcard : 2 ≤ Fintype.card ι) (δ β : ι → ℝ) (hδ : ∀ i, 0 < δ i)\n    (hβ : ∑ i, β i = 1) :\n    let best (δ β : ℝ) (T : ℝ≥0∞) : ℝ≥0∞ :=\n      if T = ∞ then ENNReal.ofReal (δ * (1 + β))\n      else if T = 0 then ∞\n      else if β ≤ -1 then 0\n      else if β < 1 + T.toReal / δ then\n        ENNReal.ofReal (δ * T.toReal * (1 + β) / (T.toReal + δ * (1 - β)))\n      else ∞\n    ∃! θ : ι → ℝ≥0∞, 0 < ∑ i, θ i ∧ ∀ i, θ i = best (δ i) (β i) (∑ j ∈ univ.erase i, θ j) := by\n  obtain ⟨θ, h, hu⟩ := ThinMarket.existsUnique_isEquilibrium hcard hδ hβ\n  exact ⟨θ, ⟨h.total_pos, h.eq_bestResponse⟩, fun θ' h' ↦ hu θ' ⟨h'.1, h'.2⟩⟩"
+      },
+      "metadata": {
+        "reference": "M. Anthropelos, C. Kardaras and G. Vichos, Effective risk aversion in thin risk-sharing markets, Mathematical Finance 30(4) (2020), Theorem 3.4 and the footnote to it; arXiv:1707.05096v2",
+        "citations": [
+          {
+            "key": "AnthropelosKardarasVichos2020",
+            "locator": "Definition 3.1 and Theorem 3.4; the general case is the conjecture in the footnote (footnote 3 of arXiv v2). The proof here is not from the paper"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-087, whose pinned statement is Catedra/MF_OP_087/Challenge.lean. Lives in MathFinLib/Risk/ThinRiskSharing.lean. The best response is the source's (2.3) for a finite positive total of the others and (2.6) for an infinite one; at the total 0 it is ∞ for every beta, which the source sets for β > 1, and in an equilibrium only such a trader faces the total 0 (IsEquilibrium.one_lt_of_others_eq_zero). With one normal security and exponential utilities the best response is proved to be the unique maximiser of the trader's certainty equivalent (forall_neg_entropicRisk_postTradePosition_le_iff). So in an equilibrium no trader gains by another report when the others report a finite positive total (IsEquilibrium.neg_entropicRisk_postTradePosition_le). LIMITS: the derivation from the market is for one security; prices, allocations and the comparison with the competitive equilibrium are not treated. Axioms-clean."
+      }
     }
   ]
 }

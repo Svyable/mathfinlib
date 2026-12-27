@@ -24,6 +24,32 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Four questions of the catalogue (2026-12-26)
+
+- `mf-realized-variance-order-fails` (`benchmarks/jumps_and_variance_swaps.json`, `full`). Keller-Ressel
+  and Griessler prove that realized variance dominates quadratic variation in increasing convex order when
+  the jumps are symmetric, and suggest the same for asymmetric jumps (arXiv:1103.2310v2, Section 6). The
+  entry gives, for every number of periods, a Poisson model in which a call on realized variance is worth
+  less. This solves MF-OP-040 (`Catedra/MF_OP_040/`). Limits: the jumps have one sign and their size
+  depends on the number of periods.
+- `mf-thin-market-equilibrium-unique` (`benchmarks/portfolio_and_performance.json`, `full`). Traders report
+  a risk tolerance that need not be the true one. Anthropelos, Kardaras and Vichos conjecture that there
+  is always exactly one Nash equilibrium, and prove it when at most one beta exceeds one
+  (arXiv:1707.05096v2). The entry proves the conjecture. This solves MF-OP-087 (`Catedra/MF_OP_087/`).
+  Limits: prices and allocations are not treated, and the best response is derived from the market for one
+  security.
+- `mf-integrable-trade-decomposition-fails` (`benchmarks/no_arbitrage.json`, `full`). Jacka, Berkaoui and
+  Warren conjecture that integrable claims under transaction costs split into integrable trades
+  (arXiv:math/0602178v3, Problem 4.17). The entry gives a market in which a bounded claim does not. Limits:
+  one market and the weight one. Whether the closures agree is open, and MF-OP-075 now asks that.
+- `mf-prospect-value-parameter-boundary` (`benchmarks/portfolio_and_performance.json`, `full`). Two
+  conditions on the powers of a behavioural investor are necessary for a finite value, and Rásonyi and
+  Rodríguez-Villarreal ask whether they are sufficient (arXiv:1405.3812v2, p. 4). The entry shows that they
+  are not on the boundary α/γ = β/δ, in the market which Carassus and Rásonyi use for the necessity. Limits:
+  one choice of the powers. The strict inequality is open, and MF-OP-051 now asks that.
+
+The two pinned statements were committed before the proofs were recorded.
+
 ## The primary loss of one claim and the excess loss of another (2026-12-25)
 
 `mf-split-loss-correlation` (`benchmarks/actuarial.json`, `full`). Experience rating splits a claim at a

@@ -396,6 +396,7 @@ key = "choice/equilibrium"
 title = "Equilibrium"
 blurb = "CAPM, factor models, the stochastic discount factor"
 modules = [
+  "MathFinLib.Risk.ThinRiskSharing",
   "MathFinLib.Choice.Portfolio.CAPM", "MathFinLib.Choice.Portfolio.CAPMEquilibrium",
   "MathFinLib.Choice.Portfolio.SingleIndexModel",
   "MathFinLib.Choice.Portfolio.ArbitragePricingTheory",
@@ -414,6 +415,7 @@ modules = [
   "MathFinLib.Choice.Performance.Kelly", "MathFinLib.Choice.Performance.KellyNumeraire",
   "MathFinLib.Choice.Utility.FiniteLogUtility", "MathFinLib.Choice.Utility.FiniteDynamicUtility",
   "MathFinLib.Choice.Portfolio.MertonPortfolio",
+  "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
 ]
 subjects = ["MSC 91G10", "MSC 49L20"]
 landmarks = [

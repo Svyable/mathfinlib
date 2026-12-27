@@ -1082,6 +1082,8 @@ public import MathFinLib.Models.Jumps.JumpDiffusionMoments
 -- to the jump bias; Black–Scholes (Brownian motion) is a corollary on the process, and Merton's
 -- Gaussian jumps a corollary at the level of the law (log contract against Var[Y]/τ)
 public import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap
+-- With asymmetric jumps the convex order of realized over quadratic variation fails, MF-OP-040
+public import MathFinLib.Models.Jumps.RealizedVarianceOrder
 public import MathFinLib.Models.Bachelier.Bachelier
 public import MathFinLib.Models.Bachelier.BachelierSpread
 public import MathFinLib.Models.Bachelier.BachelierGreeks
@@ -1696,6 +1698,10 @@ public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.PosSemidefCauchySchwarz
 -- Merton's portfolio problem: the constant fraction is optimal among all adapted strategies
 public import MathFinLib.Choice.Portfolio.MertonPortfolio
+-- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
+public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
+-- The thin risk-sharing market has exactly one Nash equilibrium, MF-OP-087
+public import MathFinLib.Risk.ThinRiskSharing
 public import MathFinLib.Choice.Performance.Ratios
 public import MathFinLib.Choice.Performance.RatiosExtended
 public import MathFinLib.Choice.Performance.BacktestStatistics
@@ -1945,3 +1951,6 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentatio
 public import MathFinLib.Pricing.CovarianceMarket
 public import MathFinLib.Pricing.Duality.SupportingPrice
 public import MathFinLib.Pricing.ProportionalCosts
+-- Bid-ask matrices and solvency cones; integrable claims need not split into integrable trades, part
+-- of MF-OP-075
+public import MathFinLib.Pricing.BidAskDecomposition

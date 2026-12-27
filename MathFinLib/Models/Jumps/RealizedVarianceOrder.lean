@@ -10,6 +10,7 @@ public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Jumps.PoissonPgf
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
 public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Pricing.Market
 
 /-!
 # A call on realized variance can be cheaper than the call on quadratic variation
@@ -39,10 +40,14 @@ partitions, and the order of predictable quadratic variation are not treated.
 ## Main definitions
 
 * `poissonLogPrice`: the compensated Poisson log price `a N_t − Λ (e^a − 1) t`.
+* `poissonMarket`: the market with the price `e^X` and the constant numéraire `1`.
 
 ## Main results
 
+* `isCadlag_poissonLogPrice`, `indep_increment_poissonLogPrice`, `map_increment_poissonLogPrice`:
+  the log price is a Lévy process.
 * `martingale_exp_poissonLogPrice`: the price `e^X` is a martingale.
+* `isPricingMeasure_poissonMarket`: the reference measure prices the market.
 * `tendstoInMeasure_sum_sq_increment_poissonLogPrice`: the quadratic variation is `a² N_T`.
 * `integral_call_realizedVariance_lt_integral_call_quadraticVariation`: the call on realized
   variance is strictly cheaper.
@@ -52,7 +57,7 @@ partitions, and the order of predictable quadratic variation are not treated.
 ## References
 
 * [Keller-Ressel and Griessler, *Convex order of discrete, continuous and predictable quadratic
-  variation*][KellerResselGriessler2012], §6
+  variation*][KellerResselGriessler2014], §6
 
 ## Tags
 
@@ -91,6 +96,60 @@ private lemma integrable_comp_increment (hN : IsPoissonProcess N Λ P) {s t : �
   rw [← h.map_eq] at hf
   exact hf.comp_aemeasurable h.aemeasurable
 
+/-! ### The log price is a Lévy process -/
+
+/-- The log price starts at `0`. -/
+theorem poissonLogPrice_zero (hN : IsPoissonProcess N Λ P) (a : ℝ) (ω : Ω) :
+    poissonLogPrice a Λ N 0 ω = 0 := by
+  simp [poissonLogPrice, hN.zero]
+
+/-- The paths of the log price are càdlàg. -/
+theorem isCadlag_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) (ω : Ω) :
+    IsCadlag fun t ↦ poissonLogPrice a Λ N t ω :=
+  (isCadlag_comp_nat (hN.mono ω) (hN.rightCont ω) fun d ↦ a * d).sub
+    (by fun_prop : Continuous fun t : ℝ≥0 ↦ Λ * (Real.exp a - 1) * (t : ℝ)).isCadlag
+
+/-- The log price is adapted to the filtration of the counting process. -/
+theorem measurable_filtration_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) (t : ℝ≥0) :
+    Measurable[hN.filtration t] (poissonLogPrice a Λ N t) :=
+  ((measurable_from_nat (f := fun d ↦ (d : ℝ))).comp
+    (hN.measurable_filtration le_rfl)).const_mul a |>.sub_const _
+
+/-- An increment of the log price is a function of the increment of the counting process. -/
+private lemma poissonLogPrice_sub (hN : IsPoissonProcess N Λ P) (a : ℝ) {s t : ℝ≥0} (hst : s ≤ t) :
+    (fun ω ↦ poissonLogPrice a Λ N t ω - poissonLogPrice a Λ N s ω) =
+      (fun d : ℕ ↦ a * d - Λ * (Real.exp a - 1) * (t - s : ℝ≥0)) ∘ fun ω ↦ N t ω - N s ω := by
+  ext ω
+  simp only [poissonLogPrice, Function.comp_apply, Nat.cast_sub (hN.mono ω hst), NNReal.coe_sub hst]
+  ring
+
+/-- The increments of the log price are independent of the past. -/
+theorem indep_increment_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) {s t : ℝ≥0}
+    (hst : s ≤ t) :
+    Indep (MeasurableSpace.comap
+      (fun ω ↦ poissonLogPrice a Λ N t ω - poissonLogPrice a Λ N s ω) inferInstance)
+      (hN.filtration s) P := by
+  rw [poissonLogPrice_sub hN a hst, ← MeasurableSpace.comap_comp]
+  exact indep_of_indep_of_le_left (hN.indep_increment hst)
+    (MeasurableSpace.comap_mono measurable_from_nat.comap_le)
+
+/-- The increments of the log price are stationary. -/
+theorem map_increment_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) (s h : ℝ≥0) :
+    P.map (fun ω ↦ poissonLogPrice a Λ N (s + h) ω - poissonLogPrice a Λ N s ω) =
+      P.map (poissonLogPrice a Λ N h) := by
+  have hmap {s t : ℝ≥0} (hst : s ≤ t) :
+      P.map (fun ω ↦ poissonLogPrice a Λ N t ω - poissonLogPrice a Λ N s ω) =
+        (poissonMeasure (Λ * (t - s))).map
+          fun d : ℕ ↦ a * d - Λ * (Real.exp a - 1) * (t - s : ℝ≥0) := by
+    have hm : Measurable fun ω ↦ N t ω - N s ω := (hN.measurable t).sub (hN.measurable s)
+    rw [poissonLogPrice_sub hN a hst, ← Measure.map_map measurable_from_nat hm,
+      hN.map_increment hst]
+  have h0 : poissonLogPrice a Λ N h =
+      fun ω ↦ poissonLogPrice a Λ N h ω - poissonLogPrice a Λ N 0 ω := by
+    ext ω
+    rw [poissonLogPrice_zero hN, sub_zero]
+  rw [h0, hmap le_self_add, hmap zero_le, add_tsub_cancel_left, tsub_zero]
+
 /-- **The price `e^X` is a martingale** for the filtration of the counting process. -/
 theorem martingale_exp_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) :
     Martingale (fun t ω ↦ Real.exp (poissonLogPrice a Λ N t ω)) hN.filtration P := by
@@ -120,6 +179,30 @@ theorem martingale_exp_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) 
     rw [PoissonPgf.integral_pow_poissonMeasure, NNReal.coe_mul, NNReal.coe_sub hst]
     congr 1
     ring
+
+/-- **The compensated Poisson market**: the information of the counting process, one asset with the
+price `e^X` and the constant numéraire `1`. -/
+noncomputable def poissonMarket (hN : IsPoissonProcess N Λ P) (a : ℝ) : Market Unit Ω where
+  P := P
+  𝓕 := hN.filtration
+  asset _ t ω := Real.exp (poissonLogPrice a Λ N t ω)
+  numeraire _ _ := 1
+  numeraire_pos _ _ := one_pos
+  asset_adapted _ t := (measurable_filtration_poissonLogPrice hN a t).exp.stronglyMeasurable
+  numeraire_adapted _ := stronglyMeasurable_const
+
+/-- **The reference measure is a pricing measure of the compensated Poisson market**, up to every
+date. -/
+theorem isPricingMeasure_poissonMarket (hN : IsPoissonProcess N Λ P) (a : ℝ) (T : ℝ≥0) :
+    (poissonMarket hN a).IsPricingMeasure T P := by
+  have := hN.isProbabilityMeasure
+  refine .of_isEquivProbMeasure ⟨this, .rfl, .rfl⟩ fun i ↦ ?_
+  have h : (fun t ↦ (poissonMarket hN a).deflated i (min t T)) =
+      fun t ω ↦ Real.exp (poissonLogPrice a Λ N (min t T) ω) := by
+    ext t ω
+    simp [Market.deflated, poissonMarket]
+  rw [h]
+  exact martingale_min_of_martingale (martingale_exp_poissonLogPrice hN a) T
 
 /-- The log price is square-integrable. -/
 theorem memLp_two_poissonLogPrice (hN : IsPoissonProcess N Λ P) (a : ℝ) (t : ℝ≥0) :

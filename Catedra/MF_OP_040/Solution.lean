@@ -44,39 +44,12 @@ theorem MathFinLibFrontier.exists_levy_realized_variance_order_fails (n : ℕ) (
       ∫ ω, f (∑ k ∈ Finset.range n, (X (k + 1) ω - X k ω) ^ 2) ∂P < ∫ ω, f (Q ω) ∂P := by
   obtain ⟨P, N, a, hN, f, -, hmart, hL2, hQ, hconv, hmono, hi, hi', hlt⟩ :=
     MathFinLib.exists_call_realizedVariance_lt_call_quadraticVariation hn
-  have := hN.isProbabilityMeasure
-  set c : ℝ := ((1 / 2 : ℝ≥0) : ℝ) * (Real.exp a - 1) with hc
-  have hinc {s t : ℝ≥0} (hst : s ≤ t) :
-      (fun ω ↦ MathFinLib.poissonLogPrice a (1 / 2) N t ω -
-        MathFinLib.poissonLogPrice a (1 / 2) N s ω) =
-      (fun d : ℕ ↦ a * d - c * (t - s : ℝ≥0)) ∘ fun ω ↦ N t ω - N s ω := by
-    ext ω
-    simp only [MathFinLib.poissonLogPrice, Function.comp_apply, Nat.cast_sub (hN.mono ω hst),
-      NNReal.coe_sub hst, ← hc]
-    ring
-  have hcast (ω : ℝ≥0 → ℝ) : Monotone fun s ↦ (N s ω : ℝ) := fun _ _ h ↦
-    Nat.cast_le.2 (hN.mono ω h)
-  refine ⟨P, this, hN.filtration, MathFinLib.poissonLogPrice a (1 / 2) N, fun ω ↦ a ^ 2 * N n ω, f,
-    fun ω ↦ by simp [MathFinLib.poissonLogPrice, hN.zero], fun ω t ↦ ?_, fun ω t ↦ ?_, fun t ↦ ?_,
-    fun s t hst ↦ ?_, fun s h ↦ ?_, hL2, hmart, hQ, hconv, hmono, hi, hi', hlt⟩
-  · exact ((continuous_of_discreteTopology (f := (Nat.cast : ℕ → ℝ))).continuousAt
-      |>.comp_continuousWithinAt (hN.rightCont ω t)).const_mul a |>.sub (by fun_prop)
-  · exact ⟨_, (((hcast ω).tendsto_leftLim t).const_mul a).sub
-      ((by fun_prop : Continuous fun s : ℝ≥0 ↦ c * s).tendsto t |>.mono_left nhdsWithin_le_nhds)⟩
-  · exact ((measurable_from_nat (f := fun d ↦ (d : ℝ))).comp
-      (hN.measurable_filtration le_rfl)).const_mul a |>.sub_const _
-  · rw [hinc hst, ← MeasurableSpace.comap_comp]
-    exact indep_of_indep_of_le_left (hN.indep_increment hst)
-      (MeasurableSpace.comap_mono measurable_from_nat.comap_le)
-  · have h0 : MathFinLib.poissonLogPrice a (1 / 2) N h = fun ω ↦
-        MathFinLib.poissonLogPrice a (1 / 2) N h ω -
-          MathFinLib.poissonLogPrice a (1 / 2) N 0 ω := by
-      ext ω
-      simp [MathFinLib.poissonLogPrice, hN.zero]
-    have hmap {s t : ℝ≥0} (hst : s ≤ t) :
-        P.map (fun ω ↦ MathFinLib.poissonLogPrice a (1 / 2) N t ω -
-          MathFinLib.poissonLogPrice a (1 / 2) N s ω) =
-        (poissonMeasure (1 / 2 * (t - s))).map fun d : ℕ ↦ a * d - c * (t - s : ℝ≥0) := by
-      have hm : Measurable fun ω ↦ N t ω - N s ω := (hN.measurable t).sub (hN.measurable s)
-      rw [hinc hst, ← Measure.map_map measurable_from_nat hm, hN.map_increment hst]
-    rw [h0, hmap le_self_add, hmap zero_le, add_tsub_cancel_left, tsub_zero]
+  exact ⟨P, MathFinLib.IsPoissonProcess.isProbabilityMeasure hN,
+    MathFinLib.IsPoissonProcess.filtration hN, MathFinLib.poissonLogPrice a (1 / 2) N,
+    fun ω ↦ a ^ 2 * N n ω, f, MathFinLib.poissonLogPrice_zero hN a,
+    fun ω t ↦ continuousWithinAt_Ioi_iff_Ici.1
+      ((MathFinLib.isCadlag_poissonLogPrice hN a ω).isRightContinuous t),
+    fun ω ↦ (MathFinLib.isCadlag_poissonLogPrice hN a ω).tendsto_nhdsLT,
+    MathFinLib.measurable_filtration_poissonLogPrice hN a,
+    fun _ _ hst ↦ MathFinLib.indep_increment_poissonLogPrice hN a hst,
+    MathFinLib.map_increment_poissonLogPrice hN a, hL2, hmart, hQ, hconv, hmono, hi, hi', hlt⟩

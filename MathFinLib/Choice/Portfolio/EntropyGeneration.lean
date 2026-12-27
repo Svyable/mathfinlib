@@ -236,6 +236,9 @@ theorem weightEntropy_pair_le (p : ℝ) : weightEntropy ![p, 1-p] ≤ Real.log 2
 
 /-- At equal initial weights the sufficient two-asset threshold is log two. -/
 theorem weightEntropy_equal_pair : weightEntropy (fun _ : Fin 2 ↦ (1/2 : ℝ)) = Real.log 2 := by
-  simp [weightEntropy, Real.negMulLog]
+  have h : (fun _ : Fin 2 ↦ (1/2 : ℝ)) = ![(2 : ℝ)⁻¹, 1 - (2 : ℝ)⁻¹] := by
+    ext i
+    fin_cases i <;> norm_num
+  rw [h, weightEntropy_pair, Real.binEntropy_two_inv]
 
 end MathFinLib

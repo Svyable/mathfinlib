@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Pricing.AmericanPrice
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
-public import MathFinLib.Probability.Martingales.OptionalStopping
+public import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
 # Continuous-time American superhedges and martingale dual bounds
@@ -50,12 +50,14 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtrati
 private theorem stopped_mean [IsProbabilityMeasure P] (hN : Martingale N 𝓕 P)
     (hr : ∀ ω, IsRightContinuous (N · ω)) (h0 : N 0 =ᵐ[P] 0) (θ : StoppingRule 𝓕 T) :
     Integrable (fun ω ↦ N (θ.time ω) ω) P ∧ (∫ ω, N (θ.time ω) ω ∂P) = 0 := by
-  have he : MeasureTheory.stoppedProcess N (fun ω ↦ (θ.time ω : WithTop ℝ≥0)) T =
-      fun ω ↦ N (θ.time ω) ω := funext fun ω ↦ by
-    rw [stoppedProcess_coe, min_eq_right (θ.le_horizon ω)]
-  refine ⟨he ▸ (hN.stoppedProcess hr θ.stopping).integrable T, ?_⟩
-  rw [← he, hN.integral_stoppedProcess hr θ.stopping, integral_congr_ae h0]
-  simp
+  have hτ (ω : Ω) : (θ.time ω : WithTop ℝ≥0) ≤ T := WithTop.coe_le_coe.mpr (θ.le_horizon ω)
+  have he := hN.stoppedValue_ae_eq_condExp_of_le_const' hr θ.stopping hτ
+  change (fun ω ↦ N (θ.time ω) ω) =ᵐ[P] P[N T | θ.stopping.measurableSpace] at he
+  refine ⟨integrable_condExp.congr he.symm, ?_⟩
+  rw [integral_congr_ae he, integral_condExp θ.stopping.measurableSpace_le]
+  have hmean := hN.setIntegral_eq (zero_le (a := T)) MeasurableSet.univ
+  rw [setIntegral_univ, setIntegral_univ, integral_congr_ae h0] at hmean
+  simpa using hmean.symm
 
 private theorem mean_le_bound [IsProbabilityMeasure P] (hN : Martingale N 𝓕 P)
     (hr : ∀ ω, IsRightContinuous (N · ω)) (h0 : N 0 =ᵐ[P] 0)

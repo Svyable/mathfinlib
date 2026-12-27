@@ -124,20 +124,20 @@ noncomputable def securedRedemption (collateral : Payoff ι) (face : ℝ) (T : �
 theorem securedRedemption_add_residual (u : Payoff ι) (K : ℝ) (T : ℝ≥0) :
     (securedRedemption u K T).both (.pay T (u.call K)) ≈ .pay T u := by
   intro D s
-  simp only [securedRedemption, Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval]
-  rcases le_total (u.eval s) K with h | h
-  · simp [h, sub_nonpos.mpr h]
-  · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
-    ring
+  simp only [securedRedemption, Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval, ← mul_add]
+  congr 1
+  have h := max_sub_sub_right (u.eval s) K K
+  rw [sub_self] at h
+  linarith only [h, max_add_min (u.eval s) K]
 
 /-- Buying shortfall protection turns the secured claim into a fixed face payment. -/
 theorem securedRedemption_add_protection (u : Payoff ι) (K : ℝ) (T : ℝ≥0) :
     (securedRedemption u K T).both (.pay T (u.put K)) ≈ .pay T (.const K) := by
   intro D s
-  simp only [securedRedemption, Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval]
-  rcases le_total (u.eval s) K with h | h
-  · rw [min_eq_left h, max_eq_left (sub_nonneg.mpr h)]
-    ring
-  · simp [h, sub_nonpos.mpr h]
+  simp only [securedRedemption, Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval, ← mul_add]
+  congr 1
+  have h := max_sub_sub_right K (u.eval s) (u.eval s)
+  rw [sub_self] at h
+  linarith only [h, max_comm K (u.eval s), max_add_min (u.eval s) K]
 
 end MathFinLib.Contracts

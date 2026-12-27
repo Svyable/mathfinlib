@@ -540,6 +540,46 @@
         "formalization_status": "full",
         "formalization_scope": "Discrete mark-based funding over a specified holding period. Both legs use matching fixing and payment dates."
       }
+    },
+    {
+      "id": "mf-optimal-parallel-pool-route",
+      "name": "Unique Optimal Routing across Constant-Product Pools",
+      "domain": "mathematical_finance",
+      "description": "An order of any nonnegative size has a unique optimal split across a nonempty finite collection of positive-reserve constant-product pools with positive fee multipliers.",
+      "code": {
+        "lean": "import MathFinLib.Markets.DeFi.ParallelRouting\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\nopen Finset MathFinLib.Contracts\nvariable {κ : Type*} [Fintype κ] {x y γ a b : κ → ℝ}\n\ntheorem existsUnique_optimal_parallelRoute_benchmark [Nonempty κ] (hx : ∀ i, 0 < x i) (hy : ∀ i, 0 < y i)\n    (hγ : ∀ i, 0 < γ i) {total : ℝ} (ht : 0 ≤ total) :\n    ∃! a : κ → ℝ, (∀ i, 0 ≤ a i) ∧ (∑ i, a i) = total ∧\n      ∀ b : κ → ℝ, (∀ i, 0 ≤ b i) → (∑ i, b i) = total →\n        (∑ i, swapOutputWithFee (x i) (y i) (b i) (γ i)) ≤\n          ∑ i, swapOutputWithFee (x i) (y i) (a i) (γ i) :=\n  MathFinLib.DeFi.existsUnique_optimal_parallelRoute hx hy hγ ht\n"
+      },
+      "metadata": {
+        "reference": "AdamsZinsmeisterRobinson2020",
+        "citations": [
+          {
+            "key": "AdamsZinsmeisterRobinson2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The pools trade the same pair in parallel. The objective sums delivered output. A zero-sized order has the all-zero split."
+      }
+    },
+    {
+      "id": "mf-parallel-pool-marked-routing",
+      "name": "Marginal-Rate Certificate for Marked Parallel Pool Delivery",
+      "domain": "mathematical_finance",
+      "description": "The common marginal rate on used pools and its upper bound on unused pools certify the unique optimum for the discounted present value of their swap deliveries.",
+      "code": {
+        "lean": "import MathFinLib.Markets.DeFi.ParallelRouting\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\nopen Finset MathFinLib.Contracts\nvariable {κ : Type*} [Fintype κ] {x y γ a b : κ → ℝ}\n\ntheorem parallel_delivery_optimal_of_marginal_benchmark {ι : Type*} (i : ι) (T : ℝ≥0) (D : ℝ≥0 → ℝ)\n    (s : Scenario ι) (hD : 0 < D T) (hS : 0 < s i T)\n    (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j) (hγ : ∀ j, 0 < γ j)\n    (ha : ∀ j, 0 ≤ a j) (hb : ∀ j, 0 ≤ b j) (hbudget : ∑ j, b j = ∑ j, a j)\n    {rate : ℝ} (hrate : ∀ j, swapMarginal (x j) (y j) (a j) (γ j) ≤ rate ∧\n      (0 < a j → swapMarginal (x j) (y j) (a j) (γ j) = rate)) :\n    (\n      let pv := fun c : κ → ℝ ↦ ∑ j,\n        (swapDelivery i T (x j) (y j) (c j) (γ j)).pathPV D s\n      pv b ≤ pv a ∧ (pv b = pv a ↔ b = a)) :=\n  MathFinLib.DeFi.parallel_delivery_optimal_of_marginal i T D s hD hS hx hy hγ ha hb hbudget hrate\n"
+      },
+      "metadata": {
+        "reference": "AdamsZinsmeisterRobinson2020",
+        "citations": [
+          {
+            "key": "AdamsZinsmeisterRobinson2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One output token and delivery date, a common positive discount and mark, and nonnegative allocations with equal total input."
+      }
     }
   ]
 }

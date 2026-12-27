@@ -2730,6 +2730,26 @@
         "formalization_status": "full",
         "formalization_scope": "Additive generation in market units. Wealth is current entropy plus half the sum of reciprocal-weighted quadratic variations, divided by initial entropy."
       }
+    },
+    {
+      "id": "mf-multiplicative-portfolio-master-equation",
+      "name": "Multiplicative Functional Portfolio Master Equation",
+      "domain": "mathematical_finance",
+      "description": "A positive smooth generator of continuous semimartingale market weights yields predictable self-financing holdings and positive relative wealth. Its log equals log generator value plus the integral of the reciprocal generator against the additive correction.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MultiplicativeGeneration\n\nopen scoped NNReal ENNReal\nopen MathFinLib\nopen MeasureTheory ProbabilityTheory Set MathFinLib.FilteredIto\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  [IsFiniteMeasure P] {𝓕 : Filtration ℝ≥0 m} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\ntheorem multiplicative_master_equation_benchmark\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1) {D : Set (ι → ℝ)} (hD : IsOpen D)\n    (hd : ∀ t ω, (μ · t ω) ∈ D) {G : (ι → ℝ) → ℝ} (hG : ContDiffOn ℝ 2 G D)\n    (hpos : ∀ x ∈ D, 0 < G x) {v : ℝ} (h0 : ∀ᵐ ω ∂P, G (μ · 0 ω) = v) :\n    ∃ (Γ A V : ℝ≥0 → Ω → ℝ) (φ : ι → ℝ≥0 × Ω → ℝ),\n      IsFiniteVariationProcess 𝓕 Γ ∧ IsFiniteVariationProcess 𝓕 A ∧\n      IsVectorIntegral 𝓕 P μ φ (fun t ω ↦ V t ω - v) ∧\n      ∀ᵐ ω ∂P, ∀ t,\n        Γ t ω = generatedDrift 𝓕 P μ G t ω ∧\n        A t ω = stochInt 𝓕 P Γ (fun z ↦ (G (μ · z.1 z.2))⁻¹) t ω ∧\n        0 < V t ω ∧ V t ω = G (μ · t ω) * Real.exp (A t ω) ∧\n        Real.log (V t ω) = Real.log (G (μ · t ω)) + A t ω ∧\n        (∑ i, μ i t ω * φ i (t, ω)) = V t ω ∧\n        ∀ i, φ i (t, ω) = Real.exp (A t ω) *\n          (pd G i (μ · t ω) + G (μ · t ω) - ∑ j, μ j t ω * pd G j (μ · t ω)) :=\n  MathFinLib.multiplicative_master_equation hμ hc hs hD hd hG hpos h0\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The paths stay in the open domain and the generator is positive there. Initial generator value is constant almost surely. Both corrections have continuous locally finite-variation versions."
+      }
     }
   ]
 }

@@ -1355,6 +1355,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesTimeValue
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 public import MathFinLib.Models.BlackScholes.American.StockSuperhedge
+public import MathFinLib.Models.BlackScholes.American.AdmissibleStockSuperhedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.GirsanovDriver
@@ -1676,6 +1677,7 @@ public import MathFinLib.Choice.Portfolio.Markowitz
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Choice.Portfolio.FunctionalGeneration
+public import MathFinLib.Choice.Portfolio.MultiplicativeGeneration
 public import MathFinLib.Choice.Portfolio.EntropyGeneration
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
@@ -1822,6 +1824,7 @@ public import MathFinLib.Markets.DeFi.LiquidityShares
 public import MathFinLib.Markets.DeFi.ExecutionContracts
 public import MathFinLib.Markets.DeFi.ProtocolCashflows
 public import MathFinLib.Markets.DeFi.SwapExecution
+public import MathFinLib.Markets.DeFi.ParallelRouting
 public import MathFinLib.Markets.DeFi.VaultShares
 public import MathFinLib.Markets.DeFi.Compound
 -- Dai stability fee and vault liquidation condition
@@ -1861,6 +1864,7 @@ public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.CallPriceInterpolation
 public import MathFinLib.Models.ModelFree.BidAskCallQuotes
 public import MathFinLib.Models.ModelFree.SingleMaturityCalibration
+public import MathFinLib.Models.ModelFree.TwoMaturityCalibration
 public import MathFinLib.Models.ModelFree.CubicSplineSmile
 public import MathFinLib.Markets.FxSmileQuotes
 public import MathFinLib.Markets.FxVannaVolga
@@ -1932,6 +1936,7 @@ public import MathFinLib.Probability.Martingales.RobustSnell.Envelope
 public import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
 public import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 public import MathFinLib.Pricing.RobustAmericanPrice
+public import MathFinLib.Pricing.RobustAmericanSuperhedge
 
 -- the Zakai equation of a system with a singular control: energy method and uniqueness
 public import MathFinLib.Probability.Analysis.FiniteMeasureFamily

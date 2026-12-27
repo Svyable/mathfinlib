@@ -4918,9 +4918,27 @@ mathematics (`docs/sources.md`).
   `thm:compound-poisson-wald`. Mean only; positive integer claims only.
 
 Not proved: the life-table layer of general `lₓ, eₓ` tables (issue #117); for Panjer, claim sizes
-with `f(0) > 0` (a separate argument), and the binomial and negative binomial instances of the
-`(a,b,0)` class (only Poisson is proved). The Panjer statements take a measurable count and
+with `f(0) > 0` (a separate argument). The laws of the `(a,b,0)` class are in the next section. The
+Panjer statements take a measurable count and
 measurable claims in `ℕ` almost surely. The curtate results assume a lifetime without atoms.
+
+### The laws of the `(a, b, 0)` class (2026-12-27)
+
+Two `full` entries, in `MathFinLib/Probability/Laws/SundtJewell.lean`, by Amadeo Rodríguez Ribas.
+The relation `IsAB0` moved there from `PanjerRecursion.lean`.
+
+* `mf-sundt-jewell`, node `thm:sundt-jewell`, tagged on `MathFinLib.isAB0_iff`: a probability mass
+  function on `ℕ` satisfies `pₙ = (a + b/n) pₙ₋₁` exactly if it is the point mass at `0`
+  (`a + b = 0`), Poisson (`a = 0 < b`), negative binomial (`0 < a < 1`, `a + b > 0`) or binomial
+  (`a < 0`, `b = -a (m + 1)`, `m ≥ 1`), with the parameters in terms of `(a, b)`. The Poisson and
+  binomial laws are Mathlib's measures; the negative binomial law with a real shape is the mass
+  function `negBinomialMass`.
+* `mf-negative-binomial-poisson-gamma-pgf`: `∑ₙ pₙ zⁿ` for the negative binomial mass function is the
+  generating function of the Poisson–Gamma mixture (`GammaPoissonMixturePgf.lean`), for
+  `|β z / (1 + β)| < 1`.
+
+Not proved: that the mixed law itself, as a measure, has the mass function `negBinomialMass` (only
+the generating functions are identified), and the `(a, b, 1)` and higher classes.
 
 ### The aggregate claims' mean and variance (2026-12-02)
 

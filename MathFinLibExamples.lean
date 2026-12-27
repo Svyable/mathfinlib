@@ -25,6 +25,7 @@ public import MathFinLibExamples.Applications.CappedDividends
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
 public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ClaimCountFromRatios
 public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
@@ -250,6 +251,8 @@ Each application states what the library supplies and what it does not.
   it needs exactly the spread in cash.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ClaimCountFromRatios`: two ratios of claim-count probabilities leave one law in the
+  `(a, b, 0)` class, and Panjer's recursion gives the total loss.
 * `Applications.ClaimWithoutVariance`: a claim on a Black–Scholes stock whose payoff has a mean but no
   variance. A self-financing portfolio whose value is a martingale costs `√2` and delivers it.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the

@@ -7105,6 +7105,19 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_compoundSum_panjer
 
+/-! ### The laws of the `(a, b, 0)` class (#665)
+
+`isAB0_iff` is the Sundt–Jewell theorem: a probability mass function in the class is the point mass
+at `0`, a Poisson, a negative binomial or a binomial law. -/
+
+/-- info: 'MathFinLib.IsAB0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsAB0
+
+/-- info: 'MathFinLib.isAB0_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isAB0_iff
+
 /-! ### Ergodicity of a finite chain, the reflected OU law, the error function, the
 multi-asset FTAP, the model-free variance strip and Lee's moment formula
 (#21, #702, #18, #313, #103, #17) -/

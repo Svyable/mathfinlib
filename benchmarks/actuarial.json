@@ -147,6 +147,64 @@
       }
     },
     {
+      "id": "mf-sundt-jewell",
+      "name": "The Sundt–Jewell Theorem: the Laws of the (a,b,0) Class",
+      "domain": "mathematical_finance",
+      "description": "Let p : ℕ → ℝ be nonnegative with sum 1. Then p(n+1) = (a + b/(n+1)) p(n) for every n (IsAB0 a b p) if and only if one of four cases holds: a + b = 0 and p is the point mass at 0; a = 0, b > 0 and p is the mass function of the Poisson law of rate b; 0 < a < 1, a + b > 0 and p is the negative binomial mass function of real shape r = (a + b)/a, r(r+1)⋯(r+n−1)/n! · (1−a)^r aⁿ (negBinomialMass); a < 0, b = −a(m + 1) for some m ≥ 1 and p is the mass function of the binomial law of m trials with success probability −a/(1 − a). SCOPE: laws on ℕ with the relation from n = 1 on; the (a,b,1) class is not covered.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.SundtJewell\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped unitInterval\n\n/-- The Sundt–Jewell theorem. -/\ntheorem sundt_jewell {a b : ℝ} {p : ℕ → ℝ} (h0 : ∀ n, 0 ≤ p n) (h1 : HasSum p 1) :\n    (∀ n : ℕ, p (n + 1) = (a + b / ((n : ℝ) + 1)) * p n) ↔\n      (a + b = 0 ∧ p = fun n ↦ (Measure.dirac 0).real {n}) ∨\n      (a = 0 ∧ 0 < b ∧ p = fun n ↦ (poissonMeasure b.toNNReal).real {n}) ∨\n      (0 < a ∧ a < 1 ∧ 0 < a + b ∧ p = negBinomialMass ((a + b) / a) a) ∨\n      (a < 0 ∧ ∃ m : ℕ, ∃ q : I, 1 ≤ m ∧ b = -a * ((m : ℝ) + 1) ∧ (q : ℝ) = -a / (1 - a) ∧\n        p = fun n ↦ (binomial m q).real {n}) :=\n  isAB0_iff h0 h1\n"
+      },
+      "metadata": {
+        "reference": "B. Sundt and W. S. Jewell, Further results on recursive evaluation of compound distributions, ASTIN Bulletin 12 (1981), Theorem 1",
+        "citations": [
+          {
+            "key": "SundtJewell1981",
+            "locator": "Theorem 1"
+          },
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§6.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. isAB0_iff in MathFinLib/Probability/Laws/SundtJewell.lean. The relation is iterated to p(n) = p(0) ∏_{k<n} (a + b/(k+1)); a ≥ 1 is excluded by comparison with the harmonic series, a < 0 forces a factor to vanish, and the normalisations are the exponential series, the binomial series with real exponent and Mathlib's binomial measure. SCOPE: laws on ℕ; the point mass, Poisson and binomial laws are Mathlib measures, the negative binomial law is given by its mass function. Axioms-clean.",
+        "provenance": {
+          "source": "Amadeo Rodríguez Ribas's own formalization; the Lean proof was written with AI assistance",
+          "upstream": "https://github.com/amadeorr5/teoria-riesgo-verificada",
+          "note": "Ported from RiesgoVerificado/SundtJewell.lean and restated with Mathlib measures.",
+          "model": "Claude"
+        }
+      }
+    },
+    {
+      "id": "mf-negative-binomial-poisson-gamma-pgf",
+      "name": "The Negative Binomial Law Has the Generating Function of the Poisson–Gamma Mixture",
+      "domain": "mathematical_finance",
+      "description": "For r > 0, β > 0 and |β z/(1 + β)| < 1, the series ∑ₙ pₙ zⁿ of the negative binomial mass function pₙ = r(r+1)⋯(r+n−1)/n! · (1−a)^r aⁿ with a = β/(1 + β) equals the iterated integral ∫ (∫ zⁿ dPoisson(λ)) dGamma(r, 1/β)(λ), the generating function of a Poisson law whose rate has a Gamma law of shape r and scale β. SCOPE: an identity of generating functions; the mixed law as a measure is not constructed, and equality of the laws is not stated.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.SundtJewell\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The negative binomial law has the generating function of the Poisson–Gamma mixture. -/\ntheorem negBinomial_pgf_eq_mixture {r β z : ℝ} (hr : 0 < r) (hβ : 0 < β)\n    (hz : |β / (1 + β) * z| < 1) :\n    ∑' n, negBinomialMass r (β / (1 + β)) n * z ^ n\n      = ∫ lam, (∫ n, z ^ n ∂poissonMeasure lam.toNNReal) ∂gammaMeasure r (1 / β) :=\n  tsum_negBinomialMass_mul_pow_eq_mixture hr hβ hz\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §6.3 (the negative binomial distribution as a Poisson–Gamma mixture)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§6.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. tsum_negBinomialMass_mul_pow_eq_mixture in MathFinLib/Probability/Laws/SundtJewell.lean: the binomial series with real exponent against GammaPoissonMixturePgf.integral_integral_pow_poissonMeasure_gammaMeasure_eq_negBinomial. SCOPE: generating functions only. Axioms-clean.",
+        "provenance": {
+          "source": "Amadeo Rodríguez Ribas's own formalization; the Lean proof was written with AI assistance",
+          "upstream": "https://github.com/amadeorr5/teoria-riesgo-verificada",
+          "note": "New for this library.",
+          "model": "Claude"
+        }
+      }
+    },
+    {
       "id": "mf-panjer-aggregate-loss-law",
       "name": "Panjer's Recursion for the Law of the Aggregate Loss",
       "domain": "mathematical_finance",

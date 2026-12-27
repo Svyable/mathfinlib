@@ -11,6 +11,11 @@ tool here. Given the ``decl-index.json`` of the base and of the head:
   should have none; an entry here is a changed claim, and the ledger re-verifies its
   corpus entries.
 
+A parser definition is left out in every mode: the definition Lean stores for a notation
+or an attribute parser, of type ``Lean.ParserDescr`` or ``Lean.TrailingParserDescr``. A proof
+writes the token or the attribute, never its name, and all of one type share a statement
+hash, so kept in they would pair off as renames.
+
     python3 -m tools.verify.decl_diff base.json head.json            # markdown summary
     python3 -m tools.verify.decl_diff base.json head.json --no-statement-changes   # gate
 
@@ -30,10 +35,8 @@ from .migrate_mathfinlib import rewrite_text
 
 
 def diff(base: DeclIndex, head: DeclIndex):
-    # The parser definition a notation or an attribute stores is not a declaration a change
-    # adds, removes or renames. Each type is shared by all of them (`Lean.ParserDescr`,
-    # `Lean.TrailingParserDescr`), so kept in, those a change removed pair with those it added
-    # and are reported as renames.
+    # Parser definitions are left out (see the module docstring): each type is shared by all
+    # of them, so kept in, those a change removed pair with those it added.
     b = {n: d for n, d in base.decls.items() if d.type not in PARSER_DESCRS}
     h = {n: d for n, d in head.decls.items() if d.type not in PARSER_DESCRS}
     removed = [b[n] for n in b.keys() - h.keys()]
@@ -58,7 +61,7 @@ def diff(base: DeclIndex, head: DeclIndex):
 
 
 def _public(ds):
-    return [d for d in ds if not d.private]
+    return [d for d in ds if not d.private and d.type not in PARSER_DESCRS]
 
 
 def render(added, removed, renamed, changed) -> str:

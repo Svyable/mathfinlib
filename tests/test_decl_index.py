@@ -114,13 +114,31 @@ def test_diff_separates_renames_from_statement_changes(tmp_path: Path) -> None:
 
 
 def test_diff_leaves_out_the_parsers_a_notation_stores(tmp_path: Path) -> None:
-    """Every parser definition has the statement `Lean.ParserDescr`. Kept in, the ones a change
-    removed pair with the ones it added, and the summary reports renames nobody made."""
+    """Every parser definition has the type `Lean.ParserDescr` or `Lean.TrailingParserDescr`.
+    Kept in, the ones a change removed pair with the ones it added, and the summary reports
+    renames nobody made."""
     parser = {"kind": "def", "typ": "Lean.ParserDescr"}
-    base = _index(tmp_path, [_rec("MathFinLib.a"), _rec("MathFinLib.termγ", **parser)], "b.json")
-    head = _index(tmp_path, [_rec("MathFinLib.a", h="1"),
-                             _rec("MathFinLib.StandardNormal.termν", **parser)], "h.json")
+    trailing = {"kind": "def", "typ": "Lean.TrailingParserDescr"}
+    base = _index(tmp_path, [_rec("MathFinLib.a"), _rec("MathFinLib.termγ", **parser),
+                             _rec("MathFinLib.N.«term_⊹_»", **trailing)], "b.json")
+    head = _index(tmp_path, [_rec("MathFinLib.a"),
+                             _rec("MathFinLib.StandardNormal.termν", **parser),
+                             _rec("MathFinLib.N.«term_⊸_»", **trailing)], "h.json")
     assert decl_diff.diff(base, head) == ([], [], [], [])
+
+
+def test_diff_leaves_parsers_out_when_comparing_public_names(tmp_path: Path, capsys) -> None:
+    """Across a toolchain change the report compares public names. The parser definition of a
+    scoped notation is public, and it is not a name a proof writes."""
+    parser = {"kind": "def", "typ": "Lean.ParserDescr"}
+    _index(tmp_path, [_rec("MathFinLib.old"), _rec("MathFinLib.termγ", **parser)], "base.json")
+    _index(tmp_path, [_rec("MathFinLib.new"),
+                      _rec("MathFinLib.StandardNormal.termν", **parser)], "head.json",
+           toolchain="v4.36.0")
+    args = [str(tmp_path / name) for name in ("base.json", "head.json")]
+    assert decl_diff.main([*args, "--names-on-toolchain-change"]) == 0
+    report = capsys.readouterr().out
+    assert "1 added, 1 removed" in report and "term" not in report
 
 
 def test_diff_gate_and_toolchain_guard(tmp_path: Path) -> None:

@@ -142,7 +142,7 @@ private theorem mertonFraction_mul (hσ : σ ≠ 0) :
 omit mΩ in
 /-- The log-optimal wealth has the explicit form `w exp((r + θ²/2) t + θ (W_t − W₀))` with the
 market price of risk `θ`. -/
-private theorem logOptimalWealth_eq (hσ : σ ≠ 0) (t : ℝ≥0) (ω : Ω) :
+theorem logOptimalWealth_eq (hσ : σ ≠ 0) (t : ℝ≥0) (ω : Ω) :
     logOptimalWealth r m σ w W t ω
       = w * Real.exp ((r + (marketPriceOfRisk r m σ) ^ 2 / 2) * (t : ℝ)
         + marketPriceOfRisk r m σ * (W t ω - W 0 ω)) := by
@@ -466,7 +466,7 @@ variable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrow
   {T : ℝ≥0}
 
 /-- The bank account's differential on any Brownian family: `d(e^{rt}) = r e^{rt} dt`. -/
-private theorem bank_hasItoDifferential (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+theorem bankAccount_hasItoDifferential (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ) :
     HasItoDifferential hB T (fun t _ ↦ bankAccount r t) (fun s _ ↦ r * bankAccount r s)
     fun _ _ _ ↦ 0 := by
@@ -489,7 +489,7 @@ theorem bank_div_driftless (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     HasItoDifferential hB T (fun t ω ↦ bankAccount r t / N t ω) (fun _ _ ↦ 0)
     fun j s ω ↦ -(bankAccount r s / N s ω) * θ j s ω := by
   have hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0 := ae_of_all _ fun ω _ _ ↦ (hNpos _ _).ne'
-  refine (bank_hasItoDifferential hBc h0 hB |>.div hBc h0 hN hN0).congr
+  refine (bankAccount_hasItoDifferential hBc h0 hB |>.div hBc h0 hN hN0).congr
     (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
     fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
   · have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
@@ -557,7 +557,7 @@ theorem wealth_div_driftless (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a 
     intro i
     fin_cases i
     · exact hS
-    · exact bank_hasItoDifferential hBc h0 hB
+    · exact bankAccount_hasItoDifferential hBc h0 hB
   obtain ⟨-, hdV⟩ :=
     (MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_iff hBc hd2).mp hSF
   have hVeval : ∀ t ω,

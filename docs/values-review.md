@@ -139,6 +139,42 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-27 — corpus 1612, modules 1911 — trading through exercise, market weights and DeFi settlement
+
+Three reviewers traced the stopping, quote and portfolio proofs and the public contract clients.
+The review led to the following changes.
+
+- **First principles and architecture.** Stopping an admissible integral on exercise gives the
+  American lower bound. The put hedge holds the traded stock through a bracket-square-integrable
+  integrand. The put theorem names this class explicitly.
+- **Inspired mathematics and coherence.** Summing weights to one gives a common holding with
+  zero trading gain. Adding it to the gradient portfolio produces self-financing holdings.
+  The scalar Itô formula identifies their entropy correction with weighted quadratic variation.
+- **Economy of proof and idiom.** Each occupied exercise cell carries its probability and two
+  first moments. Dividing by the probability constructs one state per cell. Empty cells have
+  zero moments. The finite certificate uses the same call payoffs as the client.
+- **Concept clarity.** A fixed oracle valuation determines liquidation eligibility. The close
+  factor, available collateral and offer cap the executed repayment. A worked example improves
+  the health factor from 23/25 to 24/25 and a second order restores it. The lending examples
+  distinguish the borrow rate from the interest credited to depositors.
+- **Mathematical elegance.** The treasury mint solves an ownership equation after dilution.
+  Two derivative claims on a rounded vault redemption recombine to the actual proceeds. The LP
+  insurance parity also holds under the library's price functional.
+- **Dependency review before merge.** Bounded exercise sampling uses BrownianMotion's conditional
+  expectation of the terminal martingale. The equal-weight entropy value uses Mathlib's binary
+  entropy theorem. The secured-claim parity uses Mathlib's ordered-group identities, and Merton
+  debt now instantiates that claim and parity. The fixed funding leg uses the existing fixed
+  payment schedule.
+
+### Next work in order
+
+1. Use the existing continuous Snell envelope and BrownianMotion's class-D decomposition to
+   produce a one-law martingale dual. For families of pricing laws, connect the market envelope
+   to admissible trading on the same filtration and identify the resulting least capital. [#1128]
+2. Extend one-date exercise-cell feasibility to a joint criterion across maturities. [#1424]
+3. Derive the multiplicative master equation for a positive generator. [#1144]
+4. Extend the put minimum from square-integrable stock gains to the full admissible class. [#486]
+
 ## 2026-12-25 — corpus 1586, modules 1886 — the entries without a place on the tree, and the follow-ups of the review
 
 The branch carries out the follow-ups of the last two reviews (#1102) and gives a place on the tree to

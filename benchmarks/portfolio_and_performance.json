@@ -2690,6 +2690,46 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-087, whose pinned statement is Catedra/MF_OP_087/Challenge.lean. Lives in MathFinLib/Risk/ThinRiskSharing.lean. The best response is the source's (2.3) for a finite positive total of the others and (2.6) for an infinite one; at the total 0 it is ∞ for every beta, which the source sets for β > 1, and in an equilibrium only such a trader faces the total 0 (IsEquilibrium.one_lt_of_others_eq_zero). With one normal security and exponential utilities the best response is proved to be the unique maximiser of the trader's certainty equivalent (forall_neg_entropicRisk_postTradePosition_le_iff). So in an equilibrium no trader gains by another report when the others report a finite positive total (IsEquilibrium.neg_entropicRisk_postTradePosition_le). LIMITS: the derivation from the market is for one security; prices, allocations and the comparison with the competitive equilibrium are not treated. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-additive-portfolio-generation",
+      "name": "Additive master equation with self-financing holdings",
+      "domain": "mathematical_finance",
+      "description": "Continuous semimartingale market weights and a twice differentiable generator admit predictable self-financing holdings. Their wealth equals the generator at the current weights plus its integrated Hessian correction.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.FunctionalGeneration\n\nopen scoped NNReal ENNReal\nopen MathFinLib\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib.FilteredIto MathFinLib.ItoIntegralL2\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {m : MeasurableSpace Ω}\n  {P : Measure Ω} {𝓕 : Filtration ℝ≥0 m} {μ : ι → ℝ≥0 → Ω → ℝ}\n\ntheorem additive_master_equation_benchmark [IsFiniteMeasure P] [𝓕.IsComplete P]\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1) {D : Set (ι → ℝ)} (hD : IsOpen D)\n    (hd : ∀ᵐ ω ∂P, ∀ t, (μ · t ω) ∈ D) {G : (ι → ℝ) → ℝ} (hG : ContDiffOn ℝ 2 G D)\n    {v : ℝ} (h0 : ∀ᵐ ω ∂P, G (μ · 0 ω) = v) :\n    (\n      let H := fun i (z : ℝ≥0 × Ω) ↦ pd G i (μ · z.1 z.2)\n      let Y := sumInt 𝓕 P μ H\n      ∃ φ, IsVectorIntegral 𝓕 P μ φ Y ∧ ∀ᵐ ω ∂P, ∀ t,\n        ∑ i, μ i t ω * φ i (t, ω) = v + Y t ω ∧\n        v + Y t ω = G (μ · t ω) + generatedDrift 𝓕 P μ G t ω ∧\n        ∀ i, φ i (t, ω) = H i (t, ω) + (v + Y t ω - ∑ j, μ j t ω * H j (t, ω))) :=\n  MathFinLib.additive_master_equation hμ hc hs hD hd hG h0\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Additive smooth generation on an open domain, with deterministic initial generator value. The formula includes the actual holdings, marked wealth and vector trading integral."
+      }
+    },
+    {
+      "id": "mf-entropy-generated-outperformance",
+      "name": "Unit-capital entropy portfolio and its realized variation threshold",
+      "domain": "mathematical_finance",
+      "description": "For pointwise positive continuous semimartingale weights with positive deterministic initial entropy, self-financing wealth starts at one, stays nonnegative, and exceeds one whenever the entropy variation exceeds the initial entropy.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.EntropyGeneration\n\nopen scoped NNReal ENNReal\nopen MathFinLib\nopen MeasureTheory Set\nvariable {ι : Type*} [Fintype ι]\n\ntheorem entropy_relative_wealth_benchmark {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} {𝓕 : Filtration ℝ≥0 m} [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {μ : ι → ℝ≥0 → Ω → ℝ} (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i))\n    (hc : ∀ i ω, Continuous (μ i · ω)) (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1)\n    (hp : ∀ t ω i, 0 < μ i t ω) {v : ℝ} (hv : 0 < v)\n    (h0 : ∀ᵐ ω ∂P, weightEntropy (μ · 0 ω) = v) :\n    ∃ φ Y, IsVectorIntegral 𝓕 P μ φ Y ∧ ∀ᵐ ω ∂P, ∀ t,\n      ∑ i, μ i t ω * φ i (t, ω) = 1 + Y t ω ∧\n      1 + Y t ω = (weightEntropy (μ · t ω) + entropyVariation 𝓕 P μ t ω) / v ∧\n      0 ≤ 1 + Y t ω ∧ (v < entropyVariation 𝓕 P μ t ω → 1 < 1 + Y t ω) :=\n  MathFinLib.entropy_relative_wealth hμ hc hs hp hv h0\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Additive generation in market units. Wealth is current entropy plus half the sum of reciprocal-weighted quadratic variations, divided by initial entropy."
+      }
     }
   ]
 }

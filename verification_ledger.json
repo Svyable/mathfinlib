@@ -738,6 +738,13 @@
       "input_hash": "4925ff2142f95e2d51860112f3e4438786466f354d34563f62dcc8871c073c3c",
       "verified_at_commit": "0073d5b62"
     },
+    "mf-additive-portfolio-generation": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.8,
+      "input_hash": "eccc76e12a45d1ca3d7877e6bce0e691f44bef75a22c3f62aab4a83eb69ecb00",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-admissible-claims-fatou-closed": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-26",
@@ -940,6 +947,13 @@
       "elapsed_s": 3.6,
       "input_hash": "ed81883780410c36c7dfbb619d3c635a11ef7641cd37f466521529ba79dea051",
       "verified_at_commit": "9995805"
+    },
+    "mf-american-put-stock-hedge": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-27",
+      "elapsed_s": 2.0,
+      "input_hash": "abfd7e3a0b605eea4d5c01741175344eab747c8031325e50a7bbad82f2919f55",
+      "verified_at_commit": "ff8989812"
     },
     "mf-american-sampled-value-snell-envelope": {
       "benchmark_file": "american_options.json",
@@ -3006,6 +3020,13 @@
       "input_hash": "30aca5f4b73f8861b84bdfef3762e16f74d1d9c6b448a8e429675a7944d86742",
       "verified_at_commit": "9995805"
     },
+    "mf-continuous-american-hedge-bound": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.8,
+      "input_hash": "3a2431dc7636fa6da8c33880eb871511c1fe13439ddfbd1e4eee4aa27e9a51cf",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-continuous-cds-par-spread": {
       "benchmark_file": "credit.json",
       "date": "2026-12-26",
@@ -3054,6 +3075,13 @@
       "elapsed_s": 2.3,
       "input_hash": "2faaf69dbaf5d3a5575dd530623e8bd0532e408dcef1d615239a36d4e3a24280",
       "verified_at_commit": "9995805"
+    },
+    "mf-continuous-martingale-exercise-dual": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.7,
+      "input_hash": "2b146f1085438ad4a669a57df5689478f7a3b22f159abd8297fec72fa499907d",
+      "verified_at_commit": "ff8989812"
     },
     "mf-continuous-nflvr": {
       "benchmark_file": "no_arbitrage.json",
@@ -4483,6 +4511,13 @@
       "input_hash": "c8d3bf517b9174c4179709fab35819dc13c0044787afc0dbe72d38b41ef3e22a",
       "verified_at_commit": "1b026f4ed"
     },
+    "mf-entropy-generated-outperformance": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 36.4,
+      "input_hash": "92e28daf77673008df38a6727083ad2328608ed407f05ff2bf98d6a673df32bd",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-entropy-moment-constraints": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-24",
@@ -4713,6 +4748,13 @@
       "elapsed_s": 2.0,
       "input_hash": "8433dbb737e537a5b2bec5429059793b4c0675045a2276e551676d54f40e6c24",
       "verified_at_commit": "32c8330"
+    },
+    "mf-finite-calibration-positive-shadow": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "8a1d3f414aae8920eb620aaa30c9a4ea8bad420eccfb3094484512bfd96fbb66",
+      "verified_at_commit": "ff8989812"
     },
     "mf-finite-complete-log-optimal-formula": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -4945,6 +4987,13 @@
       "input_hash": "6b3ed5b90f917ca5d64d10a46c2616f07aacb77b5840542fb68c31da00a430e3",
       "verified_at_commit": "1b026f4ed"
     },
+    "mf-fixed-perpetual-funding": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.6,
+      "input_hash": "cc769926219c7c0fe0656202f34543a5f94b03d63c66df087311bf9cb3567c18",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-fixedincome-fra": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-26",
@@ -5098,6 +5147,13 @@
       "elapsed_s": 2.1,
       "input_hash": "5d19173c2206e89406690bcf3d7376c30a13d44dc5b9a2be7ab68602c52ba384",
       "verified_at_commit": "9995805"
+    },
+    "mf-funded-note-static-parity": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.6,
+      "input_hash": "99c244f1a0267b646d168e0d994fee92ada402e1313d2dca9049719441c9f670",
+      "verified_at_commit": "ff8989812"
     },
     "mf-futures-hedge-min-var": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5791,6 +5847,13 @@
       "elapsed_s": 3.3,
       "input_hash": "fe954a757cadb3a9ba3159dcb5e733d6b46c16d614f7653600d2b1bd637576e0",
       "verified_at_commit": "3afc429f1"
+    },
+    "mf-insured-lp-hold": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.6,
+      "input_hash": "ddad52773b7567792852e77727e5a86d1ba5c2159babbba3ae3c3470ca78812a",
+      "verified_at_commit": "ff8989812"
     },
     "mf-integrable-claim-hedge": {
       "benchmark_file": "no_arbitrage.json",
@@ -7591,6 +7654,13 @@
       "input_hash": "4f316f2bf1da4f970a29b194c871e3cd09362bd2d4bce674dc3a079524eef94e",
       "verified_at_commit": "32c8330"
     },
+    "mf-one-date-strict-shadow-counterexample": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "24735da4934f8a772f079181cc93b4c23f63145b4c6ecdc98d2701cdc9596f41",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-one-factor-copula-joint-default": {
       "benchmark_file": "credit.json",
       "date": "2026-12-26",
@@ -7696,6 +7766,13 @@
       "input_hash": "672e55531466293a97788a8eb3d28305cb5493a6797bfbfc0d7e20ee76b964a8",
       "verified_at_commit": "63a435f"
     },
+    "mf-parallel-pool-allocation": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "f14d326e5871bdb588ece78699d9557b39d1bc8a8448fe77f9f6a7c6828c3624",
+      "verified_at_commit": "ff8989812"
+    },
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
@@ -7709,6 +7786,13 @@
       "elapsed_s": 2.3,
       "input_hash": "81ff123e56e490a94bd516bb13903a81444a68df254bf366a4a5bbfe2c23df72",
       "verified_at_commit": "9995805"
+    },
+    "mf-partial-liquidation-health": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "23cc3de040a1a5d0d35b2fe6a6a987aec076f69f5619041f7673e7e25f566462",
+      "verified_at_commit": "ff8989812"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
@@ -7800,6 +7884,13 @@
       "elapsed_s": 2.6,
       "input_hash": "05d68faa46b0d927ba62e5c4796da196c210d0f682b1bf9b324acc83cb3da174",
       "verified_at_commit": "1b026f4ed"
+    },
+    "mf-pool-protocol-share-mint": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "6c0a1099bd8523e256b0eb423ae6cce395e5f5921674af572189864e406ca572",
+      "verified_at_commit": "ff8989812"
     },
     "mf-position-limit-gain-bound": {
       "benchmark_file": "no_arbitrage.json",
@@ -8136,6 +8227,13 @@
       "elapsed_s": 2.3,
       "input_hash": "f0596fd009cb4f83464e937719b24b508cf94b57b28e205229210b8dfb571721",
       "verified_at_commit": "9995805"
+    },
+    "mf-routed-swap-exact-input": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.5,
+      "input_hash": "d9c027b0dd5160129bfe6802413510dd823a552389f0c8829b6f98cb15162cba",
+      "verified_at_commit": "ff8989812"
     },
     "mf-sabr-absorbed-exists-unique": {
       "benchmark_file": "volatility_smile.json",
@@ -9347,6 +9445,13 @@
       "elapsed_s": 2.5,
       "input_hash": "957d0e8a2fe7e2738689bedac0ab9f20eca8416d233b67a717a2efce42bc52ba",
       "verified_at_commit": "9995805"
+    },
+    "mf-vault-roundtrip": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-27",
+      "elapsed_s": 1.6,
+      "input_hash": "24b4adb99fa06c152e42d695e14abaf1ea9372c83a3334ad1d6e4523be209a0a",
+      "verified_at_commit": "ff8989812"
     },
     "mf-vector-market-completeness": {
       "benchmark_file": "no_arbitrage.json",

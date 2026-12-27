@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -27,6 +27,8 @@ indifference price at their replication cost.
   expectation lies inside every claim's bid and ask at every risk aversion.
 * `exponentialSellerPrice_le_superhedgingPriceForGains` and
   `neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice`: hedge-capital bounds.
+* `monotone_exponentialSellerPrice`, `convexOn_exponentialSellerPrice`: the ask is monotone
+  and convex in the claim, and the superhedging bound follows from the monotonicity.
 * `exponentialIndifferencePrices_of_mem_wealthsFromGains`: both sides equal the
   replication capital for an attainable payoff.
 * `exists_tendsto_exponentialIndifferencePrices_zero`: both sides tend to the minimal-entropy
@@ -126,33 +128,57 @@ private theorem hedgedEntropicRisk_le_entropicRisk
     hedgedEntropicRisk P G H γ ≤ entropicRisk (H - k) P γ :=
   (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ H).2 ⟨k, hk, rfl⟩
 
-/-- Superhedging a liability gives an upper bound on the cash a seller needs to be
-indifferent about taking that liability. -/
-theorem exponentialSellerPrice_le_superhedgingPriceForGains
-    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
-    exponentialSellerPrice P G H γ ≤ superhedgingPriceForGains G H := by
-  obtain ⟨k, hk, hdom⟩ := exists_gain_at_superhedgingPriceForGains hq hpos H
-  let c := superhedgingPriceForGains G H
-  obtain ⟨g, hg, heq⟩ := (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ 0).1
-  change entropicRisk ((0 : Ω → ℝ) - g) P γ = hedgedEntropicRisk P G 0 γ at heq
-  have hmono : entropicRisk (H - (k + g)) P γ ≤
-      entropicRisk (fun ω ↦ ((0 : Ω → ℝ) - g) ω + c) P γ := by
-    apply entropicRisk_mono hγ
-    refine ae_of_all _ fun ω ↦ ?_
-    simp only [Pi.sub_apply, Pi.add_apply, Pi.zero_apply, zero_sub]
-    have hω : H ω ≤ c + k ω := hdom ω
-    linarith
-  rw [entropicRisk_add_const hγ, heq] at hmono
-  exact sub_le_iff_le_add'.2
-    ((hedgedEntropicRisk_le_entropicRisk hP hq hpos hγ (G.add_mem hk hg)).trans hmono)
+/-- **The seller's price is monotone in the claim.** A larger liability costs at least as
+much: the optimal hedge for the larger claim is available for the smaller one, and the
+entropic risk is monotone. -/
+theorem monotone_exponentialSellerPrice (hP : ∀ ω, 0 < P {ω})
+    (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
+    Monotone fun H ↦ exponentialSellerPrice P G H γ := by
+  intro H₁ H₂ hH
+  obtain ⟨g, hg, hmin⟩ := (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ H₂).1
+  change entropicRisk (H₂ - g) P γ = hedgedEntropicRisk P G H₂ γ at hmin
+  have hle : hedgedEntropicRisk P G H₁ γ ≤ entropicRisk (H₂ - g) P γ :=
+    (hedgedEntropicRisk_le_entropicRisk (H := H₁) hP hq hpos hγ hg).trans
+      (entropicRisk_mono hγ (ae_of_all _ fun ω ↦ sub_le_sub_right (hH ω) _))
+  rw [hmin] at hle
+  exact sub_le_sub_right hle _
 
-/-- The subhedging capital obtained from the negative claim is a lower bound on the bid. -/
-theorem neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice
-    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
-    -superhedgingPriceForGains G (-H) ≤ exponentialBuyerPrice P G H γ :=
-  neg_le_neg (exponentialSellerPrice_le_superhedgingPriceForGains hP hq hpos hγ)
+/-- **The seller's price is convex in the claim.** Mixing the optimal hedges of two claims
+hedges their mixture: the gains are a subspace, and Hölder's inequality bounds the mixed
+residual risk by the mixture of the two prices. -/
+theorem convexOn_exponentialSellerPrice (hP : ∀ ω, 0 < P {ω})
+    (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
+    ConvexOn ℝ Set.univ fun H ↦ exponentialSellerPrice P G H γ := by
+  refine ⟨convex_univ (𝕜 := ℝ), fun H₁ _ H₂ _ a b ha hb hab ↦ ?_⟩
+  obtain ⟨g₁, hg₁, hmin₁⟩ := (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ H₁).1
+  obtain ⟨g₂, hg₂, hmin₂⟩ := (isLeast_hedgedEntropicRisk_of_finite hP hq hpos hγ H₂).1
+  change entropicRisk (H₁ - g₁) P γ = hedgedEntropicRisk P G H₁ γ at hmin₁
+  change entropicRisk (H₂ - g₂) P γ = hedgedEntropicRisk P G H₂ γ at hmin₂
+  have hmix : (a • H₁ + b • H₂) - (a • g₁ + b • g₂)
+      = fun ω ↦ a * (H₁ - g₁) ω + b * (H₂ - g₂) ω := by
+    funext ω
+    simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hkey : hedgedEntropicRisk P G (a • H₁ + b • H₂) γ
+      ≤ a * hedgedEntropicRisk P G H₁ γ + b * hedgedEntropicRisk P G H₂ γ := by
+    have hle := hedgedEntropicRisk_le_entropicRisk
+      (H := a • H₁ + b • H₂) (k := a • g₁ + b • g₂) hP hq hpos hγ
+      (G.add_mem (G.smul_mem a hg₁) (G.smul_mem b hg₂))
+    rw [hmix] at hle
+    have hcv := entropicRisk_convex (P := P) hγ ha hb hab (H₁ - g₁) (H₂ - g₂)
+    rw [hmin₁, hmin₂] at hcv
+    calc hedgedEntropicRisk P G (a • H₁ + b • H₂) γ
+        ≤ entropicRisk (fun ω ↦ a * (H₁ - g₁) ω + b * (H₂ - g₂) ω) P γ := hle
+      _ ≤ a * hedgedEntropicRisk P G H₁ γ + b * hedgedEntropicRisk P G H₂ γ := hcv
+  calc exponentialSellerPrice P G (a • H₁ + b • H₂) γ
+      = hedgedEntropicRisk P G (a • H₁ + b • H₂) γ - hedgedEntropicRisk P G 0 γ := rfl
+    _ ≤ a * hedgedEntropicRisk P G H₁ γ + b * hedgedEntropicRisk P G H₂ γ
+          - hedgedEntropicRisk P G 0 γ := sub_le_sub_right hkey _
+    _ = a * (hedgedEntropicRisk P G H₁ γ - hedgedEntropicRisk P G 0 γ)
+          + b * (hedgedEntropicRisk P G H₂ γ - hedgedEntropicRisk P G 0 γ) := by
+        linear_combination (hedgedEntropicRisk P G 0 γ * hab)
+    _ = a • exponentialSellerPrice P G H₁ γ + b • exponentialSellerPrice P G H₂ γ := by
+        rw [exponentialSellerPrice, exponentialSellerPrice, smul_eq_mul, smul_eq_mul]
 
 omit [Fintype Ω] in
 private theorem entropicRisk_cash_gain [Finite Ω] (hγ : 0 < γ) (x : ℝ) (k g : Ω → ℝ) :
@@ -213,6 +239,31 @@ theorem exponentialIndifferencePrices_of_mem_wealthsFromGains
     funext ω
     simp only [Pi.neg_apply, neg_add_rev, add_comm]
   exact ⟨by rw [exponentialBuyerPrice, hs (-H) (-x) hn, neg_neg], hs H x hH⟩
+
+/-- Superhedging a liability gives an upper bound on the cash a seller needs to be
+indifferent about taking that liability. -/
+theorem exponentialSellerPrice_le_superhedgingPriceForGains
+    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
+    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
+    exponentialSellerPrice P G H γ ≤ superhedgingPriceForGains G H := by
+  obtain ⟨k, hk, hdom⟩ := exists_gain_at_superhedgingPriceForGains hq hpos H
+  have hK : (fun ω ↦ superhedgingPriceForGains G H + k ω) ∈
+      wealthsFromGains G (superhedgingPriceForGains G H) :=
+    mem_wealthsFromGains_iff.2 ⟨k, hk, rfl⟩
+  have hle : H ≤ fun ω ↦ superhedgingPriceForGains G H + k ω := fun ω ↦ hdom ω
+  have hmono : exponentialSellerPrice P G H γ ≤
+      exponentialSellerPrice P G (fun ω ↦ superhedgingPriceForGains G H + k ω) γ :=
+    monotone_exponentialSellerPrice hP hq hpos hγ hle
+  have hprice := (exponentialIndifferencePrices_of_mem_wealthsFromGains hP hq hpos hγ hK).2
+  rw [hprice] at hmono
+  exact hmono
+
+/-- The subhedging capital obtained from the negative claim is a lower bound on the bid. -/
+theorem neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice
+    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G)
+    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
+    -superhedgingPriceForGains G (-H) ≤ exponentialBuyerPrice P G H γ :=
+  neg_le_neg (exponentialSellerPrice_le_superhedgingPriceForGains hP hq hpos hγ)
 
 /-- All positive risk aversions share the no-claim tilt: changing risk aversion scales the
 baseline hedge inversely. Relative to that law's expectation the ask is nonnegative, and

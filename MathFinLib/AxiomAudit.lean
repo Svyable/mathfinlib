@@ -11527,4 +11527,29 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ThinMarket.existsUnique_isEquilibrium
 
+/-! ### The log-optimal numeraire (2026-12-28) -/
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.bankAccount_div_logOptimalWealth_isMartingale'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.bankAccount_div_logOptimalWealth_isMartingale
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.numeraireMeasure_logOptimalWealth_eq'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.numeraireMeasure_logOptimalWealth_eq
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.wealth_div_driftless' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.wealth_div_driftless
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.wealth_div_exists_isSupermartingale'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.wealth_div_exists_isSupermartingale
+
 end MathFinLib.AxiomAudit

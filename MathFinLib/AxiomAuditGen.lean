@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2785 MathFinLib constants, 30 upstream). Citations
+corpus (2787 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -3800,6 +3800,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.bankAccount_div_logOptimalWealth_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.bankAccount_div_logOptimalWealth_isMartingale
+
+/-- info: 'MathFinLib.LogOptimalNumeraire.wealth_div_exists_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LogOptimalNumeraire.wealth_div_exists_isLocalMartingale
 
 /-- info: 'MathFinLib.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

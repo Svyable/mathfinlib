@@ -68,6 +68,8 @@ The drift cancels without any boundedness or nonvanishing assumption on `σ`, `�
 
 ## References
 
+* [J. B. Long, *The numeraire portfolio*][Long1990]: the numéraire-portfolio property in
+  the benchmark approach.
 * [C. Kardaras and E. Platen, *Minimizing the expected market time to reach a certain wealth
   level*][KardarasPlaten2009], Proposition 4.1, equation (4.2): in an Itô market the logarithm of
   the numéraire portfolio is `½ ∫ |λ|² dt + ∫ λ dW`.
@@ -563,7 +565,8 @@ theorem wealth_div_driftless (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a 
       = φ t ω * S t ω + ψ t ω * bankAccount r t := by
     intro t ω; rw [Fin.sum_univ_two]; simp
   have hBeval : ∀ s ω,
-      (∑ i : Fin 2, (![φ, ψ] i s ω * ![fun s ω ↦ S s ω * a s ω, fun s _ ↦ r * bankAccount r s] i s ω))
+      (∑ i : Fin 2, (![φ, ψ] i s ω
+        * ![fun s ω ↦ S s ω * a s ω, fun s _ ↦ r * bankAccount r s] i s ω))
       = φ s ω * (S s ω * a s ω) + ψ s ω * (r * bankAccount r s) := by
     intro s ω; rw [Fin.sum_univ_two]; simp
   have hNeval : ∀ j : J, ∀ s ω,

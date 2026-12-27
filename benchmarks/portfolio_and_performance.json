@@ -2730,6 +2730,33 @@
         "formalization_status": "full",
         "formalization_scope": "Additive generation in market units. Wealth is current entropy plus half the sum of reciprocal-weighted quadratic variations, divided by initial entropy."
       }
+    },
+    {
+      "id": "mf-log-optimal-numeraire",
+      "name": "The Log-optimal Portfolio as Numéraire in Continuous Time",
+      "description": "In the Black–Scholes market the bank account and the stock deflated by the wealth of the Merton fraction (m − r)/σ² are martingales under the physical measure, and the numéraire measure of the Girsanov measure at that wealth is the physical measure. In a general Itô market — a stock dS = S(a dt + ∑ⱼ σⱼ dBʲ), the bank account e^{rt}, and market prices of risk θ with ∑ⱼ σⱼθⱼ = a − r pointwise — a positive numeraire wealth N obeying dN = N((r + ∑ⱼ θⱼ²) dt + ∑ⱼ θⱼ dBʲ) deflates the bank account, the stock and every self-financing wealth V = φS + ψe^{r(·)} to a drift-free process; the stopped deflated wealth minus its initial value agrees with a continuous local martingale from zero, which is a supermartingale when V is nonnegative (admissible) and its deflated initial value is integrable.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.LogOptimalNumeraire\n\nopen MathFinLib MathFinLib.LogOptimalNumeraire MathFinLib.FilteredIto\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen MeasureTheory ProbabilityTheory Filter Set\nopen scoped NNReal ENNReal\n\n/-- Quoted in units of the log-optimal portfolio the bank account has no drift under the\nphysical measure; in a general Itô market the stopped deflated self-financing wealth minus\nits initial value agrees with a continuous local martingale from zero\n(`wealth_div_exists_isLocalMartingale`), a supermartingale for admissible wealth\n(`wealth_div_exists_isSupermartingale`). -/\ntheorem bank_account_div_logOptimalWealth_isMartingale\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {r m σ w : ℝ}\n    (hB : IsFilteredPreBrownian W ℱ μ) (hσ : σ ≠ 0) (hw : 0 < w) :\n    Martingale (fun t ω ↦ bankAccount r t / logOptimalWealth r m σ w W t ω) ℱ μ :=\n  bankAccount_div_logOptimalWealth_isMartingale hB hσ hw\n\n/-- The stopped deflated wealth of any self-financing portfolio, less its initial value,\nagrees with a continuous local martingale from zero. -/\ntheorem wealth_div_agrees_localMartingale\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {S N : ℝ≥0 → Ω → ℝ} {θ σ : J → ℝ≥0 → Ω → ℝ}\n    {a φ ψ : ℝ≥0 → Ω → ℝ} {r : ℝ} {T : ℝ≥0}\n    (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)\n    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))\n      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω)\n    (hSF : MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio hB T\n      ![S, fun t _ ↦ bankAccount r t] ![φ, ψ]) :\n    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧\n      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧\n      ∀ᵐ ω ∂μ, ∀ t, wealthProcess S r φ ψ (min t T) ω / N (min t T) ω\n        = wealthProcess S r φ ψ 0 ω / N 0 ω + M t ω :=\n  wealth_div_exists_isLocalMartingale hθS hBc h0 hS hN hNpos hSF\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "Numéraire portfolio / benchmark approach in continuous time (Long 1990; Kardaras–Platen); growth-optimal numeraire and the benchmark change of numeraire",
+        "citations": [
+          {
+            "key": "Long1990"
+          },
+          {
+            "key": "KardarasPlaten2009"
+          },
+          {
+            "key": "MancinRunggaldier2015"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-exports MathFinLib.bankAccount_div_logOptimalWealth_isMartingale and MathFinLib.wealth_div_exists_isLocalMartingale from MathFinLib/Choice/Portfolio/LogOptimalNumeraire.lean. The deflated martingales of the Black–Scholes part are physical-measure martingales proper. The local-martingale conclusions of the Itô-market part are in the library's a.e.-idiom: the stopped deflated wealth minus its initial value agrees almost surely at every time with a continuous local martingale from zero (an existential form), the available formulation without pointwise adaptedness of the raw quotient. The supermartingale (wealth_div_exists_isSupermartingale) additionally asks the wealth to be nonnegative on [0, T] almost surely (admissibility) and the deflated initial value to be integrable. The change-of-numeraire-to-EMM clause for general continuous prices stays open on the blueprint node thm:log-optimal-numeraire; for Black–Scholes it is delivered by numeraireMeasure_logOptimalWealth_eq together with the Girsanov martingale measure."
+      }
     }
   ]
 }

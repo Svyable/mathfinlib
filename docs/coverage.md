@@ -599,6 +599,41 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+## Current Audit
+
+### The log-optimal portfolio as numéraire in continuous time (2026-12-28)
+
+One `full` entry in benchmarks/portfolio_and_performance.json: `mf-log-optimal-numeraire`.
+Module `Choice/Portfolio/LogOptimalNumeraire.lean`. Delivers the continuous-time statement of
+issue #45; the blueprint node `thm:log-optimal-numeraire` keeps its open remainder
+(`core = ["mf-log-optimal-numeraire"]`).
+
+- Black–Scholes (issue #45 part 1, full): for the wealth `N` of the constant Merton fraction
+  `(m − r)/σ²` from initial wealth `w`, the bank account and the stock deflated by `N` are
+  martingales under the physical measure
+  (`bankAccount_div_logOptimalWealth_isMartingale`, `stock_div_logOptimalWealth_isMartingale`);
+  the deflated prices are Wald exponentials at `θ = (m − r)/σ` and `σ − θ`. `N` solves the
+  growth-optimal equation `dN = N((r + θ²) dt + θ dW)` (`logOptimalWealth_hasItoDifferential`).
+  The numéraire measure of the Girsanov measure at `N` **is** the physical measure
+  (`numeraireMeasure_logOptimalWealth_eq`); with the Girsanov martingale measure this is the
+  Black–Scholes EMM clause.
+- General Itô market (issue #45 part 2, full): finitely many drivers, a stock
+  `dS = S(a dt + ∑ⱼ σⱼ dBʲ)`, the bank account, and the pointwise market-price-of-risk identity
+  `∑ⱼ σⱼθⱼ = a − r`. A positive numeraire wealth `N` with
+  `dN = N((r + ∑ⱼ θⱼ²) dt + ∑ⱼ θⱼ dBʲ)` deflates the bank account, the stock and every
+  self-financing wealth `V = φS + ψ e^{r(·)}` to a drift-free process
+  (`bank_div_driftless`, `stock_div_driftless`, `wealth_div_driftless`); the drift cancels with
+  no boundedness or nonvanishing assumption on `σ`, `θ`, `a`. The stopped deflated prices and
+  wealth minus their initial values agree with continuous local martingales from zero
+  (`*_div_exists_isLocalMartingale`, an a.e.-existential form), and for a nonnegative
+  (admissible) wealth with integrable deflated initial value the local martingale can be taken
+  to be a supermartingale (`wealth_div_exists_isSupermartingale`).
+- Not proved: the change-of-numeraire-to-EMM clause for general continuous prices (the node's
+  last clause) stays open on `thm:log-optimal-numeraire`, as issue #45's done-when allows. The
+  supermartingale is stated for the stopped deflated wealth less its initial value, in the
+  library's a.e.-idiom, without pointwise adaptedness of the raw quotient.
+- Corpus counts: 1612 → 1613 entries; full 1574 → 1575.
+
 
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 

@@ -1703,6 +1703,8 @@ public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.PosSemidefCauchySchwarz
 -- Merton's portfolio problem: the constant fraction is optimal among all adapted strategies
 public import MathFinLib.Choice.Portfolio.MertonPortfolio
+-- The log-optimal wealth is the numéraire: deflated prices and wealth are local martingales
+public import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
 -- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
 public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 -- The thin risk-sharing market has exactly one Nash equilibrium, MF-OP-087

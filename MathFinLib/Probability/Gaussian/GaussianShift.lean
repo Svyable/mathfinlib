@@ -23,9 +23,10 @@ The standard normal law, its density and the law of an independent pair are writ
 The smoothing of a Borel function `p` is therefore differentiable, with derivative `E[U p(x + U)]`:
 `hasDerivAt_integral_comp_add_gaussianReal_of_le_exp` assumes `|p y| ≤ A exp (B|y|)` almost
 everywhere, and `hasDerivAt_integral_comp_add_gaussianReal` the linear bound `|p y| ≤ A|y| + C`.
-`FeynmanKacHeatEquation.hasDerivAt_feynmanU_x` is the heat-flow version, for a continuous function
-dominated by `exp` at any variance; here `p` need not be continuous, and the bound may fail on a
-null set.
+`FeynmanKacHeatEquation.hasDerivAt_feynmanU_x_of_le_exp` is the heat-flow version at any variance,
+for a continuous function under the same exponential bound, and
+`FeynmanKacHeatEquation.hasDerivAt_feynmanU_x` is its case `|h z| ≤ exp z`. Here `p` need not be
+continuous, and the bound may fail on a null set.
 
 ## Main results
 
@@ -40,7 +41,7 @@ null set.
 * `integrable_comp_add_gaussianReal`: `p(x + U)` is integrable when `|p y| ≤ A|y| + C` a.e.
 * `integrable_abs_add_mul_abs_add_mul_exp_neg_sq` and
   `integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq`: a product of two affine functions of `|z|`
-  times `exp(−z²/4)`, resp. `exp(−e z²)` with `0 < e`, is integrable.
+  times `exp(−z²/4)`, resp. `exp(−b z²)` for `0 < b`, is integrable.
 * `hasDerivAt_integral_comp_add_gaussianReal_of_le_exp`: `x ↦ E[p(x + U)]` has derivative
   `E[U p(x + U)]` when `|p y| ≤ A exp (B|y|)` a.e.
 * `hasDerivAt_integral_comp_add_gaussianReal`: the same under the linear bound `|p y| ≤ A|y| + C`.

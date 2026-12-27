@@ -70,6 +70,16 @@ def test_textual_drift_skips_generated_names(tmp_path: Path) -> None:
     assert idx.textual_drift({"MathFinLib.a"}) == ({"MathFinLib.b"}, set())
 
 
+def test_textual_drift_skips_notation_auxiliaries(tmp_path: Path) -> None:
+    """A notation is written by its token. Lean stores a parser definition for the token
+    (`termγ` for `notation "γ" => …`), and the textual index has no line to read it from."""
+    idx = _index(tmp_path, [_rec("MathFinLib.a"),
+                            _rec("MathFinLib.StandardNormal.termγ", kind="def",
+                                 typ="Lean.ParserDescr"),
+                            _rec("MathFinLib.b", h="2")])
+    assert idx.textual_drift({"MathFinLib.a"}) == ({"MathFinLib.b"}, set())
+
+
 def test_textual_index_reads_meta_declarations(tmp_path: Path) -> None:
     """`meta def` (a positivity extension) is a declaration like any other."""
     f = tmp_path / "X.lean"
@@ -98,6 +108,16 @@ def test_diff_separates_renames_from_statement_changes(tmp_path: Path) -> None:
     assert [n.name for _, n in changed] == ["MathFinLib.same"]
     assert [d.name for d in added] == ["MathFinLib.added"]
     assert [d.name for d in removed] == ["MathFinLib.gone"]
+
+
+def test_diff_leaves_out_the_parsers_a_notation_stores(tmp_path: Path) -> None:
+    """Every parser definition has the statement `Lean.ParserDescr`. Kept in, the ones a change
+    removed pair with the ones it added, and the summary reports renames nobody made."""
+    parser = {"kind": "def", "typ": "Lean.ParserDescr"}
+    base = _index(tmp_path, [_rec("MathFinLib.a", h="1"), _rec("MathFinLib.termγ", **parser)], "b.json")
+    head = _index(tmp_path, [_rec("MathFinLib.a", h="1"),
+                             _rec("MathFinLib.StandardNormal.termν", **parser)], "h.json")
+    assert decl_diff.diff(base, head) == ([], [], [], [])
 
 
 def test_diff_gate_and_toolchain_guard(tmp_path: Path) -> None:

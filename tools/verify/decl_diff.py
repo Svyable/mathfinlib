@@ -25,12 +25,16 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 
-from .decl_index import DeclIndex, IndexedDecl
+from .decl_index import PARSER_DESCR, DeclIndex, IndexedDecl
 from .migrate_mathfinlib import rewrite_text
 
 
 def diff(base: DeclIndex, head: DeclIndex):
-    b, h = base.decls, head.decls
+    # The parser definition a notation or an attribute stores is not a declaration a change
+    # adds, removes or renames. Every one has the statement `Lean.ParserDescr`, so kept in,
+    # those a change removed pair with those it added and are reported as renames.
+    b = {n: d for n, d in base.decls.items() if d.type != PARSER_DESCR}
+    h = {n: d for n, d in head.decls.items() if d.type != PARSER_DESCR}
     removed = [b[n] for n in b.keys() - h.keys()]
     added = [h[n] for n in h.keys() - b.keys()]
     changed = [(b[n], h[n]) for n in b.keys() & h.keys()

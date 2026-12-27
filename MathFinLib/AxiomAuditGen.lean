@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2794 MathFinLib constants, 30 upstream). Citations
+corpus (2785 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1209,10 +1209,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.scenarioAt
 
-/-- info: 'MathFinLib.Contracts.securedRedemption' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.securedRedemption
-
 /-- info: 'MathFinLib.Contracts.shortRateDiscount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.shortRateDiscount
@@ -1729,14 +1725,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.waccCostOfCapital
 
-/-- info: 'MathFinLib.DeFi.Aave.healthFactorV1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.Aave.healthFactorV1
-
-/-- info: 'MathFinLib.DeFi.Aave.liquidationRepayment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.Aave.liquidationRepayment
-
 /-- info: 'MathFinLib.DeFi.Compound.borrowIndex_le_inv_zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.Compound.borrowIndex_le_inv_zcbPrice
@@ -1756,14 +1744,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.DeFi.IsRebalancingValue.sub_cpPoolValue_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.IsRebalancingValue.sub_cpPoolValue_eq
-
-/-- info: 'MathFinLib.DeFi.VaultShares.deposit' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.VaultShares.deposit
-
-/-- info: 'MathFinLib.DeFi.VaultShares.redeem' does not depend on any axioms -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.VaultShares.redeem
 
 /-- info: 'MathFinLib.DeFi.arbitragePresent_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1841,10 +1821,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.insuredLP_price
 
-/-- info: 'MathFinLib.DeFi.liquidatorPosition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.liquidatorPosition
-
 /-- info: 'MathFinLib.DeFi.liquidator_settlement_health' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.liquidator_settlement_health
@@ -1909,10 +1885,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.stableswap_two_zero_swap_preserves
 
-/-- info: 'MathFinLib.DeFi.swapDelivery' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.swapDelivery
-
 /-- info: 'MathFinLib.DeFi.swapOut_two_eq_swapOutput' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.swapOut_two_eq_swapOutput
@@ -1944,10 +1916,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.DeFi.v3PositionValue_le_coveredCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.v3PositionValue_le_coveredCall
-
-/-- info: 'MathFinLib.DeFi.vaultYieldStrip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.vaultYieldStrip
 
 /-- info: 'MathFinLib.DefaultDensity.protectionLeg_eq_integral_coxDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7440,10 +7408,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.gbmValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gbmValue
-
-/-- info: 'MathFinLib.generatedDrift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.generatedDrift
 
 /-- info: 'MathFinLib.geomAsianN_bsCallPrice_le_arith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

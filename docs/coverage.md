@@ -3654,8 +3654,9 @@ White eq. (24)); the affine-dividend forward from no arbitrage — at the state 
 (the post-drop carried value plus the discounted cash equals the spot), the fair forward is
 `F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
 (`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
-factor up to and including the ex-date), and the same constraint rearranged is the stock
-floor `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
+factor up to and including the ex-date), and the same constraint rearranged, with nonnegative
+state prices and nonnegative terminal prices, is the stock floor
+ `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
 White eq. (27)), with the pure-cash specialisation `S₀ ≥ ∑ αᵢ e^{−r τᵢ}`
 (`stockFloor_cashDividends`). On the option level, with `C` the terminal deduction whose
 discounted value is the schedule's price: the put-side strike map
@@ -3668,16 +3669,15 @@ bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−r
 proportional model, the European call's price equals the continuous-yield formula with
 `e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`, by the canonical
 continuous-yield value); and the ex-date
-implied-volatility jump — values are continuous across the ex-date (the escrowed map),
-while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
-solving the post-ex-date price is strictly larger, and unique
+implied-volatility jump — values are continuous across the ex-date (the escrowed map,
+White eq. (31)), the post-ex-date spot is strictly below the pre-ex-date spot, so the implied
+volatility solving the post-ex-date price is strictly larger, and unique
 (`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
 
 Not proved: no American option under the piecewise-lognormal discrete-dividend model, no
 reinvested-holdings portfolio price (the ladder is an identity on share counts and carried
 cash, the growth factor its multiplicative form), and no variance-swap replication — White's
-eqs. (18) to (28) enter only as the affine recursion, the growth factor and the forward the
-entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
+eqs. (18) to (27) and (31) enter only through the statements above. Repo/borrow rate stays a reparametrisation of the carry slot in
 `bsDivCallFormula`, as the ledger's G-E12 row reads it.
 
 ### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)

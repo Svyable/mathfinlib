@@ -612,8 +612,9 @@ the gains submodule is closed under the mixture, and Hölder's inequality
 risks, which the cash-splitting identity turns into the mixture of the two prices. The
 proof of `exponentialSellerPrice_le_superhedgingPriceForGains` now derives the superhedging
 bound from that monotonicity, so the bound is proved once in the file. The statement is the
-issue's with `univ` written `Set.univ`: bare `univ` auto-binds as a free set in that file's
-context. Corpus counts: 1612 to 1613 entries, 1574 to 1575 full. Not proved: any
+issue's with `univ` written `Set.univ`: under the package's `autoImplicit := false`
+(`lakefile.lean`) the issue's bare `univ` does not elaborate at all, so the claim space is
+named. Corpus counts: 1612 to 1613 entries, 1574 to 1575 full. Not proved: any
 continuous-time analogue, and the buyer's side beyond the negation identity already on
 `main`.
 

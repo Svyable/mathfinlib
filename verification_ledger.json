@@ -4752,9 +4752,9 @@
     "mf-finite-calibration-positive-shadow": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.5,
-      "input_hash": "8a1d3f414aae8920eb620aaa30c9a4ea8bad420eccfb3094484512bfd96fbb66",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 24.5,
+      "input_hash": "51b9b1466acd3fee55965eea6bd7892193637d06678ba1260ea870cf88f908d0",
+      "verified_at_commit": "b7501849a"
     },
     "mf-finite-complete-log-optimal-formula": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -7657,9 +7657,9 @@
     "mf-one-date-strict-shadow-counterexample": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.5,
-      "input_hash": "24735da4934f8a772f079181cc93b4c23f63145b4c6ecdc98d2701cdc9596f41",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 29.0,
+      "input_hash": "dc78e1da0631b939d809cb1c402db0236364c0a72e7b1b8e1603373fe6fa564c",
+      "verified_at_commit": "b7501849a"
     },
     "mf-one-factor-copula-joint-default": {
       "benchmark_file": "credit.json",

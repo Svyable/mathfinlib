@@ -6723,6 +6723,13 @@
       "input_hash": "61ec31545568a60e612cfff52e9ef8e058da396b0262cbf8df41b7e187e74ac3",
       "verified_at_commit": "4323d24"
     },
+    "mf-log-optimal-numeraire": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 8.0,
+      "input_hash": "11ef0cbf3d9495f1ae3b69b22c28925df03bf279a9c17cd6edcb2c63e6d609da",
+      "verified_at_commit": "0a0f9f9"
+    },
     "mf-log-optimal-sdf-numeraire": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-26",

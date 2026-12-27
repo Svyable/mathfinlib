@@ -3654,8 +3654,8 @@ White eq. (24)); the affine-dividend forward from no arbitrage — at the state 
 (the post-drop carried value plus the discounted cash equals the spot), the fair forward is
 `F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
 (`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
-factor up to and including the ex-date), and the same constraint rearranged, with nonnegative
-state prices and nonnegative terminal prices, is the stock floor
+factor up to and including the ex-date), and the same constraint rearranged, with every
+`β i < 1`, nonnegative state prices and nonnegative terminal prices, is the stock floor
 `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
 White eq. (27)), with the pure-cash specialisation `S₀ ≥ ∑ αᵢ e^{−r τᵢ}`
 (`stockFloor_cashDividends`). On the option level, with `C` the terminal deduction whose
@@ -3669,11 +3669,12 @@ bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−r
 proportional model, the European call's price equals the continuous-yield formula with
 `e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`, by the canonical
 continuous-yield value); and the ex-date
-implied-volatility jump. The value is unchanged when the dividend moves from the still-to-come
-deduction to the already-paid spot (Hull, ch. 15), the static form of White's continuity
-condition, eq. (31). For `K, T, σ > 0` and `0 < d < S`, whenever the value at spot `S` stays below
-the post-ex-date spot `S − d`, the volatility reproducing that value at `S − d` is strictly larger
-than `σ`, and unique (`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
+implied-volatility jump. The escrowed call value is unchanged when the dividend moves from the
+still-to-come deduction to the already-paid spot (Hull, ch. 15), the static form of White's
+continuity condition, eq. (31). Separately, for `K, T, σ > 0` and `0 < d < S`, whenever the
+Black–Scholes call value `bsCallFormula K r σ S T` at the cum-dividend spot `S` stays below
+`S − d`, the volatility reproducing it at `S − d` is strictly larger than `σ`, and unique
+(`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
 
 Not proved: no American option under the piecewise-lognormal discrete-dividend model, no
 reinvested-holdings portfolio price (the ladder is an identity on share counts and carried

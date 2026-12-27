@@ -45,12 +45,12 @@ identities:
 * **Proportional discrete dividends are a continuous yield for Europeans**: if
   `e^{−qT} = ∏ (1 − β i)`, the expected discounted payoff of the proportional model is the
   continuous-yield formula `bsDivCallFormula K r q σ S₀ T` exactly.
-* **The escrowed value and the ex-date implied-volatility jump**: the escrowed value
-  function is invariant under moving an ex-date dividend from the still-to-come deduction to
-  the already-paid spot (Hull, ch. 15), the static form of White's continuity condition,
-  eq. (31); and the volatility that reproduces the same value at the post-ex-date spot
-  strictly exceeds the pre-ex-date volatility whenever the value stays in the no-arbitrage
-  range there.
+* **The escrowed value and the ex-date implied-volatility jump**: the escrowed call value is
+  unchanged when an ex-date dividend moves from the still-to-come deduction to the
+  already-paid spot (Hull, ch. 15), the static form of White's continuity condition,
+  eq. (31). Separately, whenever the Black–Scholes call value `bsCallFormula K r σ S T` at the
+  cum-dividend spot `S` stays below `S − d`, the volatility reproducing it at `S − d` is
+  strictly larger than `σ`, and unique.
 
 The piecewise-lognormal discrete-dividend model has no closed-form vanilla price, and none is
 claimed here (Healy 2021); the escrowed value is Hull's substitution model, exact for the

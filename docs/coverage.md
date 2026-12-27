@@ -608,7 +608,8 @@ finite state space. `monotone_exponentialSellerPrice` prices a larger liability 
 smaller one: the optimal hedge of the larger claim is feasible for the smaller, and the
 entropic risk is monotone. `convexOn_exponentialSellerPrice` mixes the two optimal hedges:
 the gains submodule is closed under the mixture, and Hölder's inequality
-(`entropicRisk_convex`) bounds the mixed residual risk by the mixture of the two prices. The
+(`entropicRisk_convex`) bounds the mixed residual risk by the mixture of the two hedged
+risks, which the cash-splitting identity turns into the mixture of the two prices. The
 proof of `exponentialSellerPrice_le_superhedgingPriceForGains` now derives the superhedging
 bound from that monotonicity, so the bound is proved once in the file. The statement is the
 issue's with `univ` written `Set.univ`: bare `univ` auto-binds as a free set in that file's

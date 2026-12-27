@@ -49,8 +49,11 @@ Putting ten units in the first pool attains this amount. -/
 theorem parallel_route {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a+b = 30) :
     swapOutputWithFee 100 200 a 1 + swapOutputWithFee 200 400 b 1 ≤ 600/11 ∧
       swapOutputWithFee 100 200 10 1 + swapOutputWithFee 200 400 20 1 = 600/11 := by
-  have bound := (parallelPools_best_split (x := 100) (u := 200) (q := 2) (γ := 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ha hb).1
+  have bound := (parallel_delivery_optimal () 1 (fun _ ↦ 1) (fun _ _ ↦ 1)
+    (x := 100) (u := 200) (q := 2) (γ := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ha hb (by norm_num) (by norm_num)).1
+  simp only [swapDelivery, Contract.pathPV_scale, Contract.pathPV_both, Contract.pathPV_pay,
+    Payoff.eval, mul_one] at bound
   rw [h] at bound
   constructor
   · norm_num [swapOutputWithFee, swapOutput] at bound ⊢

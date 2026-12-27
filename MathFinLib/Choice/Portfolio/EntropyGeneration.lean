@@ -49,7 +49,7 @@ open scoped NNReal
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Shannon entropy in units of market capitalization. -/
+/-- Shannon entropy of the market weights. -/
 noncomputable def weightEntropy (x : ι → ℝ) : ℝ := ∑ i, Real.negMulLog (x i)
 
 theorem weightEntropy_nonneg {x : ι → ℝ} (h : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1) :

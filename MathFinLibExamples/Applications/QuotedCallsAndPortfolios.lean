@@ -44,7 +44,7 @@ theorem zero_shadow_boundary :
     fin_cases i <;> norm_num
   all_goals norm_num [Fin.sum_univ_two]
 
-/-- A one-strike certificate. Its first state has mass one half and price one, the second has
+/-- A one-strike model. Its first state has mass one half and price one, the second has
 mass one half and price five. The call struck at three costs one inside its bid and ask. -/
 theorem one_call_fit :
     FitsSheet (fun _ : Unit ↦ 3) (fun _ ↦ 9/10) (fun _ ↦ 11/10) (1/2) (29/10) (31/10)
@@ -58,6 +58,13 @@ theorem one_call_fit :
   · norm_num [statePricePricing, Fin.sum_univ_two, Set.mem_Icc]
   · intro i
     norm_num [statePricePricing, Fin.sum_univ_two, Set.mem_Icc]
+
+/-- The call sheet with strike three and positive shadow prices yields a finite certificate. -/
+theorem one_call_certificate :
+    ∃ p u v, CellCertificate (fun _ : Unit ↦ 3) (fun _ ↦ 9/10) (fun _ ↦ 11/10)
+      (1/2) (29/10) (31/10) p u v := by
+  apply finite_calibration_iff.mp
+  exact ⟨Fin 2, inferInstance, _, _, _, one_call_fit⟩
 
 /-- In this joint scenario the initial credit is retained and the hedge breaks even thereafter. -/
 theorem stock_flip_tight :

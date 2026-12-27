@@ -160,7 +160,7 @@ cash amount at each payment. The fixed amounts can incorporate the hedged notion
 noncomputable def fixedFundingSwap (mark rate : ι) (fixing payment : ℕ → ℝ≥0)
     (size : ℝ) (fixed : ℕ → ℝ) (n : ℕ) : Contract ι :=
   (fundingLeg mark rate fixing payment size n).both
-    ((payFlows payment (fun j ↦ .const (fixed j)) n).scale (-1))
+    ((fixedFlows payment fixed n).scale (-1))
 
 /-- Holding a long together with its funding swap removes all floating funding exposure at
 the actual payment dates. The close-date mark and the agreed fixed payments remain. -/
@@ -170,7 +170,7 @@ theorem hedgedPerp_pathPV (D : ℝ≥0 → ℝ) (s : Scenario ι) (mark rate : �
       (fixedFundingSwap mark rate fixing payment size fixed n)).pathPV D s =
       D T * (size * (s mark T - entry)) - ∑ j ∈ Finset.range n, D (payment j) * fixed j := by
   simp only [fundedPerpPosition, fixedFundingSwap, Contract.pathPV_both, Contract.pathPV_scale,
-    Contract.pathPV_pay, pathPV_payFlows, Payoff.eval]
+    Contract.pathPV_pay, pathPV_fixedFlows, Payoff.eval]
   ring
 
 /-- Principal is the secured redemption of the vault asset payoff at face `face`. This strip

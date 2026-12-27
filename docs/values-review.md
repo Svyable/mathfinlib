@@ -160,11 +160,17 @@ The review led to the following changes.
 - **Mathematical elegance.** The treasury mint solves an ownership equation after dilution.
   Two derivative claims on a rounded vault redemption recombine to the actual proceeds. The LP
   insurance parity also holds under the library's price functional.
+- **Dependency review before merge.** Bounded exercise sampling uses BrownianMotion's conditional
+  expectation of the terminal martingale. The equal-weight entropy value uses Mathlib's binary
+  entropy theorem. The secured-claim parity uses Mathlib's ordered-group identities, and Merton
+  debt now instantiates that claim and parity. The fixed funding leg uses the existing fixed
+  payment schedule.
 
 ### Next work in order
 
-1. Construct the continuous Snell envelope at all stopping times and the robust exercise
-   majorant from rewards under the family of pricing laws. [#1128]
+1. Use the existing continuous Snell envelope and BrownianMotion's class-D decomposition to
+   produce a one-law martingale dual. For families of pricing laws, connect the market envelope
+   to admissible trading on the same filtration and identify the resulting least capital. [#1128]
 2. Extend one-date exercise-cell feasibility to a joint criterion across maturities. [#1424]
 3. Derive the multiplicative master equation for a positive generator. [#1144]
 4. Extend the put minimum from square-integrable stock gains to the full admissible class. [#486]

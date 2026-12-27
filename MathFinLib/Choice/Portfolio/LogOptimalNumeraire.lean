@@ -10,6 +10,7 @@ public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Pricing.Numeraire
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 
 /-!
 # The log-optimal portfolio as numéraire in continuous time
@@ -29,19 +30,22 @@ measure. The market price of risk is `θ = (m - r) / σ`, the bank account `e^{r
   Combined with the Girsanov martingale measure, the same prices are martingales in the bank unit
   under `Q` and in units of the log-optimal wealth under `μ`.
 
-For an Itô market — a stock with `dS = S(m̃ dt + σ̃ dW)`, the bank account `e^{rt}`, and a
-bounded predictable market price of risk `θ = (m̃ - r)/σ̃` — every self-financing wealth `V`
-deflated by a positive wealth `N` with `dN = N((r + θ²) dt + θ dW)` satisfies
-`d(V/N) = (V/N)((φ σ̃ - ψ (bank/N) σ̃/...) ...` drift-free: the quotient `V/N` is a nonnegative
-local martingale, hence a supermartingale. This is the numéraire property: `1/N` deflates every
-admissible wealth to a supermartingale, so no admissible wealth outgrows the log-optimal one in
-the long run. The Black–Scholes market of the first part instantiates the hypotheses.
+For a general Itô market — finitely many Brownian drivers, a stock with
+`dS = S(a dt + ∑ⱼ σⱼ dBʲ)`, the bank account `e^{rt}`, and market prices of risk `θ` satisfying
+the pointwise identity `∑ⱼ σⱼ θⱼ = a - r` — a positive numeraire wealth `N` obeying the
+log-optimal dynamics `dN = N((r + ∑ⱼ θⱼ²) dt + ∑ⱼ θⱼ dBʲ)` deflates the bank account, the stock
+and every self-financing wealth `V = φ S + ψ e^{r(·)}` to a drift-free process, and the stopped
+deflated wealth minus its initial value agrees with a continuous local martingale that is a
+supermartingale as soon as the wealth is nonnegative (admissible) and its deflated initial value
+is integrable. This is the numéraire property: `1/N` deflates every admissible wealth to a
+supermartingale, so no admissible wealth outgrows the log-optimal one in conditional expectation.
+The drift cancels without any boundedness or nonvanishing assumption on `σ`, `θ`, `a`.
 
 ## Main definitions
 
 * `MathFinLib.LogOptimalNumeraire.bankAccount`: the bank account `e^{rt}`.
 * `MathFinLib.LogOptimalNumeraire.logOptimalWealth`: the wealth of the log-optimal fraction.
-* `MathFinLib.LogOptimalNumeraire.logOptimalNoise`: the noise coefficient `θ N` of its differential.
+* `MathFinLib.LogOptimalNumeraire.wealthProcess`: the value `φ S + ψ e^{r(·)}` of holdings `φ, ψ`.
 
 ## Main results
 
@@ -53,12 +57,14 @@ the long run. The Black–Scholes market of the first part instantiates the hypo
   `dN = N((r + θ²) dt + θ dW)`.
 * `MathFinLib.LogOptimalNumeraire.numeraireMeasure_logOptimalWealth_eq`:
   the numéraire measure of the Girsanov measure at `N` is the physical measure.
-* `MathFinLib.LogOptimalNumeraire.bank_div_isLocalMartingale`,
-  `MathFinLib.LogOptimalNumeraire.stock_div_isLocalMartingale`: the deflated prices are local
-  martingales of a general Itô market.
-* `MathFinLib.LogOptimalNumeraire.wealth_div_isLocalMartingale`,
-  `MathFinLib.LogOptimalNumeraire.wealth_div_isSupermartingale`: every self-financing wealth
-  deflated by `N` is a local martingale, and a nonnegative one is a supermartingale.
+* `MathFinLib.LogOptimalNumeraire.bank_div_driftless`, `stock_div_driftless`,
+  `wealth_div_driftless`: in the general Itô market the deflated bank account, stock and
+  self-financing wealth have drift-free differentials.
+* `MathFinLib.LogOptimalNumeraire.bank_div_exists_isLocalMartingale`,
+  `stock_div_exists_isLocalMartingale`, `wealth_div_exists_isLocalMartingale`: the stopped
+  deflated prices and wealth minus their initial values agree with continuous local martingales.
+* `MathFinLib.LogOptimalNumeraire.wealth_div_exists_isSupermartingale`: for an admissible
+  (nonnegative) wealth the deflation's local martingale can be taken to be a supermartingale.
 
 ## References
 
@@ -89,6 +95,7 @@ namespace MathFinLib.LogOptimalNumeraire
 
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.FilteredIto
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -442,5 +449,243 @@ theorem numeraireMeasure_logOptimalWealth_eq (hB : IsFilteredPreBrownian W ℱ �
     lintegral_withDensity_eq_lintegral_mul _ hfme (hgme.indicator hA)]
   simp only [Pi.mul_apply]
   rw [lintegral_congr_ae hprodind, lintegral_indicator_one hA]
+
+/-! ### The general Itô market -/
+
+/-- The wealth process of holdings `φ` in a stock `S` and `ψ` in the bank account `e^{r(·)}`:
+the value `V = φ S + ψ e^{r(·)}` of the two-asset position. -/
+def wealthProcess (S : ℝ≥0 → Ω → ℝ) (r : ℝ) (φ ψ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
+  fun t ω ↦ φ t ω * S t ω + ψ t ω * bankAccount r t
+
+section ItoMarket
+
+variable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+  {S N : ℝ≥0 → Ω → ℝ} {θ σ : J → ℝ≥0 → Ω → ℝ} {a : ℝ≥0 → Ω → ℝ} {φ ψ : ℝ≥0 → Ω → ℝ}
+  {T : ℝ≥0}
+
+/-- The bank account's differential on any Brownian family: `d(e^{rt}) = r e^{rt} dt`. -/
+private theorem bank_hasItoDifferential (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ) :
+    HasItoDifferential hB T (fun t _ ↦ bankAccount r t) (fun s _ ↦ r * bankAccount r s)
+    fun _ _ _ ↦ 0 := by
+  refine (HasItoDifferential.exp_driftPath hBc h0 hB (hρ := PredictableMemLp.const r)
+    (ρ := fun _ _ ↦ r)).congr
+    (ae_of_all _ fun _ t _ ↦ by
+      rw [MathFinLib.AdaptedDrift.driftPath_const, bankAccount, mul_comm (↑t) r])
+    (ae_of_all _ fun _ ↦ ae_of_all _ fun s ↦ by
+      rw [MathFinLib.AdaptedDrift.driftPath_const, bankAccount, mul_comm (↑s) r])
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+
+/-- **The deflated bank account is drift-free.** In an Itô market with a positive numeraire
+wealth `N` obeying the log-optimal dynamics `dN = N((r + ∑ⱼ θⱼ²) dt + ∑ⱼ θⱼ dBⱼ)`, the bank
+account deflated by `N` has no drift:
+`d(e^{r(·)}/N) = -∑ⱼ (e^{r(·)}/N) θⱼ dBⱼ`. -/
+theorem bank_div_driftless (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω) :
+    HasItoDifferential hB T (fun t ω ↦ bankAccount r t / N t ω) (fun _ _ ↦ 0)
+    fun j s ω ↦ -(bankAccount r s / N s ω) * θ j s ω := by
+  have hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0 := ae_of_all _ fun ω _ _ ↦ (hNpos _ _).ne'
+  refine (bank_hasItoDifferential hBc h0 hB |>.div hBc h0 hN hN0).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
+    have hterm : ∀ j : J,
+        (bankAccount r s / N s ω * (N s ω * θ j s ω) - 0) * (N s ω * θ j s ω)
+        = bankAccount r s * N s ω * θ j s ω ^ 2 := by
+      intro j; field_simp; ring
+    rw [Finset.sum_congr rfl fun j _ ↦ hterm j, ← Finset.mul_sum]
+    field_simp
+    ring
+  · have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
+    field_simp
+    ring
+
+/-- **The deflated stock is drift-free.** The same numeraire deflates a stock of drift `a` and
+volatilities `σ` to zero drift exactly when `θ` is the market price of risk:
+`∑ⱼ σⱼ θⱼ = a - r` pointwise. Then
+`d(S/N) = ∑ⱼ (S/N)(σⱼ - θⱼ) dBⱼ`. -/
+theorem stock_div_driftless (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω) :
+    HasItoDifferential hB T (fun t ω ↦ S t ω / N t ω) (fun _ _ ↦ 0)
+    fun j s ω ↦ S s ω / N s ω * (σ j s ω - θ j s ω) := by
+  have hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0 := ae_of_all _ fun ω _ _ ↦ (hNpos _ _).ne'
+  refine (hS.div hBc h0 hN hN0).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
+    have hterm : ∀ j : J,
+        (S s ω / N s ω * (N s ω * θ j s ω) - S s ω * σ j s ω) * (N s ω * θ j s ω)
+        = S s ω * N s ω * θ j s ω ^ 2 - S s ω * N s ω * (σ j s ω * θ j s ω) := by
+      intro j; field_simp
+    rw [Finset.sum_congr rfl fun j _ ↦ hterm j, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      ← Finset.mul_sum, hθS s ω]
+    field_simp
+    ring
+  · have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
+    field_simp
+
+/-- **The deflated wealth is drift-free.** In the Itô market (a stock of drift `a` and
+volatilities `σ`, the bank account, and the market price of risk identity
+`∑ⱼ σⱼ θⱼ = a - r`), every self-financing wealth `V = φ S + ψ e^{r(·)}` deflated by a positive
+numeraire wealth `N` with the log-optimal dynamics `dN = N((r + ∑ⱼ θⱼ²) dt + ∑ⱼ θⱼ dBⱼ)` has
+no drift: `d(V/N) = ∑ⱼ ((φ S σⱼ - (V/N) N θⱼ)/N) dBⱼ`. The drift cancels without any boundedness
+or nonvanishing assumption on `σ`, `θ`, `a`: the deflated holding's exposure to each driver
+reproduces exactly the numeraire's noise share. -/
+theorem wealth_div_driftless (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω)
+    (hSF : MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio hB T
+      ![S, fun t _ ↦ bankAccount r t] ![φ, ψ]) :
+    HasItoDifferential hB T
+      (fun t ω ↦ wealthProcess S r φ ψ t ω / N t ω) (fun _ _ ↦ 0)
+    fun j s ω ↦ (φ s ω * S s ω * σ j s ω
+        - wealthProcess S r φ ψ s ω / N s ω * (N s ω * θ j s ω)) / N s ω := by
+  have hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0 := ae_of_all _ fun ω _ _ ↦ (hNpos _ _).ne'
+  have hd2 : ∀ i : Fin 2, HasItoDifferential hB T
+      (![S, fun t _ ↦ bankAccount r t] i : ℝ≥0 → Ω → ℝ)
+      (![fun s ω ↦ S s ω * a s ω, fun s _ ↦ r * bankAccount r s] i : ℝ≥0 → Ω → ℝ)
+      (![fun j s ω ↦ S s ω * σ j s ω, fun _ _ _ ↦ 0] i : J → ℝ≥0 → Ω → ℝ) := by
+    intro i
+    fin_cases i
+    · exact hS
+    · exact bank_hasItoDifferential hBc h0 hB
+  obtain ⟨-, hdV⟩ :=
+    (MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_iff hBc hd2).mp hSF
+  have hVeval : ∀ t ω,
+      (∑ i : Fin 2, (![φ, ψ] i t ω * ![S, fun t _ ↦ bankAccount r t] i t ω))
+      = φ t ω * S t ω + ψ t ω * bankAccount r t := by
+    intro t ω; rw [Fin.sum_univ_two]; simp
+  have hBeval : ∀ s ω,
+      (∑ i : Fin 2, (![φ, ψ] i s ω * ![fun s ω ↦ S s ω * a s ω, fun s _ ↦ r * bankAccount r s] i s ω))
+      = φ s ω * (S s ω * a s ω) + ψ s ω * (r * bankAccount r s) := by
+    intro s ω; rw [Fin.sum_univ_two]; simp
+  have hNeval : ∀ j : J, ∀ s ω,
+      (∑ i : Fin 2,
+        (![φ, ψ] i s ω * (![fun j s ω ↦ S s ω * σ j s ω, fun _ _ _ ↦ 0] i) j s ω))
+      = φ s ω * (S s ω * σ j s ω) := by
+    intro j s ω; rw [Fin.sum_univ_two]; simp
+  have hdV' := hdV.congr (ae_of_all _ fun ω t _ ↦ hVeval t ω)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ hBeval s ω)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ hNeval j s ω
+  refine (hdV'.div hBc h0 hN hN0).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [wealthProcess]; ring
+  have hNne : N s ω ≠ 0 := (hNpos s ω).ne'
+  have hterm : ∀ j : J,
+      (((φ s ω * S s ω + ψ s ω * bankAccount r s) / N s ω * (N s ω * θ j s ω)
+        - φ s ω * (S s ω * σ j s ω)) * (N s ω * θ j s ω))
+      = (φ s ω * S s ω + ψ s ω * bankAccount r s) * N s ω * θ j s ω ^ 2
+        - N s ω * (φ s ω * S s ω) * (σ j s ω * θ j s ω) := by
+    intro j; field_simp
+  rw [Finset.sum_congr rfl fun j _ ↦ hterm j, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    ← Finset.mul_sum, hθS s ω]
+  field_simp
+  ring
+
+/-- **The deflated bank account is a local martingale.** The stopped deflated bank account minus
+its initial value agrees, on all of the time line, with a continuous local martingale from zero. -/
+theorem bank_div_exists_isLocalMartingale (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ᵐ ω ∂μ, ∀ t, bankAccount r (min t T) / N (min t T) ω
+        = bankAccount r 0 / N 0 ω + M t ω := by
+  obtain ⟨M, hM, hMa, hMc, hM0, -, hMe⟩ :=
+    (bank_div_driftless hBc h0 hN hNpos).exists_isLocalMartingale h0 hBc
+  refine ⟨M, hM, hMa, hMc, hM0, ?_⟩
+  filter_upwards [hMe] with ω h t
+  rw [h t, MathFinLib.AdaptedDrift.driftPath_const, mul_zero, add_zero]
+
+/-- **The deflated stock is a local martingale.** The stopped deflated stock minus its initial
+value agrees, on all of the time line, with a continuous local martingale from zero. -/
+theorem stock_div_exists_isLocalMartingale (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ᵐ ω ∂μ, ∀ t, S (min t T) ω / N (min t T) ω
+        = S 0 ω / N 0 ω + M t ω := by
+  obtain ⟨M, hM, hMa, hMc, hM0, -, hMe⟩ :=
+    (stock_div_driftless hθS hBc h0 hS hN hNpos).exists_isLocalMartingale h0 hBc
+  refine ⟨M, hM, hMa, hMc, hM0, ?_⟩
+  filter_upwards [hMe] with ω h t
+  rw [h t, MathFinLib.AdaptedDrift.driftPath_const, mul_zero, add_zero]
+
+/-- **The deflated wealth is a local martingale.** Every self-financing wealth `V` deflated by
+the log-optimal numeraire `N` satisfies: the stopped deflated wealth `V(min t T)/N(min t T)`
+minus its initial value agrees, on all of the time line, with a continuous local martingale
+from zero. This is the numéraire property of `N` at the level of local martingales. -/
+theorem wealth_div_exists_isLocalMartingale (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω)
+    (hSF : MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio hB T
+      ![S, fun t _ ↦ bankAccount r t] ![φ, ψ]) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ᵐ ω ∂μ, ∀ t, wealthProcess S r φ ψ (min t T) ω / N (min t T) ω
+        = wealthProcess S r φ ψ 0 ω / N 0 ω + M t ω := by
+  obtain ⟨M, hM, hMa, hMc, hM0, -, hMe⟩ :=
+    (wealth_div_driftless hθS hBc h0 hS hN hNpos hSF).exists_isLocalMartingale h0 hBc
+  refine ⟨M, hM, hMa, hMc, hM0, ?_⟩
+  filter_upwards [hMe] with ω h t
+  rw [h t, MathFinLib.AdaptedDrift.driftPath_const, mul_zero, add_zero]
+
+/-- **The deflated admissible wealth is a supermartingale.** If moreover the wealth is
+nonnegative on `[0, T]` almost surely (admissibility) and its deflated initial value is
+integrable, then the local martingale of the deflation can be taken to be a supermartingale:
+the stopped deflated wealth minus its initial value is a supermartingale, so no admissible
+wealth outgrows the numeraire in conditional expectation. -/
+theorem wealth_div_exists_isSupermartingale (hθS : ∀ s ω, ∑ j, σ j s ω * θ j s ω = a s ω - r)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hS : HasItoDifferential hB T S (fun s ω ↦ S s ω * a s ω) fun j s ω ↦ S s ω * σ j s ω)
+    (hN : HasItoDifferential hB T N (fun s ω ↦ N s ω * (r + ∑ j, θ j s ω ^ 2))
+      fun j s ω ↦ N s ω * θ j s ω) (hNpos : ∀ t ω, 0 < N t ω)
+    (hSF : MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio hB T
+      ![S, fun t _ ↦ bankAccount r t] ![φ, ψ])
+    (hVpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ wealthProcess S r φ ψ t ω)
+    (hV0int : Integrable (fun ω ↦ wealthProcess S r φ ψ 0 ω / N 0 ω) μ) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ Supermartingale M ℱ μ ∧
+      StronglyAdapted ℱ M ∧ (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ᵐ ω ∂μ, ∀ t, wealthProcess S r φ ψ (min t T) ω / N (min t T) ω
+        = wealthProcess S r φ ψ 0 ω / N 0 ω + M t ω := by
+  obtain ⟨M, hM, hMa, hMc, hM0, hMe⟩ :=
+    wealth_div_exists_isLocalMartingale hθS hBc h0 hS hN hNpos hSF
+  refine ⟨M, hM, supermartingale_of_isLocalMartingale_of_integrable_le hM hMa ?_ ?_, hMa, hMc,
+    hM0, hMe⟩
+  · have hM0z : M 0 = fun _ ↦ 0 := funext hM0
+    rw [hM0z]
+    exact integrable_zero _ _ _
+  · intro u
+    refine ⟨fun ω ↦ -(wealthProcess S r φ ψ 0 ω / N 0 ω), hV0int.neg, ?_⟩
+    filter_upwards [hMe, hVpos] with ω h1 h2
+    intro t _
+    have hid : wealthProcess S r φ ψ 0 ω / N 0 ω + M t ω
+        = wealthProcess S r φ ψ (min t T) ω / N (min t T) ω := by
+      rw [h1 t]
+    have hMval : M t ω = wealthProcess S r φ ψ (min t T) ω / N (min t T) ω
+        - wealthProcess S r φ ψ 0 ω / N 0 ω := by linarith [hid]
+    have hq : 0 ≤ wealthProcess S r φ ψ (min t T) ω / N (min t T) ω :=
+      div_nonneg (h2 (min t T) (min_le_right _ _)) (hNpos _ _).le
+    have hq0 : 0 - wealthProcess S r φ ψ 0 ω / N 0 ω
+        ≤ wealthProcess S r φ ψ (min t T) ω / N (min t T) ω
+          - wealthProcess S r φ ψ 0 ω / N 0 ω := sub_le_sub_right hq _
+    rw [zero_sub] at hq0
+    rw [hMval]
+    exact hq0
+
+end ItoMarket
 
 end MathFinLib.LogOptimalNumeraire

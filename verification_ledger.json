@@ -741,9 +741,9 @@
     "mf-additive-portfolio-generation": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.8,
-      "input_hash": "eccc76e12a45d1ca3d7877e6bce0e691f44bef75a22c3f62aab4a83eb69ecb00",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 5.8,
+      "input_hash": "6861f87408328cc7775a8cff611f8ab9f8d9546883124d0bbe9326458b025adb",
+      "verified_at_commit": "6f8b538cd"
     },
     "mf-admissible-claims-fatou-closed": {
       "benchmark_file": "no_arbitrage.json",
@@ -7769,9 +7769,9 @@
     "mf-parallel-pool-allocation": {
       "benchmark_file": "defi.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.5,
-      "input_hash": "f14d326e5871bdb588ece78699d9557b39d1bc8a8448fe77f9f6a7c6828c3624",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 4.5,
+      "input_hash": "5af397baab37e20ec91084e1d1a46323ece11546fc88c1703f63bfd4265a0cb4",
+      "verified_at_commit": "6f8b538cd"
     },
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",
@@ -7790,9 +7790,9 @@
     "mf-partial-liquidation-health": {
       "benchmark_file": "defi.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.5,
-      "input_hash": "23cc3de040a1a5d0d35b2fe6a6a987aec076f69f5619041f7673e7e25f566462",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 5.3,
+      "input_hash": "a5ec9e588527e561fa6d9cf2b8bb82cd2661c354c61bb27aa622dabbd010f68d",
+      "verified_at_commit": "6f8b538cd"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
@@ -9449,9 +9449,9 @@
     "mf-vault-roundtrip": {
       "benchmark_file": "defi.json",
       "date": "2026-12-27",
-      "elapsed_s": 1.6,
-      "input_hash": "24b4adb99fa06c152e42d695e14abaf1ea9372c83a3334ad1d6e4523be209a0a",
-      "verified_at_commit": "ff8989812"
+      "elapsed_s": 5.3,
+      "input_hash": "ff15cb6fbf8684e56bded168f3e2e437e158abdcbd7ecebec631d612ce3ee7d8",
+      "verified_at_commit": "6f8b538cd"
     },
     "mf-vector-market-completeness": {
       "benchmark_file": "no_arbitrage.json",

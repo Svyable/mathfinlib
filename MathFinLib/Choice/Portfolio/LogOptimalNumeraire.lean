@@ -89,7 +89,7 @@ namespace MathFinLib.LogOptimalNumeraire
 
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.FilteredIto
-open scoped NNReal
+open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -362,5 +362,85 @@ theorem bsStock_hasItoDifferential (hB : IsFilteredPreBrownian W ℱ μ)
   refine h.congr (ae_of_all _ fun _ _ _ ↦ rfl)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [bsStock]; ring)
     fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [bsStock]; ring
+
+/-- **The numéraire measure of the log-optimal wealth is the physical measure.** Let `Q = Z μ` be
+the Girsanov measure of the constant market price of risk `θ`, `Z = exp(−θW_T − θ²T/2)` — the
+bank-account pricing measure. The change of numéraire from the bank account to the log-optimal
+wealth `N` has density `N_T/(w e^{rT}) = exp(θW_T + θ²T/2) = Z⁻¹`, and `Z⁻¹ · Z = 1`: the
+numéraire measure `numeraireMeasure Q (e^{rT}) N_T 1 w` equals `μ`. With the Girsanov
+martingale measure, the traded prices are martingales in the bank unit under `Q` and in units of
+`N` under `μ`. -/
+theorem numeraireMeasure_logOptimalWealth_eq (hB : IsFilteredPreBrownian W ℱ μ)
+    (hσ : σ ≠ 0) (hw : 0 < w) (T : ℝ≥0) :
+    numeraireMeasure
+      (μ.withDensity fun ω ↦ ENNReal.ofReal
+        (ZTpred hB T (isStronglyPredictable_const (marketPriceOfRisk r m σ))
+          (fun _ _ ↦ le_rfl) ω))
+      (fun _ ↦ bankAccount r T) (logOptimalWealth r m σ w W T) 1 w = μ := by
+  have hzero := (IsBrownianFamily.singleton hB).ae_zero_eq_zero
+  have hw0 : w ≠ 0 := ne_of_gt hw
+  set θ := marketPriceOfRisk r m σ with hθ
+  set f : Ω → ℝ≥0∞ := fun ω ↦ ENNReal.ofReal
+    (ZTpred hB T (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω) with hf
+  set g : Ω → ℝ≥0∞ :=
+    numeraireDensity (fun _ ↦ bankAccount r T) (logOptimalWealth r m σ w W T) 1 w
+    with hgdef
+  have hfexp : f =ᵐ[μ] fun ω ↦ ENNReal.ofReal
+      (Real.exp (-θ * W T ω - θ ^ 2 * (T : ℝ) / 2)) :=
+    (ZTpred_const_ae_eq hB θ T).fun_comp ENNReal.ofReal
+  rw [numeraireMeasure, ← hgdef, withDensity_congr_ae hfexp]
+  refine Measure.ext fun A hA ↦ ?_
+  have hfme : Measurable fun ω ↦ ENNReal.ofReal
+      (Real.exp (-θ * W T ω - θ ^ 2 * (T : ℝ) / 2)) := by
+    refine Measurable.ennreal_ofReal (Real.continuous_exp.measurable.comp ?_)
+    exact (((measurable_const.mul
+      (((hB.stronglyAdapted T).mono (ℱ.le T)).measurable)).sub
+      (measurable_const)))
+  have hgme : Measurable g := by
+    have hbody : g = fun u : Ω ↦ ENNReal.ofReal
+        (logOptimalWealth r m σ w W T u * 1 / (w * bankAccount r T)) := rfl
+    rw [hbody]
+    have hW : Measurable fun ω ↦ W T ω := ((hB.stronglyAdapted T).mono (ℱ.le T)).measurable
+    have hW0 : Measurable fun ω ↦ W 0 ω := ((hB.stronglyAdapted 0).mono (ℱ.le 0)).measurable
+    have hN : Measurable fun ω ↦ w * Real.exp ((r + θ ^ 2 / 2) * (T : ℝ)
+        + θ * (W T ω - W 0 ω)) :=
+      (Real.continuous_exp.measurable.comp
+        (measurable_const.add ((hW.sub hW0).const_mul θ))).const_mul w
+    rw [funext (logOptimalWealth_eq hσ T)]
+    simp only [mul_one]
+    exact Measurable.ennreal_ofReal
+      (hN.div (measurable_const.mul measurable_const))
+  have hprod : (fun ω ↦ ENNReal.ofReal (Real.exp (-θ * W T ω - θ ^ 2 * (T : ℝ) / 2))
+      * g ω) =ᵐ[μ] fun _ ↦ (1 : ℝ≥0∞) := by
+    filter_upwards [hzero] with ω hω
+    have hrat : w * Real.exp ((r + θ ^ 2 / 2) * (T : ℝ) + θ * W T ω)
+        / (w * Real.exp (r * (T : ℝ))) = Real.exp (θ ^ 2 * (T : ℝ) / 2 + θ * W T ω) := by
+      have hcore : w * Real.exp ((r + θ ^ 2 / 2) * (T : ℝ) + θ * W T ω)
+          * (w * Real.exp (r * (T : ℝ)))⁻¹
+          = Real.exp (θ ^ 2 * (T : ℝ) / 2 + θ * W T ω) := by
+        field_simp [Real.exp_ne_zero]
+        rw [← Real.exp_add]
+        congr 2
+        ring
+      rwa [div_eq_mul_inv]
+    have hbody : g = fun u : Ω ↦ ENNReal.ofReal
+        (logOptimalWealth r m σ w W T u * 1 / (w * bankAccount r T)) := rfl
+    rw [hbody, funext (logOptimalWealth_eq hσ T), ← hθ]
+    simp only [mul_one]
+    rw [hω (), sub_zero, bankAccount, hrat, ← ENNReal.ofReal_mul (le_of_lt (Real.exp_pos _)),
+      ← Real.exp_add]
+    rw [show (-θ * W T ω - θ ^ 2 * (T : ℝ) / 2)
+        + (θ ^ 2 * (T : ℝ) / 2 + θ * W T ω) = 0 by ring]
+    simp
+  have hprodind : (fun ω ↦ ENNReal.ofReal (Real.exp (-θ * W T ω - θ ^ 2 * (T : ℝ) / 2))
+      * Set.indicator A g ω) =ᵐ[μ] fun ω ↦ Set.indicator A (1 : Ω → ℝ≥0∞) ω := by
+    filter_upwards [hprod] with ω hprodω
+    by_cases hωA : ω ∈ A
+    · simpa [Set.indicator_of_mem hωA] using hprodω
+    · simp [Set.indicator_of_notMem hωA]
+  rw [withDensity_apply g hA, ← lintegral_indicator hA,
+    lintegral_withDensity_eq_lintegral_mul _ hfme (hgme.indicator hA)]
+  simp only [Pi.mul_apply]
+  rw [lintegral_congr_ae hprodind, lintegral_indicator_one hA]
 
 end MathFinLib.LogOptimalNumeraire

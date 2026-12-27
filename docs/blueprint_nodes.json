@@ -3274,7 +3274,7 @@
   "label": "thm:life-insurance-epv",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/AnnuityValue.lean"},
- {"uses": ["def:expected-utility"],
+ {"uses": ["def:entropic-risk", "def:expected-utility"],
   "title": "Entropic risk is the certainty equivalent of exponential utility",
   "text":
   "On a finite probability space with the weights $p_i = P\\{i\\}$, the position\n  $-L$ is acceptable under the exponential utility $u(x) = -e^{-\\gamma x}$ at wealth $0$ if and\n  only if the entropic risk $\\gamma^{-1}\\log E[e^{\\gamma L}]$ of the loss $L$ is at most $0$.\n  The entropic risk measure is a convex risk measure on a finite probability space\n  (`isConvexRiskMeasure_entropicRisk`) and is not coherent\n  (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin).",
@@ -3284,8 +3284,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:entropic-risk-certainty-equivalent",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:gbm",
@@ -5223,7 +5222,10 @@
   "latexEnv": "theorem",
   "label": "thm:heynen-kat-independent",
   "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
- {"uses": ["def:lundberg-adjustment-coefficient", "thm:ruin-bound-entropic"],
+ {"uses":
+  ["def:lundberg-adjustment-coefficient",
+   "def:entropic-risk",
+   "thm:ruin-bound-entropic"],
   "title": "Lundberg's inequality for the embedded walk",
   "text":
   "Let $c,\\lambda>0$ and let the gaps $cT_k-X_k$ be i.i.d., with\n  $T_0\\sim\\mathrm{Exp}(\\lambda)$ independent of $X_0$. If $R>0$ satisfies\n  $\\lambda(\\mathbb E[e^{R X_0}]-1)=cR$, the probability that\n  $u+\\sum_{k<n}(cT_k-X_k)<0$ for some $n\\ge 0$ is at most $e^{-Ru}$.",
@@ -5233,8 +5235,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:embedded-ruin-bound",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
  {"uses":
   ["thm:jump-diffusion-law",
    "thm:exponential-ruin-bound",
@@ -6773,7 +6774,7 @@
   "label": "thm:static-replication",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/StaticHedgeMarket.lean"},
- {"uses": ["thm:entropic-risk-certainty-equivalent"],
+ {"uses": ["def:entropic-risk", "thm:entropic-risk-certainty-equivalent"],
   "title": "Entropic risk after trading",
   "text":
   "For a liability $H$, risk aversion $\\gamma>0$, and a real subspace $G$ of\n  gains, take the infimum of $\\rho_\\gamma(H-g)$ over those $g\\in G$ for which\n  $e^{\\gamma(H-g)}$ is integrable.",
@@ -6783,8 +6784,7 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:hedged-entropic-risk",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses": [],
   "title": "The stress densities a risk measure admits",
   "text":
@@ -6799,6 +6799,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Delbaen.lean"},
  {"uses":
   ["def:emm",
+   "def:entropic-risk",
    "def:hedged-entropic-risk",
    "thm:entropic-gibbs-gap",
    "thm:martingale-transform"],
@@ -6811,8 +6812,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-exponential-hedge-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteExponentialHedging.lean"},
  {"uses": ["def:value-at-risk", "def:quantile"],
   "title": "The dual bound for value at risk under dependence uncertainty",
   "text":
@@ -6870,7 +6870,8 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteDynamicUtility.lean"},
  {"uses":
-  ["thm:finite-semistatic-entropy-ftap",
+  ["def:entropic-risk",
+   "thm:finite-semistatic-entropy-ftap",
    "def:hedged-entropic-risk",
    "def:calibrated-martingale-measures",
    "thm:discrete-exponential-hedge-duality",
@@ -6892,8 +6893,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-semistatic-exponential-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses":
   ["def:market",
    "def:brownian-natural-filtration",
@@ -7010,6 +7010,7 @@
    "def:calibrated-martingale-measures",
    "thm:exponential-indifference-equation",
    "thm:finite-semistatic-exponential-duality",
+   "def:entropic-risk",
    "def:semistatic-strategy"],
   "title": "Finite calibrated exponential indifference price",
   "text":
@@ -7020,8 +7021,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-semistatic-indifference-price",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -7170,7 +7170,8 @@
   ["def:attainable-wealth",
    "thm:exponential-hedge-attained",
    "def:finite-gain-pricing",
-   "def:expected-utility"],
+   "def:expected-utility",
+   "def:entropic-risk"],
   "title": "Unique optimal terminal wealth for exponential utility",
   "text":
   "In a finite market, assume that the physical law charges every state\n  and a strictly positive probability prices every available gain at zero. At any\n  initial capital and liability, expected exponential utility at positive risk aversion\n  has a unique maximizing terminal wealth after settlement.",
@@ -7180,8 +7181,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-exponential-wealth",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteExponentialHedging.lean"},
  {"uses":
   ["thm:expected-shortfall-coherent",
    "def:expected-shortfall",
@@ -7220,7 +7220,9 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
  {"uses":
-  ["thm:exponential-ruin-bound", "thm:entropic-risk-certainty-equivalent"],
+  ["def:entropic-risk",
+   "thm:exponential-ruin-bound",
+   "thm:entropic-risk-certainty-equivalent"],
   "title": "Ruin bound at nonpositive entropic risk",
   "text":
   "For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the\n  entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then\n  $P(\\text{ruin})\\le e^{-Ru}$.",
@@ -7230,8 +7232,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ruin-bound-entropic",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Lundberg.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Lundberg.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:hjm-model",
@@ -7250,7 +7251,8 @@
   "label": "thm:ho-lee-hjm",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMHoLee.lean"},
- {"uses": ["def:hedged-entropic-risk", "def:expected-utility"],
+ {"uses":
+  ["def:entropic-risk", "def:hedged-entropic-risk", "def:expected-utility"],
   "title": "Cash equalizing exponential utility with and without a liability",
   "text":
   "Given attained optimal entropic risks with and without a liability,\n  the seller's incoming cash makes the two maximized expected exponential utilities\n  equal exactly when it equals the difference of the two optimal risks.",
@@ -7260,8 +7262,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-indifference-equation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses": ["def:law-invariant", "def:portfolio-variance"],
   "title":
   "Gaussian losses: a law-invariant, cash-additive, homogeneous risk measure is mean plus deviation",
@@ -7279,6 +7280,7 @@
   ["def:hedged-entropic-risk",
    "def:finite-gain-pricing",
    "thm:exponential-indifference-equation",
+   "def:entropic-risk",
    "def:attainable-wealth",
    "thm:finite-utility-marginal-pricing",
    "thm:exponential-hedge-attained",
@@ -7293,13 +7295,13 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-indifference-low-aversion",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
  {"uses":
   ["def:hedged-entropic-risk",
    "thm:superhedging-duality",
    "def:finite-gain-pricing",
    "thm:exponential-indifference-equation",
+   "def:entropic-risk",
    "def:attainable-wealth",
    "thm:finite-utility-marginal-pricing",
    "def:convex-risk-measure",
@@ -7317,8 +7319,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-indifference-superhedging-limit",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
  {"uses":
   ["def:market-upper-price",
    "def:market",
@@ -7352,7 +7353,7 @@
   "label": "thm:delbaen-representation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
- {"uses": ["thm:entropic-risk-certainty-equivalent"],
+ {"uses": ["def:entropic-risk", "thm:entropic-risk-certainty-equivalent"],
   "title": "Relative entropy gap in the Gibbs bound",
   "text":
   "For $\\gamma>0$, suppose $X$ has a finite $\\gamma$-exponential moment under\n  $P$ and is integrable under a probability $Q$ of finite relative entropy against $P$.\n  The gap from $E_Q[X]-H(Q\\mid P)/\\gamma$ to entropic risk is\n  $H(Q\\mid P^{\\gamma X})/\\gamma$, where $P^{\\gamma X}$ is the Esscher tilt.",
@@ -7362,8 +7363,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:entropic-gibbs-gap",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
  {"uses": ["def:emm", "def:no-arbitrage", "thm:dmw-multi-asset"],
   "title": "Attainability of a claim on a general state space",
   "text":
@@ -8197,12 +8197,11 @@
   "Let $\\mu$ and $\\nu$ be laws with a first moment on a finite-dimensional\n  space. Then $\\mu \\le_{cx} \\nu$ if and only if some Markov kernel $\\kappa$ has\n  $\\mu\\kappa = \\nu$ and $\\int y\\,\\kappa(x, dy) = x$ for $\\mu$-almost every $x$. A kernel gives\n  the order by Jensen's inequality. On the line the condition is that the means agree and the call\n  prices are ordered at every strike (`exists_martingaleKernel_iff_callTransform_le`). For the other\n  direction the proof extends the functional\n  $f(x) + g(y) + h(x)(y - x) \\mapsto \\int f\\,d\\mu + \\int g\\,d\\nu$ to a positive functional by\n  M. Riesz's theorem and represents it by a measure.",
   "name": "MathFinLib.convexOrder_iff_exists_martingaleKernel",
   "module": "MathFinLib.Probability.Laws.Strassen",
-  "line": 444,
+  "line": 292,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:strassen-martingale-kernel",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Strassen.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Strassen.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:filtered-brownian-motion",
@@ -8778,14 +8777,14 @@
   "Let $Y$ be a nonempty standard Borel space, let $f:X\\times Y\\to[-\\infty,\\infty]$\n  be upper semianalytic and let $\\mathcal D\\subseteq X\\times\\mathrm{Prob}(Y)$ be analytic. The upper\n  expectation $J(x)=\\sup\\{\\int f(x,y)\\,\\nu(dy):(x,\\nu)\\in\\mathcal D\\}$ is upper semianalytic\n  (`IsUpperSemianalytic.upperExpectation`); an integral whose positive and negative parts are both\n  infinite counts as $-\\infty$. For every $\\varepsilon>0$ one universally measurable map\n  $x\\mapsto\\nu_x$ chooses an allowed law wherever there is one. Its expectation is $J(x)$ if the\n  supremum is attained, at least $J(x)-\\varepsilon$ if $J(x)<\\infty$, and above $1/\\varepsilon$ if\n  $J(x)=\\infty$. Bertsekas and Shreve (1978), Propositions 7.47, 7.48 and 7.50. The composition of\n  such choices over several dates into one law is not part of the statement.",
   "name": "MeasureTheory.exists_selection_upperExpectation",
   "module": "MathFinLib.Probability.Analysis.SemianalyticIntegral",
-  "line": 533,
+  "line": 548,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:robust-dynamic-programming-step",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"},
  {"uses":
-  ["thm:entropy-moment-constraints",
+  ["def:entropic-risk",
+   "thm:entropy-moment-constraints",
    "def:hedged-entropic-risk",
    "thm:entropic-gibbs-gap"],
   "title":
@@ -8798,8 +8797,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-hedge-attained",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses": [],
   "title": "The law of least relative entropy in a set",
   "text":
@@ -9066,7 +9064,8 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/Potentials.lean"},
  {"uses":
-  ["def:hedged-entropic-risk",
+  ["def:entropic-risk",
+   "def:hedged-entropic-risk",
    "def:entropy-projection",
    "thm:entropic-gibbs-gap"],
   "title":
@@ -9079,8 +9078,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:potentials-optimal-exponential-hedge",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses": ["def:spx-vix-potentials"],
   "title": "A test on the smiles of SPX and VIX",
   "text":
@@ -9477,7 +9475,10 @@
   "label": "thm:one-period-utility-maximisation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"},
- {"uses": ["thm:convex-risk-representation", "thm:entropic-gibbs-gap"],
+ {"uses":
+  ["def:entropic-risk",
+   "thm:convex-risk-representation",
+   "thm:entropic-gibbs-gap"],
   "title": "The least penalty of the entropic risk measure",
   "text":
   "For $\\gamma>0$ and every probability measure $Q\\ll P$, the supremum of\n  $E_Q[X]-\\gamma^{-1}\\log E_P[e^{\\gamma X}]$ over the bounded losses $X$ is $H(Q\\mid P)/\\gamma$, with\n  the value $\\infty$ on both sides if the relative entropy is infinite. This is the least penalty that\n  represents the entropic risk measure on $L^\\infty(\\Omega,P)$. The proof uses the\n  Donsker–Varadhan formula (`isLUB_klDiv_donskerVaradhan`).",
@@ -9487,8 +9488,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:entropic-least-penalty",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
  {"uses": ["def:fatou-property", "def:convex-risk-measure"],
   "title": "Representation of convex risk measures",
   "text":
@@ -11177,6 +11177,7 @@
    "def:integral-operator",
    "thm:jump-superhedging",
    "def:emery-topology",
+   "def:entropic-risk",
    "thm:minimal-entropy-martingale-measure",
    "def:entropy-projection",
    "thm:jump-integral-local-martingale",
@@ -11196,8 +11197,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:indifference-price-superhedging-limit",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialEntropyDuality.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialEntropyDuality.lean"},
  {"uses":
   ["def:stochastic-integral-general",
    "thm:delbaen-schachermayer-sigma",
@@ -12213,12 +12213,11 @@
   "Let $\\rho$ be a coherent risk measure on a finite state space and $X$ the matrix\n  of the losses of one unit of each line in each state. A worst-case scenario of a loss $L$ is a\n  representing probability vector $q$ with $\\sum_i q_iL_i = \\rho(L)$, and $\\rho$ has the gradient $q$\n  at $L$ if and only if $q$ is the only one (`IsCoherentRiskMeasure.hasGradientAt_iff`). At almost\n  every vector $w$ of sizes all worst-case scenarios of $wX$ give the lines the same expected\n  losses $Xq$. They are the gradient of $w \\mapsto \\rho(wX)$, the Euler allocation, and are\n  differentiable at $w$ for every choice of the scenarios. Nothing is said about a given $w$.",
   "name": "MathFinLib.IsCoherentRiskMeasure.ae_exists_contribution_eq",
   "module": "MathFinLib.Risk.ScenarioGradient",
-  "line": 226,
+  "line": 238,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:coherent-risk-contributions",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ScenarioGradient.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ScenarioGradient.lean"},
  {"uses": ["thm:alexandrov"],
   "title": "Ishii's lemma",
   "text":
@@ -13215,12 +13214,11 @@
   "For every $\\alpha \\in (0,1)$ and every system with two firms or more there are a\n  nondecreasing aggregation and two laws of the gains with the same pair\n  $(R^{\\mathrm{VaR}_\\alpha}, R^{\\mathrm{ES}_\\alpha})$ of closed sets, and no mixture of the two laws\n  has that pair. So no scoring function elicits the pair on all probability laws. This proves a\n  conjecture of Fissler, Hlavinová and Rudloff (MF-OP-105). The aggregation is a step function and\n  the laws have atoms; continuous aggregations and laws with densities are not treated.",
   "name": "MathFinLib.exists_systemicRiskSet_pair_mixture_ne",
   "module": "MathFinLib.Risk.SystemicRiskSets",
-  "line": 427,
+  "line": 432,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:systemic-var-es-level-sets",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"},
  {"uses": [],
   "title": "Lambda value at risk for a capacity",
   "text":
@@ -13252,12 +13250,11 @@
   "The inf-convolution of $\\rho_1$ and $\\rho_2$ at $X$ is\n  $\\inf\\{\\rho_1(X_1) + \\rho_2(X_2) \\mid X_1 + X_2 = X\\}$. There are two probabilities with bounded\n  densities and two functions $\\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution\n  of the two Lambda values at risk is $\\Lambda\\mathrm{VaR}^w$ for no set function $w$ and no $\\Lambda$.\n  This answers a question of Liu and Schied (MF-OP-101): they prove that it is one when both\n  $\\Lambda_i$ are increasing, or both decreasing.",
   "name": "MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne",
   "module": "MathFinLib.Risk.LambdaValueAtRisk",
-  "line": 394,
+  "line": 396,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:lambda-var-inf-convolution",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/LambdaValueAtRisk.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/LambdaValueAtRisk.lean"},
  {"uses": ["def:hazard-survival"],
   "title": "First to default: the hazard curves of independent names add",
   "text":
@@ -13331,12 +13328,11 @@
   "Two players stop a game with the horizon $N$. If the first stops no later than the\n  second, at $\\tau\\le\\sigma$, the payment is $X_\\tau$, otherwise it is $Y_\\sigma$, for adapted\n  integrable $X$ and $Y$ with $X_i\\le Y_i$ before $N$. Let $V_N=X_N$ and\n  $V_i=\\max(X_i,\\min(Y_i,E[V_{i+1}\\mid\\mathcal F_i]))$. Then there are stopping times\n  $\\tau',\\sigma'\\le N$ such that $\\tau'$ earns at least $E[V_0]$ against every $\\sigma$, and\n  $\\sigma'$ pays at most $E[V_0]$ against every $\\tau$. If the second player can never gain by\n  stopping, $V$ is the Snell envelope of $X$ (`isDynkinValue_snellEnvelope`).",
   "name": "MathFinLib.IsDynkinValue.exists_saddle",
   "module": "MathFinLib.Probability.Discrete.DynkinGame",
-  "line": 264,
+  "line": 266,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dynkin-game-saddle",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DynkinGame.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DynkinGame.lean"},
  {"uses":
   ["def:poisson-random-measure", "def:compensator", "def:local-martingale"],
   "title": "The compensator of a jump integral",
@@ -13380,12 +13376,11 @@
   "For $\\eta>0$ and $c\\ge0$, among the absolutely continuous inventories on $[0,T]$ with\n  square-integrable velocity from $X_0$ to $0$, the cost $\\int_0^T(\\eta y'^2+cy^2)\\,dt$ has exactly one\n  minimiser: $X_0\\sinh(\\kappa(T-t))/\\sinh(\\kappa T)$ with $\\kappa^2=c/\\eta$, and the straight line when\n  $c=0$ (`isMinOn_executionPath`, `eqOn_of_executionCost_le`). Against a price $\\sigma B$ with $B$ a\n  Brownian motion the schedule $y$ has the implementation shortfall\n  $\\eta\\int y'^2dt-\\sigma\\int y\\,dB$. For $\\lambda\\ge0$ and $c=\\lambda\\sigma^2$ the minimiser is the\n  only deterministic schedule with the smallest mean plus $\\lambda$ times variance of the\n  shortfall. Adapted schedules are not compared.",
   "name": "MathFinLib.mean_add_mul_variance_shortfall_executionPath_le",
   "module": "MathFinLib.Markets.Execution.AlmgrenChriss",
-  "line": 373,
+  "line": 375,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:almgren-chriss-continuous",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/AlmgrenChriss.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/AlmgrenChriss.lean"},
  {"uses": ["def:emm"],
   "title": "The Kreps–Yan theorem",
   "text":
@@ -13463,12 +13458,11 @@
   "On a binomial tree with a constant default intensity $\\lambda\\ge0$ and\n  $0<d<e^{r+\\lambda}<u$, take the bond that is worth $\\max(\\kappa S,F)$ at maturity and\n  $\\max(\\min(Q,C),\\kappa S)$ before, with $Q$ the discounted expected value one step later, recovery\n  on default included, $C$ the call price and $\\kappa S$ the conversion value. This is the value of the\n  game in which the holder chooses when to convert and the issuer when to call: converting at the\n  first date at which conversion is worth the bond gives at least that value against every call time,\n  and calling at the first date at which the call price is at most the bond gives at most that value\n  against every conversion time.",
   "name": "MathFinLib.convertibleBondPrice_saddle",
   "module": "MathFinLib.Models.Credit.ConvertibleBond",
-  "line": 1019,
+  "line": 1018,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:convertible-bond-game",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/ConvertibleBond.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/ConvertibleBond.lean"},
  {"uses":
   ["def:stochastic-volterra-equation",
    "thm:burkholder-davis-gundy",
@@ -13491,12 +13485,11 @@
   "name":
   "MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff",
   "module": "MathFinLib.Probability.Brownian.SDE.VolterraExistence",
-  "line": 1301,
+  "line": 1303,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:stochastic-volterra-lipschitz",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"},
  {"uses":
   ["def:copula-of-vector",
    "def:copula",
@@ -13522,12 +13515,11 @@
   "Let $\\mu_0, \\dots, \\mu_n$ be laws on $\\mathbb{R}$ with first moments,\n  increasing in convex order, and let $\\Phi : \\mathbb{R}^{n+1} \\to [-\\infty, \\infty]$ be lower\n  semicontinuous with $\\Phi(s) \\ge -C(1 + \\|s\\|)$. The infimum of $E_Q \\Phi$ over the laws $Q$\n  with marginals $\\mu_i$ under which the coordinates are a martingale in their own filtration is\n  attained. It equals the supremum of $\\sum_i \\int u_i\\,d\\mu_i$ over functions $u_i$ that are\n  affine plus finitely many call payoffs for which there are bounded continuous\n  $\\Delta_j(s_0, \\dots, s_j)$ with\n  $\\sum_i u_i(s_i) + \\sum_j \\Delta_j(s_0, \\dots, s_j)(s_{j+1} - s_j) \\le \\Phi(s)$ everywhere.\n  For an upper semicontinuous $\\Phi$ with $\\Phi(s) \\le C(1 + \\|s\\|)$ the supremum of $E_Q \\Phi$\n  is attained and equals the infimum over the superhedges\n  (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`). The same holds for prices in a\n  finite-dimensional space with continuous $u_i$ of linear growth\n  (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`).",
   "name": "MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios",
   "module": "MathFinLib.Models.ModelFree.SemistaticDuality",
-  "line": 263,
+  "line": 265,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:martingale-transport-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemistaticDuality.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemistaticDuality.lean"},
  {"uses": [],
   "title": "The excess loss of a claim",
   "text":
@@ -13563,4 +13555,147 @@
   "latexEnv": "theorem",
   "label": "thm:split-loss-correlation",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/SplitCredibility.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/SplitCredibility.lean"},
+ {"uses": [],
+  "title":
+  "The gains and the losses of an investor of cumulative prospect theory",
+  "text":
+  "For a utility $u$, a probability distortion $w$ and the gains or the losses\n  $Y\\ge0$ of an investor, $\\int_0^\\infty w(P(u(Y)>y))\\,dy$ with values in $[0,\\infty]$. The value of\n  a payoff $X$ is the difference of this number for $X^+$ with $(u_+,w_+)$ and for $X^-$ with\n  $(u_-,w_-)$, when not both are infinite.",
+  "name": "MathFinLib.prospectPart",
+  "module": "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
+  "line": 80,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:prospect-theory-value",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BehaviouralWellPosedness.lean"},
+ {"uses": [],
+  "title": "The best response in a thin risk-sharing market",
+  "text":
+  "A trader with the risk tolerance $\\delta>0$ and the beta $\\beta$ reports a\n  tolerance $\\theta\\in[0,\\infty]$. When the others report the total $T\\in(0,\\infty)$, the best response\n  is $0$ for $\\beta\\le-1$, it is $\\delta T(1+\\beta)/(T+\\delta(1-\\beta))$ for $-1<\\beta<1+T/\\delta$,\n  and $\\infty$ otherwise. It is $\\delta(1+\\beta)^+$ at $T=\\infty$ and $\\infty$ at $T=0$.",
+  "name": "MathFinLib.ThinMarket.bestResponse",
+  "module": "MathFinLib.Risk.ThinRiskSharing",
+  "line": 84,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:thin-market-best-response",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ThinRiskSharing.lean"},
+ {"uses": [],
+  "title": "The solvency cone of a bid-ask matrix",
+  "text":
+  "For a matrix $\\pi$ of prices, $\\pi^{ij}$ units of asset $i$ for one unit of\n  asset $j$, the cone spanned by the unit vectors $e_i$ and the vectors $\\pi^{ij}e_i-e_j$: the\n  positions that can be traded into a nonnegative one.",
+  "name": "MathFinLib.solvencyCone",
+  "module": "MathFinLib.Pricing.BidAskDecomposition",
+  "line": 85,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:solvency-cone",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/BidAskDecomposition.lean"},
+ {"uses":
+  ["def:prospect-theory-value",
+   "def:expected-utility",
+   "thm:expected-utility-integral"],
+  "title":
+  "Without distortion each side of the prospect value is an expected utility",
+  "text":
+  "On a finite probability space and with the distortion $w(p)=p$,\n  $\\int_0^\\infty P(u(Y)>y)\\,dy$ is the expected utility $\\sum_\\omega P\\{\\omega\\}\\,u(Y(\\omega))$, for\n  $u(Y)\\ge0$.",
+  "name": "MathFinLib.prospectPart_id_eq_expectedUtility",
+  "module": "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
+  "line": 93,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:prospect-value-expected-utility",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BehaviouralWellPosedness.lean"},
+ {"uses": ["def:solvency-cone"],
+  "title": "Claims attainable from zero in a bid-ask market",
+  "text":
+  "Finitely many dates on a filtered probability space and an adapted process $\\pi$\n  of bid-ask matrices ($\\pi^{ij}>0$, $\\pi^{ii}=1$, $\\pi^{ij}\\pi^{jk}\\ge\\pi^{ik}$,\n  `IsBidAskMatrix`). With $K_t$ the solvency cone of $\\pi_t$, the claims attainable from zero are\n  $A=\\sum_tL^0(-K_t;\\mathcal F_t)$. The trades known at the date $t$ are the\n  $\\mathcal F_t$-measurable $X$ of which every bounded nonnegative $\\mathcal F_t$-measurable\n  multiple is in $A$ (`bidAskKnownTrades`).",
+  "name": "MathFinLib.bidAskClaims",
+  "module": "MathFinLib.Pricing.BidAskDecomposition",
+  "line": 99,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:bid-ask-market",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/BidAskDecomposition.lean"},
+ {"uses": [],
+  "title": "Entropic risk",
+  "text":
+  "The entropic risk $\\gamma^{-1}\\log E[e^{\\gamma X}]$ of a loss $X$ at the risk\n  aversion $\\gamma$. For a position $Y$, minus the entropic risk of the loss $-Y$ is the certainty\n  equivalent of $Y$ under exponential utility.",
+  "name": "MathFinLib.entropicRisk",
+  "module": "MathFinLib.Risk.EntropicRisk",
+  "line": 115,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:entropic-risk",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+ {"uses": ["def:market", "def:solvency-cone", "def:proportional-cost-market"],
+  "title":
+  "With proportional costs a position is solvent when its liquidation value is nonnegative",
+  "text":
+  "In a market with one asset and proportional costs, the holdings\n  $(\\varphi^0_t,\\varphi^1_t)$ in cash and shares lie in the solvency cone of the bid and ask prices\n  at $t$ if and only if their liquidation value at $t$ is nonnegative, which is the condition on an\n  admissible strategy.",
+  "name": "MathFinLib.ProportionalCostMarket.mem_solvencyCone_iff",
+  "module": "MathFinLib.Pricing.BidAskDecomposition",
+  "line": 177,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:solvency-cone-liquidation",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/BidAskDecomposition.lean"},
+ {"uses": ["def:thin-market-best-response", "def:entropic-risk"],
+  "title": "The best response maximises the trader's certainty equivalent",
+  "text":
+  "In a market with one normal security, exponential utilities and a nonzero\n  aggregate exposure, a trader's report moves the price and the traded quantity. For a finite\n  positive total report of the others, the best response is the only report that maximises the\n  certainty equivalent of the trader's position after the trade.",
+  "name":
+  "MathFinLib.ThinMarket.forall_neg_entropicRisk_postTradePosition_le_iff",
+  "module": "MathFinLib.Risk.ThinRiskSharing",
+  "line": 264,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:thin-market-best-response",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ThinRiskSharing.lean"},
+ {"uses": ["def:bid-ask-market", "def:solvency-cone"],
+  "title":
+  "Integrable claims under transaction costs need not split into integrable trades",
+  "text":
+  "There is a bid-ask market with two assets and two dates whose cone $A$ of\n  attainable claims is closed in probability and arbitrage-free, and a bounded claim in $A$ such that\n  in every decomposition of it into trades known at the two dates the first one is not integrable.\n  So $A\\cap L^1$ is larger than $\\sum_t(C_t\\cap L^1)$: the equality that Jacka, Berkaoui and Warren\n  conjecture for every weight fails for the weight $1$ (MF-OP-075). Whether the closures agree is\n  not treated.",
+  "name": "MathFinLib.exists_bounded_claim_no_integrable_decomposition",
+  "module": "MathFinLib.Pricing.BidAskDecomposition",
+  "line": 424,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:integrable-trade-decomposition-fails",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/BidAskDecomposition.lean"},
+ {"uses":
+  ["def:poisson-process", "thm:exponential-martingale-independent-increments"],
+  "title":
+  "With asymmetric jumps a call on realized variance can be the cheaper one",
+  "text":
+  "For every number $n\\ge1$ of periods there are a Poisson process $N$ and a jump\n  size $a>0$ such that the log price $X_t=aN_t-ct$ is square-integrable, $e^X$ is a martingale, and\n  the call with some strike on the realized variance $\\sum_{k<n}(X_{k+1}-X_k)^2$ is worth strictly\n  less than on the quadratic variation $a^2N_n$, the limit in probability of the realized variances\n  along equal partitions of $[0,n]$. For symmetric jumps Keller-Ressel and Griessler prove the\n  opposite order; that it extends to asymmetric jumps is refuted (MF-OP-040). The jump size depends\n  on $n$.",
+  "name": "MathFinLib.exists_call_realizedVariance_lt_call_quadraticVariation",
+  "module": "MathFinLib.Models.Jumps.RealizedVarianceOrder",
+  "line": 481,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:realized-variance-order-asymmetric",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/RealizedVarianceOrder.lean"},
+ {"uses": ["def:prospect-theory-value"],
+  "title":
+  "On the boundary of the parameter range a behavioural investor has an infinite value",
+  "text":
+  "With the utilities $x^\\alpha$ of gains and $x^\\beta$ of losses and the\n  distortions $p^\\gamma$ and $p^\\delta$, for $\\alpha=1/4$, $\\beta=\\gamma=1/2$ and $\\delta=1$, one has\n  $\\alpha<\\beta$ and $\\alpha/\\gamma=\\beta/\\delta$. In a market of two dates with bounded price\n  increments and uniform no-arbitrage there is a strategy whose distorted losses are finite and whose\n  distorted gains are infinite, and bounded strategies have values above every bound. So the\n  conditions $\\alpha<\\beta$ and $\\alpha/\\gamma\\le\\beta/\\delta$, which Carassus and Rásonyi show to be\n  necessary with the same market, are not sufficient. The range $\\alpha/\\gamma<\\beta/\\delta$ is not\n  treated (MF-OP-051).",
+  "name": "MathFinLib.exists_prospectPart_gain_eq_top_at_parameter_boundary",
+  "module": "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
+  "line": 623,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:prospect-theory-boundary-ill-posed",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BehaviouralWellPosedness.lean"},
+ {"uses": ["def:thin-market-best-response"],
+  "title": "The thin risk-sharing market has exactly one Nash equilibrium",
+  "text":
+  "For at least two traders with the risk tolerances $\\delta_i>0$ and betas\n  $\\beta_i$ with $\\sum_i\\beta_i=1$, there is exactly one profile of reports with a positive total in\n  which every report is the best response to the total of the others. Anthropelos, Kardaras and Vichos\n  prove it when at most one beta exceeds $1$ and conjecture it in general (MF-OP-087).",
+  "name": "MathFinLib.ThinMarket.existsUnique_isEquilibrium",
+  "module": "MathFinLib.Risk.ThinRiskSharing",
+  "line": 1305,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:thin-market-nash-unique",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ThinRiskSharing.lean"}]

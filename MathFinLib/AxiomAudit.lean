@@ -11465,4 +11465,66 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution
 
+/-! ### Four questions of the catalogue: MF-OP-040, 051, 075 and 087 (2026-12-26) -/
+
+/-- info: 'MathFinLib.entropicRisk' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.entropicRisk
+
+/-- info: 'MathFinLib.exists_call_realizedVariance_lt_call_quadraticVariation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_call_realizedVariance_lt_call_quadraticVariation
+
+/-- info: 'MathFinLib.solvencyCone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.solvencyCone
+
+/-- info: 'MathFinLib.ProportionalCostMarket.mem_solvencyCone_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ProportionalCostMarket.mem_solvencyCone_iff
+
+/-- info: 'MathFinLib.bidAskClaims' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bidAskClaims
+
+/-- info: 'MathFinLib.exists_bounded_claim_no_integrable_decomposition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_bounded_claim_no_integrable_decomposition
+
+/-- info: 'MathFinLib.prospectPart' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.prospectPart
+
+/-- info: 'MathFinLib.prospectPart_id_eq_expectedUtility' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.prospectPart_id_eq_expectedUtility
+
+/-- info: 'MathFinLib.exists_prospectPart_gain_eq_top_at_parameter_boundary' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_prospectPart_gain_eq_top_at_parameter_boundary
+
+/-- info: 'MathFinLib.ThinMarket.bestResponse' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ThinMarket.bestResponse
+
+/-- info: 'MathFinLib.ThinMarket.forall_neg_entropicRisk_postTradePosition_le_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ThinMarket.forall_neg_entropicRisk_postTradePosition_le_iff
+
+/-- info: 'MathFinLib.ThinMarket.existsUnique_isEquilibrium' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ThinMarket.existsUnique_isEquilibrium
+
 end MathFinLib.AxiomAudit

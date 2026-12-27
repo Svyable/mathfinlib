@@ -2961,6 +2961,31 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-integrable-trade-decomposition-fails",
+      "name": "Integrable Claims Under Transaction Costs Need Not Split Into Integrable Trades",
+      "domain": "mathematical_finance",
+      "description": "There is a bid-ask market with two assets and two dates on a countable probability space, in which the cone A of claims attainable from zero is closed in probability and arbitrage-free, and a claim X in A with |X| ≤ 1, such that every decomposition X = ξ₀ + ξ₁ into trades known at the two dates has a trade that is not integrable. This refutes, for the weight φ = 1, the equality of A ∩ L¹_φ and the sum of the C_t ∩ L¹_φ that Jacka, Berkaoui and Warren conjecture in Problem 4.17. Their weaker question, whether A ∩ L¹_φ is the closure of that sum, is not treated, and neither are weights chosen to fit the market. The prices of the example are unbounded, with infinite mean.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.BidAskDecomposition\n\nopen MeasureTheory Filter MathFinLib\n\n/-- There are a bid-ask process `π` with two assets and two dates, whose cone `A` of claims attainable\nfrom zero is closed in probability and arbitrage-free, and a bounded claim in `A` that is not a sum of\nintegrable trades known at the two dates. -/\ntheorem integrable_trade_decomposition_fails :\n    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)\n      (𝓕 : Filtration (Fin 2) (inferInstance : MeasurableSpace Ω))\n      (π : Fin 2 → Ω → Fin 2 → Fin 2 → ℝ),\n      let K (t : Fin 2) (ω : Ω) : PointedCone ℝ (Fin 2 → ℝ) :=\n        PointedCone.hull ℝ (Set.range (fun i ↦ Pi.single i 1) ∪\n          Set.range fun p : Fin 2 × Fin 2 ↦ π t ω p.1 p.2 • Pi.single p.1 1 - Pi.single p.2 1)\n      let A : Set (Ω → Fin 2 → ℝ) :=\n        {X | ∃ ξ : Fin 2 → Ω → Fin 2 → ℝ,\n          (∀ t, Measurable[𝓕 t] (ξ t) ∧ ∀ᵐ ω ∂P, -ξ t ω ∈ K t ω) ∧ X =ᵐ[P] ∑ t, ξ t}\n      let C (t : Fin 2) : Set (Ω → Fin 2 → ℝ) :=\n        {X | Measurable[𝓕 t] X ∧ ∀ c : Ω → ℝ, Measurable[𝓕 t] c → (∀ ω, 0 ≤ c ω) →\n          (∃ B, ∀ ω, c ω ≤ B) → (fun ω ↦ c ω • X ω) ∈ A}\n      -- a bid-ask process\n      (∀ t ω, (∀ i j, 0 < π t ω i j) ∧ (∀ i, π t ω i i = 1) ∧\n        ∀ i j k, π t ω i k ≤ π t ω i j * π t ω j k) ∧\n      (∀ t i j, Measurable[𝓕 t] fun ω ↦ π t ω i j) ∧\n      -- `A` is closed in probability and arbitrage-free\n      (∀ (Xs : ℕ → Ω → Fin 2 → ℝ) X, (∀ k, Xs k ∈ A) → TendstoInMeasure P Xs atTop X → X ∈ A) ∧\n      (∀ X ∈ A, (∀ᵐ ω ∂P, 0 ≤ X ω) → X =ᵐ[P] 0) ∧\n      -- a bounded claim that has no integrable decomposition\n      ∃ X ∈ A, (∀ ω, ‖X ω‖ ≤ 1) ∧\n        ∀ ξ : Fin 2 → Ω → Fin 2 → ℝ, (∀ t, ξ t ∈ C t) → X =ᵐ[P] ∑ t, ξ t →\n          ¬ ∀ t, Integrable (ξ t) P := by\n  obtain ⟨P, hP, 𝓕, π, hπ, hm, hcl, hna, X, hX, hb, h⟩ :=\n    exists_bounded_claim_no_integrable_decomposition\n  exact ⟨ℕ × Bool, inferInstance, P, hP, 𝓕, π,\n    fun t ω ↦ ⟨IsBidAskMatrix.pos (hπ t ω), IsBidAskMatrix.diag (hπ t ω),\n      IsBidAskMatrix.le_mul (hπ t ω)⟩, hm, hcl, hna, X, hX, hb,\n    fun ξ hξ hs hi ↦ h ξ hξ hs (hi 0)⟩"
+      },
+      "metadata": {
+        "reference": "S. Jacka, A. Berkaoui and J. Warren, No arbitrage and closure results for trading cones with transaction costs, Finance and Stochastics 12(4) (2008); arXiv:math/0602178v3, Problem 4.17",
+        "citations": [
+          {
+            "key": "JackaBerkaouiWarren2008",
+            "locator": "Problem 4.17 (arXiv v3), the conjecture; the example is not in the paper"
+          },
+          {
+            "key": "Schachermayer2004",
+            "locator": "the model: bid-ask matrices, solvency cones and the cone of claims"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It answers the first half of MF-OP-075, which stays open for the closure. Lives in MathFinLib/Pricing/BidAskDecomposition.lean. The second asset costs S₀ = 2^(N+1) at the first date, with P(N = n) = 2^(−n−1), and S₀ ± 1 at the second with a fair sign; there is no spread. The claim pays the sign in cash. A trade known at date t is an F_t-measurable portfolio of which every bounded nonnegative F_t-measurable multiple is attainable. The first trade of any decomposition holds −S₀ in cash. LIMITS: one market and the weight 1; the field at the first date is not trivial, which the source does not ask for. Axioms-clean."
+      }
     }
   ]
 }

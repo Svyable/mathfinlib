@@ -1712,13 +1712,6 @@ uses = ["thm:discrete-utility-maximisation", "thm:robust-dynamic-programming-ste
 area = "choice/dynamic"
 
 [[node]]
-label = "def:prospect-theory-value"
-title = "The value of a payoff under cumulative prospect theory"
-statement = "For utilities u₊, u₋ : [0, ∞) → [0, ∞), nondecreasing with u(0) = 0, and probability distortions w₊, w₋ : [0, 1] → [0, 1], nondecreasing with w(0) = 0 and w(1) = 1, the value of a random variable X under P is V(X) = V₊(X) − V₋(X) with V₊(X) = ∫₀^∞ w₊(P(u₊(X⁺) > y)) dy and V₋(X) = ∫₀^∞ w₋(P(u₋(X⁻) > y)) dy, defined when not both are infinite. It depends only on the law of X, and with w₊ = w₋ = id and both terms finite it is E[u₊(X⁺) − u₋(X⁻)]."
-uses = ["def:expected-utility"]
-area = "choice/preferences"
-
-[[node]]
 label = "thm:prospect-theory-well-posedness"
 title = "When a prospect-theory portfolio problem has a finite value"
 statement = "Let ρ > 0 with E ρ = 1 have a continuous distribution function and finite moments of every positive and negative order. In def:prospect-theory-value take u₊(z) = z^α, u₋(z) = z^β, w₊(p) = p^γ, w₋(p) = p^δ with α, β > 0 and γ, δ ∈ (0, 1], fix x₀ and maximise V(X) over X with E[ρ|X|] < ∞, E[ρX] = x₀ and V₋(X) < ∞. (1) If α > β, or α > γ, or β < δ, the supremum is +∞. (2) If α < β, α < γ and δ < β, the supremum is finite. (3) Under the conditions of (2), if the space carries a uniform variable independent of ρ, the supremum is attained."
@@ -3428,13 +3421,6 @@ uses = ["def:stopping-rule", "def:black-scholes-law"]
 area = "valuation/american"
 
 [[node]]
-label = "def:bid-ask-market"
-title = "Bid-ask markets and solvency cones"
-statement = "Dates 0, …, T on a filtered probability space, d assets and an adapted bid-ask process π: each π_t is a d×d matrix with π^{ij} > 0, π^{ii} = 1 and π^{ij}π^{jk} ≥ π^{ik}, where π^{ij} units of asset i buy one unit of asset j. The solvency cone K_t is the cone spanned by the unit vectors e_i and the vectors π_t^{ij} e_i − e_j, and the cone of claims attainable from zero is A = Σ_{t ≤ T} L⁰(−K_t; F_t)."
-uses = ["def:market"]
-area = "market"
-
-[[node]]
 label = "def:fractional-brownian-motion"
 title = "Fractional Brownian motion"
 statement = "For H in (0,1), fractional Brownian motion B^H is the centred Gaussian process with continuous paths, B^H_0 = 0 and E[B^H_s B^H_t] = (s^{2H} + t^{2H} − |t − s|^{2H})/2."
@@ -3845,14 +3831,6 @@ area = "probability/jumps"
 family = "volatility"
 
 [[node]]
-label = "thm:realized-variance-order-asymmetric"
-title = "Realized variance order under asymmetric jumps"
-statement = "Open (MF-OP-040, Keller-Ressel and Griessler 2012): whether for every square-integrable exponential Lévy martingale and partition, E f(RV) ≥ E f([X,X]_T) for all increasing convex f, also when the jumps are not symmetric."
-uses = ["def:poisson-process", "def:convex-order"]
-area = "valuation/jumps"
-family = "jumps"
-
-[[node]]
 label = "thm:svi-fukasawa-strict"
 title = "The Fukasawa threshold is strictly above the positivity boundary"
 statement = "MF-OP-041 (Gusev 2026; resolution reported, not in Lean): whether for raw SVI with b > 0, |ρ| < 1 and b(1+|ρ|) < 2 the Fukasawa threshold F(b,ρ) of Martini and Mingone is strictly above −b√(1−ρ²)."
@@ -3939,8 +3917,8 @@ area = "market"
 [[node]]
 label = "thm:prospect-theory-discrete-well-posedness"
 title = "Well-posedness of behavioural portfolio choice in discrete time"
-statement = "Open (MF-OP-051, Rásonyi and Rodríguez-Villarreal 2014): whether, in a discrete-time market with uniform no-arbitrage, α < β and α/γ ≤ β/δ suffice for the behavioural value to be finite."
-uses = ["def:prospect-theory-value", "thm:prospect-theory-well-posedness"]
+statement = "Open (MF-OP-051, Rásonyi and Rodríguez-Villarreal 2014): whether, in a discrete-time market with uniform no-arbitrage, α < β and α/γ < β/δ suffice for the behavioural value to be finite. On the boundary α/γ = β/δ it can be infinite (`exists_prospectPart_gain_eq_top_at_parameter_boundary`)."
+uses = ["def:prospect-theory-value", "thm:prospect-theory-well-posedness", "thm:prospect-theory-boundary-ill-posed"]
 area = "choice/dynamic"
 
 [[node]]
@@ -4133,9 +4111,9 @@ family = "diffusions"
 
 [[node]]
 label = "thm:integrable-trade-decomposition"
-title = "Integrable decomposition of claims under transaction costs"
-statement = "Open (MF-OP-075, Jacka, Berkaoui and Warren 2006): whether in a discrete-time bid-ask market with a closed arbitrage-free cone of claims A, one has A ∩ L¹_φ = Σ_t (C_t ∩ L¹_φ) for every weight φ with values in (0, 1], or at least equality of the closures."
-uses = ["def:bid-ask-market"]
+title = "Integrable decomposition of claims under transaction costs, up to closure"
+statement = "Open (MF-OP-075, Jacka, Berkaoui and Warren 2008): whether in a discrete-time bid-ask market with a closed arbitrage-free cone of claims A, the integrable claims A ∩ L¹_φ are the L¹_φ-closure of Σ_t (C_t ∩ L¹_φ) for every weight φ with values in (0, 1]. Equality without the closure fails for φ = 1 (`exists_bounded_claim_no_integrable_decomposition`)."
+uses = ["def:bid-ask-market", "thm:integrable-trade-decomposition-fails"]
 area = "market"
 
 [[node]]
@@ -4215,13 +4193,6 @@ title = "Infinite-horizon impact equilibria and the critical cost"
 statement = "Open (MF-OP-086, Luo and Schied 2018): whether in the infinite-horizon impact game with exponential decay, positive risk aversion and equal nonzero initial positions, a Nash equilibrium exists only when θ = (n−1)/4."
 uses = ["def:transient-impact-game"]
 area = "choice/trading"
-
-[[node]]
-label = "thm:thin-market-nash-unique"
-title = "Uniqueness of the equilibrium of the thin risk-sharing market"
-statement = "Open (MF-OP-087, Anthropelos, Kardaras and Vichos 2017): whether traders with tolerances δ_i > 0 and betas β_i summing to one, each reporting a tolerance by the best response of the thin-market game, have exactly one equilibrium with positive total tolerance when several betas exceed one."
-uses = ["thm:entropic-risk-sharing"]
-area = "choice/equilibrium"
 
 [[node]]
 label = "thm:risk-sharing-game-uniqueness"

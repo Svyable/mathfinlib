@@ -141,6 +141,8 @@ import MathFinLib.Choice.Portfolio.MarkowitzLagrangian
 import MathFinLib.Choice.Portfolio.RiskParity
 import MathFinLib.Choice.Portfolio.RiskParityFOC
 import MathFinLib.Choice.Portfolio.Markowitz
+import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
+import MathFinLib.Risk.ThinRiskSharing
 import MathFinLib.Choice.Portfolio.CAPM
 import MathFinLib.Insurance.BuhlmannCredibility
 import MathFinLib.Insurance.SplitCredibility
@@ -483,6 +485,7 @@ import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Pricing.ProportionalCosts
+import MathFinLib.Pricing.BidAskDecomposition
 import MathFinLib.Probability.Brownian.LevyFamily
 import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
@@ -534,6 +537,7 @@ import MathFinLib.Models.Binomial.PathReflection
 import MathFinLib.Models.BlackScholes.Dividends
 import MathFinLib.Models.BlackScholes.QuantoOption
 import MathFinLib.Models.Jumps.MertonJumpDiffusion
+import MathFinLib.Models.Jumps.RealizedVarianceOrder
 import MathFinLib.Models.ModelFree.Knots
 import MathFinLib.Models.ModelFree.SABRChainRuleGreeks
 import MathFinLib.Models.Rates.ConvexityImmunization
@@ -5978,6 +5982,13 @@ attribute [blueprint "thm:log-utility-acceptance"
   iff its Kelly growth is nonnegative (`acceptableUnderUtility_log_iff_kellyGrowth`). -/)]
   MathFinLib.not_exists_isCoherentRiskMeasure_log_acceptance
 
+attribute [blueprint "def:entropic-risk"
+  (title := "Entropic risk")
+  (statement := /-- The entropic risk $\gamma^{-1}\log E[e^{\gamma X}]$ of a loss $X$ at the risk
+  aversion $\gamma$. For a position $Y$, minus the entropic risk of the loss $-Y$ is the certainty
+  equivalent of $Y$ under exponential utility. -/)]
+  MathFinLib.entropicRisk
+
 attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (title := "Entropic risk is the certainty equivalent of exponential utility")
   (statement := /-- On a finite probability space with the weights $p_i = P\{i\}$, the position
@@ -8955,3 +8966,99 @@ attribute [blueprint "thm:standard-deviation-gaussian-shortfall"
   $\alpha$. -/)]
   MathFinLib.stdDevPrinciple_eq_expectedShortfall_of_hasLaw_gaussianReal
 
+attribute [blueprint "thm:realized-variance-order-asymmetric"
+  (title := "With asymmetric jumps a call on realized variance can be the cheaper one")
+  (statement := /-- For every number $n\ge1$ of periods there are a Poisson process $N$ and a jump
+  size $a>0$ such that the log price $X_t=aN_t-ct$ is square-integrable, $e^X$ is a martingale, and
+  the call with some strike on the realized variance $\sum_{k<n}(X_{k+1}-X_k)^2$ is worth strictly
+  less than on the quadratic variation $a^2N_n$, the limit in probability of the realized variances
+  along equal partitions of $[0,n]$. For symmetric jumps Keller-Ressel and Griessler prove the
+  opposite order; that it extends to asymmetric jumps is refuted (MF-OP-040). The jump size depends
+  on $n$. -/)]
+  MathFinLib.exists_call_realizedVariance_lt_call_quadraticVariation
+
+attribute [blueprint "def:solvency-cone"
+  (title := "The solvency cone of a bid-ask matrix")
+  (statement := /-- For a matrix $\pi$ of prices, $\pi^{ij}$ units of asset $i$ for one unit of
+  asset $j$, the cone spanned by the unit vectors $e_i$ and the vectors $\pi^{ij}e_i-e_j$: the
+  positions that can be traded into a nonnegative one. -/)]
+  MathFinLib.solvencyCone
+
+attribute [blueprint "thm:solvency-cone-liquidation"
+  (title := "With proportional costs a position is solvent when its liquidation value is nonnegative")
+  (statement := /-- In a market with one asset and proportional costs, the holdings
+  $(\varphi^0_t,\varphi^1_t)$ in cash and shares lie in the solvency cone of the bid and ask prices
+  at $t$ if and only if their liquidation value at $t$ is nonnegative, which is the condition on an
+  admissible strategy. -/)]
+  MathFinLib.ProportionalCostMarket.mem_solvencyCone_iff
+
+attribute [blueprint "def:bid-ask-market"
+  (title := "Claims attainable from zero in a bid-ask market")
+  (statement := /-- Finitely many dates on a filtered probability space and an adapted process $\pi$
+  of bid-ask matrices ($\pi^{ij}>0$, $\pi^{ii}=1$, $\pi^{ij}\pi^{jk}\ge\pi^{ik}$,
+  `IsBidAskMatrix`). With $K_t$ the solvency cone of $\pi_t$, the claims attainable from zero are
+  $A=\sum_tL^0(-K_t;\mathcal F_t)$. The trades known at the date $t$ are the
+  $\mathcal F_t$-measurable $X$ of which every bounded nonnegative $\mathcal F_t$-measurable
+  multiple is in $A$ (`bidAskKnownTrades`). -/)]
+  MathFinLib.bidAskClaims
+
+attribute [blueprint "thm:integrable-trade-decomposition-fails"
+  (title := "Integrable claims under transaction costs need not split into integrable trades")
+  (statement := /-- There is a bid-ask market with two assets and two dates whose cone $A$ of
+  attainable claims is closed in probability and arbitrage-free, and a bounded claim in $A$ such that
+  in every decomposition of it into trades known at the two dates the first one is not integrable.
+  So $A\cap L^1$ is larger than $\sum_t(C_t\cap L^1)$: the equality that Jacka, Berkaoui and Warren
+  conjecture for every weight fails for the weight $1$ (MF-OP-075). Whether the closures agree is
+  not treated. -/)]
+  MathFinLib.exists_bounded_claim_no_integrable_decomposition
+
+attribute [blueprint "def:prospect-theory-value"
+  (title := "The gains and the losses of an investor of cumulative prospect theory")
+  (statement := /-- For a utility $u$, a probability distortion $w$ and the gains or the losses
+  $Y\ge0$ of an investor, $\int_0^\infty w(P(u(Y)>y))\,dy$ with values in $[0,\infty]$. The value of
+  a payoff $X$ is the difference of this number for $X^+$ with $(u_+,w_+)$ and for $X^-$ with
+  $(u_-,w_-)$, when not both are infinite. -/)]
+  MathFinLib.prospectPart
+
+attribute [blueprint "thm:prospect-value-expected-utility"
+  (title := "Without distortion each side of the prospect value is an expected utility")
+  (statement := /-- On a finite probability space and with the distortion $w(p)=p$,
+  $\int_0^\infty P(u(Y)>y)\,dy$ is the expected utility $\sum_\omega P\{\omega\}\,u(Y(\omega))$, for
+  $u(Y)\ge0$. -/)]
+  MathFinLib.prospectPart_id_eq_expectedUtility
+
+attribute [blueprint "thm:prospect-theory-boundary-ill-posed"
+  (title := "On the boundary of the parameter range a behavioural investor has an infinite value")
+  (statement := /-- With the utilities $x^\alpha$ of gains and $x^\beta$ of losses and the
+  distortions $p^\gamma$ and $p^\delta$, for $\alpha=1/4$, $\beta=\gamma=1/2$ and $\delta=1$, one has
+  $\alpha<\beta$ and $\alpha/\gamma=\beta/\delta$. In a market of two dates with bounded price
+  increments and uniform no-arbitrage there is a strategy whose distorted losses are finite and whose
+  distorted gains are infinite, and bounded strategies have values above every bound. So the
+  conditions $\alpha<\beta$ and $\alpha/\gamma\le\beta/\delta$, which Carassus and Rásonyi show to be
+  necessary with the same market, are not sufficient. The range $\alpha/\gamma<\beta/\delta$ is not
+  treated (MF-OP-051). -/)]
+  MathFinLib.exists_prospectPart_gain_eq_top_at_parameter_boundary
+
+attribute [blueprint "def:thin-market-best-response"
+  (title := "The best response in a thin risk-sharing market")
+  (statement := /-- A trader with the risk tolerance $\delta>0$ and the beta $\beta$ reports a
+  tolerance $\theta\in[0,\infty]$. When the others report the total $T\in(0,\infty)$, the best response
+  is $0$ for $\beta\le-1$, it is $\delta T(1+\beta)/(T+\delta(1-\beta))$ for $-1<\beta<1+T/\delta$,
+  and $\infty$ otherwise. It is $\delta(1+\beta)^+$ at $T=\infty$ and $\infty$ at $T=0$. -/)]
+  MathFinLib.ThinMarket.bestResponse
+
+attribute [blueprint "thm:thin-market-best-response"
+  (title := "The best response maximises the trader's certainty equivalent")
+  (statement := /-- In a market with one normal security, exponential utilities and a nonzero
+  aggregate exposure, a trader's report moves the price and the traded quantity. For a finite
+  positive total report of the others, the best response is the only report that maximises the
+  certainty equivalent of the trader's position after the trade. -/)]
+  MathFinLib.ThinMarket.forall_neg_entropicRisk_postTradePosition_le_iff
+
+attribute [blueprint "thm:thin-market-nash-unique"
+  (title := "The thin risk-sharing market has exactly one Nash equilibrium")
+  (statement := /-- For at least two traders with the risk tolerances $\delta_i>0$ and betas
+  $\beta_i$ with $\sum_i\beta_i=1$, there is exactly one profile of reports with a positive total in
+  which every report is the best response to the total of the others. Anthropelos, Kardaras and Vichos
+  prove it when at most one beta exceeds $1$ and conjecture it in general (MF-OP-087). -/)]
+  MathFinLib.ThinMarket.existsUnique_isEquilibrium

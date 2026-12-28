@@ -91,7 +91,8 @@ theorem IsSignedSDF.integral_mul_le_hedgedExpectedShortfall (hm : M.IsSignedSDF 
     (h0 : ∀ᵐ ω ∂M.P, 0 ≤ m ω) (hcap : ∀ᵐ ω ∂M.P, rf * m ω ≤ (1 - α)⁻¹)
     (H : Ω → ℝ) :
     (∫ ω, (rf * m ω) * H ω ∂M.P) ≤
-      hedgedRisk (fun L ↦ expectedShortfall L M.P α) (M.portfolioExcessReturnLinear T rf).range H := by
+      hedgedRisk (fun L ↦ expectedShortfall L M.P α)
+        (M.portfolioExcessReturnLinear T rf).range H := by
   apply le_hedgedRisk
   rintro _ ⟨w, rfl⟩
   let D (ω : Ω) := rf * m ω

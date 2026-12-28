@@ -103,7 +103,7 @@ theorem optimalKernel :
     constructor
     · intro i
       cases i
-      exact ⟨4, by norm_num, fun _ ↦ rfl⟩
+      exact ⟨4, by norm_num, fun _ ↦ by norm_num [market, Market.oneDate]⟩
     · change (∫ ω, ref ω ∂law) = _
       rw [integral_first (fun b ↦ if b then (2 : ℝ) / 3 else 4 / 3)]
       norm_num
@@ -135,7 +135,6 @@ theorem optimalKernel :
   have hvals (ω : Bool × Bool) :
       m ω = if ω.1 then 1 - (3 / 4) * w () else 1 + (3 / 4) * w () := by
     rw [hform, excess, market_probability]
-    change 1 / (1 : ℝ) - (w () * (FairCoin.stockValue ω.1 / 4 - 1) - _) = _
     rw [hμ]
     cases h : ω.1 <;> norm_num [h, FairCoin.stockValue] <;> ring
   have hweight : w () = 4 / 9 := by

@@ -9259,7 +9259,8 @@ attribute [blueprint "thm:market-payment-risk-minimisation"
   The Galtchouk–Kunita–Watanabe decomposition gives an after-payment value equal to the
   discounted ex-dividend price. The conditional squared hedge cost is the conditional variance
   of the future orthogonal residual. Through the horizon it is minimal among square-integrable
-  competitors that trade predictably in the same assets and whose terminal after-payment value is zero. -/)]
+  competitors that trade predictably in the same assets and have zero terminal after-payment
+  value. -/)]
   MathFinLib.Market.IsPricingMeasure.exists_riskMinimizingPaymentHedge
 
 attribute [blueprint "thm:finite-follmer-schweizer"
@@ -9307,9 +9308,9 @@ attribute [blueprint "thm:bounded-american-superhedging"
     "thm:bounded-continuous-snell-envelope"])
   (statement := /-- In a continuous-price market with the usual conditions, effectively trivial
   initial information and an equivalent local pricing law, take a bounded nonnegative
-  strongly adapted right-continuous deflated exercise reward. The supremum of the exercise values over local
-  pricing laws is the least capital of an admissible predictable integral covering the reward
-  at every exercise time on a common full-measure set. -/)]
+  strongly adapted right-continuous deflated exercise reward. The supremum of the exercise
+  values over local pricing laws is the least capital of an admissible predictable integral
+  covering the reward at every exercise time on a common full-measure set. -/)]
   MathFinLib.Market.americanPrice_isLeast_admissible_hedge
 
 attribute [blueprint "thm:common-shock-basket-cds"

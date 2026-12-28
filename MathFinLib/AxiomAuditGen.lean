@@ -1801,9 +1801,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.eval_constantMeanPayoff_eq_reserves
 
-/-- info: 'MathFinLib.DeFi.existsUnique_optimal_parallelRoute' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.DeFi.existsUnique_optimal_parallelDelivery' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.DeFi.existsUnique_optimal_parallelRoute
+#print axioms MathFinLib.DeFi.existsUnique_optimal_parallelDelivery
 
 /-- info: 'MathFinLib.DeFi.exists_isRebalancingValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -16,6 +16,7 @@ of size forty uses both pools and delivers one hundred output tokens.
 
 ## Main results
 
+* `unique_best_settlement`: every nonnegative order has a unique optimal split.
 * `two_tokens_use_first_pool` and `forty_tokens_use_both_pools` certify the unique best
   split by comparing the marked settlements of all budget-feasible allocations.
 
@@ -45,16 +46,25 @@ noncomputable def settlement (a : Fin 2 → ℝ) : ℝ :=
   ∑ i, (swapDelivery () 1 (inputReserve i) (outputReserve i) (a i) (feeMultiplier i)).pathPV
     (fun _ ↦ 1) (fun _ _ ↦ 1)
 
+private theorem reserves_positive :
+    (∀ i, 0 < inputReserve i) ∧ (∀ i, 0 < outputReserve i) ∧ (∀ i, 0 < feeMultiplier i) := by
+  refine ⟨?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;>
+    norm_num [inputReserve, outputReserve, feeMultiplier]
+
+/-- For any nonnegative gross input the marked trades have a unique optimal split. -/
+theorem unique_best_settlement {total : ℝ} (ht : 0 ≤ total) :
+    ∃! a : Fin 2 → ℝ, (∀ i, 0 ≤ a i) ∧ (∑ i, a i) = total ∧
+      ∀ b : Fin 2 → ℝ, (∀ i, 0 ≤ b i) → (∑ i, b i) = total → settlement b ≤ settlement a :=
+  existsUnique_optimal_parallelDelivery () 1 (fun _ ↦ 1) (fun _ _ ↦ 1) one_pos one_pos
+    reserves_positive.1 reserves_positive.2.1 reserves_positive.2.2 ht
+
 private theorem routed (a b : Fin 2 → ℝ) (h : ∑ i, b i = ∑ i, a i)
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) {rate : ℝ}
     (hr : ∀ i, swapMarginal (inputReserve i) (outputReserve i) (a i) (feeMultiplier i) ≤ rate ∧
       (0 < a i → swapMarginal (inputReserve i) (outputReserve i) (a i) (feeMultiplier i) = rate)) :
     settlement b ≤ settlement a ∧ (settlement b = settlement a ↔ b = a) :=
   parallel_delivery_optimal_of_marginal () 1 (fun _ ↦ 1) (fun _ _ ↦ 1)
-    one_pos one_pos (fun i ↦ by fin_cases i <;> norm_num [inputReserve])
-    (fun i ↦ by fin_cases i <;> norm_num [outputReserve])
-    (fun i ↦ by fin_cases i <;> norm_num [feeMultiplier])
-    ha hb h hr
+    one_pos one_pos reserves_positive.1 reserves_positive.2.1 reserves_positive.2.2 ha hb h hr
 
 /-- A size-two order gives fifteen tokens, uniquely, by leaving the second pool idle. -/
 theorem two_tokens_use_first_pool (b : Fin 2 → ℝ) (hb : ∀ i, 0 ≤ b i) (h : ∑ i, b i = 2) :

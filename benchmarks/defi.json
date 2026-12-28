@@ -543,11 +543,11 @@
     },
     {
       "id": "mf-optimal-parallel-pool-route",
-      "name": "Unique Optimal Routing across Constant-Product Pools",
+      "name": "Unique Optimal Routing for Marked Constant-Product Delivery",
       "domain": "mathematical_finance",
-      "description": "An order of any nonnegative size has a unique optimal split across a nonempty finite collection of positive-reserve constant-product pools with positive fee multipliers.",
+      "description": "An order of any nonnegative size has a unique optimal split across a nonempty finite collection of positive-reserve constant-product pools with positive fee multipliers. The objective is the sum of marked present values of delivery.",
       "code": {
-        "lean": "import MathFinLib.Markets.DeFi.ParallelRouting\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\nopen Finset MathFinLib.Contracts\nvariable {κ : Type*} [Fintype κ] {x y γ a b : κ → ℝ}\n\ntheorem existsUnique_optimal_parallelRoute_benchmark [Nonempty κ] (hx : ∀ i, 0 < x i) (hy : ∀ i, 0 < y i)\n    (hγ : ∀ i, 0 < γ i) {total : ℝ} (ht : 0 ≤ total) :\n    ∃! a : κ → ℝ, (∀ i, 0 ≤ a i) ∧ (∑ i, a i) = total ∧\n      ∀ b : κ → ℝ, (∀ i, 0 ≤ b i) → (∑ i, b i) = total →\n        (∑ i, swapOutputWithFee (x i) (y i) (b i) (γ i)) ≤\n          ∑ i, swapOutputWithFee (x i) (y i) (a i) (γ i) :=\n  MathFinLib.DeFi.existsUnique_optimal_parallelRoute hx hy hγ ht\n"
+        "lean": "import MathFinLib.Markets.DeFi.ParallelRouting\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\nopen Finset MathFinLib.Contracts\nvariable {κ : Type*} [Fintype κ] {x y γ a b : κ → ℝ}\n\ntheorem existsUnique_optimal_parallelDelivery_benchmark [Nonempty κ] {ι : Type*}\n    (i : ι) (T : ℝ≥0) (D : ℝ≥0 → ℝ) (s : Scenario ι) (hD : 0 < D T) (hS : 0 < s i T)\n    (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j) (hγ : ∀ j, 0 < γ j)\n    {total : ℝ} (ht : 0 ≤ total) :\n    (\n      let pv := fun c : κ → ℝ ↦ ∑ j,\n        (swapDelivery i T (x j) (y j) (c j) (γ j)).pathPV D s\n      ∃! a : κ → ℝ, (∀ j, 0 ≤ a j) ∧ (∑ j, a j) = total ∧\n        ∀ b : κ → ℝ, (∀ j, 0 ≤ b j) → (∑ j, b j) = total → pv b ≤ pv a) :=\n  MathFinLib.DeFi.existsUnique_optimal_parallelDelivery i T D s hD hS hx hy hγ ht\n"
       },
       "metadata": {
         "reference": "AdamsZinsmeisterRobinson2020",
@@ -558,7 +558,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The pools trade the same pair in parallel. The objective sums delivered output. A zero-sized order has the all-zero split."
+        "formalization_scope": "The pools trade the same pair in parallel with a common positive token mark and discount. A zero-sized order has the all-zero split."
       }
     },
     {

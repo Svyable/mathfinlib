@@ -26,6 +26,7 @@ the discounted value of the delivered tokens at a positive common mark.
 * `parallel_output_optimal_of_marginal`: a marginal-rate certificate of the unique optimum.
 * `existsUnique_optimal_parallelRoute`: a nonnegative order has a unique optimal allocation.
 * `parallel_delivery_optimal_of_marginal`: the certificate also applies to marked deliveries.
+* `existsUnique_optimal_parallelDelivery`: the marked optimum exists and is unique.
 
 ## References
 
@@ -220,5 +221,19 @@ theorem parallel_delivery_optimal_of_marginal {ι : Type*} (i : ι) (T : ℝ≥0
   simp only [swapDelivery, Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval, ← sum_mul]
   exact ⟨mul_le_mul_of_nonneg_right h (mul_pos hD hS).le,
     (mul_left_inj' (mul_pos hD hS).ne').trans he⟩
+
+/-- A common positive mark and discount produce a unique optimal marked split of every
+nonnegative order across nonempty parallel pools. -/
+theorem existsUnique_optimal_parallelDelivery [Nonempty κ] {ι : Type*}
+    (i : ι) (T : ℝ≥0) (D : ℝ≥0 → ℝ) (s : Scenario ι) (hD : 0 < D T) (hS : 0 < s i T)
+    (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j) (hγ : ∀ j, 0 < γ j)
+    {total : ℝ} (ht : 0 ≤ total) :
+    let pv := fun c : κ → ℝ ↦ ∑ j,
+      (swapDelivery i T (x j) (y j) (c j) (γ j)).pathPV D s
+    ∃! a : κ → ℝ, (∀ j, 0 ≤ a j) ∧ (∑ j, a j) = total ∧
+      ∀ b : κ → ℝ, (∀ j, 0 ≤ b j) → (∑ j, b j) = total → pv b ≤ pv a := by
+  simpa only [swapDelivery, Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval, ← sum_mul,
+    mul_le_mul_iff_of_pos_right (mul_pos hD hS)] using
+    existsUnique_optimal_parallelRoute hx hy hγ ht
 
 end MathFinLib.DeFi

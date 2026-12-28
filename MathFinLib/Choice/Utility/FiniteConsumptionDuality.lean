@@ -8,6 +8,8 @@ module
 public import MathFinLib.Choice.Utility.ConsumptionBudget
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Probability.Discrete.FiltrationAtoms
+public import Mathlib.Data.Finite.Sigma
+public import Mathlib.Data.Fintype.Powerset
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
@@ -68,15 +70,10 @@ instance [Countable Ω] : MeasurableSingletonClass (Node 𝓕 T) where
       (inferInstance : MeasurableSpace (FiltrationAtom 𝓕 i)).map (Sigma.mk i)] {a}
     rw [MeasurableSpace.measurableSet_iInf]
     intro i
-    change MeasurableSet (Sigma.mk i ⁻¹' ({a} : Set (Node 𝓕 T)))
-    have hinj : Function.Injective (Sigma.mk i : FiltrationAtom 𝓕 i → Node 𝓕 T) := by
-      intro b c h
-      simpa using h
-    exact ((Set.countable_singleton a).preimage hinj).measurableSet
-
-instance [Finite Ω] : Finite (Node 𝓕 T) := by
-  have (i : Fin (T + 1)) : Finite (FiltrationAtom 𝓕 i) := (Set.finite_range _).to_subtype
-  infer_instance
+    let node (b : FiltrationAtom 𝓕 i) : Node 𝓕 T := ⟨i, b⟩
+    change MeasurableSet (node ⁻¹' {a})
+    exact ((Set.countable_singleton a).preimage (f := node)
+      (fun _ _ h ↦ sigma_mk_injective h)).measurableSet
 
 /-- The date-`i` node seen on the path `ω`. -/
 def nodeAt (𝓕 : Filtration ℕ mΩ) (i : Fin (T + 1)) (ω : Ω) : Node 𝓕 T :=

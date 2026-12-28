@@ -20,6 +20,8 @@ price in the law `leak ε` is `ε` or `-ε` and already tells where it will end.
   (`le_hedgingError_fair`).
 * Their adapted Wasserstein distance is at least `(1 - ε) / 6`
   (`le_adaptedDist_leak_fair`), which stays bounded away from zero as `ε` decreases to zero.
+* With zero holdings, the expected shortfall of funding the last price from zero capital is
+  `1 / 2` for every middle-price parameter (`terminal_shortfall_zero_holding`).
 
 The shortfalls use the probabilities of the two price-path laws. When `0 < ε < 1`, the
 illustrated holding in the leaking model earns `1 - ε` on the rising path and zero on the
@@ -72,6 +74,16 @@ theorem integral_law (a : ℝ) (f : (Fin 3 → ℝ) → ℝ) :
   simp only [integral_smul_measure, integral_dirac, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
     smul_eq_mul]
   ring
+
+/-- With zero holdings, funding the terminal price from zero capital has the expected payoff
+of the zero-strike call. Its value is one half under every law in this example. -/
+theorem terminal_shortfall_zero_holding (a : ℝ) :
+    hedgingError (leak a) (fun s ↦ s (Fin.last 2)) 0 0 = 1 / 2 := by
+  rw [hedgingError_terminal_zero (s₀ := 0) (τ := 2), Market.price_europeanCall_oneDate]
+  simp only [neg_zero, zero_mul, Real.exp_zero, one_mul, sub_zero]
+  change (∫ s, max (s (Fin.last 2)) 0 ∂law a) = _
+  rw [integral_law]
+  norm_num [path, show Fin.last 2 = (2 : Fin 3) from rfl]
 
 /-- **The prices look almost the same**: the Wasserstein distance is at most `ε`. -/
 theorem transportCost_leak_fair {ε : ℝ} (hε : 0 ≤ ε) :

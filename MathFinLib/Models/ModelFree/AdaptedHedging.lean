@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Pricing.OneDateMarket
 public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Martingales.MartingaleTransport
 public import Mathlib.Analysis.Normed.Module.Dual
@@ -26,6 +27,8 @@ strategy of the other: the conditional mean of its holding given the own past.
 
 ## Main results
 
+* `MathFinLib.hedgingError_terminal_zero`: with zero holdings, the terminal-price shortfall at
+  capital `K` is the expected payoff of a strike-`K` European call at unit discount.
 * `MathFinLib.abs_hedgingError_sub_le`: stability of the hedging error.
 
 ## References
@@ -72,6 +75,26 @@ moments; an integral that does not exist counts as `0`. -/
 noncomputable def hedgingError [MeasurableSpace E] (P : ProbabilityMeasure (Fin (n + 1) → E))
     (C : (Fin (n + 1) → E) → ℝ) (m : ℝ) (k : ℝ≥0) : ℝ :=
   ⨅ H : BoundedStrategy n E k, ∫ s, max (C s - m - H.gain s) 0 ∂(P : Measure (Fin (n + 1) → E))
+
+/-- With zero holdings and capital `K`, the terminal-price shortfall equals the expected payoff
+of a strike-`K` European call under `P` at unit discount. The one-date market observes the last
+path coordinate at `τ`. The same expectation is a market valuation when `P` is a pricing law. -/
+theorem hedgingError_terminal_zero (P : ProbabilityMeasure (Fin (n + 1) → ℝ))
+    (s₀ K : ℝ) (τ : ℝ≥0) :
+    hedgingError P (fun s ↦ s (Fin.last n)) K 0 =
+      (Market.oneDate P.toMeasure (measurable_pi_apply (Fin.last n)) s₀ 0 τ).price
+        P.toMeasure (Contracts.europeanCall K τ) := by
+  have : Nonempty (BoundedStrategy n ℝ 0) :=
+    ⟨⟨fun _ _ ↦ 0, fun _ ↦ measurable_const, fun _ _ ↦ by simp⟩⟩
+  have hzero (H : BoundedStrategy n ℝ 0) (s : Fin (n + 1) → ℝ) : H.gain s = 0 := by
+    rw [BoundedStrategy.gain, MartingaleTransport.holdingsGain]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    have hn : ‖H.holding j (fun i ↦ s i)‖ ≤ 0 := by
+      simpa only [NNReal.coe_zero] using H.norm_le j (fun i ↦ s i)
+    have h := norm_eq_zero.mp (le_antisymm hn (norm_nonneg _))
+    simp [h]
+  rw [Market.price_europeanCall_oneDate]
+  simp only [hedgingError, hzero, sub_zero, ciInf_const, neg_zero, zero_mul, Real.exp_zero, one_mul]
 
 namespace BoundedStrategy
 

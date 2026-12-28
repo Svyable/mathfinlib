@@ -24,6 +24,8 @@ distance.
 
 ## Main results
 
+* `MathFinLib.pathHedgingError_eq_simpleShortfall`: the path-law value is the infimum over
+  bounded simple strategies on the same canonical model.
 * `MathFinLib.pathHedgingError_ne_top`: it is finite under a semimartingale law.
 * `MathFinLib.pathHedgingError_terminal_zero`: with zero holdings, the shortfall of the terminal
   price above the initial capital has the expected payoff of a call under the model law.
@@ -58,8 +60,10 @@ noncomputable def pathHedgingError (P : ProbabilityMeasure (HorizonPath T))
   semimartingaleHedgingError (lawFiltration P) (completedMeasure P.toMeasure)
     (horizonProcess T) C m k T
 
-/-- Under a semimartingale law, simple strategies give the hedging error. -/
-private theorem pathHedgingError_eq_simpleShortfall (hP : IsSemimartingaleLaw P)
+/-- On the canonical continuous path space under a semimartingale law, the infimum over bounded
+simple strategies in the usual filtration equals the hedging error over bounded predictable
+strategies. Both use the same capital, holding bound, and completed law. -/
+theorem pathHedgingError_eq_simpleShortfall (hP : IsSemimartingaleLaw P)
     (C : HorizonPath T → ℝ) (m : ℝ) (k : ℝ≥0) :
     pathHedgingError P C m k =
       simpleShortfall (lawFiltration P)

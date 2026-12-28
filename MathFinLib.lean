@@ -1770,6 +1770,7 @@ public import MathFinLib.Choice.Utility.InadaUtility
 public import MathFinLib.Choice.Utility.UtilityDuality
 public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
+public import MathFinLib.Choice.Utility.FiniteConsumptionDuality
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax

@@ -139,6 +139,36 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1637, modules 1949 — utility of dated withdrawals
+
+Three independent reviewers read the statement, its upstream dependencies, and the worked
+client. The corpus and blueprint state that the asset prices already use the same deterministic
+discount schedule as the payments. Both initial capital and the utility date weights are positive.
+
+- **Mathematical quality and first principles.** The dated pricing law gives the present value
+  divided by the sum of the discount factors. Applying the same normalization to capital turns
+  the polar constraint into the existing funded-withdrawal budget. The proof recovers one
+  predictable strategy from the optimum and verifies its wealth after each payment.
+- **Coherence and architecture.** The construction uses the existing filtration atoms and their
+  inherited Mathlib measurable space. The proof uses the terminal-liability argument in
+  `ConsumptionBudget` and the optimizers of `IsUtilityDualPair`. Both dated laws charge every
+  atom, so the existing full-support lemma gives equality of their almost-everywhere filters.
+  Finite support supplies the finiteness of the dual value at each positive scalar.
+- **Idiom and elegance.** The worked proof bounds the sum of the log utilities at the two dates
+  using the tangent bound at one unit of discounted outlay. Its strict form identifies equality
+  separately in each state. Date-by-date integration uses the public dated law and `FairCoin`.
+- **Concept clarity and public use.** The example keeps the savings account in the discounting
+  and separates the dummy trading coordinate from it. The optimizer theorem gives an adapted
+  funded stream and the comparison against every admissible competitor. The example identifies
+  the cash withdrawals as one unit today and two tomorrow, with value `log 2 / 2`, in a market
+  where the coin claim cannot be replicated.
+
+### Next work in order
+
+1. Carry uniqueness from the abstract utility optimizer to every funded date and information atom.
+   Compute the paired dual density in a finite complete market before extending the dated law to
+   a stochastic clock. [#1166]
+
 ## 2026-12-28 — corpus 1630, modules 1943 — the transport contributions
 
 Three reviewers read the five stacked contributions and their worked applications.

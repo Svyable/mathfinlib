@@ -9916,6 +9916,24 @@
   "label": "thm:hjb-stationary-viscosity",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HJBViscosity.lean"},
+ {"uses":
+  ["def:emm",
+   "thm:bipolar-l0",
+   "def:dcf-discount-denominator",
+   "def:no-arbitrage",
+   "def:utility-conjugate",
+   "thm:discrete-superhedging-duality"],
+  "title": "Optimal consumption across finitely many dates",
+  "text":
+  "Consider an arbitrage-free finite-state market with full support, asset prices\n  discounted at positive deterministic gross returns, and positive date weights summing to one.\n  On the dated information atoms let $\\mu$ use the physical law and the date weights. The\n  pricing laws use equivalent\n  martingale measures and date weights proportional to discount factors. Let $A$ be the polar\n  of their densities under $\\mu$, and $D$ the polar of $A$. For initial capital $x>0$ put\n  $z=x/\\sum_i d_i$, where $d_i$ are the discount factors. For a common Inada utility $U$ and\n  its conjugate $V$, the primal value at $z$ is $\\inf_{y>0}(\\inf_{Z\\in D}E_\\mu V(yZ)+zy)$.\n  A positive $y$ and a positive dual density $Z$ attain this value. A predictable strategy funds\n  the adapted withdrawals $c=I(yZ)$, where $I$ is inverse marginal utility. They attain the primal\n  value and satisfy $E_\\mu[c yZ]=zy$.",
+  "name": "MathFinLib.FiniteConsumption.exists_optimal",
+  "module": "MathFinLib.Choice.Utility.FiniteConsumptionDuality",
+  "line": 317,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:finite-dated-consumption-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteConsumptionDuality.lean"},
  {"uses": ["thm:weak-transport-duality"],
   "title": "The adapted Wasserstein distance and the stability of hedging",
   "text":

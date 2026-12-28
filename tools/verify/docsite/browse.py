@@ -290,7 +290,8 @@ def build_llms(site: Site, out: Path, blueprint: list[dict], n_search: int) -> N
     mods = site.modules()
     n_thm = sum(1 for m in mods for d in site.decls.get(m, ()) if d.kind in ("theorem", "lemma"))
     st = status_counts(site.all_entries)
-    proved = sum(1 for n in blueprint if n.get("leanOk"))
+    checked = [n for n in blueprint if n.get("leanOk")]
+    proved = sum(n.get("module", "").startswith("MathFinLib.") for n in checked)
     gh = f"{REPO_URL}/blob/main"
     text = f"""# MathFinLib
 
@@ -308,7 +309,7 @@ choice. This site is generated from the Lean environment's declaration index.
 
 - [lean-toolchain]({gh}/lean-toolchain): the Lean version.
 - [lake-manifest.json]({gh}/lake-manifest.json): the Mathlib and BrownianMotion revisions.
-- [README, Using the library in a project]({REPO_URL}#using-the-library-in-a-project): add a
+- [README, Building and using]({REPO_URL}#building-and-using): add a
   `[[require]]` entry named `MathFinLib` with `git = "{REPO_URL}"` and `rev` set to a release tag,
   then `lake update`, `lake exe cache get`, `lake build`, and `import MathFinLib`.
 
@@ -329,6 +330,10 @@ and `metadata.formalization_scope` for what it proves and what it leaves out. Th
 - [search.json]({SITE_URL}search.json): {n_search:,} public declarations as `n` (name), `u` (page
   URL, relative to the site root), `k` (kind), `m` (module), `d` (first sentence of the docstring) and
   `h` (lowercased docstring and statement text, cut short).
+- [directory.json]({SITE_URL}directory.json) lists modules, headline theorems, applications,
+  contracts and unproved frontier targets. Rows contain `n`, `u`, `k` and a short description `d`.
+- [corpus.json]({SITE_URL}corpus.json) lists entry IDs, names, areas, scope categories,
+  descriptions and modules in fields `i`, `n`, `a`, `s`, `d` and `m`.
 - [Hugging Face dataset]({DATASET_URL}): the corpus, one row per entry with `lean_code`, status,
   description, `formalization_scope`, `cell`, `family` and `subjects`.
 - Declaration index: `decl-index.json`, produced by `lake exe mathfinlib_index`; query it with
@@ -339,8 +344,11 @@ and `metadata.formalization_scope` for what it proves and what it leaves out. Th
 
 - [Worked applications]({SITE_URL}applications.html): concrete questions answered in Lean with the public library.
 - [Headline theorems]({SITE_URL}landmarks.html): their exact Lean statements and what they leave out.
-- [Blueprint]({SITE_URL}blueprint.html): {proved} results proved in Lean and the stated results not yet
-  proved, with dependencies read from proof terms.
+- [Blueprint]({SITE_URL}blueprint.html) covers {proved} checked library nodes including definitions,
+  {len(checked) - proved} upstream nodes and {len(blueprint) - len(checked)} unproved targets.
+  Dependencies for unproved targets describe planned work.
+- [Research frontier]({SITE_URL}frontier.html) separates mathematical status from Lean status.
+- [Get started]({SITE_URL}start.html) shows the dependency pin and how to check a statement.
 - [Program tree]({SITE_URL}tree.html): the library as roots, trunk and limbs.
 - [Markets and bridges]({SITE_URL}joints.html): which model families are priced in a market.
 - [Corpus]({SITE_URL}corpus.html): the theorem statements by status and area.

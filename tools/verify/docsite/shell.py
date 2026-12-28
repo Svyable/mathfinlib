@@ -59,6 +59,13 @@ def term(word: str, text: str = "") -> str:
     return f'<a href="{GLOSSARY}#{word.lower().replace(" ", "-")}">{text or word}</a>'
 
 
+def topic(title: str, size: int, items: str, anchor: str = "") -> str:
+    """Native disclosure with an optional incoming group link and a filterable count."""
+    target = f' id="{esc(anchor)}"' if anchor else ""
+    return (f'<details class="topic"{target}><summary>{esc(title)}'
+            f'<span class="topic-count">{size}</span>{icon("down")}</summary>{items}</details>')
+
+
 def _menu(base: str, current: str) -> str:
     def link(url: str, text: str) -> str:
         href = url if url.startswith("http") else base + url

@@ -370,6 +370,8 @@ def test_applications_page(tmp_path, compiled):
     assert apps[0].compiled == compiled and apps[0].uses == {"MathFinLib.bsCall_pos"}
     site = docs_site.Site.load(lib)
     site.applications = apps
+    if examples:
+        site.examples = docs_site.proofs_by_theorem(idx, examples)
     out = tmp_path / "out"
     out.mkdir()
     link = docs_site.Linker(site.idx, "", site.idx.decls)
@@ -378,7 +380,12 @@ def test_applications_page(tmp_path, compiled):
     page = (out / "applications/Call.html").read_text("utf-8")
     assert "The answer." in page and "0 &lt; 1" in page
     assert f'href="../m/{MODULE}.html#MathFinLib.bsCall_pos"' in page   # to the library ...
-    assert "applications/Call.html" in docs_site.worked_examples(site, "MathFinLib.bsCall_pos", "")  # ... and back
+    links = docs_site.worked_examples(site, "MathFinLib.bsCall_pos", "")
+    assert "applications/Call.html" in links  # ... and back
+    if compiled:
+        assert 'href="applications/Call.html#claim"' in links and 'id="claim"' in page
+    else:
+        assert "Mentioned in application text" in links and "#claim" not in links
 
 
 def test_every_real_application_gets_a_title_and_a_question(tmp_path):
@@ -397,6 +404,11 @@ def test_directory_and_public_search_have_distinct_jobs(built):
     assert {"module", "application", "frontier", "contract"} <= {r["k"] for r in directory}
     assert any(r["u"] == f"m/{MODULE}.html" for r in directory)
     assert any(r["u"] == "applications/CappedCall.html" for r in directory)
+    assert any(r["k"] == "input" and r["u"] == "applications/FairCoin.html" for r in directory)
+    total = sum(r["k"] == "application" for r in directory)
+    assert f"<b>{total:,}</b>Worked applications" in (built / "index.html").read_text()
+    assert f"{total} financial questions" in (built / "applications.html").read_text()
+    assert "Shared input for worked applications" in (built / "applications/FairCoin.html").read_text()
     for row in directory:
         assert (built / row["u"].split("#")[0]).is_file()
     assert not (built / "assets/density.svg").exists()  # no matching declaration in this fixture
@@ -438,6 +450,9 @@ def test_static_reading_paths_and_local_dependencies(built):
     assert 'data-tags="upstream"' in bp and 'data-tags="frontier"' in bp
     assert 'data-tags="checked"' in bp and 'href="tree.html?node=' in bp
     assert "assets/vendor/katex.min.js" in bp and "cdnjs." not in bp
+    assert 'class="topic" id="a0"' in bp and 'class="topic" id="g0"' in (built / "applications.html").read_text()
+    llms = (built / "llms.txt").read_text()
+    assert "#building-and-using" in llms and "upstream nodes" in llms and "unproved targets" in llms
     assert 'id="verify"' in (built / "start.html").read_text()
     assert "Scope and Lean proof" in (built / "corpus/black_scholes.html").read_text()
     assert all(set(r) == {"i", "n", "a", "s", "d", "m"}

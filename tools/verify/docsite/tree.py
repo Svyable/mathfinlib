@@ -55,17 +55,26 @@ def build_tree(site: Site, out: Path, nodes_json: list[dict], frontier: list[dic
         segs = "".join(f'<span title="{label}: {c[k]}" style="width:{100 * c[k] / t:.2f}%;'
                        f'background:var({var})"></span>'
                        for k, label, var in TREE_KINDS if c.get(k))
-        bars.append(f'<div class="t-bar"><span>{esc(names.get(a, a))}</span><div class="t-track">{segs}</div>'
+        bars.append(f'<div class="t-bar"><span>{esc(names.get(a, a))}</span>'
+                    f'<div class="t-track" aria-hidden="true">{segs}</div>'
                     f'<span class="ink2">{c.get("rests-on-node", 0) + c.get("feeds-node", 0)} / {t}</span></div>')
+    files = {entry["id"]: Path(path).stem for path, entry in site.all_entries}
+
+    def entry_link(key: str, name: str = "") -> str:
+        label = f"{key} · {name}" if name else key
+        if key not in files:
+            return esc(label)
+        return f'<a href="corpus/{esc(files[key])}.html#{esc(key)}">{esc(label)}</a>'
+
     plots = "".join(
-        f'<div class="t-plot"><p><b>{esc(names.get(a, a))}</b> <span class="ink2">{len(es)} not on the tree</span></p>'
-        f'<div class="t-seeds">' + "".join(f'<i title="{esc(e)} — {esc(nm)}"></i>' for e, nm in es)
-        + "</div></div>"
-        for a, es in sorted(data["off"].items(), key=lambda kv: -len(kv[1])))
-    partial = [n for n in data["nodes"] if n.get("core")]
+        f'<details class="t-plot"><summary>{esc(names.get(a, a))} ({len(es)})</summary><ul>'
+        + "".join(f"<li>{entry_link(key, name)}</li>" for key, name in es)
+        + "</ul></details>"
+        for a, es in sorted(data["off"].items(), key=lambda kv: (-len(kv[1]), kv[0])))
     partial_rows = "".join(
-        f'<tr><td>{esc(n["t"])}</td><td>{", ".join(f"<code>{esc(c)}</code>" for c in n["core"])}'
-        f"</td></tr>" for n in partial)
+        f'<tr><td><a href="blueprint.html#bp-{esc(n["l"])}">{esc(n["t"])}</a></td>'
+        f'<td>{", ".join(entry_link(c) for c in n["core"])}</td></tr>'
+        for n in data["nodes"] if n.get("core"))
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     literature = literature_section(data.get("literature"), names)
     public = sum(1 for d in site.idx.decls.values() if d.kind == "theorem" and not d.private)
@@ -117,18 +126,19 @@ nodes, including shared definitions. The full library contains {public:,} public
 The metrics below measure connections between their statements.</p>
 {strip}
 <h2>Where the corpus sits</h2>
-<p class="ink2">{on} of the {total} corpus entries rest on a result of the tree, or a result of the
-tree uses what they cite. Another {upstream} use only upstream results. For {off} the tree
-finds no connection. Bars show connected entries out of the total in each area.</p>
-<div class="t-bars">{"".join(bars)}</div>
+<p class="lede ink2">Of {total:,} entries, {on:,} cite results that depend on a tree node or
+help prove one. Another {upstream} use only upstream results. For {off} the tree finds no connection.
+Each row counts connected entries out of the total in that area.</p>
 {legend([(v, label, "") for _, label, v in TREE_KINDS])}
-<h2>Not on the tree, by area</h2><p class="ink2">One dot per entry; hover for its id.</p>
+<div class="t-bars">{"".join(bars)}</div>
+<h2>Entries without a connection</h2>
+<p class="ink2">Open an area to inspect each entry’s scope and Lean proof.</p>
 <div class="t-bed">{plots}</div>
 {literature}
 <h2>Next results with a proved core</h2>
 <p class="ink2">Stated results that corpus entries already prove in part. They stay stated until
 the whole statement is proved.</p>
-<div class="scroll-x" tabindex="0"><table class="t-table"><tbody>{partial_rows}</tbody></table></div>"""
+<div class="scroll-x" tabindex="0"><table class="t-table"><thead><tr><th>Unproved target</th><th>Proved core</th></tr></thead><tbody>{partial_rows}</tbody></table></div>"""
     (out / "tree-numbers.html").write_text(page("The tree in numbers — MathFinLib", numbers, "",
                                                 "tree-numbers.html",
                                                 "The program tree's counts: corpus placement, "
@@ -167,16 +177,18 @@ def literature_section(lit: dict | None, names: dict) -> str:
                          + "".join(_founding(f) for f in c["founding"]) + "</ol></details>")
     h = clf["heldout"]
     return f"""<h2 id="literature">The field beside the library</h2>
-<p class="ink2">A second view, from the literature. {corpus["papers"]:,} papers ({esc(corpus["sources"])})
-were placed in the library's areas by a classifier trained on agent labels; {corpus["outside_every_cell"]:,}
-fall outside every area. Checked against {h["papers"]} held-out papers that two independent
-labellers placed, its first area is theirs for {100 * h["top1"]:.0f}% of them and one of its first
-two for {100 * h["top2"]:.0f}%. An area's <b>field</b> share is its share of the placed papers; its
-<b>library</b> share is its share of the corpus entries; the <b>gap</b> is the difference, in
-points. A large gap marks a roadmap candidate, not a verdict: some areas are dense with empirical
-work the library does not set out to formalise. <b>Agreement</b> is how often the classifier finds
-the area's labelled papers; an area under 70% is marked. Growth is papers a year over the last five
-years against the five before. Generated {esc(lit["generated"])}; {"; ".join(esc(x) for x in lit["limits"])}.</p>
+<p class="lede ink2">The table compares each area’s share of the classified papers with its share of
+corpus entries. The gap is the difference in percentage points. A large gap can suggest a
+research direction. Some areas contain empirical work outside the library’s scope.</p>
+<details class="method"><summary>How the literature sample was classified</summary>
+<p>A classifier trained on agent labels assigned {corpus["papers"]:,} papers
+({esc(corpus["sources"])}) to areas. {corpus["outside_every_cell"]:,} fell outside every area.
+On {h["papers"]} held-out papers, its first choice matched the independent labels
+{100 * h["top1"]:.0f}% of the time. One of its top two matched {100 * h["top2"]:.0f}% of the time.</p>
+<p>Agreement measures how often the classifier finds the papers labelled for each area.
+Values below 70% carry a warning. Growth compares papers per year in the last five years
+of the sample with the preceding five. Sample generated {esc(lit["generated"])}.</p>
+<ul>{"".join(f"<li>{esc(x)}</li>" for x in lit["limits"])}</ul></details>
 <div class="scroll-x" tabindex="0"><table class="t-table"><thead><tr><th>Area</th><th>Papers</th><th>Growth</th><th>Field</th>
 <th>Library</th><th>Gap</th><th>Proved nodes</th><th>Entries</th><th>Agreement</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div>

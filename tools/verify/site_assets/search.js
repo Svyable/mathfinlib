@@ -20,7 +20,8 @@ function rank(entries, kind, query) {
   const words = query.split(/\s+/);
   const got = [];
   for (const {r, n, short, extra} of entries) {
-    const k = r.k === "landmark" ? "theorem" : ["structure","inductive","def"].includes(r.k) ? "definition" : r.k;
+    const k = r.k === "landmark" ? "theorem" : r.k === "input" ? "application"
+      : ["structure","inductive","def"].includes(r.k) ? "definition" : r.k;
     if (kind && kind !== k) continue;
     let score = 0;
     for (const t of words) {

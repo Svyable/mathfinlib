@@ -8,7 +8,7 @@ from pathlib import Path
 from .. import taxonomy
 from ..blueprint_issues import issues_url
 from .model import Site, decl_url, section_info
-from .shell import page
+from .shell import page, topic
 from .text import breakable, esc, markdown, plain
 
 
@@ -82,12 +82,11 @@ def build_blueprint(site: Site, out: Path, nodes_json: list[dict], frontier: lis
             area = taxonomy.cell_of(n.get("module", "")) or ""
         groups[area if area in taxonomy.cells() else ""].append(n)
     order = [c for c in taxonomy.cells() if c in groups] + ([""] if "" in groups else [])
-    toc, blocks = [], []
+    blocks = []
     for i, area in enumerate(order):
         title = section_info(area)[0] if area else "Upstream and other"
-        toc.append(f'<li><a href="#a{i}">{esc(title)}</a> <span class="muted">{len(groups[area])}</span></li>')
         entries = "".join(entry(n) for n in sorted(groups[area], key=lambda n: n["title"]))
-        blocks.append(f'<section><h2 id="a{i}">{esc(title)}</h2>{entries}</section>')
+        blocks.append(topic(title, len(groups[area]), entries, f"a{i}"))
 
     proved_thms = [n for n in nodes_json if n.get("latexEnv") == "theorem" and n.get("leanOk")]
     most = "".join(
@@ -107,7 +106,6 @@ Frontier links describe planned work.</p>
 <option value="upstream">Upstream</option><option value="frontier">Unproved frontier</option></select>
 <input class="filter" type="search" placeholder="Title, label or Lean name" aria-label="Filter results"
  data-filter="#bp" data-select="bp-status"></div>
-<details><summary>Browse by area</summary><ul class="toc">{"".join(toc)}</ul></details>
 <details><summary>Most connected theorems</summary><ol class="most">{most}</ol></details>
 <div id="bp">{"".join(blocks)}</div>"""
     (out / "blueprint.html").write_text(

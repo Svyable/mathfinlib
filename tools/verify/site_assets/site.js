@@ -97,7 +97,7 @@
   document.querySelectorAll("input[data-filter]").forEach(box => {
     const scope = document.querySelector(box.dataset.filter);
     const items = [...scope.querySelectorAll("[data-text]")].map(el => [el, fold(el.dataset.text)]);
-    const sections = [...scope.querySelectorAll("section")];
+    const sections = [...scope.querySelectorAll("section, .topic")];
     const select = box.dataset.select && byId(box.dataset.select);
     const params = new URLSearchParams(location.search);
     if (select && params.has("s")) select.value = params.get("s");
@@ -113,7 +113,14 @@
           Boolean(select?.value && !el.dataset.tags?.split(" ").includes(select.value));
         n += !el.hidden;
       });
-      sections.forEach(s => { s.hidden = !s.querySelector("[data-text]:not([hidden])"); });
+      sections.forEach(s => {
+        const matches = s.querySelectorAll("[data-text]:not([hidden])").length;
+        s.hidden = !matches;
+        if (s.classList.contains("topic")) {
+          s.querySelector(".topic-count").textContent = matches;
+          s.open = Boolean(matches && (terms.length || (select?.value && n <= 50)));
+        }
+      });
       count.textContent = n ? n === items.length ? "" : n + " of " + items.length : "No matches. Try fewer words or clear the filter.";
     };
     function update(keepAnchor = false) {
@@ -262,7 +269,8 @@
       a.setAttribute("role","option");
       a.tabIndex = -1;
       a.append(element("div", "r-name" + (r.m ? " mono" : ""), r.n));
-      const kind = {landmark: "Headline theorem", frontier: "Frontier · unproved", def: "Definition"}[r.k] || r.k;
+      const kind = {landmark: "Headline theorem", frontier: "Frontier · unproved",
+        input: "Shared input", def: "Definition"}[r.k] || r.k;
       if (kind) a.append(element("div","r-mod",kind + (r.m ? " · " + r.m : "")));
       if (r.d) a.append(element("div","r-doc",r.d));
       out.append(a);

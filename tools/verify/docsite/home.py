@@ -93,7 +93,7 @@ def build_home(site: Site, out: Path, blueprint: list[dict], landmarks: list[dic
     counts = [
         ("proof", n_thm, "Public theorems", "landmarks.html"),
         ("stack", len(mods), "Library modules", "#areas"),
-        ("book", len(site.applications), "Worked applications", "applications.html"),
+        ("book", sum(a.worked for a in site.applications), "Worked applications", "applications.html"),
         ("graph", sum(n.get("leanOk", False) and n.get("module", "").startswith("MathFinLib.")
                       for n in blueprint), "Checked nodes", "tree.html"),
     ]

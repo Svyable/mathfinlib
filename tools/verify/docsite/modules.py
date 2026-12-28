@@ -81,7 +81,7 @@ def build_section(site: Site, out: Path, sec: str, mods: list[str]) -> None:
         blocks.append(f'<section>{head}<ul class="modlist">{"".join(map(row, groups[gname]))}</ul></section>')
     entries = {e["id"]: (f, e) for m in mods for f, e in site.entries.get(m, ())}
     st = status_counts(list(entries.values()))
-    examples = sorted((a for a in site.applications if a.cell == sec), key=lambda a: a.title)
+    examples = sorted((a for a in site.applications if a.worked and a.cell == sec), key=lambda a: a.title)
     apps = ""
     if examples:
         items = "".join(f'<li><a href="../{a.url}">{esc(plain(a.title))}</a></li>' for a in examples)
@@ -105,7 +105,7 @@ def build_section(site: Site, out: Path, sec: str, mods: list[str]) -> None:
 def worked_examples(site: Site, name: str, base: str = "../") -> str:
     """The applications that use a result: their pages, and the proof that does."""
     proofs = site.examples.get(name, [])
-    listed = [a for a in site.applications if name in a.uses]
+    listed = [a for a in site.applications if a.worked and name in a.uses]
     if not proofs and not listed:
         return ""
     pages = {a.module: a for a in site.applications}
@@ -114,12 +114,13 @@ def worked_examples(site: Site, name: str, base: str = "../") -> str:
         short = d.module.split(".")[-1]
         app = pages.get(d.module)
         source = f'{REPO_URL}/blob/{esc(site.idx.revision or "main")}/{esc(d.path)}#L{d.line}'
-        links.append(f'<a href="{base}{app.url}">{esc(plain(app.title))}</a> (<a href="{source}">proof</a>)'
+        links.append(f'<a href="{base}{app.statement_url(d.name)}">{esc(plain(app.title))}</a> (<a href="{source}">proof</a>)'
                      if app else f'<a href="{source}">{esc(short)}</a>')
     covered = {d.module for d in proofs}
     links += [f'<a href="{base}{a.url}">{esc(plain(a.title))}</a>' for a in listed
               if a.module not in covered]
-    return f'<div class="meta use"><strong>Worked applications</strong> {", ".join(links)}</div>'
+    label = "Worked applications" if proofs else "Mentioned in application text"
+    return f'<div class="meta use"><strong>{label}</strong> {", ".join(links)}</div>'
 
 
 def decl_html(site: Site, d: IndexedDecl, link: Linker) -> str:
@@ -170,7 +171,7 @@ def build_module(site: Site, out: Path, m: str, link: Linker) -> None:
             + neighbours("Imported by", site.importers.get(m, [])))
     names = {d.name for d in decls}
     applist = "".join(f'<li><a href="../{a.url}">{esc(plain(a.title))}</a></li>'
-                      for a in site.applications if a.uses & names)
+                      for a in site.applications if a.worked and a.uses & names)
     ents = site.entries.get(m, [])
     elist = "".join(
         f'<div class="entry"><div class="eid"><a href="../corpus/{Path(f).stem}.html#{esc(e["id"])}">{esc(e["id"])}</a> · '

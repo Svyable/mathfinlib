@@ -113,15 +113,21 @@
 #tree.focus .dimmable { opacity: .12; transition: opacity .2s; }
 #tree.focus .dimmable.on { opacity: 1; }
 .t-bars { display: grid; gap: 6px; margin: 14px 0 4px; }
-.t-bar { display: grid; grid-template-columns: 120px minmax(0, 1fr) 72px; gap: 10px; align-items: center; font-size: 0.86rem; }
+.t-bar { display: grid; grid-template-columns: minmax(200px, 30%) minmax(0, 1fr) 78px; gap: 10px; align-items: center; font-size: 0.86rem; }
 .t-bar > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .t-track { display: flex; height: 13px; border-radius: 3px; overflow: hidden; background: var(--line); }
 .t-track span { display: block; height: 100%; }
 .t-bed { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .t-plot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-.t-plot p { margin: 0 0 6px; }
-.t-seeds { display: flex; flex-wrap: wrap; gap: 3px; }
-.t-seeds i { width: 7px; height: 7px; border-radius: 50%; background: var(--tr-fallen); display: block; }
+main:has(.t-bars) { --tr-leaf-2: var(--accent); --tr-leaf-3: var(--s2); }
+.t-plot { align-self: start; }
+.t-plot ul { padding-left: 1.1em; font-size: .93rem; }
+.t-plot li { margin: 6px 0; }
+.method { max-width: 75ch; margin: 16px 0; }
+@media (max-width: 700px) {
+  .t-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-bottom: 12px; }
+  .t-bar .t-track { grid-area: 2 / 1 / 3 / 3; height: 9px; }
+}
 .t-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.88rem; }
 @media (prefers-reduced-motion: reduce) { #tree.focus .dimmable { transition: none; } }
 /* measured tree: islands, connectors */

@@ -169,7 +169,6 @@ body:has(.hero) { overflow-x: clip; }
 .example-split p { color: var(--ink-2); margin: 1em 0 1.4em; }
 .example-split svg[role] { width: 100%; max-width: 400px; margin: auto; color: var(--accent-ink); font: .88rem var(--sans); }
 .paths, .area-map { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 42px; }
-.area-map > div + div { min-width: 0; }
 .area-map h3:not(:first-child) { margin-top: 26px; }
 .area-map h3, .paths h3 { margin: 14px 0; font-size: 1.44rem; }
 .area-map ul { padding: 0; margin: 0; list-style: none; }
@@ -370,7 +369,19 @@ input::placeholder { color: var(--muted); opacity: 1; }
 #apps h2, #directory h2, #bp h2, #atlas h2 { font-size: 1.65rem; }
 #directory h2 a { color: var(--ink); }
 #directory .modlist a { font-weight: 550; }
-#bp > section, #atlas > section, #directory > section { margin: 26px 0 40px; }
+#atlas > section { margin: 26px 0 40px; }
+.topic { border-top: 1px solid var(--line); }
+.topic:last-child { border-bottom: 1px solid var(--line); }
+.topic > summary { display: flex; align-items: center; gap: 14px; padding: 16px 10px;
+  font: 550 clamp(1.1rem,2.3vw,1.35rem)/1.35 var(--serif); }
+.topic > summary::-webkit-details-marker { display: none; }
+.topic > summary:hover { background: var(--surface); }
+.topic-count { white-space: nowrap; flex-shrink: 0; font: 550 .93rem var(--sans); margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topic .icon { color: var(--accent); width: 20px; }
+.topic[open] { padding-bottom: 16px; }
+.topic[open] > summary { color: var(--accent-ink); background: var(--surface); }
+.topic[open] > summary svg { transform: rotate(180deg); }
+.topic-link { display: inline-block; margin: 14px 0 0; }
 main .result { padding: 0; margin: 0; }
 main .result > summary, details.bp > summary { display: flex; align-items: center;
   justify-content: space-between; gap: 18px; padding: 15px 8px; list-style: none; color: var(--ink); }
@@ -405,7 +416,7 @@ details.bp > :not(summary) { max-width: 80ch; }
   .routes a { padding: 12px; }
   .filter-row select, .filter-row .filter { width: 100%; }
   .filter-row .button { margin-left: 0; }
-  .result > summary { font-size: 1.16rem; }
+  main .result > summary { font-size: 1.16rem; }
   details.bp > summary { flex-wrap: wrap; gap: 10px; padding: 12px 4px; }
   details.bp > summary > span:first-child { min-width: 52%; }
   details.bp > summary .badge { margin-left: auto; }

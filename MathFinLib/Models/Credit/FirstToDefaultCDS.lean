@@ -13,8 +13,9 @@ public import MathFinLib.Probability.Dependence.MarshallOlkin
 
 Two names default on their own exponential clocks or on a shared exponential clock, whichever
 arrives first. The basket swap inherits the Marshall–Olkin first-default survival law. On the
-payment grid the buyer receives protection for the first default in a period and pays the coupon
-on survival to the payment date. The supplied law is used for valuation, with deterministic
+payment grid the buyer receives protection at `t (i + 1)` for a first default in
+`(t i, t (i + 1)]` and pays the coupon on survival to that payment date. The supplied law
+is used for valuation, with deterministic
 discount factors on the grid.
 
 ## Main results
@@ -81,7 +82,8 @@ theorem value_cdsBuyer_marshallOlkin_eq_zero_iff (hmeas : ∀ i, Measurable (clo
     have hin := Finset.mem_range.mp hi
     exact mul_pos (hD i hin) (mul_pos (sub_pos.mpr (NNReal.coe_lt_coe.mpr (ht i hin)))
       (survivalFromIntensity_pos _ _))
-  rw [value_cdsBuyer_marshallOlkin hmeas hrate hclock hind, cdsParSpreadGrid, eq_div_iff hA.ne',
-    sub_eq_zero, eq_comm]
+  have hτ : Measurable basketDefault := (hmeas 0).min (hmeas 2) |>.min ((hmeas 1).min (hmeas 2))
+  exact value_cdsBuyer_eq_zero_iff hτ (cdf_marshallOlkin_basket hmeas hrate hclock hind)
+    D t s R n hA.ne'
 
 end MathFinLib.Contracts

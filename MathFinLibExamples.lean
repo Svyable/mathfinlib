@@ -29,8 +29,10 @@ public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
+public import MathFinLibExamples.Applications.CommonShockBasketSwap
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
 public import MathFinLibExamples.Applications.ContinuousMarginal
+public import MathFinLibExamples.Applications.ContinuousPutAndCallableBond
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.ConvertibleForcedConversion
 public import MathFinLibExamples.Applications.CorrelatedProductGain
@@ -98,7 +100,9 @@ public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
 public import MathFinLibExamples.Applications.MarketValueFinancing
+public import MathFinLibExamples.Applications.MarketSharpeBound
 public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.NestedExpectedShortfall
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
@@ -147,6 +151,8 @@ public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
+public import MathFinLibExamples.Applications.UnderfundedBinomialPut
+public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
@@ -253,12 +259,17 @@ Each application states what the library supplies and what it does not.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
   evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
   positive mean.
+* `Applications.CommonShockBasketSwap` prices a two-name first-to-default CDS. The shared
+  shock gives one-year par spread `exp 3 − 1`, against `exp 4 − 1` for independent names
+  with the same individual default laws.
 * `Applications.ConstantJumpCumulants` recovers a constant log-price jump size from the ratio of
   consecutive cumulants starting at order three.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
+* `Applications.ContinuousPutAndCallableBond` obtains the least capital for an American put
+  and an issuer's call option on a zero-coupon bond in a deterministic continuous market.
 * `Applications.ConvertibleForcedConversion`: a convertible bond whose shares are worth its call
   price before maturity is worth exactly the shares, and the issuer should call it at once. On a
   two-step tree the bond is worth 90, against 102 with a call price out of reach, so the issuer's
@@ -413,7 +424,12 @@ Each application states what the library supplies and what it does not.
   derivative of smeared call values between the two Breeden–Litzenberger multiples of the band.
 * `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
   and identify which has vanishing adjusted continuation.
+* `Applications.MarketSharpeBound` obtains an attained Sharpe bound and a positive
+  least-variance pricing kernel in a market with an unspanned second coin, and uses
+  the same kernel to bound expected shortfall after trading.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.NestedExpectedShortfall` computes nested and terminal expected shortfall
+  on two coins and the least risk capital after trading the first coin.
 * `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
   variance for the expected return the client names.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
@@ -521,6 +537,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.
+* `Applications.UnderfundedBinomialPut` uses the efficient hedge of a put with one quarter
+  unit of capital and quadratic shortfall loss.
+* `Applications.UnitLinkedPaymentHedge` hedges a savings payment and a survival-linked
+  equity benefit, with conditional residual risk and a finite stock with drift.
 * `Applications.UsdJpyAtTheMoney`: a dollar–yen at-the-money volatility belongs to a strike two yen
   lower when the delta includes the premium, and, at that volatility, a premium-included delta of
   1/4 belongs to a call struck on each side of it.

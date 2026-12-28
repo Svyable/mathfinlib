@@ -34,6 +34,7 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Martingales.ContinuousSnell
 public import MathFinLib.Probability.Discrete.WalkStopping
 public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
@@ -761,6 +762,7 @@ public import MathFinLib.Pricing.PricingKernel
 -- Phase 42: Multi-state FTAP backward (hypothesis-form, forward direction proved)
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
 public import MathFinLib.Pricing.FTAP.FTAPDiscrete
+public import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
@@ -840,9 +842,11 @@ public import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 public import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 public import MathFinLib.Pricing.MarketPriceOfRisk
 public import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
+public import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
+public import MathFinLib.Pricing.ContinuousExerciseHedge
 public import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
 public import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
 public import MathFinLib.Probability.Analysis.BipolarL0
@@ -1260,6 +1264,7 @@ public import MathFinLib.Models.Credit.Credit
 -- First-to-default: basket intensity = Σ single-name intensities
 -- (bridges Probability.Laws.ExpMin into the Credit vocabulary)
 public import MathFinLib.Models.Credit.FirstToDefault
+public import MathFinLib.Models.Credit.FirstToDefaultCDS
 public import MathFinLib.Models.Rates.MacaulayModified
 public import MathFinLib.Models.Credit.HazardCurve
 public import MathFinLib.Models.Rates.ForwardRate
@@ -1617,6 +1622,7 @@ public import MathFinLib.Risk.WorstCaseRisk
 public import MathFinLib.Risk.ValueAtRisk
 public import MathFinLib.Risk.GaussianValueAtRisk
 public import MathFinLib.Risk.HedgedExpectedShortfall
+public import MathFinLib.Risk.FiniteDynamicRisk
 public import MathFinLib.Risk.HedgedRisk
 -- Variance-forecasting recursions (EWMA, GARCH(1,1), ARCH(m)): the deterministic recurrences, their
 -- weight-decay and long-run closed forms, the Gaussian value-at-risk at the recursion output, the
@@ -1693,6 +1699,7 @@ public import MathFinLib.Risk.SquareRootOfTime
 -- Component VaR (the Euler decomposition of portfolio VaR) and the single-index covariance
 -- structure with its large-N limit
 public import MathFinLib.Risk.ComponentVaR
+public import MathFinLib.Risk.MarketComponentVaR
 public import MathFinLib.Risk.Credit.CreditRiskPlus
 public import MathFinLib.Risk.Credit.OneFactorCopula
 public import MathFinLib.Risk.Credit.OneFactorMerton
@@ -1718,6 +1725,7 @@ public import MathFinLib.Choice.Portfolio.SharpeFOCDerivation
 public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
 public import MathFinLib.Choice.Portfolio.StochasticDiscountFactor
 public import MathFinLib.Choice.Portfolio.MarketSDF
+public import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 -- Ross's exact-factor arbitrage pricing theory: the no-arbitrage condition, the premia
 -- decomposition, and the CAPM equilibrium identifying the factor premium
 public import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
@@ -1763,6 +1771,7 @@ public import MathFinLib.Choice.Utility.FiniteGainUtilityExistence
 public import MathFinLib.Choice.Utility.FiniteLogUtility
 public import MathFinLib.Choice.Utility.FinitePortfolioUtility
 public import MathFinLib.Choice.Utility.FiniteDynamicUtility
+public import MathFinLib.Choice.Utility.EfficientHedging
 public import MathFinLib.Choice.Utility.ConsumptionBudget
 public import MathFinLib.Choice.Utility.MarketMarginalUtility
 -- utility maximisation by duality (Kramkov-Schachermayer)

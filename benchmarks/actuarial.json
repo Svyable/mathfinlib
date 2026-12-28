@@ -3,6 +3,27 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-quadratic-market-payment-hedge",
+      "name": "Quadratic hedge of a market payment stream",
+      "description": "Under a pricing law with the numéraire normalized at time zero, the Galtchouk–Kunita–Watanabe hedge of a contract's cumulative discounted payments has after-payment value equal to its discounted ex-dividend price. Through the horizon its conditional squared cost is the conditional second moment of the future orthogonal residual and is minimal among square-integrable competitors that trade predictably in the same assets and have zero terminal after-payment value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem quadratic_market_payment_hedge_export {ι Ω C : Type*} [Fintype ι] [MeasurableSpace Ω]\n    {M : Market ι Ω} {Q : Measure Ω} [HasCashflows ι C] {c : C} {T : ℝ≥0}\n    [M.𝓕.IsComplete Q] [M.𝓕.IsRightContinuous] (hQ : M.IsPricingMeasure T Q)\n    (hN₀ : ∀ ω, M.numeraire 0 ω = 1) (hC : M.CashflowValueInputs Q c)\n    (hDates : ∀ ω, ∀ p ∈ HasCashflows.cashflows c (scenarioAt M.asset ω), p.1 ≤ T)\n    (hS₂ : ∀ i, MemLp (M.priceGain T i T) 2 Q)\n    (hSc : ∀ i ω, IsCadlag (M.priceGain T i · ω))\n    (hA₂ : ∀ t, MemLp (M.paidPV t c) 2 Q)\n    (hAc : ∀ ω, IsCadlag fun t ↦ M.paidPV t c ω) :\n    ∃ V H Y L, IsKunitaWatanabeDecomposition M.𝓕 Q (M.priceGain T) V H Y L ∧\n      (∀ t, V t - M.paidPV t c =ᵐ[Q]\n        fun ω ↦ M.exDividendPriceAt Q t c ω / M.numeraire t ω) ∧\n      (∀ t ≤ T, paymentHedgeRisk Q M.𝓕 (M.paidPV · c) (V - (M.paidPV · c)) Y t T\n        =ᵐ[Q] Q[(L T - L t) ^ 2 | M.𝓕 t]) ∧\n      ∀ (W : ℝ≥0 → Ω → ℝ) (G : ι → ℝ≥0 × Ω → ℝ) (Z : ℝ≥0 → Ω → ℝ),\n        StronglyAdapted M.𝓕 W → (∀ t, MemLp (W t) 2 Q) → W T =ᵐ[Q] 0 →\n        IsVectorIntegral M.𝓕 Q (M.priceGain T) G Z → IsSquareIntegrable Z M.𝓕 Q → ∀ t ≤ T,\n        paymentHedgeRisk Q M.𝓕 (M.paidPV · c) (V - (M.paidPV · c)) Y t T\n          ≤ᵐ[Q] paymentHedgeRisk Q M.𝓕 (M.paidPV · c) W Z t T := by\n  exact MathFinLib.Market.IsPricingMeasure.exists_riskMinimizingPaymentHedge hQ hN₀ hC hDates hS₂ hSc hA₂ hAc\n"
+      },
+      "metadata": {
+        "reference": "Risk minimization for payment processes",
+        "citations": [
+          {
+            "key": "Moller2001",
+            "locator": "Risk minimization for payment processes"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Dated cash flows by the horizon in a market whose stopped deflated gains and cumulative payments satisfy the stated square-integrability and path regularity conditions."
+      }
+    },
+    {
       "id": "mf-finite-expected-shortfall-reinsurance-minimum",
       "name": "The minimum expected-shortfall cost of reinsurance on finite loss layers",
       "description": "For a nonnegative loss on a finite space, the minimum retained expected shortfall plus a multiple of ceded expected shortfall is attained and equals the sum of the cheaper charges across the ordered loss layers. The cession and retention are nonnegative and nondecreasing with the gross loss.",

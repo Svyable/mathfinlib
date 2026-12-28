@@ -7,7 +7,6 @@ module
 
 public import MathFinLib
 public import MathFinLibExamples.Applications.FairCoin
-import MathFinLib.Choice.Utility.EfficientHedging
 
 /-!
 # Efficient hedging of an underfunded put
@@ -65,6 +64,7 @@ private theorem emm : IsEMM 𝓕 FairCoin.law stock 1 FairCoin.law := by
     subst n
     rw [Filtration.twoStep_zero, condExp_bot, FairCoin.integral_eq]
     norm_num [stock, FairCoin.stockValue]
+    exact .of_forall fun _ ↦ rfl
 
 private theorem complete : IsCompleteMarket 𝓕 FairCoin.law stock 1 := by
   intro X _ _
@@ -80,15 +80,18 @@ theorem efficientPut :
       (∀ i < 1, StronglyMeasurable[𝓕 i] (φ (i + 1))) ∧
       (∀ n ≤ 1, 0 ≤ᵐ[FairCoin.law] fun ω ↦ 1 / 4 + martingaleTransform φ stock n ω) ∧
       (∀ ω, 1 / 4 + martingaleTransform φ stock 1 ω = claim ω / 2) ∧
-      (∫ ω, loss (max (claim ω - (1 / 4 + martingaleTransform φ stock 1 ω)) 0)
+      (∫ ω, (max (claim ω - (1 / 4 + martingaleTransform φ stock 1 ω)) 0) ^ 2 / 2
           ∂FairCoin.law) = 1 / 16 := by
   have hP (b : Bool) : 0 < FairCoin.law {b} := pos_iff_ne_zero.mpr fun h ↦ by
     have hmass := FairCoin.real_singleton b
     rw [measureReal_def, h] at hmass
     norm_num at hmass
   have hL : ConvexOn ℝ (Ici 0) loss := by
-    simpa only [loss, div_eq_mul_inv, smul_eq_mul, mul_comm ((2 : ℝ)⁻¹)] using
-      (convexOn_pow (𝕜 := ℝ) 2).smul (by norm_num : 0 ≤ (2 : ℝ)⁻¹)
+    have h := (convexOn_pow (𝕜 := ℝ) 2).smul (by norm_num : 0 ≤ (2 : ℝ)⁻¹)
+    convert h using 1
+    funext z
+    change z ^ 2 / 2 = (2 : ℝ)⁻¹ * z ^ 2
+    ring
   have hd (a : ℝ≥0) : HasDerivAt loss ((OrderIso.refl ℝ≥0) a : ℝ) a := by
     convert ((hasDerivAt_id (a : ℝ)).pow 2).div_const 2 using 1
     · rfl
@@ -130,7 +133,14 @@ theorem efficientPut :
     cases ω <;> norm_num [claim, stock, FairCoin.stockValue, hvf', hvt]
   have hRep := FairCoin.eq_of_ae hterminal
   refine ⟨φ, hφ, hsolvent, fun ω ↦ (congrFun hRep ω).symm.trans (hbind ω), ?_⟩
-  rw [← hRep, putLoss, hvf']
-  norm_num
+  change (∫ ω, loss (max (claim ω - (1 / 4 + martingaleTransform φ stock 1 ω)) 0)
+      ∂FairCoin.law) = 1 / 16
+  calc
+    _ = ∫ ω, loss (max (claim ω - V ω) 0) ∂FairCoin.law :=
+      integral_congr_ae (.of_forall fun ω ↦
+        congrArg (fun payment : ℝ ↦ loss (max (claim ω - payment) 0)) (congrFun hRep ω).symm)
+    _ = 1 / 16 := by
+      rw [putLoss, hvf']
+      norm_num
 
 end MathFinLib.Examples.UnderfundedBinomialPut

@@ -3,6 +3,47 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-bounded-continuous-exercise-martingale-dual",
+      "name": "Attained martingale dual for a bounded continuous-time exercise reward",
+      "domain": "mathematical_finance",
+      "description": "Under the usual conditions, for a bounded nonnegative strongly adapted right-continuous reward the stopping value is the least expected integrable pathwise upper bound on the reward net of a right-continuous martingale starting at zero almost surely. The least bound is attained.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ContinuousExerciseHedge\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem bounded_exercise_martingale_dual_export {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 m}\n    [𝓕.IsComplete P] [𝓕.IsRightContinuous] {T : ℝ≥0} {Z : ℝ≥0 → Ω → ℝ}\n    (ha : StronglyAdapted 𝓕 Z) (hr : ∀ ω, IsRightContinuous (Z · ω)) {C : ℝ}\n    (hb : ∀ t ≤ T, ∀ ω, 0 ≤ Z t ω ∧ Z t ω ≤ C) :\n    IsLeast {v : ℝ | ∃ (N : ℝ≥0 → Ω → ℝ) (U : Ω → ℝ), Martingale N 𝓕 P ∧\n      (∀ ω, IsRightContinuous (N · ω)) ∧ N 0 =ᵐ[P] 0 ∧ Integrable U P ∧\n      (∀ᵐ ω ∂P, ∀ t ≤ T, Z t ω - N t ω ≤ U ω) ∧ (∫ ω, U ω ∂P) = v}\n      (stoppingValue P 𝓕 Z T) := by\n  exact stoppingValue_isLeast_martingale_bound_of_bounded ha hr hb\n"
+      },
+      "metadata": {
+        "reference": "Rogers2002",
+        "citations": [
+          {
+            "key": "Rogers2002"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "One law on a deterministic finite horizon, a bounded nonnegative reward, and integrable bounds uniform over all times on a common full-measure set. Existence follows from the constructed envelope and its Doob–Meyer decomposition in class DL."
+      }
+    },
+    {
+      "id": "mf-bounded-american-least-capital",
+      "name": "Least capital of a continuous American exercise hedge with bounded reward",
+      "description": "In a continuous-price market with the usual conditions, effectively trivial initial information and an equivalent local pricing law, the upper exercise value of a bounded nonnegative right-continuous reward is the least capital of an admissible hedge covering exercise at every date.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ContinuousExerciseHedge\n\nopen MeasureTheory ProbabilityTheory Filter Set MathFinLib MathFinLib.Contracts\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem bounded_american_least_capital_export {ι Ω : Type*} [Fintype ι]\n    [MeasurableSpace Ω] {M : Market ι Ω} [IsProbabilityMeasure M.P]\n    [M.𝓕.IsComplete M.P] [M.𝓕.IsRightContinuous] {T : ℝ≥0}\n    {g : ℝ≥0 → Payoff ι} {C : ℝ}\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hne : (M.localPricingLaws T).Nonempty)\n    (hinit : ∀ f : Ω → ℝ, StronglyMeasurable[M.𝓕 0] f → ∃ x, f =ᵐ[M.P] fun _ ↦ x)\n    (ha : StronglyAdapted M.𝓕 (M.exerciseValue g))\n    (hr : ∀ ω, IsRightContinuous (fun t ↦ M.exerciseValue g t ω))\n    (hb : ∀ t ≤ T, ∀ ω, 0 ≤ M.exerciseValue g t ω ∧ M.exerciseValue g t ω ≤ C) :\n    IsLeast {x : ℝ | ∃ a Y, IsAdmissibleIntegral M.𝓕 M.P (M.priceGain T) T a Y ∧\n      ∀ᵐ ω ∂M.P, ∀ t ≤ T, M.exerciseValue g t ω ≤ x + Y t ω}\n      (sSup ((fun Q ↦ M.americanPrice Q g T) '' M.localPricingLaws T)) := by\n  exact M.americanPrice_isLeast_admissible_hedge hc hne hinit ha hr hb\n"
+      },
+      "metadata": {
+        "reference": "Theorem 3.3",
+        "citations": [
+          {
+            "key": "Kramkov1996",
+            "locator": "Theorem 3.3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite trading horizon, continuous deflated prices and a bounded strongly adapted right-continuous deflated exercise reward."
+      }
+    },
+    {
       "id": "mf-american-put-log-boundary-convex",
       "name": "American Put Option Logarithmic Exercise Boundary Convexity",
       "description": "For positive strike K, risk-free interest rate r and volatility sigma, and constant dividend yield 0 <= q <= r, the logarithm log(B(tau)/K) of the continuous-time American put option exercise boundary is convex in positive time-to-expiry tau. B is defined from the optimal-stopping value on the completed usual filtration of the constructed Brownian motion. The conclusion is geometric convexity, not strict logarithmic curvature or existence of classical second derivatives. The literature recorded convexity as open for 0 < q < r (proved at q = 0, disproved for q > r); this entry covers that whole region, resolving the open problem.",

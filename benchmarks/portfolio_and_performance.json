@@ -3,6 +3,27 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-market-hansen-jagannathan-frontier",
+      "name": "Market-wide Hansen–Jagannathan frontier on a finite space",
+      "description": "At a positive riskless return, suppose the finite market admits a signed kernel satisfying the cash and excess-return pricing equations and some asset has a nonzero risk premium. A minimum-variance signed kernel exists, and a tangent portfolio with positive variance attains a maximum Sharpe ratio equal to the kernel volatility divided by its mean.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarketSharpeFrontier\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem market_hansen_jagannathan_frontier_export {ι Ω : Type*} [Fintype ι] [Finite Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω] {M : Market ι Ω}\n    [IsProbabilityMeasure M.P] {T : ℝ≥0} {rf : ℝ} {m₀ : Ω → ℝ}\n    (h₀ : M.IsSignedSDF T rf m₀) (hrf : 0 < rf)\n    (hμ : ∃ i, (∫ ω, (M.grossReturn i T ω - rf) ∂M.P) ≠ 0) :\n    ∃ m : Ω → ℝ, ∃ w : ι → ℝ,\n      let R (i : ι) (ω : Ω) := M.grossReturn i T ω - rf\n      let X := M.portfolioExcessReturn T rf w\n      M.IsSignedSDF T rf m ∧\n      (∀ k, M.IsSignedSDF T rf k → Var[m; M.P] ≤ Var[k; M.P]) ∧\n      IsTangentPortfolioN (fun i ↦ ∫ ω, R i ω ∂M.P)\n        (Matrix.of (fun i j ↦ cov[R i, R j; M.P])) w ∧\n      0 < Var[X; M.P] ∧\n      sharpeRatio (∫ ω, X ω ∂M.P) 0 √(Var[X; M.P]) = √(Var[m; M.P]) / (1 / rf) ∧\n      ∀ v, 0 < Var[M.portfolioExcessReturn T rf v; M.P] →\n        sharpeRatio (∫ ω, M.portfolioExcessReturn T rf v ω ∂M.P) 0\n          √(Var[M.portfolioExcessReturn T rf v; M.P]) ≤\n        sharpeRatio (∫ ω, X ω ∂M.P) 0 √(Var[X; M.P]) := by\n  obtain ⟨m, w, hm, hmin, -, htan, hpos, heq, hbest⟩ :=\n    Market.exists_hansenJagannathanFrontier h₀ hrf hμ\n  exact ⟨m, w, hm, hmin, htan, hpos, heq, hbest⟩\n"
+      },
+      "metadata": {
+        "reference": "Section II",
+        "citations": [
+          {
+            "key": "HansenJagannathan1991",
+            "locator": "Section II"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states, finite traded assets and unrestricted portfolio weights. The variance minimum uses all signed kernels with the fixed cash normalization."
+      }
+    },
+    {
       "id": "mf-finite-consumption-duality",
       "name": "Finite-date consumption utility duality and attainment",
       "description": "In an arbitrage-free market with finitely many states and assets, full support and asset prices discounted at positive deterministic gross returns, take positive initial capital, a common Inada utility and positive date weights summing to one. The normalized consumption utility value equals the infimum of the dual value plus normalized capital times the dual scale. An adapted consumption stream funded through the horizon attains the primal value.",

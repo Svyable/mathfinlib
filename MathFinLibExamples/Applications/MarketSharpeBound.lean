@@ -7,7 +7,6 @@ module
 
 public import MathFinLib
 public import MathFinLibExamples.Applications.FairCoin
-import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 
 /-!
 # The Sharpe frontier in a market with an unspanned coin
@@ -27,6 +26,7 @@ strictly positive and yields a pricing law.
 * `secondCoin_unspanned` identifies a payoff outside the stock and cash span.
 * `optimalKernel` computes the two values of the minimum-variance kernel and the optimal Sharpe
   ratio.
+* `tailCapitalLowerBound` uses that same kernel to bound expected shortfall after trading.
 
 ## References
 
@@ -54,7 +54,11 @@ instance : IsProbabilityMeasure law := by unfold law; infer_instance
 noncomputable def market : Market Unit (Bool × Bool) :=
   Market.oneDate law (X := fun ω ↦ FairCoin.stockValue ω.1) Measurable.of_discrete 4 0 1
 
-instance : IsProbabilityMeasure market.P := by change IsProbabilityMeasure law; infer_instance
+private theorem market_probability : market.P = law := rfl
+
+instance : IsProbabilityMeasure market.P := by
+  rw [market_probability]
+  infer_instance
 
 private theorem integral_first (f : Bool → ℝ) :
     ∫ ω : Bool × Bool, f ω.1 ∂law = f true / 2 + f false / 2 := by
@@ -97,8 +101,11 @@ theorem optimalKernel :
   let ref (ω : Bool × Bool) : ℝ := if ω.1 then 2 / 3 else 4 / 3
   have href : market.IsSignedSDF 1 1 ref := by
     constructor
+    · intro i
+      cases i
+      exact ⟨4, by norm_num, fun _ ↦ rfl⟩
     · change (∫ ω, ref ω ∂law) = _
-      rw [show ref = (fun ω ↦ if ω.1 then 2 / 3 else 4 / 3) from rfl, integral_first]
+      rw [integral_first (fun b ↦ if b then (2 : ℝ) / 3 else 4 / 3)]
       norm_num
     · intro i
       cases i
@@ -107,56 +114,81 @@ theorem optimalKernel :
       change (∫ ω : Bool × Bool,
         (fun b ↦ (if b then (2 : ℝ) / 3 else 4 / 3) * (FairCoin.stockValue b / 4 - 1)) ω.1
         ∂law) = 0
-      rw [integral_first]
+      rw [integral_first (fun b ↦
+        (if b then (2 : ℝ) / 3 else 4 / 3) * (FairCoin.stockValue b / 4 - 1))]
       norm_num [FairCoin.stockValue]
   have hprem : (∫ ω, (market.grossReturn () 1 ω - 1) ∂law) = 1 / 4 := by
     simp_rw [gross]
     change (∫ ω : Bool × Bool, (fun b ↦ FairCoin.stockValue b / 4 - 1) ω.1 ∂law) = _
-    rw [integral_first]
+    rw [integral_first (fun b ↦ FairCoin.stockValue b / 4 - 1)]
     norm_num [FairCoin.stockValue]
-  obtain ⟨m, w, hm, hmin, hform, -, hS, -⟩ :=
-    market.exists_hansenJagannathanFrontier href one_pos ⟨(), hprem ▸ by norm_num⟩
+  obtain ⟨m, w, hm, hmin, hform, -, -, hS, -⟩ :=
+    market.exists_hansenJagannathanFrontier href one_pos ⟨(), by
+      rw [market_probability, hprem]
+      norm_num⟩
   have hμ : (∫ ω, market.portfolioExcessReturn 1 1 w ω ∂law) = w () / 4 := by
     simp_rw [excess]
     change (∫ ω : Bool × Bool, (fun b ↦ w () * (FairCoin.stockValue b / 4 - 1)) ω.1 ∂law) = _
-    rw [integral_first]
+    rw [integral_first (fun b ↦ w () * (FairCoin.stockValue b / 4 - 1))]
     norm_num [FairCoin.stockValue]
     ring
   have hvals (ω : Bool × Bool) :
       m ω = if ω.1 then 1 - (3 / 4) * w () else 1 + (3 / 4) * w () := by
-    rw [hform, excess]
+    rw [hform, excess, market_probability]
     change 1 / (1 : ℝ) - (w () * (FairCoin.stockValue ω.1 / 4 - 1) - _) = _
     rw [hμ]
-    cases ω.1 <;> norm_num [FairCoin.stockValue] <;> ring
+    cases h : ω.1 <;> norm_num [h, FairCoin.stockValue] <;> ring
   have hweight : w () = 4 / 9 := by
     have h := hm.prices ()
     change (∫ ω, m ω * (market.grossReturn () 1 ω - 1) ∂law) = 0 at h
     simp_rw [hvals, gross] at h
     change (∫ ω : Bool × Bool, (fun b ↦ (if b then 1 - (3 / 4) * w () else 1 + (3 / 4) * w ())
       * (FairCoin.stockValue b / 4 - 1)) ω.1 ∂law) = 0 at h
-    rw [integral_first] at h
+    rw [integral_first (fun b ↦ (if b then 1 - (3 / 4) * w () else 1 + (3 / 4) * w ()) *
+      (FairCoin.stockValue b / 4 - 1))] at h
     norm_num [FairCoin.stockValue] at h
     linarith
   have hmval (ω : Bool × Bool) : m ω = ref ω := by
     rw [hvals, hweight]
-    cases ω.1 <;> norm_num [ref]
+    cases h : ω.1 <;> norm_num [ref, h]
   have hVar : Var[m; law] = 1 / 9 := by
-    have hmean : (∫ ω, m ω ∂law) = 1 := by simpa using hm.mean
+    have hmean : (∫ ω, m ω ∂law) = 1 := by
+      simpa only [market_probability, div_one] using hm.mean
     rw [variance_eq_integral (measurable_of_finite m).aemeasurable, hmean]
     simp_rw [hmval]
     change (∫ ω : Bool × Bool, (fun b ↦ ((if b then (2 : ℝ) / 3 else 4 / 3) - 1) ^ 2) ω.1
       ∂law) = _
-    rw [integral_first]
+    rw [integral_first (fun b ↦ ((if b then (2 : ℝ) / 3 else 4 / 3) - 1) ^ 2)]
     norm_num
-  refine ⟨m, w, hmval, hm, hmin, ?_, ?_⟩
-  · change sharpeRatio _ 0 _ = _ at hS
+  refine ⟨m, w, hmval, hm, ?_, ?_, ?_⟩
+  · simpa only [market_probability] using hmin
+  · rw [market_probability] at hS
     change sharpeRatio (∫ ω, market.portfolioExcessReturn 1 1 w ω ∂law) 0
       √(Var[market.portfolioExcessReturn 1 1 w; law]) =
         √(Var[m; law]) / (1 / 1) at hS
     rw [hVar, show (1 / 9 : ℝ) = (1 / 3) ^ 2 by norm_num,
       Real.sqrt_sq (by norm_num : 0 ≤ (1 / 3 : ℝ))] at hS
     simpa using hS
-  · have hf (ω : Bool × Bool) : 0 < m ω := by rw [hmval]; split <;> norm_num [ref]
-    simpa only [one_mul] using hm.isCentringMeasure_withDensity one_pos hf
+  · have hf (ω : Bool × Bool) : 0 < m ω := by
+      rw [hmval]
+      cases h : ω.1 <;> norm_num [ref, h]
+    simpa only [market_probability, one_mul] using hm.isCentringMeasure_withDensity one_pos hf
+
+/-- The optimal pricing kernel, with values `2/3` and `4/3`, meets the expected shortfall
+density cap at level `1/4`. Its valuation of any loss is a lower bound on the market's
+capital after trading. -/
+theorem tailCapitalLowerBound (H : Bool × Bool → ℝ) :
+    (∫ ω, (if ω.1 then (2 : ℝ) / 3 else 4 / 3) * H ω ∂law) ≤
+      hedgedRisk (fun L ↦ expectedShortfall L law (1 / 4))
+        (market.portfolioExcessReturnLinear 1 1).range H := by
+  obtain ⟨m, -, hm, hmPrice, -, -, -⟩ := optimalKernel
+  have h0 : ∀ᵐ ω ∂market.P, 0 ≤ m ω := .of_forall fun ω ↦ by
+    rw [hm]
+    cases h : ω.1 <;> norm_num [h]
+  have hcap : ∀ᵐ ω ∂market.P, 1 * m ω ≤ (1 - (1 / 4 : ℝ))⁻¹ := .of_forall fun ω ↦ by
+    rw [hm]
+    cases h : ω.1 <;> norm_num [h]
+  simpa only [market_probability, one_mul, hm] using hmPrice.integral_mul_le_hedgedExpectedShortfall
+    one_pos (by norm_num [Set.mem_Ioo]) h0 hcap H
 
 end MathFinLib.Examples.MarketSharpeBound

@@ -21,7 +21,8 @@ centered part of the projection is a tangent portfolio.
 
 ## Main definitions
 
-* `Market.portfolioExcessReturn` evaluates a portfolio of the market's excess returns.
+* `Market.portfolioExcessReturn` evaluates the market's excess-return portfolios. Its linear
+  map version gives the traded gain subspace.
 * `Market.IsSignedSDF` gives the cash normalization and excess-return pricing equations.
 
 ## Main results
@@ -58,8 +59,19 @@ noncomputable def portfolioExcessReturn (M : Market ι Ω) (T : ℝ≥0) (rf : �
     Ω → ℝ :=
   ∑ i, w i • (fun ω ↦ M.grossReturn i T ω - rf)
 
+/-- The linear payoff map for excess-return portfolios. Its range is the traded gain subspace. -/
+noncomputable def portfolioExcessReturnLinear (M : Market ι Ω) (T : ℝ≥0) (rf : ℝ) :
+    (ι → ℝ) →ₗ[ℝ] (Ω → ℝ) where
+  toFun := M.portfolioExcessReturn T rf
+  map_add' w v := by
+    simp only [portfolioExcessReturn, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  map_smul' a w := by
+    simp only [portfolioExcessReturn, Pi.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum,
+      RingHom.id_apply]
+
 /-- A signed kernel prices cash at `1 / rf` and each traded excess return at zero. -/
 structure IsSignedSDF (M : Market ι Ω) (T : ℝ≥0) (rf : ℝ) (m : Ω → ℝ) : Prop where
+  initial_quote : ∀ i, ∃ c : ℝ, c ≠ 0 ∧ ∀ ω, M.asset i 0 ω = c
   mean : (∫ ω, m ω ∂M.P) = 1 / rf
   prices : ∀ i, (∫ ω, m ω * (M.grossReturn i T ω - rf) ∂M.P) = 0
 
@@ -72,7 +84,8 @@ theorem IsPricingMeasure.isSignedSDF {Q : Measure Ω} (hQ : M.IsPricingMeasure T
     {c : ι → ℝ} (hc : ∀ i, c i ≠ 0) (hc₀ : ∀ i ω, M.asset i 0 ω = c i)
     (hbank : rf * (∫ ω, M.sdf Q T ω ∂M.P) = 1) :
     M.IsSignedSDF T rf (M.sdf Q T) := by
-  refine ⟨(eq_div_iff hrf.ne').2 (by rw [mul_comm, hbank]), fun i ↦ ?_⟩
+  refine ⟨fun i ↦ ⟨c i, hc i, hc₀ i⟩, (eq_div_iff hrf.ne').2 (by rw [mul_comm, hbank]),
+    fun i ↦ ?_⟩
   simp_rw [mul_sub]
   rw [integral_sub Integrable.of_finite Integrable.of_finite,
     hQ.integral_sdf_mul_grossReturn hN₀ i (hc i) (hc₀ i), integral_mul_const,
@@ -159,7 +172,7 @@ private theorem exists_projected_signedSDF {m₀ : Ω → ℝ} (h₀ : M.IsSigne
     rw [integral_sub Integrable.of_finite Integrable.of_finite, sub_eq_zero] at h
     exact h.symm
   have hM : M.IsSignedSDF T rf m := by
-    refine ⟨?_, fun i ↦ (hAgreement _ (hAsset i)).trans (h₀.prices i)⟩
+    refine ⟨h₀.initial_quote, ?_, fun i ↦ (hAgreement _ (hAsset i)).trans (h₀.prices i)⟩
     simpa only [Pi.one_apply, mul_one, h₀.mean] using hAgreement 1 hOne
   obtain ⟨a, ha⟩ := hm
   let w : ι → ℝ := fun i ↦ -(a (some i))
@@ -200,10 +213,13 @@ of the kernel's centered part. A nonzero asset risk premium ensures positive por
 theorem exists_hansenJagannathanFrontier {m₀ : Ω → ℝ} (h₀ : M.IsSignedSDF T rf m₀)
     (hrf : 0 < rf) (hpremium : ∃ i, (∫ ω, (M.grossReturn i T ω - rf) ∂M.P) ≠ 0) :
     ∃ (m : Ω → ℝ) (w : ι → ℝ),
+      let R (i : ι) (ω : Ω) := M.grossReturn i T ω - rf
       let X := M.portfolioExcessReturn T rf w
       M.IsSignedSDF T rf m ∧
       (∀ k, M.IsSignedSDF T rf k → Var[m; M.P] ≤ Var[k; M.P]) ∧
       (∀ ω, m ω = 1 / rf - (X ω - ∫ a, X a ∂M.P)) ∧
+      IsTangentPortfolioN (fun i ↦ ∫ ω, R i ω ∂M.P)
+        (Matrix.of (fun i j ↦ cov[R i, R j; M.P])) w ∧
       0 < Var[X; M.P] ∧
       sharpeRatio (∫ ω, X ω ∂M.P) 0 √(Var[X; M.P]) = √(Var[m; M.P]) / (1 / rf) ∧
       ∀ v, 0 < Var[M.portfolioExcessReturn T rf v; M.P] →
@@ -247,14 +263,16 @@ theorem exists_hansenJagannathanFrontier {m₀ : Ω → ℝ} (h₀ : M.IsSignedS
       rw [hform]
       change (1 / rf - (X ω - ∫ a, X a ∂M.P) - 1 / rf) ^ 2 = _
       ring
-  refine ⟨m, w, hm, hmin, hform, hXpos, ?_, fun v hv ↦ ?_⟩
+  have hC (i : ι) : (Matrix.of (fun i j ↦ cov[R i, R j; M.P]) *ᵥ w) i =
+      b * ∫ ω, R i ω ∂M.P :=
+    (mulVec_covariance_eq_covariance R (fun _ ↦ MemLp.of_discrete) w i).trans
+      (hL (R i) (hm.prices i))
+  refine ⟨m, w, hm, hmin, hform, isTangent_of_proportional _ _ w b hC, hXpos, ?_, fun v hv ↦ ?_⟩
   · rw [sharpeRatio, sub_zero, hV, div_eq_div_iff (Real.sqrt_pos.mpr hXpos).ne' hb.ne']
     rw [← sq, Real.sq_sqrt hXpos.le, hVar, mul_comm]
   · change sharpeRatio _ 0 √(Var[∑ i, v i • R i; M.P]) ≤
       sharpeRatio _ 0 √(Var[∑ i, w i • R i; M.P])
     rw [integral_portfolioExcessReturn, integral_portfolioExcessReturn]
-    exact sharpe_le_of_covariance_proportional R (fun _ ↦ MemLp.of_discrete) hb
-      (fun i ↦ (mulVec_covariance_eq_covariance R (fun _ ↦ MemLp.of_discrete) w i).trans
-        (hL (R i) (hm.prices i))) hXpos hv
+    exact sharpe_le_of_covariance_proportional R (fun _ ↦ MemLp.of_discrete) hb hC hXpos hv
 
 end MathFinLib.Market

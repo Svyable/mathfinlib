@@ -144,6 +144,10 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 Three independent readers reviewed work outside their own developments. The review traced
 the main statements to their dependencies and checked the worked applications in those scopes.
 
+The compiled changed-module index over main at `a60becc83` brings 16 existing portfolio
+theorems within three statement hops of pricing. The count beyond three goes from 104 of
+184 to 88 of 191, and the direct choice–risk links go from 14 to 16.
+
 - **Mathematical quality and first principles.** The market Hansen–Jagannathan theorem projects
   onto the span of cash and traded excess returns. The same covariance identity gives the
   library's tangent portfolio condition and the attained Sharpe bound. A capped normalized

@@ -387,3 +387,58 @@ def test_every_real_application_gets_a_title_and_a_question(tmp_path):
     assert len(apps) > 30
     for a in apps:
         assert a.title != a.slug and a.summary and a.theorems, a.slug
+
+
+def test_directory_and_public_search_have_distinct_jobs(built):
+    rows = json.loads((built / "search.json").read_text())
+    assert all(set(r) == {"n", "u", "k", "m", "d", "h"} for r in rows)
+    assert {r["n"] for r in rows} == {"MathFinLib.bsCall", "MathFinLib.bsCall_pos"}
+    directory = json.loads((built / "directory.json").read_text())
+    assert {"module", "application", "frontier", "contract"} <= {r["k"] for r in directory}
+    assert any(r["u"] == f"m/{MODULE}.html" for r in directory)
+    assert any(r["u"] == "applications/CappedCall.html" for r in directory)
+    for row in directory:
+        assert (built / row["u"].split("#")[0]).is_file()
+    assert not (built / "assets/density.svg").exists()  # no matching declaration in this fixture
+
+
+def test_density_is_a_valid_plot_of_the_terminal_law():
+    import math
+    from xml.etree.ElementTree import fromstring
+
+    from tools.verify.docsite.surface import density, surface
+
+    assert fromstring(surface()).tag.endswith("svg")
+    assert density(100, .16) > density(100, 2) > 0
+    # A numerical check on the illustration only. Include the tails beyond the viewport.
+    for t in (.16, 1, 2):
+        assert math.isclose(sum(density(k, t) for k in range(1, 2000)), 1, abs_tol=1e-9)
+
+
+def test_contribution_snapshot_requires_explicit_issue_status(tmp_path):
+    from tools.verify.docsite.guides import build_contribute
+
+    items = [{"number": i, "state": state, "labels": tags, "title": "Work <here>", "is_pr": pr,
+              "body": "Blueprint: thm:one"}
+             for i, (state, tags, pr) in enumerate([
+                 ("open", ["status:ready"], False), ("closed", ["status:ready"], False),
+                 ("open", [], False), ("open", ["status:ready"], True),
+                 ("open", ["status:research"], False)], 50)]
+    build_contribute(tmp_path, items, [{"label": "thm:one", "title": "One"}])
+    text = (tmp_path / "contribute.html").read_text()
+    assert "issues/50" in text and "bp-thm:one" in text and "Work &lt;here&gt;" in text
+    assert not any(f"issues/{i}" in text for i in range(51, 55))
+
+
+def test_static_reading_paths_and_local_dependencies(built):
+    for url in ("frontier.html", "contribute.html", "modules.html", "start.html",
+                "assets/search.js", "assets/graph.js", "assets/vendor/d3.min.js"):
+        assert (built / url).is_file()
+    bp = (built / "blueprint.html").read_text()
+    assert 'data-tags="upstream"' in bp and 'data-tags="frontier"' in bp
+    assert 'data-tags="checked"' in bp and 'href="tree.html?node=' in bp
+    assert "assets/vendor/katex.min.js" in bp and "cdnjs." not in bp
+    assert 'id="verify"' in (built / "start.html").read_text()
+    assert "Scope and Lean proof" in (built / "corpus/black_scholes.html").read_text()
+    assert all(set(r) == {"i", "n", "a", "s", "d", "m"}
+               for r in json.loads((built / "corpus.json").read_text()))

@@ -160,20 +160,26 @@ def build(site: Site, out: Path, link: Linker, examples: DeclIndex | None) -> No
     blocks = []
     for i, name in enumerate(order):
         cards = "".join(
-            f'<li data-text="{esc((a.title + " " + a.summary).lower())}">'
+            f'<li data-text="{esc(" ".join([a.title, a.slug, a.summary, name, *sorted(a.uses)]))}">'
             f'<a class="m-title" href="{a.url}">{esc(plain(a.title))}</a>'
             + (f'<span class="m-name">{esc(section_info(a.cell)[0])}</span>' if a.cell else "")
-            + f'<div class="m-lede">{markdown(a.summary, "")}</div></li>'
+            + f'<div class="m-lede">{markdown(a.summary, "")}</div>'
+            + (f'<div class="m-meta">{len(a.uses)} library theorem{"s" if len(a.uses) != 1 else ""} used in proofs</div>' if a.compiled else "")
+            + '</li>'
             for a in sorted(groups[name], key=lambda a: a.title))
         blocks.append(f'<section><h2 id="g{i}">{esc(name)}</h2><ul class="modlist">{cards}</ul></section>')
     toc = "".join(f'<a class="chip" href="#g{i}">{esc(n)} · {len(groups[n])}</a>'
                   for i, n in enumerate(order))
+    paths = "".join(f'<a href="{a.url}">{esc(plain(a.title))}</a>' for a in site.applications
+                    if a.slug in ("CappedCall", "BinomialTree", "ChainLadderReserve"))
     body = f"""<h1>Worked applications</h1>
-<p class="lede ink2">{len(site.applications)} concrete questions, each answered and proved in Lean,
-many with numbers. Every file imports only the public library, as your own project would. Start here
-to see what the theorems are for.</p>
+<p class="lede ink2">{len(site.applications)} financial questions worked through in Lean.
+Trace a conclusion back to its inputs, assumptions and the library theorems used in the proof.</p>
+<div class="routes">{paths}</div>
+<div class="actions"><a href="contracts.html">Browse contracts</a><a href="build.html">Build a payoff</a></div>
+<div class="filter-row js"><input class="filter" type="search" placeholder="Question, example or theorem name"
+ aria-label="Filter applications" data-filter="#apps"></div>
 <div class="chips">{toc}</div>
-<input class="filter js" type="search" placeholder="Filter applications" aria-label="Filter applications" data-filter="#apps">
 <div id="apps">{"".join(blocks)}</div>"""
     (out / "applications.html").write_text(
         page("Worked applications — MathFinLib", body, "", "applications.html",
@@ -215,17 +221,20 @@ def _build_one(site: Site, out: Path, app: Application, link: Linker,
                         f'{breakable(d.name.removeprefix("MathFinLib."))}</a></li>' for d in decls)
         label = ("Library theorems its proofs use" if app.compiled
                  else "Library declarations its description names")
-        uses = f'<h2>{label}</h2><ul class="uses">{items}</ul>'
+        uses = f'<h2 id="uses">{label}</h2><ul class="uses">{items}</ul>'
     area = (f'<a class="chip" href="../{section_url(app.cell)}">{esc(section_info(app.cell)[0])}</a>'
             if app.cell else "")
     doc = markdown(app.doc, "../")
     math = " data-math" if "$" in doc else ""
+    note = (f'<a class="chip" href="#uses">{len(app.uses)} library theorems used in proofs</a>'
+            if app.compiled else '<span class="muted">Source view · compiled proof links unavailable</span>')
     body = f"""<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> /
 <a href="../applications.html">Applications</a></nav>
 <h1>{esc(plain(app.title))}</h1>
-<div class="chips">{area}<a class="chip" href="{source}">source file</a></div>
+<div class="chips">{area}{note}<a class="chip" href="#claims">Theorems</a>
+<a class="chip" href="{source}">Source file</a></div>
 <div class="doc narrow"{math}>{doc}</div>
-<h2>Theorems</h2>{"".join(map(theorem, head))}{rest}{uses}"""
+<h2 id="claims">Theorems</h2>{"".join(map(theorem, head))}{rest}{uses}"""
     (out / app.url).write_text(
         page(f"{app.title} — MathFinLib", body, "../", "applications.html", app.summary,
              path=app.url), encoding="utf-8")

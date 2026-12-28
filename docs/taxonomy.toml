@@ -414,6 +414,7 @@ blurb = "growth-optimal and log-utility investment, Merton's problem, time consi
 modules = [
   "MathFinLib.Choice.Performance.Kelly", "MathFinLib.Choice.Performance.KellyNumeraire",
   "MathFinLib.Choice.Utility.FiniteLogUtility", "MathFinLib.Choice.Utility.FiniteDynamicUtility",
+  "MathFinLib.Choice.Utility.ConsumptionBudget",
   "MathFinLib.Choice.Portfolio.MertonPortfolio",
   "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
 ]
@@ -523,6 +524,7 @@ key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
 modules = ["MathFinLib.Insurance.StandardDeviationPrinciple", "MathFinLib.Insurance.ActuarialInsurance",
+  "MathFinLib.Insurance.DistortionReinsurance",
   "MathFinLib.Insurance.Lundberg", "MathFinLib.Insurance.CramerLundberg", "MathFinLib.Insurance.AggregateClaims",
   "MathFinLib.Insurance.CramerLundbergProcess", "MathFinLib.Insurance.PoissonRuin",
   "MathFinLib.Insurance.CompensatedClaims", "MathFinLib.Insurance.OptimalDividends"]

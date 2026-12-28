@@ -7316,8 +7316,17 @@ attribute [blueprint "thm:almgren-chriss-continuous"
   shortfall. Adapted schedules are not compared. -/)]
   MathFinLib.mean_add_mul_variance_shortfall_executionPath_le
 
+attribute [blueprint "def:propagator-impact-cost"
+  (title := "Transient price impact of a finite order schedule")
+  (statement := /-- Given signed trades $x_i$ at dates $t_i$ and a decay kernel $G$, the
+  impact cost sums the cost of the earlier trades' residual price impact on each trade
+  and half that trade's own instantaneous impact:
+  $\sum_i x_i\big(\sum_{t_j<t_i} G(t_i-t_j)x_j + G(0)x_i/2\big)$. -/)]
+  MathFinLib.Propagator.impactCost
+
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
+  (uses := ["def:propagator-impact-cost"])
   (statement := /-- With linear transient price impact of decay kernel $G$, a schedule $x$ at distinct
   times $t_1, \dots, t_n$ costs, above the unaffected price, $\tfrac12 \sum_{i,j} x_i x_j\,
   G(|t_i - t_j|)$, each trade executing at the impact of the earlier trades plus half of its own

@@ -765,6 +765,7 @@ public import MathFinLib.Pricing.FTAP.AttainabilityPrices
 public import MathFinLib.Pricing.FTAP.GeneralSuperhedging
 public import MathFinLib.Pricing.FTAP.MarketFTAP
 public import MathFinLib.Pricing.FTAP.MartingaleRepresentation
+public import MathFinLib.Pricing.FTAP.FiniteNodeCompleteness
 public import MathFinLib.Pricing.FTAP.GridCompleteness
 public import MathFinLib.Pricing.FTAP.TerminalClaim
 public import MathFinLib.Pricing.FTAP.MartingaleLawDuality
@@ -1735,6 +1736,7 @@ public import MathFinLib.Choice.Utility.FiniteGainUtilityExistence
 public import MathFinLib.Choice.Utility.FiniteLogUtility
 public import MathFinLib.Choice.Utility.FinitePortfolioUtility
 public import MathFinLib.Choice.Utility.FiniteDynamicUtility
+public import MathFinLib.Choice.Utility.ConsumptionBudget
 public import MathFinLib.Choice.Utility.MarketMarginalUtility
 -- utility maximisation by duality (Kramkov-Schachermayer)
 public import MathFinLib.Choice.Utility.InadaUtility
@@ -1772,6 +1774,7 @@ public import MathFinLib.Insurance.SurvivalForce
 public import MathFinLib.Insurance.PolicyReserve
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
+public import MathFinLib.Insurance.DistortionReinsurance
 public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.BuhlmannCredibility
 -- Primary and excess losses given a risk parameter: a correlation that is not monotone, MF-OP-117
@@ -1804,6 +1807,7 @@ public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 -- Markets
 public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
+public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)

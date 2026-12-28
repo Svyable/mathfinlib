@@ -3,6 +3,28 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-dynamic-consumption-budget",
+      "name": "A robust budget for a solvent consumption stream and bequest",
+      "description": "A finite-horizon arbitrage-free market with finitely many assets and positive deterministic gross risk-free returns finances an adapted nonnegative consumption stream and a nonnegative discounted terminal bequest from constant capital with nonnegative wealth after each withdrawal exactly when every equivalent martingale measure integrating the total discounted liability values it at most at that capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConsumptionBudget\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\n\ntheorem dynamic_consumption_budget {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsProbabilityMeasure P]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    [MeasurableSpace F] [BorelSpace F] {S : ℕ → Ω → F} {T : ℕ}\n    {r : ℕ → ℝ} {C : ℕ → Ω → ℝ} {B : Ω → ℝ} {x : ℝ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T)\n    (hr : ∀ i < T, 0 < 1 + r i) (hC : ∀ i ≤ T, Measurable[𝓕 i] (C i))\n    (hC₀ : ∀ᵐ ω ∂P, ∀ i ≤ T, 0 ≤ C i ω)\n    (hB : Measurable[𝓕 T] B) (hB₀ : 0 ≤ᵐ[P] B) :\n    (∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      (∀ n ≤ T, 0 ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S n ω -\n        discountedPayments r C n ω) ∧\n      B ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S T ω - discountedPayments r C T ω) ↔\n    ∀ Q, IsEMM 𝓕 P S T Q → Integrable (discountedPayments r C T + B) Q →\n      ∫ ω, (discountedPayments r C T + B) ω ∂Q ≤ x :=\n  exists_solvent_consumption_iff_forall_integral_le hS hNA hr hC hC₀ hB hB₀\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Feasibility for a prescribed nonnegative stream and bequest on the given filtration. Date-zero payments are included. Positions are predictable and may be unbounded, and the probability space and market completeness are unrestricted. Consumption preferences and their optimisation are separate questions."
+      }
+    },
+    {
       "id": "mf-markowitz-variance-factored",
       "name": "Two-Asset Markowitz Variance Factorization",
       "description": "Completing the square: when D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, Var(w) = D·(w − w*)² + V_min for every weight w, where w* = (σ₂² − ρσ₁σ₂)/D is the minimum-variance weight and V_min = σ₁²σ₂²(1 − ρ²)/D.",

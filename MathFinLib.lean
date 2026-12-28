@@ -46,6 +46,7 @@ public import MathFinLib.Probability.Brownian.Donsker
 public import MathFinLib.Probability.Brownian.DonskerMaximum
 public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
+public import MathFinLib.Probability.Brownian.HeatSemigroup
 public import MathFinLib.Probability.Laws.CausalCoupling
 public import MathFinLib.Probability.Laws.SemimartingaleWasserstein
 public import MathFinLib.Probability.Martingales.Immersion

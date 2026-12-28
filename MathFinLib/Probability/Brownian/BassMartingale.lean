@@ -10,7 +10,7 @@ public import MathFinLib.Probability.Brownian.MartingaleRepresentation
 public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegralCovariation
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
-public import MathFinLib.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Brownian.HeatSemigroup
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
 public import MathFinLib.Probability.Dependence.IndepPast
 

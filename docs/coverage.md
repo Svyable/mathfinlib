@@ -687,7 +687,8 @@ price. General martingale transport stability can fail in dimension two and high
 
 One `full` entry, `mf-bass-martingale` in benchmarks/stochastic_foundations.json. Modules
 `Probability/Laws/WeakTransport/BassPlan` and `BassPlanShape`, `Probability/Brownian/BassMartingale`,
-and `Probability/Analysis/ConvexSequences` for limits of convex functions.
+`Probability/Brownian/HeatSemigroup` for the conditional Gaussian average, and
+`Probability/Analysis/ConvexSequences` for limits of convex functions.
 
 Let `μ` be below `ν` in convex order, both with second moments, and let the pair be irreducible: an
 interval of full `μ`-measure on which the potential of `μ` is below that of `ν`.

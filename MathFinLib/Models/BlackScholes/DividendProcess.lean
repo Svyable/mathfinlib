@@ -45,11 +45,12 @@ identities:
 * **Proportional discrete dividends are a continuous yield for Europeans**: if
   `e^{−qT} = ∏ (1 − β i)`, the expected discounted payoff of the proportional model is the
   continuous-yield formula `bsDivCallFormula K r q σ S₀ T` exactly.
-* **The escrowed value and the ex-date implied-volatility jump** (Hull, ch. 15): the escrowed
-  value function is invariant under moving an ex-date dividend from the still-to-come
-  deduction to the already-paid spot, while the volatility that reproduces the same value at
-  the reduced spot strictly exceeds the pre-ex-date volatility whenever the value stays in
-  the no-arbitrage range there.
+* **The escrowed value and the ex-date implied-volatility jump**: the escrowed call value is
+  unchanged when an ex-date dividend moves from the still-to-come deduction to the
+  already-paid spot (Hull, ch. 15), the static form of White's continuity condition,
+  eq. (31). Separately, whenever the Black–Scholes call value `bsCallFormula K r σ S T` at the
+  cum-dividend spot `S` stays below `S − d`, the volatility reproducing it at `S − d` is
+  strictly larger than `σ`, and unique.
 
 The piecewise-lognormal discrete-dividend model has no closed-form vanilla price, and none is
 claimed here (Healy 2021); the escrowed value is Hull's substitution model, exact for the
@@ -96,8 +97,9 @@ forward and an approximation in general.
 ## References
 
 * [R. White, *Equity Variance Swap with Dividends*][White2012EquityVarianceSwaps], eqs. (18),
-  (20), (24), (26), (27) (the affine recursion, the ladder, the growth factor, the forward,
-  the floor; following Buehler 2010 and Bermúdez 2006).
+  (20), (23) to (27) (the affine recursion, the ladder, the carried cash, the growth factor,
+  the initial investment, the forward, the floor) and eq. (31) (the continuity condition
+  across an ex-date); following Buehler 2010 and Bermúdez 2006.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11, eqs. (11.8) to
   (11.10) (the dividend lower bounds and parity); ch. 5, eq. (5.2) (known income); ch. 15,
   "Dividends" (the escrowed substitution).

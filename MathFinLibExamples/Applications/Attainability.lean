@@ -241,6 +241,20 @@ theorem threeState_straddle_spans_market {P : Measure (Fin 3)} [IsProbabilityMea
     ⟨fun b : a.Child ↦ b.1.rep, fun _ _ h ↦ Subtype.ext (FiltrationAtom.rep_injective h)⟩
     stockAndStraddle_affineIndependent
 
+/-- Local spanning in the stock-and-straddle market gives a unique pricing law.
+All three states are observable at maturity, so uniqueness holds on the whole space. -/
+theorem threeState_straddle_unique_pricing_law {P : Measure (Fin 3)} [IsProbabilityMeasure P]
+    (hP : ∀ i, 0 < P {i}) :
+    ∃! Q, IsEMM (Filtration.twoStep (Fin 3)) P stockAndStraddle 1 Q := by
+  obtain ⟨ν, _, hν⟩ := (noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
+    (fun t _ ↦ stockAndStraddle_adapted t)).1 (threeState_straddle_spans_market hP)
+  obtain ⟨Q, hQ⟩ := exists_straddle_emm hP
+  refine ⟨Q, hQ, fun R hR ↦ Measure.ext fun A hA ↦ ?_⟩
+  have hA' : MeasurableSet[Filtration.twoStep (Fin 3) 1] A := by
+    rwa [Filtration.twoStep_of_ne_zero one_ne_zero]
+  have htrim := (hν _ ⟨R, hR, rfl⟩).trans (hν _ ⟨Q, hQ, rfl⟩).symm
+  simpa only [trim_measurableSet_eq _ hA'] using congrArg (fun μ ↦ μ A) htrim
+
 /-- The same three-state market loses local spanning if only the stock and cash can be traded.
 The call that separates the constraints is the strike-1 call. -/
 theorem threeState_stock_fails_successor_test {P : Measure (Fin 3)}

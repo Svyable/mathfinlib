@@ -28,6 +28,7 @@ public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
+public import MathFinLibExamples.Applications.ConstantJumpCumulants
 public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.ConvertibleForcedConversion
@@ -242,6 +243,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
   evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
   positive mean.
+* `Applications.ConstantJumpCumulants` recovers a constant log-price jump size from the ratio of
+  consecutive cumulants starting at order three.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank

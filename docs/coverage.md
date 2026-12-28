@@ -600,6 +600,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Every cumulant of a jump diffusion from the third on (2026-12-27)
+
+No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`
+(`MathFinLib/Models/Jumps/JumpDiffusionMoments.lean`): for a jump law with exponential moments
+near `0`, `κ⁽ⁿ⁾(0) = Λ𝔼[Jⁿ]` for every `n ≥ 3`, proved by one induction on the jump part's
+derivative chain after the two polynomial steps of the exponent. The third and fourth cumulants
+(`iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`)
+are instances of it at their unchanged signatures, and through
+`iteratedDeriv_cgf_jumpDiffusionIncrementLaw` every cumulant of the log-return over `τ` is
+available. One curated guard in `MathFinLib/AxiomAudit.lean`; axioms
+`[propext, Classical.choice, Quot.sound]`. The general theorem carries no corpus entry of its
+own yet; the entry that cites the per-order cumulants
+(`mf-jump-diffusion-realized-variance-fluctuation`) keeps citing the instances, and a signature
+check in `MathFinLibTest/JumpCumulants.lean` applies the general theorem at `n = 5`, the order
+the instances do not reach.
+
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 
 All `full`. Twenty entries that were a lemma of a stronger one are folded into it
@@ -3654,8 +3670,9 @@ White eq. (24)); the affine-dividend forward from no arbitrage — at the state 
 (the post-drop carried value plus the discounted cash equals the spot), the fair forward is
 `F = e^{rT} retentionProd β n (S₀ − ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1))`
 (`forward_price_affineDividends`, White eq. (26); the ex-date discount uses the retention
-factor up to and including the ex-date), and the same constraint rearranged is the stock
-floor `S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
+factor up to and including the ex-date), and the same constraint rearranged, with every
+`β i < 1`, nonnegative state prices and nonnegative terminal prices, is the stock floor
+`S₀ ≥ ∑ αᵢ e^{−r τᵢ} / retentionProd β (i+1)` (`stockFloor_affineDividends`,
 White eq. (27)), with the pure-cash specialisation `S₀ ≥ ∑ αᵢ e^{−r τᵢ}`
 (`stockFloor_cashDividends`). On the option level, with `C` the terminal deduction whose
 discounted value is the schedule's price: the put-side strike map
@@ -3668,17 +3685,18 @@ bounds `c ≥ max (S₀ − D − K e^{−rT}, 0)` and `p ≥ max (D + K e^{−r
 proportional model, the European call's price equals the continuous-yield formula with
 `e^{−qT} = ∏_{i < n} (1 − β i)` (`price_proportionalDivCall_eq_bsDiv`, by the canonical
 continuous-yield value); and the ex-date
-implied-volatility jump — values are continuous across the ex-date (the escrowed map),
-while the escrowed spot is strictly below the pre-ex-date spot, so the implied volatility
-solving the post-ex-date price is strictly larger, and unique
+implied-volatility jump. The escrowed call value is unchanged when the dividend moves from the
+still-to-come deduction to the already-paid spot (Hull, ch. 15), the static form of White's
+continuity condition, eq. (31). Separately, for `K, T, σ > 0` and `0 < d < S`, whenever the
+Black–Scholes call value `bsCallFormula K r σ S T` at the cum-dividend spot `S` stays below
+`S − d`, the volatility reproducing it at `S − d` is strictly larger than `σ`, and unique
 (`escrowedCallValue_exDate_eq`, `impliedVol_exDate_gt`).
 
 Not proved: no American option under the piecewise-lognormal discrete-dividend model, no
 reinvested-holdings portfolio price (the ladder is an identity on share counts and carried
 cash, the growth factor its multiplicative form), and no variance-swap replication — White's
-eqs. (18) to (28) enter only as the affine recursion, the growth factor and the forward the
-entry states. Repo/borrow rate stays a reparametrisation of the carry slot in
-`bsDivCallFormula`, as the ledger's G-E12 row reads it.
+eqs. (18) to (27) and (31) enter only through the statements above. Repo/borrow rate stays a
+reparametrisation of the carry slot in `bsDivCallFormula`, as the ledger's G-E12 row reads it.
 
 ### Gocsei-Sahel spot/strike proxy for one discrete dividend (2026-12-19)
 

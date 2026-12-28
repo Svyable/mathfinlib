@@ -146,11 +146,11 @@ noncomputable def executionPayments (G : ℝ → ℝ) (t c x : Fin n → ℝ) (k
 theorem discountedPayments_executionPayments_eq_sum {T : ℕ} (r : ℕ → ℝ) (G : ℝ → ℝ)
     (t c x : Fin (T + 1) → ℝ) :
     discountedPayments r (executionPayments G t c x) T () =
-      ∑ i, (discountDenom r 0 (i : ℕ))⁻¹ *
+      ∑ i : Fin (T + 1), (discountDenom r 0 (i : ℕ))⁻¹ *
         (x i * (c i + (impact G t x (t i) + G 0 * x i / 2))) := by
   simp only [discountedPayments, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [← Fin.sum_univ_eq_sum_range
-    (fun i ↦ (discountDenom r 0 i)⁻¹ * executionPayments G t c x i ()) (T + 1)]
+    (fun i : ℕ ↦ (discountDenom r 0 i)⁻¹ * executionPayments G t c x i ()) (T + 1)]
   exact sum_congr rfl fun i _ ↦ by simp [executionPayments, i.isLt]
 
 /-- With zero interest rates, the dated payments of a signed schedule have value equal to the

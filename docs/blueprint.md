@@ -3946,6 +3946,7 @@ graph TD
   girsanovBrownianCharacterisation --> mertonCalibration
   mertonStructuralDefault --> mertonCalibration
   physicalMeasurePricing --> mertonCalibration
+  staticParity --> mertonCalibration
   blackScholesLaw --> mertonCreditSpread
   brownianMotion --> mertonCreditSpread
   brownianNaturalFiltration --> mertonCreditSpread
@@ -3962,6 +3963,7 @@ graph TD
   standardNormalCdf --> mertonCreditSpread
   blackScholesMarket --> mertonCreditSpread
   bsCall --> mertonCreditSpread
+  staticParity --> mertonCreditSpread
   emeryTopology --> minimalEntropyMartingaleMeasure
   entropyProjection --> minimalEntropyMartingaleMeasure
   integralOperator --> minimalEntropyMartingaleMeasure

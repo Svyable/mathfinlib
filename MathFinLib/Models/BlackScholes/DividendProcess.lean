@@ -90,9 +90,10 @@ forward and an approximation in general.
 * `MathFinLib.escrowedCallValue_eq_formula`: call value at the reduced spot on the positive domain.
 * `MathFinLib.escrowedCallValue_exDate_eq`: value continuity across an ex-date.
 * `MathFinLib.strictMonoOn_bsCallFormula_S`: the call price is strictly monotone in the spot.
-* `MathFinLib.impliedVol_exDate_gt`: the implied volatility marked on the same value at the
-  post-ex-date spot strictly exceeds the pre-ex-date volatility when the value stays in the
-  no-arbitrage range at the reduced spot.
+* `MathFinLib.impliedVol_exDate_gt`: for positive strike, time to maturity and pre-ex-date
+  volatility and a cash dividend strictly between zero and spot, the implied volatility
+  at the reduced spot is strictly higher if the unchanged call value is strictly below
+  that spot.
 
 ## References
 

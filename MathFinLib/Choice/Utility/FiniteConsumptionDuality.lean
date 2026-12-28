@@ -181,7 +181,8 @@ private theorem pricingWeight_pos (hr : ∀ j < T, 0 < 1 + r j) (i : Fin (T + 1)
 
 private theorem sum_pricingWeight (hr : ∀ j < T, 0 < 1 + r j) :
     ∑ i : Fin (T + 1), pricingWeight r i = 1 := by
-  simp only [pricingWeight, ← Finset.sum_div, ← discountMass, div_self (discountMass_pos hr).ne']
+  simp only [pricingWeight, ← Finset.sum_div]
+  exact div_self (discountMass_pos hr).ne'
 
 /-- A pricing law reports the present value of the whole stream divided by the total date mass. -/
 theorem integral_allocation_pricingLaw (Q : Measure Ω) [IsProbabilityMeasure Q]
@@ -209,6 +210,7 @@ noncomputable def pricingLaws (𝓕 : Filtration ℕ mΩ) (P : Measure Ω) (S : 
     (T : ℕ) (r : ℕ → ℝ) : Set (Measure (Node 𝓕 T)) :=
   (fun Q ↦ stateLaw 𝓕 (pricingWeight (T := T) r) Q) '' {Q | IsEMM 𝓕 P S T Q}
 
+omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] [IsProbabilityMeasure P] in
 private theorem equiv_pricingLaws (hP : ∀ ω, 0 < P {ω}) (hr : ∀ j < T, 0 < 1 + r j)
     (hw : ∀ i, 0 < w i) :
     ∀ Q ∈ pricingLaws 𝓕 P S T r, IsEquivProbMeasure (stateLaw 𝓕 w P) Q := by
@@ -274,7 +276,9 @@ theorem isFunded_iff_mem_polar (hP : ∀ ω, 0 < P {ω})
     rw [← ofReal_integral_eq_lintegral_ofReal Integrable.of_finite (ae_of_all _ hg),
       ENNReal.ofReal_le_one]
     change _ ↔ (∫ a, allocation C a / z ∂stateLaw 𝓕 (pricingWeight r) Q) ≤ 1
-    rw [integral_div_const, integral_allocation_pricingLaw Q hr hC, div_div, hmz, div_le_one hx]
+    simp_rw [div_eq_mul_inv]
+    rw [integral_mul_const, integral_allocation_pricingLaw Q hr hC, ← div_eq_mul_inv, div_div, hmz,
+      div_le_one hx]
   constructor
   · intro h
     refine ⟨⟨(measurable_of_finite g).aemeasurable, ae_of_all _ hg⟩, ?_⟩

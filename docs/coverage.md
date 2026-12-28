@@ -24,6 +24,17 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Utility of funded withdrawals at finitely many dates (2026-12-28)
+
+`mf-finite-consumption-duality` (`benchmarks/portfolio_and_performance.json`, `full`). In a
+finite-state arbitrage-free market, dated information atoms carry the utility and pricing laws.
+The existing superhedging theorem identifies funding with a constraint against the pricing-law
+densities. The primal and dual utility values coincide after normalizing capital by the sum of
+discount factors. A predictable strategy funds adapted withdrawals that attain the primal value.
+The Lean theorem also identifies them by inverse marginal utility at an attained dual optimizer.
+The finite-date theorem uses a common utility and deterministic calendar weights. The stochastic
+clock in Mostovyi's general result remains a separate frontier target.
+
 ## Four questions of the catalogue (2026-12-26)
 
 - `mf-realized-variance-order-fails` (`benchmarks/jumps_and_variance_swaps.json`, `full`). Keller-Ressel

@@ -527,6 +527,7 @@ import MathFinLib.Pricing.FTAP.SuperhedgingPolar
 import MathFinLib.Choice.Utility.InadaUtility
 import MathFinLib.Choice.Utility.UtilityDualityOptimisers
 import MathFinLib.Choice.Utility.MarketUtilityDuality
+import MathFinLib.Choice.Utility.FiniteConsumptionDuality
 import MathFinLib.Choice.Utility.RobustMarketUtility
 import MathFinLib.Probability.Martingales.Semimartingale.MartingaleGains
 import MathFinLib.Pricing.FTAP.Continuous.MinimalEntropyMeasure
@@ -8874,6 +8875,21 @@ attribute [blueprint "thm:abstract-utility-duality"
   positive, $X=I(yh)$ lies in $xC$ with $E[U(X)]=u(x)$ and $E[Xyh]=xy$, and it is the only primal
   optimiser. -/)]
   MathFinLib.IsUtilityDualPair.exists_optimisers_of_asymptoticElasticity_lt_one
+
+attribute [blueprint "thm:finite-dated-consumption-duality"
+  (title := "Optimal consumption across finitely many dates")
+  (uses := ["thm:discrete-superhedging-duality", "thm:bipolar-l0", "def:utility-conjugate"])
+  (statement := /-- Consider an arbitrage-free finite-state market with full support, positive
+  deterministic gross returns, and positive date weights summing to one. On the dated information
+  atoms let $\mu$ use the physical law and the date weights. The pricing laws use equivalent
+  martingale measures and date weights proportional to discount factors. Let $A$ be the polar
+  of their densities under $\mu$, and $D$ the polar of $A$. For initial capital $x>0$ put
+  $z=x/\sum_i d_i$, where $d_i$ are the discount factors. For a common Inada utility $U$ and
+  its conjugate $V$, the primal value at $z$ is $\inf_{y>0}(\inf_{Z\in D}E_\mu V(yZ)+zy)$.
+  A positive $y$ and a positive dual density $Z$ attain this value. A predictable strategy funds
+  the adapted withdrawals $c=I(yZ)$, where $I$ is inverse marginal utility. They attain the primal
+  value and satisfy $E_\mu[c yZ]=zy$. -/)]
+  MathFinLib.FiniteConsumption.exists_optimal
 
 attribute [blueprint "thm:kramkov-schachermayer"
   (title := "Kramkov–Schachermayer: utility maximisation in an incomplete market")

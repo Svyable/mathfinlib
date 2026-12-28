@@ -46,6 +46,7 @@ public import MathFinLibExamples.Applications.DeltaHedgeJumps
 public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscountedBrownianReward
+public import MathFinLibExamples.Applications.DiscountedConsumptionChoice
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DistortionReinsurance
 public import MathFinLibExamples.Applications.DividendStream
@@ -286,6 +287,8 @@ Each application states what the library supplies and what it does not.
   correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.DiscountedBrownianReward`: shows that the bounded viscosity solution of the
   stationary equation of a discounted Brownian reward is unique, is explicit and is its value.
+* `Applications.DiscountedConsumptionChoice`: computes a funded two-date log-utility optimum
+  for a household with a savings account in an incomplete market.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.

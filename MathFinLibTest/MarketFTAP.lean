@@ -13,7 +13,7 @@ open MeasureTheory MathFinLib
 open scoped NNReal
 
 -- The public martingale-transport gain accepts bounded continuous strategies.
-example {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+noncomputable example {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
     MartingaleTransport.Strategy n E → (Fin (n + 1) → E) → ℝ :=
   @MartingaleTransport.gain n E _ _
 

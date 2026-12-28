@@ -1422,6 +1422,10 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.iteratedDeriv_two_jumpDiffusionExponent_zero
 
+/-- info: 'MathFinLib.iteratedDeriv_jumpDiffusionExponent_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.iteratedDeriv_jumpDiffusionExponent_zero
+
 /-- info: 'MathFinLib.integral_id_jumpDiffusionIncrementLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_id_jumpDiffusionIncrementLaw
@@ -7743,6 +7747,11 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.price_cumDividendParity
+
+/-- info: 'MathFinLib.price_cumDividendPut_eq_bsShiftedStrike' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.price_cumDividendPut_eq_bsShiftedStrike
 
 /-- info: 'MathFinLib.price_cumDividendCall_ge' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/

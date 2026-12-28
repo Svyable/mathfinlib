@@ -150,12 +150,14 @@ Three reviewers read one another's statements, proof dependencies and applicatio
 - **Coherence and idiom.** The budget uses discounted DCF schedules and the existing
   predictable superhedging theorem. The finite reinsurance proof uses the Choquet greedy sums
   and the existing distortion risk measures. Monotonicity of both cession and retention is
-  exactly what lets the proof choose the ceded width of each layer independently.
+  exactly what lets the proof choose the ceded width of each layer independently. At a common
+  expected-shortfall level, the retained and ceded values add to the value of the gross loss.
 - **Architecture and elegance.** The execution proof uses the existing propagator cost.
   The total-volume constraint cancels the linear term in the cost difference, leaving a
   quadratic form. Positive definiteness then gives uniqueness. The signed schedule in the
   proof comes from the same inverse matrix applied to the unaffected prices and to the
-  vector of ones.
+  vector of ones. The dated order payments use the library's discounted cash flows. Zero rates
+  recover the original objective.
 - **Concept clarity and public use.** The review made the consumption discounting convention,
   finite outcome space for reinsurance, and nonempty execution grid explicit. The applications
   show a budget attained even though no equivalent martingale law attains its price, a

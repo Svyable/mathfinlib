@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
+public import MathFinLib.Pricing.DCF.DiscountedGains
 
 /-!
 # Fixed-volume execution with transient impact and a price trend
@@ -20,12 +21,23 @@ On a nonempty grid, a positive definite propagator has a unique minimizer at eve
 volume. The schedule is constructed by solving against the vector of ones and the unaffected
 prices. Orders may have either sign.
 
+The execution payments are dated outlays. The period index selects the discount factor, and the
+time stamps enter the impact kernel. With zero rates, the discounted sum is exactly the objective
+above.
+
+## Main definitions
+
+* `executionPayments` is the signed per-date cash flow of an order schedule.
+
 ## Main results
 
 * `add_impactCost_sub_eq_quadratic_of_stationary` gives the exact cost gap when
   marginal execution costs agree across dates.
 * `existsUnique_isMinOn_add_impactCost` gives existence and uniqueness for a nonempty grid
   of distinct dates and a positive definite propagator matrix.
+* `discountedPayments_executionPayments_eq_sum` values the schedule with per-date discount factors.
+* `discountedPayments_zero_executionPayments_eq_cost` recovers the execution objective at zero
+  rates.
 
 ## References
 
@@ -41,7 +53,7 @@ optimal execution, transient impact, deterministic prices, affine constraint, JE
 
 namespace MathFinLib.Propagator
 
-open Matrix Finset
+open DCF Matrix Finset
 
 variable {n : ℕ} {t : Fin n → ℝ} {G : ℝ → ℝ}
 
@@ -120,5 +132,39 @@ theorem existsUnique_isMinOn_add_impactCost (hn : 0 < n) (ht : Function.Injectiv
       rw [gap hy.1]
       exact mul_pos (by norm_num) hquad
     exact (not_lt_of_ge (isMinOn_iff.1 hy.2 x hx)) (sub_pos.mp hgap)
+
+/-- The cash outlay at period `k` is the signed order times its execution price, including
+the impact of earlier orders and half its own instantaneous impact. It is zero after the last
+order. The unit scenario records that the cash flows are deterministic. -/
+noncomputable def executionPayments (G : ℝ → ℝ) (t c x : Fin n → ℝ) (k : ℕ) (_ : Unit) : ℝ :=
+  if hk : k < n then
+    let i : Fin n := ⟨k, hk⟩
+    x i * (c i + (impact G t x (t i) + G 0 * x i / 2))
+  else 0
+
+/-- For the grid `0,…,T`, discount the cash outlay of each order at its own date. -/
+theorem discountedPayments_executionPayments_eq_sum {T : ℕ} (r : ℕ → ℝ) (G : ℝ → ℝ)
+    (t c x : Fin (T + 1) → ℝ) :
+    discountedPayments r (executionPayments G t c x) T () =
+      ∑ i, (discountDenom r 0 (i : ℕ))⁻¹ *
+        (x i * (c i + (impact G t x (t i) + G 0 * x i / 2))) := by
+  simp only [discountedPayments, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  rw [← Fin.sum_univ_eq_sum_range
+    (fun i ↦ (discountDenom r 0 i)⁻¹ * executionPayments G t c x i ()) (T + 1)]
+  exact sum_congr rfl fun i _ ↦ by simp [executionPayments, i.isLt]
+
+/-- With zero interest rates, the dated payments of a signed schedule have value equal to the
+unaffected-price cost plus the transient impact cost. -/
+theorem discountedPayments_zero_executionPayments_eq_cost {T : ℕ} (G : ℝ → ℝ)
+    (t c x : Fin (T + 1) → ℝ) :
+    discountedPayments (fun _ ↦ 0) (executionPayments G t c x) T () =
+      c ⬝ᵥ x + impactCost G t x := by
+  have hdiscount (j : ℕ) : discountDenom (fun _ ↦ 0) 0 j = 1 := by
+    simpa only [add_zero, one_pow] using
+      (discountDenom_zero_eq_pow (k := fun _ ↦ 0) (r := 0) (s := j) (fun _ _ ↦ rfl))
+  rw [discountedPayments_executionPayments_eq_sum, impactCost, dotProduct, ← sum_add_distrib]
+  refine sum_congr rfl fun i _ ↦ ?_
+  simp only [hdiscount, inv_one, one_mul]
+  ring
 
 end MathFinLib.Propagator

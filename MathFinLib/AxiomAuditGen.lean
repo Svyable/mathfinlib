@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2794 MathFinLib constants, 30 upstream). Citations
+corpus (2801 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -4657,9 +4657,17 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PricingMeasureL2Density.measure_eq_of_density
 
+/-- info: 'MathFinLib.Propagator.add_impactCost_sub_eq_quadratic_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.add_impactCost_sub_eq_quadratic_of_stationary
+
 /-- info: 'MathFinLib.Propagator.antitone_indicatorKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.antitone_indicatorKernel
+
+/-- info: 'MathFinLib.Propagator.existsUnique_isMinOn_add_impactCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.existsUnique_isMinOn_add_impactCost
 
 /-- info: 'MathFinLib.Propagator.impactCost_indicator_roundTrip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6341,6 +6349,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.discrete_cubing_identity
 
+/-- info: 'MathFinLib.distortionReinsuranceCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.distortionReinsuranceCost
+
+/-- info: 'MathFinLib.distortionRisk_esDistortion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.distortionRisk_esDistortion
+
 /-- info: 'MathFinLib.doob_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.doob_decomposition
@@ -6984,6 +7000,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_shadowPrice_of_qualification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_shadowPrice_of_qualification
+
+/-- info: 'MathFinLib.exists_solvent_consumption_iff_forall_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_solvent_consumption_iff_forall_integral_le
 
 /-- info: 'MathFinLib.exists_superhedge_iff_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -8305,6 +8325,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isCompleteMarket_horizonSpot
 
+/-- info: 'MathFinLib.isConcaveDistortion_esDistortion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isConcaveDistortion_esDistortion
+
 /-- info: 'MathFinLib.isConcaveDistortion_wangTransform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isConcaveDistortion_wangTransform
@@ -8416,6 +8440,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isItoProcess_mul_sub_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isItoProcess_mul_sub_integral
+
+/-- info: 'MathFinLib.isLeast_distortionReinsuranceCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLeast_distortionReinsuranceCost
 
 /-- info: 'MathFinLib.isLeast_expectedUtility_affine_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

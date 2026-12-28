@@ -3,6 +3,27 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-finite-expected-shortfall-reinsurance-minimum",
+      "name": "The minimum expected-shortfall cost of reinsurance on finite loss layers",
+      "description": "For a nonnegative loss on a finite space, the minimum retained expected shortfall plus a multiple of ceded expected shortfall is attained and equals the sum of the cheaper charges across the ordered loss layers. The cession and retention are nonnegative and nondecreasing with the gross loss.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.DistortionReinsurance\n\nopen MathFinLib MeasureTheory Finset\n\ntheorem finite_expectedShortfall_reinsurance_minimum {Ω : Type*}\n    [Fintype Ω] [Nonempty Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n    {n : ℕ} [NeZero n] (e : Fin n ≃ Ω) (P : Measure Ω) [IsProbabilityMeasure P]\n    {α β : ℝ} (hα : α ∈ Set.Ioo 0 1) (hβ : β ∈ Set.Ioo 0 1) (θ : ℝ)\n    {X : Ω → ℝ} (hXe : Monotone (X ∘ e)) (hX : ∀ ω, 0 ≤ X ω) :\n    IsLeast ((fun C : Ω → ℝ ↦ expectedShortfall (fun ω ↦ X ω - C ω) P α +\n      (1 + θ) * expectedShortfall C P β) '' {C | IsAdmissibleCession X C})\n      (∑ k ∈ range n, min (distortedCapacity (esDistortion α) P (enumTail e k))\n        ((1 + θ) * distortedCapacity (esDistortion β) P (enumTail e k)) *\n          lossLayerWidth e X k) := by\n  simpa only [distortionReinsuranceCost, distortionRisk_esDistortion hα,\n    distortionRisk_esDistortion hβ] using\n    (isLeast_distortionReinsuranceCost (P := P) e\n      (isConcaveDistortion_esDistortion ⟨hα.1.le, hα.2⟩)\n      (isConcaveDistortion_esDistortion ⟨hβ.1.le, hβ.2⟩) θ hXe hX)\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "W. Cui, J. Yang and L. Wu, Optimal reinsurance minimizing the distortion risk measure under general reinsurance premium principles (2013).",
+        "citations": [
+          {
+            "key": "CuiYangWu2013"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite loss-space specialization with expected shortfall at two levels in (0,1). Gives an attained minimum over all admissible state cessions for the charged objective, with an arbitrary real premium multiplier. The general-space frontier also describes a characterization using the derivative of the cession function."
+      }
+    },
+    {
       "id": "mf-gompertz-cumulative-force",
       "name": "Survival Under Gompertz's Force of Mortality",
       "description": "For c ≠ 0, ∫₀^t B·e^{cu} du = (B/c)(e^{ct} − 1). If the survival function of a lifetime X is the survival of the intensity u ↦ B·e^{cu}, that is S(s) = exp(−∫₀^s B e^{cu} du) for s ≥ 0, then a life aged x ≥ 0 survives y ≥ 0 further years with probability exp(−(B/c)(e^{c(x+y)} − e^{cx})). The survival function is a hypothesis.",

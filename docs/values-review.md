@@ -139,6 +139,40 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1625, modules 1920 — funding, reinsurance, and execution
+
+Three reviewers read one another's statements, proof dependencies and applications.
+
+- **Mathematical quality and first principles.** The consumption budget proof puts every
+  withdrawal and the bequest into one terminal liability. At an intermediate date the payments
+  already made are known and bounded by that liability's conditional value. The resulting
+  lower bound keeps the same strategy solvent through every withdrawal.
+- **Coherence and idiom.** The budget uses discounted DCF schedules and the existing
+  predictable superhedging theorem. The finite reinsurance proof uses the Choquet greedy sums
+  and the existing distortion risk measures. Monotonicity of both cession and retention is
+  exactly what lets the proof choose the ceded width of each layer independently.
+- **Architecture and elegance.** The execution proof uses the existing propagator cost.
+  The total-volume constraint cancels the linear term in the cost difference, leaving a
+  quadratic form. Positive definiteness then gives uniqueness. The signed schedule in the
+  proof comes from the same inverse matrix applied to the unaffected prices and to the
+  vector of ones.
+- **Concept clarity and public use.** The review made the consumption discounting convention,
+  finite outcome space for reinsurance, and nonempty execution grid explicit. The applications
+  show a budget attained even though no equivalent martingale law attains its price, a
+  priced deductible minimizing reinsurance cost, and a strict gain from moving some of a
+  fixed order to the cheaper date.
+
+### Next work in order
+
+1. Solve weighted log utility for dated consumption and bequest on a finite complete event
+   tree. Price consumption at each node under the unique martingale law and use the budget
+   theorem to finance the optimizer in a three-date example. [#1166]
+2. Characterize all optimal finite cessions by the layers where the two prices are unequal.
+   Apply the characterization to uniqueness of the priced deductible. [#1010]
+3. Expose the signed execution schedule and its cost from the propagator inverse. Specialize
+   to exponential resilience to connect the matrix argument to the explicit finite-grid
+   schedule. [#1000]
+
 ## 2026-12-27 — corpus 1621, modules 1917 — completeness from successor prices
 
 Three independent reviewers checked the mathematics, upstream reuse and worked proofs.

@@ -137,6 +137,7 @@ graph TD
   poissonProcess["Poisson process"]:::proved
   poissonRandomMeasure["Poisson random measure"]:::proved
   portfolioVariance["Portfolio variance"]:::proved
+  propagatorImpactCost["Transient price impact of a finite order schedule"]:::proved
   prospectTheoryValue["The gains and the losses of an investor of cumulative prospect theory"]:::proved
   quantile["Quantile function"]:::proved
   quantoForward["The quanto forward"]:::proved
@@ -211,7 +212,6 @@ graph TD
   osgoodLemma["Osgood's lemma"]:::proved
   predictableSection["The predictable section theorem"]:::proved
   productPathConditioning["Conditional expectation on an independent product path"]:::proved
-  propagatorNoArbitrage["Transient-impact propagator: no price manipulation iff positive semidefinite"]:::proved
   separatedPotentialsClosed["Sums of separated potentials are closed under almost everywhere limits"]:::proved
   stiemke["Stiemke's lemma"]:::proved
   universallyMeasurableSection["Jankov–von Neumann: a universally measurable section"]:::proved
@@ -349,6 +349,7 @@ graph TD
   poissonRandomMeasureCounts["The jumps with marks in disjoint sets are independent Poisson processes"]:::proved
   poissonRandomMeasureExists["Poisson random measures exist"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
+  propagatorNoArbitrage["Transient-impact propagator: no price manipulation iff positive semidefinite"]:::proved
   prospectTheoryBoundaryIllPosed["On the boundary of the parameter range a behavioural investor has an infinite value"]:::proved
   purgedCvIndependence["Purged cross-validation: σ-algebra independence"]:::proved
   putCallParity["Put-call parity"]:::proved
@@ -1752,6 +1753,7 @@ graph TD
   contractValue --> premiumIsPrice
   hazardSurvival --> premiumIsPrice
   survivalFunction --> premiumIsPrice
+  propagatorImpactCost --> propagatorNoArbitrage
   prospectTheoryValue --> prospectTheoryBoundaryIllPosed
   brownianMotion --> purgedCvIndependence
   contract --> putCallParity
@@ -2665,6 +2667,7 @@ graph TD
   keyRateDuration --> keyRateMarketPrice
   zeroCouponBondPrice --> keyRateMarketPrice
   kyleEquilibrium --> kyleEquilibriumUnique
+  propagatorImpactCost --> kylePermanentImpactNoManipulation
   kyleEquilibrium --> kylePermanentImpactNoManipulation
   propagatorNoArbitrage --> kylePermanentImpactNoManipulation
   localMartingale --> localMartingaleIntegral
@@ -6958,6 +6961,7 @@ graph TD
 | `def:poisson-process` Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-process%22%20in%3Abody) |
 | `def:poisson-random-measure` Poisson random measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-random-measure%22%20in%3Abody) |
 | `def:portfolio-variance` Portfolio variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aportfolio-variance%22%20in%3Abody) |
+| `def:propagator-impact-cost` Transient price impact of a finite order schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apropagator-impact-cost%22%20in%3Abody) |
 | `def:prospect-theory-value` The gains and the losses of an investor of cumulative prospect theory | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aprospect-theory-value%22%20in%3Abody) |
 | `def:quantile` Quantile function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aquantile%22%20in%3Abody) |
 | `def:quanto-forward` The quanto forward | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aquanto-forward%22%20in%3Abody) |
@@ -7032,7 +7036,6 @@ graph TD
 | `thm:osgood-lemma` Osgood's lemma | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aosgood-lemma%22%20in%3Abody) |
 | `thm:predictable-section` The predictable section theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-section%22%20in%3Abody) |
 | `thm:product-path-conditioning` Conditional expectation on an independent product path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-path-conditioning%22%20in%3Abody) |
-| `thm:propagator-no-arbitrage` Transient-impact propagator: no price manipulation iff positive semidefinite | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apropagator-no-arbitrage%22%20in%3Abody) |
 | `thm:separated-potentials-closed` Sums of separated potentials are closed under almost everywhere limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseparated-potentials-closed%22%20in%3Abody) |
 | `thm:stiemke` Stiemke's lemma | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astiemke%22%20in%3Abody) |
 | `thm:universally-measurable-section` Jankov–von Neumann: a universally measurable section | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniversally-measurable-section%22%20in%3Abody) |
@@ -7170,6 +7173,7 @@ graph TD
 | `thm:poisson-random-measure-counts` The jumps with marks in disjoint sets are independent Poisson processes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-random-measure-counts%22%20in%3Abody) |
 | `thm:poisson-random-measure-exists` Poisson random measures exist | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-random-measure-exists%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
+| `thm:propagator-no-arbitrage` Transient-impact propagator: no price manipulation iff positive semidefinite | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apropagator-no-arbitrage%22%20in%3Abody) |
 | `thm:prospect-theory-boundary-ill-posed` On the boundary of the parameter range a behavioural investor has an infinite value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aprospect-theory-boundary-ill-posed%22%20in%3Abody) |
 | `thm:purged-cv-independence` Purged cross-validation: σ-algebra independence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apurged-cv-independence%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |

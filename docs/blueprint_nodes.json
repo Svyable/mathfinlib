@@ -179,7 +179,10 @@
   "label": "thm:dcf-ftap-integrable",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/MarketPricing.lean"},
- {"uses": ["thm:propagator-no-arbitrage", "thm:kyle-equilibrium"],
+ {"uses":
+  ["def:propagator-impact-cost",
+   "thm:propagator-no-arbitrage",
+   "thm:kyle-equilibrium"],
   "title":
   "Kyle's equilibrium slope, as a constant propagator, admits no price manipulation",
   "text":
@@ -190,8 +193,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kyle-permanent-impact-no-manipulation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/KylePropagator.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/KylePropagator.lean"},
  {"uses":
   ["def:quantile", "def:standard-normal-cdf", "def:merton-default-probability"],
   "title": "The one-factor credit portfolio is Merton's",
@@ -2908,6 +2910,17 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/CIRRiccati.lean"},
  {"uses": [],
+  "title": "Transient price impact of a finite order schedule",
+  "text":
+  "Given signed trades $x_i$ at dates $t_i$ and a decay kernel $G$, the\n  impact cost sums the cost of the earlier trades' residual price impact on each trade\n  and half that trade's own instantaneous impact:\n  $\\sum_i x_i\\big(\\sum_{t_j<t_i} G(t_i-t_j)x_j + G(0)x_i/2\\big)$.",
+  "name": "MathFinLib.Propagator.impactCost",
+  "module": "MathFinLib.Markets.Execution.PropagatorNoManipulation",
+  "line": 92,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:propagator-impact-cost",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorNoManipulation.lean"},
+ {"uses": ["def:propagator-impact-cost"],
   "title":
   "Transient-impact propagator: no price manipulation iff positive semidefinite",
   "text":
@@ -2918,8 +2931,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:propagator-no-arbitrage",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorNoManipulation.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorNoManipulation.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
   "title": "A stationary log portfolio is the numéraire portfolio, one period",
   "text":

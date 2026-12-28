@@ -7747,10 +7747,10 @@
     },
     "mf-optimal-parallel-pool-route": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-27",
-      "elapsed_s": 43.3,
-      "input_hash": "00ccee8859166b79b99497e3e7f43ab6c9607c2f6897693f6cbabe636fe7ed51",
-      "verified_at_commit": "eeb9d4c82"
+      "date": "2026-12-28",
+      "elapsed_s": 12.5,
+      "input_hash": "da23cace894a0dad1e01af603fe5a09b591e019ee6a497cd0183228a24fb37f7",
+      "verified_at_commit": "ee53ec9"
     },
     "mf-optional-decomposition-continuous": {
       "benchmark_file": "no_arbitrage.json",
@@ -7810,10 +7810,10 @@
     },
     "mf-parallel-pool-marked-routing": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-27",
-      "elapsed_s": 46.5,
-      "input_hash": "3f9ad13d6d2d1a48f9d20fa6d6bdb7769dc2a3926ce8a4c4192ec31e745e19df",
-      "verified_at_commit": "eeb9d4c82"
+      "date": "2026-12-28",
+      "elapsed_s": 1.6,
+      "input_hash": "6ead5540f5d8e46134373f9b19a67d6a2ea54a49fd63b022baf02afa9b8a81ab",
+      "verified_at_commit": "ee53ec9"
     },
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",

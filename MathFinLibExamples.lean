@@ -28,7 +28,6 @@ public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
-public import MathFinLibExamples.Applications.ConsumptionBudget
 public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.ConvertibleForcedConversion

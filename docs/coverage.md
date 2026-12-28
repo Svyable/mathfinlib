@@ -360,7 +360,7 @@ For a prescribed nonnegative consumption stream and bequest in a discrete-time a
 market, [the budget theorem](../MathFinLib/Choice/Utility/ConsumptionBudget.lean) funds the
 stream with one predictable strategy and keeps discounted wealth nonnegative after each
 withdrawal. The initial capital must cover the total discounted liability under every
-equivalent martingale measure that integrates it. [An incomplete-market example](../MathFinLibExamples/Applications/ConsumptionBudget.lean)
+equivalent martingale measure that integrates it. [An incomplete-market example](../MathFinLibExamples/Applications/Attainability.lean)
 has minimum capital `5/2`, with every equivalent martingale measure valuing the liability
 strictly below that amount.
 

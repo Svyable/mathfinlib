@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# The price range of a call on a three-state stock
+# Pricing and funding in a three-state market
 
 A discounted stock trades at 1 today and ends at 0, 1, or 2. For any full-support reference law,
 the possible martingale prices of the strike-1 call form the interval (0, 1/2). The lower and
@@ -22,6 +22,11 @@ Cash and stock fail the local spanning test at the initial node. The straddle ad
 independent payoff, and the three successor vectors of the stock and straddle are affinely
 independent. The local completeness theorem then gives a predictable hedge for every terminal
 payoff, financed at its expectation under the law with masses `(1/4, 1/2, 1/4)`.
+
+With stock and cash alone, consider consuming one now and the strike-one call payoff at
+date one, at zero interest, and leaving at least one as bequest. The budget theorem gives
+`5/2` as the least initial capital. Every equivalent martingale measure values the plan
+strictly below that amount.
 
 The prices are illustrative. The market has one trading period and frictionless trading in cash
 and the quoted instruments. The example imports the public library umbrella.
@@ -293,5 +298,81 @@ theorem threeState_straddle_replication {P : Measure (Fin 3)} [IsProbabilityMeas
     ring
   rw [hprice] at he
   exact ⟨g, hg, (ae_iff_forall_of_singleton_ne_zero fun i ↦ (hP i).ne').mp he⟩
+
+section Consumption
+
+open DCF
+
+local notation "𝓕" => Filtration.twoStep (Fin 3)
+
+/-- One unit today and the strike-one call payoff at the end of the trading period. -/
+noncomputable def withdrawal (t : ℕ) (ω : Fin 3) : ℝ :=
+  if t = 0 then 1 else callPayoff ω
+
+private theorem total_liability (ω : Fin 3) :
+    discountedPayments (fun _ ↦ 0) withdrawal 1 ω + 1 = 2 + callPayoff ω := by
+  have hd (n : ℕ) : discountDenom (fun _ ↦ 0) 0 n = 1 := by
+    rw [discountDenom_zero_eq_pow (fun _ _ ↦ rfl)]
+    norm_num
+  calc
+    _ = 1 + callPayoff ω + 1 := by
+      norm_num [discountedPayments, Finset.sum_range_succ, withdrawal, hd]
+    _ = _ := by ring
+
+/-- Five halves is necessary and sufficient to consume the two withdrawals without
+negative wealth and leave a bequest of at least one. -/
+theorem withdrawal_and_bequest_financeable_iff {P : Measure (Fin 3)} [IsProbabilityMeasure P]
+    (hP : ∀ ω, 0 < P {ω}) (x : ℝ) :
+    (∃ φ : ℕ → Fin 3 → ℝ, (∀ t < 1, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧
+      (∀ n ≤ 1, 0 ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ stock n ω -
+        discountedPayments (fun _ ↦ 0) withdrawal n ω) ∧
+      (fun _ ↦ (1 : ℝ)) ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ stock 1 ω -
+        discountedPayments (fun _ ↦ 0) withdrawal 1 ω) ↔ 5 / 2 ≤ x := by
+  have hrange := threeState_call_priceRange hP
+  obtain ⟨Q₀, hQ₀, -⟩ := exists_call_emm hP (p := 1 / 4) (by norm_num [Set.mem_Ioo])
+  have hc (i : ℕ) : Measurable[𝓕 i] (withdrawal i) := by
+    by_cases hi : i = 0
+    · subst i
+      change Measurable[𝓕 0] (fun _ : Fin 3 ↦ (1 : ℝ))
+      exact measurable_const
+    · rw [Filtration.twoStep_of_ne_zero hi]
+      exact measurable_of_finite _
+  have hc₀ : ∀ᵐ ω ∂P, ∀ i ≤ (1 : ℕ), 0 ≤ withdrawal i ω :=
+    ae_of_all P fun ω i _ ↦ by
+      by_cases hi : i = 0 <;> simp [withdrawal, hi, callPayoff]
+  have hprice (Q : Measure (Fin 3)) (hQ : IsEMM 𝓕 P stock 1 Q) :
+      (∫ ω, (discountedPayments (fun _ ↦ 0) withdrawal 1 + (fun _ : Fin 3 ↦ (1 : ℝ))) ω ∂Q) =
+        2 + ∫ ω, callPayoff ω ∂Q := by
+    have := hQ.isProb
+    change (∫ ω, discountedPayments (fun _ ↦ 0) withdrawal 1 ω + 1 ∂Q) = _
+    rw [integral_congr_ae (ae_of_all Q total_liability),
+      integral_add (integrable_const _) Integrable.of_finite]
+    simp
+  refine (exists_solvent_consumption_iff_forall_integral_le (x := x)
+    (fun _ hj ↦ hQ₀.adapted hj) hQ₀.noArbitrage (fun _ _ ↦ by norm_num)
+    (fun i _ ↦ hc i) hc₀ measurable_const
+    (ae_of_all _ fun _ ↦ zero_le_one)).trans ?_
+  constructor
+  · intro h
+    have hne : (emmPriceRange 𝓕 P stock 1 callPayoff).Nonempty :=
+      ⟨_, ⟨Q₀, hQ₀, rfl⟩⟩
+    have hsup : sSup (emmPriceRange 𝓕 P stock 1 callPayoff)
+        ≤ x - 2 := by
+      refine csSup_le hne ?_
+      rintro _ ⟨Q, hQ, rfl⟩
+      have := hQ.isProb
+      have hle := h Q hQ Integrable.of_finite
+      rw [hprice Q hQ] at hle
+      linarith
+    rw [(threeState_call_checked hP).2.2.2] at hsup
+    linarith
+  · intro hx Q hQ _
+    rw [hprice Q hQ]
+    have hp : (∫ ω, callPayoff ω ∂Q) ∈
+        emmPriceRange 𝓕 P stock 1 callPayoff := ⟨Q, hQ, rfl⟩
+    rw [hrange] at hp
+    linarith [hp.2]
+
+end Consumption
 
 end MathFinLib.Examples.Attainability

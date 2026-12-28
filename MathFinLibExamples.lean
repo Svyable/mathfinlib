@@ -97,6 +97,7 @@ public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
 public import MathFinLibExamples.Applications.OrderFlow
+public import MathFinLibExamples.Applications.ParallelPoolRouting
 public import MathFinLibExamples.Applications.PathwiseDelta
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
@@ -109,6 +110,7 @@ public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
+public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
@@ -128,6 +130,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TiedScenarios
+public import MathFinLibExamples.Applications.TwoDateCallCalibration
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoEngines
@@ -153,6 +156,7 @@ public import MathFinLibExamples.Applications.CrashInsurance
 public import MathFinLibExamples.Applications.CreditLineTarget
 public import MathFinLibExamples.Applications.DefaultCompensator
 public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.GeometricMeanPortfolio
 public import MathFinLibExamples.Applications.GridTimeSteps
 public import MathFinLibExamples.Applications.GrowthBenchmark
 public import MathFinLibExamples.Applications.LimitsOfPortfolios

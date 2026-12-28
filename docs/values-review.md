@@ -139,6 +139,41 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-27 — corpus 1619, modules 1916 — admissible trading, two-date quotes, routing and growth
+
+Three independent reviewers traced the finance statements, their upstream dependencies and
+the worked application proofs.
+
+- **First principles and scope.** The put lower bound stops an arbitrary admissible gain at
+  exercise. The attaining gain comes from the existing Brownian hedge and divides by the
+  nonvanishing discounted stock volatility. The robust theorem takes the laws and the raw
+  filtration as inputs to aggregation, then transports stopping times, values and
+  supermartingales to the family completion for optional decomposition.
+- **Architecture and clarity.** An exercise-history row preserves its shadow-stock moment.
+  The same affine-cell inequalities serve at each date and the original one-date constructors
+  remain available. Lee's adaptive sale has zero mean conditional on the first-date information.
+- **Coherence and economy.** The certificate uses Mathlib's fiberwise sum identity.
+  The portfolio correction uses the finite-variation part of the existing Itô formula.
+  The continuous exponential and product rule convert the additive gain to the multiplicative gain.
+- **Register and mathematical elegance.** The tangent gap is a positive multiple of the
+  squared difference in pool input. Summing this inequality proves uniqueness and handles idle
+  pools through the bound on their marginal output. The small and large orders deliver 15 and
+  100 tokens in the contract marking API.
+- **Mathematical substance and public use.** The geometric-mean client proves each stock
+  position is half the wealth from the actual predictable holdings. The quote client
+  uses the joint calibration equivalence and prices two calls inside their quoted intervals.
+
+### Next work in order
+
+1. Apply the completed-market hedge to a continuous model with multiple equivalent local pricing
+   laws and quantify the resulting no-arbitrage interval for a concrete exercise claim. [#1128]
+2. Extend the two-date constraints to prefix trees of arbitrary finite depth and derive a
+   dual infeasibility certificate that accounts for strictly positive shadow stock. [#1424]
+3. Express the two-asset geometric-mean correction in quadratic variation and give a concrete
+   outperformance threshold. [#1144]
+4. The full admissible put minimum is established in the null-augmented Brownian filtration with
+   zero dividends. [done: `americanPut_isLeast_admissible_stock_hedge`]
+
 ## 2026-12-27 — corpus 1612, modules 1911 — trading through exercise, market weights and DeFi settlement
 
 Three reviewers traced the stopping, quote and portfolio proofs and the public contract clients.

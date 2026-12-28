@@ -822,6 +822,13 @@
       "input_hash": "a943c6b068642aa2c475ab020a6db3f4513202d274998d36e0f76c6bcf295e84",
       "verified_at_commit": "32c8330"
     },
+    "mf-american-put-admissible-stock-hedge": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-27",
+      "elapsed_s": 130.5,
+      "input_hash": "4cba9ee751dd9e422a95e14a9e45fb18c14da184697e1c9a7dae6eecf963771f",
+      "verified_at_commit": "eeb9d4c82"
+    },
     "mf-american-put-ae-horizon-invariance": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-25",
@@ -4752,9 +4759,9 @@
     "mf-finite-calibration-positive-shadow": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-27",
-      "elapsed_s": 24.5,
-      "input_hash": "51b9b1466acd3fee55965eea6bd7892193637d06678ba1260ea870cf88f908d0",
-      "verified_at_commit": "b7501849a"
+      "elapsed_s": 43.9,
+      "input_hash": "0713d3d2acf1f012cd601722cd3014fb400b9b9f204d0e230de9496f16c2c020",
+      "verified_at_commit": "eeb9d4c82"
     },
     "mf-finite-complete-log-optimal-formula": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -4930,6 +4937,13 @@
       "elapsed_s": 2.4,
       "input_hash": "7d61a922a00a2bc464841a063f580d18c0e2ab306d7f30689631ca017a414317",
       "verified_at_commit": "32c8330"
+    },
+    "mf-finite-two-maturity-calibration": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-27",
+      "elapsed_s": 33.3,
+      "input_hash": "9e7775665a9c28168e75c08d3547ec575e41b4e4fa9721cf4897aa08cc3cabf8",
+      "verified_at_commit": "eeb9d4c82"
     },
     "mf-finite-utility-attained-dual": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6611,6 +6625,13 @@
       "input_hash": "2655aee6e5349d3ea3e2176d40197195f6f6d0ae6962996f3514d143e4ed05b4",
       "verified_at_commit": "9995805"
     },
+    "mf-lee-no-two-date-certificate": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-27",
+      "elapsed_s": 49.3,
+      "input_hash": "0e1df117a2da6346dec638a6b5c10ba70dcbd4f69c2da185f6c74d9fd96eaca0",
+      "verified_at_commit": "eeb9d4c82"
+    },
     "mf-level-payment-balance-annuity": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-26",
@@ -7507,6 +7528,13 @@
       "input_hash": "3d5740b34cbec18ad04d2963e709cf10298a980beb997e67cc17076556e7f9ee",
       "verified_at_commit": "4323d24"
     },
+    "mf-multiplicative-portfolio-master-equation": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-27",
+      "elapsed_s": 63.2,
+      "input_hash": "06d2033c574b8719ecb6584e43a2d00405f02c36c72dc78aa1b89be46df33414",
+      "verified_at_commit": "eeb9d4c82"
+    },
     "mf-natural-cubic-spline-exists-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-22",
@@ -7717,6 +7745,13 @@
       "input_hash": "913870df0a3a57ba24c562539535c9e6838a31535e68022c25dc5a1b29898677",
       "verified_at_commit": "1b026f4ed"
     },
+    "mf-optimal-parallel-pool-route": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-28",
+      "elapsed_s": 12.5,
+      "input_hash": "da23cace894a0dad1e01af603fe5a09b591e019ee6a497cd0183228a24fb37f7",
+      "verified_at_commit": "ee53ec9"
+    },
     "mf-optional-decomposition-continuous": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-26",
@@ -7772,6 +7807,13 @@
       "elapsed_s": 5.0,
       "input_hash": "e080e2250238f9176f47be72d0dfac7bea9a4cac24ec03b135b01cc163295272",
       "verified_at_commit": "2a155ab26"
+    },
+    "mf-parallel-pool-marked-routing": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-28",
+      "elapsed_s": 1.6,
+      "input_hash": "6ead5540f5d8e46134373f9b19a67d6a2ea54a49fd63b022baf02afa9b8a81ab",
+      "verified_at_commit": "ee53ec9"
     },
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",
@@ -8178,6 +8220,13 @@
       "elapsed_s": 1.9,
       "input_hash": "be3fbf0bdbfa5d25b15a17cf84121590a2717a8f7fc3e1a89cdac43bd7cc9fe6",
       "verified_at_commit": "9995805"
+    },
+    "mf-robust-american-admissible-hedge": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-27",
+      "elapsed_s": 57.5,
+      "input_hash": "e065aaaebb552fc5b6fd1fb3c6735adcc198079dc61be6d32388a95f73c489f6",
+      "verified_at_commit": "eeb9d4c82"
     },
     "mf-robust-american-price": {
       "benchmark_file": "american_options.json",

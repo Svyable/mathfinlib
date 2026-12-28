@@ -3026,6 +3026,46 @@
         "formalization_status": "full",
         "formalization_scope": "The explicit quote inequalities and the contradiction use the selected normalization. The theorem quantifies over all probability spaces and integrable fixings satisfying the stated bounds."
       }
+    },
+    {
+      "id": "mf-finite-two-maturity-calibration",
+      "name": "Exact Finite Two-Maturity Quote Calibration",
+      "domain": "mathematical_finance",
+      "description": "A finite two-date shadow-stock tree fits the call sheets and the initial stock quote exactly when a pair-of-exercise-patterns certificate exists with the prescribed first and second moments and row-wise conservation of the shadow moment.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.TwoMaturityCalibration\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.BidAskCalls\nvariable {ι₁ ι₂ : Type} [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]\n  {K₁ bid₁ ask₁ : ι₁ → ℝ} {K₂ bid₂ ask₂ : ι₂ → ℝ} {ε sb sa : ℝ}\n\ntheorem finite_two_maturity_calibration_iff_benchmark :\n    (∃ (α β : Type) (_ : Fintype α) (_ : Fintype β) (_ : DecidableEq β)\n      (parent : α → β) (p x₂ y₂ : α → ℝ) (x₁ y₁ : β → ℝ),\n      FitsTwoDates K₁ bid₁ ask₁ K₂ bid₂ ask₂ ε sb sa parent p x₂ y₂ x₁ y₁) ↔\n      ∃ p u₂ v₂ u₁ v₁, TwoDateCertificate K₁ bid₁ ask₁ K₂ bid₂ ask₂ ε sb sa p u₂ v₂ u₁ v₁ :=\n  MathFinLib.BidAskCalls.finite_two_maturity_calibration_iff\n"
+      },
+      "metadata": {
+        "reference": "GerholdGulum2020",
+        "citations": [
+          {
+            "key": "GerholdGulum2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Unit numéraire with finite dates, finitely many strikes at each date, a common spread bound and strictly positive shadows at positive-mass states."
+      }
+    },
+    {
+      "id": "mf-lee-no-two-date-certificate",
+      "name": "Lee's Joint Quote Sheet Has No Two-Date Certificate",
+      "domain": "mathematical_finance",
+      "description": "For positive spread width, Lee's two-date sheet has no exercise-history certificate. The conditional stock sale preserves expected value and gives the contradiction with the quoted call and stock intervals.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.TwoMaturityCalibration\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.BidAskCalls\nvariable {ι₁ ι₂ : Type} [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]\n  {K₁ bid₁ ask₁ : ι₁ → ℝ} {K₂ bid₂ ask₂ : ι₂ → ℝ} {ε sb sa : ℝ}\n\ntheorem lee_no_two_date_certificate_benchmark (hε : 0 < ε) :\n    ¬ ∃ p u₂ v₂ u₁ v₁, TwoDateCertificate\n      (fun _ : Unit ↦ 3*ε) (fun _ ↦ 499*ε/100) (fun _ ↦ 501*ε/100)\n      (fun _ : Unit ↦ 5*ε) (fun _ ↦ 199*ε/100) (fun _ ↦ 201*ε/100)\n      ε (599*ε/100) (601*ε/100) p u₂ v₂ u₁ v₁ :=\n  MathFinLib.BidAskCalls.lee_no_two_date_certificate hε\n"
+      },
+      "metadata": {
+        "reference": "LeeBidAsk2026",
+        "citations": [
+          {
+            "key": "LeeBidAsk2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The quotes are the executable intervals in the statement. The result excludes a positive finite two-date model with a unit numéraire."
+      }
     }
   ]
 }

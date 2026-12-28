@@ -439,6 +439,7 @@ graph TD
   crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   crrPathLimit["The path of the binomial tree converges to geometric Brownian motion"]:::proved
   cvaIsPrice["CVA is the price of the default loss"]:::proved
+  dcfContinuousWacc["Continuous-time WACC valuation under market-value financing"]:::proved
   dcfDeflatedTransversality["Fixed-measure DCF uniqueness under transversality"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
@@ -2029,6 +2030,10 @@ graph TD
   contractValue --> cvaIsPrice
   market --> cvaIsPrice
   pricingFunctional --> cvaIsPrice
+  brownianMotion --> dcfContinuousWacc
+  emm --> dcfContinuousWacc
+  filteredBrownianMotion --> dcfContinuousWacc
+  exponentialMartingaleIndependentIncrements --> dcfContinuousWacc
   dcfDiscountDenominator --> dcfDeflatedTransversality
   riskNeutralTransversality --> dcfDeflatedTransversality
   dcfFiniteContinuation --> dcfDeflatedTransversality
@@ -7396,6 +7401,7 @@ graph TD
 | `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:crr-path-limit` The path of the binomial tree converges to geometric Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-path-limit%22%20in%3Abody) |
 | `thm:cva-is-price` CVA is the price of the default loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
+| `thm:dcf-continuous-wacc` Continuous-time WACC valuation under market-value financing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-continuous-wacc%22%20in%3Abody) |
 | `thm:dcf-deflated-transversality` Fixed-measure DCF uniqueness under transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-deflated-transversality%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |

@@ -4077,6 +4077,13 @@
       "input_hash": "5473c8dccf24f03f8ea674d501ce2c0a01fde921010e7b9a75de14d6f6742c0e",
       "verified_at_commit": "9995805"
     },
+    "mf-dcf-continuous-gbm-wacc": {
+      "benchmark_file": "dcf.json",
+      "date": "2026-12-28",
+      "elapsed_s": 2.9,
+      "input_hash": "e302f1d139dc1893f925ad08e849b9ac27e06c8c1a4eb9ba7f9d32bb95c2cca8",
+      "verified_at_commit": "a86159b02"
+    },
     "mf-dcf-cutoff-schedule-value": {
       "benchmark_file": "dcf.json",
       "date": "2026-12-26",

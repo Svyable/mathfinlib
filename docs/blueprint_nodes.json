@@ -14149,4 +14149,20 @@
   "latexEnv": "theorem",
   "label": "thm:ito-formula-predictable-coefficients",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean"},
+ {"uses":
+  ["def:emm",
+   "def:filtered-brownian-motion",
+   "def:brownian-motion",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Continuous-time WACC valuation under market-value financing",
+  "text":
+  "Let the unlevered firm value follow a geometric Brownian motion\n  under $P$ with constant relative drift $\\mu$ and constant payout yield $d$. The\n  levered firm maintains a constant debt ratio $l$ and pays the unlevered cash flow\n  plus $\\tau r l V_s^L$ per unit of time, with constant tax rate $\\tau$ and risk-free\n  rate $r$. Assume a common liquidation payment at $T$, a common equivalent martingale\n  measure for both discounted gains processes, and the stated integrability and\n  conditional expectation version hypotheses. At each fixed $t \\le T$, the levered\n  value almost surely equals the conditional expected unlevered cash flows and\n  liquidation payment under $P$ discounted to $t$ at $\\mu+d-\\tau r l$.",
+  "name": "MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains",
+  "module": "MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP",
+  "line": 698,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-continuous-wacc",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean"}]

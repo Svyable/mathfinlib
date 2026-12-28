@@ -325,6 +325,7 @@ import MathFinLib.Pricing.DCF.MarketPricing
 import MathFinLib.Pricing.DCF.ContinuationValue
 import MathFinLib.Pricing.DCF.DeflatedTransversality
 import MathFinLib.Pricing.DCF.AdjustmentFormulas
+import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP
 import MathFinLib.Pricing.ForwardMeasure
 import MathFinLib.Pricing.Market
 import MathFinLib.Pricing.MonteCarlo
@@ -3085,6 +3086,19 @@ attribute [blueprint "thm:dcf-miles-ezzell"
   cost of capital determines WACC by the Miles–Ezzell adjustment. The Lean declaration
   gives the forward implication. -/)]
   MathFinLib.DCF.milesEzzell_from_unlevered
+
+attribute [blueprint "thm:dcf-continuous-wacc"
+  (title := "Continuous-time WACC valuation under market-value financing")
+  (statement := /-- Let the unlevered firm value follow a geometric Brownian motion
+  under $P$ with constant relative drift $\mu$ and constant payout yield $d$. The
+  levered firm maintains a constant debt ratio $l$ and pays the unlevered cash flow
+  plus $\tau r l V_s^L$ per unit of time, with constant tax rate $\tau$ and risk-free
+  rate $r$. Assume a common liquidation payment at $T$, a common equivalent martingale
+  measure for both discounted gains processes, and the stated integrability and
+  conditional expectation version hypotheses. At each fixed $t \le T$, the levered
+  value almost surely equals the conditional expected unlevered cash flows and
+  liquidation payment under $P$ discounted to $t$ at $\mu+d-\tau r l$. -/)]
+  MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")

@@ -62,12 +62,6 @@ private theorem atom_measurable [Countable Ω] (a : FiltrationAtom 𝓕 t) :
   rw [← atomOf_rep a]
   exact @MeasurableSet.measurableAtom_of_countable Ω (𝓕 t) _ _
 
-private theorem atoms_disjoint :
-    Pairwise (Disjoint on (Subtype.val : FiltrationAtom 𝓕 t → Set Ω)) := by
-  intro a b hab
-  refine Set.disjoint_left.mpr fun ω ha hb ↦ hab ?_
-  exact ((mem_iff_atomOf_eq a).mp ha).symm.trans ((mem_iff_atomOf_eq b).mp hb)
-
 private theorem iUnion_atoms : (⋃ a : FiltrationAtom 𝓕 t, a.1) = univ :=
   eq_univ_of_forall fun ω ↦ mem_iUnion.mpr ⟨atomOf 𝓕 t ω, mem_atomOf⟩
 
@@ -90,7 +84,7 @@ theorem restrict_pasteAt_atom (P : Measure Ω) (Q : FiltrationAtom 𝓕 t → Me
   · simp only [ProbabilityTheory.cond, Measure.restrict_smul,
       Measure.restrict_restrict_of_subset Subset.rfl]
   · intro b hb
-    have hdis : Disjoint a.1 b.1 := atoms_disjoint hb.symm
+    have hdis : Disjoint a.1 b.1 := FiltrationAtom.pairwise_disjoint hb.symm
     simp [ProbabilityTheory.cond, Measure.restrict_smul, Measure.restrict_restrict ha,
       Set.disjoint_iff_inter_eq_empty.mp hdis]
 
@@ -99,14 +93,15 @@ theorem isProbabilityMeasure_pasteAt (P : Measure Ω) [IsProbabilityMeasure P]
     (hp : ∀ a, Q a a.1 ≠ 0) : IsProbabilityMeasure (pasteAt 𝓕 t P Q) := by
   constructor
   have hm (a : FiltrationAtom 𝓕 t) := 𝓕.le t _ (atom_measurable a)
-  rw [← iUnion_atoms (𝓕 := 𝓕) (t := t), measure_iUnion atoms_disjoint hm]
+  rw [← iUnion_atoms (𝓕 := 𝓕) (t := t),
+    measure_iUnion FiltrationAtom.pairwise_disjoint hm]
   have hn (a : FiltrationAtom 𝓕 t) : pasteAt 𝓕 t P Q a.1 = P a.1 := by
     have := hQ a
     have := ProbabilityTheory.cond_isProbabilityMeasure (hp a)
     rw [← Measure.restrict_apply_univ, restrict_pasteAt_atom, smul_apply,
       measure_univ, smul_eq_mul, mul_one]
   simp_rw [hn]
-  rw [← measure_iUnion atoms_disjoint hm, iUnion_atoms, measure_univ]
+  rw [← measure_iUnion FiltrationAtom.pairwise_disjoint hm, iUnion_atoms, measure_univ]
 
 /-- A paste of full-support continuation laws onto a full-support base law keeps full support. -/
 theorem pasteAt_pos_singletons (P : Measure Ω) (hP : ∀ x, 0 < P {x})
@@ -129,7 +124,8 @@ theorem pasteAt_self (P : Measure Ω) [IsFiniteMeasure P]
     rw [ProbabilityTheory.cond, smul_smul, ENNReal.mul_inv_cancel (hp a) (measure_ne_top P _),
       one_smul]
   simp_rw [pasteAt, h]
-  rw [← Measure.restrict_iUnion atoms_disjoint (fun a ↦ 𝓕.le t _ (atom_measurable a)),
+  rw [← Measure.restrict_iUnion FiltrationAtom.pairwise_disjoint
+      (fun a ↦ 𝓕.le t _ (atom_measurable a)),
     iUnion_atoms, Measure.restrict_univ]
 
 variable [MeasurableSingletonClass Ω]
@@ -163,7 +159,7 @@ theorem setIntegral_pasteAt (P : Measure Ω) [IsProbabilityMeasure P]
     exact ⟨fun ⟨_, hx, _⟩ ↦ hx, fun hx ↦ ⟨atomOf 𝓕 t x, hx, mem_atomOf⟩⟩
   have hm (a) : MeasurableSet (part a) := 𝓕.le t _ (hE.inter (atom_measurable a))
   have hd : Pairwise (Disjoint on part) :=
-    fun a b hab ↦ (atoms_disjoint hab).mono inter_subset_right inter_subset_right
+    fun a b hab ↦ (FiltrationAtom.pairwise_disjoint hab).mono inter_subset_right inter_subset_right
   have hpart (μ : Measure Ω) [IsFiniteMeasure μ] (f : Ω → ℝ) :
       ∫ x in E, f x ∂μ = ∑ a, ∫ x in part a, f x ∂μ := by
     rw [← he]

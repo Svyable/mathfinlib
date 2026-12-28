@@ -9983,6 +9983,17 @@
   "label": "def:all-martingale-laws",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean"},
+ {"uses": ["def:coherent-risk-measure"],
+  "title": "Atomwise pasting makes finite conditional capital time consistent",
+  "text":
+  "For a nonempty set of full-support probability laws on a finite space,\n  conditional upper risk is the supremum of the conditional losses on each information atom.\n  If the set is closed under atomwise pasting of its continuation laws, evaluating the risk of\n  a later capital requirement at an earlier date gives the earlier capital of the original\n  loss.",
+  "name": "MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower",
+  "module": "MathFinLib.Risk.FiniteDynamicRisk",
+  "line": 310,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:finite-conditional-risk-tower",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteDynamicRisk.lean"},
  {"uses":
   ["def:quantile",
    "def:call-transform",
@@ -10018,17 +10029,6 @@
   "label": "thm:ito-tanaka-meyer",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalTime/ItoTanaka.lean"},
- {"uses": ["def:coherent-risk-measure"],
-  "title": "Atomwise pasting makes finite conditional capital time consistent",
-  "text":
-  "For a nonempty set of full-support probability laws on a finite space,\n  conditional upper risk is the supremum of the conditional losses on each information atom.\n  If the set is closed under atomwise pasting of its continuation laws, evaluating the risk of\n  a later capital requirement at an earlier date gives the earlier capital of the original\n  loss.",
-  "name": "MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower",
-  "module": "MathFinLib.Risk.FiniteDynamicRisk",
-  "line": 314,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:finite-conditional-risk-tower",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteDynamicRisk.lean"},
  {"uses": ["def:local-martingale"],
   "title": "Predictable compensator",
   "text":

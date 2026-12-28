@@ -26,6 +26,7 @@ of the node, and the conditional expectation is the average over the atom.
 
 * `MathFinLib.apply_eq_of_mem_atomOf`: adapted values are constant on atoms.
 * `MathFinLib.stronglyMeasurable_atomOf`: functions of the node are adapted.
+* `MathFinLib.FiltrationAtom.pairwise_disjoint`: distinct nodes at one date are disjoint.
 * `MathFinLib.ae_eq_iff_eq_of_pos_atoms` upgrades almost-sure equality between two observable
   functions to pointwise equality when each atom has positive mass.
 * `MathFinLib.measureReal_atomOf_mul_condExp`: conditional expectation as an average.
@@ -104,6 +105,13 @@ theorem mem_iff_atomOf_eq (a : FiltrationAtom 𝓕 t) : ω ∈ a.1 ↔ atomOf �
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ mem_atomOf⟩
   rw [← atomOf_rep a] at h ⊢
   exact atomOf_eq_of_mem h
+
+/-- Distinct atoms of the information at one date are disjoint. -/
+theorem FiltrationAtom.pairwise_disjoint :
+    Pairwise (Function.onFun Disjoint (Subtype.val : FiltrationAtom 𝓕 t → Set Ω)) := by
+  intro a b hab
+  refine Set.disjoint_left.mpr fun ω ha hb ↦ hab ?_
+  exact ((mem_iff_atomOf_eq a).mp ha).symm.trans ((mem_iff_atomOf_eq b).mp hb)
 
 /-- An earlier atom is constant on a later one. -/
 theorem atomOf_eq_of_mem_of_le [Countable Ω] (hst : s ≤ t)

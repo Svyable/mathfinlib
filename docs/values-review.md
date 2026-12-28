@@ -156,6 +156,7 @@ theorems within three statement hops of pricing. The count beyond three goes fro
 - **Coherence and architecture.** The conditional quadratic payment result uses the established
   Galtchouk–Kunita–Watanabe decomposition and the market's discounted ex-dividend value. The
   finite drift result uses the martingale transform and backward conditional regression.
+  The finite-risk recursion uses the shared disjointness theorem for filtration atoms.
   The basket calculation instantiates the existing CDS contract and survival law. Two product
   laws with the same individual default distributions give different grid spreads.
 - **Idiom and elegance.** One conditional Pythagorean identity yields both risk minimization and

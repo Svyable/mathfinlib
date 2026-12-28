@@ -186,6 +186,7 @@ variable [Finite Ω] [MeasurableSingletonClass Ω]
   {P Q : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℕ mΩ}
   {S : ℕ → Ω → F} {T : ℕ} {H : Ω → ℝ} {L : ℝ → ℝ} {d : ℝ≥0 ≃o ℝ≥0} {x : ℝ}
 
+omit [IsProbabilityMeasure P] in
 private theorem IsCompleteMarket.exists_funded_payoff
     (hC : IsCompleteMarket 𝓕 P S T) (hQ : IsEMM 𝓕 P S T Q) (hT : 𝓕 T = mΩ)
     {V : Ω → ℝ} (hV : ∀ ω, 0 ≤ V ω) (hVcost : (∫ ω, V ω ∂Q) = x) :

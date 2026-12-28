@@ -16,6 +16,11 @@ The fair-coin stock starts at five and ends at eight or two. The strike-three pu
 half, while the trader has only one quarter. With quadratic shortfall loss, the efficient
 strategy pays one half in the down state and zero in the up state.
 
+## Main definitions
+
+* `stock` gives the one-period discounted stock price.
+* `claim` is the payoff of the strike-three put.
+
 ## Main results
 
 * `efficientPut` extracts the funded optimizer and computes its terminal payment and loss.
@@ -45,18 +50,18 @@ def stock (n : ℕ) (ω : Bool) : ℝ := if n = 0 then 5 else FairCoin.stockValu
 /-- The strike-three put pays one only when the stock falls. -/
 def claim (ω : Bool) : ℝ := max (3 - stock 1 ω) 0
 
-private def loss (z : ℝ) := z ^ 2 / 2
+private noncomputable def loss (z : ℝ) : ℝ := z ^ 2 / 2
 
 private theorem emm : IsEMM 𝓕 FairCoin.law stock 1 FairCoin.law := by
   refine IsEMM.of_condExp_succ ⟨inferInstance, .rfl, .rfl⟩ (fun n _ ↦ ?_)
     (fun _ _ ↦ Integrable.of_finite) (fun n hn ↦ ?_)
   · by_cases h : n = 0
     · subst n
-      simpa only [stock, if_pos rfl] using
-        (stronglyMeasurable_const : StronglyMeasurable[𝓕 0] fun _ : Bool ↦ (5 : ℝ))
+      change StronglyMeasurable[𝓕 0] (fun _ : Bool ↦ (5 : ℝ))
+      exact stronglyMeasurable_const
     · rw [Filtration.twoStep_of_ne_zero h]
       exact (measurable_of_finite (stock n)).stronglyMeasurable
-  · have hn0 : n = 0 := Nat.eq_zero_of_lt_one hn
+  · have hn0 : n = 0 := by omega
     subst n
     rw [Filtration.twoStep_zero, condExp_bot, FairCoin.integral_eq]
     norm_num [stock, FairCoin.stockValue]
@@ -82,7 +87,7 @@ theorem efficientPut :
     rw [measureReal_def, h] at hmass
     norm_num at hmass
   have hL : ConvexOn ℝ (Ici 0) loss := by
-    simpa only [loss, div_eq_mul_inv, smul_eq_mul, mul_comm] using
+    simpa only [loss, div_eq_mul_inv, smul_eq_mul, mul_comm ((2 : ℝ)⁻¹)] using
       (convexOn_pow (𝕜 := ℝ) 2).smul (by norm_num : 0 ≤ (2 : ℝ)⁻¹)
   have hd (a : ℝ≥0) : HasDerivAt loss ((OrderIso.refl ℝ≥0) a : ℝ) a := by
     convert ((hasDerivAt_id (a : ℝ)).pow 2).div_const 2 using 1
@@ -92,14 +97,15 @@ theorem efficientPut :
     rw [FairCoin.integral_eq]
     norm_num [claim, stock, FairCoin.stockValue]
   obtain ⟨Z, y, -, -, -, hVcost, ⟨φ, hφ, -, hsolvent, hterminal⟩, hbest⟩ :=
-    complete.exists_efficientShortfallHedge emm
+    complete.exists_efficientShortfallHedge (H := claim) emm
       (Filtration.twoStep_of_ne_zero (by decide : (1 : ℕ) ≠ 0)) hP
       (fun _ ↦ le_max_right _ _) hL hd (by norm_num : (0 : ℝ) < 1 / 4)
       (by rw [hcost]; norm_num)
   let V := efficientShortfallPayoff (OrderIso.refl ℝ≥0) claim Z y
   have hVpos (ω : Bool) : 0 ≤ V ω := le_max_right _ _
   have hVsum : V true / 2 + V false / 2 = 1 / 4 := by
-    simpa only [← FairCoin.integral_eq] using hVcost
+    rw [← FairCoin.integral_eq]
+    exact hVcost
   have hvf : V false ≤ 1 / 2 := by linarith [hVpos true]
   have putLoss : (∫ ω, loss (max (claim ω - V ω) 0) ∂FairCoin.law) =
       (1 - V false) ^ 2 / 4 := by

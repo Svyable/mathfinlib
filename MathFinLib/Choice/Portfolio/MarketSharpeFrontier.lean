@@ -113,7 +113,7 @@ theorem IsSignedSDF.isCentringMeasure_withDensity {m : Ω → ℝ} (hm : M.IsSig
   have h := setIntegral_withDensity_ofReal (μ := M.P)
     (measurable_of_finite Z).aestronglyMeasurable
     (fun ω ↦ (hZ ω).le) (fun ω ↦ M.grossReturn i T ω - rf) MeasurableSet.univ
-  simpa only [Measure.restrict_univ, ← Q] using h.trans (by
+  simpa only [Measure.restrict_univ] using h.trans (by
     rw [Measure.restrict_univ]
     change (∫ ω, (M.grossReturn i T ω - rf) * (rf * m ω) ∂M.P) = 0
     have e (ω : Ω) : (M.grossReturn i T ω - rf) * (rf * m ω) =

@@ -17,6 +17,11 @@ or two according to the first coin. The cash account has zero interest. The seco
 digital payoff remains unspanned, even though the minimum-variance signed pricing kernel is
 strictly positive and yields a pricing law.
 
+## Main definitions
+
+* `law` gives the joint law of the two coins.
+* `market` makes the first coin's stock tradable.
+
 ## Main results
 
 * `secondCoin_unspanned` identifies a payoff outside the stock and cash span.

@@ -148,7 +148,9 @@ private theorem expected_log (C : ℕ → Bool → ℝ) (hC : ∀ i ≤ 1, Measu
     rw [FairCoin.integral_eq, hEval i true, hEval i false]
   rw [erealIntegral_congr (ae_of_all _ h), erealIntegral_coe Integrable.of_finite,
     integral_stateLaw _ _ (fun i ↦ (dateWeight_pos i).le) sum_dateWeight, EReal.coe_eq_coe_iff]
-  simp only [Fin.sum_univ_two, dateWeight, hDate]
+  simp only [dateWeight, hDate]
+  change (∑ i : Fin 2, (1 / 2 : ℝ) * (Real.log (C i true) / 2 + Real.log (C i false) / 2)) = _
+  rw [Fin.sum_univ_two]
   change (1 / 2) * (Real.log (C 0 true) / 2 + Real.log (C 0 false) / 2) +
     (1 / 2) * (Real.log (C 1 true) / 2 + Real.log (C 1 false) / 2) = _
   ring

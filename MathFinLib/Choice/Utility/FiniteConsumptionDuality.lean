@@ -62,9 +62,17 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ} {T 
 /-- A consumption date and an atom of the information available on that date. -/
 abbrev Node (𝓕 : Filtration ℕ mΩ) (T : ℕ) := Σ i : Fin (T + 1), FiltrationAtom 𝓕 i
 
-instance : MeasurableSpace (Node 𝓕 T) := ⊤
-
-instance : MeasurableSingletonClass (Node 𝓕 T) := ⟨fun _ ↦ trivial⟩
+instance [Countable Ω] : MeasurableSingletonClass (Node 𝓕 T) where
+  measurableSet_singleton a := by
+    change MeasurableSet[⨅ i : Fin (T + 1),
+      (inferInstance : MeasurableSpace (FiltrationAtom 𝓕 i)).map (Sigma.mk i)] {a}
+    rw [MeasurableSpace.measurableSet_iInf]
+    intro i
+    change MeasurableSet (Sigma.mk i ⁻¹' ({a} : Set (Node 𝓕 T)))
+    have hinj : Function.Injective (Sigma.mk i : FiltrationAtom 𝓕 i → Node 𝓕 T) := by
+      intro b c h
+      simpa using h
+    exact ((Set.countable_singleton a).preimage hinj).measurableSet
 
 instance [Finite Ω] : Finite (Node 𝓕 T) := by
   have (i : Fin (T + 1)) : Finite (FiltrationAtom 𝓕 i) := (Set.finite_range _).to_subtype

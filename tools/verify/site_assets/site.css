@@ -159,7 +159,11 @@ body:has(.hero) { overflow-x: clip; }
 .chooser button { padding: 18px 16px; border-radius: 7px; color: var(--ink-2); }
 .chooser button:hover { background: var(--surface); }
 .chooser [aria-pressed=true] { color: var(--accent-ink); background: var(--hl); }
-.featured.split { display: grid; grid-template-columns: 4fr 6fr; gap: 28px; align-items: start; }
+.featured.split { display: grid; grid-template-columns: minmax(0,4fr) minmax(0,6fr); gap: 28px; align-items: start; }
+/* Constrain the columns on resize even before the media query listener swaps in disclosures. */
+@media (max-width: 800px) {
+  .featured.split { grid-template-columns: minmax(0,1fr); }
+}
 .split .excerpt { padding: 26px 32px; border: 1px solid var(--line); border-radius: 10px; }
 .featured p { font: 440 1.22rem/1.52 var(--serif); }
 .split .excerpt p { margin-top: 0; }

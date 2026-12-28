@@ -12,9 +12,9 @@ public import MathFinLibExamples.Applications.FairCoin
 # Choosing consumption today and tomorrow with a savings account
 
 A household has two units of capital and values the two consumption dates equally by log
-utility. It can use a savings account that doubles between the dates. A fair coin is revealed
-tomorrow, and the account supplies no trading gain in discounted units. A claim on the next
-day's coin is therefore unreplicable.
+utility. Its cash account doubles between dates and is implicit in the discounting. The only
+trading coordinate has constant zero price. A fair coin is revealed tomorrow, and the claim
+on its outcome cannot be replicated.
 
 The finite consumption duality theorem gives an optimal funded plan. The budget bounds the sum
 of current consumption and half of tomorrow's consumption by two. Strict log concavity then
@@ -44,7 +44,7 @@ open DCF FiniteConsumption
 
 local notation "𝓕" => Filtration.twoStep Bool
 
-/-- The only asset in discounted units is constant, so trading adds no discounted gain. -/
+/-- A dummy trading coordinate with zero discounted price. -/
 def prices : ℕ → Bool → ℝ := fun _ _ ↦ 0
 
 /-- The savings account has gross return two in each period. -/
@@ -143,10 +143,14 @@ private theorem expected_log (C : ℕ → Bool → ℝ) (hC : ∀ i ≤ 1, Measu
     extendedUtility_of_pos _ (hpos a.2.rep a.1 (Nat.lt_succ_iff.mp a.1.isLt))
   have hEval (i : Fin 2) (b : Bool) : allocation C (nodeAt 𝓕 i b) = C i b :=
     allocation_nodeAt i (hC i (Nat.lt_succ_iff.mp i.isLt)) b
+  have hDate (i : Fin 2) : (∫ b, Real.log (allocation C (nodeAt 𝓕 i b)) ∂FairCoin.law) =
+      Real.log (C i true) / 2 + Real.log (C i false) / 2 := by
+    rw [FairCoin.integral_eq, hEval i true, hEval i false]
   rw [erealIntegral_congr (ae_of_all _ h), erealIntegral_coe Integrable.of_finite,
     integral_stateLaw _ _ (fun i ↦ (dateWeight_pos i).le) sum_dateWeight, EReal.coe_eq_coe_iff]
-  simp_rw [hEval, Fin.sum_univ_two, dateWeight, FairCoin.integral_eq]
-  norm_num
+  simp only [Fin.sum_univ_two, dateWeight, hDate]
+  change (1 / 2) * (Real.log (C 0 true) / 2 + Real.log (C 0 false) / 2) +
+    (1 / 2) * (Real.log (C 1 true) / 2 + Real.log (C 1 false) / 2) = _
   ring
 
 /-- The funded log-utility optimizer spends one unit now and two tomorrow in both states. -/
@@ -159,7 +163,8 @@ theorem log_optimal_withdrawals :
         (∀ᵐ b ∂FairCoin.law, ∀ i ≤ 1, 0 ≤ C' i b) →
         IsFunded 𝓕 FairCoin.law prices 1 rates 2 C' →
         erealIntegral (stateLaw 𝓕 dateWeight FairCoin.law)
-          (fun a ↦ extendedUtility Real.log (allocation C' a)) ≤ ((Real.log 2 / 2 : ℝ) : EReal) := by
+          (fun a ↦ extendedUtility Real.log (allocation C' a)) ≤
+            ((Real.log 2 / 2 : ℝ) : EReal) := by
   have hr : ∀ j < (1 : ℕ), 0 < 1 + rates j := fun _ _ ↦ by norm_num [rates]
   obtain ⟨-, _, -, -, _, -, -, -, C, hC, hCpos, hfund, -, -, -, hbest⟩ :=
     FiniteConsumption.exists_optimal (r := rates) (w := dateWeight) law_pos

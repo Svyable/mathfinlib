@@ -1846,10 +1846,10 @@
     },
     "mf-bounded-law-complete-mixability": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-26",
-      "elapsed_s": 1.9,
-      "input_hash": "d24ecf85fd1cc1e41a2424ceb6df1786deed7e3d75ad53c6ebc03bc100404980",
-      "verified_at_commit": "38141dc"
+      "date": "2026-12-28",
+      "elapsed_s": 2.6,
+      "input_hash": "d8f94a5c28a7840f13c1981733c2d4d7849b66c3d0a9b77a97e8ba11357b498a",
+      "verified_at_commit": "2a478b03e"
     },
     "mf-box-spread-identity": {
       "benchmark_file": "black_scholes.json",

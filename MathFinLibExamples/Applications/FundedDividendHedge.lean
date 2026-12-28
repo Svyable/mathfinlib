@@ -155,7 +155,8 @@ private theorem independent_successors :
       simp only [prices, PiLp.inner_apply, Fintype.sum_unique, Market.deflatedVector,
         Market.deflated, FairCoin.numeraire_eq, div_one, RCLike.inner_apply, conj_trivial]
       rw [FairCoin.asset_of_one_le le_rfl]
-      cases b <;> (simp [θ, FairCoin.stockValue]; ring)
+      cases b <;> simp [θ, FairCoin.stockValue]
+      ring
     have hind := (affineIndependent_iff_exists_cash_holdings prices).2 hfit
     let e : a.Child ↪ Bool :=
       ⟨fun b ↦ b.1.rep, fun _ _ h ↦ Subtype.ext (FiltrationAtom.rep_injective h)⟩

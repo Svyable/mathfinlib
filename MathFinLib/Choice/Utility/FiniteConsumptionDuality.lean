@@ -155,16 +155,6 @@ private theorem stateLaw_pos_singleton {Q : Measure Ω} {w : Fin (T + 1) → ℝ
   rcases a with ⟨i, v⟩
   simp [nodeAt, atomOf_rep]
 
-private theorem forall_of_ae_of_pos_singleton {α : Type*} {m : MeasurableSpace α} [Countable α]
-    {ν : Measure α} {f : α → Prop} (hν : ∀ a, 0 < ν {a}) (h : ∀ᵐ a ∂ν, f a) : ∀ a, f a :=
-  (ae_iff_forall_of_singleton_ne_zero fun a ↦ (hν a).ne').mp h
-
-private theorem ac_of_pos_singletons {α : Type*} {m : MeasurableSpace α} [Countable α]
-    {μ ν : Measure α} (hν : ∀ a, 0 < ν {a}) : μ ≪ ν := by
-  intro s hs
-  have h : ∀ᵐ a ∂ν, a ∉ s := by simpa [ae_iff] using hs
-  rw [eq_empty_iff_forall_notMem.mpr (forall_of_ae_of_pos_singleton hν h), measure_empty]
-
 section Budget
 
 variable {r : ℕ → ℝ}
@@ -226,10 +216,16 @@ private theorem equiv_pricingLaws (hP : ∀ ω, 0 < P {ω}) (hr : ∀ j < T, 0 <
   rintro _ ⟨Q, hQ, rfl⟩
   have := hQ.isProb
   have hQfull (ω : Ω) : 0 < Q {ω} := pos_iff_ne_zero.mpr fun h ↦ (hP ω).ne' (hQ.ac' h)
+  have hμ (a : Node 𝓕 T) : stateLaw 𝓕 w P {a} ≠ 0 := (stateLaw_pos_singleton hw hP a).ne'
+  have hν (a : Node 𝓕 T) : stateLaw 𝓕 (pricingWeight r) Q {a} ≠ 0 :=
+    (stateLaw_pos_singleton (pricingWeight_pos hr) hQfull a).ne'
+  have hae : ae (stateLaw 𝓕 w P) = ae (stateLaw 𝓕 (pricingWeight r) Q) := by
+    ext s
+    change (∀ᵐ a ∂stateLaw 𝓕 w P, a ∈ s) ↔ (∀ᵐ a ∂stateLaw 𝓕 (pricingWeight r) Q, a ∈ s)
+    rw [ae_iff_forall_of_singleton_ne_zero hμ, ae_iff_forall_of_singleton_ne_zero hν]
   exact ⟨isProbabilityMeasure_stateLaw _ Q (fun i ↦ (pricingWeight_pos hr i).le)
       (sum_pricingWeight hr),
-    ac_of_pos_singletons (stateLaw_pos_singleton hw hP),
-    ac_of_pos_singletons (stateLaw_pos_singleton (pricingWeight_pos hr) hQfull)⟩
+    hae.symm.le.absolutelyContinuous_of_ae, hae.le.absolutelyContinuous_of_ae⟩
 
 /-- A strategy finances the withdrawals if its discounted wealth net of cumulative withdrawals
 is nonnegative at every date. The filtration measures the holdings before each price increment. -/
@@ -270,8 +266,9 @@ theorem isFunded_iff_mem_polar (hP : ∀ ω, 0 < P {ω})
   have hmz : discountMass r T * z = x := by
     dsimp [z]
     field_simp [(discountMass_pos hr).ne']
-  have hg (a : Node 𝓕 T) : 0 ≤ g a := div_nonneg
-    (forall_of_ae_of_pos_singleton hP hC₀ a.2.rep a.1 (Nat.lt_succ_iff.mp a.1.isLt)) hz.le
+  have hCpt := (ae_iff_forall_of_singleton_ne_zero (fun ω ↦ (hP ω).ne')).mp hC₀
+  have hg (a : Node 𝓕 T) : 0 ≤ g a :=
+    div_nonneg (hCpt a.2.rep a.1 (Nat.lt_succ_iff.mp a.1.isLt)) hz.le
   rw [isFunded_iff_integral_le hS hNA hr hC hC₀,
     mem_polarL0_lawDensities_iff (fun Q hQ ↦ by
       have := (heqL Q hQ).isProb
@@ -369,11 +366,13 @@ theorem exists_optimal (hP : ∀ ω, 0 < P {ω}) (hS : ∀ i ≤ T, StronglyMeas
     hAD.exists_optimisers hU hv hz (show y = _ from rfl)
   let c : Node 𝓕 T → ℝ := fun a ↦ z * g a
   let C := withdrawals c
-  have hpos : ∀ a, 0 < c a := forall_of_ae_of_pos_singleton (stateLaw_pos_singleton hw hP) (by
+  have hpos : ∀ a, 0 < c a := by
+    refine (ae_iff_forall_of_singleton_ne_zero (p := fun a ↦ 0 < c a)
+      (fun a ↦ (stateLaw_pos_singleton (𝓕 := 𝓕) hw hP a).ne')).mp ?_
     filter_upwards [hfirst, hZpos] with a ha hZa
     change 0 < z * g a
     rw [ha]
-    exact hU.inverseMarginal_pos (mul_pos hy hZa))
+    exact hU.inverseMarginal_pos (mul_pos hy hZa)
   have hC (i : ℕ) (hi : i ≤ T) : Measurable[𝓕 i] (C i) := measurable_withdrawals c hi
   have hCpos (ω : Ω) (i : ℕ) (hi : i ≤ T) : 0 < C i ω := by
     let j : Fin (T + 1) := ⟨i, Nat.lt_succ_iff.mpr hi⟩

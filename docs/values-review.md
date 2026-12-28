@@ -151,8 +151,9 @@ discount schedule as the payments. Both initial capital and the utility date wei
   predictable strategy from the optimum and verifies its wealth after each payment.
 - **Coherence and architecture.** The construction uses the existing filtration atoms and their
   inherited Mathlib measurable space. The proof uses the terminal-liability argument in
-  `ConsumptionBudget` and the optimizers of `IsUtilityDualPair`. Finite support supplies the
-  finiteness of the dual value at each positive scalar.
+  `ConsumptionBudget` and the optimizers of `IsUtilityDualPair`. Both dated laws charge every
+  atom, so the existing full-support lemma gives equality of their almost-everywhere filters.
+  Finite support supplies the finiteness of the dual value at each positive scalar.
 - **Idiom and elegance.** The worked proof bounds the sum of the log utilities at the two dates
   using the tangent bound at one unit of discounted outlay. Its strict form identifies equality
   separately in each state. Date-by-date integration uses the public dated law and `FairCoin`.

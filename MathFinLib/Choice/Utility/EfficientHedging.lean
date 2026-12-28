@@ -161,7 +161,8 @@ theorem exists_efficientShortfallPayoff (hH : ∀ ω, 0 ≤ H ω) (hZ : ∀ ω, 
       have haH : (a : ℝ) = H ω := by rw [ha, hv, sub_zero, max_eq_left (hH ω)]
       have had : (d a : ℝ) ≤ (y : ℝ) * Z ω := by
         rw [← hu]
-        exact NNReal.coe_le_coe.mpr (d.monotone (NNReal.coe_le_coe.mp (by rw [haH]; exact le_of_not_ge h)))
+        have hau : (a : ℝ) ≤ u := by rw [haH]; exact le_of_not_ge h
+        exact NNReal.coe_le_coe.mpr (d.monotone (NNReal.coe_le_coe.mp hau))
       have hlow : -W ω ≤ (b : ℝ) - a := by
         rw [hb, haH]
         linarith [le_max_left (H ω - W ω) 0]
@@ -170,7 +171,7 @@ theorem exists_efficientShortfallPayoff (hH : ∀ ω, 0 ≤ H ω) (hZ : ∀ ω, 
         (y : ℝ) * -W ω * Z ω ≤ (d a : ℝ) * -W ω := by
           nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr had) (neg_nonpos.mpr (hW ω))]
         _ ≤ (d a : ℝ) * ((b : ℝ) - a) := mul_le_mul_of_nonneg_left hlow (d a).coe_nonneg
-        _ = _ := by rw [ha, hb]
+        _ = _ := by rw [ha, hb, hv]
   have hi := integral_mono (μ := P) Integrable.of_finite Integrable.of_finite hpoint
   rw [integral_add Integrable.of_finite Integrable.of_finite, hWeighted, integral_const_mul,
     integral_sub Integrable.of_finite Integrable.of_finite, hVcost] at hi

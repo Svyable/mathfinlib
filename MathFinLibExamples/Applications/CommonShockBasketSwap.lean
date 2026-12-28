@@ -65,7 +65,6 @@ theorem fairRate (s : ℝ) :
     (fun i ↦ measurable_pi_apply i) (fun _ ↦ one_pos) hclock hind _ _ _ _ _
     Nat.zero_lt_one (fun _ _ ↦ one_pos) (fun i _ ↦ by
       simpa only [dates, Nat.cast_lt] using Nat.lt_succ_self i)]
-  congr 1
   norm_num [cdsParSpreadGrid, cdsLossesGrid, cdsAnnuityGrid, dates,
     survivalFromIntensity_const_exp, Finset.sum_range_one]
   rw [Real.exp_neg]

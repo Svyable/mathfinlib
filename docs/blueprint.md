@@ -571,6 +571,7 @@ graph TD
   expectedShortfallNotElicitable["Expected shortfall is not elicitable"]:::proved
   expectileMeanShortfall["Upper expectiles lie between the mean and expected shortfall"]:::proved
   exponentialIndifferenceEquation["Cash equalizing exponential utility with and without a liability"]:::proved
+  finiteDatedConsumptionDuality["Optimal consumption across finitely many dates"]:::proved
   finiteDynamicLogOptimalFtap["Absence of arbitrage is equivalent to unique finite dynamic log-optimal wealth"]:::proved
   finiteOptionalDecomposition["Optional decomposition on a finite state space"]:::proved
   finiteSemistaticEntropyFtap["Finite-state semistatic FTAP with a quoted terminal law"]:::proved
@@ -2556,6 +2557,12 @@ graph TD
   entropicRisk --> exponentialIndifferenceEquation
   expectedUtility --> exponentialIndifferenceEquation
   hedgedEntropicRisk --> exponentialIndifferenceEquation
+  dcfDiscountDenominator --> finiteDatedConsumptionDuality
+  emm --> finiteDatedConsumptionDuality
+  noArbitrage --> finiteDatedConsumptionDuality
+  utilityConjugate --> finiteDatedConsumptionDuality
+  bipolarL0 --> finiteDatedConsumptionDuality
+  discreteSuperhedgingDuality --> finiteDatedConsumptionDuality
   attainableWealth --> finiteDynamicLogOptimalFtap
   emm --> finiteDynamicLogOptimalFtap
   expectedUtility --> finiteDynamicLogOptimalFtap
@@ -6076,6 +6083,7 @@ graph TD
   convexRiskMeasure --> conditionalRiskRepresentation
   mertonAdaptedStrategies --> constrainedAuxiliaryMarket
   itoFormulaPredictableCoefficients --> constrainedAuxiliaryMarket
+  finiteDatedConsumptionDuality --> consumptionInvestmentDuality
   abstractUtilityDuality --> consumptionInvestmentDuality
   bipolarL0 --> consumptionInvestmentDuality
   optionalDecompositionJumps --> consumptionInvestmentDuality
@@ -7430,6 +7438,7 @@ graph TD
 | `thm:expected-shortfall-not-elicitable` Expected shortfall is not elicitable | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-shortfall-not-elicitable%22%20in%3Abody) |
 | `thm:expectile-mean-shortfall` Upper expectiles lie between the mean and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpectile-mean-shortfall%22%20in%3Abody) |
 | `thm:exponential-indifference-equation` Cash equalizing exponential utility with and without a liability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexponential-indifference-equation%22%20in%3Abody) |
+| `thm:finite-dated-consumption-duality` Optimal consumption across finitely many dates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-dated-consumption-duality%22%20in%3Abody) |
 | `thm:finite-dynamic-log-optimal-ftap` Absence of arbitrage is equivalent to unique finite dynamic log-optimal wealth | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-dynamic-log-optimal-ftap%22%20in%3Abody) |
 | `thm:finite-optional-decomposition` Optional decomposition on a finite state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-optional-decomposition%22%20in%3Abody) |
 | `thm:finite-semistatic-entropy-ftap` Finite-state semistatic FTAP with a quoted terminal law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-semistatic-entropy-ftap%22%20in%3Abody) |

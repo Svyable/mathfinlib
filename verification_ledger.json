@@ -4815,9 +4815,9 @@
     "mf-finite-expected-shortfall-reinsurance-minimum": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-28",
-      "elapsed_s": 169.6,
-      "input_hash": "ceeb2278f950291752dd5dccf19f609ae3709fa2de4943f595e46608d3e12d18",
-      "verified_at_commit": "62188c1"
+      "elapsed_s": 2.5,
+      "input_hash": "5f14332412a5d44495984cd0ba22ebaa4b04d0c3b20f1eff7784455bb82cf3c9",
+      "verified_at_commit": "45fd7b07c"
     },
     "mf-finite-exponential-hedge-bounds": {
       "benchmark_file": "risk_measures.json",
@@ -8014,9 +8014,9 @@
     "mf-propagator-fixed-volume-optimum": {
       "benchmark_file": "market_microstructure.json",
       "date": "2026-12-28",
-      "elapsed_s": 209.7,
-      "input_hash": "b8098cb7529e6b9b7fc802d96a88e8b0dfc8b4e21f74ccf67fa1de55b7fd45f2",
-      "verified_at_commit": "ea66832"
+      "elapsed_s": 2.4,
+      "input_hash": "cdec13da66f3e6782b0bf95952f47a74ee59ecba8d29da35f870f0e0019d4293",
+      "verified_at_commit": "45fd7b07c"
     },
     "mf-propagator-no-manipulation": {
       "benchmark_file": "market_microstructure.json",
@@ -8028,9 +8028,9 @@
     "mf-propagator-stationary-cost-gap": {
       "benchmark_file": "market_microstructure.json",
       "date": "2026-12-28",
-      "elapsed_s": 55.9,
-      "input_hash": "2174269674a8841d43161d8c229532ea879a25cfff027cfd412e5142ca97c561",
-      "verified_at_commit": "ea66832"
+      "elapsed_s": 2.5,
+      "input_hash": "3dcb08af2e290f28ff8a6005d312df6ea24b96dae027155106dc63247a518430",
+      "verified_at_commit": "45fd7b07c"
     },
     "mf-prospect-value-parameter-boundary": {
       "benchmark_file": "portfolio_and_performance.json",

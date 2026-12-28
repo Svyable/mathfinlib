@@ -153,6 +153,34 @@ also = [
 ]
 
 [[landmark]]
+decl = "MathFinLib.DCF.gordon_growth_iff_transversality"
+title = "DCF valuation: Gordon–Shapiro growth model"
+summary = """Consider a firm with an infinite lifetime whose cash flows are martingale-like \
+with a constant growth rate g. If the cost of capital k is constant and exceeds the growth \
+rate, the value of the firm is given by the Gordon–Shapiro formula V_t = (1 + g)X_t / (k − g) \
+if and only if the expected discounted future firm value converges to zero."""
+scope = """The result is established in discrete time. Cash flows are martingale-like under \
+the physical probability measure, i.e., E_t^P[X_{t+1}] = (1 + g)X_t. The transversality \
+condition is necessary and sufficient for the valuation formula to hold. Notice that a \
+transversality condition under the risk-neutral measure alone does not establish this result."""
+
+[[landmark]]
+decl = "MathFinLib.DCF.milesEzzell_from_unlevered"
+title = "DCF valuation: Miles–Ezzell adjustment"
+summary = """Consider a firm that adjusts its outstanding debt at each valuation date to \
+maintain a predetermined debt ratio. If the unlevered cash flows are martingale-like and \
+interest payments are tax deductible, the weighted average cost of capital (WACC) is related \
+to the unlevered cost of capital k_t^U by the Miles–Ezzell adjustment \
+1 + WACCₜ = (1 + k_t^U)(1 − τ r_t l_t / (1 + r_t)), where τ denotes the corporate tax rate, \
+r_t the risk-free interest rate and l_t the debt ratio."""
+scope = """The result is established in discrete time for a firm with a finite lifetime. \
+The unlevered cash flows are martingale-like under the physical probability measure, i.e., \
+E_t^P[X_{t+1}^U] = (1 + g_t)X_t^U. The unlevered cost of capital, the growth rate, the \
+risk-free interest rate and the debt ratio are deterministic but may vary over time. The \
+corporate tax rate is constant. Both the levered and the unlevered firm have zero ex-payment \
+value at the end of their lifetime."""
+
+[[landmark]]
 decl = "MathFinLib.coherentRisk_isLUB"
 title = "Coherent risk measures"
 summary = """On a finite state space a coherent risk measure of losses is the supremum of \

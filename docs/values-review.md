@@ -139,6 +139,28 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1630, modules 1943 — the transport contributions
+
+Three reviewers read the five stacked contributions and their worked applications.
+
+- **Mathematical quality and first principles.** The weak transport optimizer is characterized
+  by its conditional barycenter and the quadratic projection. The Bass construction uses
+  that optimizer, and the two-date stability proof uses the Strassen coupling and the
+  approximation of one-dimensional martingale couplings.
+- **Coherence and architecture.** The adapted distance proofs reuse path-law gains, conditional
+  kernels, immersion, simple integrals, and the existing Burkholder–Davis–Gundy inequality.
+  A shared pathwise holdings sum serves the bounded strategies. The public transport gain
+  retains its bounded-continuous strategy type.
+- **Idiom and elegance.** The finite stability example uses a Lipschitz price claim and an
+  information-sensitive bounded holding to bound the distance from below. The semimartingale
+  theorem compares the infima over bounded holdings by taking conditional means of simple
+  holdings on a bicausal coupling.
+- **Concept clarity and proof use.** The examples establish a convex-order obstruction for
+  inconsistent quotes, an expected call payoff under the given model law with zero trading,
+  least mean shortfalls computed separately under two volatility models, and a two-date
+  straddle bound from call prices and the later forward. Their prose states these scopes
+  and the straddle stability text includes the convex-order assumption.
+
 ## 2026-12-28 — corpus 1625, modules 1920 — funding, reinsurance, and execution
 
 Three reviewers read one another's statements, proof dependencies and applications.

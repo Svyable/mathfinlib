@@ -8879,9 +8879,10 @@ attribute [blueprint "thm:abstract-utility-duality"
 attribute [blueprint "thm:finite-dated-consumption-duality"
   (title := "Optimal consumption across finitely many dates")
   (uses := ["thm:discrete-superhedging-duality", "thm:bipolar-l0", "def:utility-conjugate"])
-  (statement := /-- Consider an arbitrage-free finite-state market with full support, positive
-  deterministic gross returns, and positive date weights summing to one. On the dated information
-  atoms let $\mu$ use the physical law and the date weights. The pricing laws use equivalent
+  (statement := /-- Consider an arbitrage-free finite-state market with full support, asset prices
+  discounted at positive deterministic gross returns, and positive date weights summing to one.
+  On the dated information atoms let $\mu$ use the physical law and the date weights. The
+  pricing laws use equivalent
   martingale measures and date weights proportional to discount factors. Let $A$ be the polar
   of their densities under $\mu$, and $D$ the polar of $A$. For initial capital $x>0$ put
   $z=x/\sum_i d_i$, where $d_i$ are the discount factors. For a common Inada utility $U$ and

@@ -20,8 +20,9 @@ discount factors and uses a martingale measure for the atom on each date.
 
 This is a finite-state, deterministic-date instance of intermediate-consumption duality. The
 household values nominal withdrawals, including final-date consumption, with a common Inada
-utility. The wealth argument of the dual pair is capital divided by the sum of the discount
-factors.
+utility. The asset prices are supplied already discounted at the same deterministic rate schedule
+as the withdrawals. The wealth argument of the dual pair is capital divided by the sum of the
+discount factors.
 
 ## Main definitions
 

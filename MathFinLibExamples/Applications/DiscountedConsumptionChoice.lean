@@ -51,7 +51,7 @@ def prices : ℕ → Bool → ℝ := fun _ _ ↦ 0
 def rates : ℕ → ℝ := fun _ ↦ 1
 
 /-- The two consumption dates have equal utility weight. -/
-def dateWeight (_ : Fin 2) : ℝ := 1 / 2
+noncomputable def dateWeight (_ : Fin 2) : ℝ := 1 / 2
 
 private theorem dateWeight_pos (i : Fin 2) : 0 < dateWeight i := by norm_num [dateWeight]
 
@@ -84,12 +84,14 @@ theorem bondOnly_incomplete : ¬ IsCompleteMarket 𝓕 FairCoin.law prices 1 := 
   linarith
 
 private theorem denom (n : ℕ) : discountDenom rates 0 n = 2 ^ n := by
+  change discountDenom (fun _ ↦ (1 : ℝ)) 0 n = 2 ^ n
   rw [discountDenom_zero_eq_pow (fun _ _ ↦ rfl)]
   norm_num
 
 private theorem payments_one (C : ℕ → Bool → ℝ) (b : Bool) :
     discountedPayments rates C 1 b = C 0 b + C 1 b / 2 := by
-  norm_num [discountedPayments, Finset.sum_range_succ, denom, smul_eq_mul, div_eq_mul_inv] <;> ring
+  norm_num [discountedPayments, Finset.sum_range_succ, denom, smul_eq_mul, div_eq_mul_inv]
+  ring
 
 private def plan (i : ℕ) (_ : Bool) : ℝ := if i = 0 then 1 else 2
 
@@ -133,8 +135,9 @@ private theorem expected_log (C : ℕ → Bool → ℝ) (hC : ∀ i ≤ 1, Measu
       (fun a ↦ extendedUtility Real.log (allocation C a)) =
       (((Real.log (C 0 true) + Real.log (C 1 true) +
         (Real.log (C 0 false) + Real.log (C 1 false))) / 4 : ℝ) : EReal) := by
-  have := isProbabilityMeasure_stateLaw (𝓕 := 𝓕) dateWeight FairCoin.law
-    (fun i ↦ (dateWeight_pos i).le) sum_dateWeight
+  have : IsProbabilityMeasure (stateLaw 𝓕 dateWeight FairCoin.law) :=
+    isProbabilityMeasure_stateLaw dateWeight FairCoin.law
+      (fun i ↦ (dateWeight_pos i).le) sum_dateWeight
   have h (a : Node 𝓕 1) : extendedUtility Real.log (allocation C a) =
       (Real.log (allocation C a) : EReal) :=
     extendedUtility_of_pos _ (hpos a.2.rep a.1 (Nat.lt_succ_iff.mp a.1.isLt))
@@ -143,7 +146,8 @@ private theorem expected_log (C : ℕ → Bool → ℝ) (hC : ∀ i ≤ 1, Measu
   rw [erealIntegral_congr (ae_of_all _ h), erealIntegral_coe Integrable.of_finite,
     integral_stateLaw _ _ (fun i ↦ (dateWeight_pos i).le) sum_dateWeight, EReal.coe_eq_coe_iff]
   simp_rw [hEval, Fin.sum_univ_two, dateWeight, FairCoin.integral_eq]
-  norm_num <;> ring
+  norm_num
+  ring
 
 /-- The funded log-utility optimizer spends one unit now and two tomorrow in both states. -/
 theorem log_optimal_withdrawals :
@@ -156,9 +160,10 @@ theorem log_optimal_withdrawals :
         IsFunded 𝓕 FairCoin.law prices 1 rates 2 C' →
         erealIntegral (stateLaw 𝓕 dateWeight FairCoin.law)
           (fun a ↦ extendedUtility Real.log (allocation C' a)) ≤ ((Real.log 2 / 2 : ℝ) : EReal) := by
+  have hr : ∀ j < (1 : ℕ), 0 < 1 + rates j := fun _ _ ↦ by norm_num [rates]
   obtain ⟨-, _, -, -, _, -, -, -, C, hC, hCpos, hfund, -, -, -, hbest⟩ :=
-    FiniteConsumption.exists_optimal (w := dateWeight) law_pos
-      (fun _ _ ↦ stronglyMeasurable_const) arbitrageFree (fun _ _ ↦ by norm_num [rates])
+    FiniteConsumption.exists_optimal (r := rates) (w := dateWeight) law_pos
+      (fun _ _ ↦ stronglyMeasurable_const) arbitrageFree hr
       dateWeight_pos sum_dateWeight isInadaUtility_log (by norm_num : (0 : ℝ) < 2)
   have hcmp := hbest plan (fun _ _ ↦ measurable_const)
     (ae_of_all _ fun b i hi ↦ (plan_pos b i hi).le) plan_funded

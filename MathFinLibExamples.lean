@@ -46,6 +46,7 @@ public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscountedBrownianReward
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
+public import MathFinLibExamples.Applications.DistortionReinsurance
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DividendWait
 public import MathFinLibExamples.Applications.DriftSampleSize
@@ -53,6 +54,7 @@ public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.EarningsGap
 public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.EquationOnlyCall
+public import MathFinLibExamples.Applications.ExecutionAgainstDrift
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialClaimsRuin

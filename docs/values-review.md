@@ -161,6 +161,70 @@ Three reviewers read the five stacked contributions and their worked application
   straddle bound from call prices and the later forward. Their prose states these scopes
   and the straddle stability text includes the convex-order assumption.
 
+## 2026-12-28 — corpus 1625, modules 1920 — funding, reinsurance, and execution
+
+Three reviewers read one another's statements, proof dependencies and applications.
+
+- **Mathematical quality and first principles.** The consumption budget proof puts every
+  withdrawal and the bequest into one terminal liability. At an intermediate date the payments
+  already made are known and bounded by that liability's conditional value. The resulting
+  lower bound keeps the same strategy solvent through every withdrawal.
+- **Coherence and idiom.** The budget uses discounted DCF schedules and the existing
+  predictable superhedging theorem. The finite reinsurance proof uses the Choquet greedy sums
+  and the existing distortion risk measures. Monotonicity of both cession and retention is
+  exactly what lets the proof choose the ceded width of each layer independently.
+- **Architecture and elegance.** The execution proof uses the existing propagator cost.
+  The total-volume constraint cancels the linear term in the cost difference, leaving a
+  quadratic form. Positive definiteness then gives uniqueness. The signed schedule in the
+  proof comes from the same inverse matrix applied to the unaffected prices and to the
+  vector of ones.
+- **Concept clarity and public use.** The review made the consumption discounting convention,
+  finite outcome space for reinsurance, and nonempty execution grid explicit. The applications
+  show a budget attained even though no equivalent martingale law attains its price, a
+  priced deductible minimizing reinsurance cost, and a strict gain from moving some of a
+  fixed order to the cheaper date.
+
+### Next work in order
+
+1. Solve weighted log utility for dated consumption and bequest on a finite complete event
+   tree. Price consumption at each node under the unique martingale law and use the budget
+   theorem to finance the optimizer in a three-date example. [#1166]
+2. Characterize all optimal finite cessions by the layers where the two prices are unequal.
+   Apply the characterization to uniqueness of the priced deductible. [#1010]
+3. Expose the signed execution schedule and its cost from the propagator inverse. Specialize
+   to exponential resilience to connect the matrix argument to the explicit finite-grid
+   schedule. [#1000]
+
+## 2026-12-27 — corpus 1621, modules 1917 — completeness from successor prices
+
+Three independent reviewers checked the mathematics, upstream reuse and worked proofs.
+
+- **Mathematical quality and first principles.** The converse extends a payoff on one node's
+  children to a claim already known at the next date. Conditioning its replicating wealth back
+  to that date gives the cash and holding that interpolate the child prices. Positive terminal
+  node masses suffice because the equality is between observable functions on the same atom.
+  The first proof required every singleton to have positive mass. The stronger result permits
+  zero-mass states inside a positive terminal node.
+- **Coherence and idiom.** Mathlib supplies the basis of the span, extension of the linear
+  functional and the inner-product identification. BrownianMotion does not supply a discrete
+  market completeness result. The construction uses the library's existing filtration atoms,
+  conditional gain formula and martingale transform. Injectivity of the chosen atom
+  representatives is shared by both applications.
+- **Architecture and elegance.** The price fit makes the next martingale value an affine
+  function of the next stock prices on each node. Its conditional expectation fixes the cost
+  of the fit. Summing those predictable gains gives one strategy across all dates. The
+  representation itself permits a random initial mark.
+- **Concept clarity and public use.** The stock and cash fail the three-state test. Adding the
+  straddle completes the market. The dividend example uses the representation to fund the
+  cumulative payments and remaining value through date 2. Its terminal continuation is a
+  date-2 payment. The completeness theorem concerns deterministic cash and assumes trivial
+  initial information.
+
+### Next work in order
+
+1. Use the same filtration atoms for finite-depth shadow-stock calibration. Connect conservation
+   on each node to a martingale law and to a finite dual infeasibility certificate. [#1424]
+
 ## 2026-12-27 — corpus 1619, modules 1916 — admissible trading, two-date quotes, routing and growth
 
 Three independent reviewers traced the finance statements, their upstream dependencies and

@@ -24,6 +24,8 @@ the original loss. The proof reuses the fair-coin law and the general finite opt
 ## Main results
 
 * `deductible_isOptimal` gives an attained cost floor and identifies the deductible attaining it.
+* `sameShortfall_cost_eq` shows that with the same expected-shortfall level on both sides and
+  zero loading, every admissible cession costs eight.
 
 ## References
 
@@ -121,5 +123,20 @@ theorem deductible_isOptimal :
   refine ⟨hD, hpay, fun C hC ↦ ?_⟩
   rw [hpay]
   exact least_cost.2 ⟨C, hC, rfl⟩
+
+/-- If the reinsurer charges the same expected shortfall without loading, the total cost is
+eight for every admissible cession. -/
+theorem sameShortfall_cost_eq {C : Bool → ℝ} (hC : IsAdmissibleCession loss C) :
+    expectedShortfall (fun b ↦ loss b - C b) FairCoin.law (3 / 4) +
+      expectedShortfall C FairCoin.law (3 / 4) = 8 := by
+  have hg := isConcaveDistortion_esDistortion (show (3 / 4 : ℝ) ∈ Set.Ico 0 1 by norm_num)
+  have hX := monotone_finTwoEquiv (show loss false ≤ loss true by norm_num [loss])
+  rw [hC.expectedShortfall_add (P := FairCoin.law) alpha,
+    ← distortionRisk_esDistortion (P := FairCoin.law) (X := loss) alpha,
+    distortionRisk_eq_sum_layers finTwoEquiv hg hX, sum_range_succ _ 1, sum_range_one,
+    enumTail_zero, enumTail_one]
+  simp only [distortedCapacity, Finset.coe_univ, Finset.coe_singleton, probReal_univ,
+    FairCoin.real_singleton]
+  norm_num [lossLayerWidth, orderedLossLevel, finTwoEquiv, loss, esDistortion]
 
 end MathFinLib.Examples.DistortionReinsurance

@@ -19,6 +19,9 @@ To buy two units, the cost-minimizing schedule buys three halves at date 0 and o
 at date 1. It saves one eighth relative to the equal split. These are illustrative
 deterministic inputs. Feasible schedules are signed, so the result also compares the
 optimum against schedules that sell at one of the two dates.
+
+With no interest between the dates, the same saving appears in the discounted value of the
+two dated outlays.
 -/
 
 @[expose] public section
@@ -107,5 +110,14 @@ theorem earlier_purchase_optimal_and_saves :
     excessCost ![1, 1] - excessCost earlierOrders = ((![1, 1] : Fin 2 → ℝ) 0 - 3 / 2) ^ 2 / 2 :=
       earlier_purchase_cost_gap _ (by norm_num [Fin.sum_univ_two])
     _ = 1 / 8 := by norm_num
+
+/-- The earlier purchase reduces the value of the dated outlays by one eighth at zero rates. -/
+theorem earlier_purchase_saves_on_dated_payments :
+    DCF.discountedPayments (fun _ ↦ 0) (executionPayments kernel dates prices ![1, 1]) 1 () -
+      DCF.discountedPayments (fun _ ↦ 0) (executionPayments kernel dates prices earlierOrders) 1 () =
+    1 / 8 := by
+  rw [discountedPayments_zero_executionPayments_eq_cost,
+    discountedPayments_zero_executionPayments_eq_cost]
+  exact earlier_purchase_optimal_and_saves.2.2
 
 end MathFinLib.Examples.ExecutionAgainstDrift

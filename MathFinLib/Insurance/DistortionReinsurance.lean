@@ -30,6 +30,8 @@ distorted tail probability under the reinsurer's distortion.
 * `distortionRisk_eq_sum_layers` values the layers under the existing distortion risk measure.
 * `exists_admissibleCession_of_layerWidths` constructs a cession from any allocation of
   layer widths.
+* `IsAdmissibleCession.expectedShortfall_add` gives exact additivity when both parties value their
+  shares of the loss at the same expected-shortfall level, with zero loading.
 * `isLeast_distortionReinsuranceCost` attains the sum of the cheaper charges on each layer.
 
 The optimizer concerns pointwise admissible cessions on a finite outcome space and two
@@ -218,6 +220,26 @@ private theorem distortionReinsuranceCost_eq_sum_layers (e : Fin N ≃ Ω) {g h 
   refine sum_congr rfl fun k _ ↦ ?_
   rw [lossLayerWidth_sub]
   ring
+
+/-- Retained and ceded losses are ordered together by the original loss. Their expected
+shortfalls at the same level add to the expected shortfall of the whole loss. -/
+theorem IsAdmissibleCession.expectedShortfall_add {X C : Ω → ℝ}
+    (hC : IsAdmissibleCession X C) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
+    expectedShortfall (fun ω ↦ X ω - C ω) P α + expectedShortfall C P α =
+      expectedShortfall X P α := by
+  let : NeZero (Fintype.card Ω) := ⟨Fintype.card_ne_zero⟩
+  have hg : IsConcaveDistortion (esDistortion α) :=
+    isConcaveDistortion_esDistortion ⟨hα.1.le, hα.2⟩
+  have hX := monotone_sortEnum X
+  calc
+    expectedShortfall (fun ω ↦ X ω - C ω) P α + expectedShortfall C P α =
+        distortionReinsuranceCost P (esDistortion α) (esDistortion α) 0 X C := by
+      simp only [distortionReinsuranceCost, add_zero, one_mul, distortionRisk_esDistortion hα]
+    _ = distortionRisk (esDistortion α) P X := by
+      rw [distortionReinsuranceCost_eq_sum_layers (sortEnum X) hg hg 0 hX hC,
+        distortionRisk_eq_sum_layers (sortEnum X) hg hX]
+      exact sum_congr rfl fun k _ ↦ by ring
+    _ = expectedShortfall X P α := distortionRisk_esDistortion hα
 
 /-- The least finite reinsurance cost is the sum of the cheaper charges for each layer.
 The cession can take every layer whose loaded premium is strictly below its retention charge

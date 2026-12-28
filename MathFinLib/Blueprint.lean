@@ -6,6 +6,15 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
+import MathFinLib.Choice.Utility.EfficientHedging
+import MathFinLib.Models.Credit.FirstToDefaultCDS
+import MathFinLib.Pricing.ContinuousExerciseHedge
+import MathFinLib.Probability.Martingales.ContinuousSnell
+import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
+import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
+import MathFinLib.Risk.FiniteDynamicRisk
+import MathFinLib.Risk.MarketComponentVaR
 import MathFinLib.Probability.Brownian.SDE.HJBViscosity
 import MathFinLib.Probability.Discrete.DynkinGame
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
@@ -9199,3 +9208,116 @@ attribute [blueprint "thm:thin-market-nash-unique"
   which every report is the best response to the total of the others. Anthropelos, Kardaras and Vichos
   prove it when at most one beta exceeds $1$ and conjecture it in general (MF-OP-087). -/)]
   MathFinLib.ThinMarket.existsUnique_isEquilibrium
+
+attribute [blueprint "thm:market-hansen-jagannathan-frontier"
+  (title := "The signed pricing frontier attains the maximum market Sharpe ratio")
+  (uses := ["thm:market-hansen-jagannathan", "thm:variance-optimal-hedging",
+    "thm:tangent-portfolio-efficient"])
+  (statement := /-- In a finite-state market, fix a positive riskless return and a signed kernel
+  satisfying the cash and excess-return pricing equations. If some asset has a nonzero risk
+  premium, there is a least-variance signed kernel and a portfolio of positive variance
+  attaining maximum Sharpe. The Sharpe ratio equals the kernel volatility divided by its mean.
+  The tangency portfolio's centered excess return equals the negative centered kernel. -/)]
+  MathFinLib.Market.exists_hansenJagannathanFrontier
+
+attribute [blueprint "thm:market-hedged-expected-shortfall"
+  (title := "A capped market pricing kernel bounds hedged expected shortfall")
+  (uses := ["thm:market-hansen-jagannathan-frontier", "thm:hedged-expected-shortfall"])
+  (statement := /-- In a finite market with a positive riskless return, suppose a signed kernel
+  prices the traded excess returns and becomes a nonnegative density under cash normalization.
+  If its density is at most $(1-\alpha)^{-1}$ for $0<\alpha<1$, its expected loss is a lower
+  bound for the least expected shortfall after trading the market's excess-return portfolios. -/)]
+  MathFinLib.Market.IsSignedSDF.integral_mul_le_hedgedExpectedShortfall
+
+attribute [blueprint "thm:finite-efficient-shortfall-hedging"
+  (title := "Efficient shortfall hedging below the replication budget")
+  (uses := ["def:emm", "thm:martingale-transform", "def:attainable-wealth"])
+  (statement := /-- In a finite complete market, initial capital strictly between zero and the
+  price of a nonnegative claim funds an efficient hedge. For a convex shortfall loss with
+  marginal loss an order isomorphism of the nonnegative reals, a positive multiplier prices the
+  terminal payoff at the budget. The payoff is the claim less the inverse marginal loss of the
+  scaled pricing density, floored at zero. It minimizes expected shortfall loss within the
+  budget and its predictable strategy is solvent through the horizon. -/)]
+  MathFinLib.IsCompleteMarket.exists_efficientShortfallHedge
+
+attribute [blueprint "thm:market-risk-parity-centered-var"
+  (title := "Risk parity equally allocates the centered VaR of a traded portfolio")
+  (uses := ["thm:variance-var-risk-parity", "thm:risk-parity-n-asset"])
+  (statement := /-- For a buy-and-hold portfolio with known nonzero opening prices, jointly
+  Gaussian per-unit loss returns and positive portfolio variance, variance risk parity of the
+  invested amounts is equivalent to equal centered component VaRs at confidence above one half.
+  Each contribution is the actual portfolio VaR above its expected loss, divided by the
+  number of securities. -/)]
+  MathFinLib.Market.isRiskParity_iff_equal_buyAndHold_componentVaR
+
+attribute [blueprint "thm:market-payment-risk-minimisation"
+  (title := "The ex-dividend value is the value of a quadratic payment hedge")
+  (uses := ["thm:kunita-watanabe-decomposition", "def:ex-dividend-price"])
+  (statement := /-- Under a pricing measure and the usual conditions, take a dated contract with
+  payments by the horizon, a normalized initial numéraire, and square-integrable càdlàg
+  cumulative discounted payments and stopped price gains.
+  The Galtchouk–Kunita–Watanabe decomposition gives an after-payment value equal to the
+  discounted ex-dividend price. The conditional squared hedge cost is the conditional variance
+  of the future orthogonal residual. Through the horizon it is minimal among square-integrable
+  competitors that trade predictably in the same assets and have zero terminal after-payment
+  value. -/)]
+  MathFinLib.Market.IsPricingMeasure.exists_riskMinimizingPaymentHedge
+
+attribute [blueprint "thm:finite-follmer-schweizer"
+  (title := "Backward quadratic hedging with drift on a finite tree")
+  (uses := ["thm:martingale-transform", "thm:variance-optimal-hedging"])
+  (statement := /-- In a finite-state one-asset market, suppose the conditional variance of each
+  price innovation is positive through the horizon. Backward conditional regression decomposes
+  the terminal claim into initial value, predictable trading gains, and a martingale cost.
+  At every step the cost increment is orthogonal to the price innovation and minimizes the
+  conditional squared error for the next value. The discounted price can have predictable
+  drift. -/)]
+  MathFinLib.FiniteFollmerSchweizer.exists_decomposition
+
+attribute [blueprint "thm:finite-conditional-risk-tower"
+  (title := "Atomwise pasting makes finite conditional capital time consistent")
+  (uses := ["def:coherent-risk-measure"])
+  (statement := /-- For a nonempty set of full-support probability laws on a finite space,
+  conditional upper risk is the supremum of the conditional losses on each information atom.
+  If the set is closed under atomwise pasting of its continuation laws, evaluating the risk of
+  a later capital requirement at an earlier date gives the earlier capital of the original
+  loss. -/)]
+  MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower
+
+attribute [blueprint "thm:bounded-continuous-snell-envelope"
+  (title := "Bounded continuous-time exercise has a common Snell envelope")
+  (uses := ["def:robust-snell-envelope", "thm:robust-snell-aggregation", "thm:compensator"])
+  (statement := /-- For a bounded nonnegative strongly adapted right-continuous reward under
+  equivalent laws satisfying the stated continuation-pasting and directedness conditions, the
+  conditional exercise values at deterministic times have a càdlàg common supermartingale
+  envelope. It dominates the reward through the horizon on one full-measure set. -/)]
+  MathFinLib.exists_bounded_exercise_majorant
+
+attribute [blueprint "thm:bounded-continuous-exercise-dual"
+  (title := "The bounded continuous-time martingale exercise dual is attained")
+  (uses := ["thm:bounded-continuous-snell-envelope", "thm:compensator"])
+  (statement := /-- Under the usual conditions, for a bounded nonnegative strongly adapted
+  right-continuous reward, the stopping value is the least expected integrable pathwise upper
+  bound on the reward minus a right-continuous zero-initial martingale. Doob–Meyer decomposition
+  of the bounded Snell envelope gives an attaining pair. -/)]
+  MathFinLib.stoppingValue_isLeast_martingale_bound_of_bounded
+
+attribute [blueprint "thm:bounded-american-superhedging"
+  (title := "Least-capital hedges exist for bounded American rewards in continuous time")
+  (uses := ["def:american-price", "thm:optional-decomposition-continuous",
+    "thm:bounded-continuous-snell-envelope"])
+  (statement := /-- In a continuous-price market with the usual conditions, effectively trivial
+  initial information and an equivalent local pricing law, take a bounded nonnegative
+  strongly adapted right-continuous deflated exercise reward. The supremum of the exercise
+  values over local pricing laws is the least capital of an admissible predictable integral
+  covering the reward at every exercise time on a common full-measure set. -/)]
+  MathFinLib.Market.americanPrice_isLeast_admissible_hedge
+
+attribute [blueprint "thm:common-shock-basket-cds"
+  (title := "The first-to-default swap uses one copy of the shared hazard")
+  (uses := ["thm:marshall-olkin", "thm:cds-par-spread"])
+  (statement := /-- Two names default at their idiosyncratic exponential shocks or their
+  common exponential shock, whichever comes first. The grid protection and premium values
+  use survival at the sum of the three clock rates. With increasing dates, positive discounts
+  and a nonempty grid, the unique par spread is the CDS grid spread at that survival law. -/)]
+  MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff

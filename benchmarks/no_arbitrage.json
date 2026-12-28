@@ -3,6 +3,48 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-finite-follmer-schweizer",
+      "name": "Finite-state Föllmer–Schweizer decomposition with drift",
+      "description": "A finite-state discounted scalar asset with positive conditional innovation variance admits a backward quadratic hedge of each terminal claim. Its predictable trading gains and orthogonal martingale cost decompose the payoff. At each date the cost increment minimizes the conditional square error for the next recursively determined value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen MathFinLib.FiniteFollmerSchweizer\n\ntheorem finite_follmer_schweizer_export {Ω : Type*} {m : MeasurableSpace Ω} [Finite Ω]\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsFiniteMeasure P]\n    {𝓕 : Filtration ℕ m} {S : ℕ → Ω → ℝ} {T : ℕ} {X : Ω → ℝ}\n    (hS : StronglyAdapted 𝓕 S) (hX : StronglyMeasurable[𝓕 T] X)\n    (hvar : ∀ n < T, ∀ᵐ ω ∂P, 0 < P[(innovation 𝓕 P S n) ^ 2 | 𝓕 n] ω) :\n    ∃ φ L : ℕ → Ω → ℝ, StronglyAdapted 𝓕 (fun n ↦ φ (n + 1)) ∧ L 0 = 0 ∧\n      Martingale (fun n ↦ L (min n T)) 𝓕 P ∧\n      X = value 𝓕 P S T X 0 + martingaleTransform φ S T + L T ∧\n      (∀ n < T, P[(L (n + 1) - L n) * innovation 𝓕 P S n | 𝓕 n] =ᵐ[P] (0 : Ω → ℝ)) ∧\n      ∀ n < T, ∀ v k : Ω → ℝ, StronglyMeasurable[𝓕 n] v → StronglyMeasurable[𝓕 n] k →\n        P[(L (n + 1) - L n) ^ 2 | 𝓕 n] ≤ᵐ[P]\n          P[(value 𝓕 P S T X (n + 1) - v - k * (S (n + 1) - S n)) ^ 2 | 𝓕 n] := by\n  obtain ⟨φ, L, hφ, hzero, hL, -, hrep, horth, hopt⟩ := exists_decomposition hS hX hvar\n  exact ⟨φ, L, hφ, hzero, hL, by simpa only [value_at_maturity] using hrep T le_rfl, horth, hopt⟩\n"
+      },
+      "metadata": {
+        "reference": "Local risk minimization",
+        "citations": [
+          {
+            "key": "FollmerSchweizer1991",
+            "locator": "Local risk minimization"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states and trading dates, one risky asset, and strictly positive conditional innovation variance. The asset may have predictable drift."
+      }
+    },
+    {
+      "id": "mf-finite-efficient-shortfall-hedge",
+      "name": "Efficient convex-shortfall hedge in a finite complete market",
+      "description": "In a finite complete market with a full-support physical law, suppose the capital is positive and below the price of a nonnegative claim. For a convex shortfall loss whose marginal loss is an order isomorphism of the nonnegative reals, the payoff obtained by subtracting the inverse marginal loss at a positively scaled pricing density and flooring at zero attains the risk minimum. A predictable strategy funds it and keeps wealth nonnegative through the horizon.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.EfficientHedging\n\nopen MeasureTheory ProbabilityTheory MathFinLib Filter Set\nopen scoped NNReal ENNReal\n\ntheorem finite_efficient_shortfall_export {Ω F : Type*} [Finite Ω] {m : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [CompleteSpace F] {P Q : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℕ m} {S : ℕ → Ω → F} {T : ℕ} {H : Ω → ℝ}\n    {L : ℝ → ℝ} {d : ℝ≥0 ≃o ℝ≥0} {x : ℝ}\n    (hC : IsCompleteMarket 𝓕 P S T) (hQ : IsEMM 𝓕 P S T Q) (hT : 𝓕 T = m)\n    (hP : ∀ ω, 0 < P {ω}) (hH : ∀ ω, 0 ≤ H ω) (hL : ConvexOn ℝ (Ici 0) L)\n    (hd : ∀ a : ℝ≥0, HasDerivAt L (d a : ℝ) a)\n    (hx : 0 < x) (hunder : x < ∫ ω, H ω ∂Q) :\n    ∃ (Z : Ω → ℝ) (y : ℝ≥0), (∀ ω, 0 < Z ω) ∧ 0 < y ∧\n      P.withDensity (fun ω ↦ ENNReal.ofReal (Z ω)) = Q ∧\n      let V := efficientShortfallPayoff d H Z y\n      (∫ ω, V ω ∂Q) = x ∧\n      (∃ φ : ℕ → Ω → F, (∀ i < T, StronglyMeasurable[𝓕 i] (φ (i + 1))) ∧\n        (∀ n ≤ T, 0 ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S n ω) ∧\n        V =ᵐ[P] fun ω ↦ x + martingaleTransform φ S T ω) ∧\n      ∀ W : Ω → ℝ, (∀ ω, 0 ≤ W ω) → (∫ ω, W ω ∂Q) ≤ x →\n        (∫ ω, L (max (H ω - V ω) 0) ∂P) ≤ ∫ ω, L (max (H ω - W ω) 0) ∂P := by\n  obtain ⟨Z, y, hZ, hy, hQZ, hcost, ⟨φ, hφ, -, hwealth, hrep⟩, hopt⟩ :=\n    hC.exists_efficientShortfallHedge hQ hT hP hH hL hd hx hunder\n  exact ⟨Z, y, hZ, hy, hQZ, hcost, ⟨φ, hφ, hwealth, hrep⟩, hopt⟩\n"
+      },
+      "metadata": {
+        "reference": "Section 3",
+        "citations": [
+          {
+            "key": "FollmerLeukert2000",
+            "locator": "Section 3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states and dates, full terminal information, a complete discounted market, and a convex differentiable loss with an invertible nonnegative marginal loss."
+      }
+    },
+    {
       "id": "mf-triangle-arbitrage-unique",
       "name": "Triangle No-Arbitrage Determines the Third Rate",
       "domain": "mathematical_finance",

@@ -139,6 +139,53 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1647, modules 1958 — traded positions connect valuation, choice and risk
+
+Three independent readers reviewed work outside their own developments. The review traced
+the main statements to their dependencies and checked the worked applications in those scopes.
+
+The compiled changed-module index over main at `a60becc83` brings 16 existing portfolio
+theorems within three statement hops of pricing. The count beyond three goes from 104 of
+184 to 88 of 191, and the direct choice–risk links go from 14 to 16.
+
+- **Mathematical quality and first principles.** The market Hansen–Jagannathan theorem projects
+  onto the span of cash and traded excess returns. The same covariance identity gives the
+  library's tangent portfolio condition and the attained Sharpe bound. A capped normalized
+  kernel carries a valuation of any loss through the infimum defining hedged expected shortfall.
+  Actual opening prices turn fixed shares into the invested amounts used by risk parity.
+- **Coherence and architecture.** The conditional quadratic payment result uses the established
+  Galtchouk–Kunita–Watanabe decomposition and the market's discounted ex-dividend value. The
+  finite drift result uses the martingale transform and backward conditional regression.
+  The finite-risk recursion uses the shared disjointness theorem for filtration atoms.
+  The basket calculation instantiates the existing CDS contract and survival law. Two product
+  laws with the same individual default distributions give different grid spreads.
+- **Idiom and elegance.** One conditional Pythagorean identity yields both risk minimization and
+  uniqueness at each date for the payment hedge. The continuous Snell construction takes right
+  limits of conditional exercise values and proves the values are preserved by delaying stopping
+  times. BrownianMotion's class DL Doob–Meyer theorem then produces an attaining martingale.
+- **Concept clarity and scope.** The payment result compares predictable strategies trading the
+  same assets through the horizon. The early exercise result gives domination on one common
+  full-measure set and the price is the least initial capital of a predictable hedge.
+  The finiteness and invertible marginal loss in efficient hedging are explicit. The risk parity
+  allocation uses VaR above the expected loss. For the nested expected shortfall example, the
+  capital from reapplying the conditional rule is one and the terminal expected shortfall is
+  one half. The separate hedged capital calculation uses a singleton pricing-law family.
+
+### Ranked backlog
+
+1. Preserve the continuous exercise envelope at stopping times for integrable unbounded rewards
+   under the corresponding uniform integrability conditions. Extend the martingale dual on that
+   foundation. [#1128]
+2. Construct the traded and orthogonal residual gains for a continuous price with a predictable
+   drift. A scalar Brownian equation with bounded trade drift can use the existing backward
+   stochastic equation before passing to a general clock. [#1167]
+3. Derive càdlàg regularity for paid present value from the finite cash-flow list. Then permit
+   separately observed insurance factors in the market payment theorem and run the unit-linked
+   benefit through that interface. [#1112]
+4. Verify time-consistent traded capital with different continuation laws on each information
+   atom. Express the paste using the available conditional law kernel and use that description
+   to study larger coherent scenario sets. [#1134, #1214]
+
 ## 2026-12-28 — corpus 1637, modules 1949 — utility of dated withdrawals
 
 Three independent reviewers read the statement, its upstream dependencies, and the worked

@@ -11741,4 +11741,74 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ThinMarket.existsUnique_isEquilibrium
 
+/-- info: 'MathFinLib.Market.exists_hansenJagannathanFrontier' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_hansenJagannathanFrontier
+
+/-- info: 'MathFinLib.IsCompleteMarket.exists_efficientShortfallHedge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCompleteMarket.exists_efficientShortfallHedge
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.exists_riskMinimizingPaymentHedge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.exists_riskMinimizingPaymentHedge
+
+/-- info: 'MathFinLib.FiniteFollmerSchweizer.exists_decomposition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FiniteFollmerSchweizer.exists_decomposition
+
+/-- info: 'MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower
+
+/-- info: 'MathFinLib.Market.americanPrice_isLeast_admissible_hedge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.americanPrice_isLeast_admissible_hedge
+
+/-- info: 'MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff
+
+/-- info: 'MathFinLib.Market.IsSignedSDF.isCentringMeasure_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsSignedSDF.isCentringMeasure_withDensity
+
+/-- info: 'MathFinLib.FiniteDynamicRisk.stableUnderPasting_of_tower_of_representingSet' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FiniteDynamicRisk.stableUnderPasting_of_tower_of_representingSet
+
+/-- info: 'MathFinLib.exists_bounded_exercise_majorant' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_bounded_exercise_majorant
+
+/-- info: 'MathFinLib.stoppingValue_isLeast_martingale_bound_of_bounded' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.stoppingValue_isLeast_martingale_bound_of_bounded
+
+/-- info: 'MathFinLib.Market.IsSignedSDF.integral_mul_le_hedgedExpectedShortfall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsSignedSDF.integral_mul_le_hedgedExpectedShortfall
+
+/-- info: 'MathFinLib.Market.isRiskParity_iff_equal_buyAndHold_componentVaR' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isRiskParity_iff_equal_buyAndHold_componentVaR
+
+/-- info: 'MathFinLib.Market.existsUnique_buyAndHold_equal_componentVaR' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.existsUnique_buyAndHold_equal_componentVaR
+
 end MathFinLib.AxiomAudit

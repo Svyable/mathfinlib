@@ -24,6 +24,38 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Pricing, exercise, and hedging across the library (2026-12-28)
+
+- `mf-market-hansen-jagannathan-frontier` attains the minimum signed kernel variance and maximum
+  Sharpe ratio in a finite traded span. A positive kernel gives an equivalent measure that centers
+  the one-period excess returns. The worked market leaves its second coin unspanned.
+  `mf-market-kernel-hedged-expected-shortfall` uses a capped market pricing density to bound
+  the least expected shortfall over the market's traded gains. The same worked market uses
+  its minimum-variance kernel at level one quarter. `mf-market-risk-parity-centered-var`
+  identifies variance risk parity with equal contributions to actual buy-and-hold VaR
+  above the expected loss. Positive definite covariance and positive initial prices
+  give a unique positive share vector with unit initial value.
+- `mf-finite-efficient-shortfall-hedge` funds the convex-shortfall optimum with a predictable
+  strategy in a finite complete market. It assumes full state support, terminal revelation and an
+  invertible marginal loss on nonnegative shortfalls. The binomial put uses quadratic loss.
+- `mf-quadratic-market-payment-hedge` combines the discounted ex-dividend price and the conditional
+  quadratic cost of a dated payment stream. `mf-finite-follmer-schweizer` gives a predictable
+  regression hedge and an orthogonal martingale cost for one asset on a finite tree with positive
+  conditional innovation variance. The unit-linked example exhibits the residual from mortality risk.
+- `mf-finite-hedged-risk-capital-recursion` evaluates a terminal loss net of a predictable gain
+  under a full-support family of martingale pricing laws stable under atomwise pasting. The
+  two-coin example evaluates both forms of expected shortfall and the least capital after trading.
+- `mf-bounded-american-least-capital` obtains the least initial capital and an admissible predictable
+  hedge for a bounded nonnegative right-continuous exercise reward in a continuous-price market
+  with effectively trivial initial information. The put and bond option use a deterministic market.
+  `mf-bounded-continuous-exercise-martingale-dual` constructs the bounded exercise envelope
+  under one law, then obtains an attaining martingale and an integrable pathwise upper bound.
+- `mf-marshall-olkin-basket-cds` prices a first-to-default protection buyer on a grid and determines
+  its unique par spread with positive discounts and a nonempty strictly increasing grid. Protection
+  settles at the grid date. All three exponential clocks contribute once to the survival exponent.
+  The same worked swap has spread `exp 3 − 1` with the common shock and `exp 4 − 1` for
+  two independent names with exactly the same marginal default laws.
+
 ## Utility of funded withdrawals at finitely many dates (2026-12-28)
 
 `mf-finite-consumption-duality` (`benchmarks/portfolio_and_performance.json`, `full`). In a

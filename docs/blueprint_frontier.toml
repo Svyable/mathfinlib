@@ -949,7 +949,8 @@ family = "insurance"
 label = "thm:risk-minimising-payment-processes"
 title = "Risk-minimising hedging of insurance payment processes (Møller)"
 statement = "Under the usual conditions, let the discounted prices S be càdlàg locally square-integrable local martingales and A an adapted càdlàg payment process with A_t square integrable for every t ≤ T. A strategy (ξ, η), with ξ predictable and ∫ξ dS a square-integrable martingale, holds ξ in the assets and has the value V_t = ξ_t·S_t + η_t after payments, η adapted, V càdlàg and square integrable, with V_T = 0. Its cost is C = V − ∫ξ dS + A and its risk R_t = E[(C_T − C_t)² | F_t]. Some strategy minimises R_t over all strategies at every t ≤ T: ξ is the integrand of the Galtchouk–Kunita–Watanabe decomposition E[A_T | F_t] = E[A_T | F_0] + ∫₀^t ξ dS + L_t, and V_t = E[A_T − A_t | F_t]. Its risk is E[(L_T − L_t)² | F_t], and every strategy that minimises the risk at every t has the same value process and the same gains ∫ξ dS."
-uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps"]
+uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps", "thm:market-payment-risk-minimisation"]
+core = ["mf-quadratic-market-payment-hedge"]
 area = "valuation/insurance"
 family = "insurance"
 
@@ -1184,16 +1185,16 @@ core = ["mf-jump-diffusion-pricing-measure-iff"]
 label = "thm:snell-envelope-continuous"
 title = "The Snell envelope in continuous time and its martingale dual"
 statement = "Let the filtration satisfy the usual conditions with trivial 𝓕₀ and let Z be an adapted càdlàg process with E[sup over t ≤ T of |Z_t|^p] finite for some p > 1. There is a smallest càdlàg supermartingale V ≥ Z on [0, T], with V_σ the essential supremum of E[Z_τ | 𝓕_σ] over stopping times τ in [σ, T]. Moreover V₀ equals the minimum, over martingales M with M₀ = 0 and sup|M| in L^p, of E[sup over t ≤ T of (Z_t − M_t)], and the martingale part of V attains it, with sup (Z_t − M_t) = V₀ almost surely (Rogers, Haugh-Kogan)."
-uses = ["thm:compensator"]
+uses = ["thm:compensator", "thm:bounded-continuous-snell-envelope", "thm:bounded-continuous-exercise-dual"]
 area = "valuation/american"
-core = ["mf-snell-duality", "mf-continuous-martingale-exercise-dual"]
+core = ["mf-snell-duality", "mf-continuous-martingale-exercise-dual", "mf-bounded-continuous-exercise-martingale-dual"]
 
 [[node]]
 label = "thm:american-superhedging-duality"
 title = "Superhedging an American claim (Kramkov)"
 statement = "Let S be a continuous semimartingale in ℝᵈ (discounted prices) on a filtration with the usual conditions and trivial 𝓕₀, with a nonempty set 𝓜 of equivalent local martingale measures, and let Z ≥ 0 be an adapted càdlàg payoff with v = sup over Q in 𝓜 and stopping times τ ≤ T of E_Q[Z_τ] finite. Then v is the least x for which some predictable S-integrable H has x + (H·S)_t ≥ Z_t for all t ≤ T almost surely, and the least is attained."
-uses = ["thm:snell-envelope-continuous", "thm:optional-decomposition-continuous", "def:american-price"]
-core = ["mf-continuous-american-hedge-bound", "mf-robust-american-admissible-hedge"]
+uses = ["thm:snell-envelope-continuous", "thm:optional-decomposition-continuous", "def:american-price", "thm:bounded-american-superhedging"]
+core = ["mf-continuous-american-hedge-bound", "mf-robust-american-admissible-hedge", "mf-bounded-american-least-capital"]
 area = "valuation/american"
 
 [[node]]
@@ -1253,7 +1254,8 @@ family = "model-free"
 label = "thm:dynamic-risk-consistency"
 title = "Time consistency of dynamic convex risk measures"
 statement = "Let (F_t), t = 0, …, T, be a filtration on (Ω, F, P) with F₀ trivial and F_T = F, and let ρ_t : L∞(F) → L∞(F_t) be conditional convex risk measures of losses with ρ_t(0) = 0 (nondecreasing, ρ_t(X + m) = ρ_t(X) + m for m ∈ L∞(F_t), ρ_t(λX + (1 − λ)Y) ≤ λρ_t(X) + (1 − λ)ρ_t(Y) for F_t-measurable λ in [0, 1]), each with the Fatou property (X_n ↑ X almost surely, all in L∞, implies ρ_t(X_n) ↑ ρ_t(X)). Let A_t = {X : ρ_t(X) ≤ 0}, A_{t,t+1} = A_t ∩ L∞(F_{t+1}), and for Q ≪ P let α_t(Q) and α_{t,t+1}(Q) be the Q-essential suprema of E_Q[X | F_t] over A_t and over A_{t,t+1}. Then the following are equivalent: ρ_t(ρ_{t+1}(X)) = ρ_t(X) for all t and X; A_t = A_{t,t+1} + A_{t+1} for all t; α_t(Q) = α_{t,t+1}(Q) + E_Q[α_{t+1}(Q) | F_t] Q-a.s. for all t and Q ≪ P; E_Q[ρ_{t+1}(X) + α_{t+1}(Q) | F_t] ≤ ρ_t(X) + α_t(Q) Q-a.s. for all t, X and Q ≪ P."
-uses = ["def:convex-risk-measure", "thm:convex-risk-representation", "def:fatou-property"]
+uses = ["def:convex-risk-measure", "thm:convex-risk-representation", "def:fatou-property", "thm:finite-conditional-risk-tower"]
+core = ["mf-finite-hedged-risk-capital-recursion"]
 area = "risk/measures"
 
 [[node]]
@@ -1761,14 +1763,16 @@ area = "choice/equilibrium"
 label = "thm:follmer-schweizer-decomposition"
 title = "The Föllmer–Schweizer decomposition and local risk minimisation"
 statement = "Under the usual conditions, let S = S₀ + M + ∫d⟨M⟩λ be a continuous price in ℝᵈ, M a continuous square-integrable martingale and λ predictable with K_T = ∫₀ᵀ λᵀ d⟨M⟩ λ bounded by a constant. Then every ξ ∈ L²(𝓕_T) is ξ = H₀ + ∫₀ᵀ β dS + L_T with H₀ ∈ L²(𝓕₀), β predictable with E∫₀ᵀ βᵀd⟨M⟩β < ∞, and L a square-integrable martingale with L₀ = 0 and ⟨L, Mⁱ⟩ = 0 for every i; H₀, the integral β·S and L are unique. The strategy which holds β and has the value V_t = H₀ + ∫₀ᵗ β dS + L_t is the only one with V_T = ξ whose cost V − ∫β dS is a square-integrable martingale orthogonal to M. The density ℰ(−∫λ dM)_T is that of an equivalent martingale measure P̂, and V_t = E_P̂[ξ | 𝓕_t]."
-uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps"]
+uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps", "thm:finite-follmer-schweizer"]
+core = ["mf-finite-follmer-schweizer"]
 area = "valuation/general"
 
 [[node]]
 label = "thm:quantile-efficient-hedging"
 title = "Quantile hedging and efficient hedging in a complete market"
 statement = "In the complete market of one stock with bounded predictable coefficients and volatility bounded away from 0 on the Brownian filtration, discounted, with pricing measure Q and Z = dQ/dP, let H ≥ 0 be an 𝓕_T-measurable claim with E_Q H < ∞, let 0 < x < E_Q H, and let V range over the terminal values of nonnegative self-financing wealths with initial capital x. (1) If c > 0 satisfies E_Q[H 1{cZH < 1}] = x, then the replication of H 1{cZH < 1} from x maximises P(V ≥ H). (2) Let l : [0, ∞) → [0, ∞) be strictly convex, increasing and continuously differentiable with l(0) = 0, l′(0) = 0, l′(∞) = ∞ and E l(H) < ∞, and I = (l′)⁻¹. Then there is exactly one c > 0 with E_Q[(H − I(cZ))⁺] = x, and V = (H − I(cZ))⁺ is the unique such terminal value that minimises E l((H − V)⁺)."
-uses = ["thm:complete-market-optimal-wealth"]
+uses = ["thm:complete-market-optimal-wealth", "thm:finite-efficient-shortfall-hedging"]
+core = ["mf-finite-efficient-shortfall-hedge"]
 area = "valuation/general"
 family = "diffusions"
 
@@ -2058,7 +2062,8 @@ area = "risk/measures"
 label = "thm:m-stable-time-consistency"
 title = "A coherent risk measure is time consistent exactly when its densities are m-stable"
 statement = "Let (F_t), t = 0, …, T, be a filtration with F_0 trivial and F_T = F. Let Q be a convex set of probabilities Q ≪ P whose densities are closed in L¹(P), containing one equivalent to P, and ρ_t(X) = ess sup {E_Q[X | F_t] : Q ∈ Q, Q ∼ P} for losses X ∈ L∞. Call Q m-stable if for all Q¹, Q² ∈ Q with Q² ∼ P, every t and every A ∈ F_t, the probability with density Z¹_t (1_A Z²_T/Z²_t + 1_{Aᶜ} Z¹_T/Z¹_t) belongs to Q, where Zⁱ_t = E[dQⁱ/dP | F_t] and Z¹_t · Z¹_T/Z¹_t is read as Z¹_T. Then the following are equivalent: (i) ρ_0(ρ_t(X)) = ρ_0(X) for all t and X; (ii) Q is m-stable; (iii) ρ_s(ρ_t(X)) = ρ_s(X) for all s ≤ t and X."
-uses = ["thm:delbaen-representation", "thm:dynamic-risk-consistency"]
+uses = ["thm:delbaen-representation", "thm:dynamic-risk-consistency", "thm:finite-conditional-risk-tower"]
+core = ["mf-finite-hedged-risk-capital-recursion"]
 area = "risk/measures"
 
 [[node]]

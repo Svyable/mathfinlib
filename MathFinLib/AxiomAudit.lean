@@ -11811,4 +11811,29 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.existsUnique_buyAndHold_equal_componentVaR
 
+/-- info: 'MathFinLib.universal_portfolio' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.universal_portfolio
+
+/-- info: 'MathFinLib.IsEMM.integral_bestMixWealth_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsEMM.integral_bestMixWealth_le
+
+/-- info: 'MathFinLib.functionally_generated_portfolios' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.functionally_generated_portfolios
+
+/-- info: 'MathFinLib.entropy_relative_arbitrage' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.entropy_relative_arbitrage
+
+/-- info: 'MathFinLib.lt_entropyVariation_of_monotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lt_entropyVariation_of_monotone
+
 end MathFinLib.AxiomAudit

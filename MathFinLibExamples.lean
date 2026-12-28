@@ -141,6 +141,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TiedScenarios
+public import MathFinLibExamples.Applications.TradingWithoutAModel
 public import MathFinLibExamples.Applications.TwoDateCallCalibration
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge

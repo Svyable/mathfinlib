@@ -1093,6 +1093,50 @@
       }
     },
     {
+      "id": "mf-finite-node-completeness",
+      "name": "Completeness from affine independence at each node",
+      "description": "A finite market with positive terminal node masses, trivial initial information and an equivalent martingale measure is complete exactly when the discounted price vectors of the children of each pre-maturity node are affinely independent.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.FiniteNodeCompleteness\n\nopen MeasureTheory MathFinLib\n\ntheorem finite_node_completeness {Ω F : Type*} {m : MeasurableSpace Ω}\n    [Finite Ω] [MeasurableSingletonClass Ω] [NormedAddCommGroup F]\n    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] {𝓕 : Filtration ℕ m}\n    {P Q : Measure Ω} {S : ℕ → Ω → F} {T : ℕ}\n    (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ a : FiltrationAtom 𝓕 T, 0 < P a.1)\n    (h0 : 𝓕 0 = ⊥) :\n    IsCompleteMarket 𝓕 P S T ↔ HasAffinelyIndependentSuccessors 𝓕 S T :=\n  hQ.isCompleteMarket_iff_affineIndependent_successors hP h0\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, §§ 1.3 and 5.4.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§§ 1.3, 5.4"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The nodes are atoms of the given finite filtration. Completeness is replication of bounded terminal claims by bounded predictable holdings from deterministic cash. Every terminal node has positive reference mass. An individual state inside a positive terminal node may have zero mass."
+      }
+    },
+    {
+      "id": "mf-martingale-transform-node-spanning",
+      "name": "Local spanning gives a predictable martingale representation",
+      "description": "Under an equivalent martingale measure on a finite space, affinely independent successor prices give one predictable strategy whose discounted gains represent a scalar martingale minus its initial value at every date through maturity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.FiniteNodeCompleteness\n\nopen Filter MeasureTheory MathFinLib\n\ntheorem finite_node_martingale_representation {Ω F : Type*} {m : MeasurableSpace Ω}\n    [Finite Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    {𝓕 : Filtration ℕ m} {P Q : Measure Ω} {S : ℕ → Ω → F} {T : ℕ}\n    {V : ℕ → Ω → ℝ} (hQ : IsEMM 𝓕 P S T Q) (hV : Martingale V 𝓕 Q)\n    (hspan : HasAffinelyIndependentSuccessors 𝓕 S T) :\n    ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      ∀ n ≤ T, V n =ᵐ[Q] fun ω ↦ V 0 ω + martingaleTransform φ S n ω :=\n  hQ.exists_martingaleTransform_of_affineIndependent_successors hV hspan\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, §§ 5.1 and 5.4.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§§ 5.1, 5.4"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The equality is almost sure under the given equivalent martingale measure at each date through T. Initial information may be nontrivial and the initial value may depend on it. The result uses the existing martingaleTransform and the given filtration."
+      }
+    },
+    {
       "id": "mf-complete-market-support",
       "name": "A support bound from uniqueness of the pricing law",
       "description": "With d risky assets over T periods, suppose equivalent martingale measures induce a unique law on a σ-algebra containing the terminal information. For every observation measurable there in a Hausdorff space with measurable open sets, its law under the reference measure has at most (d + 1)^T support points.",

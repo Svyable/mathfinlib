@@ -139,6 +139,36 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-27 — corpus 1621, modules 1917 — completeness from successor prices
+
+Three independent reviewers checked the mathematics, upstream reuse and worked proofs.
+
+- **Mathematical quality and first principles.** The converse extends a payoff on one node's
+  children to a claim already known at the next date. Conditioning its replicating wealth back
+  to that date gives the cash and holding that interpolate the child prices. Positive terminal
+  node masses suffice because the equality is between observable functions on the same atom.
+  The first proof required every singleton to have positive mass. The stronger result permits
+  zero-mass states inside a positive terminal node.
+- **Coherence and idiom.** Mathlib supplies the basis of the span, extension of the linear
+  functional and the inner-product identification. BrownianMotion does not supply a discrete
+  market completeness result. The construction uses the library's existing filtration atoms,
+  conditional gain formula and martingale transform. Injectivity of the chosen atom
+  representatives is shared by both applications.
+- **Architecture and elegance.** The price fit makes the next martingale value an affine
+  function of the next stock prices on each node. Its conditional expectation fixes the cost
+  of the fit. Summing those predictable gains gives one strategy across all dates. The
+  representation itself permits a random initial mark.
+- **Concept clarity and public use.** The stock and cash fail the three-state test. Adding the
+  straddle completes the market. The dividend example uses the representation to fund the
+  cumulative payments and remaining value through date 2. Its terminal continuation is a
+  date-2 payment. The completeness theorem concerns deterministic cash and assumes trivial
+  initial information.
+
+### Next work in order
+
+1. Use the same filtration atoms for finite-depth shadow-stock calibration. Connect conservation
+   on each node to a martingale law and to a finite dual infeasibility certificate. [#1424]
+
 ## 2026-12-27 — corpus 1619, modules 1916 — admissible trading, two-date quotes, routing and growth
 
 Three independent reviewers traced the finance statements, their upstream dependencies and

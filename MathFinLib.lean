@@ -765,6 +765,7 @@ public import MathFinLib.Pricing.FTAP.AttainabilityPrices
 public import MathFinLib.Pricing.FTAP.GeneralSuperhedging
 public import MathFinLib.Pricing.FTAP.MarketFTAP
 public import MathFinLib.Pricing.FTAP.MartingaleRepresentation
+public import MathFinLib.Pricing.FTAP.FiniteNodeCompleteness
 public import MathFinLib.Pricing.FTAP.GridCompleteness
 public import MathFinLib.Pricing.FTAP.TerminalClaim
 public import MathFinLib.Pricing.FTAP.MartingaleLawDuality

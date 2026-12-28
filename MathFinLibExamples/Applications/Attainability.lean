@@ -18,9 +18,10 @@ last state. With the strike-1 straddle trading at 1/2, buy half a share and half
 and borrow 1/2 in cash. The two purchases cost 3/4, so this hedge requires 1/4 of initial
 capital. Every equivalent martingale measure then prices the call at 1/4.
 
-The stock and straddle prices force terminal martingale probabilities `(1/4, 1/2, 1/4)`.
-The second fundamental theorem gives a bounded predictable hedge for every terminal payoff,
-financed at its expectation under these probabilities.
+Cash and stock fail the local spanning test at the initial node. The straddle adds an
+independent payoff, and the three successor vectors of the stock and straddle are affinely
+independent. The local completeness theorem then gives a predictable hedge for every terminal
+payoff, financed at its expectation under the law with masses `(1/4, 1/2, 1/4)`.
 
 The prices are illustrative. The market has one trading period and frictionless trading in cash
 and the quoted instruments. The example imports the public library umbrella.
@@ -31,6 +32,7 @@ and the quoted instruments. The example imports the public library umbrella.
 namespace MathFinLib.Examples.Attainability
 
 open MeasureTheory ProbabilityTheory
+open scoped InnerProductSpace
 
 /-- The discounted stock price, with the terminal price frozen after date 1. -/
 noncomputable def stock (t : ℕ) (ω : Fin 3) : ℝ :=
@@ -211,24 +213,52 @@ theorem threeState_straddle_fixes_call_price {P : Measure (Fin 3)} (hP : ∀ ω,
   rintro _ ⟨Q', hQ', rfl⟩
   exact Set.mem_singleton_iff.2 (hQ'.integral_eq_of_traded_replication hg hrep)
 
-/-- Since the stock and straddle quotes pin down the terminal law, cash and the two assets
-form a complete market without arbitrage for any full-support reference probability. -/
+private theorem stockAndStraddle_affineIndependent :
+    AffineIndependent ℝ (stockAndStraddle 1) := by
+  refine (affineIndependent_iff_exists_cash_holdings _).2 fun y ↦ ?_
+  let φ : EuclideanSpace ℝ (Fin 2) :=
+    WithLp.toLp 2 ![(y 2 - y 0) / 2, (y 0 + y 2) / 2 - y 1]
+  refine ⟨y 1 - φ 0, φ, fun i ↦ ?_⟩
+  rw [PiLp.inner_apply, Fin.sum_univ_two]
+  fin_cases i <;>
+    norm_num [φ, stockAndStraddle, stockAndStraddleQuotes, multiStateReturn,
+      stockAndStraddleReturns, stock, Real.inner_apply] <;> ring
+
+/-- The three successor prices of the stock and straddle are affinely independent.
+With cash this gives a complete market without arbitrage for any full-support reference law. -/
 theorem threeState_straddle_spans_market {P : Measure (Fin 3)} [IsProbabilityMeasure P]
     (hP : ∀ i, 0 < P {i}) :
     NoArbitrage (Filtration.twoStep (Fin 3)) P stockAndStraddle 1 ∧
       IsCompleteMarket (Filtration.twoStep (Fin 3)) P stockAndStraddle 1 := by
   obtain ⟨Q, hQ⟩ := exists_straddle_emm hP
-  apply (noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
-    (fun t _ ↦ stockAndStraddle_adapted t)).2
-  refine ⟨_, ⟨Q, hQ, rfl⟩, ?_⟩
-  rintro _ ⟨R, hR, rfl⟩
-  have := hQ.isProb
-  have := hR.isProb
-  have hsame : R = Q := Measure.ext_of_singleton fun i ↦ by
-    have hm := (straddle_emm_masses hR i).trans (straddle_emm_masses hQ i).symm
-    simpa only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)] using
-      congrArg ENNReal.ofReal hm
-  rw [hsame]
+  refine ⟨hQ.noArbitrage,
+    (hQ.isCompleteMarket_iff_affineIndependent_successors
+      (fun a ↦ a.measure_pos_of_pos_singletons hP) (Filtration.twoStep_zero _)).2 ?_⟩
+  intro t ht a
+  have ht0 : t = 0 := by omega
+  subst t
+  exact AffineIndependent.comp_embedding
+    ⟨fun b : a.Child ↦ b.1.rep, fun _ _ h ↦ Subtype.ext (FiltrationAtom.rep_injective h)⟩
+    stockAndStraddle_affineIndependent
+
+/-- The same three-state market loses local spanning if only the stock and cash can be traded.
+The call that separates the constraints is the strike-1 call. -/
+theorem threeState_stock_fails_successor_test {P : Measure (Fin 3)}
+    (hP : ∀ i, 0 < P {i}) :
+    ¬ HasAffinelyIndependentSuccessors (Filtration.twoStep (Fin 3)) stock 1 := by
+  intro hspan
+  obtain ⟨Q, hQ, _⟩ := exists_call_emm hP (p := 1 / 4) (by norm_num)
+  have hc := (hQ.isCompleteMarket_iff_affineIndependent_successors
+    (fun a ↦ a.measure_pos_of_pos_singletons hP)
+    (Filtration.twoStep_zero _)).2 hspan
+  have hmeas : StronglyMeasurable[Filtration.twoStep (Fin 3) 1] callPayoff := by
+    rw [Filtration.twoStep_of_ne_zero one_ne_zero]
+    exact (measurable_of_finite _).stronglyMeasurable
+  obtain ⟨c, φ, hφ, hb, he⟩ := hc callPayoff hmeas
+    ⟨1, fun i ↦ by fin_cases i <;> norm_num [callPayoff, stock]⟩
+  apply (threeState_call_checked hP).2.1
+  exact (mem_sup_span_one_iff _ _).2 ⟨c, _, martingaleTransform_mem_tradedGains hφ hb,
+    funext ((ae_iff_forall_of_singleton_ne_zero fun i ↦ (hP i).ne').mp he)⟩
 
 /-- The hedge for an arbitrary terminal payoff is financed at its state-weighted price
 and delivers the payoff in every state. -/

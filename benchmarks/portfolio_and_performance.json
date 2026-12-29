@@ -46,6 +46,23 @@
       }
     },
     {
+      "id": "mf-unit-clock-utility-optimisers",
+      "name": "Attained Utility Optima on a Unit-Mass Stochastic Clock",
+      "domain": "mathematical_finance",
+      "description": "On a stochastic clock with unit mass at the horizon, a market admitting separating laws and a deterministic Inada utility with finite dual values have conjugate primal and dual values. At a positive initial capital there is an optional financed rate attaining utility and a strictly positive bipolar pricing density attaining the dual at a matched multiplier. The inverse-marginal relation and exhausted budget hold on the optional clock measure.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockOptimisers\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem unit_clock_utility_optimisers {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {F : Filtration ℝ≥0 m} {P : Measure Ω} [IsProbabilityMeasure P] [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x : ℝ} {U : ℝ → ℝ}\n    (hκ : IsCadlagIncreasing F κ) (hmass : κ T =ᵐ[P] fun _ ↦ 1)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hne : (Payoff.separatingLaws P (admissibleGains F P S T)).Nonempty)\n    (hU : IsInadaUtility U) (hx : 0 < x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n      ∀ y, 0 < y → dualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n    let D := polarL0 μ C\n    (primalUtilityValue μ U C x =\n      ⨅ y ∈ Ioi (0 : ℝ), dualUtilityValue μ U D y + ((x * y : ℝ) : EReal)) ∧\n    ∃ y > 0, ∃ Z ∈ D, (∀ᵐ z ∂μ, 0 < Z z) ∧\n      erealIntegral μ (fun z ↦ utilityConjugate U (y * Z z)) = dualUtilityValue μ U D y ∧\n      ∃ c : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c) ∧ (∀ z, 0 ≤ c z) ∧\n        hκ.FinancesRate P S T x c ∧ (∀ᵐ z ∂μ, c z = inverseMarginal U (y * Z z)) ∧\n        (∫ z, c z * (y * Z z) ∂μ) = x * y ∧\n        erealIntegral μ (fun z ↦ extendedUtility U (c z)) = primalUtilityValue μ U C x ∧\n        ∀ c' : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c') → (∀ z, 0 ≤ c' z) →\n          hκ.FinancesRate P S T x c' →\n          erealIntegral μ (fun z ↦ extendedUtility U (c' z)) ≤\n            erealIntegral μ (fun z ↦ extendedUtility U (c z)) :=\n  IsCadlagIncreasing.exists_optimalRate hκ hmass hS hne hU hx hv\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015)",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Unit-mass optional clock on a finite horizon, a common deterministic utility, and a nonempty separating-law family. The dual optimizer is in the pricing-density bipolar, not asserted to be a local martingale deflator.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "mf-dynamic-consumption-budget",
       "name": "A robust budget for a solvent consumption stream and bequest",
       "description": "A finite-horizon arbitrage-free market with finitely many assets and positive deterministic gross risk-free returns finances an adapted nonnegative consumption stream and a nonnegative discounted terminal bequest from constant capital with nonnegative wealth after each withdrawal exactly when every equivalent martingale measure integrating the total discounted liability values it at most at that capital.",

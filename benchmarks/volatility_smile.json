@@ -1305,6 +1305,40 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-spx-vix-positive-bid-certificate",
+      "name": "A whole-domain SPX/VIX certificate against a positive call bid",
+      "domain": "mathematical_finance",
+      "description": "On a declared positive terminal SPX interval, an affine log chord bounds conditional variance. A VIX call above this variance ceiling is worthless in every joint model, so a positive bid cannot be calibrated.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate\n\nopen MeasureTheory MathFinLib MathFinLib.SpxVix Set\n\ntheorem spx_vix_call_bid_infeasible {τ a b K bid ask : ℝ} {R : Set ℝ}\n    {μ θ ν : Measure ℝ} [IsProbabilityMeasure θ] [IsProbabilityMeasure ν]\n    (hτ : 0 < τ) (ha : 0 < a) (hab : a < b) (hK : 0 < K) (hbid : 0 < bid)\n    (hx : ∀ᵐ x ∂μ, x ∈ R)\n    (hR : ∀ x ∈ R, 0 < x ∧ logChordVarianceBound τ a b x ≤ K ^ 2)\n    (hy : ∀ᵐ y ∂ν, y ∈ Icc a b) (hiX : Integrable id μ) (hiY : Integrable id ν)\n    (hlogX : Integrable Real.log μ) (hlogY : Integrable Real.log ν)\n    (hV2 : Integrable (fun v ↦ v ^ 2) θ) :\n    ¬ ∃ Q ∈ calibratedLaws τ μ θ ν, callTransform θ K ∈ Icc bid ask :=\n  MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid hτ ha hab hK hbid\n    hx hR hy hiX hiY hlogX hlogY hV2\n"
+      },
+      "metadata": {
+        "reference": "Guyon2024",
+        "citations": [{"key": "Guyon2024", "locator": "§§3–4, §7 and Appendix B"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Sufficient condition on an a priori positive compact final SPX support and declared first SPX region. The VIX call bid is enough to refute joint calibration; the theorem does not infer support from quotes, handle unrestricted tails or prove strong duality for arbitrary books.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
+      "id": "mf-spx-vix-priced-tail-certificate",
+      "name": "An SPX/VIX bid–ask certificate with a priced log-tail hedge",
+      "domain": "mathematical_finance",
+      "description": "Buying the positive excess of the scaled negative terminal log over its affine chord covers both tails. No joint model can price the VIX call in its spread and keep that tail hedge cheaper than the proceeds of the short calls.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate\n\nopen MeasureTheory MathFinLib MathFinLib.SpxVix Set\n\ntheorem spx_vix_tail_quote_conflict {τ a b K bid ask tailAsk : ℝ} {R : Set ℝ}\n    {μ θ ν : Measure ℝ} [IsProbabilityMeasure θ] [IsProbabilityMeasure ν]\n    (hK : 0 < K) (hmargin : tailAsk < (2 * K) * bid) (hx : ∀ᵐ x ∂μ, x ∈ R)\n    (hR : ∀ x ∈ R, 0 < x ∧ logChordVarianceBound τ a b x ≤ K ^ 2)\n    (hy : ∀ᵐ y ∂ν, 0 < y) (hiX : Integrable id μ) (hiY : Integrable id ν)\n    (hlogX : Integrable Real.log μ) (hlogY : Integrable Real.log ν)\n    (hV2 : Integrable (fun v ↦ v ^ 2) θ) :\n    ¬ ∃ Q ∈ calibratedLaws τ μ θ ν, callTransform θ K ∈ Icc bid ask ∧\n      (∫ y, logChordTail τ a b y ∂ν) ≤ tailAsk :=\n  MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid hK hmargin\n    hx hR hy hiX hiY hlogX hlogY hV2\n"
+      },
+      "metadata": {
+        "reference": "Guyon2024",
+        "citations": [{"key": "Guyon2024", "locator": "§§3–4 and Appendix B, semistatic setup"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Positive terminal index with a log and first moment, with no terminal cap or positive floor. The bound on the price of the specified tail payoff is an independent input, not a consequence of finite vanilla quotes. A ceiling for the chord residual on the first SPX region is also required.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
     }
   ]
 }

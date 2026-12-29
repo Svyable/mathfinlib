@@ -13,20 +13,16 @@ def test_the_atlas_holds_against_the_library():
     assert not problems, "\n".join(problems)
 
 
-def test_atlas_classes_and_extension_of_original_hundred():
-    atlas = ca.load()
-    rows = atlas["contracts"]
-    assert len(rows) == 112
+def test_atlas_retains_original_catalog_and_first_extensions():
+    rows = ca.load()["contracts"]
+    # Numbers are permanent; an appended row may belong to any existing class.
     assert rows[99]["id"] == "event-contract"
-    assert [r["id"] for r in rows[100:]] == [
+    assert {
         "lp-divergence-insurance", "vault-principal-and-yield", "pool-reserve-income",
         "utilization-rate-collar", "fixed-funding-swap", "swap-token-delivery",
         "routed-fill-rebate", "liquidator-position", "treasury-lp-fee-claim", "participation-note",
         "reverse-convertible", "buffered-participation-note",
-    ]
-    keys = [c["key"] for c in atlas["classes"]]
-    assert [r["class"] for r in atlas["contracts"]] == sorted(
-        (r["class"] for r in atlas["contracts"]), key=keys.index), "rows run class by class"
+    } <= {r["id"] for r in rows[100:]}
 
 
 def _defs(tmp_path, src: str) -> dict[str, str]:

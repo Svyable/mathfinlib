@@ -2761,6 +2761,23 @@
       }
     },
     {
+      "id": "mf-funded-note-market-prices",
+      "name": "Market Prices of Funded Option Notes",
+      "domain": "mathematical_finance",
+      "description": "In a market with integrable maturity deflator and discounted stock, the participation note costs face times the bond price plus the call participation, and the reverse convertible deducts the price of the written puts. The buffered note combines face, one call and one lower-strike put; selling a further call caps the upside and deducts that call price.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.StructuredNotes\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\n\ntheorem funded_note_market_prices {Ω : Type*} {m : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {T : ℝ≥0}\n    (hD : Integrable (M.deflator T) Q)\n    (hS : Integrable (fun ω ↦ M.deflator T ω * M.asset () T ω) Q)\n    (face coupon q L K U : ℝ) :\n    M.price Q (participationNote face q K T) =\n      face * M.price Q (zeroCouponBond T) + q * M.price Q (europeanCall K T) ∧\n    M.price Q (reverseConvertible face coupon q K T) =\n      (face + coupon) * M.price Q (zeroCouponBond T) - q * M.price Q (europeanPut K T) ∧\n    M.price Q (bufferedNote face L K T) = face * M.price Q (zeroCouponBond T) +\n      M.price Q (europeanCall K T) - M.price Q (europeanPut L T) ∧\n    M.price Q (cappedBufferedNote face L K U T) = face * M.price Q (zeroCouponBond T) +\n      M.price Q (europeanCall K T) - M.price Q (europeanCall U T) - M.price Q (europeanPut L T) :=\n  ⟨Market.price_participationNote hD hS face q K,\n    Market.price_reverseConvertible hD hS face coupon q K,\n    Market.price_bufferedNote hD hS face L K,\n    Market.price_cappedBufferedNote hD hS face L K U⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Hull, Options, Futures, and Other Derivatives, option portfolios",
+        "citations": [{"key": "Hull"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Fixed-date single-currency option portfolios on one stock. The identities hold for any measure with the stated integrability and are prices when it is a pricing measure; no default or funding spread is modeled.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "mf-funded-note-static-parity",
       "name": "Participation note and reverse convertible static parity",
       "domain": "mathematical_finance",
@@ -2778,6 +2795,23 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Single-currency fixed-date cash flows. Structural pathwise identity, valid for signed notionals."
+      }
+    },
+    {
+      "id": "mf-fixing-settlement-call-price",
+      "name": "Delayed cash calls price at the settlement bond",
+      "domain": "mathematical_finance",
+      "description": "The price of a call fixed before cash settlement is the expected deflated product of the fixed call payoff and the fixing-date price of the settlement bond.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CashSettlement\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem delayed_cash_call_price {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {Q : Measure Ω} [IsFiniteMeasure Q] {s t : ℝ≥0} (K : ℝ)\n    (hD : Integrable (M.deflator t) Q)\n    (hS : Integrable (fun ω ↦ M.deflator t ω * M.asset () s ω) Q) :\n    M.price Q (delayedCashCall K s t) = ∫ ω, max (M.asset () s ω - K) 0 *\n      (M.deflator s ω * M.priceAt Q s (zeroCouponBond t) ω) ∂Q :=\n  MathFinLib.Market.price_delayedCashCall K hD hS\n"
+      },
+      "metadata": {
+        "reference": "Hull",
+        "citations": [{"key": "Hull"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Finite-measure pricing identity with integrable settlement deflator and discounted fixing. The financial convention is that the fixing is no later than settlement; the identity needs no ordering assumption. Rates and the fixing need not be independent.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
       }
     }
   ]

@@ -1042,9 +1042,9 @@
     "mf-arrow-deductible": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-29",
-      "elapsed_s": 5.6,
-      "input_hash": "c373e09be34e669f22f350ea784a41648553ef623eb3a786da0e9ae602f049e3",
-      "verified_at_commit": "84ba941"
+      "elapsed_s": 9.0,
+      "input_hash": "455e163756872f89b278898af5f9f64af2079139aafa08181e57bcc6712ce112",
+      "verified_at_commit": "b6743da"
     },
     "mf-arrow-pratt-risk-aversion": {
       "benchmark_file": "risk_measures.json",

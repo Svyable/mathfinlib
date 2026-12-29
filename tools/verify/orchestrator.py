@@ -45,7 +45,8 @@ class Orchestrator:
         timeout: float | None = None,
     ) -> VerificationResult:
         """Verify a single theorem using routed backends."""
-        timeout = timeout or self._default_timeout
+        if timeout is None:
+            timeout = self._default_timeout
         decision = self._router.route(theorem.domain)
         result = VerificationResult(theorem=theorem)
 
@@ -71,7 +72,7 @@ class Orchestrator:
                 continue
 
             # Skip if no code for this backend
-            if backend_key not in theorem.code:
+            if not theorem.code.get(backend_key, "").strip():
                 result.results[backend_key] = BackendResult(
                     backend=backend_key,
                     status=VerificationStatus.NOT_ATTEMPTED,
@@ -112,7 +113,7 @@ class Orchestrator:
             backend = self._backends.get(backend_key)
             if backend is None:
                 continue
-            if backend_key not in theorem.code:
+            if not theorem.code.get(backend_key, "").strip():
                 result.results[backend_key] = BackendResult(
                     backend=backend_key,
                     status=VerificationStatus.NOT_ATTEMPTED,

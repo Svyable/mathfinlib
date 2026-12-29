@@ -64,7 +64,8 @@ subgradient at `d`: the supremum `s` of the secant slopes of the chords ending a
 left (`ConvexOn.slope_mono_adjacent` bounds it above by every chord leaving `d` to the right)
 satisfies `φ d + s * (y - d) ≤ φ y` for every `y`. The theorem returns that `s` together with
 the bound it gives on the contracts: at every state, the deductible's view plus the linear term
-is below the view of any dominating contract. Where `X > d` the deductible keeps exactly `d`
+is below the view of the rival contract `R` keeping part of `X`. Where `X > d` the deductible
+keeps exactly `d`
 and the subgradient inequality applies at `d`. Where `X ≤ d` the retained `R` is below
 `min(X, d) ≤ d`, and the secant slopes `R → min(X, d)` and `R → d` are both below `s`
 (`ConvexOn.secant_mono_aux2` and the subgradient inequality at `R`). -/

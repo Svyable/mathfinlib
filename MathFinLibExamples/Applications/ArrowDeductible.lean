@@ -10,13 +10,15 @@ public import MathFinLib
 /-!
 # The same premium: a deductible against a proportional contract
 
-A loss is uniform on `1`, `3`, `8`. Two contracts cost the same premium, the expected payment
-`7/3`: the deductible `min(X, 3)`, which pays `1, 3, 3`, and the proportional contract
-`(7/12) · X`, which pays `7/12, 7/4, 14/3`. Arrow's theorem says a buyer who judges a contract
+A loss is uniform on `1`, `3`, `8`. Two contracts leave the insured the same expected `7/3`:
+the deductible `min(X, 3)`, which retains `1, 3, 3`, and the proportional contract
+`(7/12) · X`, which retains `7/12, 7/4, 14/3`. The insurer's expected payment is `5/3` under
+each, so at actuarial fairness they cost the same premium. Arrow's theorem says a buyer who
+judges a contract
 by any convex view of what is kept does at least as well under the deductible. On this law the
 gap is strict and computable: the variance of what is kept is `8/9` under the deductible
-against `637/216` under the proportional contract — the same premium keeps two and a half
-times the variance.
+against `637/216` under the proportional contract — the same premium keeps `637/192` times
+the variance.
 
 ## Main results
 
@@ -54,8 +56,9 @@ namespace MathFinLib.Examples.ArrowDeductible
 open MeasureTheory ProbabilityTheory Filter
 
 /-- **The same premium, the deductible keeps less variance.** The loss is uniform on `1, 3, 8`,
-the deductible is `min(X, 3)` and the rival contract is the proportional `(7/12) · X`; both cost
-`7/3`. The variance of what is kept is `8/9` under the deductible and `637/216` under the
+the deductible is `min(X, 3)` and the rival contract is the proportional `(7/12) · X`; both
+leave the insured the same expected `7/3`, so the insurer's expected payment is `5/3` under
+each. The variance of what is kept is `8/9` under the deductible and `637/216` under the
 proportional contract. -/
 theorem deductible_beats_proportional :
     variance (fun ω : Fin 3 ↦ min (![(1 : ℝ), 3, 8] ω) 3) (uniform3 0 1 2) = 8 / 9 ∧

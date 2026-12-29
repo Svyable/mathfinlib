@@ -34,8 +34,9 @@ shortfall — agrees.
 * `deductible_expectedUtility_ge`: the deductible maximises the expected utility of terminal
   wealth `u(W − R)` for every concave `u`.
 * `deductible_proportional_example`: a worked example. For the loss uniform on `2, 5, 5`, the
-  deductible `d = 3` and the proportional contract `R = (2/3) X` cost the same `8/3`; the second
-  moments of what is kept are `22/3` and `8`.
+  deductible `d = 3` and the proportional contract `R = (2/3) X` leave the insured the same
+  expected `8/3` — the same expected retention, hence the same expected payment `4/3` and the
+  same premium at actuarial fairness; the second moments of what is kept are `22/3` and `8`.
 
 ## References
 
@@ -369,8 +370,9 @@ theorem deductible_expectedUtility_ge {u : ℝ → ℝ} (hu : ConcaveOn ℝ univ
 
 /-- **A worked example: a proportional contract of the same price keeps strictly more risk.**
 For the loss uniform on `2, 5, 5`, the deductible `d = 3` retains `2, 3, 3` and the proportional
-contract `(2/3) X` retains `4/3, 10/3, 10/3`; both cost `8/3`. The second moments of what is
-kept are `22/3` and `8`. -/
+contract `(2/3) X` retains `4/3, 10/3, 10/3`; both leave the insured the same expected `8/3`,
+so the insurer's expected payment is `4/3` under each. The second moments of what is kept are
+`22/3` and `8`. -/
 theorem deductible_proportional_example :
     (22 : ℝ) / 3 = ∫ ω, (min (![(2 : ℝ), 5, 5] ω) 3) ^ 2 ∂(uniform3 (0 : Fin 3) 1 2) ∧
     8 = ∫ ω, ((2 : ℝ) / 3 * ![(2 : ℝ), 5, 5] ω) ^ 2 ∂(uniform3 (0 : Fin 3) 1 2) ∧

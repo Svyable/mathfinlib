@@ -662,8 +662,9 @@ expected shortfall at every level (`deductible_expectedShortfall_le`), least sec
 (`deductible_sqIntegral_le`), least variance (`deductible_variance_le`), greatest expected
 utility of terminal wealth under a concave `u` at a constant wealth level
 (`deductible_expectedUtility_ge`). Worked example `deductible_proportional_example`: the loss
-uniform on `2, 5, 5` with `d = 3`; the proportional contract `(2/3) X` costs the same `8/3`,
-and the second moments of what is kept are `22/3` and `8`. What is not proved: the price
+uniform on `2, 5, 5` with `d = 3`; the proportional contract `(2/3) X` leaves the insured the
+same expected `8/3` (the same expected payment `4/3`), and the second moments of what is kept
+are `22/3` and `8`. What is not proved: the price
 functional is modeled by the equal-expected-payment hypothesis, not derived from a premium
 principle; the layer-optimality of the upstream issue's item 2 is not touched.
 

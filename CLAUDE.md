@@ -120,7 +120,8 @@ set `pricing` (`@[pricing =]` on parity and tree identities, `grind [pricing]`, 
 in `MathFinLibTest/Automation.lean`). Notation is `scoped` or `local`, never global
 (`test_notation_is_scoped`; `docs/design.md` §5). The docs site (`docs-site.yml`,
 `tools/verify/docs_site.py`) is generated from main's `decl-index`; import narrowing runs on a
-runner (`import-shake.yml`, dispatch-only, commits to the branch).
+runner (`import-shake.yml`, dispatch-only; dispatch from main with a non-main `branch` to
+update that exact branch, otherwise collect the patch).
 **The blueprint and the issues are always connected** (`docs/blueprint.md`): every open
 math issue (`type:proof`, `type:research`, `open-problem`, `frontier`) carries a body line
 `Blueprint: <label>` naming the node it advances; a result not on the blueprint gets a
@@ -156,8 +157,8 @@ nothing gets a bridge (a proved theorem tying it to the library's objects), neve
 quarantine list (2026-10-21).
 `tests/test_attribution.py` enforces contributor credit from git history (see
 "Contributor attribution" below). CI
-(`build.yml`) runs pytest + `ledger status` BEFORE the Lean build — pushes
-with failing gates or stale ledger claims go red.
+(`build.yml`) runs host pytest and plans strict ledger coverage before the Lean build. The
+`verification` verdict requires the compiled checks and fresh evidence on the final head.
 
 **Proof integrity and public API:** `build.yml` audits compiled declarations with Lean's axiom
 collector, including private proofs, and re-elaborates anonymous examples. It also compares the
@@ -247,18 +248,15 @@ since 2026-08-07: exporting the claim while withholding the disclosure is what l
 15 of 36 textbook-framed descriptions drift into overstating.
 
 **Verification ledger** (`verification_ledger.json` + `tools/verify/ledger.py`):
-every benchmark entry's validity depends on exactly its snippet code, the
-transitive MathFinLib modules it imports, and the toolchain pins — the ledger
-records the input-hash each entry last verified under. A module is hashed with its
-comments and docstrings blanked (`ledger.module_digest`), so editing a module's prose
-restales nothing; a module with `#guard_msgs` is hashed as written. After ANY `MathFinLib/`
-code or benchmark edit:
+strict receipts bind exact snippet and module bytes, pins, verifier, checker, compiled inputs
+and the snippet axiom audit. Legacy hashes are historical only. After ANY `MathFinLib/` code
+or benchmark edit:
 
 ```bash
-python3 -m tools.verify.ledger status      # fresh/stale/missing (exit 1 if not all fresh)
-python3 -m tools.verify.ledger verify      # re-verify just the stale entries (daemon must be up)
-# in a pull request, build.yml verifies up to 60 stale rows itself and the bot commits them;
-# more than that, or before there is a pull request: a sweep on runners, committed the same way
+python3 -m tools.verify.ledger status --strict
+# For a small selection only, with the daemon down and the verify volume built:
+python3 -m tools.verify.ledger verify
+# A manual runner sweep returns ledger-fragment-build; see CONTRIBUTING, section 7.
 gh workflow run ledger-sweep.yml --ref <branch> -f scope=stale
 ```
 
@@ -286,9 +284,9 @@ real safety net; the driver is what keeps it from firing. **main has no branch
 protection**, so a locally-created merge commit reaches it with no pre-merge CI —
 that is how #173 landed red. The `pre-push` hook covers that gap host-side in ~1s.
 
-Host-side, stdlib-only; the Lean work happens in the lean-repl daemon. This
-replaces blanket re-verification sweeps — only entries whose inputs changed
-ever re-run. Benchmark snippets that import a MathFinLib module do NOT
+The host ledger uses the standard library; only the stateless compiled checker certifies
+snippets. CI rechecks submitted receipts not vouched for by verified main. Pin bumps and
+release assurance check every entry. Benchmark snippets that import a MathFinLib module do NOT
 `import Mathlib` (the module's `public import Mathlib` re-exports it);
 only pure-Mathlib wrapper snippets carry the blanket import.
 

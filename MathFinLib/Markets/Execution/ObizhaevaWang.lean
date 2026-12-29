@@ -69,7 +69,7 @@ exponential quadratic form of a nonzero schedule is strictly positive. The induc
 `sum_exp_quadForm_nonneg` is repeated verbatim; the decay factor `a` of the peeled latest
 time is now strictly below one, and the peel equality `form = folded form + (1 - a²) xₘ²`
 leaves a strictly positive term at every time carrying a nonzero trade. -/
-private theorem sum_exp_quadForm_pos {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 < ρ)
+theorem sum_exp_quadForm_pos {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 < ρ)
     (t : ι → ℝ) (ht : Function.Injective t) :
     ∀ (k : ℕ) (s : Finset ι), s.card = k → ∀ x : ι → ℝ, (∃ i ∈ s, x i ≠ 0) →
       0 < ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) := by
@@ -226,14 +226,8 @@ private noncomputable def owScheduleNat (ρ T x : ℝ) (N k : ℕ) : ℝ :=
   if k = 0 ∨ k = N then x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
     else (1 - exp (-ρ * T / N)) * x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
 
-/-- The two syntactic readings of the per-period decay argument agree. -/
-private theorem exp_arg_norm {ρ T : ℝ} {N : ℕ} :
-    exp (-ρ * T / N) = exp (-(ρ * T) / N) := by
-  congr 1
-  ring
-
 /-- With `ρ > 0` and `T > 0` the schedule's denominator is at least `2`. -/
-private theorem denom_pos {ρ T : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN : 1 ≤ N) :
+theorem owSchedule_denom_pos {ρ T : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN : 1 ≤ N) :
     0 < (N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2 := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega : N ≠ 0)
   have hTN : 0 < T / N := div_pos hT (Nat.cast_pos.2 (by omega : 0 < N))
@@ -248,7 +242,7 @@ theorem owSchedule_sum (ρ T x : ℝ) {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN 
   classical
   set a := exp (-ρ * T / N) with ha
   set D := (N - 1 : ℕ) * (1 - a) + 2 with hD
-  have hD0 : D ≠ 0 := (denom_pos hρ hT hN).ne'
+  have hD0 : D ≠ 0 := (owSchedule_denom_pos hρ hT hN).ne'
   have key : ∑ i : Fin (N + 1), owSchedule ρ T x N i =
       ∑ k ∈ range (N + 1), owScheduleNat ρ T x N k := by
     exact Fin.sum_univ_eq_sum_range (owScheduleNat ρ T x N) (N + 1)
@@ -257,10 +251,10 @@ theorem owSchedule_sum (ρ T x : ℝ) {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN 
       (Finset.mem_range.2 (by omega))]
   have hends : owScheduleNat ρ T x N 0 = x / D ∧ owScheduleNat ρ T x N N = x / D := by
     constructor
-    · simp [owScheduleNat]
-      rw [hD, ← exp_arg_norm, ← ha]
-    · simp [owScheduleNat]
-      rw [hD, ← exp_arg_norm, ← ha]
+    · simp [owScheduleNat, -neg_mul]
+      rw [hD, ← ha]
+    · simp [owScheduleNat, -neg_mul]
+      rw [hD, ← ha]
   have hmid : (Finset.range N).erase 0 = Finset.Ico 1 N := by
     refine Finset.ext fun k ↦ ?_
     simp only [Finset.mem_erase, Finset.mem_range, Finset.mem_Ico]
@@ -268,8 +262,9 @@ theorem owSchedule_sum (ρ T x : ℝ) {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN 
   have hmidval : ∀ k ∈ Finset.Ico 1 N, owScheduleNat ρ T x N k = (1 - a) * x / D := by
     intro k hk
     simp only [Finset.mem_Ico] at hk
-    simp [owScheduleNat, show (k : ℕ) ≠ 0 from by omega, show (k : ℕ) ≠ N from by omega]
-    rw [hD, ← exp_arg_norm, ← ha]
+    simp [owScheduleNat, show (k : ℕ) ≠ 0 from by omega, show (k : ℕ) ≠ N from by omega,
+      -neg_mul]
+    rw [hD, ← ha]
   rw [hends.1, hends.2, hmid, Finset.sum_congr rfl hmidval, Finset.sum_const,
     Nat.card_Ico, nsmul_eq_mul]
   field_simp [hD0]
@@ -279,7 +274,7 @@ theorem owSchedule_sum (ρ T x : ℝ) {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN 
 
 /-- On the uniform grid the exponential kernel entry between two ordered positions is a power
 of the per-period decay `exp (-ρ * T / N)`. -/
-private theorem grid_kernel_pow {ρ T : ℝ} {N : ℕ} (hT : 0 < T) (hN : 1 ≤ N)
+theorem uniformGrid_kernel_pow {ρ T : ℝ} {N : ℕ} (hT : 0 < T) (hN : 1 ≤ N)
     (p q : ℕ) (hq : q ≤ p) :
     exp (-ρ * |(p : ℝ) * T / N - (q : ℝ) * T / N|) = exp (-ρ * T / N) ^ (p - q) := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega : N ≠ 0)
@@ -297,7 +292,7 @@ private theorem grid_kernel_pow {ρ T : ℝ} {N : ℕ} (hT : 0 < T) (hN : 1 ≤ 
 propagator row against the exponential kernel on the uniform grid sums to
 `((1 - a) * x / D) * ((1 + a - a ^ m - a ^ (N - m)) / (1 - a))` for every grid position
 `m ≤ N`, the value that makes the marginal costs agree across dates. -/
-private theorem mulVec_middle_sum {ρ T x : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN : 1 ≤ N)
+theorem owSchedule_interior_sum {ρ T x : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN : 1 ≤ N)
     (m : ℕ) (hm : m ≤ N) :
     ∑ k ∈ Finset.Ico 1 N,
       exp (-ρ * |(m : ℝ) * T / N - (k : ℝ) * T / N|) *
@@ -314,10 +309,10 @@ private theorem mulVec_middle_sum {ρ T x : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 
     rw [ha, show (-ρ * T / N : ℝ) = -ρ * (T / N) from by ring]
     exact exp_lt_one_iff.2 (by nlinarith [hρ, hTN])
   have hda : 1 - a ≠ 0 := by linarith
-  have hD0 : D ≠ 0 := (denom_pos hρ hT hN).ne'
+  have hD0 : D ≠ 0 := (owSchedule_denom_pos hρ hT hN).ne'
   have hker : ∀ p q : ℕ, q ≤ p →
       exp (-ρ * |(p : ℝ) * T / N - (q : ℝ) * T / N|) = a ^ (p - q) := fun p q hq ↦ by
-    rw [grid_kernel_pow hT hN p q hq, ha]
+    rw [uniformGrid_kernel_pow hT hN p q hq, ha]
   have hgeom1 : ∀ q : ℕ, 1 ≤ q → ∑ k ∈ Finset.Ico 1 q, a ^ k = (a - a ^ q) / (1 - a) := by
     intro q hq
     rw [geom_sum_Ico' ha1.ne hq, pow_one]
@@ -434,10 +429,10 @@ theorem owSchedule_mulVec_propagatorMatrix_const (ρ T x : ℝ) {N : ℕ} (hρ :
     rw [ha, show (-ρ * T / N : ℝ) = -ρ * (T / N) from by ring]
     exact exp_lt_one_iff.2 (by nlinarith [hρ, hTN])
   have hda : 1 - a ≠ 0 := by linarith
-  have hD0 : D ≠ 0 := (denom_pos hρ hT hN).ne'
+  have hD0 : D ≠ 0 := (owSchedule_denom_pos hρ hT hN).ne'
   have hker : ∀ p q : ℕ, q ≤ p →
       exp (-ρ * |(p : ℝ) * T / N - (q : ℝ) * T / N|) = a ^ (p - q) := fun p q hq ↦ by
-    rw [grid_kernel_pow hT hN p q hq, ha]
+    rw [uniformGrid_kernel_pow hT hN p q hq, ha]
   have hrow : ∀ m : ℕ, m ≤ N → ∀ hmn : m < N + 1,
       (propagatorMatrix (fun s ↦ exp (-ρ * s)) (uniformGrid T N) *ᵥ owSchedule ρ T x N)
         ⟨m, hmn⟩ = x * (1 + a) / D := by
@@ -463,12 +458,12 @@ theorem owSchedule_mulVec_propagatorMatrix_const (ρ T x : ℝ) {N : ℕ} (hρ :
           = a ^ (N - m) * x / D := by
       constructor
       · rw [hker m 0 (Nat.zero_le m)]
-        simp [owScheduleNat]
-        rw [hD, ← exp_arg_norm, ← ha]
+        simp [owScheduleNat, -neg_mul]
+        rw [hD, ← ha]
         ring
       · rw [abs_sub_comm ((m : ℝ) * T / N) ((N : ℝ) * T / N), hker N m hm]
-        simp [owScheduleNat]
-        rw [hD, ← exp_arg_norm, ← ha]
+        simp [owScheduleNat, -neg_mul]
+        rw [hD, ← ha]
         ring
     have hset : (Finset.range N).erase 0 = Finset.Ico 1 N := by
       refine Finset.ext fun k ↦ ?_
@@ -483,7 +478,7 @@ theorem owSchedule_mulVec_propagatorMatrix_const (ρ T x : ℝ) {N : ℕ} (hρ :
       simp only [owScheduleNat,
         ite_eq_right (show ¬((k : ℕ) = 0 ∨ (k : ℕ) = N) from by omega)]
     rw [hends.1, hends.2, hset, Finset.sum_congr rfl hpiece]
-    have hmid' := mulVec_middle_sum (x := x) hρ hT hN m hm
+    have hmid' := owSchedule_interior_sum (x := x) hρ hT hN m hm
     rw [← ha, ← hD] at hmid'
     rw [hmid']
     field_simp [hda, hD0]

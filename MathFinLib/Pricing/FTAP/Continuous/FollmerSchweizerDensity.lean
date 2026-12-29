@@ -239,6 +239,7 @@ theorem FilteredIto.IsScalarBSDESolution.exists_brownianHedge_condExp
   exact fun _ ht ↦ h.ae_eq_condExp_of_brownianHedge_density hBc hθ hθb hξ hΓm
     hΓd hΓp hΓ₂ hQ ht
 
+omit [𝓕.IsComplete P] in
 /-- In the Brownian filtration with predictable representation, a continuous martingale
 orthogonal to the first driver has no first-driver exposure. Tilting only the first driver
 preserves its stopped martingale property. -/

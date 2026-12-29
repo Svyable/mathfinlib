@@ -347,6 +347,7 @@ theorem isSnellEnvelope_of_conditionalExerciseValues [𝓕.IsRightContinuous]
     rwa [condExp_of_stronglyMeasurable hm (stoppedExercise_measurable hVa hVr hσ) hVi] at hc
   exact hW.congr (hWV.antisymm hVW)
 
+omit [IsProbabilityMeasure P] in
 private theorem memLp_supUpTo_of_lintegral {p : ℝ} (hp : 0 < p)
     (ha : StronglyAdapted 𝓕 Z) (hc : ∀ ω, IsCadlag (Z · ω))
     (hi : (∫⁻ ω, supUpTo T Z ω ^ p ∂P) < ⊤) :

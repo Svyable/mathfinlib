@@ -65,6 +65,7 @@ noncomputable def densityLaw (z : Lp ℝ 1 P) : Measure Ω :=
 
 /-- A scenario family in the normed space of densities, with at least one equivalent law. -/
 structure ScenarioDensities (P : Measure Ω) where
+  /-- The admissible probability densities relative to `P`. -/
   carrier : Set (Lp ℝ 1 P)
   nonneg : ∀ z ∈ carrier, 0 ≤ z
   integral_eq_one : ∀ z ∈ carrier, (∫ ω, z ω ∂P) = 1

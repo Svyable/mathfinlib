@@ -111,6 +111,7 @@ theorem financesRate_one_iff_mem_polar {c : ℝ≥0 × Ω → ℝ} {a : ℝ}
   · intro h Q hQ
     exact h (hκ.optionalClockMeasure T Q) ⟨Q, hQ, rfl⟩
 
+omit [𝓕.IsComplete P] in
 /-- The normalized optional financing set and its pricing-density bipolar satisfy the abstract
 utility dual-pair hypotheses when the clock has mass at most one. -/
 theorem isUtilityDualPair_clockPricingMeasures (hb : ∀ᵐ ω ∂P, κ T ω ≤ 1)

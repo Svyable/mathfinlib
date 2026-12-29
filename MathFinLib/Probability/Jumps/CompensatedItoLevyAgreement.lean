@@ -138,6 +138,7 @@ private noncomputable def intensityMean (P : Measure Ω) (ν : Measure E) (t : �
     (G : (ℝ≥0 × Ω) × E → ℝ) : ℝ≥0∞ :=
   ∫⁻ ω, ∫⁻ z in Ioc (0 : ℝ) t ×ˢ univ, ‖G (markPoint ω z)‖ₑ ∂referenceIntensity ν ∂P
 
+omit [IsProbabilityMeasure P] in
 private theorem intensityMean_eq_eLpNorm {A : Set E} (hA : MeasurableSet A) (t : ℝ≥0)
     {G : (ℝ≥0 × Ω) × E → ℝ} (hG : Measurable[𝓕.predictable.prod mE] G)
     (hGA : ∀ p, p.2 ∉ A → G p = 0) :

@@ -14301,7 +14301,7 @@
   "On an arbitrary probability space, consider a convex, norm-closed family\n  of probability densities in `L¹` that contains a strictly positive density. At each date\n  take the essential supremum of the conditional expectations under its strictly positive\n  densities. With trivial initial information, the tower for bounded losses holds at every\n  ordered pair of dates exactly when the family is closed under eventwise pasting. The\n  equivalent formulation at the initial date alone is `mStable_iff_initialConsistency`.",
   "name": "MathFinLib.ScenarioDensities.mStable_iff_tower",
   "module": "MathFinLib.Risk.DynamicRiskPasting",
-  "line": 730,
+  "line": 731,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:m-stable-time-consistency",

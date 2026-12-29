@@ -530,10 +530,10 @@
     },
     "gir-thm-9.1.7": {
       "benchmark_file": "girsanov_finance.json",
-      "date": "2026-12-26",
-      "elapsed_s": 2.6,
-      "input_hash": "7987a89785e071b1fd5434a1e5f6a4cdd297e41378d7070e95aa9cea9730da24",
-      "verified_at_commit": "9995805"
+      "date": "2026-12-29",
+      "elapsed_s": 102.8,
+      "input_hash": "539fec8b6b961292a74d17c945d165826efa87e5dd844ddd92600ef119eb805d",
+      "verified_at_commit": "6fda153cd"
     },
     "gir-thm-9.1.8": {
       "benchmark_file": "girsanov_finance.json",

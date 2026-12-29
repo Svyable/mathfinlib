@@ -14,8 +14,8 @@ A loss is uniform on `1`, `3`, `8`. Two contracts leave the insured the same exp
 the deductible `min(X, 3)`, which retains `1, 3, 3`, and the proportional contract
 `(7/12) · X`, which retains `7/12, 7/4, 14/3`. The insurer's expected payment is `5/3` under
 each, so at actuarial fairness they cost the same premium. Arrow's theorem says a buyer who
-judges a contract
-by any convex view of what is kept does at least as well under the deductible. On this law the
+judges a contract by any convex view of what is kept does at least as well under the
+deductible. On this law the
 gap is strict and computable: the variance of what is kept is `8/9` under the deductible
 against `637/216` under the proportional contract — the same premium keeps `637/192` times
 the variance.

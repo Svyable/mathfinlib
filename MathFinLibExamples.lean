@@ -216,8 +216,7 @@ Each application states what the library supplies and what it does not.
   Cox–Ross–Rubinstein tree is positive and hardly more than the interest on the strike.
 * `Applications.ArrowDeductible`: on a loss uniform on 1, 3, 8, the deductible `min(X, 3)` and
   the proportional `(7/12) · X` leave the insured the same expected `7/3`, and the variance of
-  what is kept is `8/9`
-  against `637/216` — Arrow's optimality, strict on this law.
+  what is kept is `8/9` against `637/216` — Arrow's optimality, strict on this law.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield

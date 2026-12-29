@@ -11811,4 +11811,23 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.existsUnique_buyAndHold_equal_componentVaR
 
+/-! ### SABR: the degenerate parameters are Black-Scholes (2026-12-29)
+
+At `ν = 0`, `β = 1` the volatility of the absorbed SABR model is the constant `α`, and the
+absorbed forward is the driftless Black-Scholes forward driven by the correlated noise, started
+at `f₀` on every path (`isAbsorbedSABR_bsForward`). It is the only one: every absorbed SABR
+forward at these parameters equals it almost surely at all times of `[0, T]`
+(`IsAbsorbedSABR.ae_eq_bsForward`), proved by stopping at the exit from `(0, ∞)` and running
+the driftless linear equation on the stopped process. -/
+
+/-- info: 'MathFinLib.SABR.isAbsorbedSABR_bsForward' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.isAbsorbedSABR_bsForward
+
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward
+
 end MathFinLib.AxiomAudit

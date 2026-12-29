@@ -1030,6 +1030,33 @@
       }
     },
     {
+      "id": "mf-sabr-black-scholes-case",
+      "name": "The Degenerate SABR Parameters are Black-Scholes",
+      "description": "Let Z and Z' be independent Brownian motions with continuous paths on one filtration and W = ρZ + √(1-ρ²)Z'. At ν = 0, β = 1 the volatility of the SABR model absorbed at zero is the constant α, and the driftless Black-Scholes forward of volatility α driven by W, started at f₀ > 0 on every path, has the property IsAbsorbedSABR at ν = 0, β = 1 on every horizon; it never reaches zero, so the absorption clause is empty. It is the only one: every absorbed SABR forward at these parameters equals it almost surely at all times of [0, T].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.StochVol.SABR.BlackScholesCase\n\nopen MeasureTheory\nopen MathFinLib.SABR MathFinLib.FilteredIto\nopen scoped NNReal\n\ntheorem sabr_degenerate_black_scholes {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' : ℝ≥0 → Ω → ℝ} {ρ α f₀ : ℝ}\n    (h : IsBrownianFamily ![Z, Z'] ℱ μ) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)\n    (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω) (hρ : |ρ| ≤ 1) (hf₀ : 0 < f₀) (T : ℝ≥0) :\n    IsAbsorbedSABR h hZc (by norm_num : (0:ℝ) ≤ 1) hρ 0 α f₀ T\n        (bsForward ρ α f₀ Z Z') ∧\n    ∀ F, IsAbsorbedSABR h hZc (by norm_num : (0:ℝ) ≤ 1) hρ 0 α f₀ T F →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, F t ω = bsForward ρ α f₀ Z Z' t ω :=\n  ⟨isAbsorbedSABR_bsForward h hZc hZc' hρ α hf₀ T,\n    fun _ hF ↦ IsAbsorbedSABR.ae_eq_bsForward hF hZc' hf₀⟩\n"
+      },
+      "metadata": {
+        "reference": "Black and Scholes, The pricing of options and corporate liabilities (J. Political Economy 81, 1973), for the driftless linear equation; Hagan, Kumar, Lesniewski and Woodward, Managing smile risk (Wilmott Magazine, 2002), for the model and its limiting cases",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ],
+        "difficulty": "medium",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Existence: the forward is f₀ exp(-α²t/2 + α(W_t - W_0)), with W_0 subtracted so that F_0 = f₀ on every path (the raw Black-Scholes path of W has it only almost surely); it never reaches zero, so the absorption clause is empty. Uniqueness: the forward is stopped at its exit from (0, ∞), a stopping time for the library (exitCap); after the first zero the integrand αF vanishes, so the stopped integrand is α times the stopped forward, the driftless linear equation holds for the stopped process, and its uniqueness (which assumes no moments) forces the exit time to be the whole horizon because the Black-Scholes path never reaches zero. The stochastic integral is the library's local Itô integral, whose integrand has finite energy on each path. LIMITS: both Brownian motions are assumed continuous on every path (the equation holds almost surely, the other conditions on every path, as the definition asks); the identification of a solution with the forward is almost sure at all times of [0, T] at once and says nothing past T; no martingale property, price or implied-volatility statement is part of it; the β < 1 case is the companion entry mf-sabr-absorbed-exists-unique and is not restated. Lives in MathFinLib/Models/StochVol/SABR/BlackScholesCase.lean. Axioms-clean.",
+        "provenance": {
+          "model": "GLM-5.3",
+          "note": "Drafted by ZCode (GLM-5.3) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-sabr-absorbed-right-tail",
       "name": "The k^{3/2} Correction to the Right Tail of Absorbed SABR",
       "description": "Let Z and Z' be independent Brownian motions with continuous paths on one filtration, W = ρZ + √(1-ρ²)Z' and σ_t = α exp(νZ_t - ν²t/2). The SABR forward absorbed at zero is a continuous adapted process F ≥ 0 with F_0 = f_0 that solves dF = σ F^β dW until it first hits zero and stays at zero afterwards. Let 0 < β < 1, -1 < ρ ≤ 0 and ν, α, f_0, T > 0. As k → ∞, -log P(F_T ≥ f_0 e^k) = c₋ k² + c_{3/2} k^{3/2} + o(k^{3/2}) with c₋ = (1-β)²/(2ν²T(1-ρ²)) and c_{3/2} = √(2β)(1-β)|ρ|/(ν(1-ρ²)√T). The same holds for P(F_T > f_0 e^k). For ρ < 0 this is Conjecture 8.1 of Cao and Huang, catalogued as MF-OP-015; for ρ = 0 the coefficient c_{3/2} is zero.",

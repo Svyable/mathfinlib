@@ -1039,6 +1039,13 @@
       "input_hash": "b337235458daa8e231978270fe1d55dd5396eaa8de12466c3ea5644440e6f7eb",
       "verified_at_commit": "32c8330"
     },
+    "mf-arrow-deductible": {
+      "benchmark_file": "actuarial.json",
+      "date": "2026-12-29",
+      "elapsed_s": 5.6,
+      "input_hash": "c373e09be34e669f22f350ea784a41648553ef623eb3a786da0e9ae602f049e3",
+      "verified_at_commit": "84ba941"
+    },
     "mf-arrow-pratt-risk-aversion": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-23",
@@ -3708,10 +3715,10 @@
     },
     "mf-convex-order-no-minimal-sum": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-26",
-      "elapsed_s": 2.7,
-      "input_hash": "35d3413fa9e6ae78d3112247f8dd0483139462ec194ed02f96017405c14f5760",
-      "verified_at_commit": "9995805"
+      "date": "2026-12-29",
+      "elapsed_s": 2.1,
+      "input_hash": "6cc55ffc95c668de106aa9dcd6014ddd9bd93a3847dfd442af7fa7c7599ebb45",
+      "verified_at_commit": "84ba941"
     },
     "mf-convex-payoff-two-laws-call-prices": {
       "benchmark_file": "black_scholes.json",
@@ -4604,10 +4611,10 @@
     },
     "mf-es-convex-order-consistent": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-26",
-      "elapsed_s": 2.0,
-      "input_hash": "e6e602d5f5065cc0aeb348e70c08c9f65a382db13dbe88e913a95da808825ffe",
-      "verified_at_commit": "9995805"
+      "date": "2026-12-29",
+      "elapsed_s": 2.1,
+      "input_hash": "5561bc7faaf8088c324ff94fd02bd79e635c8ae32531873235c8eb98b500637a",
+      "verified_at_commit": "84ba941"
     },
     "mf-esscher-path-law": {
       "benchmark_file": "jumps_and_variance_swaps.json",

@@ -8487,6 +8487,13 @@
       "input_hash": "17e17abebc36a20f7790838d9b599f4d675da0a433299285446e4ecff5d1a724",
       "verified_at_commit": "9995805"
     },
+    "mf-sabr-black-scholes-case": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-29",
+      "elapsed_s": 6.7,
+      "input_hash": "529fc08464c9d28873e5e860acb2eec6a8ff7a4371ba55d8c4da88cb68547535",
+      "verified_at_commit": "350d6b1"
+    },
     "mf-sabr-fixed-strike-chain-rule": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",

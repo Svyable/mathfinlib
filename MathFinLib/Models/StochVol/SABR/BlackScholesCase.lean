@@ -137,7 +137,7 @@ clause is empty. -/
 theorem isAbsorbedSABR_bsForward (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hρ : |ρ| ≤ 1) (α : ℝ) {f₀ : ℝ} (hf₀ : 0 < f₀) (T : ℝ≥0) :
-    IsAbsorbedSABR h hZc (β := (1:ℝ)) (hβ := by norm_num) (ν := 0) hρ α f₀ T
+    IsAbsorbedSABR h hZc (β := (1 : ℝ)) (hβ := by norm_num) (ν := 0) hρ α f₀ T
       (bsForward ρ α f₀ Z Z') := by
   have hW := h.correlated_brownian hρ
   have hWc := continuous_correlatedNoise (ρ := ρ) hZc hZc'
@@ -211,7 +211,7 @@ the driftless linear equation on the stopped process, and reads off that the exi
 whole horizon, because the Black-Scholes forward never reaches zero. -/
 theorem IsAbsorbedSABR.ae_eq_bsForward {h : IsBrownianFamily ![Z, Z'] ℱ μ}
     {hZc : ∀ ω, Continuous fun t ↦ Z t ω} {hρ : |ρ| ≤ 1}
-    (hF : IsAbsorbedSABR h hZc (β := (1:ℝ)) (hβ := by norm_num) (ν := 0) hρ α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc (β := (1 : ℝ)) (hβ := by norm_num) (ν := 0) hρ α f₀ T F)
     (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω) (hf₀ : 0 < f₀) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, F t ω = bsForward ρ α f₀ Z Z' t ω := by
   obtain ⟨hFad, hFc, hFnn, hF0, -, hFeq⟩ := hF
@@ -283,13 +283,12 @@ theorem IsAbsorbedSABR.ae_eq_bsForward {h : IsBrownianFamily ![Z, Z'] ℱ μ}
     refine Eventually.of_forall fun ω ↦ ?_
     refine (ae_restrict_iff' (measurableSet_Ioc (a := (0:ℝ≥0)) (b := T))).2 ?_
     exact Eventually.of_forall fun s hs ↦ hstopEq s ω hs.2
-  -- so the stopped forward is the Black-Scholes path of `W`
   have hGbmStop : ∀ᵐ ω ∂μ, ∀ t ≤ T, F (min t (exitCap T F (Set.Ioi 0) ω)) ω
       = f₀ * Real.exp ((0 - 1 / 2 * ∑ _j : Unit, α ^ 2) * t
         + ∑ _j : Unit, α * correlatedNoise ρ Z Z' t ω) := by
     refine HasItoDifferential.ae_forall_eq_geometric (ξ := fun _ ↦ f₀) hBc hHDmul
       (ae_of_all _ fun ω ↦ ?_)
-    show F (min 0 (exitCap T F (Set.Ioi 0) ω)) ω = f₀
+    change F (min 0 (exitCap T F (Set.Ioi 0) ω)) ω = f₀
     rw [min_eq_left (zero_le (a := exitCap T F (Set.Ioi 0) ω)), hF0 ω]
   -- the exit time is the whole horizon: the Black-Scholes path never reaches zero
   have hτT : ∀ᵐ ω ∂μ, exitCap T F (Set.Ioi 0) ω = T := by
@@ -302,7 +301,6 @@ theorem IsAbsorbedSABR.ae_eq_bsForward {h : IsBrownianFamily ![Z, Z'] ℱ μ}
           + ∑ _j : Unit, α * correlatedNoise ρ Z Z' T ω) := by positivity
       exact absurd h0 hpos.ne
     · exact hc
-  -- hence the forward is positive on the whole horizon and solves the equation globally
   have hXglob : ∀ᵐ ω ∂μ, ∀ t ≤ T, F t ω
       = f₀ + driftPath (fun s ω ↦ (0:ℝ) * F s ω) t ω
         + localItoMod ((IsBrownianFamily.singleton hW).filtered ()) hPSI t ω := by

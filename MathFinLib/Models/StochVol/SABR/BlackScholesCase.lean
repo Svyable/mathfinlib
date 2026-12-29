@@ -69,7 +69,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- The driftless Black-Scholes forward of volatility `α` driven by `W = ρ Z + √(1 - ρ²) Z'`,
 started at `f₀`: `f₀ exp(-α²t/2 + α(W t - W 0))`. Subtracting `W 0` puts the start at `f₀` on
-every path, where the Black-Scholes path of `W` itself has it only almost surely. -/
+every path, where the Black-Scholes path of `W` itself has it only almost surely. This is the
+relative (shifted-noise) form of `BlackScholes.pathAssets f₀ 0 α`: that object starts at `f₀`
+only almost surely and does not absorb the `W 0` shift, so the `initial` field of
+`IsAbsorbedSABR`, which is pointwise, is composed here from `gbmValue` directly. -/
 def bsForward (ρ α f₀ : ℝ) (Z Z' : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   gbmValue f₀ 0 α t (correlatedNoise ρ Z Z' t ω - correlatedNoise ρ Z Z' 0 ω)
 

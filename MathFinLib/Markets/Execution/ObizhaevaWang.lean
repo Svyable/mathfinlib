@@ -44,7 +44,7 @@ schedules in continuous time.
 
 ## References
 
-* [Obizhaeva and Wang, *Optimal trading strategy and supply/demand dynamics*][ObizhaevaWang2012]
+* [Obizhaeva and Wang, *Optimal trading strategy and supply/demand dynamics*][ObizhaevaWang2013]
 * [Alfonsi, Fruth and Schied, *Optimal execution strategies in limit order books with general
   shape functions*][AlfonsiFruthSchied2010], Cor. 6.1
 

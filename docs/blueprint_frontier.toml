@@ -600,7 +600,7 @@ statement = "For the decay kernel G(s) = exp(−ρs), ρ > 0, the cheapest way t
 uses = ["thm:propagator-no-arbitrage"]
 area = "choice/trading"
 family = "mechanisms"
-core = ["mf-propagator-no-manipulation"]
+core = ["mf-propagator-no-manipulation", "mf-obizhaeva-wang-schedule"]
 
 [[node]]
 label = "thm:transient-impact-optimal"

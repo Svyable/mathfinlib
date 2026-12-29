@@ -59,6 +59,7 @@ with their faithfulness status.
 <!-- BEGIN GENERATED SPINE (tools/blueprint_render.py — do not hand-edit) -->
 ```mermaid
 graph TD
+  ab0Class["The (a, b, 0) class of claim counts"]:::proved
   admissibleGain["Admissible gains as limits of trading strategies"]:::proved
   americanPutFreeBoundaryProblem["The free-boundary problem of the American put"]:::proved
   arrivalCount["Counting process of waiting times"]:::proved
@@ -379,6 +380,7 @@ graph TD
   staticParity["Static parity"]:::proved
   stochasticFubiniIntegrator["Stochastic Fubini for a general integrator"]:::proved
   strassenMartingaleKernel["Strassen's theorem: convex order is a martingale kernel"]:::proved
+  sundtJewell["The Sundt–Jewell theorem"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
   survivalModel["Survival model and life tables"]:::proved
   sviPositiveVariance["Positivity of the raw SVI total variance"]:::proved
@@ -1753,6 +1755,7 @@ graph TD
   emm --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodUtilityMaximisation
+  ab0Class --> panjerRecursion
   compoundMass --> panjerRecursion
   pathCovariation --> pathwiseItoFormula
   contract --> payerSwapValue
@@ -1824,6 +1827,7 @@ graph TD
   contractValue --> staticParity
   integralOperator --> stochasticFubiniIntegrator
   convexOrder --> strassenMartingaleKernel
+  ab0Class --> sundtJewell
   superReplication --> superhedgingPriceLowerBound
   hazardSurvival --> survivalModel
   survivalFunction --> survivalModel
@@ -2295,6 +2299,7 @@ graph TD
   standardNormalCdf --> oneFactorCopulaDefault
   bernoulliMixture --> oneFactorCopulaDefault
   quantileTransform --> oneFactorCopulaDefault
+  ab0Class --> panjerMean
   compoundPoissonWald --> panjerMean
   panjerRecursion --> panjerMean
   arrivalCount --> poissonProcessFromWaitingTimes
@@ -7016,6 +7021,7 @@ graph TD
 
 | node | status | issues |
 |---|---|---|
+| `def:ab0-class` The (a, b, 0) class of claim counts | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aab0-class%22%20in%3Abody) |
 | `def:admissible-gain` Admissible gains as limits of trading strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aadmissible-gain%22%20in%3Abody) |
 | `def:american-put-free-boundary-problem` The free-boundary problem of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aamerican-put-free-boundary-problem%22%20in%3Abody) |
 | `def:arrival-count` Counting process of waiting times | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aarrival-count%22%20in%3Abody) |
@@ -7336,6 +7342,7 @@ graph TD
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
 | `thm:stochastic-fubini-integrator` Stochastic Fubini for a general integrator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-integrator%22%20in%3Abody) |
 | `thm:strassen-martingale-kernel` Strassen's theorem: convex order is a martingale kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrassen-martingale-kernel%22%20in%3Abody) |
+| `thm:sundt-jewell` The Sundt–Jewell theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asundt-jewell%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
 | `thm:survival-model` Survival model and life tables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asurvival-model%22%20in%3Abody) |
 | `thm:svi-positive-variance` Positivity of the raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-positive-variance%22%20in%3Abody) |

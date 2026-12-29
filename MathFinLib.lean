@@ -532,6 +532,7 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovHorizon
 -- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds

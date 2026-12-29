@@ -6863,6 +6863,11 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.girsanov_of_novikov
 
+/-- info: 'MathFinLib.novikovDensity_condExp_ae_eq' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.novikovDensity_condExp_ae_eq
+
 /-- info: 'MathFinLib.discounted_isEMM_of_novikov' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in

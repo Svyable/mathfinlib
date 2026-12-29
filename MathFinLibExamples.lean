@@ -103,6 +103,7 @@ public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MarketSharpeBound
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.NestedExpectedShortfall
+public import MathFinLibExamples.Applications.NovikovDigital
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
@@ -432,6 +433,8 @@ Each application states what the library supplies and what it does not.
   on two coins and the least risk capital after trading the first coin.
 * `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
   variance for the expected return the client names.
+* `Applications.NovikovDigital`: a binary payoff known at time s has the same expected value
+  using the Novikov density at s or at the terminal horizon.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond

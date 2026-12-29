@@ -676,6 +676,7 @@ graph TD
   marketRiskParityCenteredVar["Risk parity equally allocates the centered VaR of a traded portfolio"]:::proved
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
   nettingExposure["Netting does not raise expected exposure"]:::proved
+  novikovDensityMartingale["The Novikov density process is a martingale"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
   piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
@@ -1129,7 +1130,6 @@ graph TD
     freidlinWentzell["Freidlin–Wentzell large deviations for small noise"]:::frontier
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
     meanFieldAdditiveNoise["Uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h"]:::frontier
-    novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     pureHybridCurveConvexity["Convexity of the capital distribution curve in the pure hybrid market"]:::frontier
     rankDiffusionStrongAfterTripleCollision["Strong solutions after a triple collision"]:::frontier
     rankVolatilityStabilizedUniqueness["Uniqueness in law for rank volatility stabilized models"]:::frontier
@@ -3183,6 +3183,13 @@ graph TD
   exDividendPrice --> nettingExposure
   market --> nettingExposure
   netExDividendValue --> nettingExposure
+  brownianMotion --> novikovDensityMartingale
+  continuousDoleansExponential --> novikovDensityMartingale
+  filteredBrownianMotion --> novikovDensityMartingale
+  fullHorizonItoIntegral --> novikovDensityMartingale
+  itoIntegralClm --> novikovDensityMartingale
+  simpleItoIntegral --> novikovDensityMartingale
+  isometryExtension --> novikovDensityMartingale
   brownianMotion --> physicalMeasurePricing
   continuousDoleansExponential --> physicalMeasurePricing
   contract --> physicalMeasurePricing
@@ -6647,8 +6654,6 @@ graph TD
   continuousSecondFtap --> nontradableNumeraireCompleteness
   completeMixability --> normInequalitiesCompleteMixability
   lawDeterminedNorm --> normInequalitiesCompleteMixability
-  girsanovBrownianCharacterisation --> novikovDensityMartingale
-  continuousDoleansExponential --> novikovDensityMartingale
   noArbitrageFirstKind --> numerairePortfolioExistence
   nupbrSigmaMartingaleDeflator --> numerairePortfolioExistence
   wealthProcessesEmery --> numerairePortfolioExistence
@@ -7633,6 +7638,7 @@ graph TD
 | `thm:market-risk-parity-centered-var` Risk parity equally allocates the centered VaR of a traded portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-risk-parity-centered-var%22%20in%3Abody) |
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
 | `thm:netting-exposure` Netting does not raise expected exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetting-exposure%22%20in%3Abody) |
+| `thm:novikov-density-martingale` The Novikov density process is a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
@@ -8247,7 +8253,6 @@ graph TD
 | `thm:non-exponential-discounting-merton` Merton's problem with non-exponential discounting: the equilibrium strategy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anon-exponential-discounting-merton%22%20in%3Abody) |
 | `thm:nontradable-numeraire-completeness` Completeness from a non-tradable numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anontradable-numeraire-completeness%22%20in%3Abody) |
 | `thm:norm-inequalities-complete-mixability` Norm inequalities and complete mixability | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anorm-inequalities-complete-mixability%22%20in%3Abody) |
-| `thm:novikov-density-martingale` The Novikov density process is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:numeraire-portfolio-existence` The numéraire portfolio exists exactly under NUPBR | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-portfolio-existence%22%20in%3Abody) |
 | `thm:nupbr-before-random-time` NUPBR survives an insider who knows a random time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-before-random-time%22%20in%3Abody) |
 | `thm:nupbr-sigma-martingale-deflator` No arbitrage of the first kind is the existence of a deflator | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-sigma-martingale-deflator%22%20in%3Abody) |

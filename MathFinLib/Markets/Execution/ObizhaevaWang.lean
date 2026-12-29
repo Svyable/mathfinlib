@@ -534,8 +534,9 @@ theorem existsUnique_owSchedule_isMinOn_impactCost {ρ T x : ℝ} {N : ℕ} (hρ
     intro y _; simp
   refine ⟨owSchedule ρ T x N, ⟨owSchedule_sum ρ T x hρ hT hN, owSchedule_isMinOn hρ hT hN⟩,
     fun y hy ↦ ?_⟩
-  -- the maintainer's uniqueness predicate carries an additive `0 ⬝ᵥ ·` in the objective; the
-  -- two forms agree on every feasible schedule, so either form certifies a candidate to it
+  -- the abstract uniqueness theorem (`existsUnique_isMinOn_add_impactCost`) carries an additive
+  -- `0 ⬝ᵥ ·` in the objective; the two forms agree on every feasible schedule, so either form
+  -- certifies a candidate to it
   have hcongr : ∀ z : Fin (N + 1) → ℝ, z ∈ {z : Fin (N + 1) → ℝ | ∑ i, z i = x} →
       IsMinOn (fun y ↦ impactCost (fun s ↦ exp (-ρ * s)) (uniformGrid T N) y)
         {y : Fin (N + 1) → ℝ | ∑ i, y i = x} z →

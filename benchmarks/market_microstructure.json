@@ -64,7 +64,7 @@
       },
       "metadata": {
         "chapter": 16,
-        "reference": "A. A. Obizhaeva and J. Wang, Optimal trading strategy and supply/demand dynamics (Journal of Financial Markets 2013); A. Alfonsi, A. Fruth and A. Schied, Optimal execution strategy in a binomial limit order book model (Finance and Stochastics 2010)",
+        "reference": "A. A. Obizhaeva and J. Wang, Optimal trading strategy and supply/demand dynamics (Journal of Financial Markets 2013); A. Alfonsi, A. Fruth and A. Schied, Optimal execution strategies in limit order books with general shape functions (Quantitative Finance 2010)",
         "citations": [
           {
             "key": "ObizhaevaWang2013",

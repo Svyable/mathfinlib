@@ -10758,7 +10758,7 @@ makes the library's `existsUnique_isMinOn_add_impactCost` apply to the exponenti
 the discrete Obizhaeva-Wang blocks agree with the printed form of Alfonsi–Fruth–Schied,
 Corollary 6.1 (arXiv:0708.1756; the `N = 1` boundary is the half-half split). The minimality
 proof combines the stationary gap (`add_impactCost_sub_eq_quadratic_of_stationary`) with the
-strict positivity of the exponential quadratic form (`sum_exp_quadForm_pos`, a private
+strict positivity of the exponential quadratic form (`sum_exp_quadForm_pos`, a strict
 strengthening of the sibling's nonnegativity peel induction).
 
 Not proved: the continuous-time half of the Obizhaeva–Wang result (among signed measures on

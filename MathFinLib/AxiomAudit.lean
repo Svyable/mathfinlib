@@ -11811,4 +11811,10 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.existsUnique_buyAndHold_equal_componentVaR
 
+/-! ### Arrow's deductible (2026-12-29) -/
+
+/-- info: 'MathFinLib.deductible_convexOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.deductible_convexOrder
+
 end MathFinLib.AxiomAudit

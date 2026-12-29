@@ -10,6 +10,7 @@ import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS
 import MathFinLib.Pricing.ContinuousExerciseHedge
+import MathFinLib.Insurance.Deductible
 import MathFinLib.Probability.Martingales.ContinuousSnell
 import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
 import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
@@ -9321,3 +9322,18 @@ attribute [blueprint "thm:common-shock-basket-cds"
   use survival at the sum of the three clock rates. With increasing dates, positive discounts
   and a nonempty grid, the unique par spread is the CDS grid spread at that survival law. -/)]
   MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff
+
+attribute [blueprint "thm:deductible-optimal"
+  (title := "Arrow's theorem: a deductible is the best contract for its price")
+  (uses := ["def:convex-order", "thm:es-convex-order", "def:expected-utility"])
+  (statement := /-- Let $X$ be a measurable loss and $R$ what a contract leaves of it, with
+  $0 \le R \le X$ pointwise and $R$ integrable. If $d \ge 0$ gives $\min(X, d)$ the same
+  mean as $R$, then $\min(X, d)$ is below $R$ in convex order (`deductible_convexOrder`):
+  every convex view of what is kept, integrable under both contracts, prefers the deductible.
+  So, among contracts whose price depends only on the expected payment and cost the same, the
+  deductible keeps the least expected shortfall at every level
+  (`deductible_expectedShortfall_le`), the least second moment and variance
+  (`deductible_sqIntegral_le`, `deductible_variance_le`), and gives the greatest expected
+  utility of terminal wealth under a concave $u$ at every wealth level
+  (`deductible_expectedUtility_ge`). -/)]
+  MathFinLib.deductible_convexOrder

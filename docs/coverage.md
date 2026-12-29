@@ -652,6 +652,21 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Arrow's deductible optimal in convex order (2026-12-29)
+
+Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module
+`MathFinLib/Insurance/Deductible.lean`. `deductible_convexOrder`: for a measurable loss `X`,
+a contract keeping `R` with `0 ≤ R ≤ X` pointwise, and `d ≥ 0` with `∫ R = ∫ min(X, d)`, the
+deductible keeps the least risk: `min(X, d)` is below `R` in convex order. Corollaries: least
+expected shortfall at every level (`deductible_expectedShortfall_le`), least second moment
+(`deductible_sqIntegral_le`), least variance (`deductible_variance_le`), greatest expected
+utility of terminal wealth under a concave `u` at a constant wealth level
+(`deductible_expectedUtility_ge`). Worked example `deductible_proportional_example`: the loss
+uniform on `2, 5, 5` with `d = 3`; the proportional contract `(2/3) X` costs the same `8/3`,
+and the second moments of what is kept are `22/3` and `8`. What is not proved: the price
+functional is modeled by the equal-expected-payment hypothesis, not derived from a premium
+principle; the layer-optimality of the upstream issue's item 2 is not touched.
+
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
 No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`

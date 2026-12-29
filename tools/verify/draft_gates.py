@@ -419,7 +419,7 @@ FIXTURES = Path("tests/fixtures/draft_gates")
 
 def selftest(check, fixtures: Path = FIXTURES) -> list[str]:
     """Run each fixture's gates against `check` and compare with `expected.json`
-    (`{file: {gate: "pass" | "reject"}}`, or an object with `expect` and depth scope).
+    (`{file: {gate: "pass" | "reject"}}`, or `expect` with depth scope or a draft price).
     A skipped or indeterminate probe never satisfies an expectation."""
     expected = json.loads((fixtures / "expected.json").read_text(encoding="utf-8"))
     out = []
@@ -431,7 +431,12 @@ def selftest(check, fixtures: Path = FIXTURES) -> list[str]:
                 scope = library_scope()
             options = spec if isinstance(spec, dict) else {"expect": spec}
             want = options["expect"]
-            r = run_gate(gate, text, check, scope=scope, pointers=options.get("pointers", ()),
+            probe_scope = scope
+            # All registered prices can be on trunk. Exercise a proposed price locally,
+            # without requiring the library to retain an unfounded price for this test.
+            if gate == "trunk" and "draft_price" in options:
+                probe_scope = {**scope, "prices": [*scope["prices"], options["draft_price"]]}
+            r = run_gate(gate, text, check, scope=probe_scope, pointers=options.get("pointers", ()),
                          objects=options.get("objects", ()))
             if r.get("skipped"):
                 got = "skipped"

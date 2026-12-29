@@ -31,6 +31,6 @@
   "disproof": "reject"
  },
  "offtrunk.lean": {
-  "trunk": "reject"
+  "trunk": {"expect": "reject", "draft_price": "selftest_callPrice"}
  }
 }

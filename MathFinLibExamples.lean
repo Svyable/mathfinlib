@@ -13,6 +13,7 @@ public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinaryPayoffMartingale
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
+public import MathFinLibExamples.Applications.BlackScholesClarkOcone
 public import MathFinLibExamples.Applications.BlackScholesMarket
 public import MathFinLibExamples.Applications.BlockTradeExecution
 public import MathFinLibExamples.Applications.Bootstrapping
@@ -30,7 +31,9 @@ public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
+public import MathFinLibExamples.Applications.CompensatedSmallJumps
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
+public import MathFinLibExamples.Applications.ContinuousDriftHedge
 public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousPutAndCallableBond
 public import MathFinLibExamples.Applications.ContinuousTrading
@@ -55,6 +58,7 @@ public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DividendWait
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
+public import MathFinLibExamples.Applications.DynamicRiskPasting
 public import MathFinLibExamples.Applications.EarningsGap
 public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.EquationOnlyCall
@@ -132,8 +136,12 @@ public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SquareRootAbsorption
 public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
+public import MathFinLibExamples.Applications.StochasticClockUtility
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
+public import MathFinLibExamples.Applications.FundedNoteQuotes
+public import MathFinLibExamples.Applications.SettlementLag
+public import MathFinLibExamples.Applications.SpxVixQuoteConflict
 public import MathFinLibExamples.Applications.StableStraddleBound
 public import MathFinLibExamples.Applications.StopLossStartGain
 public import MathFinLibExamples.Applications.StopLossTarget
@@ -151,6 +159,8 @@ public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
+public import MathFinLibExamples.Applications.UnboundedExercise
+public import MathFinLibExamples.Applications.ExerciseInformationGap
 public import MathFinLibExamples.Applications.UnderfundedBinomialPut
 public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney

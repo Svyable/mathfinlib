@@ -3,6 +3,23 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-brownian-minimal-martingale-law",
+      "name": "Normalized Minimal Pricing Law in a Two-Driver Brownian Market",
+      "domain": "mathematical_finance",
+      "description": "In a filtration with representation by two Brownian drivers, a stock follows the first driver plus bounded predictable drift. The normalized exponential of the negative drift integral against that driver gives an equivalent law under which the stopped stock is a martingale. The law also preserves continuous martingales with square-integrable terminal values that are strongly orthogonal to the first driver.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerDensity\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto MathFinLib.AdaptedDrift\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem brownian_minimal_martingale_law {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    {B : Fin 2 → ℝ≥0 → Ω → ℝ} {T K : ℝ≥0} {θ : ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B F P) (hBc : ∀ j ω, Continuous (B j · ω))\n    (hrep : HasPredictableRepresentation hB T)\n    (hθ : IsStronglyPredictable F θ) (hθb : ∀ t ω, |θ t ω| ≤ K) :\n    ∃ (Q : Measure Ω) (hθT : PathwiseSquareIntegrable F T θ),\n      Q = P.withDensity (fun ω ↦ ENNReal.ofReal\n        (contDoleansExp (localItoMod (hB.filtered 0) hθT T) θ T ω)) ∧\n      IsEquivProbMeasure P Q ∧ Martingale (fun t ↦ (B 0 + driftPath θ) (min t T)) F Q ∧\n      ∀ M : ℝ≥0 → Ω → ℝ, Martingale M F P → (∀ ω, Continuous (M · ω)) → MemLp (M T) 2 P →\n        IsLocalMartingale (fun t ω ↦ M (min t T) ω * B 0 (min t T) ω) F P →\n        Martingale (fun t ↦ M (min t T)) F Q :=\n  exists_brownianMinimalMartingaleLaw hB hBc hrep hθ hθb\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and M. Schweizer, Hedging of contingent claims under incomplete information (1991)",
+        "citations": [{"key": "FollmerSchweizer1991"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, one traded unit-volatility Brownian driver, a second untraded driver, bounded predictable drift and Brownian predictable representation. The preservation statement is for continuous martingales with square-integrable terminal values; it does not cover arbitrary vector semimartingales.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "mf-finite-follmer-schweizer",
       "name": "Finite-state Föllmer–Schweizer decomposition with drift",
       "description": "A finite-state discounted scalar asset with positive conditional innovation variance admits a backward quadratic hedge of each terminal claim. Its predictable trading gains and orthogonal martingale cost decompose the payoff. At each date the cost increment minimizes the conditional square error for the next recursively determined value.",

@@ -933,10 +933,10 @@ class = "volatility"
 pays = "Continuous corridor variance or dated coupons for fixings in (L,U]"
 status = ["P", "W"]
 lean = ["MathFinLib.Contracts.rangeCoupon", "MathFinLib.Contracts.rangeAccrual"]
-library = ["MathFinLib.Contracts.pathPV_rangeAccrual"]
-have = "Discrete range coupons, including the treatment of both endpoints and delayed payments"
-targets = "Carr–Lewis replication"
-nodes = ["thm:carr-madan"]
+library = ["MathFinLib.Contracts.pathPV_rangeAccrual", "MathFinLib.Market.price_rangeAccrual"]
+have = "Dated range coupons priced at their fixing-date settlement bonds, including (L,U] endpoint conventions"
+targets = "Carr–Lewis replication for continuous corridor variance"
+nodes = ["thm:carr-madan", "thm:cashflow-fixing-settlement"]
 
 [[contract]]
 n = 72
@@ -945,8 +945,10 @@ name = "VIX index, futures and options"
 class = "volatility"
 pays = "VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)]"
 status = ["V", "U"]
+library = ["MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid", "MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid"]
+have = "Joint no-calibration tests for a VIX call bid using a terminal SPX interval or the price of a log-tail hedge"
 targets = "VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²)"
-nodes = ["thm:schrodinger-spx-vix"]
+nodes = ["thm:schrodinger-spx-vix", "thm:spx-vix-positive-bid-certificate", "thm:spx-vix-priced-tail-certificate"]
 
 [[contract]]
 n = 73
@@ -1402,8 +1404,8 @@ class = "structured"
 pays = "Face plus participation in the upside beyond strike"
 status = ["W"]
 lean = ["MathFinLib.Contracts.participationNote"]
-library = ["MathFinLib.Contracts.participation_reverse_equiv"]
-have = "Static parity with a matching reverse convertible"
+library = ["MathFinLib.Contracts.participation_reverse_equiv", "MathFinLib.Market.price_participationNote"]
+have = "The market price is face times the zero-coupon bond price plus the call participation; static parity with a matching reverse convertible"
 targets = "—"
 nodes = ["thm:put-call-parity"]
 
@@ -1415,8 +1417,8 @@ class = "structured"
 pays = "Face plus coupon less the payoff on the written puts"
 status = ["W"]
 lean = ["MathFinLib.Contracts.reverseConvertible"]
-library = ["MathFinLib.Contracts.participation_reverse_equiv"]
-have = "Fixed-date settlement and static replication"
+library = ["MathFinLib.Contracts.participation_reverse_equiv", "MathFinLib.Market.price_reverseConvertible", "MathFinLib.Market.price_reverseConvertible_eq_face_iff"]
+have = "Bond less put replication; equality to the price of the face payment when the coupon buys back the written puts"
 targets = "—"
 nodes = ["thm:put-call-parity"]
 
@@ -1428,7 +1430,33 @@ class = "structured"
 pays = "Face plus upside above the upper strike less losses below the buffer strike"
 status = ["W"]
 lean = ["MathFinLib.Contracts.bufferedNote"]
-library = ["MathFinLib.Contracts.pathPV_bufferedNote"]
-have = "Settlement inside and outside the buffer"
+library = ["MathFinLib.Contracts.pathPV_bufferedNote", "MathFinLib.Market.price_bufferedNote"]
+have = "Settlement inside and outside the buffer; quote from the face payment, one call, and one written put"
 targets = "—"
 nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 113
+id = "capped-buffered-participation-note"
+name = "Capped buffered participation note"
+class = "structured"
+pays = "Face plus gains between the participation and cap strikes, less losses below the buffer strike"
+status = ["W"]
+lean = ["MathFinLib.Contracts.cappedBufferedNote"]
+library = ["MathFinLib.Contracts.pathPV_cappedBufferedNote", "MathFinLib.Market.price_cappedBufferedNote"]
+have = "Payoff with both a downside buffer and upside cap; market price by a call spread and a written put"
+targets = "—"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 114
+id = "delayed-cash-call"
+name = "Cash-settled call with a settlement lag"
+class = "european"
+pays = "(S_fixing − K)⁺ at settlement, fixed before settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.delayedCashCall"]
+library = ["MathFinLib.Market.price_delayedCashCall"]
+have = "Price from the fixing and the settlement bond, allowing the fixing to be correlated with the bond price"
+targets = "—"
+nodes = ["thm:cashflow-fixing-settlement"]

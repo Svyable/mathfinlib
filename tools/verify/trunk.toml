@@ -113,16 +113,19 @@ quotes = [
   "MathFinLib.quoteConstA",
   "MathFinLib.quoteConstB",
 ]
-# Marked holdings or accumulated trading gains at a supplied asset price.
+# Holdings or accumulated trading gains at supplied asset prices, before valuation.
 holdings = [
   "MathFinLib.ContinuousMarket.portfolioValue",
   "MathFinLib.Market.priceGain",
   "MathFinLib.DeFi.cpPoolValue",
   "MathFinLib.DeFi.v3PositionValue",
+  "MathFinLib.SpxVix.quoteCertificateDelta",
+  "MathFinLib.SpxVix.quoteCertificateGamma",
 ]
-# Discounted reward at exercise before optimizing or taking expectations.
+# Realized rewards or portfolio payoffs before optimizing or taking expectations.
 payoff = [
   "MathFinLib.Market.exerciseValue",
+  "MathFinLib.SpxVix.quoteCertificatePayoff",
 ]
 # Insurance loading rules on supplied moments. Expected-value scaling is also checked below.
 loading = [

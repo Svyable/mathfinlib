@@ -5480,3 +5480,59 @@ Black-76, Stulz and LP valuation links. Closed forms remain available with
 explicit links to the regimes where they are contract values. The pricing
 audit tracks those links and the present values. Premium loadings and terminal
 payoffs have their own mathematical roles.
+
+## 2026-12-29 — corpus 1657 — stopping times, compensated jumps, and funded notes
+
+Six independent source reviewers compared the hypotheses, proof dependencies and public
+consumers. The integration removed a redundant terminal-measurability hypothesis from
+Clark–Ocone, extracted the robust exercise proof for arbitrary adapted rewards rather than
+spot-only formulas, and connected the two compensated integrals at finite-intensity cutoffs.
+The harmonic client retains the identity with the `L²` slab integral and proves that the
+positive-horizon jumps are not summable.
+
+- **First principles and economy.** Conditional expectation on the predictable product
+  space identifies the Clark–Ocone integrand; the stock hedge uses the existing weighted
+  integral rather than a new hedge object. The scenario tower uses separation in `L¹`,
+  not a finite set of atoms.
+- **Statement fidelity and client use.** The two-state exercise claim cannot be written as
+  a function of the constant prices. Its fair-law value is one half and its upper price
+  and least hedge capital are one. The stochastic clock example computes the log optimum,
+  but the separating-law assumptions remain visible.
+- **Architecture and scale.** Four funded note prices use the same bond and option quotes.
+  The capped buffered note adds an economic payoff, not a new pricer. Settlement and
+  valuation remain different: the two-state client uses the public price theorems to
+  distinguish the uncapped and capped issue prices and to compute the par coupon.
+
+The remaining ranked extensions are:
+
+1. Construct the general vector Föllmer–Schweizer decomposition using the Galtchouk–Kunita–
+   Watanabe projection and successive stopped intervals of bounded bracket energy. The
+   present construction trades one Brownian direction, and its preservation theorem treats
+   continuous square-integrable orthogonal martingales. [#1167]
+2. Derive financing from all local martingale deflator budgets without assuming separating
+   laws, then pass to an optional utility field and identify the infimum over the deflators
+   themselves. The unit-mass clock result proves this neither for random utilities nor
+   for NUPBR-only markets. [#1166]
+
+## 2026-12-29 — corpus 1661, modules 1982 — exercise information, joint quotes, and settlement
+
+- **Statement fidelity.** In the finite exercise product, information before an exercise
+  notice does not distinguish the pending dates. One static position finances all
+  branches. The exact information-gap example from Aksamit–Deng–Obłój–Tan needs 3/2
+  of initial capital; half buys the digital, leaving one in cash. The native stopping
+  value is 1. The supremum over equivalent laws on the product is not attained; the
+  law under the magnitude signal attains the value with smaller support.
+- **Economic scope.** The SPX/VIX model has the two conditional constraints of Guyon.
+  The exact synthetic desk quotes pass the variance-swap check and are separately
+  feasible. The compact-support certificate does not infer support from calls. With
+  no upper cap or positive floor, the portfolio needs the independently priced
+  positive log-chord residual; a finite set of vanilla quotes is not taken to price
+  it. The results give a sufficient incompatibility test, not general strong duality.
+- **Integration.** The exercise theorem consumes calibrated gains rather than creating
+  a second price functional. The certificate consumes the canonical joint law and
+  the same index and log-contract gains. The settlement theorem consumes the existing
+  cashflow schedule and conditional bond prices. Its client gives the exact reduction
+  from 3/2 to 3/4 when the fixing is unchanged but the payment is delayed into a
+  state with a higher funding rate. The risk envelope also bounds the existing
+  conditional contract prices, and the two-scenario client prices a listed call with
+  the same payoff as the liability in the tower counterexample.

@@ -4,3 +4,21 @@
 # `[[module]]` record with `name`, `base` and `reason`. A lost public re-export uses
 # `[[reexport]]` with `module`, `dependency`, `base` and `reason`.
 # See CONTRIBUTING.md for the verification commands.
+
+[[declaration]]
+name = "MathFinLib.IsAB0"
+before = ["MathFinLib.Insurance.PanjerRecursion", "def", "207782934619896146", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "def", "207782934619896146", "umbrella"]
+reason = "Moved to `MathFinLib.Probability.Laws.SundtJewell` with the rest of the `(a, b, 0)` class, as agreed in issue #665. The name, statement and proof are unchanged, and `MathFinLib.Insurance.PanjerRecursion` publicly imports the new module, so `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still provide it; no caller has to change."
+
+[[declaration]]
+name = "MathFinLib.IsAB0.mul_eq"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "92593820400576550", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "92593820400576550", "umbrella"]
+reason = "Moved to `MathFinLib.Probability.Laws.SundtJewell` with the rest of the `(a, b, 0)` class, as agreed in issue #665. The name, statement and proof are unchanged, and `MathFinLib.Insurance.PanjerRecursion` publicly imports the new module, so `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still provide it; no caller has to change."
+
+[[declaration]]
+name = "MathFinLib.isAB0_poissonMeasure"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
+reason = "Moved to `MathFinLib.Probability.Laws.SundtJewell` with the rest of the `(a, b, 0)` class, as agreed in issue #665. The name, statement and proof are unchanged, and `MathFinLib.Insurance.PanjerRecursion` publicly imports the new module, so `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still provide it; no caller has to change."

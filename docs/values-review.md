@@ -5642,3 +5642,36 @@ It excludes Init and the three aggregators from the consumer count.
    disconnected cited claims for review rather than imposing spurious hypotheses. [done: `tools/verify/downstream.py`]
 2. Give the uncited real-rate driver theorem a financial use with the original sign and
    variance, including zero-length increments. [done: `Applications.IndexTilt`]
+
+## 2026-12-30 — corpus 1681, modules 2045 — cashflow timing and contractual observations
+
+Three readers separately traced rates and inflation assumptions, the credit and option
+interpreters, and the worked examples. Case variants within one worked proof are not
+separate coverage.
+
+- **Mathematics and first principles.** The amortizing floater's balance telescopes only
+  when every reset rate matches its own conditional settlement bond. It is worth
+  outstanding principal immediately after payments at the reset, and zero after the final
+  redemption. The FRA compares the actual payments on different dates and uses both
+  the conditional bond quote and the matched reset rate; the deterministic client proves
+  uniqueness of the par strike.
+- **Coherence and composition.** Immediate credit recovery uses the existing first-hit
+  cashflow interpreter. The note excludes coupons at and after default. Deferring the
+  same recovery changes its discount without reinstating canceled coupons. The reset strip
+  uses ordinary scheduled payflows; the extra cliquet floor is a put on their aggregate.
+- **Economy and idiom.** Credit and reset examples share the fair-coin law, not the
+  information or funding curves. Equal pushforward fixing laws are compatible with
+  different cliquet prices; comparing only the means would not establish this.
+- **Statement fidelity and proof clarity.** The CPI price uses a known base; the
+  year-on-year options read observed gross growth, not a modeled stochastic denominator.
+  The examples distinguish cashflow dates, fixing conventions and the law used in the
+  price. Initial integral identities do not certify a pricing law for an arbitrary market.
+
+### Ranked backlog
+
+1. Extend the clock result to one financing strategy for the whole optional horizon under
+   NUPBR on every finite horizon, and audit it in a market without an equivalent pricing
+   law. [#1166]
+2. Credit an interpreted cashflow claim only when a compiled `Market.price` application
+   uses its interpreter, not when an unrelated premise refers to the claim.
+   [done: `MathFinLibTools.Index.priceCashflowInstances`]

@@ -722,17 +722,22 @@ public import MathFinLib.Contracts.Core
 public import MathFinLib.Contracts.Adapted
 public import MathFinLib.Contracts.Instruments.Options
 public import MathFinLib.Contracts.Instruments.StructuredNotes
+public import MathFinLib.Contracts.Instruments.ResetOptions
 public import MathFinLib.Contracts.Instruments.DelayedSettlement
 public import MathFinLib.Contracts.StaticHedge
 public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.FloatingDebt
 public import MathFinLib.Contracts.Instruments.OvernightAccrual
 public import MathFinLib.Contracts.Instruments.OvernightObservationRules
 public import MathFinLib.Contracts.Instruments.CashflowPurchase
 public import MathFinLib.Contracts.Instruments.Rates
+public import MathFinLib.Contracts.Instruments.ForwardRateAgreements
+public import MathFinLib.Contracts.Instruments.InflationCashflows
 public import MathFinLib.Contracts.Instruments.Autocall
 public import MathFinLib.Contracts.Instruments.CouponMemory
 public import MathFinLib.Contracts.Instruments.ContinuousBarrier
 public import MathFinLib.Contracts.Instruments.Credit
+public import MathFinLib.Contracts.Instruments.CreditLinkedDebt
 public import MathFinLib.Risk.Credit.TrancheLeg
 
 -- Pricing
@@ -957,6 +962,11 @@ public import MathFinLib.Pricing.RevealedMarketGains
 public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StructuredNotes
 public import MathFinLib.Pricing.CashSettlement
+public import MathFinLib.Pricing.FloatingDebt
+public import MathFinLib.Pricing.ForwardRateAgreements
+public import MathFinLib.Pricing.InflationCashflows
+public import MathFinLib.Pricing.ResetOptions
+public import MathFinLib.Pricing.CreditLinkedDebt
 public import MathFinLib.Pricing.ParityBounds
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue

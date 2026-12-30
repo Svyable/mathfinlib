@@ -35,22 +35,23 @@ logarithm, Taylor remainder, rational arithmetic, MSC 26D07
 
 namespace MathFinLib
 
+/-- Accumulate the odd-power series and carry the first omitted power. The caller computes
+`z₂ = z²` once and supplies it for the recurrence. -/
+def rationalLogBounds.series (z z₂ : ℚ) : ℕ → ℚ × ℚ
+  | 0 => (0, z)
+  | n + 1 =>
+    let (s, p) := rationalLogBounds.series z z₂ n
+    (s + p / (2 * (n : ℚ) + 1), p * z₂)
+
 /-- Exact rational endpoints around the `n`-term series for `log a`. The enclosure is
 certified for `0 < a` by `rationalLogBounds_spec`. -/
 def rationalLogBounds (n : ℕ) (a : ℚ) : ℚ × ℚ :=
   let z := (a - 1) / (a + 1)
   let z₂ := z ^ 2
-  let (s, p) := series z z₂ n
+  let (s, p) := rationalLogBounds.series z z₂ n
   let midpoint := 2 * s
   let radius := 2 * |p| / (1 - z₂)
   (midpoint - radius, midpoint + radius)
-where
-  /-- Accumulate the series and carry the first omitted odd power. -/
-  series (z z₂ : ℚ) : ℕ → ℚ × ℚ
-    | 0 => (0, z)
-    | n + 1 =>
-      let (s, p) := series z z₂ n
-      (s + p / (2 * (n : ℚ) + 1), p * z₂)
 
 private theorem logSeries_eq (z : ℚ) (n : ℕ) :
     rationalLogBounds.series z (z ^ 2) n =

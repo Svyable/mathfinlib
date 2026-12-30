@@ -2,6 +2,22 @@
   "description": "Brownian motion theorems from Saporito Ch 5 — routed to Lean (Mathlib)",
   "theorems": [
     {
+      "id": "mf-brownian-usual-initial-information",
+      "name": "Blumenthal's Zero–One Law for Initial Brownian Observations",
+      "description": "A real observation measurable at time zero of the usual Brownian filtration is almost surely constant under the completed probability measure.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.UsualInitial\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem brownian_usual_initial_information {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)\n    (hm : ∀ t, Measurable (B t)) (hc : ∀ ω, Continuous (B · ω)) {f : Ω → ℝ}\n    (hf : StronglyMeasurable[usualFiltration\n      (Filtration.natural B (fun t ↦ (hm t).stronglyMeasurable)) P 0] f) :\n    ∃ b, f =ᵐ[completedMeasure P] fun _ ↦ b :=\n  hB.exists_ae_eq_constant_of_usual_initial hm hc hf\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. Shreve, Brownian Motion and Stochastic Calculus, 2nd ed. (1991), Chapter 2.",
+        "citations": [{"key": "KaratzasShreve1991", "locator": "Chapter 2"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Measurable Brownian coordinates with continuous paths, the natural filtration augmented by completion and right continuity, and real initial observations."
+      }
+    },
+    {
       "id": "bm-def-5.1.1",
       "name": "Brownian Motion: the Textbook Definition",
       "description": "Definition 5.1.1 as a theorem: a real process has Brownian finite-dimensional laws and almost surely continuous paths (IsBrownianReal) exactly when B_0 = 0 a.s., B_t − B_s ~ N(0, t−s) for s ≤ t, the increments are independent and the paths are a.s. continuous.",

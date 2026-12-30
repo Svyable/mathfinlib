@@ -4085,11 +4085,32 @@
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-arrow-deductible": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-29",
-      "elapsed_s": 9.0,
-      "input_hash": "455e163756872f89b278898af5f9f64af2079139aafa08181e57bcc6712ce112",
-      "verified_at_commit": "b6743da"
+      "build_hash": "769921baa896c31810c791029c3c0b7e811346ee29579be3644ae4337f603e1b",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "521a8b2126d20d16e8ef0f64d9fe6e02a5dee60e6d6ea0af97879114d2f54a07",
+      "date": "2026-12-30",
+      "dependencies": "1b24b2eb122efea9aa6843847ff62bd2d20455ea143228895543c6b8ef8f4a47",
+      "elapsed_s": 2.9731703129999687,
+      "id": "mf-arrow-deductible",
+      "input_hash": "5e66957f858dc1860bb35f1621131c81e34cb12da9d0d0c3e49dedf15d4ecd28",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f414a41d07e805a968f3a1a1e166a78277aa756ce40995ddd9ab4e769cca937d",
+      "schema": 2,
+      "snippet": "c642c229d0b155d74f874a7f3144893e1141a5ad63c1e9bce196a352af668021",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "b2b2550c80e46ba5d8759b159d7d20e6c8760eea",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-arrow-pratt-risk-aversion": {
       "audit": {
@@ -14710,6 +14731,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-convex-order-no-minimal-sum": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "risk_measures.json",
+      "build_hash": "d5307741e4aa32c522482b7aaab5380035d96dd64f8a4f08e8842b0617508355",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fbf16f909e161d8298e8be8f7cc39af882dfcf1cbe5bb4a3c5c15e0eaf8ae90b",
+      "date": "2026-12-30",
+      "dependencies": "66f104178be440831ffb1a05728100037d62695fc1636787505f5ed0f00621ed",
+      "elapsed_s": 3.0220184419999896,
+      "id": "mf-convex-order-no-minimal-sum",
+      "input_hash": "7668ae4bac8d75857e80d80c625959207531e54e7dd9a3a7e52e437970813128",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "cc0cff47c2c5bf74cd35cf197a884f1bfa8e0a0f3c0a1931907072efbbd54d8a",
+      "schema": 2,
+      "snippet": "adf6cf90fb734784a8e1a727654249fe8d2156cc88d82ecada84086db0312790",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "b2b2550c80e46ba5d8759b159d7d20e6c8760eea",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-convex-payoff-two-laws-call-prices": {
       "audit": {
         "anonymous": 0,
@@ -18271,6 +18320,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-es-convex-order-consistent": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "risk_measures.json",
+      "build_hash": "380bcf84376f33e435835fd580446fb4e18e97af1cbefe0bb8dd504670f46ad7",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fbf16f909e161d8298e8be8f7cc39af882dfcf1cbe5bb4a3c5c15e0eaf8ae90b",
+      "date": "2026-12-30",
+      "dependencies": "66f104178be440831ffb1a05728100037d62695fc1636787505f5ed0f00621ed",
+      "elapsed_s": 2.9222644160000755,
+      "id": "mf-es-convex-order-consistent",
+      "input_hash": "23e220495dde2272d25014884e95156c3c9de56d75b37b3b38f5459e82c9060c",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "4fc35d11d598154abff03ffa9e6dbcfb603c46facff94ef7af189f10660d7cc3",
+      "schema": 2,
+      "snippet": "0f71af78f6f76b5236df23deda4861f47855f0ac2aa803d7cb0e5b7c4ab3c970",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "b2b2550c80e46ba5d8759b159d7d20e6c8760eea",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-esscher-path-law": {

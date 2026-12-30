@@ -4893,7 +4893,7 @@ attribute [blueprint "thm:panjer-recursion"
   (statement := /-- Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,
   $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, be independent of i.i.d. claims $X_i$ with values in
   $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the
-  aggregate loss $S = \sum_{i \le N} X_i$ (the library's compound sum) is
+  aggregate loss $S = \sum_{i < N} X_i$ (the library's compound sum) is
   $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
   $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
   the case $f(0) > 0$ is not covered. The counts in the class are the four laws of the

@@ -6,6 +6,42 @@
 # See CONTRIBUTING.md for the verification commands.
 
 [[declaration]]
+name = "MathFinLib.StoppingRule.toSampledRule"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "def", "8520718060314128501", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "def", "8520718060314128501", "umbrella"]
+reason = "Physical exercise scheduling no longer depends on Black–Scholes. The old module continues to re-export the unchanged declaration."
+
+[[declaration]]
+name = "MathFinLib.le_sampleTimes_iff"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "4609182362893544198", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "4609182362893544198", "umbrella"]
+reason = "The date and index comparison moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.monotone_sampleTimes"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "16242499667650655261", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "16242499667650655261", "umbrella"]
+reason = "Schedule monotonicity moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "def", "9969043628649444803", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "def", "9969043628649444803", "umbrella"]
+reason = "Schedules now have a model-independent home. Existing imports still expose the same definition."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes_last"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "13594691756361490235", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "13594691756361490235", "umbrella"]
+reason = "The horizon equality moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes_val"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "11431039614214968049", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "11431039614214968049", "umbrella"]
+reason = "The finite-index equality moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
 name = "MathFinLib.IsAB0"
 before = ["MathFinLib.Insurance.PanjerRecursion", "def", "207782934619896146", "umbrella"]
 after = ["MathFinLib.Probability.Laws.SundtJewell", "def", "207782934619896146", "umbrella"]

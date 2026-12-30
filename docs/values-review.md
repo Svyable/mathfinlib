@@ -5569,3 +5569,33 @@ continuous hedge, one for random utility, and one for the joint quote and cancel
    without normalizing the clock measure; it does not identify the market domains. [#1166]
 2. Replace the small-energy restriction by stopped-window gluing, prove minimal-law valuation, and
    identify gains and cost. [done: `FollmerSchweizerValuation.lean` and `FollmerSchweizerPricingLaw.lean`]
+
+## 2026-12-30 — corpus 1672, modules 2023 — local deflators, exact quotes and notice lags
+
+- **First principles and statement fidelity.** Independent readers traced the financing
+  converse and the utility hypotheses. Every stopped market decomposes the same nonnegative
+  majorant, and one trading gain is recovered by gluing. The budget uses the deflator at
+  the withdrawal, not its left limit. Trivial initial information is necessary for the
+  stated unconditional budget: with a fair coin known at zero, paying two on heads has
+  expected cost one but cannot be financed by one unit of cash.
+- **Integration and economy.** The optional consumption domain comes from actual trading
+  finance, not an assumed polar. Countable mixtures of normalized deflators and the exact
+  infimum over the bare deflators give the market dual without constructing a single
+  unstopped pricing law. The log client pays two ordered, possibly random withdrawals;
+  the specified deflator is one.
+- **Economic scope and executable checks.** The independent quote review distinguished a
+  sufficient rejection test from joint strong duality or a live arbitrage. Three shared
+  strikes per maturity and the observed middle bids cover two separate debits. The log
+  ask and settlement allowance do not follow from those calls. A feasible case needs
+  both debits; a second exact rational case crosses the strict threshold with both
+  debits, the settlement reserve and a negative forward gap.
+- **Concept clarity and clients.** The notice and effective dates have different roles.
+  In the two-state swap the interim payment survives and notice costs four. Cutting
+  payments off at notice would cost one; illegally waiting to see the effective-date
+  fixing would cost three. The theorem consumes the same schedule, financing and finite
+  stopping APIs as immediate cancellation.
+
+The open utility extension is to derive the corresponding identification under NUPBR
+without the continuous reference and locally bounded gains assumptions, and to remove the
+finite horizon [#1166]. A market with no equivalent local martingale measure is a stronger
+worked client than the unit-deflator checks.

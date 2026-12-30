@@ -714,6 +714,7 @@ graph TD
   bracketsIffItoIntegrals["Brackets $\int\sigma\sigma^\top ds$ and Itô integrals of $\sigma$"]:::proved
   brenierStrassen["The Brenier–Strassen theorem"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  cashflowCancellationNoticeLag["A cancellable swap preserves payments until the effective date"]:::proved
   cashflowStoppingCutoffRecursion["Dated cashflow valuation through a stopping time"]:::proved
   cdsSpreadExposureCorrection["One-period CDS spread and the dependence correction"]:::proved
   compensator["Existence of the predictable compensator"]:::proved
@@ -811,8 +812,10 @@ graph TD
   predictableBracketIsometry["Square-integrable integrals against a local martingale with jumps"]:::proved
   sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
   semimartingaleEquation["Stochastic differential equations driven by semimartingales"]:::proved
+  spxVixRationalBookCertificate["Exact rational data can certify an SPX/VIX bid conflict"]:::proved
   superhedgingPolar["Superhedged claims and pricing densities are polar to each other"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
+  finiteClockLocalDeflatorUtility["Finite stochastic-clock utility duality under local martingale deflators"]:::proved
   indifferencePriceSuperhedgingLimit["The indifference price for large risk aversion"]:::proved
   itoFormulaPredictableCoefficients["Itô's formula for predictable coefficients on an open set"]:::proved
   jumpRiskPremium["The premium for jump risk in a jump-diffusion"]:::proved
@@ -3443,6 +3446,13 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  contract --> cashflowCancellationNoticeLag
+  contractValue --> cashflowCancellationNoticeLag
+  market --> cashflowCancellationNoticeLag
+  pricingFunctional --> cashflowCancellationNoticeLag
+  snellEnvelope --> cashflowCancellationNoticeLag
+  stoppingRule --> cashflowCancellationNoticeLag
+  cashflowCancellationSnell --> cashflowCancellationNoticeLag
   exDividendPrice --> cashflowStoppingCutoffRecursion
   market --> cashflowStoppingCutoffRecursion
   cashflowCutoffRecursion --> cashflowStoppingCutoffRecursion
@@ -4376,6 +4386,8 @@ graph TD
   localMartingaleIntegrator --> semimartingaleEquation
   quadraticCovariation --> semimartingaleEquation
   specialSemimartingale --> semimartingaleEquation
+  callTransform --> spxVixRationalBookCertificate
+  spxVixSettlementBidCertificate --> spxVixRationalBookCertificate
   bipolarL0 --> superhedgingPolar
   discreteSuperhedgingDuality --> superhedgingPolar
   integrableSuperhedging --> superhedgingPolar
@@ -4391,6 +4403,24 @@ graph TD
   sdeWeakSolution --> yamadaWatanabe
   simpleItoIntegral --> yamadaWatanabe
   isometryExtension --> yamadaWatanabe
+  densityProcess --> finiteClockLocalDeflatorUtility
+  emeryTopology --> finiteClockLocalDeflatorUtility
+  integralOperator --> finiteClockLocalDeflatorUtility
+  localMartingale --> finiteClockLocalDeflatorUtility
+  quadraticCovariation --> finiteClockLocalDeflatorUtility
+  sigmaMartingale --> finiteClockLocalDeflatorUtility
+  stochasticIntegralGeneral --> finiteClockLocalDeflatorUtility
+  utilityConjugate --> finiteClockLocalDeflatorUtility
+  bichtelerDellacherie --> finiteClockLocalDeflatorUtility
+  bipolarL0 --> finiteClockLocalDeflatorUtility
+  jumpIntegralLocalMartingale --> finiteClockLocalDeflatorUtility
+  krepsYan --> finiteClockLocalDeflatorUtility
+  localMartingaleIntegrator --> finiteClockLocalDeflatorUtility
+  optionalDecompositionJumps --> finiteClockLocalDeflatorUtility
+  quadraticCovariation --> finiteClockLocalDeflatorUtility
+  randomInadaUtilityDuality --> finiteClockLocalDeflatorUtility
+  vectorIntegralClosed --> finiteClockLocalDeflatorUtility
+  wealthProcessesEmery --> finiteClockLocalDeflatorUtility
   emeryTopology --> indifferencePriceSuperhedgingLimit
   entropicRisk --> indifferencePriceSuperhedgingLimit
   entropyProjection --> indifferencePriceSuperhedgingLimit
@@ -6285,8 +6315,8 @@ graph TD
   convexRiskMeasure --> conditionalRiskRepresentation
   mertonAdaptedStrategies --> constrainedAuxiliaryMarket
   itoFormulaPredictableCoefficients --> constrainedAuxiliaryMarket
+  finiteClockLocalDeflatorUtility --> consumptionInvestmentDuality
   finiteDatedConsumptionDuality --> consumptionInvestmentDuality
-  randomInadaUtilityDuality --> consumptionInvestmentDuality
   bipolarL0 --> consumptionInvestmentDuality
   optionalDecompositionJumps --> consumptionInvestmentDuality
   utilityConjugate --> consumptionInvestmentDuality
@@ -7781,6 +7811,7 @@ graph TD
 | `thm:brackets-iff-ito-integrals` Brackets $\int\sigma\sigma^\top ds$ and Itô integrals of $\sigma$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrackets-iff-ito-integrals%22%20in%3Abody) |
 | `thm:brenier-strassen` The Brenier–Strassen theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrenier-strassen%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:cashflow-cancellation-notice-lag` A cancellable swap preserves payments until the effective date | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cancellation-notice-lag%22%20in%3Abody) |
 | `thm:cashflow-stopping-cutoff-recursion` Dated cashflow valuation through a stopping time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-stopping-cutoff-recursion%22%20in%3Abody) |
 | `thm:cds-spread-exposure-correction` One-period CDS spread and the dependence correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acds-spread-exposure-correction%22%20in%3Abody) |
 | `thm:compensator` Existence of the predictable compensator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acompensator%22%20in%3Abody) |
@@ -7878,8 +7909,10 @@ graph TD
 | `thm:predictable-bracket-isometry` Square-integrable integrals against a local martingale with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-bracket-isometry%22%20in%3Abody) |
 | `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
 | `thm:semimartingale-equation` Stochastic differential equations driven by semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-equation%22%20in%3Abody) |
+| `thm:spx-vix-rational-book-certificate` Exact rational data can certify an SPX/VIX bid conflict | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-rational-book-certificate%22%20in%3Abody) |
 | `thm:superhedging-polar` Superhedged claims and pricing densities are polar to each other | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-polar%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
+| `thm:finite-clock-local-deflator-utility` Finite stochastic-clock utility duality under local martingale deflators | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-clock-local-deflator-utility%22%20in%3Abody) |
 | `thm:indifference-price-superhedging-limit` The indifference price for large risk aversion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aindifference-price-superhedging-limit%22%20in%3Abody) |
 | `thm:ito-formula-predictable-coefficients` Itô's formula for predictable coefficients on an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-predictable-coefficients%22%20in%3Abody) |
 | `thm:jump-risk-premium` The premium for jump risk in a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-risk-premium%22%20in%3Abody) |

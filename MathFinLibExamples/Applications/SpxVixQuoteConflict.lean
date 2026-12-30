@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib
+public import MathFinLibExamples.Applications.SpxVixDeskData
 
 /-!
 # Synthetic SPX and VIX quotes that cannot be priced together
@@ -47,37 +48,6 @@ open scoped ENNReal
 
 namespace MathFinLib.Examples.SpxVixQuoteConflict
 
-/-- A measure with the indicated masses at two states. -/
-noncomputable def atoms {α : Type*} [MeasurableSpace α] (p q : ℝ) (x y : α) : Measure α :=
-  ENNReal.ofReal p • Measure.dirac x + ENNReal.ofReal q • Measure.dirac y
-
-private lemma prob_atoms {α : Type*} [MeasurableSpace α] {p q : ℝ} (x y : α)
-    (hp : 0 ≤ p) (hq : 0 ≤ q) (hsum : p + q = 1) : IsProbabilityMeasure (atoms p q x y) := ⟨by
-  simp only [atoms, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add hp hq, hsum, ENNReal.ofReal_one]⟩
-
-private lemma integrable_atom {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
-    (p : ℝ) (x : α) (f : α → ℝ) : Integrable f (ENNReal.ofReal p • Measure.dirac x) :=
-  (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
-
-private lemma integrable_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
-    (p q : ℝ) (x y : α) (f : α → ℝ) : Integrable f (atoms p q x y) :=
-  (integrable_atom p x f).add_measure (integrable_atom q y f)
-
-private lemma integral_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
-    {p q : ℝ} {x y : α} (f : α → ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
-    ∫ z, f z ∂atoms p q x y = p * f x + q * f y := by
-  rw [atoms, integral_add_measure (integrable_atom p x f) (integrable_atom q y f),
-    integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
-    ENNReal.toReal_ofReal hp, ENNReal.toReal_ofReal hq, smul_eq_mul, smul_eq_mul]
-
-private lemma ae_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
-    {p q : ℝ} {x y : α} {P : α → Prop} (hx : P x) (hy : P y) :
-    ∀ᵐ z ∂atoms p q x y, P z := by
-  rw [atoms, ae_add_measure_iff]
-  exact ⟨Measure.ae_smul_measure (by simpa [ae_dirac_eq] using hx) _,
-    Measure.ae_smul_measure (by simpa [ae_dirac_eq] using hy) _⟩
-
 private lemma map_atoms {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {f : α → β} (hf : Measurable f) (p q : ℝ) (x y : α) :
     (atoms p q x y).map f = atoms p q (f x) (f y) := by
@@ -88,9 +58,6 @@ private lemma map_atoms {α β : Type*} [MeasurableSpace α] [MeasurableSpace β
 private lemma atoms_same {α : Type*} [MeasurableSpace α] {p q : ℝ} (x : α)
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hsum : p + q = 1) : atoms p q x x = Measure.dirac x := by
   rw [atoms, ← add_smul, ← ENNReal.ofReal_add hp hq, hsum, ENNReal.ofReal_one, one_smul]
-
-/-- The annualized variance-swap strike implied by the two SPX laws at `τ = 2`. -/
-noncomputable def D : ℝ := Real.log 2 / 3
 
 /-- The VIX call strike used in the certificate. -/
 noncomputable def strike : ℝ := Real.sqrt D
@@ -107,15 +74,6 @@ private lemma strike_sq : strike ^ 2 = D := Real.sq_sqrt D_pos.le
 private lemma strike_lt_highVix : strike < highVix :=
   Real.sqrt_lt_sqrt D_pos.le (by linarith [D_pos])
 
-private lemma log_half : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
-  rw [one_div, Real.log_inv]
-
-/-- First-date SPX is the normalized forward `1`. -/
-noncomputable def firstSPXLaw : Measure ℝ := Measure.dirac 1
-
-/-- Second-date SPX is `1/2` or `2`, with probabilities `2/3` and `1/3`. -/
-noncomputable def terminalSPXLaw : Measure ℝ := atoms (2 / 3) (1 / 3) (1 / 2) 2
-
 /-- The VIX desk uses two equally likely values, `0` and `√(2D)`. -/
 noncomputable def vixLaw : Measure ℝ := atoms (1 / 2) (1 / 2) 0 highVix
 
@@ -124,22 +82,12 @@ index outcomes. The constant volatility follows from that desk's log-contract pr
 noncomputable def spxLaw : Measure ((ℝ × ℝ) × ℝ) :=
   atoms (2 / 3) (1 / 3) ((1, strike), 1 / 2) ((1, strike), 2)
 
-instance : IsProbabilityMeasure terminalSPXLaw :=
-  prob_atoms (p := 2 / 3) (q := 1 / 3) (1 / 2) 2 (by norm_num) (by norm_num) (by norm_num)
-
 instance : IsProbabilityMeasure vixLaw :=
   prob_atoms (p := 1 / 2) (q := 1 / 2) 0 highVix (by norm_num) (by norm_num) (by norm_num)
 
 instance : IsProbabilityMeasure spxLaw :=
   prob_atoms (p := 2 / 3) (q := 1 / 3) ((1, strike), 1 / 2) ((1, strike), 2)
     (by norm_num) (by norm_num) (by norm_num)
-
-private lemma integrable_terminalSPXLaw (f : ℝ → ℝ) : Integrable f terminalSPXLaw :=
-  integrable_atoms (2 / 3) (1 / 3) (1 / 2) 2 f
-
-private lemma integral_terminalSPXLaw (f : ℝ → ℝ) :
-    ∫ y, f y ∂terminalSPXLaw = 2 / 3 * f (1 / 2) + 1 / 3 * f 2 :=
-  integral_atoms (p := 2 / 3) (q := 1 / 3) f (by norm_num) (by norm_num)
 
 private lemma integral_vixLaw (f : ℝ → ℝ) :
     ∫ v, f v ∂vixLaw = 1 / 2 * f 0 + 1 / 2 * f highVix :=
@@ -148,14 +96,6 @@ private lemma integral_vixLaw (f : ℝ → ℝ) :
 private lemma integral_spxLaw (f : ((ℝ × ℝ) × ℝ) → ℝ) :
     ∫ ω, f ω ∂spxLaw = 2 / 3 * f ((1, strike), 1 / 2) + 1 / 3 * f ((1, strike), 2) :=
   integral_atoms (p := 2 / 3) (q := 1 / 3) f (by norm_num) (by norm_num)
-
-/-- The terminal law respects the contractual floor and cap. -/
-theorem terminal_support : ∀ᵐ y ∂terminalSPXLaw, y ∈ Icc (1 / 2 : ℝ) 2 :=
-  ae_atoms (p := 2 / 3) (q := 1 / 3) (x := 1 / 2) (y := 2) (P := (· ∈ Icc (1 / 2 : ℝ) 2))
-    (by norm_num [mem_Icc]) (by norm_num [mem_Icc])
-
-private lemma first_support : ∀ᵐ x ∂firstSPXLaw, x ∈ ({1} : Set ℝ) := by
-  simp [firstSPXLaw]
 
 private lemma condExp_spxLaw (f : ((ℝ × ℝ) × ℝ) → ℝ) :
     spxLaw[f | info] =ᵐ[spxLaw] fun _ ↦ ∫ ω, f ω ∂spxLaw := by
@@ -199,17 +139,6 @@ theorem spx_calibrated : spxLaw ∈ calibratedLaws 2 firstSPXLaw (Measure.dirac 
       norm_num [D] <;> ring] at h
     exact h.trans (ae_atoms (p := 2 / 3) (q := 1 / 3) (x := ((1, strike), 1 / 2))
       (y := ((1, strike), 2)) (P := fun ω ↦ D = V ω ^ 2) strike_sq.symm strike_sq.symm)
-
-/-- In addition to the martingale forward, the SPX law prices a nontrivial strike-`1` call
-at `1/3`. -/
-theorem spx_forward_and_call : (∫ y, y ∂terminalSPXLaw) = 1 ∧
-    callTransform terminalSPXLaw 1 = 1 / 3 := by
-  constructor
-  · rw [integral_terminalSPXLaw]
-    norm_num
-  · change (∫ y, max (y - 1) 0 ∂terminalSPXLaw) = 1 / 3
-    rw [integral_terminalSPXLaw]
-    norm_num [max_def]
 
 /-- The SPX log-return and the VIX squared have the same mean `D`. -/
 theorem varianceSwap_matched :

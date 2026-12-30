@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-rational-spx-vix-quote-verifier",
+      "name": "Exact rational SPX/VIX quote incompatibility certificate",
+      "description": "The executable checker bounds the cost of two three-strike call butterflies, a separate scaled terminal negative-log position less its chord, and the settlement discrepancy reserve. If the strict comparison rejects the book, no joint law with the stated first and terminal SPX, model VIX, and settlement marginals can match those quotes, forward, and settlement error bound.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck\n\nopen MathFinLib MathFinLib.SpxVix MeasureTheory Set\n\ntheorem rational_spx_vix_book_sound (q : RationalQuoteBook) (n : ℕ) (hcheck : q.rejects n = true)\n    {μ θ ν η : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure θ]\n    [IsProbabilityMeasure ν] [IsFiniteMeasure η]\n    (hx : ∀ᵐ x ∂μ, 0 < x) (hy : ∀ᵐ y ∂ν, 0 < y)\n    (hiX : Integrable id μ) (hiY : Integrable id ν)\n    (hlogX : Integrable Real.log μ) (hlogY : Integrable Real.log ν)\n    (hV2 : Integrable (fun v ↦ v ^ 2) θ) (hη : Integrable id η)\n    (hxA : callTransform μ (q.leftStrike : ℝ) ≤ (q.firstCalls.leftAsk : ℝ))\n    (hxR : (q.firstCalls.middleBid : ℝ) ≤ callTransform μ (q.middleStrike : ℝ))\n    (hxB : callTransform μ (q.rightStrike : ℝ) ≤ (q.firstCalls.rightAsk : ℝ))\n    (hyA : callTransform ν (q.leftStrike : ℝ) ≤ (q.terminalCalls.leftAsk : ℝ))\n    (hyR : (q.terminalCalls.middleBid : ℝ) ≤ callTransform ν (q.middleStrike : ℝ))\n    (hyB : callTransform ν (q.rightStrike : ℝ) ≤ (q.terminalCalls.rightAsk : ℝ))\n    (hfwd : (∫ y, y ∂ν) = (q.forward : ℝ))\n    (hlog : (∫ y, -(2 / (q.tenor : ℝ)) * Real.log y ∂ν) ≤ (q.logAsk : ℝ)) :\n    ¬ ∃ Q ∈ calibratedLaws (q.tenor : ℝ) μ θ ν, ∃ ρ : Measure (((ℝ × ℝ) × ℝ) × ℝ),\n      MeasurePreserving Prod.fst ρ Q ∧ MeasurePreserving Prod.snd ρ η ∧\n      (∫ z, |z.2 - V z.1| ∂ρ) ≤ (q.settlementError : ℝ) ∧\n      callTransform η (q.vixStrike : ℝ) ∈ Icc (q.vixBid : ℝ) (q.vixAsk : ℝ) :=\n  q.rejects_sound n hcheck hx hy hiX hiY hlogX hlogY hV2 hη hxA hxR hxB hyA hyR hyB hfwd hlog\n"
+      },
+      "metadata": {
+        "reference": "J. Guyon (2024), §§3–4 and §7 for the joint SPX/VIX calibration constraints.",
+        "citations": [{"key": "Guyon2024"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "A sufficient test using actual traded strike quotes and exact rational enclosures of logarithms. A false result does not assert feasibility. The independently supplied log ask and settlement error are assumptions, not inferred from vanilla quotes or observed financial data."
+      }
+    },
+    {
       "id": "mf-spx-vix-settlement-error-bid-certificate",
       "name": "SPX/VIX bid inconsistency with separately charged tails and settlement error",
       "description": "For positive first and terminal SPX with finite first and log moments, suppose a joint model must keep the two debit expectations below their separate asks and couple model VIX to settlement with a specified mean absolute error. A call bid cannot be matched when its proceeds exceed the terminal log-tail ask, first-date ceiling excess ask, and the settlement error reserve.",

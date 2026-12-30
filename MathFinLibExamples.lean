@@ -147,7 +147,12 @@ public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
 public import MathFinLibExamples.Applications.FundedNoteQuotes
 public import MathFinLibExamples.Applications.SettlementLag
+public import MathFinLibExamples.Applications.SpxVixPositiveDebits
+public import MathFinLibExamples.Applications.SpxVixDeskData
 public import MathFinLibExamples.Applications.SpxVixQuoteConflict
+public import MathFinLibExamples.Applications.SpxVixRationalQuotes
+public import MathFinLibExamples.Applications.NonUnitClockLogUtility
+public import MathFinLibExamples.Applications.LaggedCancellableSwap
 public import MathFinLibExamples.Applications.StableStraddleBound
 public import MathFinLibExamples.Applications.StopLossStartGain
 public import MathFinLibExamples.Applications.StopLossTarget

@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-lagged-swap-notice-cost",
+      "name": "Least expected cost of cancellation with a notice-to-effective-date lag",
+      "description": "A stopping rule elects one of the branches on a strict notice grid. The swap continues to pay signed settlements strictly before its effective date, including those after notice, and then pays the cancellation fee instead of the effective-date and later ordinary payments. With integrable discounted branches, the least expected cost is attained and equals the straight swap value less the Snell value of the cancellation savings assessed on the notice filtration.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CancellableCashflowsWithLag\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem swap_notice_lag_value {Ω ι : Type*} {m : MeasurableSpace Ω} (M : Market ι Ω)\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {N : ℕ} {notice : Fin (N + 1) → ℝ≥0}\n    (hnotice : StrictMono notice) (effective : Fin (N + 1) → ℝ≥0)\n    (hle : ∀ k, notice k ≤ effective k) (fee : Fin (N + 1) → ℝ)\n    (settle : ℕ → ℝ≥0) (net : ℕ → Payoff ι) (n : ℕ)\n    (hc : Integrable (M.cashflowPV (payFlows settle net n)) Q)\n    (hi : ∀ k, Integrable\n      (M.cumDividendPV (notice k) (laggedCancellationSavings settle net n (effective k) (fee k))) Q) :\n    IsLeast (range (M.laggedCancellationCostOf Q hnotice.monotone effective fee settle net n))\n      (M.price Q (payFlows settle net n) - ∫ ω, snellEnvelope Q\n        (ContinuousMarket.sampledFiltration M.𝓕 (monotone_sampleTimes hnotice.monotone)) univ\n        (M.cashflowExerciseReward Q notice\n          (fun k ↦ laggedCancellationSavings settle net n (effective k) (fee k))) N 0 ω ∂Q) :=\n  M.isLeast_laggedCancellationCost Q hnotice effective hle fee settle net n hc hi\n"
+      },
+      "metadata": {
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice, §3.3, for callable swap structures.",
+        "citations": [{"key": "BrigoMercurio2006", "locator": "§3.3"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite notice grids with specified effective dates and fee paid at effectiveness. This is a discounted expected cost under a fixed law, a price when that law prices the market. A zero-fee lapse is included only if the grid supplies such a branch."
+      }
+    },
+    {
       "id": "mf-issuer-signed-cashflow-cancellation",
       "name": "Optimal actual cancellation of a signed liability on a finite notice grid",
       "description": "The issuer pays all original amounts strictly before the adapted notice, and a fee instead of all current and later payments. For a fixed probability law and integrable cashflows, the least discounted expected cost is the straight liability value less the Snell value of conditional cancellation savings. An adapted notice attains it. This is a price when the law prices the market; a post-settlement zero-fee lapse makes no cancellation admissible.",

@@ -5614,3 +5614,46 @@ The open utility extension is to derive the corresponding identification under N
 without the continuous reference and locally bounded gains assumptions, and to remove the
 finite horizon [#1166]. A market with no equivalent local martingale measure is a stronger
 worked client than the unit-deflator checks.
+
+## 2026-12-30 — corpus 1677, modules 2028 — who uses the result?
+
+Three independent readers examined the index-tilt client. The cohesion audit used the library
+and application indexes of `9e6eaca6f` and proof-position citations in that revision's corpus.
+It excludes Init and the three aggregators from the consumer count.
+
+- **Architecture and mathematical use.** Of 2,024 content modules, 1,668 supply a declaration
+  used from a public declaration in another module, possibly through private helpers. Of the
+  remaining 356, worked proofs use 139, and 216 more have a benchmark theorem citation.
+  `JarrowYildirimVariance` imports `JarrowYildirimDrift` but uses none of its declarations.
+  The latter was the only module with none of the three kinds of evidence.
+- **First principles and scope.** `Applications.IndexTilt` now derives the law of the recorded
+  driver increment, not the corrected increment and not the short rate. The signed loading
+  gives a positive mean shift for positive correlation and loading when `s < t`. The residual is independent
+  of the rate information through the horizon. No path continuity or identification with a
+  separately specified forward measure is asserted.
+- **Coherence, economy and register.** The client names the centered increment law, uses
+  `IsFilteredPreBrownian.measurable_eval` and translates it with `gaussianReal_add_const`.
+  The algebra is only the deterministic shift. In contrast, an import or an axiom print
+  supplies no evidence that the theorem helped answer another question.
+- **Shared abstractions.** `Contract.value_pay` occurs outside the statement in declarations
+  across 62 other modules in 16 taxonomy cells. `IsBrownianFamily` and `HasItoDifferential`
+  co-occur in 131 public theorem types across 35 modules outside their defining modules:
+  the differential already takes the family as a parameter. Likewise, 54 such types across
+  23 modules mention `IsMoneyMarket` and `IsPricingMeasure`. Do not bundle them indiscriminately:
+  `MarketImpliedVol` needs a horizon, while `IsStockPriceModel` specializes to a single asset
+  and `CovarianceMarket` allows many. Repeated names alone do not establish duplication.
+- **Review of thin connections.** Five benchmark-only modules have no path from their cited
+  theorems to another library module. `PurgedCV` uses the upstream Brownian increments;
+  `BehaviouralWellPosedness` derives ordinary no-arbitrage separately from its uniform step;
+  `BidAskDecomposition` identifies two-asset solvency with nonnegative liquidation separately
+  from the counterexample; `LambdaValueAtRisk` recovers ordinary VaR at constant level, not
+  in the two-belief counterexample; `ThinRiskSharing` derives the Gaussian certainty equivalent
+  separately from equilibrium uniqueness. These links have mathematical content. Forcing the
+  more general claims to depend on special cases would make them worse.
+
+### Ranked backlog
+
+1. Replace import credit with declaration, worked-proof and corpus evidence, surfacing
+   disconnected cited claims for review rather than imposing spurious hypotheses. [done: `tools/verify/downstream.py`]
+2. Give the uncited real-rate driver theorem a financial use with the original sign and
+   variance, including zero-length increments. [done: `Applications.IndexTilt`]

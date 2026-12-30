@@ -44,8 +44,10 @@ public import MathFinLibExamples.Applications.ConvertibleForcedConversion
 public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CouponBondElection
+public import MathFinLibExamples.Applications.CouponMemory
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.CreditLinkedDebt
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
@@ -82,7 +84,9 @@ public import MathFinLibExamples.Applications.FiniteDynamicLog
 public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.FlooredRate
+public import MathFinLibExamples.Applications.FloatingDebt
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
@@ -147,6 +151,7 @@ public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StochasticClockUtility
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
+public import MathFinLibExamples.Applications.ResetOptions
 public import MathFinLibExamples.Applications.FundedNoteQuotes
 public import MathFinLibExamples.Applications.SettlementLag
 public import MathFinLibExamples.Applications.SpxVixPositiveDebits
@@ -158,6 +163,8 @@ public import MathFinLibExamples.Applications.StrictLocalDeflatorMarket
 public import MathFinLibExamples.Applications.LaggedCancellableSwap
 public import MathFinLibExamples.Applications.RefractionSwing
 public import MathFinLibExamples.Applications.OvernightCouponConventions
+public import MathFinLibExamples.Applications.OvernightObservationRules
+public import MathFinLibExamples.Applications.InflationCashflows
 public import MathFinLibExamples.Applications.AccrualClockCaplet
 public import MathFinLibExamples.Applications.CrossCurrencyFunding
 public import MathFinLibExamples.Applications.LogStripPricing

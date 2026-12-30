@@ -703,11 +703,12 @@ n = 52
 id = "compound-option"
 name = "Compound option"
 class = "exercise"
-pays = "at T₁, (C(T₁; K₂, T₂) − K₁)⁺"
-status = ["V"]
-library = ["MathFinLib.Contracts.BlackScholes.compoundOption", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
-have = "The call and the put on a call or a put, written as a terminal claim whose payoff contains the Black–Scholes price of the underlying option, and Geske's formula under every pricing measure with a constant dividend yield"
-targets = "the contract with a value node; compound options in other models"
+pays = "at T₁, elect to pay K₁ and receive a derivative's unpaid cashflows, or take its positive mark less K₁"
+status = ["W", "V"]
+lean = ["MathFinLib.Contracts.buyCashflowsAt"]
+library = ["MathFinLib.Market.isGreatest_cashflowPurchaseAt", "MathFinLib.Contracts.BlackScholes.compoundOption", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
+have = "Physical purchase of an underlying payment stream at an informed election, valued from its cum-dividend mark. The Black–Scholes cash-settled call or put on a call or put has Geske's formula under every pricing measure with a constant dividend yield."
+targets = "cash-settled compound calls and puts in other models"
 nodes = ["thm:bs-call"]
 
 [[contract]]
@@ -822,8 +823,11 @@ n = 62
 id = "coupon-bond-option"
 name = "Coupon-bond option"
 class = "rates"
-pays = "(Σ cᵢP(T₀,Tᵢ) − K)⁺ at T₀"
-status = ["U"]
+pays = "at T₀, elect to pay K in exchange for the scheduled coupons and redemption from T₀ onward"
+status = ["W"]
+lean = ["MathFinLib.Contracts.buyCouponBondAt"]
+library = ["MathFinLib.Market.isGreatest_couponBondPurchaseAt"]
+have = "Optimal physical exercise is priced from the conditional mark of the remaining coupon schedule, including the current coupon and allowing stochastic rates."
 targets = "Jamshidian's decomposition into bond options in a one-factor model"
 nodes = ["thm:forward-measure"]
 

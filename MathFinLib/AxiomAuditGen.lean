@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2882 MathFinLib constants, 30 upstream). Citations
+corpus (2886 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2949,6 +2949,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.FinancesRate
 
+/-- info: 'MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add
+
 /-- info: 'MathFinLib.IsCadlagIncreasing.clockPricingMeasures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.clockPricingMeasures
@@ -3156,6 +3160,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsInadaUtility.utilityConjugate_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsInadaUtility.utilityConjugate_eq
+
+/-- info: 'MathFinLib.IsIncreasingProcess.exists_levelStopping_partition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIncreasingProcess.exists_levelStopping_partition
 
 /-- info: 'MathFinLib.IsIntegralOperator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4296,6 +4304,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.intervalFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.intervalFiltration
+
+/-- info: 'MathFinLib.Market.isGreatest_couponBondPurchaseAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isGreatest_couponBondPurchaseAt
 
 /-- info: 'MathFinLib.Market.isIntegralOperator_holdingGain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6908,6 +6920,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
+
+/-- info: 'MathFinLib.exists_follmerSchweizer_of_smallEnergy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_follmerSchweizer_of_smallEnergy
 
 /-- info: 'MathFinLib.exists_forall_isVarianceOptimal_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

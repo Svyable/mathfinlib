@@ -198,6 +198,7 @@ public import MathFinLib.Probability.Martingales.Coordinates
 public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.CondExpConvergence
 public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
+public import MathFinLib.Probability.Martingales.ClockLevelStopping
 public import MathFinLib.Probability.Martingales.ConditionalSpan
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
@@ -719,6 +720,7 @@ public import MathFinLib.Contracts.Instruments.StructuredNotes
 public import MathFinLib.Contracts.Instruments.DelayedSettlement
 public import MathFinLib.Contracts.StaticHedge
 public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.CashflowPurchase
 public import MathFinLib.Contracts.Instruments.Rates
 public import MathFinLib.Contracts.Instruments.Autocall
 public import MathFinLib.Contracts.Instruments.ContinuousBarrier
@@ -760,6 +762,8 @@ public import MathFinLib.Pricing.MarkovMarket
 public import MathFinLib.Pricing.DynamicValue
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
+public import MathFinLib.Pricing.ExerciseCashflows
+public import MathFinLib.Pricing.PhysicalCashflowOption
 public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFinLib.Pricing.PricePathDrift
@@ -774,6 +778,8 @@ public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 public import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizer
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerDensity
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBracket
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
@@ -1797,11 +1803,14 @@ public import MathFinLib.Choice.Utility.MarketMarginalUtility
 public import MathFinLib.Choice.Utility.InadaUtility
 public import MathFinLib.Choice.Utility.UtilityDuality
 public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
+public import MathFinLib.Choice.Utility.RandomInadaUtility
+public import MathFinLib.Choice.Utility.RandomUtilityBounds
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.FiniteConsumptionDuality
 public import MathFinLib.Choice.Utility.StochasticClock
 public import MathFinLib.Choice.Utility.StochasticClockPolar
 public import MathFinLib.Choice.Utility.StochasticClockOptimisers
+public import MathFinLib.Choice.Utility.StochasticClockRandomBounds
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax

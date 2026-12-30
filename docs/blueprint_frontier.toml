@@ -1740,7 +1740,7 @@ area = "choice/equilibrium"
 label = "thm:follmer-schweizer-decomposition"
 title = "The Föllmer–Schweizer decomposition and local risk minimisation"
 statement = "Under the usual conditions, let S = S₀ + M + ∫d⟨M⟩λ be a continuous price in ℝᵈ, M a continuous square-integrable martingale and λ predictable with K_T = ∫₀ᵀ λᵀ d⟨M⟩ λ bounded by a constant. Then every ξ ∈ L²(𝓕_T) is ξ = H₀ + ∫₀ᵀ β dS + L_T with H₀ ∈ L²(𝓕₀), β predictable with E∫₀ᵀ βᵀd⟨M⟩β < ∞, and L a square-integrable martingale with L₀ = 0 and ⟨L, Mⁱ⟩ = 0 for every i; H₀, the integral β·S and L are unique. The strategy which holds β and has the value V_t = H₀ + ∫₀ᵗ β dS + L_t is the only one with V_T = ξ whose cost V − ∫β dS is a square-integrable martingale orthogonal to M. The density ℰ(−∫λ dM)_T is that of an equivalent martingale measure P̂, and V_t = E_P̂[ξ | 𝓕_t]."
-uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps", "thm:finite-follmer-schweizer"]
+uses = ["thm:vector-follmer-schweizer-small-energy", "thm:bounded-continuous-clock-partition", "thm:variance-optimal-hedge-jumps", "thm:finite-follmer-schweizer"]
 core = ["mf-finite-follmer-schweizer"]
 area = "valuation/general"
 

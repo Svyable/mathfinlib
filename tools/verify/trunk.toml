@@ -170,6 +170,7 @@ control_values = [
   "MathFinLib.MertonPortfolio.value", "MathFinLib.MertonPortfolio.derivValue",
   "MathFinLib.MertonPortfolio.timeDerivValue", "MathFinLib.MertonPortfolio.secondDerivValue",
   "MathFinLib.primalUtilityValue", "MathFinLib.dualUtilityValue", "MathFinLib.gainUtilityValue",
+  "MathFinLib.randomPrimalUtilityValue", "MathFinLib.randomDualUtilityValue",
   "MathFinLib.robustUtilityValue", "MathFinLib.robustDualValue", "MathFinLib.robustGainUtilityValue",
 ]
 # Values read from a process and values formed by local quadratic hedge regression.

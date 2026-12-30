@@ -24,10 +24,12 @@ public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CappedDividends
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
+public import MathFinLibExamples.Applications.CashflowElections
 public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
+public import MathFinLibExamples.Applications.ClockLogDeflator
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
@@ -40,6 +42,7 @@ public import MathFinLibExamples.Applications.ContinuousTrading
 public import MathFinLibExamples.Applications.ConvertibleForcedConversion
 public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
+public import MathFinLibExamples.Applications.CouponBondElection
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DeFiSettlement
@@ -111,6 +114,7 @@ public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
 public import MathFinLibExamples.Applications.OrderFlow
+public import MathFinLibExamples.Applications.OrthogonalCashShift
 public import MathFinLibExamples.Applications.ParallelPoolRouting
 public import MathFinLibExamples.Applications.PathwiseDelta
 public import MathFinLibExamples.Applications.PayerSwap
@@ -203,6 +207,7 @@ public import MathFinLibExamples.Applications.MeasureChangeTest
 public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
 public import MathFinLibExamples.Applications.PriceWithoutMean
+public import MathFinLibExamples.Applications.RandomLogConsumption
 public import MathFinLibExamples.Applications.RecursiveUtility
 public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance

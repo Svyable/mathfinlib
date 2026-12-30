@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib
-public import MathFinLibExamples.Applications.SpxVixQuoteConflict
+public import MathFinLibExamples.Applications.SpxVixDeskData
 
 /-!
 # A jointly feasible SPX/VIX quote that needs both debits

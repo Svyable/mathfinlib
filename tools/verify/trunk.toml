@@ -145,11 +145,12 @@ game_values = [
   "MathFinLib.dynkinValue",
   "MathFinLib.dynkinValueAux",
 ]
-# Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
+# Conditional values of stopping problems for given rewards and laws, before market valuation.
 conditional_values = [
   "MathFinLib.ConditionalLaws.condValue",
   "MathFinLib.ConditionalLaws.realValue",
   "MathFinLib.ConditionalLaws.rightValue",
+  "MathFinLib.refractionValue",
 ]
 # Comparison functions, transforms and numerical recursions, without a claim of exact valuation.
 exercise_analysis = [

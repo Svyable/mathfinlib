@@ -34,6 +34,7 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.RefractionStopping
 public import MathFinLib.Probability.Martingales.ContinuousSnell
 public import MathFinLib.Probability.Martingales.SnellLpLimits
 public import MathFinLib.Probability.Martingales.SnellLp
@@ -640,6 +641,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
+public import MathFinLib.Probability.Martingales.Semimartingale.FrozenDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
 public import MathFinLib.Probability.Martingales.Semimartingale.ExponentialBracketChange
@@ -776,6 +778,7 @@ public import MathFinLib.Pricing.SampledExerciseRule
 public import MathFinLib.Pricing.BermudanCashflows
 public import MathFinLib.Pricing.CancellableCashflows
 public import MathFinLib.Pricing.CancellableCashflowsWithLag
+public import MathFinLib.Pricing.RefractionCashflows
 public import MathFinLib.Pricing.PhysicalCashflowOption
 public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
@@ -803,6 +806,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.ClockDensityTransport
 public import MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators
 public import MathFinLib.Pricing.FTAP.Continuous.LocalOptionalDecompositionGlue
 public import MathFinLib.Pricing.FTAP.Continuous.ClockBudgetLocalDeflators
+public import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator
 public import MathFinLib.Probability.Martingales.PositiveLocalMartingaleSum
 public import MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
@@ -1765,6 +1769,9 @@ public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Choice.Portfolio.FunctionalGeneration
 public import MathFinLib.Choice.Portfolio.MultiplicativeGeneration
 public import MathFinLib.Choice.Portfolio.EntropyGeneration
+public import MathFinLib.Probability.Laws.UniformSimplex
+public import MathFinLib.Choice.Portfolio.UniversalPortfolio
+public import MathFinLib.Choice.Portfolio.RelativeArbitrage
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
 public import MathFinLib.Choice.Portfolio.RiskParity
@@ -1844,6 +1851,7 @@ public import MathFinLib.Choice.Utility.StochasticClockRandomBounds
 public import MathFinLib.Choice.Utility.StochasticClockLocalDeflators
 public import MathFinLib.Choice.Utility.StochasticClockDeflatorInfimum
 public import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
+public import MathFinLib.Choice.Utility.TerminalDeflatorLog
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
@@ -2028,6 +2036,8 @@ public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.CompletedFiltration
+public import MathFinLib.Probability.Martingales.PositiveLocalization
+public import MathFinLib.Probability.Brownian.UsualInitial
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Analysis.CadlagStieltjes

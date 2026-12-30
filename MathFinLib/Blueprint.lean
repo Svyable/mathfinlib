@@ -6,6 +6,8 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Choice.Portfolio.UniversalPortfolio
+import MathFinLib.Choice.Portfolio.RelativeArbitrage
 import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS
@@ -535,6 +537,9 @@ import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
 import MathFinLib.Pricing.CancellableCashflows
 import MathFinLib.Pricing.CancellableCashflowsWithLag
+import MathFinLib.Pricing.RefractionCashflows
+import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator
+import MathFinLib.Choice.Utility.TerminalDeflatorLog
 import MathFinLib.Pricing.OvernightCashflows
 import MathFinLib.Pricing.CurrencyCashflows
 import MathFinLib.Models.Rates.OvernightCouponPricing
@@ -9514,9 +9519,9 @@ attribute [blueprint "thm:finite-clock-local-deflator-utility"
   (title := "Finite stochastic-clock utility duality under local martingale deflators")
   (uses := ["thm:random-inada-utility-duality", "thm:optional-decomposition-jumps",
     "thm:bipolar-l0"])
-  (statement := /-- With the usual conditions, trivial initial information, locally bounded
-  traded gains, a continuous reference deflator, and a nonzero finite-horizon clock with mass
-  at most one, take an optional random Inada utility with finite upper dual and lower primal
+  (statement := /-- With the usual conditions, trivial initial information, one positive
+  càdlàg reference deflator, and a nonzero finite-horizon clock with mass at most one, take an
+  optional random Inada utility with finite upper dual and lower primal
   values at positive arguments. The primal and dual values are finite and conjugate, their
   real values have Inada derivative limits, and actual optional consumption and its bipolar
   dual rate are optimal and unique on the clock measure. They satisfy the marginal identity
@@ -9598,3 +9603,76 @@ attribute [blueprint "thm:cross-currency-settlement-price"
   numéraire law, less the domestic leg. Discounted payments are integrable, and the converted
   amounts are known at their own dates. This does not model collateral basis. -/)]
   MathFinLib.Market.price_crossCurrencySwap
+
+attribute [blueprint "thm:binary-refraction-snell"
+  (title := "A swing's adapted exercise calendar is optimized by iterated Snell envelopes")
+  (uses := ["def:snell-envelope", "thm:snell-envelope", "def:pricing-functional"])
+  (statement := /-- For integrable discounted rewards known at their respective grid dates,
+  the holder may select an adapted calendar with at most the prescribed number of exercises,
+  separated by at least one prescribed positive lag. The expected recursively computed
+  Snell value is the greatest value of the realized cashflows, attained by the first
+  admissible comparison rule. This is the adapted binary calendar formulation. -/)]
+  MathFinLib.Market.isGreatest_swingCashflows
+
+attribute [blueprint "thm:tight-wealth-maximal"
+  (title := "Tight terminal wealth yields a positive maximal trading wealth")
+  (uses := ["thm:bipolar-l0"])
+  (statement := /-- For finitely many price integrators and a complete probability filtration,
+  boundedness in probability of the unit-capital terminal wealths guarantees an actual
+  trading wealth whose terminal value dominates cash and is asymptotically maximal. Its path
+  stays away from zero almost surely up to the horizon. This does not construct a deflator. -/)]
+  MathFinLib.exists_maximal_admissibleWealth_of_boundedInMeasure
+
+attribute [blueprint "thm:terminal-deflator-log-rate"
+  (title := "The optimal log rate at a terminal payment can come from a local deflator")
+  (uses := ["thm:finite-clock-local-deflator-utility"])
+  (statement := /-- At a single clock atom of mass $c$ at time $T$, suppose the traded stock
+  is $1/Z$ for a normalized local martingale deflator $Z$ with deterministic terminal value
+  $z$ strictly between zero and one. The buy-and-hold rate $x/(cz)$ is financed and optimal,
+  with value $c\log(x/(cz))$ and marginal value $c/x$. The dual optimum on the clock equals the
+  reference density, and an equivalent pricing law is not required. -/)]
+  MathFinLib.TerminalDeflatorLog.logUtility_of_terminalDeflator
+
+attribute [blueprint "thm:universal-portfolio"
+  (title := "Universal portfolios")
+  (statement := /-- For $d+1$ assets, $n$ dates and nonzero nonnegative price relatives $x_t$, the
+  strategy $b_t = \int b\,S_{t-1}(b)\,db / \int S_{t-1}(b)\,db$ on the simplex, under its uniform
+  law, holds a portfolio at every date and ends with wealth $\int S_n(b)\,db$, which is at least
+  $\max_b S_n(b) / \binom{n+d}{d}$. Over all causal strategies holding portfolios, the largest
+  infimum over such sequences of the ratio of final wealth to $\max_b S_n(b)$ is $1/V_n$, where
+  $V_n = \sum_{n_0+\dots+n_d=n} \binom{n}{n_0,\dots,n_d} \prod_i (n_i/n)^{n_i}$. -/)]
+  MathFinLib.universal_portfolio
+
+attribute [blueprint "thm:universal-portfolio-arbitrage-free"
+  (title := "The best constant mix in a market without arbitrage")
+  (uses := ["thm:universal-portfolio", "thm:martingale-transform"])
+  (statement := /-- Let $Q$ be an equivalent martingale measure up to $n$ for positive discounted
+  stocks. For their discounted price relatives the universal portfolio has mean wealth one under
+  $Q$, and the best constant mix chosen in hindsight is integrable with mean at most $V_n$. -/)]
+  MathFinLib.IsEMM.integral_bestMixWealth_le
+
+attribute [blueprint "thm:functionally-generated-portfolios"
+  (title := "Fernholz master formula")
+  (uses := ["thm:ito-formula-continuous-semimartingales", "thm:semimartingale-integral"])
+  (statement := /-- For a complete filtration, let continuous semimartingale weights $\mu$ sum to
+  one and stay in an open set on which $G > 0$ is $C^2$, and let $\Gamma = -\frac12\sum_{ij}\int
+  D^2_{ij}G(\mu)\, d\langle\mu_i,\mu_j\rangle$. The holdings
+  $D_iG(\mu)+\Gamma+G(\mu)-\sum_j\mu_jD_jG(\mu)$ are self-financing with wealth $G(\mu)+\Gamma$.
+  The portfolio weights $\mu_i(1+D_i\log G(\mu)-\sum_j\mu_jD_j\log G(\mu))$ give a positive
+  self-financing wealth $V$ with $\log(V_t/V_0) = \log(G(\mu_t)/G(\mu_0)) + \int_0^t
+  d\Gamma_s/G(\mu_s)$. -/)]
+  MathFinLib.functionally_generated_portfolios
+
+attribute [blueprint "thm:relative-arbitrage-volatility"
+  (title := "Enough volatility beats the market")
+  (uses := ["thm:functionally-generated-portfolios", "thm:semimartingale-integral"])
+  (statement := /-- Let at least two market weights be continuous semimartingales in the open
+  unit simplex under a probability $P$ and a complete filtration, with $\mu_0$ constant, let $H$
+  be their entropy, $\Gamma_t = \frac12\sum_i\int_0^t d\langle\mu_i\rangle/\mu_i$, and let $T$
+  be a date with $\Gamma_T > H(\mu_0)$ almost surely. The holdings generated additively by
+  $H/H(\mu_0)$ have wealth $(H(\mu_t)+\Gamma_t)/H(\mu_0)$, which starts at one, stays
+  nonnegative and exceeds one at $T$. No probability equivalent to $P$ on $\mathcal F_T$ makes
+  the stopped market weights martingales. This refers to market units, not prices in the
+  original bank-account numéraire. The condition holds for $T > H(\mu_0)/\eta$ if
+  $\Gamma_t - \eta t$ is nondecreasing for some $\eta > 0$ (`lt_entropyVariation_of_monotone`). -/)]
+  MathFinLib.entropy_relative_arbitrage

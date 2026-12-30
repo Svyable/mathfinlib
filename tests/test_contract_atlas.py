@@ -84,12 +84,21 @@ def test_the_matrix_places_a_price_by_the_family_of_its_module(tmp_path):
         rec("MathFinLib.Market.conditional_call_mark", "MathFinLib.Pricing.ExerciseCashflows",
             "M.cumDividendPriceAt Q t (MathFinLib.Contracts.europeanCall K T) = p",
             ["MathFinLib.Market.cumDividendPriceAt", "MathFinLib.Contracts.europeanCall"]),
+        rec("MathFinLib.Market.isGreatest_swingCashflows", "MathFinLib.Pricing.RefractionCashflows",
+            "IsGreatest {p | ∃ D, HasCashflows.valueOf Q M.deflator M.asset "
+            "(fun ω ↦ MathFinLib.Contracts.swingCashflows t a N (D ω)) = p} v",
+            ["MathFinLib.Contracts.HasCashflows.valueOf", "MathFinLib.Contracts.swingCashflows"]),
+        rec("MathFinLib.Market.other", "MathFinLib.Pricing.RefractionCashflows",
+            "Model.valueOf (MathFinLib.Contracts.swingCashflows t a N D) = p",
+            ["MathFinLib.Model.valueOf", "MathFinLib.Contracts.swingCashflows"]),
     ]
     path = tmp_path / "idx.json"
     path.write_text(json.dumps({"toolchain": "t", "decls": decls}), encoding="utf-8")
     atlas = dict(classes=[], helpers=[], contracts=[
-        dict(n=12, name="European call", lean=["MathFinLib.Contracts.europeanCall"])])
-    cells = ca.matrix(DeclIndex.load(path), atlas)[12]
-    assert cells == {"diffusions": ["MathFinLib.Contracts.BlackScholes.price_call"],
-                     ca.GENERAL: ["MathFinLib.Market.conditional_call_mark",
-                                  "MathFinLib.value_call_of_martingale"]}
+        dict(n=12, name="European call", lean=["MathFinLib.Contracts.europeanCall"]),
+        dict(n=57, name="Swing option", lean=["MathFinLib.Contracts.swingCashflows"])])
+    matrix = ca.matrix(DeclIndex.load(path), atlas)
+    assert matrix[12] == {"diffusions": ["MathFinLib.Contracts.BlackScholes.price_call"],
+                          ca.GENERAL: ["MathFinLib.Market.conditional_call_mark",
+                                       "MathFinLib.value_call_of_martingale"]}
+    assert matrix[57] == {ca.GENERAL: ["MathFinLib.Market.isGreatest_swingCashflows"]}

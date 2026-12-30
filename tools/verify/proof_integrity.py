@@ -91,7 +91,8 @@ def run_backend(root: Path, path: Path, args: list[str], expected: dict) -> dict
     return result
 
 
-def audit(root: Path, output: Path, *, revision: str | None, base: str | None, source_mode: str) -> int:
+def audit(root: Path, output: Path, *, revision: str | None, base: str | None, source_mode: str,
+          shard: str = "1/1") -> int:
     report: dict = {"schema": 1, "status": "error"}
     try:
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -101,6 +102,10 @@ def audit(root: Path, output: Path, *, revision: str | None, base: str | None, s
         modules = [library.module_name(path) for path in inputs]
         changed = changed_paths(root, base) if base is not None else set()
         selected = select_sources(inputs, source_mode, changed)
+        index, count = map(int, shard.split("/"))
+        if not 1 <= index <= count or (count > 1 and (source_mode != "all" or count > len(selected))):
+            raise ValueError("expected nonempty i/N shards of --source-mode all")
+        selected = selected[index - 1::count]
         report.update({
             "revision": head,
             "toolchain_pin": (root / "lean-toolchain").read_text(encoding="utf-8").strip(),
@@ -143,12 +148,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True, help="output audit JSON")
     parser.add_argument("--revision", help="require this checked-out commit")
+    parser.add_argument("--shard", default="1/1", help="source shard i/N of an all-source audit")
     parser.add_argument("--base", help="also re-elaborate scoped Lean files changed since this commit")
     parser.add_argument("--source-mode", choices=("examples", "all", "none"), default="examples",
                         help="re-elaborate example and changed sources, every source, or no sources")
     args = parser.parse_args()
     return audit(REPO, args.report.resolve(), revision=args.revision, base=args.base,
-                 source_mode=args.source_mode)
+                 source_mode=args.source_mode, shard=args.shard)
 
 
 if __name__ == "__main__":

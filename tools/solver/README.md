@@ -8,8 +8,10 @@ it has not tried. Name one yourself with `gh workflow run solver.yml -f issue=60
 2. **Work.** The same session proves it and finishes the change, over the library main has already compiled. Before it stops
    it runs `gates` itself (`preview.py`), which applies the rules of the next step.
 3. **Gates.** `gates.py` holds the change to CI's rules and this package's own, and names every fault at once.
-4. **Draft.** The pull request goes up. Its own build judges it on another machine, under a workflow the agent cannot
-   change, while the reader compares the result with the issue. What either finds goes back to the session.
+4. **Draft.** The reader compares the proposed result with the issue before publication. A clean runner
+   validates the Git tree without executing the proposal and opens a draft. Its own build judges the result.
+   One failed build can start a fresh repair session with the patch, CI feedback and the remaining budget.
+   The session transcript never crosses runners.
 
 Each draft links to the workflow run with its outcome, estimated cost and elapsed time. The default budget
 is 10 USD across the author and readers. Each call receives the remaining allowance for its work.

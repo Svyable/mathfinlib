@@ -24,6 +24,35 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Exercise, dynamic risk, and continuous trading (2026-12-29)
+
+- `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional
+  values at bounded stopping times. `mf-continuous-exercise-martingale-dual-lp` attains the
+  martingale minimum. `mf-unbounded-american-least-capital` attains the robust hedge for
+  nonnegative right-continuous rewards, including rewards not determined by price paths.
+  It uses finite extended stopped expectations across all pricing laws.
+- `mf-m-stable-time-consistency` connects eventwise pasting and the conditional risk tower on
+  arbitrary probability spaces with a finite discrete horizon. The first law in a paste need
+  not be equivalent to the reference law.
+- `sc-clark-ocone` identifies the unique representation integrand of a terminal claim in the joint
+  natural filtration of a finite Brownian family as a predictable product-space conditional
+  expectation. The Black–Scholes application converts this exposure to shares of the stock.
+- With one traded Brownian driver and one untraded driver, the Föllmer–Schweizer decomposition
+  constructs the gain against the drifted price. A normalized exponential law prices the hedge
+  and preserves continuous square-integrable martingales orthogonal to the traded driver.
+  The general vector bracket-clock decomposition is not proved here.
+- `sc-compensated-ito-levy-mark-field` constructs a càdlàg martingale limit for a predictable
+  field represented in the Poisson `L²` domain. It proves finite-cutoff agreement rather than
+  assuming it. The harmonic application exhibits nonsummable jumps and a finite quadratic
+  correction at positive horizons.
+- Optional consumption has an exact separating-law budget. The unit-mass stochastic-clock
+  result gives attained utility optima for deterministic Inada utility, and at a single atom
+  the log example computes `u(x) = log x`. Neither the general NUPBR-only deflator converse nor
+  random utility is included.
+- `mf-funded-note-market-prices` connects four funded notes to bond and option prices, including
+  the capped buffered note. The two-state application prices the cost of the cap and determines
+  the reverse convertible's coupon at par.
+
 ## Pricing, exercise, and hedging across the library (2026-12-28)
 
 - `mf-market-hansen-jagannathan-frontier` attains the minimum signed kernel variance and maximum

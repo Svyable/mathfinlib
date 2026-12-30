@@ -89,6 +89,9 @@ the Lean statements of selected results below and describes the scope of each.
 - **The smile.** An exact polynomial-sign certificate for butterfly-free raw SVI; calendar
   arbitrage as monotone total variance; Dupire's equation in the sense of distributions, with no
   smoothness assumed of the call surface.
+  An exact rational checker rejects incompatible SPX/VIX quotes when the call bid exceeds
+  the quoted index and log-leg costs plus a settlement reserve. It does not infer the log quote
+  or settlement bound from a finite list of call prices.
 - **The American put.** Its exercise boundary is convex in time to expiry for 0 ≤ q ≤ r, an open
   question settled here by Robert Martin's proof.
 - **Jumps and rates.** Merton's jump-diffusion price derived from a model whose price process solves
@@ -116,8 +119,10 @@ the Lean statements of selected results below and describes the scope of each.
   and assumptions for every one.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
   The martingale property of the density process is still open in that generality.
-  A formula for the integrand of a general Brownian claim remains open
-  (Clark–Ocone, [#886](https://github.com/formal-applied-math/mathfinlib/issues/886)).
+  Stochastic-clock utility duality is proved on a finite horizon with locally bounded gains,
+  trivial initial information and a positive continuous reference deflator. Deriving the
+  general result from NUPBR alone remains open
+  ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the

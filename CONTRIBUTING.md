@@ -117,8 +117,9 @@ cites the library lemma. Only a single-line wrapper may stay inline.
   `formalization_scope`.
 - The verification ledger (`verification_ledger.json`) records the input hash under which each
   entry last verified. After any `MathFinLib/` or benchmark edit, run
-  `python3 -m tools.verify.ledger status`; re-verify stale rows with
-  `python3 -m tools.verify.ledger verify` (the REPL daemon must be up).
+  `python3 -m tools.verify.ledger status --strict`. A historical input hash alone is not proof
+  evidence. For a small change, stop `lean-repl`, build the current library in the verify service,
+  then run `python3 -m tools.verify.ledger verify`. Leave large sweeps to the runners.
 - A `library_wrapper` entry also needs a row in `UPSTREAM_CITATIONS`
   (`tools/verify/axiom_audit_gen.py`) naming, fully qualified, the upstream theorems it uses.
 - Regenerate the exhaustive axiom audit after any benchmark edit:
@@ -139,10 +140,17 @@ first. A pull request that delivers a frontier node tags the declaration in
 
 ## 7. Gates
 
-Run the whole `tests/` directory (`python3 -m pytest tests/ -q`, inside the Docker image or in a
-Python 3.12 environment) and `lake build && lake lint`. CI runs the tests and
-`ledger status` before the Lean build, then the declaration index and ratchet checks. The main
-files:
+Use a full checkout with Git history, Node, jq and a clean Python 3.12 environment on Linux:
+
+```bash
+python3 -m pip install --require-hashes -r requirements/verify.txt
+python3 -m pytest tests/ -q -m 'not compiled' --strict-skips
+```
+
+`build.yml` defers only the ledger-row presence test to the stricter receipt check. It runs
+`lake build`, `lake lint`, the compiled fixtures in `lake env`, index, ratchet, proof and API
+checks. `scripts/reproduce.sh` runs both test lanes in a clean Lean checkout. Unexpected
+skips fail CI. A green Python run alone does not check proofs. The main files:
 
 - `tests/test_router.py`: Lean-only code, no `sorry`, `@[expose] public section`, a declared
   `formalization_status` on every entry.
@@ -169,6 +177,38 @@ contain examples. CI publishes the findings as the `proof-integrity` artifact.
 After `lake build`, run the same check in the pinned environment with
 `python3 -m tools.verify.proof_integrity --report proof-integrity.json --base <base-sha>`.
 Use `--source-mode all` to re-elaborate every source in the audit scope.
+
+### Required check and promotion
+
+`verification` covers pull requests, merge groups and main. A missing base, unknown change or
+missing receipt never authorizes a skip. For a same-repository PR up to date with its base,
+CI can commit refreshed rows. A superseded head fails; approve or rerun checks on the new head.
+For a fork, download `proposed-ledger`, review the delta and apply it on the branch. Submitted
+rows that differ from verified main are checked again. Manual `ledger-sweep.yml` runs return a
+`ledger-fragment-build` artifact; merge it on the identical checkout with
+`python3 -m tools.verify.ledger merge-fragments --scope stale fragment-build.json` (use `all`
+for an all-entry sweep). Never edit hashes by hand.
+
+Rollout: migrate historical rows through a real full sweep. Leave `MATHFINLIB_REUSE` unset
+while comparing `verification-plan` with completed judgments and builds on documentation,
+proof, pin and automation changes. Investigate any failure on a proposed skip before setting
+this repository variable to `true`. Unset it to return to shadow mode. Only exact input matches
+against a verified main push can reuse comparator results. Only allowlisted documentation-only
+PRs may omit compilation; main still builds. Manual and periodic independent checks ignore reuse.
+
+After a green migration and a tested merge-group run, a maintainer can require **verification**
+from GitHub Actions in a `main` ruleset, require a current PR or merge queue, and block force
+pushes and deletion. Retain merge commits and author credit. Check write-token permissions and
+review workflow changes before enforcing the rule. This checkout cannot enforce server settings.
+
+For a release, dispatch `assurance.yml` at the verified main tip before `release.yml`. It uses
+a fresh project build, full benchmark and source inventories, kernel replay, downstream clients,
+independent comparators and Doppio for the landmarks plus three pilot results. Doppio is an
+additional check, not a replacement for Lean. The separate `doppio.yml` also accepts `pilot`
+and `library`. To replay, put the archived `doppio.json` beside `doppio.ndjson.gz` and run
+`python3 -m tools.verify.doppio --replay DIRECTORY` from the same built revision. Verify release
+assets with `gh attestation verify FILE --repo formal-applied-math/mathfinlib`, then check
+`SHA256SUMS` in the unpacked archive. A changed main tip needs new evidence before publication.
 
 ### Public API stability
 

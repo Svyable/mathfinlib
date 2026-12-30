@@ -44,8 +44,10 @@ public import MathFinLibExamples.Applications.ConvertibleForcedConversion
 public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CouponBondElection
+public import MathFinLibExamples.Applications.CouponMemory
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.CreditLinkedDebt
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
@@ -56,6 +58,7 @@ public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscountedBrownianReward
 public import MathFinLibExamples.Applications.DiscountedConsumptionChoice
+public import MathFinLibExamples.Applications.DiscreteDCF
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DistortionReinsurance
 public import MathFinLibExamples.Applications.DividendStream
@@ -81,7 +84,9 @@ public import MathFinLibExamples.Applications.FiniteDynamicLog
 public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.FlooredRate
+public import MathFinLibExamples.Applications.FloatingDebt
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
@@ -92,6 +97,7 @@ public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
+public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.InstalmentCall
@@ -146,6 +152,7 @@ public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StochasticClockUtility
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
+public import MathFinLibExamples.Applications.ResetOptions
 public import MathFinLibExamples.Applications.FundedNoteQuotes
 public import MathFinLibExamples.Applications.SettlementLag
 public import MathFinLibExamples.Applications.SpxVixPositiveDebits
@@ -153,8 +160,12 @@ public import MathFinLibExamples.Applications.SpxVixDeskData
 public import MathFinLibExamples.Applications.SpxVixQuoteConflict
 public import MathFinLibExamples.Applications.SpxVixRationalQuotes
 public import MathFinLibExamples.Applications.NonUnitClockLogUtility
+public import MathFinLibExamples.Applications.StrictLocalDeflatorMarket
 public import MathFinLibExamples.Applications.LaggedCancellableSwap
+public import MathFinLibExamples.Applications.RefractionSwing
 public import MathFinLibExamples.Applications.OvernightCouponConventions
+public import MathFinLibExamples.Applications.OvernightObservationRules
+public import MathFinLibExamples.Applications.InflationCashflows
 public import MathFinLibExamples.Applications.AccrualClockCaplet
 public import MathFinLibExamples.Applications.CrossCurrencyFunding
 public import MathFinLibExamples.Applications.LogStripPricing
@@ -165,6 +176,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TiedScenarios
+public import MathFinLibExamples.Applications.TradingWithoutAModel
 public import MathFinLibExamples.Applications.TwoDateCallCalibration
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
@@ -327,6 +339,7 @@ Each application states what the library supplies and what it does not.
   stationary equation of a discounted Brownian reward is unique, is explicit and is its value.
 * `Applications.DiscountedConsumptionChoice`: computes a funded two-date log-utility optimum
   for a household with a savings account in an incomplete market.
+* `Applications.DiscreteDCF` values a growing perpetuity and computes the WACC at 50% debt.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
@@ -407,6 +420,8 @@ Each application states what the library supplies and what it does not.
   not bounded below.
 * `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
+* `Applications.IndexTilt`: the distribution of the original real-rate driver increments
+  after tilting by the inflation index.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.InstalmentCall`: a call paid in two instalments, the second optional.
@@ -628,6 +643,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.TickPriceEsscher`: a price that moves only by ticks. Under the Esscher measure one
   tick is a fair game, and a trend makes the ticks come less often than without one, by 40% if nine
   of ten go up.
+* `Applications.TradingWithoutAModel`: the two-asset minimax ratio, the discounted price of
+  hindsight, and entropy and mirror portfolios with self-financing wealth certificates.
 * `Applications.TwoModels`: an investor who trusts neither of two models gets the value of the
   market under one mixture of them.
 * `Applications.UnlistedClaim`: a payment that depends on an unlisted company, hedged with a listed

@@ -5599,3 +5599,104 @@ The open utility extension is to derive the corresponding identification under N
 without the continuous reference and locally bounded gains assumptions, and to remove the
 finite horizon [#1166]. A market with no equivalent local martingale measure is a stronger
 worked client than the unit-deflator checks.
+
+## 2026-12-30 — corpus 1677, modules 2028 — who uses the result?
+
+Three independent readers examined the index-tilt client. The cohesion audit used the library
+and application indexes of `9e6eaca6f` and proof-position citations in that revision's corpus.
+It excludes Init and the three aggregators from the consumer count.
+
+- **Architecture and mathematical use.** Of 2,024 content modules, 1,668 supply a declaration
+  used from a public declaration in another module, possibly through private helpers. Of the
+  remaining 356, worked proofs use 139, and 216 more have a benchmark theorem citation.
+  `JarrowYildirimVariance` imports `JarrowYildirimDrift` but uses none of its declarations.
+  The latter was the only module with none of the three kinds of evidence.
+- **First principles and scope.** `Applications.IndexTilt` now derives the law of the recorded
+  driver increment, not the corrected increment and not the short rate. The signed loading
+  gives a positive mean shift for positive correlation and loading when `s < t`. The residual is independent
+  of the rate information through the horizon. No path continuity or identification with a
+  separately specified forward measure is asserted.
+- **Coherence, economy and register.** The client names the centered increment law, uses
+  `IsFilteredPreBrownian.measurable_eval` and translates it with `gaussianReal_add_const`.
+  The algebra is only the deterministic shift. In contrast, an import or an axiom print
+  supplies no evidence that the theorem helped answer another question.
+- **Shared abstractions.** `Contract.value_pay` occurs outside the statement in declarations
+  across 62 other modules in 16 taxonomy cells. `IsBrownianFamily` and `HasItoDifferential`
+  co-occur in 131 public theorem types across 35 modules outside their defining modules:
+  the differential already takes the family as a parameter. Likewise, 54 such types across
+  23 modules mention `IsMoneyMarket` and `IsPricingMeasure`. Do not bundle them indiscriminately:
+  `MarketImpliedVol` needs a horizon, while `IsStockPriceModel` specializes to a single asset
+  and `CovarianceMarket` allows many. Repeated names alone do not establish duplication.
+- **Review of thin connections.** Five benchmark-only modules have no path from their cited
+  theorems to another library module. `PurgedCV` uses the upstream Brownian increments;
+  `BehaviouralWellPosedness` derives ordinary no-arbitrage separately from its uniform step;
+  `BidAskDecomposition` identifies two-asset solvency with nonnegative liquidation separately
+  from the counterexample; `LambdaValueAtRisk` recovers ordinary VaR at constant level, not
+  in the two-belief counterexample; `ThinRiskSharing` derives the Gaussian certainty equivalent
+  separately from equilibrium uniqueness. These links have mathematical content. Forcing the
+  more general claims to depend on special cases would make them worse.
+
+### Ranked backlog
+
+1. Replace import credit with declaration, worked-proof and corpus evidence, surfacing
+   disconnected cited claims for review rather than imposing spurious hypotheses. [done: `tools/verify/downstream.py`]
+2. Give the uncited real-rate driver theorem a financial use with the original sign and
+   variance, including zero-length increments. [done: `Applications.IndexTilt`]
+
+## 2026-12-30 — corpus 1681, modules 2045 — cashflow timing and contractual observations
+
+Three readers separately traced rates and inflation assumptions, the credit and option
+interpreters, and the worked examples. Case variants within one worked proof are not
+separate coverage.
+
+- **Mathematics and first principles.** The amortizing floater's balance telescopes only
+  when every reset rate matches its own conditional settlement bond. It is worth
+  outstanding principal immediately after payments at the reset, and zero after the final
+  redemption. The FRA compares the actual payments on different dates and uses both
+  the conditional bond quote and the matched reset rate; the deterministic client proves
+  uniqueness of the par strike.
+- **Coherence and composition.** Immediate credit recovery uses the existing first-hit
+  cashflow interpreter. The note excludes coupons at and after default. Deferring the
+  same recovery changes its discount without reinstating canceled coupons. The reset strip
+  uses ordinary scheduled payflows; the extra cliquet floor is a put on their aggregate.
+- **Economy and idiom.** Credit and reset examples share the fair-coin law, not the
+  information or funding curves. Equal pushforward fixing laws are compatible with
+  different cliquet prices; comparing only the means would not establish this.
+- **Statement fidelity and proof clarity.** The CPI price uses a known base; the
+  year-on-year options read observed gross growth, not a modeled stochastic denominator.
+  The examples distinguish cashflow dates, fixing conventions and the law used in the
+  price. Initial integral identities do not certify a pricing law for an arbitrary market.
+
+### Ranked backlog
+
+1. Extend the clock result to one financing strategy for the whole optional horizon under
+   NUPBR on every finite horizon, and audit it in a market without an equivalent pricing
+   law. [#1166]
+2. Credit an interpreted cashflow claim only when a compiled price application in the
+   conclusion uses its interpreter. [done: `MathFinLibTools.Index.priceSubjects`]
+
+## 2026-12-30 — corpus 1681, modules 2042 — settlement conditions and typed price evidence
+
+Three independent readers checked the contract specifications, worked consumers, and how the
+atlas recognizes proofs about them. Numeric cases within one client do not create extra entries.
+
+- **Mathematical quality and first principles.** The floating debt proof matches its reset
+  coupon to the conditional settlement bond before deriving outstanding principal. The
+  same-contract price comparison for different reset dates is not an equality of cash flows.
+- **Coherence and architecture.** The atlas reads the actual claim arguments and cashflow
+  interpreters of compiled price applications, including the conditional prices. It no
+  longer credits names found only in the assumptions or unrelated terms.
+- **Economy and idiom.** One index record drives all matrix families. Capture of a named
+  interpreter is tested on an actual local price, the same price only in a premise, and
+  a conditional mark.
+- **Concept clarity and elegance.** The reset strip's amounts must be observed by settlement
+  for dynamic valuation. The no-payment-after-call result uses the increasing schedule.
+  The atlas labels matches as valuation statements, which include bounds and comparisons,
+  rather than counting them as solved pricing models.
+
+### Ranked backlog
+
+1. Preserve adaptedness, causal observation dates and integrability when using separate data
+   feeds to write obligations in a market's valuation theorem. [#1112]
+2. Derive the half-line consumption strategy and the bare-deflator utility dual without
+   assuming an equivalent pricing law. [#1166]

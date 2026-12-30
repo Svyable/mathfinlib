@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-binary-refraction-swing-price",
+      "name": "The Attained Value of a Swing with Binary Refraction Rights",
+      "domain": "mathematical_finance",
+      "description": "Adapted exercise calendars on a finite grid choose zero or one payoff per date, up to a total rights limit and with a positive minimum gap. For dated integrable rewards, the recursively computed market value is the greatest discounted value of the resulting cashflows and is attained.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.RefractionCashflows\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem binary_refraction_swing_price {ι Ω : Type*} [MeasurableSpace Ω]\n    (M : Market ι Ω) (Q : Measure Ω) [IsProbabilityMeasure Q]\n    {date : ℕ → ℝ≥0} (hdate : Monotone date) (a : ℕ → Payoff ι) {N δ : ℕ}\n    (hδ : 0 < δ) (r k : ℕ)\n    (hobs : ∀ j ≤ N, ∀ p ∈ (a j).obsList, p.2 ≤ date j)\n    (hint : ∀ j ≤ N, Integrable\n      (fun ω ↦ M.deflator (date j) ω * (a j).eval (scenarioAt M.asset ω)) Q) :\n    IsGreatest {x : ℝ | ∃ D,\n      RefractionFeasible (ContinuousMarket.sampledFiltration M.𝓕 hdate) N δ r k D ∧\n      HasCashflows.valueOf Q M.deflator M.asset (fun ω ↦ swingCashflows date a N (D ω)) = x}\n      (∫ ω, refractionValue Q (ContinuousMarket.sampledFiltration M.𝓕 hdate)\n        (M.swingReward date a N) N δ r k ω ∂Q) :=\n  M.isGreatest_swingCashflows Q hdate a hδ r k hobs hint\n"
+      },
+      "metadata": {
+        "reference": "R. Carmona and N. Touzi, Optimal Multiple Stopping and Valuation of Swing Options (2008).",
+        "citations": [{"key": "CarmonaTouzi2008"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite-grid adapted binary exercise calendars with at most the given number of rights and a minimum separation. The supplied probability law values the discounted cashflows; no pricing law, continuous exercise, or variable take volumes are proved."
+      }
+    },
+    {
       "id": "mf-continuous-snell-envelope-lp",
       "name": "The One-Law Càdlàg Snell Envelope in Lᵖ",
       "domain": "mathematical_finance",

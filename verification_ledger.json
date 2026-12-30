@@ -11763,6 +11763,34 @@
       "verified_at_commit": "ff71c22a0bd3b2ac02a6c40809b45800008e0f3a",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-compound-poisson-aggregate-law": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "2ea3c81d6491ded3da4eddb06142ce456b0ea3af53fd6deeb8d0ee5c62fe2a7d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5761de862aad8a660f310201f6c690365d23ff8fb2e792db3e912a071d99d617",
+      "date": "2026-12-30",
+      "dependencies": "99363ca317a6769496b10134af0af77223582b320eb3ecf3c19db01352d85e26",
+      "elapsed_s": 2.320413228999996,
+      "id": "mf-compound-poisson-aggregate-law",
+      "input_hash": "78987f3f0dbbee0b76394409f2e6ad761695024078b5237cc5734e86fb39c3ce",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "fd386e65df2e23a53e95fa5e8a70f782c3d82f265bbb291a33483f774078c015",
+      "schema": 2,
+      "snippet": "b16a9527b10ac165b0fc7670f7600e80202ca233ae863141ce4076856441e0a6",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-compound-poisson-cvar": {
       "audit": {
         "anonymous": 0,
@@ -11847,6 +11875,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-compound-poisson-mean-of-mass-function": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "2805a4d49c2c1d6692e9d99d0e693bc57510135cfcf4e04d239e75799d750d71",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5761de862aad8a660f310201f6c690365d23ff8fb2e792db3e912a071d99d617",
+      "date": "2026-12-30",
+      "dependencies": "99363ca317a6769496b10134af0af77223582b320eb3ecf3c19db01352d85e26",
+      "elapsed_s": 2.0703994140000077,
+      "id": "mf-compound-poisson-mean-of-mass-function",
+      "input_hash": "938eef1ecc6078ebf15edbd7efcb1450579cb50fb727a1248c91e17075d315bf",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "8ddbfd51344e04eca92bacaf2a44b0ede13a5a87d248f9ceaa8f26c18200bdc5",
+      "schema": 2,
+      "snippet": "f70c871e58f778543f01bc353321be6ead7bb15d369f900296034d1c9cef51b2",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-compound-poisson-mgf": {
       "audit": {
         "anonymous": 0,
@@ -11901,6 +11957,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-compound-poisson-recursion": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "932b62948b6f34d7c853cfaa5f3f34cc2b119ec642d774ad0e28ed1d19894cfd",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5761de862aad8a660f310201f6c690365d23ff8fb2e792db3e912a071d99d617",
+      "date": "2026-12-30",
+      "dependencies": "99363ca317a6769496b10134af0af77223582b320eb3ecf3c19db01352d85e26",
+      "elapsed_s": 2.0692229819999284,
+      "id": "mf-compound-poisson-recursion",
+      "input_hash": "c6b96c8e404096a354ea91b1dd61d033a8ca0c423b97f1e30841818704b99d2a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "a5e0e4716247e458ab6b2142afb1e7183f7b9eb1d75164bb75d4958918bc6632",
+      "schema": 2,
+      "snippet": "799346f6df435c443ecf9493843d55cebb15c9fbbe1a24375bfda406a5f920c1",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-compound-poisson-wald-moments": {
@@ -30650,11 +30734,32 @@
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-negative-binomial-poisson-gamma-pgf": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-28",
-      "elapsed_s": 13.3,
-      "input_hash": "cef63d22713028da24a244de1a7fc9bddd4999a45473debbfe99624fc312c065",
-      "verified_at_commit": "206a1eac0"
+      "build_hash": "6567825ec6485c7a8dff7f993b629285e72cbe858d7ce51af6cf2ab2db919542",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fdc76349d1cad53b8696f4d400f9318793e3b471179a00f1e8db74798fb812a3",
+      "date": "2026-12-30",
+      "dependencies": "df21059d64734854c58eda464874ceb80cd91610f51771cf01423ab888c16d3e",
+      "elapsed_s": 5.828110835999951,
+      "id": "mf-negative-binomial-poisson-gamma-pgf",
+      "input_hash": "6c164ee15cc2518651927ea7c4ca18deca5fc46b29783d2a643b1567c24a1183",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "49626f7f2c38285ab7c6f6b1ba844575198fe9a4dda1a6cc39f784a9dddbc6af",
+      "schema": 2,
+      "snippet": "fc500e2972f80a3b243d4ed2fc4b2c29a71a0cdc20c8bbaba1e372869a2253ea",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-net-book-ex-dividend-conditional-value": {
       "audit": {
@@ -31718,6 +31823,62 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-panjer-aggregate-loss-law": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "10080ed087e2e3806f5fda9fb96ec7429b0c49c0e1e2b02efdca8f99b3637efb",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5761de862aad8a660f310201f6c690365d23ff8fb2e792db3e912a071d99d617",
+      "date": "2026-12-30",
+      "dependencies": "99363ca317a6769496b10134af0af77223582b320eb3ecf3c19db01352d85e26",
+      "elapsed_s": 2.0201465910000707,
+      "id": "mf-panjer-aggregate-loss-law",
+      "input_hash": "4ff2a79db65ab7535d9382d35d4d7a63cb9c85c0f9262784a983a07197d845c0",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "756ed705f50aec9ae55560f4957239b20b036cbabd0112deb6bbadc6f8b8644e",
+      "schema": 2,
+      "snippet": "ef43ea1959c19d72762dc89f909db14d620c34c4ca76e9f2653690b5865990dd",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-panjer-recursion": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "51b971da4388a6cb4325282932a8fedd159b24c1c78b73ac2aca5748781d6ba1",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5761de862aad8a660f310201f6c690365d23ff8fb2e792db3e912a071d99d617",
+      "date": "2026-12-30",
+      "dependencies": "99363ca317a6769496b10134af0af77223582b320eb3ecf3c19db01352d85e26",
+      "elapsed_s": 2.0696993650000195,
+      "id": "mf-panjer-recursion",
+      "input_hash": "fcceb97a3e98d9fc5595acdb03124e2c4a468dd9690ae35b8059015e7744e160",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "216ed7893f806720a3171bcd0457b6a2118f835d23926ab80fd1fb12a0ebab7d",
+      "schema": 2,
+      "snippet": "7c58f145fd98c032bb8609f0821efa83d82febfdf2b21ec0b59da591d1e1ad7e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-parallel-pool-allocation": {
@@ -36285,11 +36446,32 @@
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-sundt-jewell": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
       "benchmark_file": "actuarial.json",
-      "date": "2026-12-28",
-      "elapsed_s": 12.6,
-      "input_hash": "f5a9c9353ddb56d9f112e1dc632c0b9709aad0974e38825d07cf4d011c149cc9",
-      "verified_at_commit": "206a1eac0"
+      "build_hash": "237076204983501ad7b9708e362848703282a3d2158797dc0bdeb51b4d388d06",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fdc76349d1cad53b8696f4d400f9318793e3b471179a00f1e8db74798fb812a3",
+      "date": "2026-12-30",
+      "dependencies": "df21059d64734854c58eda464874ceb80cd91610f51771cf01423ab888c16d3e",
+      "elapsed_s": 2.0194048289999955,
+      "id": "mf-sundt-jewell",
+      "input_hash": "53142d74d4409818311da69651078a92961d80919649d5c554f829e9ef35926b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f3506a5090f5e84a3825d6a48a9444b6f3ee2702b86bd89175e8b10ecc6ed61d",
+      "schema": 2,
+      "snippet": "4a102e264c257f4de21e43d99fdb0c13e0edbfbddde4d3ddc4b2036e9476aa09",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "365927902945ae3211dc92286a4b7174a4f51d00",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-superhedging-bounded-below": {
       "audit": {

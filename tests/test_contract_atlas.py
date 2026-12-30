@@ -77,6 +77,9 @@ def test_the_matrix_places_a_price_by_the_family_of_its_module(tmp_path):
         rec("MathFinLib.tenor", "MathFinLib.Models.Rates.Tenor",
             "g.price (MathFinLib.Contracts.europeanCall K T) = 0",
             ["MathFinLib.TenorGrid.price", "MathFinLib.Contracts.europeanCall"]),
+        rec("MathFinLib.Market.conditional_call_mark", "MathFinLib.Pricing.ExerciseCashflows",
+            "M.cumDividendPriceAt Q t (MathFinLib.Contracts.europeanCall K T) = p",
+            ["MathFinLib.Market.cumDividendPriceAt", "MathFinLib.Contracts.europeanCall"]),
     ]
     path = tmp_path / "idx.json"
     path.write_text(json.dumps({"toolchain": "t", "decls": decls}), encoding="utf-8")
@@ -84,4 +87,5 @@ def test_the_matrix_places_a_price_by_the_family_of_its_module(tmp_path):
         dict(n=12, name="European call", lean=["MathFinLib.Contracts.europeanCall"])])
     cells = ca.matrix(DeclIndex.load(path), atlas)[12]
     assert cells == {"diffusions": ["MathFinLib.Contracts.BlackScholes.price_call"],
-                     ca.GENERAL: ["MathFinLib.value_call_of_martingale"]}
+                     ca.GENERAL: ["MathFinLib.Market.conditional_call_mark",
+                                  "MathFinLib.value_call_of_martingale"]}

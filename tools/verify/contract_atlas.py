@@ -52,6 +52,7 @@ STATUSES = {
 }
 
 PRICING = ("MathFinLib.Market.price", "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceAt",
+           "MathFinLib.Market.exDividendPriceAt", "MathFinLib.Market.cumDividendPriceAt",
            "MathFinLib.Market.americanPrice")
 GENERAL = "every market"
 

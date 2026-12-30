@@ -11876,6 +11876,46 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.price_payFlows_atFixings
 
+/-- info: 'MathFinLib.Market.valueOf_stoppingRule_cashflows_eq_integral_cumDividendPriceAt'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.valueOf_stoppingRule_cashflows_eq_integral_cumDividendPriceAt
+
+/-- info: 'MathFinLib.Market.isGreatest_couponBondPurchaseAt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isGreatest_couponBondPurchaseAt
+
+/-- info: 'MathFinLib.exists_follmerSchweizer_of_smallEnergy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_follmerSchweizer_of_smallEnergy
+
+/-- info: 'MathFinLib.IsIncreasingProcess.exists_levelStopping_partition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIncreasingProcess.exists_levelStopping_partition
+
+/-- info: 'MathFinLib.IsRandomInadaUtility.measurable_inverseMarginal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsRandomInadaUtility.measurable_inverseMarginal
+
+/-- info: 'MathFinLib.IsUtilityDualPair.randomUtilityValues_eq_iff_budget_saturated'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsUtilityDualPair.randomUtilityValues_eq_iff_budget_saturated
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.isUtilityDualPair_clockDeflatorRates'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.isUtilityDualPair_clockDeflatorRates
+
 /-- info: 'MathFinLib.Market.isEssSup_scenario_priceAt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

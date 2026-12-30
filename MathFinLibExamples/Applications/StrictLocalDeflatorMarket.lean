@@ -930,4 +930,9 @@ theorem twoDateLogOptimum_without_pricing_law {x : ℝ} (hx : 0 < x) :
   exact ⟨not_nonempty_marketLocalPricingLaws hp hl, hold_finances_twoDate hx,
     hup.antisymm (hlower x hx), (hd.1 x hx).2, fun y hy ↦ (hd.2.1 y hy).2.2⟩
 
+/-- info: 'MathFinLib.Examples.StrictLocalDeflatorMarket.twoDateLogOptimum_without_pricing_law'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms twoDateLogOptimum_without_pricing_law
+
 end MathFinLib.Examples.StrictLocalDeflatorMarket

@@ -11971,6 +11971,31 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators
 
+/-- info: 'MathFinLib.exists_isClockDeflator_forall_horizon_of_boundedInMeasure'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isClockDeflator_forall_horizon_of_boundedInMeasure
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.financesRateAllDates_iff_localDeflators'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.financesRateAllDates_iff_localDeflators
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.randomPrimalUtilityValue_eq_financed_allDates'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.randomPrimalUtilityValue_eq_financed_allDates
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.mem_smul_bipolar_allDates_iff_dominated_limit'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.mem_smul_bipolar_allDates_iff_dominated_limit
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure
+
 /-- info: 'MathFinLib.SpxVix.RationalQuoteBook.rejects_sound'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

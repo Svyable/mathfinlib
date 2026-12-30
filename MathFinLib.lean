@@ -1864,6 +1864,7 @@ public import MathFinLib.Choice.Utility.StochasticClockPolar
 public import MathFinLib.Choice.Utility.StochasticClockOptimisers
 public import MathFinLib.Choice.Utility.StochasticClockRandomBounds
 public import MathFinLib.Choice.Utility.StochasticClockLocalDeflators
+public import MathFinLib.Choice.Utility.StochasticClockDeflatorInfimum
 public import MathFinLib.Choice.Utility.StochasticClockUtilityAllDates
 public import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
 public import MathFinLib.Choice.Utility.TerminalDeflatorLog

@@ -91,7 +91,7 @@ theorem randomPrimalUtilityValue_eq_financed_allDates
   refine le_antisymm (iSup₂_le fun g hg ↦ ?_) (iSup₂_le fun c hc ↦ ?_)
   · obtain ⟨f, hf, hf₀, he⟩ := exists_optional_nonneg_rep hg.1.1 hg.1.2
     have hfm : Measurable f := hf
-    have hfC : f ∈ C := (isConvexSolidClosed_polarL0 hGn).congr_ae hg he.symm
+    have hfC : f ∈ C := (isConvexSolidClosed_polarL0 hGn).congr_ae hg he
     exact le_iSup₂_of_le (fun z ↦ x * f z)
       ⟨hfm.const_mul x, fun z ↦ mul_nonneg hx.le (hf₀ z),
         (hκ.financesRateAllDates_mul_iff_mem_polar hf hf₀ hZ hS h₀ hx).2 hfC⟩
@@ -157,9 +157,11 @@ theorem mem_smul_bipolar_allDates_iff_dominated_limit
       obtain ⟨Z, hZ, rfl⟩ := hw
       refine ⟨hfm n, fun _ ↦ le_max_left _ _, Z, hZ, ?_⟩
       change f n ≤ᵐ[μ] y • uncurry Z
+      change y • uncurry Z = s n at he
       rw [he]
       exact (hGp _ (hs n)).2.mono fun _ hp ↦ max_le hp.le (min_le_right _ _)
-    · simpa only [f, max_eq_right (hg₀ z)] using tendsto_const_nhds.max hz
+    · have hz₀ : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0) := tendsto_const_nhds
+      simpa only [f, max_eq_right (hg₀ z)] using hz₀.max hz
   · rintro ⟨f, hf, hlim⟩
     have hclosed : IsConvexSolidClosed μ D := isConvexSolidClosed_polarL0 polarL0_subset
     refine (forall_tendsto_ae_iff_forall_tendstoInMeasure hclosed.subset).1 hclosed.closed

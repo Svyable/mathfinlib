@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-vector-follmer-schweizer-small-energy",
+      "name": "Vector Föllmer–Schweizer decomposition with trade-risk energy below one",
+      "description": "For a finite vector of traded locally square-integrable martingales stopped at maturity and drift given by their predictable brackets with a common locally square-integrable martingale, assume its bracket at maturity is bounded by a deterministic constant strictly below one. Every square-integrable claim known at maturity has a decomposition into time-zero capital, a vector integral against the drifted prices, and a square-integrable residual whose product with each traded martingale is a local martingale.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem vector_follmer_schweizer_small_energy {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsFiniteMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    [F.IsRightContinuous] {S C : ι → ℝ≥0 → Ω → ℝ} {L D : ℝ≥0 → Ω → ℝ} {T c : ℝ≥0}\n    (hS : ∀ i, IsIntegrator F P (S i)) (hL : IsLocallySquareIntegrable L F P)\n    (hLa : StronglyAdapted F L) (hLc : ∀ ω, IsCadlag (L · ω))\n    (hD : IsPredictableBracket F P L L D) (hcap : ∀ᵐ ω ∂P, D T ω ≤ c)\n    (hC : ∀ i, IsPredictableBracket F P (S i) L (C i))\n    (hSs : ∀ i, IsLocallySquareIntegrable (S i) F P)\n    (hstop : ∀ i, stoppedProcess (S i) (fun _ ↦ (T : WithTop ℝ≥0)) = S i)\n    (hc : c < 1) (ξ : Lp ℝ 2 P) (hξ : AEStronglyMeasurable[F T] (ξ : Ω → ℝ) P) :\n    ∃ (a : Ω → ℝ) (H : ι → ℝ≥0 × Ω → ℝ) (Y B N : ℝ≥0 → Ω → ℝ),\n      StronglyMeasurable[F 0] a ∧ MemLp a 2 P ∧\n      IsVectorIntegral F P S H Y ∧ IsSquareIntegrable Y F P ∧\n      IsVectorIntegral F P C H B ∧ IsVectorIntegral F P (S + C) H (Y + B) ∧\n      IsPredictableBracket F P Y L B ∧ MemLp (B T) 2 P ∧\n      IsSquareIntegrable N F P ∧ (∀ᵐ ω ∂P, N 0 ω = 0) ∧\n      (∀ i, IsLocalMartingale (fun t ω ↦ N t ω * S i t ω) F P) ∧\n      ∀ᵐ ω ∂P, ξ ω = a ω + Y T ω + B T ω + N T ω :=\n  exists_follmerSchweizer_of_smallEnergy hS hL hLa hLc hD hcap hC hSs hstop hc ξ hξ\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and M. Schweizer, Hedging of Contingent Claims (1991), for the decomposition.",
+        "citations": [{"key": "FollmerSchweizer1991"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Existence under the predictable-bracket structure condition and a cap strictly below one. This does not cover a general bounded cap or valuation under the minimal martingale measure."
+      }
+    },
+    {
       "id": "mf-brownian-minimal-martingale-law",
       "name": "Normalized Minimal Pricing Law in a Two-Driver Brownian Market",
       "domain": "mathematical_finance",

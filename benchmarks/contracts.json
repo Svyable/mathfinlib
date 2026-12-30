@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-physical-coupon-bond-election",
+      "name": "Physical exercise value of an option on a coupon bond",
+      "description": "At a fixed election date and under a selected finite pricing measure, the greatest value of buying a fixed coupon schedule for a strike payable at election, or lapsing, is the expected deflated positive part of the bond's cum-dividend mark less the strike. Election is measurable at that date. A payment due at election is delivered and earlier payments are excluded.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.PhysicalCashflowOption\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem physical_coupon_bond_election {ι Ω : Type*} {m : MeasurableSpace Ω}\n    (M : Market ι Ω) {Q : Measure Ω} [IsFiniteMeasure Q] (t : ℝ≥0) (K : ℝ)\n    (dates : ℕ → ℝ≥0) (amounts : ℕ → ℝ) (n : ℕ)\n    (hc : Integrable (M.cumDividendPV t (fixedFlows dates amounts n : Contract ι)) Q)\n    (hK : Integrable (fun ω ↦ M.deflator t ω * K) Q) :\n    IsGreatest (M.cashflowChoiceValuesAt Q t (buyCouponBondAt t K dates amounts n) .zero)\n      (∫ ω, M.deflator t ω *\n        max (M.cumDividendPriceAt Q t (fixedFlows dates amounts n : Contract ι) ω - K) 0 ∂Q) :=\n  M.isGreatest_couponBondPurchaseAt t K dates amounts n hc hK\n"
+      },
+      "metadata": {
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice (2006), Section 3.3.",
+        "citations": [{"key": "BrigoMercurio2006", "locator": "Section 3.3"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite coupon schedule, one physical exercise date, and integrable deflated payments and strike. The conditional market price under the given measure is used, without assuming or constructing a term-structure model."
+      }
+    },
+    {
       "id": "mf-contract-pathpv-both",
       "name": "Contract Pathwise PV is Additive Over both",
       "description": "pathPV is additive over Contract.both: the pathwise present value of two combined contracts along one fixed scenario is the sum of their pathwise present values, for any discount curve D. Purely a finite-list-sum fact about pathPV -- no integral, measure or integrability hypothesis is involved yet.",

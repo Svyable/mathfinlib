@@ -257,6 +257,7 @@ graph TD
   blackLittermanScalarMixedEstimation["Gaussian conditioning and mixed estimation for a single view"]:::proved
   blackSwaption["Black's swaption formula"]:::proved
   bondImmunization["Duration and immunization"]:::proved
+  boundedContinuousClockPartition["A finite stopping partition of a bounded continuous clock"]:::proved
   breedenLitzenberger["Breeden–Litzenberger formula"]:::proved
   brownianCharacterisation["The textbook definition of Brownian motion"]:::proved
   brownianNowhereDifferentiable["Brownian paths are nowhere differentiable"]:::proved
@@ -840,6 +841,7 @@ graph TD
   sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
   sellerPriceProcess["The seller's price process"]:::proved
   varianceOptimalHedgeJumps["The variance-optimal hedge when prices jump"]:::proved
+  vectorFollmerSchweizerSmallEnergy["Vector drifted hedge with trade-risk energy below one"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutBoundaryIntegralEquation["The integral equation of the American put exercise boundary"]:::proved
@@ -1594,6 +1596,7 @@ graph TD
   constantRateFactor --> bondImmunization
   contract --> bondImmunization
   contractValue --> bondImmunization
+  stoppingRule --> boundedContinuousClockPartition
   carrMadan --> breedenLitzenberger
   brownianMotion --> brownianCharacterisation
   brownianMotion --> brownianNowhereDifferentiable
@@ -4858,6 +4861,22 @@ graph TD
   localMartingaleIntegrator --> varianceOptimalHedgeJumps
   quadraticCovariation --> varianceOptimalHedgeJumps
   varianceOptimalHedging --> varianceOptimalHedgeJumps
+  compensator --> vectorFollmerSchweizerSmallEnergy
+  emeryTopology --> vectorFollmerSchweizerSmallEnergy
+  integralOperator --> vectorFollmerSchweizerSmallEnergy
+  localMartingale --> vectorFollmerSchweizerSmallEnergy
+  pathCovariation --> vectorFollmerSchweizerSmallEnergy
+  predictableBracket --> vectorFollmerSchweizerSmallEnergy
+  quadraticCovariation --> vectorFollmerSchweizerSmallEnergy
+  sigmaMartingale --> vectorFollmerSchweizerSmallEnergy
+  stochasticIntegralGeneral --> vectorFollmerSchweizerSmallEnergy
+  compensator --> vectorFollmerSchweizerSmallEnergy
+  doobMaximalInequality --> vectorFollmerSchweizerSmallEnergy
+  jumpIntegralLocalMartingale --> vectorFollmerSchweizerSmallEnergy
+  kunitaWatanabeDecomposition --> vectorFollmerSchweizerSmallEnergy
+  localMartingaleIntegrator --> vectorFollmerSchweizerSmallEnergy
+  quadraticCovariation --> vectorFollmerSchweizerSmallEnergy
+  vectorIntegralClosed --> vectorFollmerSchweizerSmallEnergy
   americanPrice --> americanPutBoundaryConvex
   americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
   americanPutValue --> americanPutBoundaryConvex
@@ -6388,7 +6407,8 @@ graph TD
   anselStricker --> follmerMeasure
   changeOfNumeraire --> follmerMeasure
   girsanovSemimartingale --> follmerMeasure
-  kunitaWatanabeDecomposition --> follmerSchweizerDecomposition
+  vectorFollmerSchweizerSmallEnergy --> follmerSchweizerDecomposition
+  boundedContinuousClockPartition --> follmerSchweizerDecomposition
   varianceOptimalHedgeJumps --> follmerSchweizerDecomposition
   finiteFollmerSchweizer --> follmerSchweizerDecomposition
   hjmModel --> forwardMortalityDrift
@@ -7266,6 +7286,7 @@ graph TD
 | `thm:black-litterman-scalar-mixed-estimation` Gaussian conditioning and mixed estimation for a single view | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-litterman-scalar-mixed-estimation%22%20in%3Abody) |
 | `thm:black-swaption` Black's swaption formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-swaption%22%20in%3Abody) |
 | `thm:bond-immunization` Duration and immunization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abond-immunization%22%20in%3Abody) |
+| `thm:bounded-continuous-clock-partition` A finite stopping partition of a bounded continuous clock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-continuous-clock-partition%22%20in%3Abody) |
 | `thm:breeden-litzenberger` Breeden–Litzenberger formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abreeden-litzenberger%22%20in%3Abody) |
 | `thm:brownian-characterisation` The textbook definition of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-characterisation%22%20in%3Abody) |
 | `thm:brownian-nowhere-differentiable` Brownian paths are nowhere differentiable | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-nowhere-differentiable%22%20in%3Abody) |
@@ -7849,6 +7870,7 @@ graph TD
 | `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
 | `thm:seller-price-process` The seller's price process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseller-price-process%22%20in%3Abody) |
 | `thm:variance-optimal-hedge-jumps` The variance-optimal hedge when prices jump | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-optimal-hedge-jumps%22%20in%3Abody) |
+| `thm:vector-follmer-schweizer-small-energy` Vector drifted hedge with trade-risk energy below one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-follmer-schweizer-small-energy%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-boundary-integral-equation` The integral equation of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-integral-equation%22%20in%3Abody) |

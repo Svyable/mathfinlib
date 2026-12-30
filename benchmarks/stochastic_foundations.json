@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-continuous-clock-small-increment-partition",
+      "name": "Bounded continuous clocks admit finite stopping partitions",
+      "description": "For a continuous adapted nondecreasing clock starting at zero with an almost surely bounded terminal value, every positive clock increment cap admits an ordered finite stopping-time partition. It starts at zero and reaches maturity almost surely, with all adjacent clock increments between zero and the cap on every path.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.ClockLevelStopping\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem continuous_clock_small_increment_partition {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} {F : Filtration ℝ≥0 m} {A : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {b δ : ℝ}\n    (hA : IsIncreasingProcess F A) (hδ : 0 < δ) (hb : ∀ᵐ ω ∂P, A T ω ≤ b) :\n    ∃ (n : ℕ) (τ : ℕ → Ω → WithTop ℝ≥0),\n      0 < n ∧ (∀ j, IsStoppingTime F (τ j)) ∧ (τ 0 = fun _ ↦ 0) ∧\n      (∀ ω, Monotone fun j ↦ τ j ω) ∧ (∀ j ω, τ j ω ≤ T) ∧\n      (∀ᵐ ω ∂P, τ n ω = T) ∧\n      ∀ j ω, 0 ≤ stoppedValue A (τ (j + 1)) ω - stoppedValue A (τ j) ω ∧\n        stoppedValue A (τ (j + 1)) ω - stoppedValue A (τ j) ω ≤ δ :=\n  hA.exists_levelStopping_partition hδ hb\n"
+      },
+      "metadata": {
+        "reference": "MathFinLib clock-level partition by capped first passages; P. Protter, Stochastic Integration and Differential Equations (2005), for stopping times.",
+        "citations": [{"key": "Protter2005", "locator": "Chapter I"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous increasing clocks only. Flat segments and clocks that never reach a level are allowed; the last partition endpoint agrees with the horizon almost surely, not necessarily on exceptional paths."
+      }
+    },
+    {
       "id": "mf-bivariate-normal-gaussian-characterization",
       "name": "A Standardized Gaussian Law on ℝ² Is the Bivariate Normal",
       "domain": "mathematical_finance",

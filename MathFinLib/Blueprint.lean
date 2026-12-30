@@ -454,6 +454,7 @@ import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 import MathFinLib.Probability.Martingales.LocalBracket
+import MathFinLib.Probability.Martingales.ClockLevelStopping
 import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
@@ -525,6 +526,7 @@ import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
+import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
 import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
@@ -877,6 +879,16 @@ attribute [blueprint "def:stopping-rule"
   (statement := /-- A stopping time of a filtration with values in $[0,T]$: the exercise rules over
   which an American claim is maximised. -/)]
   MathFinLib.StoppingRule
+
+attribute [blueprint "thm:bounded-continuous-clock-partition"
+  (title := "A finite stopping partition of a bounded continuous clock")
+  (uses := ["def:stopping-rule"])
+  (statement := /-- Let $A$ be continuous, adapted and nondecreasing, start at zero, and have
+  $A_T$ almost surely bounded by a deterministic constant. For every $\delta>0$ there is a finite
+  increasing sequence of stopping times in $[0,T]$ starting at zero and ending at $T$ almost
+  surely. Every adjacent clock increment is in $[0,\delta]$ on every path. The partition uses
+  capped first passages of the levels $j\delta$ and does not require a strictly increasing clock. -/)]
+  MathFinLib.IsIncreasingProcess.exists_levelStopping_partition
 
 -- ===== probability/brownian: Brownian calculus =====
 
@@ -8782,6 +8794,18 @@ attribute [blueprint "thm:kunita-watanabe-decomposition"
   $\langle V,S\rangle=\int G\,d\langle S\rangle$, with $G$ integrable for $d\langle S\rangle$ on
   each $(0,T]$, almost surely (`exists_isKunitaWatanabeDecomposition_iff`). -/)]
   MathFinLib.exists_isKunitaWatanabeDecomposition
+
+attribute [blueprint "thm:vector-follmer-schweizer-small-energy"
+  (title := "Vector drifted hedge with trade-risk energy below one")
+  (uses := ["def:predictable-bracket", "thm:kunita-watanabe-decomposition"])
+  (statement := /-- Let the filtration satisfy the usual conditions and let the traded
+  martingales $M^i$ be locally square integrable and stopped at $T$. Suppose $C^i=\langle M^i,L\rangle$
+  for a locally square-integrable martingale $L$ with $\langle L\rangle_T\le c<1$. A square-integrable
+  $\mathcal F_T$-measurable claim has a decomposition into an $\mathcal F_0$-measurable
+  square-integrable initial value, a vector integral against $M+C$, and a square-integrable
+  residual martingale from zero whose products with the $M^i$ are local martingales. The projected
+  terminal martingale gain is unique (`existsUnique_follmerSchweizerTerminalGain`). -/)]
+  MathFinLib.exists_follmerSchweizer_of_smallEnergy
 
 attribute [blueprint "thm:variance-optimal-hedge-jumps"
   (title := "The variance-optimal hedge when prices jump")

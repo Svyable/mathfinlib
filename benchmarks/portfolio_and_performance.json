@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-financed-random-utility-deflator-bound",
+      "name": "Optional-clock Fenchel bound for financed random utility under a local deflator",
+      "description": "For an actually financed nonnegative optional consumption rate on a finite stochastic-clock horizon, a local martingale deflator bounds its expected random Inada utility by expected conjugate utility at the scaled deflator plus capital times the scale. No equivalent pricing law or normalization of the clock mass is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomBounds\n\nopen MathFinLib MeasureTheory Function\nopen scoped NNReal\n\ntheorem financed_random_utility_deflator_bound {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x y : ℝ}\n    {c : ℝ≥0 × Ω → ℝ} {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hF : hκ.FinancesRate P S T x c) (hc : IsOptionalProcess F (curry c))\n    (hc₀ : ∀ z, 0 ≤ c z) (hZ : IsClockDeflator F P S T Z) (hx : 0 ≤ x) (hy : 0 ≤ y)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    erealIntegral μ (fun z ↦ extendedUtility (U z) (c z)) ≤\n      erealIntegral μ (fun z ↦ utilityConjugate (U z) (y * Z z.1 z.2)) + ((x * y : ℝ) : EReal) :=\n  MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add\n    (hκ := hκ) (hF := hF) hc hc₀ hZ hx hy hU\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), for stochastic-clock utility duality.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Weak duality for a financed optional rate and a given local martingale deflator. It proves neither the converse budget test nor attainment."
+      }
+    },
+    {
       "id": "mf-market-hansen-jagannathan-frontier",
       "name": "Market-wide Hansen–Jagannathan frontier on a finite space",
       "description": "At a positive riskless return, suppose the finite market admits a signed kernel satisfying the cash and excess-return pricing equations and some asset has a nonzero risk premium. A minimum-variance signed kernel exists, and a tangent portfolio with positive variance attains a maximum Sharpe ratio equal to the kernel volatility divided by its mean.",

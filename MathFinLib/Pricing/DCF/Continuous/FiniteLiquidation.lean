@@ -1105,7 +1105,7 @@ theorem finite_liquidation_from_gains_nnreal
     simpa using hsplit.symm
   have hpay (s : ℝ≥0) :
       A_U s = MathFinLib.DCF.Continuous.gains
-        (fun u => uplift (-rfun) 0 (u : ℝ) • V u) A_U s -
+        (fun u : ℝ≥0 => uplift (-rfun) 0 (u : ℝ) • V u) A_U s -
           (fun ω => Real.exp (-r * (s : ℝ)) * V s ω) := by
     funext ω
     change A_U s ω = uplift (-(fun _ : ℝ => r)) 0 (s : ℝ) * V s ω + A_U s ω -
@@ -1129,7 +1129,7 @@ theorem finite_liquidation_from_gains_nnreal
     ring
   have hGeq (u : ℝ≥0) :
       MathFinLib.DCF.Continuous.gains
-          (fun s => uplift (-(fun _ : ℝ => r)) 0 (s : ℝ) • V s) A_U
+          (fun s : ℝ≥0 => uplift (-(fun _ : ℝ => r)) 0 (s : ℝ) • V s) A_U
           (min u T) =
         (fun ω => Real.exp (-r * ((min u T : ℝ≥0) : ℝ)) * V (min u T) ω +
             A_U (min u T) ω) := by

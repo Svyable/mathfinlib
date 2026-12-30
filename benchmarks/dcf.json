@@ -1,5 +1,5 @@
 {
-  "description": "Discrete-time discounted cash-flow valuation, conditional on the stated pricing and analytic hypotheses.",
+  "description": "Discrete- and continuous-time discounted cash-flow valuation, conditional on the stated pricing and analytic hypotheses.",
   "alignment_source": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
   "theorems": [
     {

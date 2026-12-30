@@ -122,22 +122,12 @@ theorem value_of_flow_real
     (h0 : ∀ ω, IntervalIntegrable (fun z => c z ω) volume 0 t)
     (h1 : ∀ ω, IntervalIntegrable (fun z => c z ω) volume t u) :
     Q[v u + (fun ω => ∫ z in t..u, c z ω) | F t] =ᵐ[Q] v t := by
-  have := hQ.isProb
-  have hcut : Q[(v u + A u) - A t | F t] =ᵐ[Q] (v t + A t) - A t := by
-    refine (condExp_sub (hQ.integrable hu) hi _).trans ?_
-    rw [condExp_of_stronglyMeasurable (F.le t) ha hi]
-    exact (hQ.condExp_eq htu hu).sub .rfl
   have hflow : A u - A t = (fun ω => ∫ z in t..u, c z ω) := by
     funext ω
     rw [Pi.sub_apply, hc, hc, ← intervalIntegral.integral_add_adjacent_intervals
       (h0 ω) (h1 ω), add_sub_cancel_left]
   rw [← hflow]
-  have he : v u + (A u - A t) = (v u + A u) - A t := by
-    funext ω
-    simp only [Pi.add_apply, Pi.sub_apply]
-    ring
-  rw [he]
-  simpa [sub_eq_add_neg, add_assoc] using hcut
+  exact Continuous.value_at_cutoff htu hu hQ ha hi
 
 /-- Real-time version of `tcf_from_gains`. Values and cumulative payments are
 already discounted to date zero. The terminal price is retained as a

@@ -10,15 +10,16 @@ public import MathFinLib
 /-!
 # A finite firm whose tax shield rate equals its payout yield
 
-Suppose a valuation at t is available in the form delivered by
-`gbmValue_wacc_from_gains` for any continuous version of the physical means.
-How much of the value comes from interim payments if τ r l = d?
-The terminal payment contributes the current unlevered value. The interim
-payments add d times that value per year remaining. For instance, a yield
-of 4% over five years adds 20% of the current unlevered value.
+For a GBM unlevered value, use `gbmValue_wacc_from_gains` with a supplied common
+equivalent discounted-gains martingale measure and the stated cash-flow and
+regularity hypotheses. When `τ * r * l = d`, the terminal payment contributes
+the current unlevered value and interim payments add `d` times that value per
+year remaining. A yield of 4% over five years gives a total of 1.2 times the
+current unlevered value (at time zero, `1.2 V₀ᵁ`).
 
-The rates and horizon are illustrative. The example takes the valuation
-identity as input. It does not construct an equivalent gains measure.
+The values at the liquidation horizon are measured before final settlement:
+the common terminal value is paid once, separately from the interim payout
+integral. No existence of the common pricing measure is asserted.
 -/
 
 @[expose] public section
@@ -29,20 +30,65 @@ open MeasureTheory ProbabilityTheory MathFinLib.DCF.ContinuousTCF
 open MathFinLib.DCF.ContinuousTCF renaming gbmValue → unleveredValue
 open scoped NNReal
 
+variable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
+  {F : Filtration ℝ≥0 m} {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X F P]
+  (L A_U A_L : ℝ≥0 → Ω → ℝ) (V₀ μ σ d r τ l : ℝ) {t T : ℝ≥0}
+  (ht : t ≤ T) (hrate : τ * r * l = d)
+  (hQmarket :
+    IsEMM F P
+      (MathFinLib.DCF.Continuous.gains
+        (fun s => uplift (-(fun _ : ℝ => r)) 0 (s : ℝ) • unleveredValue V₀ μ σ X s) A_U) T Q ∧
+    IsEMM F P
+      (MathFinLib.DCF.Continuous.gains
+        (fun s => uplift (-(fun _ : ℝ => r)) 0 (s : ℝ) • L s) A_L) T Q)
+  (hA_U : ∀ s ω, A_U s ω =
+    ∫ z in (0 : ℝ)..(s : ℝ),
+      uplift (-(fun _ : ℝ => r)) 0 (z.toNNReal : ℝ) *
+        (d * unleveredValue V₀ μ σ X z.toNNReal ω))
+  (hQvalueInt : ∀ s ≤ T, Integrable
+    (fun ω => Real.exp (-r * (s : ℝ)) * unleveredValue V₀ μ σ X s ω) Q)
+  (hQflowPath : ∀ s u, s ≤ u → u ≤ T → ∀ ω,
+    IntervalIntegrable
+      (fun z => Real.exp (-r * z) * (d * unleveredValue V₀ μ σ X z.toNNReal ω))
+      volume (s : ℝ) (u : ℝ))
+  (hVersions : HasConditionalFlowVersions F Q (unleveredValue V₀ μ σ X) r d T)
+  (ha : StronglyMeasurable[F t] (A_L t)) (hi : Integrable (A_L t) Q)
+  (hA : ∀ s ω, A_L s ω =
+    ∫ z in (0 : ℝ)..(s : ℝ),
+      uplift (-(fun _ : ℝ => r)) 0 (z.toNNReal : ℝ) *
+          (d * unleveredValue V₀ μ σ X z.toNNReal ω) +
+        τ * r * l * (uplift (-(fun _ : ℝ => r)) 0 (z.toNNReal : ℝ) * L z.toNNReal ω))
+  (hpath : ∀ ω, IntervalIntegrable
+    (fun z => uplift (-(fun _ : ℝ => r)) 0 (z.toNNReal : ℝ) *
+        (d * unleveredValue V₀ μ σ X z.toNNReal ω) +
+      τ * r * l * (uplift (-(fun _ : ℝ => r)) 0 (z.toNNReal : ℝ) * L z.toNNReal ω))
+    volume 0 (T : ℝ))
+  (hintegrable : ∀ s ∈ Set.Icc (t : ℝ) (T : ℝ),
+    Integrable (fun ω =>
+      uplift (-(fun _ : ℝ => r)) 0 (s.toNNReal : ℝ) * L s.toNNReal ω) Q)
+  (y : ℝ → Ω → ℝ)
+  (hy : ∀ s ∈ Set.Icc (t : ℝ) (T : ℝ),
+    y s =ᵐ[Q] Q[uplift (-(fun _ : ℝ => r)) 0 s • L s.toNNReal | F t])
+  (hcy : ∀ᵐ ω ∂Q, Continuous (fun s => y s ω))
+  (hterminal : L T =ᵐ[Q] unleveredValue V₀ μ σ X T)
+  (hf :
+    let ν := volume.restrict (Set.Ioc (t : ℝ) (T : ℝ))
+    Integrable (fun z : Ω × ℝ =>
+      uplift (-(fun _ : ℝ => r)) 0 (z.2.toNNReal : ℝ) *
+          (d * unleveredValue V₀ μ σ X z.2.toNNReal z.1) +
+        τ * r * l * (uplift (-(fun _ : ℝ => r)) 0 (z.2.toNNReal : ℝ) * L z.2.toNNReal z.1))
+      (Q.prod ν))
+
+include ht hrate hQmarket hA_U hQvalueInt hQflowPath hVersions ha hi hA hpath
+  hintegrable hy hcy hterminal hf
+
 /-- If the payout yield equals the interest tax saving per unit of levered value,
 the finite-horizon WACC formula gives a multiple linear in the remaining lifetime. -/
-theorem value_of_equal_rates {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} {X : ℝ≥0 → Ω → ℝ}
-    [IsFilteredPreBrownian X F P] (V₀ μ σ d r τ l : ℝ) (L : Ω → ℝ)
-    {t T : ℝ≥0} (_ht : t ≤ T) (hrate : τ * r * l = d)
-    (hval : ∀ p : ℝ → Ω → ℝ,
-      (∀ s ∈ Set.Icc (t : ℝ) (T : ℝ), p s =ᵐ[P] P[unleveredValue V₀ μ σ X s.toNNReal | F t]) →
-      (∀ᵐ ω ∂Q, Continuous (fun s => p s ω)) →
-      ∀ᵐ ω ∂Q, L ω =
-        (∫ s in (t : ℝ)..(T : ℝ),
-          Real.exp (-((μ + d) - τ * r * l) * (s - (t : ℝ))) * (d * p s ω)) +
-        Real.exp (-((μ + d) - τ * r * l) * ((T : ℝ) - (t : ℝ))) * p T ω) :
-    ∀ᵐ ω ∂Q, L ω = (1 + d * ((T : ℝ) - (t : ℝ))) * unleveredValue V₀ μ σ X t ω := by
+theorem value_of_equal_rates :
+    ∀ᵐ ω ∂Q, L t ω = (1 + d * ((T : ℝ) - (t : ℝ))) * unleveredValue V₀ μ σ X t ω := by
+  have : IsProbabilityMeasure P :=
+    (IsFilteredPreBrownian.toIsPreBrownianReal (X := X) (𝓕 := F)
+      (P := P)).isGaussianProcess.isProbabilityMeasure
   let p := fun (s : ℝ) (ω : Ω) =>
     Real.exp (μ * (s - (t : ℝ))) * unleveredValue V₀ μ σ X t ω
   have hp (s : ℝ) (hs : s ∈ Set.Icc (t : ℝ) (T : ℝ)) :
@@ -60,7 +106,10 @@ theorem value_of_equal_rates {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measur
     intro ω
     unfold p
     fun_prop
-  filter_upwards [hval p hp hc] with ω h
+  have hval := gbmValue_wacc_from_gains L A_U A_L V₀ μ σ d r τ l ht
+    hQmarket hA_U hQvalueInt hQflowPath hVersions ha hi hA hpath hintegrable y hy hcy
+    p hp hc hterminal hf
+  filter_upwards [hval] with ω h
   have hdisc (s : ℝ) :
       Real.exp (-μ * (s - (t : ℝ))) * p s ω = unleveredValue V₀ μ σ X t ω := by
     unfold p
@@ -73,16 +122,23 @@ theorem value_of_equal_rates {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measur
   rw [intervalIntegral.integral_const, smul_eq_mul]
   ring
 
-/-- At four percent over five years the value multiple is 1.2. -/
-theorem five_year_multiple : multiple (fun _ => 0.04) (fun _ => 0.04) 5 0 = 1.2 := by
-  rw [multiple_formula continuous_const continuous_const, sub_self]
-  have hu (s : ℝ) : uplift 0 0 s = 1 := by
-    have hz : -(fun _ : ℝ => (0 : ℝ)) = 0 := by
-      funext u
-      simp
-    simpa only [hz, neg_zero, zero_mul, Real.exp_zero] using uplift_neg_const 0 0 s
-  simp_rw [hu]
-  rw [intervalIntegral.integral_const, smul_eq_mul]
-  norm_num
+/-- With a four percent payout yield and five years to liquidation at inception,
+the initial levered value is 120% of the initial unlevered value under the common gains measure. -/
+theorem five_year_multiple (hd : d = 0.04) (ht₀ : t = 0)
+    (hyears : (T : ℝ) - (t : ℝ) = 5) :
+    ∀ᵐ ω ∂Q, L 0 ω = 1.2 * V₀ := by
+  have hfactor : 1 + d * ((T : ℝ) - (t : ℝ)) = 1.2 := by
+    rw [hd, hyears]
+    norm_num
+  have hval := value_of_equal_rates (L := L) (A_U := A_U) (A_L := A_L)
+    (V₀ := V₀) (μ := μ) (σ := σ) (d := d) (r := r) (τ := τ) (l := l) (y := y)
+    ht hrate hQmarket hA_U hQvalueInt hQflowPath hVersions ha hi hA hpath
+    hintegrable hy hcy hterminal hf
+  have hX₀ : ∀ᵐ ω ∂P, X 0 ω = 0 :=
+    (IsFilteredPreBrownian.toIsPreBrownianReal (X := X) (𝓕 := F)
+      (P := P)).eval_zero_ae_eq_zero
+  filter_upwards [hval, hQmarket.1.ac.ae_le hX₀] with ω h hzero
+  rw [hfactor, ht₀] at h
+  simpa [MathFinLib.DCF.ContinuousTCF.gbmValue, MathFinLib.gbmValue, hzero] using h
 
 end MathFinLib.Examples.ContinuousDCF

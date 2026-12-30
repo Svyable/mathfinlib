@@ -44,13 +44,15 @@ noncomputable section
 
 namespace MathFinLib.DCF.Continuous
 
-variable {Ω : Type*} {m : MeasurableSpace Ω}
-  {F : Filtration ℝ≥0 m} {P Q : Measure Ω}
-  {v A : ℝ≥0 → Ω → ℝ} {t u T : ℝ≥0}
+section Cutoff
 
-/-- v denotes prices already discounted to date zero and A cumulative
-payments in the same units. This also covers payments with atoms. -/
-def gains (v A : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) : Ω → ℝ := v s + A s
+variable {Ω : Type*} {m : MeasurableSpace Ω} {ι : Type*} [LinearOrder ι]
+  {F : Filtration ι m} {P Q : Measure Ω}
+  {v A : ι → Ω → ℝ} {t u T : ι}
+
+/-- Add the ex-payment value and cumulative payments, both already discounted to date zero.
+Cumulative payments can have atoms. The time index is that of the underlying market. -/
+def gains (v A : ι → Ω → ℝ) (s : ι) : Ω → ℝ := v s + A s
 
 /-- Subtract only payments already received at the valuation date.
 The assertion is for each fixed pair of dates, Q-almost surely. -/
@@ -74,6 +76,11 @@ theorem value_at_end_of_life (ht : t ≤ T) (hQ : IsEMM F P (gains v A) T Q)
     (hend : v T = 0) :
     Q[A T - A t | F t] =ᵐ[Q] v t := by
   simpa only [hend, zero_add] using value_at_cutoff ht le_rfl hQ ha hi
+
+end Cutoff
+
+variable {Ω : Type*} {m : MeasurableSpace Ω} {F : Filtration ℝ≥0 m} {P Q : Measure Ω}
+  {v A : ℝ≥0 → Ω → ℝ} {t u T : ℝ≥0}
 
 /-- For pathwise integrable discounted payment rates, the increment is
 the time integral over the remaining interval. No conditional Fubini here. -/

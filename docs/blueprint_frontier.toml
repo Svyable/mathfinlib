@@ -1175,22 +1175,6 @@ ground = "Mathlib: infinitely divisible laws and the Lévy-Khintchine formula ar
 core = ["mf-jump-diffusion-pricing-measure-iff"]
 
 [[node]]
-label = "thm:snell-envelope-continuous"
-title = "The Snell envelope in continuous time and its martingale dual"
-statement = "Let the filtration satisfy the usual conditions with trivial 𝓕₀ and let Z be an adapted càdlàg process with E[sup over t ≤ T of |Z_t|^p] finite for some p > 1. There is a smallest càdlàg supermartingale V ≥ Z on [0, T], with V_σ the essential supremum of E[Z_τ | 𝓕_σ] over stopping times τ in [σ, T]. Moreover V₀ equals the minimum, over martingales M with M₀ = 0 and sup|M| in L^p, of E[sup over t ≤ T of (Z_t − M_t)], and the martingale part of V attains it, with sup (Z_t − M_t) = V₀ almost surely (Rogers, Haugh-Kogan)."
-uses = ["thm:compensator", "thm:bounded-continuous-snell-envelope", "thm:bounded-continuous-exercise-dual"]
-area = "valuation/american"
-core = ["mf-snell-duality", "mf-continuous-martingale-exercise-dual", "mf-bounded-continuous-exercise-martingale-dual"]
-
-[[node]]
-label = "thm:american-superhedging-duality"
-title = "Superhedging an American claim (Kramkov)"
-statement = "Let S be a continuous semimartingale in ℝᵈ (discounted prices) on a filtration with the usual conditions and trivial 𝓕₀, with a nonempty set 𝓜 of equivalent local martingale measures, and let Z ≥ 0 be an adapted càdlàg payoff with v = sup over Q in 𝓜 and stopping times τ ≤ T of E_Q[Z_τ] finite. Then v is the least x for which some predictable S-integrable H has x + (H·S)_t ≥ Z_t for all t ≤ T almost surely, and the least is attained."
-uses = ["thm:snell-envelope-continuous", "thm:optional-decomposition-continuous", "def:american-price", "thm:bounded-american-superhedging"]
-core = ["mf-continuous-american-hedge-bound", "mf-robust-american-admissible-hedge", "mf-bounded-american-least-capital"]
-area = "valuation/american"
-
-[[node]]
 label = "thm:american-obstacle-viscosity"
 title = "The American value is the viscosity solution of the obstacle problem"
 statement = "Let dX = b(t, X) dt + σ(t, X) dW in ℝⁿ, W a Brownian motion, with b, σ continuous and Lipschitz in x uniformly on [0, T], let g be continuous with polynomial growth, r real, and u(t, x) the supremum of E[e^(−r(τ−t)) g(X_τ)] over stopping times τ of the completed filtration of W with values in [t, T], for X started at x at time t. Then u is the only continuous function of polynomial growth with u(T, ·) = g on [0, T] × ℝⁿ that is a viscosity solution on (0, T) × ℝⁿ of min(ru − ∂_t u − b·Du − tr(σσᵀD²u)/2, u − g) = 0."
@@ -1711,10 +1695,10 @@ area = "choice/dynamic"
 [[node]]
 label = "thm:consumption-investment-duality"
 title = "Utility duality for consumption with a stochastic clock"
-statement = "Let S be a semimartingale in ℝᵈ on [0, ∞) with trivial 𝓕₀, such that for every T the terminal values X_T of the wealths X = 1 + H·S ≥ 0 are bounded in probability. Let κ be an adapted, nondecreasing, càdlàg clock with κ₀ = 0, κ_∞ ≤ A for a constant A and P(κ_∞ > 0) > 0. Let U(t, ω, x) be optional in (t, ω) and, in x > 0, strictly concave, strictly increasing and continuously differentiable with U′(0+) = ∞ and U′(∞) = 0, with V(t, ω, y) = sup_{x>0}(U(t, ω, x) − xy). Let 𝒜(x) be the optional c ≥ 0 with x + H·S ≥ ∫c dκ for some H; let 𝒵 be the positive càdlàg local martingales Z with Z₀ = 1 and ZX a local martingale for every wealth X = 1 + H·S ≥ 0; let 𝒴(y) be the closure, in dκ × P measure, of the optional Y ≥ 0 with Y ≤ yZ for some Z ∈ 𝒵. Put u(x) = sup_{c∈𝒜(x)} E∫U(t, c_t) dκ_t and v(y) = inf_{Y∈𝒴(y)} E∫V(t, Y_t) dκ_t, an expectation whose negative part is infinite being −∞ in u and its positive part infinite +∞ in v. If v(y) < ∞ for all y > 0 and u(x) > −∞ for all x > 0, then u and v are finite and conjugate; u and −v are strictly concave, strictly increasing, continuously differentiable and satisfy the Inada conditions; both optimisers exist and are unique; for y = u′(x) the dual optimiser is U′(t, ĉ_t) dκ × P-almost everywhere and E∫ĉ Ŷ dκ = xy; and v(y) = inf_{Z∈𝒵} E∫V(t, yZ_t) dκ_t."
-uses = ["thm:finite-dated-consumption-duality", "thm:abstract-utility-duality", "thm:bipolar-l0", "thm:optional-decomposition-jumps", "def:utility-conjugate"]
+statement = "Let S be a semimartingale in ℝᵈ on [0, ∞) with trivial 𝓕₀, such that for every T the terminal values X_T of the wealths X = 1 + H·S ≥ 0 are bounded in probability. Let κ be an adapted, nondecreasing, càdlàg clock with κ₀ = 0, κ_∞ ≤ A for a constant A and P(κ_∞ > 0) > 0. Let U(t, ω, x) be optional in (t, ω) and, in x > 0, strictly concave, strictly increasing and continuously differentiable with U′(0+) = ∞ and U′(∞) = 0, with V(t, ω, y) = sup_{x>0}(U(t, ω, x) − xy). Let 𝒜(x) be the optional c ≥ 0 with x + H·S ≥ ∫c dκ for some H; let 𝒵 be the positive càdlàg local martingales Z with Z₀ = 1 and ZX a local martingale for every wealth X = 1 + H·S ≥ 0; let 𝒴(y) be the closure, in dκ × P measure, of the optional Y ≥ 0 with Y ≤ yZ for some Z ∈ 𝒵. Put u(x) = sup_{c∈𝒜(x)} E∫U(t, c_t) dκ_t and v(y) = inf_{Y∈𝒴(y)} E∫V(t, Y_t) dκ_t, an expectation whose negative part is infinite being −∞ in u and its positive part infinite +∞ in v. If v(y) < ∞ for all y > 0 and u(x) > −∞ for all x > 0, then u and v are finite and conjugate; u and −v are strictly concave, strictly increasing, continuously differentiable and satisfy the Inada conditions; both optimisers exist and are unique dκ × P-almost everywhere; for y = u′(x) the dual optimiser is U′(t, ĉ_t) dκ × P-almost everywhere and E∫ĉ Ŷ dκ = xy; and v(y) = inf_{Z∈𝒵} E∫V(t, yZ_t) dκ_t."
+uses = ["thm:finite-clock-local-deflator-utility", "thm:finite-dated-consumption-duality", "thm:bipolar-l0", "thm:optional-decomposition-jumps", "def:utility-conjugate"]
 area = "choice/dynamic"
-core = ["mf-dynamic-consumption-budget", "mf-finite-consumption-duality"]
+core = ["mf-dynamic-consumption-budget", "mf-finite-consumption-duality", "mf-random-inada-abstract-utility-conjugacy", "mf-finite-clock-local-deflator-utility"]
 
 [[node]]
 label = "thm:utility-maximisation-stability"
@@ -1751,14 +1735,6 @@ statement = "Let (Ω, 𝓕, μ) be a probability space and for m = 1, …, M let
 uses = ["thm:pareto-risk-sharing", "def:expected-utility"]
 ground = "Mathlib: integration on a probability space; a fixed-point lemma on the simplex (Knaster-Kuratowski-Mazurkiewicz), which Mathlib does not have yet"
 area = "choice/equilibrium"
-
-[[node]]
-label = "thm:follmer-schweizer-decomposition"
-title = "The Föllmer–Schweizer decomposition and local risk minimisation"
-statement = "Under the usual conditions, let S = S₀ + M + ∫d⟨M⟩λ be a continuous price in ℝᵈ, M a continuous square-integrable martingale and λ predictable with K_T = ∫₀ᵀ λᵀ d⟨M⟩ λ bounded by a constant. Then every ξ ∈ L²(𝓕_T) is ξ = H₀ + ∫₀ᵀ β dS + L_T with H₀ ∈ L²(𝓕₀), β predictable with E∫₀ᵀ βᵀd⟨M⟩β < ∞, and L a square-integrable martingale with L₀ = 0 and ⟨L, Mⁱ⟩ = 0 for every i; H₀, the integral β·S and L are unique. The strategy which holds β and has the value V_t = H₀ + ∫₀ᵗ β dS + L_t is the only one with V_T = ξ whose cost V − ∫β dS is a square-integrable martingale orthogonal to M. The density ℰ(−∫λ dM)_T is that of an equivalent martingale measure P̂, and V_t = E_P̂[ξ | 𝓕_t]."
-uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps", "thm:finite-follmer-schweizer"]
-core = ["mf-finite-follmer-schweizer"]
-area = "valuation/general"
 
 [[node]]
 label = "thm:quantile-efficient-hedging"
@@ -2049,14 +2025,6 @@ label = "thm:conditional-risk-representation"
 title = "Robust representation of conditional convex risk measures"
 statement = "Let F_t ⊂ F and ρ_t : L∞(F) → L∞(F_t) be nondecreasing, with ρ_t(X + m) = ρ_t(X) + m for m ∈ L∞(F_t), ρ_t(λX + (1 − λ)Y) ≤ λρ_t(X) + (1 − λ)ρ_t(Y) for F_t-measurable λ with values in [0,1], and ρ_t(0) = 0. Let Q_t be the set of probabilities Q ≪ P with Q = P on F_t. Then the following are equivalent: (i) ρ_t(X) = ess sup_{Q∈Q_t} (E_Q[X | F_t] − α_t(Q)) for all X, for some penalty α_t with F_t-measurable values in ℝ ∪ {+∞}; (ii) the same with α_t(Q) = ess sup {E_Q[Y | F_t] : ρ_t(Y) ≤ 0}; (iii) ρ_t(X) ≤ liminf ρ_t(X_n) whenever (X_n) is bounded in L∞ and X_n → X almost surely; (iv) ρ_t(X_n) ↑ ρ_t(X) whenever X_n ↑ X almost surely, all in L∞."
 uses = ["thm:convex-risk-representation", "def:fatou-property", "def:convex-risk-measure"]
-area = "risk/measures"
-
-[[node]]
-label = "thm:m-stable-time-consistency"
-title = "A coherent risk measure is time consistent exactly when its densities are m-stable"
-statement = "Let (F_t), t = 0, …, T, be a filtration with F_0 trivial and F_T = F. Let Q be a convex set of probabilities Q ≪ P whose densities are closed in L¹(P), containing one equivalent to P, and ρ_t(X) = ess sup {E_Q[X | F_t] : Q ∈ Q, Q ∼ P} for losses X ∈ L∞. Call Q m-stable if for all Q¹, Q² ∈ Q with Q² ∼ P, every t and every A ∈ F_t, the probability with density Z¹_t (1_A Z²_T/Z²_t + 1_{Aᶜ} Z¹_T/Z¹_t) belongs to Q, where Zⁱ_t = E[dQⁱ/dP | F_t] and Z¹_t · Z¹_T/Z¹_t is read as Z¹_T. Then the following are equivalent: (i) ρ_0(ρ_t(X)) = ρ_0(X) for all t and X; (ii) Q is m-stable; (iii) ρ_s(ρ_t(X)) = ρ_s(X) for all s ≤ t and X."
-uses = ["thm:delbaen-representation", "thm:dynamic-risk-consistency", "thm:finite-conditional-risk-tower"]
-core = ["mf-finite-hedged-risk-capital-recursion"]
 area = "risk/measures"
 
 [[node]]

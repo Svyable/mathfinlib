@@ -536,6 +536,9 @@ import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
 import MathFinLib.Pricing.CancellableCashflows
 import MathFinLib.Pricing.CancellableCashflowsWithLag
+import MathFinLib.Pricing.RefractionCashflows
+import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator
+import MathFinLib.Choice.Utility.TerminalDeflatorLog
 import MathFinLib.Pricing.OvernightCashflows
 import MathFinLib.Pricing.CurrencyCashflows
 import MathFinLib.Models.Rates.OvernightCouponPricing
@@ -9507,9 +9510,9 @@ attribute [blueprint "thm:finite-clock-local-deflator-utility"
   (title := "Finite stochastic-clock utility duality under local martingale deflators")
   (uses := ["thm:random-inada-utility-duality", "thm:optional-decomposition-jumps",
     "thm:bipolar-l0"])
-  (statement := /-- With the usual conditions, trivial initial information, locally bounded
-  traded gains, a continuous reference deflator, and a nonzero finite-horizon clock with mass
-  at most one, take an optional random Inada utility with finite upper dual and lower primal
+  (statement := /-- With the usual conditions, trivial initial information, one positive
+  càdlàg reference deflator, and a nonzero finite-horizon clock with mass at most one, take an
+  optional random Inada utility with finite upper dual and lower primal
   values at positive arguments. The primal and dual values are finite and conjugate, their
   real values have Inada derivative limits, and actual optional consumption and its bipolar
   dual rate are optimal and unique on the clock measure. They satisfy the marginal identity
@@ -9591,6 +9594,35 @@ attribute [blueprint "thm:cross-currency-settlement-price"
   numéraire law, less the domestic leg. Discounted payments are integrable, and the converted
   amounts are known at their own dates. This does not model collateral basis. -/)]
   MathFinLib.Market.price_crossCurrencySwap
+
+attribute [blueprint "thm:binary-refraction-snell"
+  (title := "A swing's adapted exercise calendar is optimized by iterated Snell envelopes")
+  (uses := ["def:snell-envelope", "thm:snell-envelope", "def:pricing-functional"])
+  (statement := /-- For integrable discounted rewards known at their respective grid dates,
+  the holder may select an adapted calendar with at most the prescribed number of exercises,
+  separated by at least one prescribed positive lag. The expected recursively computed
+  Snell value is the greatest value of the realized cashflows, attained by the first
+  admissible comparison rule. This is the adapted binary calendar formulation. -/)]
+  MathFinLib.Market.isGreatest_swingCashflows
+
+attribute [blueprint "thm:tight-wealth-maximal"
+  (title := "Tight terminal wealth yields a positive maximal trading wealth")
+  (uses := ["thm:bipolar-l0"])
+  (statement := /-- For finitely many price integrators and a complete probability filtration,
+  boundedness in probability of the unit-capital terminal wealths guarantees an actual
+  trading wealth whose terminal value dominates cash and is asymptotically maximal. Its path
+  stays away from zero almost surely up to the horizon. This does not construct a deflator. -/)]
+  MathFinLib.exists_maximal_admissibleWealth_of_boundedInMeasure
+
+attribute [blueprint "thm:terminal-deflator-log-rate"
+  (title := "The optimal log rate at a terminal payment can come from a local deflator")
+  (uses := ["thm:finite-clock-local-deflator-utility"])
+  (statement := /-- At a single clock atom of mass $c$ at time $T$, suppose the traded stock
+  is $1/Z$ for a normalized local martingale deflator $Z$ with deterministic terminal value
+  $z$ strictly between zero and one. The buy-and-hold rate $x/(cz)$ is financed and optimal,
+  with value $c\log(x/(cz))$ and marginal value $c/x$. The dual optimum on the clock equals the
+  reference density, and an equivalent pricing law is not required. -/)]
+  MathFinLib.TerminalDeflatorLog.logUtility_of_terminalDeflator
 
 attribute [blueprint "thm:universal-portfolio"
   (title := "Universal portfolios")

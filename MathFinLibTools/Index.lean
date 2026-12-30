@@ -179,6 +179,7 @@ def valueUsesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (c
 -- The arity, zero-based claim position, and optional interpreter position of each price.
 private def pricePositions (n : Name) : Option (Nat × Nat × Option Nat) :=
   if n == `MathFinLib.Market.price then some (8, 7, some 4)
+  else if n == `MathFinLib.Contracts.HasCashflows.valueOf then some (9, 8, some 4)
   else if n == `MathFinLib.Market.exDividendPriceAt ||
       n == `MathFinLib.Market.cumDividendPriceAt then some (9, 8, some 4)
   else if n == `MathFinLib.Contracts.Contract.value ||

@@ -74,6 +74,9 @@ jobs:
           python3 -m pip install --quiet --require-hashes -r requirements/verify.txt
           python3 -m pytest tests/ -q -m 'not compiled' --strict-skips --durations=10 \
             --deselect tests/test_ledger.py::test_every_benchmark_entry_has_a_ledger_row
+      - name: Check new solutions against the previously reviewed target
+        if: env.BASE_SHA != '' && env.BASE_SHA != '0000000000000000000000000000000000000000'
+        run: python3 -m tools.verify.catedra check --base "$BASE_SHA"
       - name: Locate only the exact base push, never a nearby green commit
         id: base
         if: env.BASE_SHA != ''
@@ -194,7 +197,7 @@ jobs:
         shell: bash
         run: |
           python3 -m tools.verify.downstream check decl-index.json examples-index.json \
-            --require-landmarks --revision "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+            --require-landmarks --require-consumers --revision "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Ratchet and index checks
         run: |
           python3 -m tools.verify.ratchet check --index decl-index.json

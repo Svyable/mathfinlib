@@ -10,7 +10,25 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise", "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable", "MathFinLib.Contracts.OvernightCoupon.growthPayoff", "MathFinLib.Contracts.OvernightCoupon.simplePayoff", "MathFinLib.Contracts.overnightPayoff", "MathFinLib.Contracts.currencyConvertedLeg"]
+names = [
+  "MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean",
+  "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum",
+  "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax",
+  "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put",
+  "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff",
+  "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff",
+  "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff",
+  "MathFinLib.Contracts.BlackScholes.dividendCallExercise",
+  "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable",
+  "MathFinLib.Contracts.OvernightCoupon.growthPayoff",
+  "MathFinLib.Contracts.OvernightCoupon.simplePayoff",
+  "MathFinLib.Contracts.overnightPayoff", "MathFinLib.Contracts.currencyConvertedLeg",
+  "MathFinLib.Contracts.CouponMemory.arrearsPayoff", "MathFinLib.Contracts.CouponMemory.duePayoff",
+  "MathFinLib.Contracts.CouponMemory.earlyPayoff",
+  "MathFinLib.Contracts.CouponMemory.expiringMaturityPayoff",
+  "MathFinLib.Contracts.CouponMemory.guaranteedMaturityPayoff",
+]
 
 [[class]]
 key = "linear"
@@ -1522,3 +1540,66 @@ library = ["MathFinLib.Market.price_overnightCap_sub_floor"]
 have = "At the same strike and settlement schedule, cap less floor is the compounded floating leg net of fixed coupons. This values the floor from the cap and the actual floating leg, under integrability."
 targets = "—"
 nodes = ["thm:overnight-coupon-rollover"]
+
+[[contract]]
+n = 119
+id = "overnight-lookback-leg"
+name = "Overnight leg with rate lookback"
+class = "rates"
+pays = "overnight coupons using earlier fixings and the original accrual year fractions"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightLookbackLeg"]
+library = ["MathFinLib.Market.price_overnightLookback_of_rollover"]
+have = "When observed returns match funding on the earlier intervals, original year fractions reweight each growth increment before compounding; discounting uses the actual payment dates."
+targets = "—"
+nodes = ["thm:overnight-coupon-rollover"]
+
+[[contract]]
+n = 120
+id = "overnight-observation-shift-leg"
+name = "Overnight leg with observation shift"
+class = "rates"
+pays = "overnight coupons using both fixings and year fractions from the earlier observation window"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightObservationShiftLeg"]
+library = ["MathFinLib.Market.price_overnightObservationShift_of_rollover"]
+have = "Funding-matched fixings telescope on the observation window, but their growth is discounted to the unchanged payment dates."
+targets = "—"
+nodes = ["thm:overnight-coupon-rollover"]
+
+[[contract]]
+n = 121
+id = "overnight-lockout-leg"
+name = "Overnight leg with rate lockout"
+class = "rates"
+pays = "overnight coupons with the final intervals using the same last eligible fixing and distinct accrual weights"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightLockoutLeg"]
+library = ["MathFinLib.Market.price_overnightLockout_congr"]
+have = "With the law, eligible fixings and payment deflators held fixed, changes after the cutoff do not move the price."
+targets = "—"
+nodes = ["thm:overnight-coupon-rollover"]
+
+[[contract]]
+n = 122
+id = "coupon-memory-note-expiry"
+name = "Autocallable memory note with coupon expiry"
+class = "structured"
+pays = "eligible coupons release arrears; an autocall pays par and coupons due; ineligible arrears expire at maturity"
+status = ["W"]
+lean = ["MathFinLib.Contracts.CouponMemory.expiringNote"]
+library = ["MathFinLib.Market.price_expiringCouponMemory_of_ae_all_eligible"]
+have = "No missed coupons and no call recover the price of fixed coupons plus par. A call leaves no later nonzero payment."
+targets = "—"
+
+[[contract]]
+n = 123
+id = "coupon-memory-note-guarantee"
+name = "Autocallable memory note with guaranteed arrears"
+class = "structured"
+pays = "the same early coupons and calls, with all unpaid coupons guaranteed at maturity if the note survives"
+status = ["W"]
+lean = ["MathFinLib.Contracts.CouponMemory.guaranteedNote"]
+library = ["MathFinLib.Market.price_guaranteedCouponMemory_sub_expiring"]
+have = "The premium over expiry is the expected discount-weighted unpaid balance on surviving paths, under integrability."
+targets = "—"

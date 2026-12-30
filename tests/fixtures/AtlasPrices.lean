@@ -39,6 +39,13 @@ private theorem namedPayoff {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit �
     (Q : Measure Ω) (K : ℝ) (T : ℝ≥0) :
     (europeanCall K T).value Q M.deflator M.asset ≤ M.price Q (europeanCall K T) := le_rfl
 
+private theorem selected {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω)
+    (Q : Measure Ω) (pick : Ω → Bool) (K : ℝ) (T : ℝ≥0) :
+    HasCashflows.valueOf Q M.deflator M.asset
+      (fun ω ↦ if pick ω then europeanCall K T else europeanPut K T) =
+    ∫ ω, (if pick ω then europeanCall K T else europeanPut K T).pathPV
+      (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) ∂Q := rfl
+
 run_cmd do
   let check (decl subject : Name) (expected : Bool) : CommandElabM Unit := do
     let info ← getConstInfo decl
@@ -50,5 +57,7 @@ run_cmd do
   check ``hypothesisOnly instanceName false
   check ``conditional instanceName true
   check ``namedPayoff `MathFinLib.Contracts.europeanCall true
+  check ``selected `MathFinLib.Contracts.europeanCall true
+  check ``selected `MathFinLib.Contracts.europeanPut true
 
 end AtlasPriceSubjects

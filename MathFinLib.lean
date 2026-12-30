@@ -735,9 +735,11 @@ public import MathFinLib.Contracts.Instruments.ForwardRateAgreements
 public import MathFinLib.Contracts.Instruments.InflationCashflows
 public import MathFinLib.Contracts.Instruments.Autocall
 public import MathFinLib.Contracts.Instruments.CouponMemory
+public import MathFinLib.Contracts.Instruments.TargetRedemption
 public import MathFinLib.Contracts.Instruments.ContinuousBarrier
 public import MathFinLib.Contracts.Instruments.Credit
 public import MathFinLib.Contracts.Instruments.CreditLinkedDebt
+public import MathFinLib.Contracts.Instruments.CreditBasket
 public import MathFinLib.Risk.Credit.TrancheLeg
 
 -- Pricing
@@ -967,6 +969,8 @@ public import MathFinLib.Pricing.ForwardRateAgreements
 public import MathFinLib.Pricing.InflationCashflows
 public import MathFinLib.Pricing.ResetOptions
 public import MathFinLib.Pricing.CreditLinkedDebt
+public import MathFinLib.Pricing.CreditBasket
+public import MathFinLib.Pricing.TargetRedemption
 public import MathFinLib.Pricing.ParityBounds
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue

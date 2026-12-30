@@ -5675,3 +5675,28 @@ separate coverage.
 2. Credit an interpreted cashflow claim only when a compiled `Market.price` application
    uses its interpreter, not when an unrelated premise refers to the claim.
    [done: `MathFinLibTools.Index.priceCashflowInstances`]
+
+## 2026-12-30 — corpus 1681, modules 2049 — reaching a threshold is not settling at the hit
+
+Three independent readers checked the target note, basket contract and economic interpretation
+of both worked examples. Exact hits, overshoots and non-hits exercise one target-note
+application; the common and exclusive couplings exercise one basket application.
+
+- **Mathematical content and first principles.** The clipped coupon is the decrease in the
+  remaining budget, and principal is paid once. The basket uses a threshold on the number of
+  names, not on their summed quotes. The example whose count jumps over rank one settles
+  protection on the next grid date, not on the date of default.
+- **Integration and idiom.** Single-name and basket CDS use the same premium and protection
+  payoff builders. The basket price derives from the measurable observed count and settlement
+  deflators. It does not assume independent defaults or a deterministic funding curve.
+- **Economy and scope.** The full target note differs from the clipped one only by the overshoot
+  paid on the actual crossing date. The illustrative digital matches that rebate on these
+  paths but is not traded in the example. The reserve calculation compares two quotes under
+  the chosen law; it is not a claim about attainable hedges or uniqueness of the pricing law.
+
+### Ranked backlog
+
+1. Use one financed optional rate and one bare-deflator dual over the full clock under
+   finite-horizon NUPBR. [#1166]
+2. Use the shared credit payoffs in both contracts and distinguish a jump over the rank
+   between payment dates from a payment at default. [done: `Applications.CreditBasket`]

@@ -47,6 +47,7 @@ public import MathFinLibExamples.Applications.CouponBondElection
 public import MathFinLibExamples.Applications.CouponMemory
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
@@ -152,6 +153,7 @@ public import MathFinLibExamples.Applications.StochasticClockUtility
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
 public import MathFinLibExamples.Applications.ResetOptions
+public import MathFinLibExamples.Applications.TargetRedemption
 public import MathFinLibExamples.Applications.FundedNoteQuotes
 public import MathFinLibExamples.Applications.SettlementLag
 public import MathFinLibExamples.Applications.SpxVixPositiveDebits

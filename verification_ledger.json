@@ -15347,6 +15347,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-cross-currency-settlement-price": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "f3323082a6aeb8d82030022cd7cbf6f36ab74d829f39baee02cd534d7e9f2e3f",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "d729cdf809a17a0dafa0eb2cbf033274a7888a89d31caff08fe7b73f246ca28e",
+      "date": "2026-12-30",
+      "dependencies": "4e823a2da311fc933de88b521c035fb0fac9b7847d71cb39575c27d97d172e9c",
+      "elapsed_s": 2.2190039060000117,
+      "id": "mf-cross-currency-settlement-price",
+      "input_hash": "a7d4fe35c82ce28fb99fb463bec875346587ca4857a88325b90577bfe8bf867e",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "722d1f7d5848b68a2a711e5c2bee53435b304d318d2e04ab1241a6fa7a34f660",
+      "schema": 2,
+      "snippet": "cc02250de667fdbf5cbf96a142abd7c9ff0163227607ba23ef9078560a32744e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-crr-american-call-tendsto-bs": {
       "audit": {
         "anonymous": 0,
@@ -31601,6 +31629,90 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-overnight-cap-canonical-black": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "5c4e1709b2671253f7afbff5d5bd8a9ec7f6b7963511fba48e76bdc488824a2d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "698f1496c011caa6f02872c4eb83f049f823c27d7ba0011fe6abbaa2f7611f7c",
+      "date": "2026-12-30",
+      "dependencies": "86000e423877a33494cb449003c1c5cfba70678b9586c45b830b4b88e7f4b057",
+      "elapsed_s": 2.3194178870000997,
+      "id": "mf-overnight-cap-canonical-black",
+      "input_hash": "43a02057bd0599bb970afa377a24183314fa5f4940f7ce0c66aa5dd3c292addb",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f1b0189f8684fac05d787712b712092268e4b4d10eb122f55b9ecaa46b866832",
+      "schema": 2,
+      "snippet": "5c71129972972cdfdf66e061322e04dd0360d65a8d5696ce26b2d95dde884bcb",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-overnight-payer-swap-par-rate": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "87a3bd91159ca26fc99e80e6830d6108565c90e5dc3594e65516d76042fea8ba",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "1b8015d82254b1ae85a8bf0dc0fed5407fd230440bb9d002cd88cf42c0bd4a10",
+      "date": "2026-12-30",
+      "dependencies": "63a0a85bad20a02d55de822807a1f558db971c31d61ec2e4603199ea41da31cd",
+      "elapsed_s": 2.218720320999978,
+      "id": "mf-overnight-payer-swap-par-rate",
+      "input_hash": "e6f148f96e6386689fbb80f72342721a99579be27103ed4214ef1e41ee7bc5e7",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "569adca489880391c4f1d7f83fcdbb4e21d0ecc8ef04ddbce71082058412661a",
+      "schema": 2,
+      "snippet": "5ea4c1981cfd205716550f77f2d93a0b7aa1f0ac0b84e69844f7c1aee6fd7b4c",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-overnight-rollover-bond-difference": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "9d7b4ab1ff14b6a69195101f4264a46d17c53b404e1bfa8b59bdc6d62ed1f016",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "1b8015d82254b1ae85a8bf0dc0fed5407fd230440bb9d002cd88cf42c0bd4a10",
+      "date": "2026-12-30",
+      "dependencies": "63a0a85bad20a02d55de822807a1f558db971c31d61ec2e4603199ea41da31cd",
+      "elapsed_s": 2.1688102450000315,
+      "id": "mf-overnight-rollover-bond-difference",
+      "input_hash": "f6011edece817d5e593063077abeac0b3a7948be268ad978383bee6cb0ed142b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "3e693da24051d07de9596d7f2c15fe4e313e71b1167f6ff3668323f1b6b498c7",
+      "schema": 2,
+      "snippet": "9b04ec8c91104af2bfde3604cfa8901874345af51dc4429b712d1535e8ebbd58",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-panjer-aggregate-loss-law": {
       "audit": {
         "anonymous": 0,
@@ -34952,6 +35064,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-short-log-canonical-strip": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "volatility_smile.json",
+      "build_hash": "2b5aa46b9184fdb53c26f2635a76846078889d2b39426161df5278594759df1e",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "ecbeebdb0bf837a3c7492bf6a1297663b4016b60a8068ad000149654576a6a67",
+      "date": "2026-12-30",
+      "dependencies": "fab8583341ea570364368f4ea92ffae876958fb9592808efbeb58fb37a87bf1d",
+      "elapsed_s": 2.2691755060000105,
+      "id": "mf-short-log-canonical-strip",
+      "input_hash": "f4fb98c62aa4867f8c675c5c624e5716c351f0d6293661d3d2a3e0584c928e6d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "8641b9d43de6a1ff7aa4b145cc67974feca0955a73191afc649c7df75ff8092d",
+      "schema": 2,
+      "snippet": "c7955e40a3a035fabbc8f3a1f7d6b2f259039462437d91efb53698486b00ed0c",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-shout-floor-g-strict-mono": {

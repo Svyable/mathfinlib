@@ -501,6 +501,8 @@ import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
+import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
+import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Pricing.ProportionalCosts
@@ -530,6 +532,7 @@ import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
 import MathFinLib.Pricing.CancellableCashflows
+import MathFinLib.Pricing.CancellableCashflowsWithLag
 import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
@@ -9493,3 +9496,38 @@ attribute [blueprint "thm:common-shock-basket-cds"
   use survival at the sum of the three clock rates. With increasing dates, positive discounts
   and a nonempty grid, the unique par spread is the CDS grid spread at that survival law. -/)]
   MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff
+
+attribute [blueprint "thm:finite-clock-local-deflator-utility"
+  (title := "Finite stochastic-clock utility duality under local martingale deflators")
+  (uses := ["thm:random-inada-utility-duality", "thm:optional-decomposition-jumps",
+    "thm:bipolar-l0"])
+  (statement := /-- With the usual conditions, trivial initial information, locally bounded
+  traded gains, a continuous reference deflator, and a nonzero finite-horizon clock with mass
+  at most one, take an optional random Inada utility with finite upper dual and lower primal
+  values at positive arguments. The primal and dual values are finite and conjugate, their
+  real values have Inada derivative limits, and actual optional consumption and its bipolar
+  dual rate are optimal and unique on the clock measure. They satisfy the marginal identity
+  and exhaust the budget. The dual infimum is unchanged over bare local deflators. An
+  equivalent separating law for the original prices is not assumed. -/)]
+  MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators
+
+attribute [blueprint "thm:spx-vix-rational-book-certificate"
+  (title := "Exact rational data can certify an SPX/VIX bid conflict")
+  (uses := ["thm:spx-vix-settlement-bid-certificate"])
+  (statement := /-- Given normalized SPX call quotes at three shared traded strikes at both dates,
+  a terminal forward and a separate upper price for the scaled negative logarithm, the
+  rational verifier bounds the two index debits and charges the proposed settlement error
+  allowance. Under the stated moment conditions, a strict accepted rejection rules out all
+  calibrated joint laws and allowed settlement couplings. A failed comparison does not prove
+  feasibility, and the log price and error allowance are not inferred from the calls. -/)]
+  MathFinLib.SpxVix.RationalQuoteBook.rejects_sound
+
+attribute [blueprint "thm:cashflow-cancellation-notice-lag"
+  (title := "A cancellable swap preserves payments until the effective date")
+  (uses := ["thm:cashflow-cancellation-snell"])
+  (statement := /-- The exercise policy stops on a finite notice grid. Each branch has a
+  possibly later effective date at which the fee replaces the current and later settlements.
+  All earlier signed settlements, including lag-period payments, survive. For integrable
+  discounted branches, the least expected cost is the straight swap value less the Snell
+  value of the elected savings on the notice filtration, and a notice rule attains it. -/)]
+  MathFinLib.Market.isLeast_laggedCancellationCost

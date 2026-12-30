@@ -51,7 +51,8 @@ namespace MathFinLib.Examples.SpxVixQuoteConflict
 noncomputable def atoms {α : Type*} [MeasurableSpace α] (p q : ℝ) (x y : α) : Measure α :=
   ENNReal.ofReal p • Measure.dirac x + ENNReal.ofReal q • Measure.dirac y
 
-private lemma prob_atoms {α : Type*} [MeasurableSpace α] {p q : ℝ} (x y : α)
+/-- Two atoms with nonnegative weights adding to one are a probability law. -/
+lemma prob_atoms {α : Type*} [MeasurableSpace α] {p q : ℝ} (x y : α)
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hsum : p + q = 1) : IsProbabilityMeasure (atoms p q x y) := ⟨by
   simp only [atoms, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add hp hq, hsum, ENNReal.ofReal_one]⟩
@@ -60,11 +61,13 @@ private lemma integrable_atom {α : Type*} [MeasurableSpace α] [MeasurableSingl
     (p : ℝ) (x : α) (f : α → ℝ) : Integrable f (ENNReal.ofReal p • Measure.dirac x) :=
   (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
 
-private lemma integrable_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+/-- Every real payoff on a finite two-atom law is integrable. -/
+lemma integrable_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (p q : ℝ) (x y : α) (f : α → ℝ) : Integrable f (atoms p q x y) :=
   (integrable_atom p x f).add_measure (integrable_atom q y f)
 
-private lemma integral_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+/-- The integral against a two-atom law is the weighted sum of its two payoff values. -/
+lemma integral_atoms {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     {p q : ℝ} {x y : α} (f : α → ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     ∫ z, f z ∂atoms p q x y = p * f x + q * f y := by
   rw [atoms, integral_add_measure (integrable_atom p x f) (integrable_atom q y f),
@@ -199,6 +202,27 @@ theorem spx_calibrated : spxLaw ∈ calibratedLaws 2 firstSPXLaw (Measure.dirac 
       norm_num [D] <;> ring] at h
     exact h.trans (ae_atoms (p := 2 / 3) (q := 1 / 3) (x := ((1, strike), 1 / 2))
       (y := ((1, strike), 2)) (P := fun ω ↦ D = V ω ^ 2) strike_sq.symm strike_sq.symm)
+
+/-- Calls struck at the contractual index floor and cap have prices `1/2` and `0`, at both
+dates. The terminal call at the interior strike `1` has price `1/3`. -/
+theorem spx_butterfly_legs :
+    callTransform firstSPXLaw (1 / 2) = 1 / 2 ∧ callTransform firstSPXLaw 1 = 0 ∧
+      callTransform firstSPXLaw 2 = 0 ∧ callTransform terminalSPXLaw (1 / 2) = 1 / 2 ∧
+      callTransform terminalSPXLaw 1 = 1 / 3 ∧ callTransform terminalSPXLaw 2 = 0 := by
+  change (∫ x, max (x - 1 / 2) 0 ∂Measure.dirac (1 : ℝ)) = 1 / 2 ∧
+    (∫ x, max (x - 1) 0 ∂Measure.dirac (1 : ℝ)) = 0 ∧
+    (∫ x, max (x - 2) 0 ∂Measure.dirac (1 : ℝ)) = 0 ∧
+    (∫ y, max (y - 1 / 2) 0 ∂terminalSPXLaw) = 1 / 2 ∧
+    (∫ y, max (y - 1) 0 ∂terminalSPXLaw) = 1 / 3 ∧
+    (∫ y, max (y - 2) 0 ∂terminalSPXLaw) = 0
+  simp only [integral_dirac, integral_terminalSPXLaw]
+  norm_num [max_def]
+
+/-- The scaled terminal negative-log leg has value `D`; the first-date log is zero. -/
+theorem spx_scaledLog_eq_D : (∫ y, -(2 / (2 : ℝ)) * Real.log y ∂terminalSPXLaw) = D := by
+  rw [integral_terminalSPXLaw, log_half]
+  unfold D
+  ring
 
 /-- In addition to the martingale forward, the SPX law prices a nontrivial strike-`1` call
 at `1/3`. -/

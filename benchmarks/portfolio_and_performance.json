@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-finite-clock-local-deflator-utility",
+      "name": "Financed random utility and bare local-deflator duality on a finite stochastic clock",
+      "description": "In a market with the usual conditions, trivial initial information, finitely many locally bounded gains, a continuous reference local martingale deflator and nonzero clock mass at most one, the stated finiteness conditions give full random utility duality on the optional clock measure. The primal rate is actually financed, the optional rates are unique almost everywhere at matched capital and price, and the saturated budget pairs them. The dual infimum is unchanged over bare local martingale deflators. No global separating law is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal Topology\n\ntheorem finite_clock_local_deflator_utility {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    [F.IsRightContinuous] {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hZ : IsClockDeflator F P S T Z) (hZc : ∀ ω, Continuous (Z · ω)) (hT : 0 < T)\n    (hκT : ∀ᵐ ω ∂P, κ T ω ≤ 1) (hμ : hκ.optionalClockMeasure T P ≠ 0)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hb : ∀ i, IsLocallyBounded F P (uncurry fun t ω ↦ S i t ω - S i 0 ω))\n    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[F 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U)\n    (hu : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U (polarL0 μ (clockDeflatorRates F P S T)) x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (clockDeflatorRates F P S T)\n      ∀ y > 0, randomDualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let G := clockDeflatorRates F P S T\n    let C := polarL0 μ G\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U (polarL0 μ C)\n    (∀ x > 0, u x ∈ Ioo ⊥ ⊤ ∧ hκ.HasRandomClockUtilityOptimum P S T x U C) ∧\n      (∀ y > 0, v y ∈ Ioo ⊥ ⊤ ∧ v y = (⨆ x ∈ Ioi (0 : ℝ), u x - ((x * y : ℝ) : EReal)) ∧\n        v y = randomDualUtilityValue μ U G y) ∧\n      IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) (𝓝[>] 0) atBot ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) atTop (𝓝 0) :=\n  hκ.randomUtilityDuality_of_localDeflators hZ hZc hT hκT hμ hS hb h₀ hU hu hv\n"
+      },
+      "metadata": {
+        "reference": "Chau, Cosso, Fontana and Mostovyi (2017), Lemma 3.1 and Theorem 2.4.",
+        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Lemma 3.1 and Theorem 2.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "All conclusions on the stated finite horizon, for locally bounded gains and a continuous reference deflator. The optional measure need not be a probability. Attainment in the bipolar does not imply attainment among bare deflators. The result does not derive existence of a reference deflator from NUPBR or cover the general infinite-horizon theorem."
+      }
+    },
+    {
       "id": "mf-random-inada-abstract-utility-conjugacy",
       "name": "Random Inada utility on polar sets: conjugacy, gradients and unique optimizers",
       "description": "On a nonzero finite measure μ, two nonnegative polar sets C and D satisfy the utility dual-pair conditions. For a measurable random Inada field with primal values above minus infinity and dual values finite at positive arguments, the values over xC and yD are finite and conjugate, and their real representatives are continuously differentiable. Optimal rates at marginal prices are unique μ-almost everywhere, satisfy the pointwise marginal relation and exhaust the budget. The theorem does not identify the domains with trading-financed rates or a local-deflator hull.",

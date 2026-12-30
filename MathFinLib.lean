@@ -771,6 +771,7 @@ public import MathFinLib.Pricing.ExerciseCashflows
 public import MathFinLib.Pricing.SampledExerciseRule
 public import MathFinLib.Pricing.BermudanCashflows
 public import MathFinLib.Pricing.CancellableCashflows
+public import MathFinLib.Pricing.CancellableCashflowsWithLag
 public import MathFinLib.Pricing.PhysicalCashflowOption
 public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
@@ -793,6 +794,13 @@ public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBoundedEnergy
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerPricingLaw
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerUniqueness
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflatorMixture
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDensityTransport
+public import MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators
+public import MathFinLib.Pricing.FTAP.Continuous.LocalOptionalDecompositionGlue
+public import MathFinLib.Pricing.FTAP.Continuous.ClockBudgetLocalDeflators
+public import MathFinLib.Probability.Martingales.PositiveLocalMartingaleSum
+public import MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
@@ -1828,6 +1836,9 @@ public import MathFinLib.Choice.Utility.StochasticClock
 public import MathFinLib.Choice.Utility.StochasticClockPolar
 public import MathFinLib.Choice.Utility.StochasticClockOptimisers
 public import MathFinLib.Choice.Utility.StochasticClockRandomBounds
+public import MathFinLib.Choice.Utility.StochasticClockLocalDeflators
+public import MathFinLib.Choice.Utility.StochasticClockDeflatorInfimum
+public import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
@@ -2049,6 +2060,9 @@ public import MathFinLib.Pricing.Calibration.Potentials
 public import MathFinLib.Models.ModelFree.SpxVix.Potentials
 public import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 public import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
+public import MathFinLib.Probability.Analysis.RationalLogBounds
+public import MathFinLib.Models.ModelFree.SpxVix.QuoteFromVanillas
+public import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 

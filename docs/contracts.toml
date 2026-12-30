@@ -949,10 +949,10 @@ name = "VIX index, futures and options"
 class = "volatility"
 pays = "VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)]"
 status = ["V", "U"]
-library = ["MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid", "MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid"]
-have = "Joint no-calibration tests for a VIX call bid using a terminal SPX interval or the price of a log-tail hedge"
+library = ["MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid", "MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid", "MathFinLib.SpxVix.RationalQuoteBook.rejects_sound"]
+have = "Joint no-calibration tests for VIX call bids. The exact quote checker uses calls at three shared strikes on each date, a separately justified scaled log ask, and an allowance for settlement mismatch."
 targets = "VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²)"
-nodes = ["thm:schrodinger-spx-vix", "thm:spx-vix-positive-bid-certificate", "thm:spx-vix-priced-tail-certificate"]
+nodes = ["thm:schrodinger-spx-vix", "thm:spx-vix-positive-bid-certificate", "thm:spx-vix-priced-tail-certificate", "thm:spx-vix-rational-book-certificate"]
 
 [[contract]]
 n = 73
@@ -1475,5 +1475,18 @@ status = ["W"]
 lean = ["MathFinLib.Contracts.cancelScheduledSwap"]
 library = ["MathFinLib.Market.price_cancelScheduledSwap", "MathFinLib.Market.cancellationCostOf_eq_valueOf_cancelScheduledSwap", "MathFinLib.Market.isLeast_cancellationCost"]
 have = "The payer's least discounted expected cost is the straight swap value less the Snell value of the remaining signed settlements net of the notice fee. This is a price when the law prices the market. A zero-fee lapse after all settlements includes the choice not to cancel."
-targets = "Cancellation after a contractual notice-to-effective-date lag"
+targets = "Cancellation after a notice-to-effective-date lag is a separate contract (row 116)."
 nodes = ["thm:cashflow-cancellation-snell"]
+
+[[contract]]
+n = 116
+id = "lagged-cancellable-swap"
+name = "Bermudan cancellable swap with a notice lag"
+class = "rates"
+pays = "signed settlements strictly before the effective date, including during notice, then the effective-date cancellation fee"
+status = ["W"]
+lean = ["MathFinLib.Contracts.laggedCancellationSavings"]
+library = ["MathFinLib.Market.laggedCancellationCostOf", "MathFinLib.Market.laggedCancellationCostOf_add_exerciseValue", "MathFinLib.Market.isLeast_laggedCancellationCost"]
+have = "The actual branch uses the canonical swap schedule. The issuer minimizes discounted expected payments using only notice-date information; the worked costs are 4 under the lagged notice, 1 with the wrong payment cutoff, and 3 with effective-day hindsight."
+targets = "—"
+nodes = ["thm:cashflow-cancellation-notice-lag"]

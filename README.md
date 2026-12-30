@@ -209,7 +209,7 @@ For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 t
   <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
   <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
   <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
-  <a href="https://github.com/amadeorr5"><img src="https://github.com/amadeorr5.png?size=88" width="44" height="44" alt="Amadeo Rodríguez Ribas" title="Amadeo Rodríguez Ribas"></a>
+  <a href="https://github.com/amadeorr5"><img src="https://github.com/amadeorr5.png?size=88" width="44" height="44" alt="Amadeo Rodríguez Ribas" title="Amadeo Rodríguez Ribas (GitHub: Amadeo Rodriguez Ribas)"></a>
 </p>
 
 Raphael Coelho maintains the library. What each contributor did is in the

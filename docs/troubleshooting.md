@@ -64,14 +64,13 @@ that the importing file uses `public import`.
 Symptom: `python3 -m tools.verify.ledger status` prints STALE or MISSING, or
 `tests/test_ledger.py` fails.
 
-Cause: the ledger records, per entry, a hash of the snippet code, the transitive `MathFinLib` modules
-it imports and the toolchain pins. Any change to those inputs makes the entry stale. A merge can
-also drop a row, because git's text merge combines changes to a flat map without a conflict.
+The strict ledger binds exact snippet and imported module bytes, dependency pins, verifier and
+policy. Even prose edits in a dependency can invalidate a receipt. Legacy hashes show history
+only. A merge can also drop rows. Run `python3 -m tools.verify.ledger status --strict`.
 
-Fix: with the REPL daemon up, run `python3 -m tools.verify.ledger verify`, which re-verifies only
-the stale entries, then `status` again. Do not edit `MathFinLib/` while it runs: rows verified after
-the edit record the earlier hash and are stale again. Set up the merge driver and hook once per
-clone so merges do not drop rows:
+For a small change, stop the daemon, build the current library in the verify service and run
+`python3 -m tools.verify.ledger verify`. Do not edit sources during the run. For many entries,
+use the pull request checks. Set up the merge driver and hook once per clone:
 
 ```bash
 git config merge.mathfinlib-ledger.name "semantic merge for verification_ledger.json"
@@ -184,24 +183,13 @@ Cause: the daemon does not write `.olean` files for downstream imports.
 
 Fix: run `lake build` or restart the daemon after changing a module that other files import.
 
-### Timeouts on entry after entry during `ledger verify`
+### A ledger audit times out or refuses the build
 
-Symptom: a corpus-scale `ledger verify` fails on timeouts just above the cap, and keeps failing.
-
-Cause: `LEAN_ELAB_TIMEOUT` defaults to 180 seconds in the compose file, enough to author one file
-and too tight for a sweep. A timeout kills the REPL, the next entry pays the reload out of its own
-budget and times out too, and the failure repeats.
-
-Fix: stop the sweep, raise the cap, restart the daemon and rerun.
-
-```bash
-docker compose -f docker/docker-compose.yml down lean-repl
-LEAN_ELAB_TIMEOUT=600 docker compose -f docker/docker-compose.yml up -d lean-repl
-python3 -m tools.verify.ledger verify
-```
-
-For a large sweep use the `ledger-sweep.yml` workflow on a runner instead
-(`gh workflow run ledger-sweep.yml --ref <branch> -f scope=stale`).
+The ledger uses the stateless checker, not the REPL. A build mismatch, timeout or missing
+report prevents a new receipt. Stop `lean-repl`, rebuild the library in the same volume, then
+retry a small selection with `python3 -m tools.verify.ledger verify --limit 1 --timeout 600`.
+For a large sweep use `ledger-sweep.yml` on a runner. It produces a fragment, not a commit;
+see [CONTRIBUTING](../CONTRIBUTING.md#required-check-and-promotion).
 
 ### The daemon stops answering after a long session
 

@@ -51,6 +51,7 @@ def test_source_scope_includes_examples_and_changed_macro_callers():
     assert audit.select_sources(files, "none", {macro}) == []
 
 
+@pytest.mark.compiled
 @pytest.mark.skipif(not CHECKER, reason="Run after building the Lean proof-integrity checker")
 def test_compiled_private_and_discarded_proofs(tmp_path):
     env = os.environ.copy()

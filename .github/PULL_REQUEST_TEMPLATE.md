@@ -42,8 +42,8 @@ Blueprint: thm:<node-label>
       same PR — the repo must not list a problem as open and prove it in the same tree.
 - [ ] `docs/coverage.md` updated when an entry's status or scope changes.
 - [ ] `python3 -m tools.verify.axiom_audit_gen --write` re-run (regenerates `MathFinLib/AxiomAuditGen.lean`).
-- [ ] `python3 -m tools.verify.ledger status` exits 0 (all entries fresh).
-- [ ] `docker compose -f docker/docker-compose.yml run --rm --entrypoint python3 verify -m pytest tests/ -q` passes.
+- [ ] `python3 -m tools.verify.ledger status --strict` exits 0 on the final head, including any bot refresh.
+- [ ] The [host checks](../CONTRIBUTING.md#7-gates) pass in a full checkout.
 
 ### For documentation contributions
 
@@ -53,7 +53,7 @@ Blueprint: thm:<node-label>
 ### For Python tooling contributions
 
 - [ ] Host-side, Python stdlib only (no new deps unless discussed).
-- [ ] `pytest tests/` passes.
+- [ ] The host checks pass and CI runs the compiled fixtures without skips.
 
 ## Related issues
 

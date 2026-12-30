@@ -40,7 +40,7 @@ def tree(tmp_path):
     shutil.copytree(ROOT / "docs/research-problems", repo / "docs/research-problems")
     shutil.copy(ROOT / "scripts/catedra-deliver.sh", repo / "deliver.sh")
     shutil.copy(ROOT / ".gitignore", repo / ".gitignore")
-    (repo / "notes.md").write_text("main\n")
+    (repo / "docs/notes.md").write_text("main\n")
     git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     git(tmp_path, "init", "-q", "-b", "main", str(repo))
     for k, v in (("user.name", "t"), ("user.email", "t@t"), ("commit.gpgsign", "false")):
@@ -56,15 +56,23 @@ def tree(tmp_path):
     return tmp_path
 
 
-def deliver(tmp: Path, result: dict | None, report: dict | None = None, *, edit: bool = False):
+def deliver(tmp: Path, result: dict | None, report: dict | None = None, *, edit: bool = False,
+            patch: str = ""):
+    # Each publication starts from a fresh checkout, not the chair's tree or an earlier log.
     repo, t = tmp / "repo", tmp / "t"
+    git(repo, "restore", "--source=HEAD", "--staged", "--worktree", ".")
     (t / "result.json").write_text(json.dumps(result) if result is not None else "")
+    (t / "catedra-report.json").unlink(missing_ok=True)
     if report is not None:
-        (repo / "catedra-report.json").write_text(json.dumps(report))
+        (t / "catedra-report.json").write_text(json.dumps(report))
     if edit:
-        (repo / "notes.md").write_text("the chair's edit\n")
+        (repo / "docs/notes.md").write_text("the chair's edit\n")
+        patch = git(repo, "diff")
+        git(repo, "restore", "docs/notes.md")
+    (t / "change.patch").write_text(patch)
     env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "GH_LOG": str(tmp / "gh.log"),
-           "CHAIR": "formalizer", "TARGET": "#101", "ISSUE": "101",
+           "CHAIR": "formalizer", "TARGET": "#101", "ISSUE": "101", "RUNNER_TEMP": str(tmp),
+           "GITHUB_SHA": git(repo, "rev-parse", "HEAD").strip(),
            "MODEL": "claude-sonnet-5-5", "RUN_URL": RUN, "T": str(t)}
     return subprocess.run(["bash", "deliver.sh"], cwd=repo, env=env, capture_output=True,
                           text=True)
@@ -88,7 +96,8 @@ def test_a_reported_run_with_edits_is_a_pull_request(tree):
     p = deliver(tree, DONE, {"outcome": "statement", "note": "stated it"}, edit=True)
     assert p.returncode == 0, p.stderr
     branch = "catedra/formalizer-101-77"
-    assert git(tree / "origin.git", "show", f"{branch}:notes.md") == "the chair's edit\n"
+    assert git(tree / "origin.git", "show", f"{branch}:docs/notes.md") == "the chair's edit\n"
+    assert (tree / "repo/docs/notes.md").read_text() == "main\n"
     [row] = row_on(tree, branch)
     assert row["outcome"] == "statement" and row["link"].endswith("/pull/9")
     assert row["tokens"] == 5
@@ -114,7 +123,7 @@ def test_a_run_out_of_turns_is_logged_and_its_edits_dropped(tree):
     assert p.returncode == 0, p.stderr
     rows = row_on(tree, "catedra/log")                      # the earlier row is carried over
     assert [r["outcome"] for r in rows] == ["verdict", "nothing"] and rows[1]["link"] == RUN
-    assert git(tree / "origin.git", "show", "catedra/log:notes.md") == "main\n"
+    assert git(tree / "origin.git", "show", "catedra/log:docs/notes.md") == "main\n"
     assert sum(c.startswith("issue comment") for c in gh_calls(tree)) == 1
 
 
@@ -127,3 +136,40 @@ def test_a_broken_run_delivers_nothing_and_fails(tree, result, report):
     assert gh_calls(tree) == []
     assert git(tree / "origin.git", "for-each-ref", "--format=%(refname:short)",
                "refs/heads").split() == ["main"]
+
+
+@pytest.mark.parametrize("path,mode", [
+    ("tools/verify/bad.py", "100644"), (".github/workflows/bad.yml", "100644"),
+    ("verification_ledger.json", "100644"), ("docs/hook.md", "100755"),
+    ("MathFinLib/Link.lean", "120000"), ("docs/research-problems/attempts.jsonl", "100644"),
+])
+def test_rejected_chair_patch_cannot_be_delivered_or_make_a_comment(tree, path, mode):
+    patch = (f"diff --git a/{path} b/{path}\nnew file mode {mode}\n--- /dev/null\n+++ b/{path}\n"
+             "@@ -0,0 +1 @@\n+other\n")
+    p = deliver(tree, DONE, {"outcome": "statement", "note": "done"}, patch=patch)
+    assert p.returncode != 0
+    assert gh_calls(tree) == []
+    assert git(tree / "origin.git", "branch", "--format=%(refname:short)").split() == ["main"]
+
+
+def test_stale_dispatch_never_posts_or_pushes(tree):
+    repo = tree / "repo"
+    old = git(repo, "rev-parse", "HEAD").strip()
+    git(repo, "commit", "--allow-empty", "-qm", "another maintainer")
+    git(repo, "push", "-q", "origin", "main")
+    git(repo, "checkout", "-q", "--detach", old)
+    p = deliver(tree, DONE, {"outcome": "statement", "note": "done"}, edit=True)
+    assert p.returncode != 0 and "main moved" in p.stdout and gh_calls(tree) == []
+
+
+def test_no_new_row_can_overwrite_a_concurrent_log_change(tree):
+    assert deliver(tree, DONE, {"outcome": "verdict", "note": "first"}).returncode == 0
+    origin = tree / "origin.git"
+    expected = git(origin, "rev-parse", "catedra/log").strip()
+    other = git(origin, "rev-parse", "main").strip()
+    gh = tree / "bin/gh"
+    gh.write_text(GH.replace('echo "$*"',
+                              f'git --git-dir="{origin}" update-ref refs/heads/catedra/log {other} {expected}\n'
+                              'echo "$*"'))
+    p = deliver(tree, DONE, {"outcome": "verdict", "note": "second"})
+    assert p.returncode != 0 and git(origin, "rev-parse", "catedra/log").strip() == other

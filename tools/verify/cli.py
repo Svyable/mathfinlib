@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import json
 import logging
+import math
 import sys
 from pathlib import Path
 
@@ -22,17 +23,18 @@ from .router import Router
 
 def load_theorems(path: str | Path) -> list[TheoremStatement]:
     """Load theorems from a JSON file."""
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
-    if isinstance(data, list):
-        return [TheoremStatement.from_dict(t) for t in data]
-
-    # Support {"theorems": [...]} wrapper
-    if "theorems" in data:
-        return [TheoremStatement.from_dict(t) for t in data["theorems"]]
-
-    raise ValueError(f"Unexpected JSON structure in {path}")
+    rows = data.get("theorems") if isinstance(data, dict) else data
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Expected a nonempty list of theorems")
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("code", {}), dict):
+            raise ValueError("Expected a theorem object with a code map")
+        if not isinstance(row.get("code", {}).get("lean", ""), str):
+            raise ValueError("Expected Lean code to be a string")
+    return [TheoremStatement.from_dict(t) for t in rows]
 
 
 def format_result(vr) -> str:
@@ -90,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
         "--timeout",
         type=float,
         default=None,
-        help="Per-theorem timeout in seconds",
+        help="Per-theorem elaboration timeout in seconds, excluding initial project setup "
+             "(each REPL call also respects LEAN_ELAB_TIMEOUT)",
     )
     parser.add_argument(
         "-v", "--verbose",
@@ -114,15 +117,17 @@ def main(argv: list[str] | None = None) -> int:
 
     # Load config
     config = load_config(args.config)
-    timeout = args.timeout or config.orchestrator.default_timeout
+    timeout = config.orchestrator.default_timeout if args.timeout is None else args.timeout
+    if not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+        parser.error("timeout must be a finite positive number of seconds")
 
     # Load theorems
     theorem_path = Path(args.theorems)
-    if not theorem_path.exists():
-        print(f"Error: theorem file not found: {theorem_path}", file=sys.stderr)
+    try:
+        theorems = load_theorems(theorem_path)
+    except (OSError, ValueError, KeyError) as e:
+        print(f"Error loading {theorem_path}: {e}", file=sys.stderr)
         return 1
-
-    theorems = load_theorems(theorem_path)
     print(f"Loaded {len(theorems)} theorems from {theorem_path}")
 
     # Lean is the sole verification backend.
@@ -137,14 +142,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # Run verification
     try:
-        if args.parallel:
-            results = asyncio.run(
-                orchestrator.verify_batch_parallel(theorems, timeout)
-            )
-        else:
-            results = asyncio.run(
-                orchestrator.verify_batch(theorems, timeout)
-            )
+        verify = orchestrator.verify_batch_parallel if args.parallel else orchestrator.verify_batch
+        results = asyncio.run(verify(theorems))
     finally:
         orchestrator.shutdown()
 
@@ -168,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Summary: {successes} verified, {partials} partial, {failures} failed")
     print(f"Total theorems: {len(results)}")
 
-    return 0 if failures == 0 else 1
+    return 0 if successes == len(theorems) else 1
 
 
 if __name__ == "__main__":

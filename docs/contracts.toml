@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise"]
+names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise", "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable", "MathFinLib.Contracts.OvernightCoupon.growthPayoff", "MathFinLib.Contracts.OvernightCoupon.simplePayoff", "MathFinLib.Contracts.overnightPayoff", "MathFinLib.Contracts.currencyConvertedLeg"]
 
 [[class]]
 key = "linear"
@@ -150,22 +150,26 @@ n = 6
 id = "overnight-indexed-swap"
 name = "Overnight-indexed swap"
 class = "linear"
-pays = "(Π(1 + rⱼδⱼ) − 1 − Kδ) at Tᵢ"
-status = ["U"]
-library = ["MathFinLib.onEffectiveTime"]
-have = "`onEffectiveTime`"
-targets = "the compounded leg is worth P(0,Tᵢ₋₁) − P(0,Tᵢ) in every market (telescoping; no convexity term)"
-nodes = ["thm:forward-measure"]
+pays = "each period's compounded floating coupon less the fixed rate times its daycount, both paid on that period's specified settlement date"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightLeg"]
+library = ["MathFinLib.Market.price_overnightLeg_eq_bond_difference", "MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff"]
+have = "Par fixed rate is the actual floating leg divided by its payment annuity. End-paid contiguous coupons telescope to a bond difference if the reset rates match funding; later payments need not."
+targets = "calendar-based lookback, observation shift, and lockout"
+nodes = ["thm:overnight-coupon-rollover", "thm:overnight-payer-swap-par-rate"]
 
 [[contract]]
 n = 7
 id = "cross-currency-swap"
 name = "Cross-currency swap"
 class = "linear"
-pays = "domestic leg vs foreign leg converted at X_t"
-status = ["U"]
-targets = "in a two-currency market the foreign leg is worth X₀ times its foreign value"
-nodes = ["def:fx-forward"]
+pays = "signed foreign leg converted at each settlement's spot FX, less the signed domestic leg on its own schedule"
+status = ["W"]
+lean = ["MathFinLib.Contracts.crossCurrencySwap"]
+library = ["MathFinLib.Market.price_crossCurrencySwap", "MathFinLib.Market.IsPricingMeasure.inForeignCurrency"]
+have = "Domestic price equals valuation-date spot times foreign value under the foreign-account numéraire law, less the domestic leg. Using the exchange rate of the coupon fixing can give a different price."
+targets = "collateral currency and observed cross-currency basis"
+nodes = ["def:fx-forward", "thm:cross-currency-settlement-price"]
 
 [[contract]]
 n = 8
@@ -350,12 +354,13 @@ n = 22
 id = "log-contract"
 name = "Log contract"
 class = "european"
-pays = "log S_T"
-status = ["U"]
-library = ["MathFinLib.integral_logContract"]
-have = "`integral_logContract` (formula)"
+pays = "a × log(F / S_T) at maturity; changing F changes only cash"
+status = ["W"]
+lean = ["MathFinLib.Contracts.TerminalClaim.shortLog"]
+library = ["MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip", "MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog", "MathFinLib.integral_logContract"]
+have = "For a positive log-integrable asset and constant-rate funding, the canonical present value is the weighted put/call strip at the forward. The rational verifier compares its separate forward-unit quote after discounting."
 targets = "−2× log contract + a forward replicates variance on continuous paths (Neuberger)"
-nodes = ["thm:model-free-variance"]
+nodes = ["thm:log-contract-canonical-strip", "thm:spx-vix-normalized-log-ask"]
 
 [[contract]]
 n = 23
@@ -414,7 +419,8 @@ id = "basket-option"
 name = "Basket option"
 class = "multi-asset"
 pays = "(Σ wᵢSⁱ_T − K)⁺"
-status = ["E"]
+status = ["W"]
+lean = ["MathFinLib.Contracts.TerminalClaim.basketCall"]
 library = ["MathFinLib.basketMomentMatchPrice"]
 have = "`basketMomentMatchPrice`"
 targets = "comonotonic upper bound Σ wᵢC(Kᵢ) in every market, a joint with dependence"
@@ -703,11 +709,12 @@ n = 52
 id = "compound-option"
 name = "Compound option"
 class = "exercise"
-pays = "at T₁, (C(T₁; K₂, T₂) − K₁)⁺"
-status = ["V"]
-library = ["MathFinLib.Contracts.BlackScholes.compoundOption", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
-have = "The call and the put on a call or a put, written as a terminal claim whose payoff contains the Black–Scholes price of the underlying option, and Geske's formula under every pricing measure with a constant dividend yield"
-targets = "the contract with a value node; compound options in other models"
+pays = "at T₁, elect to pay K₁ and receive a derivative's unpaid cashflows, or take its positive mark less K₁"
+status = ["W", "V"]
+lean = ["MathFinLib.Contracts.buyCashflowsAt", "MathFinLib.Contracts.BlackScholes.compoundOption"]
+library = ["MathFinLib.Market.isGreatest_cashflowPurchaseAt", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
+have = "Physical purchase of an underlying payment stream at an informed election, valued from its cum-dividend mark. The Black–Scholes cash-settled call or put on a call or put has Geske's formula under every pricing measure with a constant dividend yield."
+targets = "cash-settled compound calls and puts in other models"
 nodes = ["thm:bs-call"]
 
 [[contract]]
@@ -822,8 +829,11 @@ n = 62
 id = "coupon-bond-option"
 name = "Coupon-bond option"
 class = "rates"
-pays = "(Σ cᵢP(T₀,Tᵢ) − K)⁺ at T₀"
-status = ["U"]
+pays = "at T₀, elect to pay K in exchange for the scheduled coupons and redemption from T₀ onward"
+status = ["W"]
+lean = ["MathFinLib.Contracts.buyCouponBondAt"]
+library = ["MathFinLib.Market.isGreatest_couponBondPurchaseAt"]
+have = "Optimal physical exercise is priced from the conditional mark of the remaining coupon schedule, including the current coupon and allowing stochastic rates."
 targets = "Jamshidian's decomposition into bond options in a one-factor model"
 nodes = ["thm:forward-measure"]
 
@@ -933,10 +943,10 @@ class = "volatility"
 pays = "Continuous corridor variance or dated coupons for fixings in (L,U]"
 status = ["P", "W"]
 lean = ["MathFinLib.Contracts.rangeCoupon", "MathFinLib.Contracts.rangeAccrual"]
-library = ["MathFinLib.Contracts.pathPV_rangeAccrual"]
-have = "Discrete range coupons, including the treatment of both endpoints and delayed payments"
-targets = "Carr–Lewis replication"
-nodes = ["thm:carr-madan"]
+library = ["MathFinLib.Contracts.pathPV_rangeAccrual", "MathFinLib.Market.price_rangeAccrual"]
+have = "Dated range coupons priced at their fixing-date settlement bonds, including (L,U] endpoint conventions"
+targets = "Carr–Lewis replication for continuous corridor variance"
+nodes = ["thm:carr-madan", "thm:cashflow-fixing-settlement"]
 
 [[contract]]
 n = 72
@@ -945,8 +955,10 @@ name = "VIX index, futures and options"
 class = "volatility"
 pays = "VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)]"
 status = ["V", "U"]
+library = ["MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid", "MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid", "MathFinLib.SpxVix.RationalQuoteBook.rejects_sound"]
+have = "Joint no-calibration tests for VIX call bids. The exact quote checker uses calls at three shared strikes on each date, a separately justified scaled log ask, and an allowance for settlement mismatch."
 targets = "VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²)"
-nodes = ["thm:schrodinger-spx-vix"]
+nodes = ["thm:schrodinger-spx-vix", "thm:spx-vix-positive-bid-certificate", "thm:spx-vix-priced-tail-certificate", "thm:spx-vix-rational-book-certificate"]
 
 [[contract]]
 n = 73
@@ -1402,8 +1414,8 @@ class = "structured"
 pays = "Face plus participation in the upside beyond strike"
 status = ["W"]
 lean = ["MathFinLib.Contracts.participationNote"]
-library = ["MathFinLib.Contracts.participation_reverse_equiv"]
-have = "Static parity with a matching reverse convertible"
+library = ["MathFinLib.Contracts.participation_reverse_equiv", "MathFinLib.Market.price_participationNote"]
+have = "The market price is face times the zero-coupon bond price plus the call participation; static parity with a matching reverse convertible"
 targets = "—"
 nodes = ["thm:put-call-parity"]
 
@@ -1415,8 +1427,8 @@ class = "structured"
 pays = "Face plus coupon less the payoff on the written puts"
 status = ["W"]
 lean = ["MathFinLib.Contracts.reverseConvertible"]
-library = ["MathFinLib.Contracts.participation_reverse_equiv"]
-have = "Fixed-date settlement and static replication"
+library = ["MathFinLib.Contracts.participation_reverse_equiv", "MathFinLib.Market.price_reverseConvertible", "MathFinLib.Market.price_reverseConvertible_eq_face_iff"]
+have = "Bond less put replication; equality to the price of the face payment when the coupon buys back the written puts"
 targets = "—"
 nodes = ["thm:put-call-parity"]
 
@@ -1428,7 +1440,85 @@ class = "structured"
 pays = "Face plus upside above the upper strike less losses below the buffer strike"
 status = ["W"]
 lean = ["MathFinLib.Contracts.bufferedNote"]
-library = ["MathFinLib.Contracts.pathPV_bufferedNote"]
-have = "Settlement inside and outside the buffer"
+library = ["MathFinLib.Contracts.pathPV_bufferedNote", "MathFinLib.Market.price_bufferedNote"]
+have = "Settlement inside and outside the buffer; quote from the face payment, one call, and one written put"
 targets = "—"
 nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 113
+id = "capped-buffered-participation-note"
+name = "Capped buffered participation note"
+class = "structured"
+pays = "Face plus gains between the participation and cap strikes, less losses below the buffer strike"
+status = ["W"]
+lean = ["MathFinLib.Contracts.cappedBufferedNote"]
+library = ["MathFinLib.Contracts.pathPV_cappedBufferedNote", "MathFinLib.Market.price_cappedBufferedNote"]
+have = "Payoff with both a downside buffer and upside cap; market price by a call spread and a written put"
+targets = "—"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 114
+id = "delayed-cash-call"
+name = "Cash-settled call with a settlement lag"
+class = "european"
+pays = "(S_fixing − K)⁺ at settlement, fixed before settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.delayedCashCall"]
+library = ["MathFinLib.Market.price_delayedCashCall"]
+have = "Price from the fixing and the settlement bond, allowing the fixing to be correlated with the bond price"
+targets = "—"
+nodes = ["thm:cashflow-fixing-settlement"]
+
+[[contract]]
+n = 115
+id = "bermudan-cancellable-swap"
+name = "Bermudan cancellable swap"
+class = "rates"
+pays = "signed net settlements before the chosen notice; a notice fee replaces current and later settlements"
+status = ["W"]
+lean = ["MathFinLib.Contracts.cancelScheduledSwap"]
+library = ["MathFinLib.Market.price_cancelScheduledSwap", "MathFinLib.Market.cancellationCostOf_eq_valueOf_cancelScheduledSwap", "MathFinLib.Market.isLeast_cancellationCost"]
+have = "The payer's least discounted expected cost is the straight swap value less the Snell value of the remaining signed settlements net of the notice fee. This is a price when the law prices the market. A zero-fee lapse after all settlements includes the choice not to cancel."
+targets = "Cancellation after a notice-to-effective-date lag is a separate contract (row 116)."
+nodes = ["thm:cashflow-cancellation-snell"]
+
+[[contract]]
+n = 116
+id = "lagged-cancellable-swap"
+name = "Bermudan cancellable swap with a notice lag"
+class = "rates"
+pays = "signed settlements strictly before the effective date, including during notice, then the effective-date cancellation fee"
+status = ["W"]
+lean = ["MathFinLib.Contracts.laggedCancellationSavings"]
+library = ["MathFinLib.Market.laggedCancellationCostOf", "MathFinLib.Market.laggedCancellationCostOf_add_exerciseValue", "MathFinLib.Market.isLeast_laggedCancellationCost"]
+have = "The actual branch uses the canonical swap schedule. The issuer minimizes discounted expected payments using only notice-date information; the worked costs are 4 under the lagged notice, 1 with the wrong payment cutoff, and 3 with effective-day hindsight."
+targets = "—"
+nodes = ["thm:cashflow-cancellation-notice-lag"]
+
+[[contract]]
+n = 117
+id = "compounded-overnight-cap"
+name = "Backward-looking compounded overnight cap"
+class = "rates"
+pays = "positive excess of each whole compounded coupon over daycount × strike, at settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightCap"]
+library = ["MathFinLib.Market.price_overnightCap_black", "MathFinLib.Market.price_overnightCap_sub_floor"]
+have = "The one-coupon Black price uses the accrual dates in its variance damping and the payment date in discounting; the annualized compounded-rate law is assumed, not inferred from the fixing schedule."
+targets = "calibrating the annualized compounded-rate law from correlated daily resets"
+nodes = ["thm:overnight-coupon-rollover", "thm:overnight-cap-canonical-black"]
+
+[[contract]]
+n = 118
+id = "compounded-overnight-floor"
+name = "Backward-looking compounded overnight floor"
+class = "rates"
+pays = "positive shortfall of each whole compounded coupon below daycount × strike, at settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightFloor"]
+library = ["MathFinLib.Market.price_overnightCap_sub_floor"]
+have = "At the same strike and settlement schedule, cap less floor is the compounded floating leg net of fixed coupons. This values the floor from the cap and the actual floating leg, under integrability."
+targets = "—"
+nodes = ["thm:overnight-coupon-rollover"]

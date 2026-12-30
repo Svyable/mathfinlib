@@ -12,6 +12,7 @@ import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS
 import MathFinLib.Pricing.ContinuousExerciseHedge
+import MathFinLib.Pricing.ContinuousExerciseLp
 import MathFinLib.Probability.Martingales.ContinuousSnell
 import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
 import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
@@ -25,7 +26,7 @@ import MathFinLib.Probability.Laws.LindebergCLT
 import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
-import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
+import MathFinLib.Probability.Brownian.Malliavin.ClarkOcone
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
@@ -294,6 +295,7 @@ import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
 import MathFinLib.Pricing.DynamicValueStopping
+import MathFinLib.Pricing.CashSettlement
 import MathFinLib.Pricing.FTAP.FTAPComplete
 import MathFinLib.Pricing.FTAP.FTAPDiscrete
 import MathFinLib.Pricing.FTAP.GeneralAttainability
@@ -366,6 +368,7 @@ import MathFinLib.Risk.ScenarioGradient
 import MathFinLib.Risk.EntropicRisk
 import MathFinLib.Risk.DistortionRisk
 import MathFinLib.Risk.DynamicSuperhedging
+import MathFinLib.Risk.DynamicRiskPasting
 import MathFinLib.Risk.LawInvariance
 import MathFinLib.Risk.OptionalDecomposition
 import MathFinLib.Risk.ComponentVaR
@@ -387,6 +390,7 @@ import MathFinLib.Risk.GaussianExpectedShortfall
 import MathFinLib.Risk.PortfolioOptimization
 import MathFinLib.Risk.SemistaticExponentialHedging
 import MathFinLib.Risk.SemistaticSuperhedging
+import MathFinLib.Risk.SemistaticExercise
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.HedgedExpectedShortfall
@@ -452,6 +456,7 @@ import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 import MathFinLib.Probability.Martingales.LocalBracket
+import MathFinLib.Probability.Martingales.ClockLevelStopping
 import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
@@ -496,6 +501,11 @@ import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
+import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
+import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
+import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
+import MathFinLib.Models.ModelFree.LogContractSettlement
+import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Pricing.ProportionalCosts
@@ -522,6 +532,14 @@ import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
+import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
+import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
+import MathFinLib.Pricing.CancellableCashflows
+import MathFinLib.Pricing.CancellableCashflowsWithLag
+import MathFinLib.Pricing.OvernightCashflows
+import MathFinLib.Pricing.CurrencyCashflows
+import MathFinLib.Models.Rates.OvernightCouponPricing
+import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
 import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
@@ -875,6 +893,16 @@ attribute [blueprint "def:stopping-rule"
   which an American claim is maximised. -/)]
   MathFinLib.StoppingRule
 
+attribute [blueprint "thm:bounded-continuous-clock-partition"
+  (title := "A finite stopping partition of a bounded continuous clock")
+  (uses := ["def:stopping-rule"])
+  (statement := /-- Let $A$ be continuous, adapted and nondecreasing, start at zero, and have
+  $A_T$ almost surely bounded by a deterministic constant. For every $\delta>0$ there is a finite
+  increasing sequence of stopping times in $[0,T]$ starting at zero and ending at $T$ almost
+  surely. Every adjacent clock increment is in $[0,\delta]$ on every path. The partition uses
+  capped first passages of the levels $j\delta$ and does not require a strictly increasing clock. -/)]
+  MathFinLib.IsIncreasingProcess.exists_levelStopping_partition
+
 -- ===== probability/brownian: Brownian calculus =====
 
 attribute [blueprint "thm:reflection-principle"
@@ -1218,6 +1246,16 @@ attribute [blueprint "thm:malliavin-ito-duality"
   predictable square-integrable $\varphi^j$. The adjoint of $D$ on integrands that are not
   predictable is not defined. -/)]
   MathFinLib.HasMalliavinDerivProcess.integral_mul_vectorItoIsometry
+
+attribute [blueprint "thm:clark-ocone"
+  (title := "The Clark–Ocone representation")
+  (uses := ["thm:martingale-representation-vector", "thm:malliavin-ito-duality"])
+  (statement := /-- In the natural filtration of a finite Brownian family, a terminal claim in
+  $\mathbb D^{1,2}$ is its expectation plus the sum of Itô integrals of the predictable projections
+  of its Malliavin derivatives. The projections are conditional expectations with respect to the
+  predictable σ-algebra for the time–probability product measure, and the representing integrands
+  are unique as square-integrable classes. -/)]
+  MathFinLib.HasMalliavinDerivProcess.existsUnique_clarkOcone
 
 attribute [blueprint "thm:brownian-characterisation"
   (title := "The textbook definition of Brownian motion")
@@ -2594,6 +2632,18 @@ attribute [blueprint "thm:bermudan-callable-snell"
   term-structure model is asserted. -/)]
   MathFinLib.Contracts.bermudanValue_eq_integral_snellEnvelope
 
+attribute [blueprint "thm:cashflow-cancellation-snell"
+  (title := "Actual cashflow cancellation at an optimal notice")
+  (uses := ["thm:bermudan-callable-snell", "thm:cashflow-fixing-settlement"])
+  (statement := /-- A signed dated liability may be cancelled at an adapted notice in a finite
+  strictly ordered grid. Pay all ordinary amounts strictly before the notice and the notice fee
+  instead of the amount at the notice and all subsequent amounts. If the straight liability
+  and remaining streams net of fees are integrable, the least discounted expected cost is the
+  straight value less the Snell value of the conditional savings, and an adapted notice attains
+  it. Not cancelling is an available choice when the grid includes a zero-fee lapse after
+  all settlements. -/)]
+  MathFinLib.Market.isLeast_cancellationCost
+
 attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")
   (statement := /-- On a finite probability space with $P\{\omega\} > 0$, a filtration with
@@ -2698,6 +2748,16 @@ attribute [blueprint "thm:finite-semistatic-superhedging"
   two-date model with full support, the supremum of calibrated valuations is exactly the least capital of
   an admissible semistatic hedge. The minimum hedge capital is attained. -/)]
   MathFinLib.semistaticSuperhedging_isLeast
+
+attribute [blueprint "thm:finite-semistatic-exercise-duality"
+  (title := "American exercise with static quotes on the exercise-time product")
+  (uses := ["thm:finite-semistatic-superhedging", "def:stopping-rule"])
+  (statement := /-- On a finite state space, reveal the date of exercise only when notice arrives
+  and settle the selected payoff at maturity. With a full-support reference and an equivalent,
+  quote-calibrated martingale law on the product of states and eligible dates, the
+  European superhedging price of the selected payoff is the least initial capital of a
+  nonanticipating exercise hedge. One static quote position is shared across all branches. -/)]
+  MathFinLib.Exercise.isLeast_superhedgingCapital
 
 attribute [blueprint "thm:bounded-semistatic-ftap"
   (title := "Bounded Fatou FTAP with a quoted terminal law")
@@ -2946,6 +3006,15 @@ attribute [blueprint "thm:cashflow-stopping-cutoff-recursion"
   stopping time is the conditional expectation of the deflated payments over the
   intervening interval and deflated continuation at its end. -/)]
   MathFinLib.Market.exDividendPriceAt_stopping_recursion
+
+attribute [blueprint "thm:cashflow-fixing-settlement"
+  (title := "A fixed amount is valued at its own settlement bond")
+  (uses := ["def:pricing-functional", "thm:zero-coupon-bond-price"])
+  (statement := /-- In a dated payment schedule with integrable deflated payments and settlement
+  deflators, each payoff is observed by its fixing date. The price is the sum of the deflated
+  expectations of the fixing-date payoffs times the corresponding fixing-date settlement bonds.
+  Rates may be stochastic and dependent on the payoffs. -/)]
+  MathFinLib.Market.price_payFlows_atFixings
 
 attribute [blueprint "thm:cashflow-ex-dividend-numeraire"
   (title := "Change of numéraire for an ex-dividend schedule")
@@ -7866,6 +7935,39 @@ attribute [blueprint "thm:schrodinger-spx-vix"
   may approach zero and $X$ and $Y$ have densities. -/)]
   MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
 
+attribute [blueprint "thm:spx-vix-positive-bid-certificate"
+  (title := "A continuum SPX/VIX hedge can rule out a finite call quote")
+  (uses := ["def:spx-vix-potentials"])
+  (statement := /-- Suppose the terminal index is confined to a positive compact interval. The
+  chord of the scaled negative logarithm, net of its value at the first index, bounds conditional
+  variance on the declared first-index region. At a positive strike whose square is at least
+  this bound, an explicit portfolio of the index, log contract and written VIX calls pays
+  nonnegatively over the entire domain and earns an upfront credit at a positive bid. No joint
+  law on that domain can price the quote within its bid–ask spread. This is a sufficient test,
+  not strong duality and not an inference of the support from quotes. -/)]
+  MathFinLib.SpxVix.not_exists_calibratedLaw_of_positive_call_bid
+
+attribute [blueprint "thm:spx-vix-priced-tail-certificate"
+  (title := "A priced log-tail hedge removes the terminal support restriction")
+  (uses := ["def:spx-vix-potentials", "thm:spx-vix-positive-bid-certificate"])
+  (statement := /-- With positive terminal index levels and finite log and first moments,
+  buy the positive excess of the scaled negative log over its affine chord. The combined
+  seller hedge pays nonnegatively even outside the chord interval. A bid whose proceeds
+  exceed the tail hedge ask rules out joint calibration. The tail price is a separate
+  input, not a bound recovered from finite vanilla strikes. -/)]
+  MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid
+
+attribute [blueprint "thm:spx-vix-settlement-bid-certificate"
+  (title := "SPX/VIX bid separation with settlement mismatch")
+  (uses := ["def:spx-vix-potentials", "thm:spx-vix-priced-tail-certificate"])
+  (statement := /-- Both index marginals may have arbitrary positive support and finite log and
+  first moments. If $V$ is the model variance-contract level and the settlement mark $W$ can be
+  coupled to it with $E[|W-V|]\le\varepsilon$, the bid at strike $K>0$ cannot exceed the sum of
+  the priced tail and first-date ceiling excess divided by $2K$, plus $\varepsilon$. The financial
+  interpretation uses normalized forward units, $\tau>0$ and $0<a<b$. This tests consistency with
+  specified moments and error, not whether the settlement difference is traded. -/)]
+  MathFinLib.SpxVix.not_exists_calibratedLaw_of_settlementBid
+
 attribute [blueprint "thm:spx-vix-small-spread"
   (title := "Smiles of SPX and VIX with a small spread pass the test")
   (uses := ["def:spx-vix-calibrating-weights"])
@@ -8729,6 +8831,34 @@ attribute [blueprint "thm:kunita-watanabe-decomposition"
   each $(0,T]$, almost surely (`exists_isKunitaWatanabeDecomposition_iff`). -/)]
   MathFinLib.exists_isKunitaWatanabeDecomposition
 
+attribute [blueprint "thm:vector-follmer-schweizer-small-energy"
+  (title := "Vector drifted hedge with trade-risk energy below one")
+  (uses := ["def:predictable-bracket", "thm:kunita-watanabe-decomposition"])
+  (statement := /-- Let the filtration satisfy the usual conditions and let the traded
+  martingales $M^i$ be locally square integrable and stopped at $T$. Suppose $C^i=\langle M^i,L\rangle$
+  for a locally square-integrable martingale $L$ with $\langle L\rangle_T\le c<1$. A square-integrable
+  $\mathcal F_T$-measurable claim has a decomposition into an $\mathcal F_0$-measurable
+  square-integrable initial value, a vector integral against $M+C$, and a square-integrable
+  residual martingale from zero whose products with the $M^i$ are local martingales. The projected
+  terminal martingale gain is unique (`existsUnique_follmerSchweizerTerminalGain`). -/)]
+  MathFinLib.exists_follmerSchweizer_of_smallEnergy
+
+attribute [blueprint "thm:follmer-schweizer-decomposition"
+  (title := "The Föllmer–Schweizer decomposition and local risk minimisation")
+  (uses := ["thm:vector-follmer-schweizer-small-energy", "thm:bounded-continuous-clock-partition",
+    "thm:kunita-watanabe-decomposition"])
+  (statement := /-- Under the usual conditions, let $S=S_0+M+\langle M,L\rangle$ for finitely
+  many continuous local martingales $M^i$, with $L=\int\lambda\,dM$ continuous from zero and
+  bounded risk energy $\langle L\rangle_T$. Every $\xi\in L^2(\mathcal F_T)$ has a predictable
+  Föllmer–Schweizer hedge with an $L^2$ martingale gain and an $L^2$ cost martingale orthogonal
+  to the traded risks. The initial capital, gain processes and residual cost are unique up to
+  indistinguishability on $[0,T]$ (`IsFollmerSchweizerHedge.ae_eq_of_boundedEnergy`).
+  The normalized density $\mathcal E(-L)_T$ defines the law keeping the stopped assets and
+  stopped orthogonal locally square-integrable martingales local martingales
+  (`exists_boundedEnergyMinimalLaw`).
+  The value process is its conditional expectation of $\xi$ at every $t\le T$. -/)]
+  MathFinLib.exists_follmerSchweizer_condExp_of_boundedEnergy
+
 attribute [blueprint "thm:variance-optimal-hedge-jumps"
   (title := "The variance-optimal hedge when prices jump")
   (uses := ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedging"])
@@ -8886,6 +9016,19 @@ attribute [blueprint "thm:abstract-utility-duality"
   positive, $X=I(yh)$ lies in $xC$ with $E[U(X)]=u(x)$ and $E[Xyh]=xy$, and it is the only primal
   optimiser. -/)]
   MathFinLib.IsUtilityDualPair.exists_optimisers_of_asymptoticElasticity_lt_one
+
+attribute [blueprint "thm:random-inada-utility-duality"
+  (title := "Conjugacy and unique consumption for random Inada utility")
+  (uses := ["def:utility-conjugate", "thm:bipolar-l0"])
+  (statement := /-- On a finite nonzero measure, let $C,D$ be polar sets of nonnegative
+  rates, with $1\in C$ and $D$ containing a strictly positive element. Let $U$ be a random
+  Inada utility and $V$ its pointwise conjugate. If $u(x)>-\infty$ and $v(y)<+\infty$ at every
+  positive argument, the actual primal and dual values are finite, conjugate and continuously
+  differentiable. The primal derivative is Inada and the dual derivative runs from $-\infty$
+  to zero. At $y=u'(x)$ the unique optimal rates satisfy $U'(xg)=yh$ and
+  $\int xg\,yh\,d\mu=xy$. This is an abstract polar result: it does not identify funded
+  rates or the local-deflator hull in a market. -/)]
+  MathFinLib.IsUtilityDualPair.exists_randomUtilityOptimisers
 
 attribute [blueprint "thm:finite-dated-consumption-duality"
   (title := "Optimal consumption across finitely many dates")
@@ -9286,6 +9429,17 @@ attribute [blueprint "thm:finite-conditional-risk-tower"
   loss. -/)]
   MathFinLib.FiniteDynamicRisk.conditionalUpperRisk_tower
 
+attribute [blueprint "thm:m-stable-time-consistency"
+  (title := "Scenario upper risk is time consistent exactly when its densities are m-stable")
+  (uses := ["def:coherent-risk-measure", "thm:kreps-yan", "thm:bounded-continuous-snell-envelope"])
+  (statement := /-- On an arbitrary probability space, consider a convex, norm-closed family
+  of probability densities in `L¹` that contains a strictly positive density. At each date
+  take the essential supremum of the conditional expectations under its strictly positive
+  densities. With trivial initial information, the tower for bounded losses holds at every
+  ordered pair of dates exactly when the family is closed under eventwise pasting. The
+  equivalent formulation at the initial date alone is `mStable_iff_initialConsistency`. -/)]
+  MathFinLib.ScenarioDensities.mStable_iff_tower
+
 attribute [blueprint "thm:bounded-continuous-snell-envelope"
   (title := "Bounded continuous-time exercise has a common Snell envelope")
   (uses := ["def:robust-snell-envelope", "thm:robust-snell-aggregation", "thm:compensator"])
@@ -9314,6 +9468,31 @@ attribute [blueprint "thm:bounded-american-superhedging"
   values over local pricing laws is the least capital of an admissible predictable integral
   covering the reward at every exercise time on a common full-measure set. -/)]
   MathFinLib.Market.americanPrice_isLeast_admissible_hedge
+
+attribute [blueprint "thm:snell-envelope-continuous"
+  (title := "The continuous Snell envelope and its attained martingale dual in Lᵖ")
+  (uses := ["thm:bounded-continuous-snell-envelope", "thm:bounded-continuous-exercise-dual",
+    "thm:robust-snell-aggregation", "thm:compensator"])
+  (statement := /-- Under the usual conditions, an adapted càdlàg reward whose running norm
+  supremum is in `Lᵖ`, `p > 1`, has a minimal càdlàg Snell envelope. It aggregates the
+  conditional exercise values at all bounded stopping times. Under effectively trivial
+  initial information, its Doob–Meyer martingale has an `Lᵖ` running norm supremum and
+  attains the minimum expected pathwise exercise surplus, whose supremum equals the
+  stopping price almost surely. -/)]
+  MathFinLib.stoppingValue_isLeast_exerciseSurplusSup_of_memLp
+
+attribute [blueprint "thm:american-superhedging-duality"
+  (title := "The upper exercise price is the attained least hedge capital")
+  (uses := ["thm:snell-envelope-continuous", "thm:optional-decomposition-jumps",
+    "thm:bounded-american-superhedging"])
+  (statement := /-- With finitely many price integrators whose gains are locally bounded,
+  the usual conditions and effectively trivial initial information, take a nonnegative
+  adapted right-continuous reward. Suppose the equivalent local martingale laws are
+  nonempty and there is one finite bound on extended expected rewards across the laws
+  and bounded stopping times. The supremum of the stopping prices is then the least
+  capital of a predictable integrable hedge covering exercise at every date, and one
+  such hedge attains it. -/)]
+  MathFinLib.stoppingValue_isLeast_integral_hedge_of_lintegral_le
 
 attribute [blueprint "thm:common-shock-basket-cds"
   (title := "The first-to-default swap uses one copy of the shared hazard")

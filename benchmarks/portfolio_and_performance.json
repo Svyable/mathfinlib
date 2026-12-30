@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-random-inada-abstract-utility-conjugacy",
+      "name": "Random Inada utility on polar sets: conjugacy, gradients and unique optimizers",
+      "description": "On a nonzero finite measure μ, two nonnegative polar sets C and D satisfy the utility dual-pair conditions. For a measurable random Inada field with primal values above minus infinity and dual values finite at positive arguments, the values over xC and yD are finite and conjugate, and their real representatives are continuously differentiable. Optimal rates at marginal prices are unique μ-almost everywhere, satisfy the pointwise marginal relation and exhaust the budget. The theorem does not identify the domains with trading-financed rates or a local-deflator hull.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.RandomUtilityConjugacy\n\nopen MathFinLib MeasureTheory Set\n\ntheorem random_inada_conjugacy_export {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsFiniteMeasure μ] [NeZero μ] {U : Ω → ℝ → ℝ} {C D : Set (Ω → ℝ)}\n    (hCD : IsUtilityDualPair μ C D) (hU : IsRandomInadaUtility U)\n    (hu : ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U C x)\n    (hv : ∀ y > 0, randomDualUtilityValue μ U D y < ⊤) :\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U D\n    (∀ x > 0, u x = ⨅ y ∈ Ioi (0 : ℝ), (v y + ((x * y : ℝ) : EReal))) ∧\n    (∀ y > 0, v y = ⨆ x ∈ Ioi (0 : ℝ), (u x - ((x * y : ℝ) : EReal))) ∧\n    IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun x ↦ (u x).toReal) (Ioi 0) ∧\n    ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n    ∀ x > 0, let y := deriv (fun r ↦ (u r).toReal) x\n      ∃ h ∈ D, (∀ᵐ ω ∂μ, 0 < h ω) ∧\n        erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * h ω)) = v y ∧\n        (∀ k ∈ D, erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * k ω)) = v y → k =ᵐ[μ] h) ∧\n        ∃ g ∈ C, (∀ᵐ ω ∂μ, 0 < x * g ω ∧ deriv (U ω) (x * g ω) = y * h ω) ∧\n          (∫ ω, x * g ω * (y * h ω) ∂μ) = x * y ∧\n          erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * g ω)) = u x ∧\n          ∀ f ∈ C, erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * f ω)) = u x → f =ᵐ[μ] g :=\n  ⟨fun _ h ↦ hCD.randomPrimalUtilityValue_eq_iInf hU hu hv h,\n    fun _ h ↦ hCD.randomDualUtilityValue_eq_iSup hU hu hv h,\n    hCD.isInadaUtility_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomDualUtilityValue hU hu hv,\n    fun _ h ↦ hCD.exists_randomUtilityOptimisers hU hu hv h⟩\n"
+      },
+      "metadata": {
+        "reference": "Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), Theorems 3.2–3.3.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Abstract duality for a random Inada utility and a finite nonzero reference measure. No asymptotic elasticity or deterministic utility restriction. This does not identify the trading-financed optional rates or price them by bare local martingale deflators."
+      }
+    },
+    {
       "id": "mf-financed-random-utility-deflator-bound",
       "name": "Optional-clock Fenchel bound for financed random utility under a local deflator",
       "description": "For an actually financed nonnegative optional consumption rate on a finite stochastic-clock horizon, a local martingale deflator bounds its expected random Inada utility by expected conjugate utility at the scaled deflator plus capital times the scale. No equivalent pricing law or normalization of the clock mass is required.",

@@ -358,6 +358,7 @@ graph TD
   quantileConvergenceInDistribution["Quantiles under convergence in distribution"]:::proved
   quantileTransform["Quantile transform and probability integral transform"]:::proved
   quantoCall["The quanto call is Black on the quanto forward"]:::proved
+  randomInadaUtilityDuality["Conjugacy and unique consumption for random Inada utility"]:::proved
   realizedVarianceOrderAsymmetric["With asymmetric jumps a call on realized variance can be the cheaper one"]:::proved
   reflectionPrinciple["Reflection principle for Brownian motion"]:::proved
   riskParityFoc["The log-barrier first-order condition gives risk parity"]:::proved
@@ -637,6 +638,7 @@ graph TD
   bracketCompensator["Bracket of the Itô integral"]:::proved
   brownianUnhedgeableClaim["One bounded claim witnesses both failures"]:::proved
   calibrationIntegrablePotentials["Integrable potentials for three marginals and a conditional mean"]:::proved
+  cashflowCancellationSnell["Actual cashflow cancellation at an optimal notice"]:::proved
   cashflowCutoffRecursion["Cutoff valuation of a dated claim"]:::proved
   comonotoneWorstCase["The comonotone coupling is the worst case for expected shortfall"]:::proved
   contractExposureScenarioVersion["Scenario exposure is invariant across conditional pricing versions"]:::proved
@@ -785,6 +787,7 @@ graph TD
   predictableDensity["The predictable density of a process of finite variation"]:::proved
   predictableProjection["The predictable projection"]:::proved
   specialSemimartingale["Special semimartingales and their canonical decomposition"]:::proved
+  spxVixSettlementBidCertificate["SPX/VIX bid separation with settlement mismatch"]:::proved
   stateEquationComparison["Sub- and supersolutions bound the law of a diffusion in an open set"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   yamadaWatanabeStrong["Pathwise uniqueness makes every solution a strong one"]:::proved
@@ -847,6 +850,7 @@ graph TD
   americanPutBoundaryIntegralEquation["The integral equation of the American put exercise boundary"]:::proved
   americanPutSmoothBoundary["The American put price solves the free-boundary problem with a smooth boundary"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
+  follmerSchweizerDecomposition["The Föllmer–Schweizer decomposition and local risk minimisation"]:::proved
   gbmSdeSolution["Geometric Brownian motion is the solution of its equation"]:::proved
   hjbVerificationInfiniteHorizon["Verification for a discounted problem on an infinite horizon"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
@@ -1400,7 +1404,6 @@ graph TD
     differentialRatesPricing["Pricing when the borrowing rate exceeds the lending rate"]:::frontier
     faceliftSuperreplication["Superreplication with bounds on the hedge ratio: the facelift"]:::frontier
     fixedCostBuyAndHold["With fixed transaction costs the cheapest superhedge is buy-and-hold"]:::frontier
-    follmerSchweizerDecomposition["The Föllmer–Schweizer decomposition and local risk minimisation"]:::frontier
     goodDealBounds["Good-deal bounds with a nontraded factor"]:::frontier
     indifferencePriceNontradedAsset["The exponential indifference price of a claim on a nontraded factor"]:::frontier
     itoMarketFundamentalTheorems["No arbitrage and completeness of an Itô market"]:::frontier
@@ -1788,6 +1791,8 @@ graph TD
   quantoForward --> quantoCall
   standardNormalCdf --> quantoCall
   esscherTilt --> quantoCall
+  utilityConjugate --> randomInadaUtilityDuality
+  bipolarL0 --> randomInadaUtilityDuality
   poissonProcess --> realizedVarianceOrderAsymmetric
   exponentialMartingaleIndependentIncrements --> realizedVarianceOrderAsymmetric
   brownianMotion --> reflectionPrinciple
@@ -2916,6 +2921,14 @@ graph TD
   csiszarInequality --> calibrationIntegrablePotentials
   entropyMomentConstraints --> calibrationIntegrablePotentials
   separatedPotentialsClosed --> calibrationIntegrablePotentials
+  contract --> cashflowCancellationSnell
+  contractValue --> cashflowCancellationSnell
+  market --> cashflowCancellationSnell
+  pricingFunctional --> cashflowCancellationSnell
+  snellEnvelope --> cashflowCancellationSnell
+  stoppingRule --> cashflowCancellationSnell
+  bermudanCallableSnell --> cashflowCancellationSnell
+  cashflowFixingSettlement --> cashflowCancellationSnell
   exDividendPrice --> cashflowCutoffRecursion
   market --> cashflowCutoffRecursion
   cashflowDeflatedGains --> cashflowCutoffRecursion
@@ -4088,6 +4101,9 @@ graph TD
   localMartingale --> specialSemimartingale
   compensator --> specialSemimartingale
   generalSemimartingaleIntegral --> specialSemimartingale
+  callTransform --> spxVixSettlementBidCertificate
+  spxVixPotentials --> spxVixSettlementBidCertificate
+  spxVixPricedTailCertificate --> spxVixSettlementBidCertificate
   brownianFamily --> stateEquationComparison
   brownianMotion --> stateEquationComparison
   filteredBrownianMotion --> stateEquationComparison
@@ -5000,6 +5016,32 @@ graph TD
   itoFormulaPredictableCoefficients --> discountedPricingEquation
   itoProductRule --> discountedPricingEquation
   stoppedLocalItoEnergy --> discountedPricingEquation
+  compensator --> follmerSchweizerDecomposition
+  densityProcess --> follmerSchweizerDecomposition
+  emeryTopology --> follmerSchweizerDecomposition
+  integralOperator --> follmerSchweizerDecomposition
+  localMartingale --> follmerSchweizerDecomposition
+  pathCovariation --> follmerSchweizerDecomposition
+  predictableBracket --> follmerSchweizerDecomposition
+  quadraticCovariation --> follmerSchweizerDecomposition
+  stochasticExponential --> follmerSchweizerDecomposition
+  stochasticIntegralGeneral --> follmerSchweizerDecomposition
+  boundedContinuousClockPartition --> follmerSchweizerDecomposition
+  compensator --> follmerSchweizerDecomposition
+  continuousMartingaleBracket --> follmerSchweizerDecomposition
+  doobMaximalInequality --> follmerSchweizerDecomposition
+  finiteVariationLocalMartingale --> follmerSchweizerDecomposition
+  isometryExtension --> follmerSchweizerDecomposition
+  jumpIntegralLocalMartingale --> follmerSchweizerDecomposition
+  kazamakiBmo --> follmerSchweizerDecomposition
+  kunitaWatanabeDecomposition --> follmerSchweizerDecomposition
+  localMartingaleIntegral --> follmerSchweizerDecomposition
+  localMartingaleIntegrator --> follmerSchweizerDecomposition
+  quadraticCovariation --> follmerSchweizerDecomposition
+  semimartingaleIntegral --> follmerSchweizerDecomposition
+  stochasticExponentialEquation --> follmerSchweizerDecomposition
+  stochasticLogarithm --> follmerSchweizerDecomposition
+  vectorFollmerSchweizerSmallEnergy --> follmerSchweizerDecomposition
   brownianFamily --> gbmSdeSolution
   brownianMotion --> gbmSdeSolution
   filteredBrownianMotion --> gbmSdeSolution
@@ -6244,7 +6286,7 @@ graph TD
   mertonAdaptedStrategies --> constrainedAuxiliaryMarket
   itoFormulaPredictableCoefficients --> constrainedAuxiliaryMarket
   finiteDatedConsumptionDuality --> consumptionInvestmentDuality
-  abstractUtilityDuality --> consumptionInvestmentDuality
+  randomInadaUtilityDuality --> consumptionInvestmentDuality
   bipolarL0 --> consumptionInvestmentDuality
   optionalDecompositionJumps --> consumptionInvestmentDuality
   utilityConjugate --> consumptionInvestmentDuality
@@ -6407,10 +6449,6 @@ graph TD
   anselStricker --> follmerMeasure
   changeOfNumeraire --> follmerMeasure
   girsanovSemimartingale --> follmerMeasure
-  vectorFollmerSchweizerSmallEnergy --> follmerSchweizerDecomposition
-  boundedContinuousClockPartition --> follmerSchweizerDecomposition
-  varianceOptimalHedgeJumps --> follmerSchweizerDecomposition
-  finiteFollmerSchweizer --> follmerSchweizerDecomposition
   hjmModel --> forwardMortalityDrift
   hjmDriftCondition --> forwardMortalityDrift
   coxDefaultConstruction --> forwardMortalityDrift
@@ -7387,6 +7425,7 @@ graph TD
 | `thm:quantile-convergence-in-distribution` Quantiles under convergence in distribution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-convergence-in-distribution%22%20in%3Abody) |
 | `thm:quantile-transform` Quantile transform and probability integral transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-transform%22%20in%3Abody) |
 | `thm:quanto-call` The quanto call is Black on the quanto forward | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquanto-call%22%20in%3Abody) |
+| `thm:random-inada-utility-duality` Conjugacy and unique consumption for random Inada utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arandom-inada-utility-duality%22%20in%3Abody) |
 | `thm:realized-variance-order-asymmetric` With asymmetric jumps a call on realized variance can be the cheaper one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arealized-variance-order-asymmetric%22%20in%3Abody) |
 | `thm:reflection-principle` Reflection principle for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflection-principle%22%20in%3Abody) |
 | `thm:risk-parity-foc` The log-barrier first-order condition gives risk parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-parity-foc%22%20in%3Abody) |
@@ -7666,6 +7705,7 @@ graph TD
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
 | `thm:brownian-unhedgeable-claim` One bounded claim witnesses both failures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-unhedgeable-claim%22%20in%3Abody) |
 | `thm:calibration-integrable-potentials` Integrable potentials for three marginals and a conditional mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acalibration-integrable-potentials%22%20in%3Abody) |
+| `thm:cashflow-cancellation-snell` Actual cashflow cancellation at an optimal notice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cancellation-snell%22%20in%3Abody) |
 | `thm:cashflow-cutoff-recursion` Cutoff valuation of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cutoff-recursion%22%20in%3Abody) |
 | `thm:comonotone-worst-case` The comonotone coupling is the worst case for expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-worst-case%22%20in%3Abody) |
 | `thm:contract-exposure-scenario-version` Scenario exposure is invariant across conditional pricing versions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontract-exposure-scenario-version%22%20in%3Abody) |
@@ -7814,6 +7854,7 @@ graph TD
 | `thm:predictable-density` The predictable density of a process of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-density%22%20in%3Abody) |
 | `thm:predictable-projection` The predictable projection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-projection%22%20in%3Abody) |
 | `thm:special-semimartingale` Special semimartingales and their canonical decomposition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspecial-semimartingale%22%20in%3Abody) |
+| `thm:spx-vix-settlement-bid-certificate` SPX/VIX bid separation with settlement mismatch | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-settlement-bid-certificate%22%20in%3Abody) |
 | `thm:state-equation-comparison` Sub- and supersolutions bound the law of a diffusion in an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astate-equation-comparison%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:yamada-watanabe-strong` Pathwise uniqueness makes every solution a strong one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe-strong%22%20in%3Abody) |
@@ -7876,6 +7917,7 @@ graph TD
 | `thm:american-put-boundary-integral-equation` The integral equation of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-integral-equation%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` The American put price solves the free-boundary problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
+| `thm:follmer-schweizer-decomposition` The Föllmer–Schweizer decomposition and local risk minimisation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afollmer-schweizer-decomposition%22%20in%3Abody) |
 | `thm:gbm-sde-solution` Geometric Brownian motion is the solution of its equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agbm-sde-solution%22%20in%3Abody) |
 | `thm:hjb-verification-infinite-horizon` Verification for a discounted problem on an infinite horizon | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification-infinite-horizon%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
@@ -8175,7 +8217,6 @@ graph TD
 | `thm:fixed-cost-buy-and-hold` With fixed transaction costs the cheapest superhedge is buy-and-hold | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afixed-cost-buy-and-hold%22%20in%3Abody) |
 | `thm:folding-score-law-invariant` Long and short capital and the absolute value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afolding-score-law-invariant%22%20in%3Abody) |
 | `thm:follmer-measure` The Föllmer measure of a nonnegative local martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afollmer-measure%22%20in%3Abody) |
-| `thm:follmer-schweizer-decomposition` The Föllmer–Schweizer decomposition and local risk minimisation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afollmer-schweizer-decomposition%22%20in%3Abody) |
 | `thm:forward-mortality-drift` The drift condition of forward mortality | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aforward-mortality-drift%22%20in%3Abody) |
 | `thm:fou-volatility-martingale` Martingality and moments under exponential Volterra volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afou-volatility-martingale%22%20in%3Abody) |
 | `thm:four-factor-pdv-martingale` The stopped four-factor path-dependent volatility price is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afour-factor-pdv-martingale%22%20in%3Abody) |

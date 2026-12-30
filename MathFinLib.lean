@@ -199,6 +199,7 @@ public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.CondExpConvergence
 public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
 public import MathFinLib.Probability.Martingales.ClockLevelStopping
+public import MathFinLib.Probability.Martingales.BoundedBracketDensity
 public import MathFinLib.Probability.Martingales.ConditionalSpan
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
@@ -623,6 +624,9 @@ public import MathFinLib.Probability.Martingales.Semimartingale.Special
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.StoppedBracketInterval
+public import MathFinLib.Probability.Martingales.Semimartingale.StoppedL2
+public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralWindow
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
 public import MathFinLib.Probability.Martingales.Semimartingale.KunitaWatanabe
 -- supermartingales under many laws, and the right-continuous version of a filtration
@@ -637,6 +641,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensi
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
+public import MathFinLib.Probability.Martingales.Semimartingale.ExponentialBracketChange
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 -- stochastic differential equations driven by semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleGronwall
@@ -763,6 +768,9 @@ public import MathFinLib.Pricing.DynamicValue
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
 public import MathFinLib.Pricing.ExerciseCashflows
+public import MathFinLib.Pricing.SampledExerciseRule
+public import MathFinLib.Pricing.BermudanCashflows
+public import MathFinLib.Pricing.CancellableCashflows
 public import MathFinLib.Pricing.PhysicalCashflowOption
 public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
@@ -780,6 +788,11 @@ public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizer
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerDensity
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBracket
 public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerWindow
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBoundedEnergy
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerPricingLaw
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerUniqueness
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
@@ -1805,6 +1818,10 @@ public import MathFinLib.Choice.Utility.UtilityDuality
 public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
 public import MathFinLib.Choice.Utility.RandomInadaUtility
 public import MathFinLib.Choice.Utility.RandomUtilityBounds
+public import MathFinLib.Choice.Utility.RandomUtilityOptimisers
+public import MathFinLib.Choice.Utility.RandomUtilityPrimalOptimisers
+public import MathFinLib.Choice.Utility.RandomUtilityValueGeometry
+public import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.FiniteConsumptionDuality
 public import MathFinLib.Choice.Utility.StochasticClock
@@ -2031,6 +2048,7 @@ public import MathFinLib.Pricing.Calibration.CalibratedLaws
 public import MathFinLib.Pricing.Calibration.Potentials
 public import MathFinLib.Models.ModelFree.SpxVix.Potentials
 public import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
+public import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 

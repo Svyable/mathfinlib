@@ -24,6 +24,7 @@ public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CappedDividends
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
+public import MathFinLibExamples.Applications.CancellableSwap
 public import MathFinLibExamples.Applications.CashflowElections
 public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
@@ -60,6 +61,7 @@ public import MathFinLibExamples.Applications.DistortionReinsurance
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DividendWait
 public import MathFinLibExamples.Applications.DriftSampleSize
+public import MathFinLibExamples.Applications.DriftedPriceAndOrthogonalClaim
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.DynamicRiskPasting
 public import MathFinLibExamples.Applications.EarningsGap

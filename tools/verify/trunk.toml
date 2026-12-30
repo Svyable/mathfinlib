@@ -69,6 +69,7 @@ names = [
   "MathFinLib.escrowedCallValue", "MathFinLib.discountedTreeValue",
   "MathFinLib.Contracts.twoFactorBondPrice", "MathFinLib.TenorGrid.price",
   "MathFinLib.currencySwapValue", "MathFinLib.Contracts.bermudanValue",
+  "MathFinLib.Market.cashflowExerciseValueOf",
   "MathFinLib.Contracts.callableValue",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPerpetualPrice",

@@ -25,6 +25,7 @@ traded martingale has several coordinates.
 * `IsPredictableBracket.memLp_stoppedValue_sub_and_integral_sq_le`: on a bounded stopping slice,
   a cap on the trade-risk bracket increment controls the mean square drift increment by the
   expected candidate bracket increment.
+* `IsPredictableBracket.integrable_self_of_isSquareIntegrable`: integrability of the self-bracket.
 * `IsPredictableBracket.memLp_driftIncrement_and_integral_sq_le`: for a square-integrable
   candidate gain from zero, the bound is in terms of the mean square martingale increment.
 
@@ -150,8 +151,10 @@ theorem IsPredictableBracket.memLp_stoppedValue_sub_and_integral_sq_le
   exact ⟨(memLp_two_iff_integrable_sq hmB).2 hiB,
     (integral_mono_ae hiB hi hle).trans_eq (integral_const_mul _ _)⟩
 
-/-- The deterministic scalar bracket isometry gives the horizon integrability needed above. -/
-private theorem integrable_selfBracket (hA : IsPredictableBracket 𝓕 P Y Y A)
+/-- The self-bracket of a square-integrable martingale from zero is integrable at every
+deterministic horizon, by the scalar bracket isometry. -/
+theorem IsPredictableBracket.integrable_self_of_isSquareIntegrable
+    (hA : IsPredictableBracket 𝓕 P Y Y A)
     (hY : IsSquareIntegrable Y 𝓕 P) (h0 : ∀ᵐ ω ∂P, Y 0 ω = 0) (T : ℝ≥0) :
     Integrable (A T) P := by
   obtain ⟨A', hA'i, hA'⟩ := exists_isCadlagIncreasing_isPredictableBracket
@@ -302,7 +305,7 @@ theorem IsPredictableBracket.memLp_driftIncrement_and_integral_sq_le
     MemLp (fun ω ↦ stoppedValue B τ ω - stoppedValue B σ ω) 2 P ∧
       (∫ ω, (stoppedValue B τ ω - stoppedValue B σ ω) ^ 2 ∂P) ≤
         c * ∫ ω, (stoppedValue Y τ ω - stoppedValue Y σ ω) ^ 2 ∂P := by
-  have hAT := integrable_selfBracket hA hY h0 T
+  have hAT := hA.integrable_self_of_isSquareIntegrable hY h0 T
   have hYl : IsLocalMartingale Y 𝓕 P := .of_prop ⟨hY.martingale, hY.cadlag⟩
   rw [← integral_stoppedValue_selfBracket_sub hA hY.martingale hY.cadlag (hY.memLp_two T)
     hAT hσ hτ hστ hτT]

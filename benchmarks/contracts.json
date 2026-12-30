@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-issuer-signed-cashflow-cancellation",
+      "name": "Optimal actual cancellation of a signed liability on a finite notice grid",
+      "description": "The issuer pays all original amounts strictly before the adapted notice, and a fee instead of all current and later payments. For a fixed probability law and integrable cashflows, the least discounted expected cost is the straight liability value less the Snell value of conditional cancellation savings. An adapted notice attains it. This is a price when the law prices the market; a post-settlement zero-fee lapse makes no cancellation admissible.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CancellableCashflows\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem signed_cashflow_cancellation_export {ι Ω : Type*} [MeasurableSpace Ω]\n    (M : Market ι Ω) (Q : Measure Ω) [IsProbabilityMeasure Q] {N : ℕ}\n    {date : Fin (N + 1) → ℝ≥0} (hdate : StrictMono date) (fee : Fin (N + 1) → ℝ)\n    (c : Contract ι) (hc : Integrable (M.cashflowPV c) Q)\n    (hi : ∀ k, Integrable (M.cumDividendPV (date k) (buyCashflowsAt (date k) (fee k) c)) Q) :\n    IsLeast (range (M.cancellationCostOf Q hdate.monotone fee c))\n      (M.price Q c - ∫ ω, snellEnvelope Q\n        (ContinuousMarket.sampledFiltration M.𝓕 (monotone_sampleTimes hdate.monotone)) univ\n        (M.cashflowExerciseReward Q date (fun k ↦ buyCashflowsAt (date k) (fee k) c)) N 0 ω ∂Q) :=\n  M.isLeast_cancellationCost Q hdate fee c hc hi\n"
+      },
+      "metadata": {
+        "reference": "Finite-grid Snell recursion applied to the actual exchanged cashflows.",
+        "citations": [],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One cancellation right, fixed finite notice grid, integrable signed streams and fees, fixed probability law. The notice date is the effective cancellation date. No rate model or hedging completeness is assumed."
+      }
+    },
+    {
       "id": "mf-physical-coupon-bond-election",
       "name": "Physical exercise value of an option on a coupon bond",
       "description": "At a fixed election date and under a selected finite pricing measure, the greatest value of buying a fixed coupon schedule for a strike payable at election, or lapsing, is the expected deflated positive part of the bond's cum-dividend mark less the strike. Election is measurable at that date. A payment due at election is delivered and earlier payments are excluded.",

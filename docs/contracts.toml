@@ -1464,3 +1464,16 @@ library = ["MathFinLib.Market.price_delayedCashCall"]
 have = "Price from the fixing and the settlement bond, allowing the fixing to be correlated with the bond price"
 targets = "—"
 nodes = ["thm:cashflow-fixing-settlement"]
+
+[[contract]]
+n = 115
+id = "bermudan-cancellable-swap"
+name = "Bermudan cancellable swap"
+class = "rates"
+pays = "signed net settlements before the chosen notice; a notice fee replaces current and later settlements"
+status = ["W"]
+lean = ["MathFinLib.Contracts.cancelScheduledSwap"]
+library = ["MathFinLib.Market.price_cancelScheduledSwap", "MathFinLib.Market.cancellationCostOf_eq_valueOf_cancelScheduledSwap", "MathFinLib.Market.isLeast_cancellationCost"]
+have = "The payer's least discounted expected cost is the straight swap value less the Snell value of the remaining signed settlements net of the notice fee. This is a price when the law prices the market. A zero-fee lapse after all settlements includes the choice not to cancel."
+targets = "Cancellation after a contractual notice-to-effective-date lag"
+nodes = ["thm:cashflow-cancellation-snell"]

@@ -5536,3 +5536,36 @@ The remaining ranked extensions are:
   state with a higher funding rate. The risk envelope also bounds the existing
   conditional contract prices, and the two-scenario client prices a listed call with
   the same payoff as the liability in the tower counterexample.
+
+## 2026-12-30 — corpus 1669, modules 2009 — bounded-energy hedges and random utility
+
+Three independent source readers traced the statements, proofs and actual consumers: one for the
+continuous hedge, one for random utility, and one for the joint quote and cancellation rules.
+
+- **Inspired mathematics and architecture.** The contraction acts on the closed maturity-gain
+  space. Stopping on the risk clock and working back through the windows produce one actual
+  integral and orthogonality to the original assets. The two-driver client constructs its own
+  unit hedge and consumes the general valuation and uniqueness theorems, not general existence.
+- **Library coherence and idiom.** The valuation reuses the existing running-supremum norm
+  bound to pass from a local martingale to a true martingale under the equivalent law. The
+  sampled-rule transport now sits below the pricing use, rather than importing a Black–Scholes
+  model. Random utility exposes its dual derivative as a `HasDerivAt` fact.
+- **First principles and concept clarity.** Outward perturbation of an actual dual optimiser
+  yields an affordable inverse-marginal rate; inward comparison gives budget saturation. The
+  conjugacy is for the abstract polar domains. Membership of genuinely financed rates in the
+  local-deflator polar is still only one direction of the market identification.
+- **Economy and elegance.** Separate first-date and terminal transfers cover the two deficits
+  of the same chord hedge; the observed-settlement reserve enters only the expectation bound.
+  The boundary witness fixes the index laws and matches the bid with zero debit prices.
+  The cancellation client uses the actual signed payments, including an earlier receipt and
+  a later fee, rather than choosing among precomputed unconditional prices. The scope now
+  distinguishes a discounted expected value from a market price, and a compulsory notice
+  from a grid that admits lapse.
+
+### Ranked backlog
+
+1. Identify the trading-financed optional set under no unbounded profit with bounded risk and
+   connect it to the infimum over the local deflators themselves. Abstract conjugacy works
+   without normalizing the clock measure; it does not identify the market domains. [#1166]
+2. Replace the small-energy restriction by stopped-window gluing, prove minimal-law valuation, and
+   identify gains and cost. [done: `FollmerSchweizerValuation.lean` and `FollmerSchweizerPricingLaw.lean`]

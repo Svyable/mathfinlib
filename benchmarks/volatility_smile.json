@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-spx-vix-settlement-error-bid-certificate",
+      "name": "SPX/VIX bid inconsistency with separately charged tails and settlement error",
+      "description": "For positive first and terminal SPX with finite first and log moments, suppose a joint model must keep the two debit expectations below their separate asks and couple model VIX to settlement with a specified mean absolute error. A call bid cannot be matched when its proceeds exceed the terminal log-tail ask, first-date ceiling excess ask, and the settlement error reserve.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness\n\nopen MathFinLib MathFinLib.SpxVix MeasureTheory Set\n\ntheorem spx_vix_settlement_bid_export {τ a b K bid ask terminalAsk firstAsk ε : ℝ}\n    {μ θ ν η : Measure ℝ} [IsProbabilityMeasure θ] [IsProbabilityMeasure ν] [IsFiniteMeasure η]\n    (hK : 0 < K) (hmargin : terminalAsk + firstAsk + (2 * K) * ε < (2 * K) * bid)\n    (hx : ∀ᵐ x ∂μ, 0 < x) (hy : ∀ᵐ y ∂ν, 0 < y) (hiX : Integrable id μ)\n    (hiY : Integrable id ν) (hlogX : Integrable Real.log μ) (hlogY : Integrable Real.log ν)\n    (hV2 : Integrable (fun v ↦ v ^ 2) θ) (hη : Integrable id η) :\n    ¬ ∃ Q ∈ calibratedLaws τ μ θ ν, ∃ ρ : Measure (((ℝ × ℝ) × ℝ) × ℝ),\n      MeasurePreserving Prod.fst ρ Q ∧ MeasurePreserving Prod.snd ρ η ∧\n      (∫ z, |z.2 - V z.1| ∂ρ) ≤ ε ∧ callTransform η K ∈ Icc bid ask ∧\n      (∫ y, logChordTail τ a b y ∂ν) ≤ terminalAsk ∧\n      (∫ x, logChordCeilingExcess τ a b K x ∂μ) ≤ firstAsk :=\n  not_exists_calibratedLaw_of_settlementBid hK hmargin hx hy hiX hiY hlogX hlogY hV2 hη\n"
+      },
+      "metadata": {
+        "reference": "J. Guyon (2024), §§3–4 and §7 for the joint SPX/VIX pricing constraints.",
+        "citations": [{"key": "Guyon2024"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The financial interpretation uses common normalized forward units, a positive annualization horizon τ, and positive ordered chord endpoints 0 < a < b; the algebra allows other inputs. No finite support, bounded tails, traded settlement spread, or exact market arbitrage is asserted."
+      }
+    },
+    {
       "id": "mf-implied-vol-unique",
       "name": "Implied Volatility Uniqueness",
       "description": "For S, K, T > 0, the Black-Scholes call price is a strictly increasing function of the volatility on (0, infinity). So two positive volatilities that give the same price are equal: the implied volatility, when it exists, is unique.",

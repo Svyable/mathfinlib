@@ -500,6 +500,7 @@ import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
+import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Pricing.ProportionalCosts
@@ -527,6 +528,9 @@ import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
+import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
+import MathFinLib.Pricing.CancellableCashflows
+import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
 import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
@@ -2618,6 +2622,18 @@ attribute [blueprint "thm:bermudan-callable-snell"
   are instances. The deflator, the bond prices and the exercise values are hypotheses: no
   term-structure model is asserted. -/)]
   MathFinLib.Contracts.bermudanValue_eq_integral_snellEnvelope
+
+attribute [blueprint "thm:cashflow-cancellation-snell"
+  (title := "Actual cashflow cancellation at an optimal notice")
+  (uses := ["thm:bermudan-callable-snell", "thm:cashflow-fixing-settlement"])
+  (statement := /-- A signed dated liability may be cancelled at an adapted notice in a finite
+  strictly ordered grid. Pay all ordinary amounts strictly before the notice and the notice fee
+  instead of the amount at the notice and all subsequent amounts. If the straight liability
+  and remaining streams net of fees are integrable, the least discounted expected cost is the
+  straight value less the Snell value of the conditional savings, and an adapted notice attains
+  it. Not cancelling is an available choice when the grid includes a zero-fee lapse after
+  all settlements. -/)]
+  MathFinLib.Market.isLeast_cancellationCost
 
 attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")
@@ -7932,6 +7948,17 @@ attribute [blueprint "thm:spx-vix-priced-tail-certificate"
   input, not a bound recovered from finite vanilla strikes. -/)]
   MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid
 
+attribute [blueprint "thm:spx-vix-settlement-bid-certificate"
+  (title := "SPX/VIX bid separation with settlement mismatch")
+  (uses := ["def:spx-vix-potentials", "thm:spx-vix-priced-tail-certificate"])
+  (statement := /-- Both index marginals may have arbitrary positive support and finite log and
+  first moments. If $V$ is the model variance-contract level and the settlement mark $W$ can be
+  coupled to it with $E[|W-V|]\le\varepsilon$, the bid at strike $K>0$ cannot exceed the sum of
+  the priced tail and first-date ceiling excess divided by $2K$, plus $\varepsilon$. The financial
+  interpretation uses normalized forward units, $\tau>0$ and $0<a<b$. This tests consistency with
+  specified moments and error, not whether the settlement difference is traded. -/)]
+  MathFinLib.SpxVix.not_exists_calibratedLaw_of_settlementBid
+
 attribute [blueprint "thm:spx-vix-small-spread"
   (title := "Smiles of SPX and VIX with a small spread pass the test")
   (uses := ["def:spx-vix-calibrating-weights"])
@@ -8807,6 +8834,22 @@ attribute [blueprint "thm:vector-follmer-schweizer-small-energy"
   terminal martingale gain is unique (`existsUnique_follmerSchweizerTerminalGain`). -/)]
   MathFinLib.exists_follmerSchweizer_of_smallEnergy
 
+attribute [blueprint "thm:follmer-schweizer-decomposition"
+  (title := "The Föllmer–Schweizer decomposition and local risk minimisation")
+  (uses := ["thm:vector-follmer-schweizer-small-energy", "thm:bounded-continuous-clock-partition",
+    "thm:kunita-watanabe-decomposition"])
+  (statement := /-- Under the usual conditions, let $S=S_0+M+\langle M,L\rangle$ for finitely
+  many continuous local martingales $M^i$, with $L=\int\lambda\,dM$ continuous from zero and
+  bounded risk energy $\langle L\rangle_T$. Every $\xi\in L^2(\mathcal F_T)$ has a predictable
+  Föllmer–Schweizer hedge with an $L^2$ martingale gain and an $L^2$ cost martingale orthogonal
+  to the traded risks. The initial capital, gain processes and residual cost are unique up to
+  indistinguishability on $[0,T]$ (`IsFollmerSchweizerHedge.ae_eq_of_boundedEnergy`).
+  The normalized density $\mathcal E(-L)_T$ defines the law keeping the stopped assets and
+  stopped orthogonal locally square-integrable martingales local martingales
+  (`exists_boundedEnergyMinimalLaw`).
+  The value process is its conditional expectation of $\xi$ at every $t\le T$. -/)]
+  MathFinLib.exists_follmerSchweizer_condExp_of_boundedEnergy
+
 attribute [blueprint "thm:variance-optimal-hedge-jumps"
   (title := "The variance-optimal hedge when prices jump")
   (uses := ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedging"])
@@ -8964,6 +9007,19 @@ attribute [blueprint "thm:abstract-utility-duality"
   positive, $X=I(yh)$ lies in $xC$ with $E[U(X)]=u(x)$ and $E[Xyh]=xy$, and it is the only primal
   optimiser. -/)]
   MathFinLib.IsUtilityDualPair.exists_optimisers_of_asymptoticElasticity_lt_one
+
+attribute [blueprint "thm:random-inada-utility-duality"
+  (title := "Conjugacy and unique consumption for random Inada utility")
+  (uses := ["def:utility-conjugate", "thm:bipolar-l0"])
+  (statement := /-- On a finite nonzero measure, let $C,D$ be polar sets of nonnegative
+  rates, with $1\in C$ and $D$ containing a strictly positive element. Let $U$ be a random
+  Inada utility and $V$ its pointwise conjugate. If $u(x)>-\infty$ and $v(y)<+\infty$ at every
+  positive argument, the actual primal and dual values are finite, conjugate and continuously
+  differentiable. The primal derivative is Inada and the dual derivative runs from $-\infty$
+  to zero. At $y=u'(x)$ the unique optimal rates satisfy $U'(xg)=yh$ and
+  $\int xg\,yh\,d\mu=xy$. This is an abstract polar result: it does not identify funded
+  rates or the local-deflator hull in a market. -/)]
+  MathFinLib.IsUtilityDualPair.exists_randomUtilityOptimisers
 
 attribute [blueprint "thm:finite-dated-consumption-duality"
   (title := "Optimal consumption across finitely many dates")

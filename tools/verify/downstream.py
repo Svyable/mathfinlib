@@ -26,7 +26,7 @@ PACKAGE = "MathFinLib"
 APPLICATIONS = "MathFinLibExamples.Applications."
 PROVENANCE = APPLICATIONS + "Provenance"
 # Modules the applications share. They hold inputs, never a worked result, so they count for none.
-SHARED = ("FairCoin", "Provenance")
+SHARED = ("FairCoin", "Provenance", "SpxVixDeskData")
 MODULE_HEADER = re.compile(r"\s*(?:module\b\s*)?(?:prelude\b\s*)?")
 IMPORT = re.compile(r"\s*(?:public\b\s*)?(?:meta\b\s*)?import\b\s*"
                     r"(?:all\b\s*)?(?P<name>\S+)")

@@ -602,6 +602,7 @@ graph TD
   kyleEquilibriumUnique["Uniqueness of the Kyle equilibrium"]:::proved
   kylePermanentImpactNoManipulation["Kyle's equilibrium slope, as a constant propagator, admits no price manipulation"]:::proved
   localMartingaleIntegral["The stochastic integral against a continuous local martingale"]:::proved
+  logContractCanonicalStrip["A dated log settlement is priced by the canonical option strip"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
   lowerBoundedPriceInterval["Price intervals for claims bounded below"]:::proved
   margrabeNumeraire["Margrabe's formula under the $S^2$-numéraire measure"]:::proved
@@ -642,6 +643,7 @@ graph TD
   cashflowCutoffRecursion["Cutoff valuation of a dated claim"]:::proved
   comonotoneWorstCase["The comonotone coupling is the worst case for expected shortfall"]:::proved
   contractExposureScenarioVersion["Scenario exposure is invariant across conditional pricing versions"]:::proved
+  crossCurrencySettlementPrice["Value a cross-currency swap at the exchange rates of its settlements"]:::proved
   dcfFundamentalContinuation["The residual is the limit of expected continuation"]:::proved
   dcfFundamentalRecursion["Fundamental value satisfies the deflated pricing recursion"]:::proved
   dcfScheduleExDividend["A DCF schedule with continuation as a market claim"]:::proved
@@ -680,6 +682,8 @@ graph TD
   marketRiskParityCenteredVar["Risk parity equally allocates the centered VaR of a traded portfolio"]:::proved
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
   nettingExposure["Netting does not raise expected exposure"]:::proved
+  overnightCouponRollover["Funding-matched overnight leg as a bond difference"]:::proved
+  overnightPayerSwapParRate["The overnight swap par rate uses actual coupon payments"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
   piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
@@ -785,6 +789,7 @@ graph TD
   mertonCreditSpread["Merton's credit spread"]:::proved
   minimalEntropyMartingaleMeasure["The local martingale law of least entropy"]:::proved
   optionalDecompositionContinuous["Optional decomposition in continuous time"]:::proved
+  overnightCapCanonicalBlack["Accrual-clock Black price for a dated overnight caplet"]:::proved
   predictableDensity["The predictable density of a process of finite variation"]:::proved
   predictableProjection["The predictable projection"]:::proved
   specialSemimartingale["Special semimartingales and their canonical decomposition"]:::proved
@@ -828,6 +833,7 @@ graph TD
   secondFtapJumps["The second fundamental theorem for prices with jumps"]:::proved
   semimartingaleEquationStability["Stability of equations driven by semimartingales"]:::proved
   snellEnvelopeContinuous["The continuous Snell envelope and its attained martingale dual in Lᵖ"]:::proved
+  spxVixNormalizedLogAsk["The normalized log ask bounds the dated log claim in present-value units"]:::proved
   unboundedJumpSuperhedging["Superhedging duality for prices with unbounded jumps"]:::proved
   americanPutBoundaryContinuous["The American put exercise boundary is continuous and strictly decreasing"]:::proved
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
@@ -2726,6 +2732,13 @@ graph TD
   doobMaximalInequality --> localMartingaleIntegral
   finiteVariationLocalMartingale --> localMartingaleIntegral
   isometryExtension --> localMartingaleIntegral
+  contract --> logContractCanonicalStrip
+  contractValue --> logContractCanonicalStrip
+  market --> logContractCanonicalStrip
+  pricingFunctional --> logContractCanonicalStrip
+  pricingMeasure --> logContractCanonicalStrip
+  carrMadan --> logContractCanonicalStrip
+  modelFreeVariance --> logContractCanonicalStrip
   market --> logOptimalNumeraireOnePeriod
   pricingMeasure --> logOptimalNumeraireOnePeriod
   marginalUtilityIsSdf --> logOptimalNumeraireOnePeriod
@@ -2948,6 +2961,13 @@ graph TD
   netExDividendValue --> contractExposureScenarioVersion
   quantile --> contractExposureScenarioVersion
   valueAtRisk --> contractExposureScenarioVersion
+  contract --> crossCurrencySettlementPrice
+  contractValue --> crossCurrencySettlementPrice
+  market --> crossCurrencySettlementPrice
+  pricingFunctional --> crossCurrencySettlementPrice
+  pricingMeasure --> crossCurrencySettlementPrice
+  cashflowExDividendNumeraire --> crossCurrencySettlementPrice
+  changeOfNumeraire --> crossCurrencySettlementPrice
   dcfDiscountDenominator --> dcfFundamentalContinuation
   dcfFundamentalDeflatedValue --> dcfFundamentalContinuation
   dcfFiniteContinuation --> dcfFundamentalContinuation
@@ -3211,6 +3231,16 @@ graph TD
   exDividendPrice --> nettingExposure
   market --> nettingExposure
   netExDividendValue --> nettingExposure
+  contract --> overnightCouponRollover
+  contractValue --> overnightCouponRollover
+  market --> overnightCouponRollover
+  pricingFunctional --> overnightCouponRollover
+  cashflowFixingSettlement --> overnightCouponRollover
+  zeroCouponBondPrice --> overnightCouponRollover
+  contract --> overnightPayerSwapParRate
+  market --> overnightPayerSwapParRate
+  pricingFunctional --> overnightPayerSwapParRate
+  cashflowFixingSettlement --> overnightPayerSwapParRate
   brownianMotion --> physicalMeasurePricing
   continuousDoleansExponential --> physicalMeasurePricing
   contract --> physicalMeasurePricing
@@ -4089,6 +4119,13 @@ graph TD
   localMartingaleIntegrator --> optionalDecompositionContinuous
   vectorIntegralClosed --> optionalDecompositionContinuous
   wealthProcessesEmery --> optionalDecompositionContinuous
+  blackScholesLaw --> overnightCapCanonicalBlack
+  contract --> overnightCapCanonicalBlack
+  market --> overnightCapCanonicalBlack
+  pricingFunctional --> overnightCapCanonicalBlack
+  standardNormalCdf --> overnightCapCanonicalBlack
+  bsCall --> overnightCapCanonicalBlack
+  cashflowFixingSettlement --> overnightCapCanonicalBlack
   compensator --> predictableDensity
   integralOperator --> predictableDensity
   localMartingale --> predictableDensity
@@ -4602,6 +4639,11 @@ graph TD
   localMartingaleIntegrator --> snellEnvelopeContinuous
   quadraticCovariation --> snellEnvelopeContinuous
   robustSnellAggregation --> snellEnvelopeContinuous
+  market --> spxVixNormalizedLogAsk
+  pricingFunctional --> spxVixNormalizedLogAsk
+  pricingMeasure --> spxVixNormalizedLogAsk
+  logContractCanonicalStrip --> spxVixNormalizedLogAsk
+  spxVixRationalBookCertificate --> spxVixNormalizedLogAsk
   compensator --> unboundedJumpSuperhedging
   densityProcess --> unboundedJumpSuperhedging
   emeryTopology --> unboundedJumpSuperhedging
@@ -7699,6 +7741,7 @@ graph TD
 | `thm:kyle-equilibrium-unique` Uniqueness of the Kyle equilibrium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-equilibrium-unique%22%20in%3Abody) |
 | `thm:kyle-permanent-impact-no-manipulation` Kyle's equilibrium slope, as a constant propagator, admits no price manipulation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-permanent-impact-no-manipulation%22%20in%3Abody) |
 | `thm:local-martingale-integral` The stochastic integral against a continuous local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-martingale-integral%22%20in%3Abody) |
+| `thm:log-contract-canonical-strip` A dated log settlement is priced by the canonical option strip | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-contract-canonical-strip%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
 | `thm:lower-bounded-price-interval` Price intervals for claims bounded below | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alower-bounded-price-interval%22%20in%3Abody) |
 | `thm:margrabe-numeraire` Margrabe's formula under the $S^2$-numéraire measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe-numeraire%22%20in%3Abody) |
@@ -7739,6 +7782,7 @@ graph TD
 | `thm:cashflow-cutoff-recursion` Cutoff valuation of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cutoff-recursion%22%20in%3Abody) |
 | `thm:comonotone-worst-case` The comonotone coupling is the worst case for expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-worst-case%22%20in%3Abody) |
 | `thm:contract-exposure-scenario-version` Scenario exposure is invariant across conditional pricing versions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontract-exposure-scenario-version%22%20in%3Abody) |
+| `thm:cross-currency-settlement-price` Value a cross-currency swap at the exchange rates of its settlements | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Across-currency-settlement-price%22%20in%3Abody) |
 | `thm:dcf-fundamental-continuation` The residual is the limit of expected continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-continuation%22%20in%3Abody) |
 | `thm:dcf-fundamental-recursion` Fundamental value satisfies the deflated pricing recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-recursion%22%20in%3Abody) |
 | `thm:dcf-schedule-ex-dividend` A DCF schedule with continuation as a market claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-schedule-ex-dividend%22%20in%3Abody) |
@@ -7777,6 +7821,8 @@ graph TD
 | `thm:market-risk-parity-centered-var` Risk parity equally allocates the centered VaR of a traded portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-risk-parity-centered-var%22%20in%3Abody) |
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
 | `thm:netting-exposure` Netting does not raise expected exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetting-exposure%22%20in%3Abody) |
+| `thm:overnight-coupon-rollover` Funding-matched overnight leg as a bond difference | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-coupon-rollover%22%20in%3Abody) |
+| `thm:overnight-payer-swap-par-rate` The overnight swap par rate uses actual coupon payments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-payer-swap-par-rate%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
@@ -7882,6 +7928,7 @@ graph TD
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
 | `thm:minimal-entropy-martingale-measure` The local martingale law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aminimal-entropy-martingale-measure%22%20in%3Abody) |
 | `thm:optional-decomposition-continuous` Optional decomposition in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-decomposition-continuous%22%20in%3Abody) |
+| `thm:overnight-cap-canonical-black` Accrual-clock Black price for a dated overnight caplet | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-cap-canonical-black%22%20in%3Abody) |
 | `thm:predictable-density` The predictable density of a process of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-density%22%20in%3Abody) |
 | `thm:predictable-projection` The predictable projection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-projection%22%20in%3Abody) |
 | `thm:special-semimartingale` Special semimartingales and their canonical decomposition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspecial-semimartingale%22%20in%3Abody) |
@@ -7925,6 +7972,7 @@ graph TD
 | `thm:second-ftap-jumps` The second fundamental theorem for prices with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-jumps%22%20in%3Abody) |
 | `thm:semimartingale-equation-stability` Stability of equations driven by semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-equation-stability%22%20in%3Abody) |
 | `thm:snell-envelope-continuous` The continuous Snell envelope and its attained martingale dual in Lᵖ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope-continuous%22%20in%3Abody) |
+| `thm:spx-vix-normalized-log-ask` The normalized log ask bounds the dated log claim in present-value units | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-normalized-log-ask%22%20in%3Abody) |
 | `thm:unbounded-jump-superhedging` Superhedging duality for prices with unbounded jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunbounded-jump-superhedging%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` The American put exercise boundary is continuous and strictly decreasing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |

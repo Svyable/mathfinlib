@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise"]
+names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise", "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable", "MathFinLib.Contracts.OvernightCoupon.growthPayoff", "MathFinLib.Contracts.OvernightCoupon.simplePayoff", "MathFinLib.Contracts.overnightPayoff", "MathFinLib.Contracts.currencyConvertedLeg"]
 
 [[class]]
 key = "linear"
@@ -150,22 +150,26 @@ n = 6
 id = "overnight-indexed-swap"
 name = "Overnight-indexed swap"
 class = "linear"
-pays = "(Π(1 + rⱼδⱼ) − 1 − Kδ) at Tᵢ"
-status = ["U"]
-library = ["MathFinLib.onEffectiveTime"]
-have = "`onEffectiveTime`"
-targets = "the compounded leg is worth P(0,Tᵢ₋₁) − P(0,Tᵢ) in every market (telescoping; no convexity term)"
-nodes = ["thm:forward-measure"]
+pays = "each period's compounded floating coupon less the fixed rate times its daycount, both paid on that period's specified settlement date"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightLeg"]
+library = ["MathFinLib.Market.price_overnightLeg_eq_bond_difference", "MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff"]
+have = "Par fixed rate is the actual floating leg divided by its payment annuity. End-paid contiguous coupons telescope to a bond difference if the reset rates match funding; later payments need not."
+targets = "calendar-based lookback, observation shift, and lockout"
+nodes = ["thm:overnight-coupon-rollover", "thm:overnight-payer-swap-par-rate"]
 
 [[contract]]
 n = 7
 id = "cross-currency-swap"
 name = "Cross-currency swap"
 class = "linear"
-pays = "domestic leg vs foreign leg converted at X_t"
-status = ["U"]
-targets = "in a two-currency market the foreign leg is worth X₀ times its foreign value"
-nodes = ["def:fx-forward"]
+pays = "signed foreign leg converted at each settlement's spot FX, less the signed domestic leg on its own schedule"
+status = ["W"]
+lean = ["MathFinLib.Contracts.crossCurrencySwap"]
+library = ["MathFinLib.Market.price_crossCurrencySwap", "MathFinLib.Market.IsPricingMeasure.inForeignCurrency"]
+have = "Domestic price equals valuation-date spot times foreign value under the foreign-account numéraire law, less the domestic leg. Using the exchange rate of the coupon fixing can give a different price."
+targets = "collateral currency and observed cross-currency basis"
+nodes = ["def:fx-forward", "thm:cross-currency-settlement-price"]
 
 [[contract]]
 n = 8
@@ -350,12 +354,13 @@ n = 22
 id = "log-contract"
 name = "Log contract"
 class = "european"
-pays = "log S_T"
-status = ["U"]
-library = ["MathFinLib.integral_logContract"]
-have = "`integral_logContract` (formula)"
+pays = "a × log(F / S_T) at maturity; changing F changes only cash"
+status = ["W"]
+lean = ["MathFinLib.Contracts.TerminalClaim.shortLog"]
+library = ["MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip", "MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog", "MathFinLib.integral_logContract"]
+have = "For a positive log-integrable asset and constant-rate funding, the canonical present value is the weighted put/call strip at the forward. The rational verifier compares its separate forward-unit quote after discounting."
 targets = "−2× log contract + a forward replicates variance on continuous paths (Neuberger)"
-nodes = ["thm:model-free-variance"]
+nodes = ["thm:log-contract-canonical-strip", "thm:spx-vix-normalized-log-ask"]
 
 [[contract]]
 n = 23
@@ -414,7 +419,8 @@ id = "basket-option"
 name = "Basket option"
 class = "multi-asset"
 pays = "(Σ wᵢSⁱ_T − K)⁺"
-status = ["E"]
+status = ["W"]
+lean = ["MathFinLib.Contracts.TerminalClaim.basketCall"]
 library = ["MathFinLib.basketMomentMatchPrice"]
 have = "`basketMomentMatchPrice`"
 targets = "comonotonic upper bound Σ wᵢC(Kᵢ) in every market, a joint with dependence"
@@ -705,8 +711,8 @@ name = "Compound option"
 class = "exercise"
 pays = "at T₁, elect to pay K₁ and receive a derivative's unpaid cashflows, or take its positive mark less K₁"
 status = ["W", "V"]
-lean = ["MathFinLib.Contracts.buyCashflowsAt"]
-library = ["MathFinLib.Market.isGreatest_cashflowPurchaseAt", "MathFinLib.Contracts.BlackScholes.compoundOption", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
+lean = ["MathFinLib.Contracts.buyCashflowsAt", "MathFinLib.Contracts.BlackScholes.compoundOption"]
+library = ["MathFinLib.Market.isGreatest_cashflowPurchaseAt", "MathFinLib.Contracts.BlackScholes.compoundOption_payoff_ae_eq_priceAt", "MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_callOnCall_of_isPricingMeasure"]
 have = "Physical purchase of an underlying payment stream at an informed election, valued from its cum-dividend mark. The Black–Scholes cash-settled call or put on a call or put has Geske's formula under every pricing measure with a constant dividend yield."
 targets = "cash-settled compound calls and puts in other models"
 nodes = ["thm:bs-call"]
@@ -1490,3 +1496,29 @@ library = ["MathFinLib.Market.laggedCancellationCostOf", "MathFinLib.Market.lagg
 have = "The actual branch uses the canonical swap schedule. The issuer minimizes discounted expected payments using only notice-date information; the worked costs are 4 under the lagged notice, 1 with the wrong payment cutoff, and 3 with effective-day hindsight."
 targets = "—"
 nodes = ["thm:cashflow-cancellation-notice-lag"]
+
+[[contract]]
+n = 117
+id = "compounded-overnight-cap"
+name = "Backward-looking compounded overnight cap"
+class = "rates"
+pays = "positive excess of each whole compounded coupon over daycount × strike, at settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightCap"]
+library = ["MathFinLib.Market.price_overnightCap_black", "MathFinLib.Market.price_overnightCap_sub_floor"]
+have = "The one-coupon Black price uses the accrual dates in its variance damping and the payment date in discounting; the annualized compounded-rate law is assumed, not inferred from the fixing schedule."
+targets = "calibrating the annualized compounded-rate law from correlated daily resets"
+nodes = ["thm:overnight-coupon-rollover", "thm:overnight-cap-canonical-black"]
+
+[[contract]]
+n = 118
+id = "compounded-overnight-floor"
+name = "Backward-looking compounded overnight floor"
+class = "rates"
+pays = "positive shortfall of each whole compounded coupon below daycount × strike, at settlement"
+status = ["W"]
+lean = ["MathFinLib.Contracts.overnightFloor"]
+library = ["MathFinLib.Market.price_overnightCap_sub_floor"]
+have = "At the same strike and settlement schedule, cap less floor is the compounded floating leg net of fixed coupons. This values the floor from the cap and the actual floating leg, under integrability."
+targets = "—"
+nodes = ["thm:overnight-coupon-rollover"]

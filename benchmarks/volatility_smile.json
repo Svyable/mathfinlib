@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-short-log-canonical-strip",
+      "name": "Canonical price of a short log contract from the option strip",
+      "description": "At the pricing forward, the actual dated short-log payoff has present value equal to its notional times the put and call strips weighted by inverse strike squared. This uses the same Market.price as the vanilla calls and puts.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.LogContractSettlement\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Market MeasureTheory Set\nopen scoped NNReal\n\nvariable {Ω : Type*} {m : MeasurableSpace Ω} {M : Market Unit Ω} {Q : Measure Ω}\n  {r F : ℝ} {T : ℝ≥0}\n\ntheorem checked_price_shortLog_eq_strip (hQ : M.IsPricingMeasure T Q)\n    (hN : M.IsMoneyMarket r) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x)\n    (hF : ∫ x, M.asset () T x ∂Q = F)\n    (hlog : Integrable (fun x ↦ Real.log (M.asset () T x)) Q) (notional : ℝ) :\n    M.price Q (TerminalClaim.shortLog T F notional) =\n      notional * ((∫ K in Ioc 0 F, M.price Q (europeanPut K T) / K ^ 2) +\n        ∫ K in Ioi F, M.price Q (europeanCall K T) / K ^ 2) :=\n  MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip hQ hN hpos hF hlog notional\n"
+      },
+      "metadata": {
+        "reference": "P. Carr and D. Madan, Towards a theory of volatility trading (1998), option-strip replication.",
+        "citations": [{"key": "CarrMadan1998"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Positive log-integrable terminal asset, its actual forward, and constant-rate funding. Uses the full strip rather than inferring the log price from finitely many calls. Prices the log settlement, not realized variance along an arbitrary jump path."
+      }
+    },
+    {
       "id": "mf-rational-spx-vix-quote-verifier",
       "name": "Exact rational SPX/VIX quote incompatibility certificate",
       "description": "The executable checker bounds the cost of two three-strike call butterflies, a separate scaled terminal negative-log position less its chord, and the settlement discrepancy reserve. If the strict comparison rejects the book, no joint law with the stated first and terminal SPX, model VIX, and settlement marginals can match those quotes, forward, and settlement error bound.",

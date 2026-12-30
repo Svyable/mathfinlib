@@ -2,14 +2,14 @@
 
 ``docs/contracts.toml`` lists the contracts the library's formalization is organized around
 (``docs/specs/2026-12-04-contract-atlas-design.md``), in eleven classes by the structure of what
-they pay. Each row says whether the payoff language writes the contract today, which ``Contract``
-or ``Payoff`` definitions write it, what the library already proves about it, the theorems it
-should hold, and the blueprint nodes it hangs from.
+they pay. Each row says whether the library writes the contract today, which ``Contract``,
+``Payoff`` or ``TerminalClaim`` definitions write it, what the library already proves about it,
+the theorems it should hold, and its blueprint nodes.
 
 This module holds the atlas to the sources and reads the contract × family matrix off the
 declaration index:
 
-* ``check`` — every row is well formed; every ``Contract``- or ``Payoff``-valued definition in
+* ``check`` — every row is well formed; every named contract, payoff or terminal claim in
   ``MathFinLib/`` sits in a row (``lean``) or in the list of payoff helpers; every name a row cites
   exists; every node label is a proved node, a frontier node, or marked ``new:``.
 * ``matrix`` — for each row, the theorems whose statement names one of its definitions together
@@ -41,7 +41,7 @@ BLUEPRINT = ROOT / "MathFinLib" / "Blueprint.lean"
 FRONTIER = ROOT / "docs" / "blueprint_frontier.toml"
 
 STATUSES = {
-    "W": "written as a Contract or Payoff definition",
+    "W": "written as a Contract, Payoff or TerminalClaim definition",
     "E": "expressible now with the existing constructors",
     "U": "expressible once the reading is an observed underlying tied by a model bundle",
     "V": "needs a value node (a payoff of prices at a date)",
@@ -118,8 +118,11 @@ def _signature(lines: list[str], start: int, head: str) -> str:
         text = lines[i]
 
 
+_WRITTEN_CODOMAIN = re.compile(r"(?:(?:MathFinLib\.)?Contracts\.)?(Contract|Payoff|TerminalClaim)\b")
+
+
 def _file_contract_defs(path: Path) -> dict[str, str]:
-    """The `def`s and `abbrev`s of one file whose final codomain is `Contract …` or `Payoff …`."""
+    """The public definitions of one file whose final codomain is a supported cashflow type."""
     stack: list[tuple[str, list[str]]] = []
     lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
     out: dict[str, str] = {}
@@ -147,7 +150,7 @@ def _file_contract_defs(path: Path) -> dict[str, str]:
             continue
         name = m.group("name")
         sig = _signature(lines, n, line[m.end("name"):])
-        if not re.match(r"(Contract|Payoff)\b", _codomain(sig)):
+        if not _WRITTEN_CODOMAIN.match(_codomain(sig)):
             continue
         if name.startswith("_root_."):
             full = name[len("_root_."):]
@@ -160,7 +163,7 @@ def _file_contract_defs(path: Path) -> dict[str, str]:
 
 @cache
 def contract_defs() -> dict[str, str]:
-    """Every public `Contract`- or `Payoff`-valued definition in `MathFinLib/`, with its file."""
+    """Every named contract, payoff or terminal claim in `MathFinLib/`, with its file."""
     out: dict[str, str] = {}
     for path in library.modules(aggregators=False):
         out.update(_file_contract_defs(path))
@@ -212,8 +215,8 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
             problems.append(f"row {n}: status W and a non-empty `lean` go together")
         for name in lean:
             if name not in defs:
-                problems.append(f"row {n} names {name}, which is not a Contract or Payoff "
-                                "definition in MathFinLib/")
+                problems.append(f"row {n} names {name}, which is not a Contract, Payoff or "
+                                "TerminalClaim definition in MathFinLib/")
             if name in written:
                 problems.append(f"{name} is in rows {written[name]} and {n}")
             written[name] = n
@@ -234,7 +237,8 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
     helpers = atlas["helpers"]
     for name in helpers:
         if name not in defs:
-            problems.append(f"the helper {name} is not a Contract or Payoff definition in MathFinLib/")
+            problems.append(f"the helper {name} is not a Contract, Payoff or "
+                            "TerminalClaim definition in MathFinLib/")
         if name in written:
             problems.append(f"{name} is both a helper and in row {written[name]}")
     for name, path in sorted(defs.items()):

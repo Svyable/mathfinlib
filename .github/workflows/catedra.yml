@@ -30,11 +30,11 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "a record id or #<issue> (default: the least-attempted item)"
+        description: "a catalogue id or explicitly assigned #<issue> (default: least attempted)"
         required: false
         default: ""
       chairs:
-        description: "chairs to pick for, in order of preference"
+        description: "ordered subset of prover,formalizer,referee,builder (never overrides eligibility)"
         required: false
         default: "prover,formalizer"
       max_turns:
@@ -135,9 +135,18 @@ jobs:
           echo "$ITEM" > "$RUNNER_TEMP/item.json"
           CHAIR=$(jq -er .chair "$RUNNER_TEMP/item.json")
           python3 -m tools.verify.catedra brief "$RUNNER_TEMP/item.json" --model "$MODEL" > "$RUNNER_TEMP/brief.md"
+          tools="Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)"
+          deny=()
+          if [[ "$CHAIR" == referee ]]; then
+            # The catalogue brief is self-contained. Do not expose the issue thread, prior
+            # reports, node prose or the Formalizer's note to the independent reviewer.
+            unset GH_TOKEN ITEM
+            tools="Read,Grep,Glob,Write,WebFetch"
+            deny=(--disallowedTools "Bash" "Read(./docs/**)" "Read(./MathFinLibFrontier/**)" "Read(./.git/**)")
+          fi
           claude -p "$(cat "$RUNNER_TEMP/brief.md")" --agent "$CHAIR" --model "$MODEL" \
             --max-turns "$TURNS" --permission-mode acceptEdits \
-            --allowedTools "Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)" \
+            --allowedTools "$tools" "${deny[@]}" \
             --output-format json > "$RUNNER_TEMP/result.json" || echo "the chair exited with $?"
       - name: Collect only the public handoff, not the transcript
         run: |

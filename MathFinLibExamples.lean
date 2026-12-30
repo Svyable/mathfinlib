@@ -56,6 +56,7 @@ public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscountedBrownianReward
 public import MathFinLibExamples.Applications.DiscountedConsumptionChoice
+public import MathFinLibExamples.Applications.DiscreteDCF
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DistortionReinsurance
 public import MathFinLibExamples.Applications.DividendStream
@@ -92,6 +93,7 @@ public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
+public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.InstalmentCall
@@ -330,6 +332,7 @@ Each application states what the library supplies and what it does not.
   stationary equation of a discounted Brownian reward is unique, is explicit and is its value.
 * `Applications.DiscountedConsumptionChoice`: computes a funded two-date log-utility optimum
   for a household with a savings account in an incomplete market.
+* `Applications.DiscreteDCF` values a growing perpetuity and computes the WACC at 50% debt.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
@@ -410,6 +413,8 @@ Each application states what the library supplies and what it does not.
   not bounded below.
 * `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
+* `Applications.IndexTilt`: the distribution of the original real-rate driver increments
+  after tilting by the inflation index.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.InstalmentCall`: a call paid in two instalments, the second optional.

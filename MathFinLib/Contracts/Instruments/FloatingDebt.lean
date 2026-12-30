@@ -107,7 +107,8 @@ noncomputable def floatingRateNote (S : FloatingDebtSchedule) (index : ℕ → �
 
 /-- The coupon reads only the reset date; the scheduled repayment reads no observation. -/
 @[simp] theorem obsList_floatingRatePayment (S : FloatingDebtSchedule) (index : ℕ → ι)
-    (spread : ℝ) (i : ℕ) : (floatingRatePayment S index spread i).obsList = [(index i, S.date i)] := by
+    (spread : ℝ) (i : ℕ) :
+    (floatingRatePayment S index spread i).obsList = [(index i, S.date i)] := by
   simp [floatingRatePayment, floatingRateCoupon, Payoff.obsList]
 
 /-- The coupon and scheduled principal legs separately recover the same pathwise value. -/

@@ -138,7 +138,8 @@ theorem price_yoyInflationCap (c : ℕ → InflationFixing ι) (K : ℝ) (n : �
     (hG : ∀ i < n, Integrable (fun ω ↦ M.deflator (c i).payment ω *
       M.asset (c i).index (c i).fixing ω) Q) :
     M.price Q (yoyInflationCap c K n) = ∑ i ∈ Finset.range n,
-      ∫ ω, M.deflator (c i).payment ω * max (M.asset (c i).index (c i).fixing ω - (1 + K)) 0 ∂Q := by
+      ∫ ω, M.deflator (c i).payment ω *
+        max (M.asset (c i).index (c i).fixing ω - (1 + K)) 0 ∂Q := by
   rw [yoyInflationCap, price_contract, Contract.value_payFlows _ _ _ _ _ _
     (fun i hi ↦ integrable_yoyCall M Q (c i) K (hD i hi) (hG i hi))]
   simp only [Contract.value_pay, Payoff.eval, InflationFixing.observation, scenarioAt]
@@ -149,7 +150,8 @@ theorem price_yoyInflationFloor (c : ℕ → InflationFixing ι) (K : ℝ) (n : 
     (hG : ∀ i < n, Integrable (fun ω ↦ M.deflator (c i).payment ω *
       M.asset (c i).index (c i).fixing ω) Q) :
     M.price Q (yoyInflationFloor c K n) = ∑ i ∈ Finset.range n,
-      ∫ ω, M.deflator (c i).payment ω * max ((1 + K) - M.asset (c i).index (c i).fixing ω) 0 ∂Q := by
+      ∫ ω, M.deflator (c i).payment ω *
+        max ((1 + K) - M.asset (c i).index (c i).fixing ω) 0 ∂Q := by
   rw [yoyInflationFloor, price_contract, Contract.value_payFlows _ _ _ _ _ _
     (fun i hi ↦ integrable_yoyPut M Q (c i) K (hD i hi) (hG i hi))]
   simp only [Contract.value_pay, Payoff.eval, InflationFixing.observation, scenarioAt]

@@ -19,7 +19,7 @@ horizon and the deflated payments are integrable.
 
 ## Main results
 
-* `valueOf_overnightObservationLeg`: the cashflow integral for a mixed schedule of observation rules.
+* `valueOf_overnightObservationLeg`: the cashflow integral for a mix of observation rules.
 * `Market.cashflowValueInputs_overnightObservationLeg`: dynamic valuation inputs from the
   fixing-date bounds and integrability of the individual deflated payments.
 * `Market.price_overnightObservationShift_of_rollover`: the earlier funding-account ratio is
@@ -35,7 +35,7 @@ on the coupon's accrual dates.
 
 ## References
 
-* [A. Lyashenko and F. Mercurio, *Looking forward to backward-looking rates*][LyashenkoMercurio2019].
+* [Lyashenko and Mercurio, *Looking forward to backward-looking rates*][LyashenkoMercurio2019].
 
 ## Tags
 

@@ -154,6 +154,10 @@ public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StructuredSettlement
 public import MathFinLibExamples.Applications.ResetOptions
 public import MathFinLibExamples.Applications.TargetRedemption
+public import MathFinLibExamples.Applications.DiscreteLookbackMonitoring
+public import MathFinLibExamples.Applications.GridBarrierRedemption
+public import MathFinLibExamples.Applications.MinimumOfftake
+public import MathFinLibExamples.Applications.TollingBreakEven
 public import MathFinLibExamples.Applications.FundedNoteQuotes
 public import MathFinLibExamples.Applications.SettlementLag
 public import MathFinLibExamples.Applications.SpxVixPositiveDebits

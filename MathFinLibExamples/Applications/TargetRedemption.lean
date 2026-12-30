@@ -198,7 +198,7 @@ private theorem rebate_price : market.price law terms.overshootLeg = 1 / 12 := b
 makes the one-state overshoot of two cost `1/12` at issue. -/
 theorem prices : market.price law terms.clippedNote = 16 / 3 ∧
     market.price law terms.fullNote = 65 / 12 := by
-  have h := (pricingLaw (terms.date terms.earlyCount)).price_targetRedemption_full_sub_clipped
+  have h := Market.price_targetRedemption_full_sub_clipped (M := market) (Q := law)
     terms Integrable.of_finite Integrable.of_finite
   rw [clipped_price, rebate_price] at h
   exact ⟨clipped_price, by linarith⟩

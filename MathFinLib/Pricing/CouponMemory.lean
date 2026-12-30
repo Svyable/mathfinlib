@@ -64,8 +64,8 @@ theorem remainingPV_eq_zero_of_firstAbove {ι : Type*} (p : CouponMemory ι)
     · simp [E, not_lt_of_ge (ht hj)]
     · simp [p.eval_earlyPayoff_eq_zero_of_firstAbove hk (lt_of_not_ge hj)]
   constructor
-  · simp [expiringNote, Contract.pathPV_both, Contract.pathPV_pay, hear, eval_expiringMaturityPayoff,
-      hs]
+  · simp [expiringNote, Contract.pathPV_both, Contract.pathPV_pay, hear,
+      eval_expiringMaturityPayoff, hs]
   · simp [guaranteedNote, Contract.pathPV_both, Contract.pathPV_pay, hear,
       eval_guaranteedMaturityPayoff, hs]
 
@@ -92,7 +92,8 @@ theorem price_guaranteedCouponMemory_sub_expiring (p : CouponMemory ι)
   simp only [Market.cashflowPV, HasCashflows.pathPV_contract,
     p.pathPV_guaranteedNote_eq_expiringNote_add, add_sub_cancel_left]
   have he : (∀ j < p.earlyCount, scenarioAt M.asset ω p.underlying (p.date j) < p.callBarrier) ↔
-      (∀ j < p.earlyCount, M.asset p.underlying (p.date j) ω < p.callBarrier) := by simp [scenarioAt]
+      (∀ j < p.earlyCount, M.asset p.underlying (p.date j) ω < p.callBarrier) := by
+    simp [scenarioAt]
   by_cases hs : ∀ j < p.earlyCount, M.asset p.underlying (p.date j) ω < p.callBarrier
   · simp only [ite_eq_left hs, ite_eq_left (he.mpr hs)]
   · simp only [ite_eq_right hs, ite_eq_right (mt he.mp hs)]

@@ -59,17 +59,19 @@ private theorem integrable_discountedBasketHit (names : Finset ι) (k : ℕ) (u 
 /-- The terminal digital has an integrable deflated payment if the maturity deflator is
 integrable. -/
 theorem integrable_basketDefaultDigital (names : Finset ι) (k : ℕ) (T : ℝ≥0)
-    (hD : Integrable (M.deflator T) Q) : Integrable (M.cashflowPV (CreditBasket.digital names k T)) Q := by
+    (hD : Integrable (M.deflator T) Q) :
+    Integrable (M.cashflowPV (CreditBasket.digital names k T)) Q := by
   change Integrable (fun ω ↦ (CreditBasket.digital names k T).pathPV
     (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) Q
   simp only [CreditBasket.digital, Contract.pathPV_pay]
   exact M.integrable_discountedBasketHit names k T T hD
 
-/-- The terminal digital prices the tail of the basket count at the settlement date. -/
-theorem price_basketDefaultDigital (names : Finset ι) (k : ℕ) (T : ℝ≥0)
-    (_hQ : M.IsPricingMeasure T Q) (_hD : Integrable (M.deflator T) Q) :
+/-- Valuation of the terminal count event under the supplied law. Its interpretation as a
+price uses a pricing measure and `integrable_basketDefaultDigital`. -/
+theorem price_basketDefaultDigital (names : Finset ι) (k : ℕ) (T : ℝ≥0) :
     M.price Q (CreditBasket.digital names k T) = ∫ ω,
-      (if k ≤ CreditBasket.defaultCount names (scenarioAt M.asset ω) T then M.deflator T ω else 0) ∂Q := by
+      (if k ≤ CreditBasket.defaultCount names (scenarioAt M.asset ω) T
+        then M.deflator T ω else 0) ∂Q := by
   rw [CreditBasket.digital, price_contract, Contract.value_pay]
   simp only [CreditBasket.eval_hit, mul_ite, mul_one, mul_zero]
 
@@ -99,7 +101,6 @@ theorem integrable_kthDefaultSwap (c : KthDefaultSwap ι)
 crossing event is tested against both endpoints even if several names default in that period.
 Only the deflator at the actual settlement date multiplies that period's net payment. -/
 theorem price_kthDefaultSwap (c : KthDefaultSwap ι)
-    (_hQ : M.IsPricingMeasure (c.date c.periods) Q)
     (hD : ∀ j < c.periods, Integrable (M.deflator (c.date (j + 1))) Q)
     (hs : ∀ ω, Monotone (CreditBasket.defaultCount c.names (scenarioAt M.asset ω))) :
     M.price Q c.buyer = ∑ j ∈ Finset.range c.periods, ∫ ω,

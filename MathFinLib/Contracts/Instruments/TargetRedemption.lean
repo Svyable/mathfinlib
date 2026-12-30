@@ -109,7 +109,7 @@ noncomputable def clippedNote : Contract ι :=
 noncomputable def fullNote : Contract ι :=
   payFlows p.date (fun k ↦ .add (p.fullCoupon k) (p.principalPayoff k)) (p.earlyCount + 1)
 
-/-- The extra coupon paid by the full note, dated at first attainment if it is a strict overshoot. -/
+/-- The extra coupon on the first attainment date, if it strictly overshoots the target. -/
 noncomputable def overshootLeg : Contract ι :=
   payFlows p.date p.overshootPayoff (p.earlyCount + 1)
 

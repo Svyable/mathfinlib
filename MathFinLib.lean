@@ -722,6 +722,8 @@ public import MathFinLib.Contracts.Core
 public import MathFinLib.Contracts.Adapted
 public import MathFinLib.Contracts.Instruments.Options
 public import MathFinLib.Contracts.Instruments.StructuredNotes
+public import MathFinLib.Contracts.Instruments.GridEquity
+public import MathFinLib.Contracts.Instruments.PhysicalOfftake
 public import MathFinLib.Contracts.Instruments.ResetOptions
 public import MathFinLib.Contracts.Instruments.DelayedSettlement
 public import MathFinLib.Contracts.StaticHedge
@@ -963,6 +965,8 @@ public import MathFinLib.Pricing.RevealedMarketNotIntegrable
 public import MathFinLib.Pricing.RevealedMarketGains
 public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StructuredNotes
+public import MathFinLib.Pricing.GridEquity
+public import MathFinLib.Pricing.PhysicalOfftake
 public import MathFinLib.Pricing.CashSettlement
 public import MathFinLib.Pricing.FloatingDebt
 public import MathFinLib.Pricing.ForwardRateAgreements

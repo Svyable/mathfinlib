@@ -284,7 +284,8 @@ theorem price_inverseFloatingRateNote (fixedRate : ℝ) (gearing : ℝ≥0)
   have : IsProbabilityMeasure Q := hQ.isProb
   have hint (i : ℕ) (hi : i < S.periods) : Integrable (fun ω ↦
       M.deflator (S.date (i + 1)) ω *
-        (inverseFloatingRatePayment S index fixedRate gearing i).eval (scenarioAt M.asset ω)) Q := by
+        (inverseFloatingRatePayment S index fixedRate gearing i).eval
+          (scenarioAt M.asset ω)) Q := by
     have hnet : Integrable (fun ω ↦ M.deflator (S.date (i + 1)) ω *
         (fixedRate - (gearing : ℝ) * M.asset (index i) (S.date i) ω)) Q :=
       (((hD i hi).mul_const fixedRate).sub ((hL i hi).const_mul (gearing : ℝ))).congr

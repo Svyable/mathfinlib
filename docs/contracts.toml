@@ -49,6 +49,7 @@ names = [
   "MathFinLib.Contracts.TargetRedemption.clippedCoupon", "MathFinLib.Contracts.TargetRedemption.fullCoupon",
   "MathFinLib.Contracts.TargetRedemption.overshootPayoff", "MathFinLib.Contracts.TargetRedemption.principalPayoff",
   "MathFinLib.Contracts.TargetRedemption.overshootLeg",
+  "MathFinLib.Contracts.Payoff.obsMin", "MathFinLib.Contracts.ConversionTolling.grossMargin",
 ]
 
 [[class]]
@@ -572,11 +573,11 @@ id = "discretely-monitored-barrier"
 name = "Discretely monitored barrier (up or down, in or out)"
 class = "discrete-path"
 pays = "f·1{max_k S_{t_k} ≥ B}, …"
-status = ["W", "E"]
-lean = ["MathFinLib.Contracts.upAndIn", "MathFinLib.Contracts.upAndInPayoff", "MathFinLib.Contracts.upAndOut", "MathFinLib.Contracts.upAndOutPayoff"]
-library = ["MathFinLib.Contracts.Binomial.price_upAndIn_market", "MathFinLib.Contracts.upAndIn_add_upAndOut_equiv", "MathFinLib.Contracts.value_upAndIn_add_upAndOut", "MathFinLib.knockIn_add_knockOut_eq_vanilla", "MathFinLib.bgkDownOutCall"]
-have = "`price_upAndIn_market`, `upAndIn_add_upAndOut_equiv` (static), `value_upAndIn_add_upAndOut`, `knockIn_add_knockOut_eq_vanilla` (on Ω), `bgkDownOutCall`"
-targets = "the down barriers as contracts; the BGK shift as a limit theorem"
+status = ["W"]
+lean = ["MathFinLib.Contracts.upAndIn", "MathFinLib.Contracts.upAndInPayoff", "MathFinLib.Contracts.upAndOut", "MathFinLib.Contracts.upAndOutPayoff", "MathFinLib.Contracts.downAndIn", "MathFinLib.Contracts.downAndInPayoff", "MathFinLib.Contracts.downAndOut"]
+library = ["MathFinLib.Contracts.Binomial.price_upAndIn_market", "MathFinLib.Contracts.upAndIn_add_upAndOut_equiv", "MathFinLib.Contracts.value_upAndIn_add_upAndOut", "MathFinLib.Contracts.downAndIn_add_downAndOut_equiv", "MathFinLib.knockIn_add_knockOut_eq_vanilla", "MathFinLib.bgkDownOutCall"]
+have = "Both directions have complementary in and out legs, including touches at the barrier. The binomial price theorem applies to the up-and-in leg."
+targets = "the BGK shift as a limit theorem"
 nodes = ["thm:binomial-knock-in-market", "thm:binomial-barrier-reflection", "thm:static-parity"]
 
 [[contract]]
@@ -584,11 +585,12 @@ n = 37
 id = "discrete-lookback"
 name = "Discrete lookback"
 class = "discrete-path"
-pays = "(max_k S_{t_k} − K)⁺"
-status = ["E"]
-library = ["MathFinLib.lookback_payoff_ge_vanilla"]
-have = "`lookback_payoff_ge_vanilla` (on ℝ)"
-targets = "lookback ≥ vanilla in every market"
+pays = "(max_k S_{t_k} − K)⁺ on a finite grid including maturity"
+status = ["W"]
+lean = ["MathFinLib.Contracts.discreteLookbackCall"]
+library = ["MathFinLib.Market.price_discreteLookbackCall_mono", "MathFinLib.Market.price_europeanCall_le_discreteLookbackCall"]
+have = "Monitoring a larger grid cannot decrease the integrable call price. Monitoring only maturity gives the European call."
+targets = "a price formula for specified multitime laws"
 
 [[contract]]
 n = 38
@@ -607,9 +609,12 @@ n = 39
 id = "barrier-reverse-convertible"
 name = "Barrier reverse convertible"
 class = "discrete-path"
-pays = "coupon + 1 − (1/K)(K − S_T)⁺·1{min_k S_{t_k} ≤ B}"
-status = ["E"]
-targets = "= bond − down-and-in put (parity)"
+pays = "face plus coupon less a terminal put loss activated by any monitored observation at or below B"
+status = ["W"]
+lean = ["MathFinLib.Contracts.barrierReverseConvertible"]
+library = ["MathFinLib.Market.price_barrierReverseConvertible", "MathFinLib.Market.price_reverseConvertible_le_barrierReverseConvertible"]
+have = "The price is that of the funded cash payment less the activated put; restricting the loss cannot lower the note's value."
+targets = "a model-specific price from the joint law of the monitoring fixings and the terminal spot"
 nodes = ["thm:static-parity"]
 
 [[contract]]
@@ -620,7 +625,7 @@ class = "discrete-path"
 pays = "nonnegative coupons up to a cumulative target; principal at first attainment or maturity"
 status = ["W"]
 lean = ["MathFinLib.Contracts.TargetRedemption.clippedNote"]
-library = ["MathFinLib.Market.IsPricingMeasure.price_targetRedemption_full_sub_clipped", "MathFinLib.Market.IsPricingMeasure.price_targetRedemption_clipped_le_full"]
+library = ["MathFinLib.Market.price_targetRedemption_full_sub_clipped", "MathFinLib.Market.price_targetRedemption_clipped_le_full"]
 have = "Total coupons are the smaller of raw accrual and the target. The price is at most the full-coupon note price under the same law and discount factors."
 targets = "—"
 
@@ -1623,7 +1628,7 @@ pays = "eligible coupons release arrears; an autocall pays par and coupons due; 
 status = ["W"]
 lean = ["MathFinLib.Contracts.CouponMemory.expiringNote"]
 library = ["MathFinLib.Market.price_expiringCouponMemory_of_ae_all_eligible"]
-have = "No missed coupons and no call recover the price of fixed coupons plus par. A call leaves no later nonzero payment."
+have = "No missed coupons and no call recover the price of fixed coupons plus par. On an increasing schedule a call leaves no later nonzero payment."
 targets = "—"
 
 [[contract]]
@@ -1659,7 +1664,7 @@ pays = "each clipped return on its own payment date"
 status = ["W"]
 lean = ["MathFinLib.Contracts.resetCouponStrip"]
 library = ["MathFinLib.Market.price_resetCouponStrip", "MathFinLib.Market.price_resetCouponStrip_sub_unfloored"]
-have = "A separately settled strip prices compared with a maturity-settled strip by changing the discount factor on each actual coupon."
+have = "Settlement dates change the discount on each coupon. The dynamic valuation theorem requires each observation no later than its payment date."
 targets = "—"
 
 [[contract]]
@@ -1718,7 +1723,7 @@ class = "discrete-path"
 pays = "each full nonnegative coupon through first attainment; principal at attainment or maturity"
 status = ["W"]
 lean = ["MathFinLib.Contracts.TargetRedemption.fullNote"]
-library = ["MathFinLib.Market.IsPricingMeasure.price_targetRedemption_full_sub_clipped", "MathFinLib.Market.IsPricingMeasure.price_targetRedemption_spread_eq_integral"]
+library = ["MathFinLib.Market.price_targetRedemption_full_sub_clipped", "MathFinLib.Market.price_targetRedemption_spread_eq_integral"]
 have = "Relative to the clipped note, its premium prices only the overshoot at the date when it is paid. Exact attainment has no overshoot."
 targets = "—"
 
@@ -1727,9 +1732,33 @@ n = 131
 id = "terminal-basket-default-digital"
 name = "Terminal digital on a basket default count"
 class = "credit"
-pays = "one at maturity if the observed default count reaches the chosen rank by maturity"
+pays = "one at maturity if the observed count at maturity is at least the chosen rank"
 status = ["W"]
 lean = ["MathFinLib.Contracts.CreditBasket.digital"]
 library = ["MathFinLib.Market.price_basketDefaultDigital"]
-have = "The price uses the terminal joint tail and the maturity deflator. It has no running spread and does not pay at an earlier crossing."
+have = "The value uses the terminal joint count event and the maturity deflator. Reading it as a rank reached by maturity requires absorbing default statuses."
 targets = "—"
+
+[[contract]]
+n = 132
+id = "minimum-offtake"
+name = "Minimum take-or-pay offtake with no make-up right"
+class = "european"
+pays = "fixed unit price times the greater of the delivered volume and the contractual minimum"
+status = ["W"]
+lean = ["MathFinLib.Contracts.MinimumOfftake.contract", "MathFinLib.Contracts.MinimumOfftake.meteredPurchase", "MathFinLib.Contracts.MinimumOfftake.shortfallTopUp"]
+library = ["MathFinLib.Contracts.MinimumOfftake.value_contract", "MathFinLib.Market.price_minimumOfftake"]
+have = "Value splits between delivered units and a cash top-up for the shortfall. The metering feed can be supplied separately from traded assets."
+targets = "multi-period carry-forward and make-up delivery rights"
+
+[[contract]]
+n = 133
+id = "conversion-tolling"
+name = "Single-decision commodity conversion tolling"
+class = "multi-asset"
+pays = "positive part of converted output quote less input quote and conversion fee"
+status = ["W"]
+lean = ["MathFinLib.Contracts.ConversionTolling.contract"]
+library = ["MathFinLib.Market.price_conversionTolling_fee_saving"]
+have = "If no gross margin lies inside the fee interval, a fee reduction buys its difference times a settlement digital under the supplied pricing law."
+targets = "optimal timing and operational constraints"

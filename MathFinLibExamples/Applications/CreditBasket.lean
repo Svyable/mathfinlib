@@ -178,7 +178,7 @@ theorem off_grid_jump_past_rank_cashflows :
 /-- Equal individual marginals do not determine the second-to-default swap price. -/
 theorem swap_price (common : Bool) : (market common).price FairCoin.law terms.buyer =
     if common then 1 else -6 := by
-  rw [(market common).price_kthDefaultSwap terms (priceLaw common _) (fun _ _ ↦ Integrable.of_finite)
+  rw [(market common).price_kthDefaultSwap terms (fun _ _ ↦ Integrable.of_finite)
     (count_mono common)]
   have hU : FairCoin.law.real ({false, true} : Set Bool) = 1 := by
     rw [show ({false, true} : Set Bool) = Set.univ from by
@@ -190,7 +190,7 @@ theorem swap_price (common : Bool) : (market common).price FairCoin.law terms.bu
 theorem digital_price (common : Bool) :
     (market common).price FairCoin.law (Contracts.CreditBasket.digital terms.names terms.rank 3) =
       if common then 1 / 2 else 0 := by
-  rw [(market common).price_basketDefaultDigital _ _ _ (priceLaw common 3) Integrable.of_finite,
+  rw [(market common).price_basketDefaultDigital,
     FairCoin.integral_eq]
   cases common <;> norm_num [terms, deflator_eq, count_eq]
 

@@ -20,11 +20,11 @@ valid in markets with stochastic discounting correlated with the coupon.
 
 * `Market.integrable_targetRedemptionOvershoot`: integrability of the rebate follows from the
   two note inputs.
-* `Market.IsPricingMeasure.price_targetRedemption_full_sub_clipped`: the difference is the
+* `Market.price_targetRedemption_full_sub_clipped`: the difference is the
   market price of the overshoot leg.
-* `Market.IsPricingMeasure.price_targetRedemption_spread_eq_integral`: the explicit deflated
+* `Market.price_targetRedemption_spread_eq_integral`: the explicit deflated
   coupon-spread formula.
-* `Market.IsPricingMeasure.price_targetRedemption_clipped_le_full`: the clipped note cannot
+* `Market.price_targetRedemption_clipped_le_full`: the clipped note cannot
   cost more than the full-coupon note.
 
 ## References
@@ -60,11 +60,9 @@ theorem integrable_targetRedemptionOvershoot (p : TargetRedemption ι)
   change M.cashflowPV p.fullNote ω - M.cashflowPV p.clippedNote ω = _
   rw [cashflowPV_targetRedemption_full_eq, add_sub_cancel_left]
 
-namespace IsPricingMeasure
-
-/-- Pricing parity under a market law valid through the last coupon date. -/
+/-- The two notes' value difference comes from the deflated overshoot. To interpret the values
+as prices, take a pricing measure through the last coupon date. -/
 theorem price_targetRedemption_full_sub_clipped (p : TargetRedemption ι)
-    (_hQ : M.IsPricingMeasure (p.date p.earlyCount) Q)
     (hF : Integrable (M.cashflowPV p.fullNote) Q)
     (hC : Integrable (M.cashflowPV p.clippedNote) Q) :
     M.price Q p.fullNote - M.price Q p.clippedNote = M.price Q p.overshootLeg := by
@@ -76,7 +74,6 @@ theorem price_targetRedemption_full_sub_clipped (p : TargetRedemption ι)
 /-- Deflate the overshoot on the index where the cumulative coupon first crosses the target.
 All other terms in the schedule vanish, including a coupon that lands exactly on target. -/
 theorem price_targetRedemption_spread_eq_integral (p : TargetRedemption ι)
-    (hQ : M.IsPricingMeasure (p.date p.earlyCount) Q)
     (hF : Integrable (M.cashflowPV p.fullNote) Q)
     (hC : Integrable (M.cashflowPV p.clippedNote) Q) :
     M.price Q p.fullNote - M.price Q p.clippedNote =
@@ -84,17 +81,16 @@ theorem price_targetRedemption_spread_eq_integral (p : TargetRedemption ι)
         (if (p.accruedPayoff k).eval (scenarioAt M.asset ω) < p.target ∧
           p.target < (p.accruedPayoff (k + 1)).eval (scenarioAt M.asset ω)
         then (p.accruedPayoff (k + 1)).eval (scenarioAt M.asset ω) - p.target else 0) ∂Q := by
-  rw [price_targetRedemption_full_sub_clipped p hQ hF hC, price_eq_integral_cashflowPV]
+  rw [price_targetRedemption_full_sub_clipped p hF hC, price_eq_integral_cashflowPV]
   simp only [cashflowPV, HasCashflows.pathPV_contract, TargetRedemption.overshootLeg,
     pathPV_payFlows, p.eval_overshootPayoff]
 
 /-- Same principal and a nonnegative rebate imply the full note is never cheaper. -/
 theorem price_targetRedemption_clipped_le_full (p : TargetRedemption ι)
-    (hQ : M.IsPricingMeasure (p.date p.earlyCount) Q)
     (hF : Integrable (M.cashflowPV p.fullNote) Q)
     (hC : Integrable (M.cashflowPV p.clippedNote) Q) :
     M.price Q p.clippedNote ≤ M.price Q p.fullNote := by
-  rw [← sub_nonneg, price_targetRedemption_full_sub_clipped p hQ hF hC,
+  rw [← sub_nonneg, price_targetRedemption_full_sub_clipped p hF hC,
     price_eq_integral_cashflowPV]
   apply integral_nonneg
   intro ω
@@ -103,5 +99,4 @@ theorem price_targetRedemption_clipped_le_full (p : TargetRedemption ι)
   exact Finset.sum_nonneg fun k _ ↦
     mul_nonneg (M.deflator_pos _ _).le (p.eval_overshootPayoff_nonneg _ k)
 
-end IsPricingMeasure
 end MathFinLib.Market

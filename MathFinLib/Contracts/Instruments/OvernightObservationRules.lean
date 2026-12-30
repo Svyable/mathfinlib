@@ -41,7 +41,7 @@ index per coupon, so repeating a fixing means repeating both its underlying and 
 
 ## References
 
-* [A. Lyashenko and F. Mercurio, *Looking forward to backward-looking rates*][LyashenkoMercurio2019].
+* [Lyashenko and Mercurio, *Looking forward to backward-looking rates*][LyashenkoMercurio2019].
 * [S. Willems, *SABR smiles for RFR caplets*][Willems2020], §3.
 
 ## Tags
@@ -263,7 +263,8 @@ theorem amount_observationShift_of_rollover (p : OvernightAccrualPeriod cal) (in
     (p.toCoupon index (.observationShift days h)).amount s .compounded =
       N (cal.date (p.start - days + p.resets)) / N (cal.date (p.start - days)) - 1 := by
   let c := p.toCoupon index (.observationShift days h)
-  let observed : OvernightCoupon ι := { c with accrualDate := fun j ↦ cal.date (p.start - days + j) }
+  let observed : OvernightCoupon ι :=
+    { c with accrualDate := fun j ↦ cal.date (p.start - days + j) }
   exact observed.amount_compounded_of_rollover s N hN hroll
 
 /-- Even with funding-matched earlier fixings, a lookback rescales each funding increment by
@@ -277,7 +278,8 @@ theorem amount_lookback_of_rollover (p : OvernightAccrualPeriod cal) (index : ι
     (p.toCoupon index (.lookback days h)).amount s .compounded =
       (∏ j ∈ Finset.range p.resets, (1 + cal.daycount (p.start + j) /
         cal.daycount (p.start - days + j) *
-        (N (cal.date (p.start - days + (j + 1))) / N (cal.date (p.start - days + j)) - 1))) - 1 := by
+        (N (cal.date (p.start - days + (j + 1))) /
+          N (cal.date (p.start - days + j)) - 1))) - 1 := by
   change (∏ j ∈ Finset.range p.resets,
     (1 + cal.daycount (p.start + j) * s index (cal.date (p.start - days + j)))) - 1 = _
   apply congrArg (· - (1 : ℝ))

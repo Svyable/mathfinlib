@@ -5643,7 +5643,7 @@ It excludes Init and the three aggregators from the consumer count.
 2. Give the uncited real-rate driver theorem a financial use with the original sign and
    variance, including zero-length increments. [done: `Applications.IndexTilt`]
 
-## 2026-12-30 — corpus 1681, modules 2049 — cashflow timing and contractual observations
+## 2026-12-30 — corpus 1681, modules 2045 — cashflow timing and contractual observations
 
 Three readers separately traced rates and inflation assumptions, the credit and option
 interpreters, and the worked examples. Case variants within one worked proof are not
@@ -5672,6 +5672,31 @@ separate coverage.
 1. Extend the clock result to one financing strategy for the whole optional horizon under
    NUPBR on every finite horizon, and audit it in a market without an equivalent pricing
    law. [#1166]
-2. Credit an interpreted cashflow claim only when a compiled `Market.price` application
-   uses its interpreter, not when an unrelated premise refers to the claim.
-   [done: `MathFinLibTools.Index.priceCashflowInstances`]
+2. Credit an interpreted cashflow claim only when a compiled price application in the
+   conclusion uses its interpreter. [done: `MathFinLibTools.Index.priceSubjects`]
+
+## 2026-12-30 — corpus 1681, modules 2042 — settlement conditions and typed price evidence
+
+Three independent readers checked the contract specifications, worked consumers, and how the
+atlas recognizes proofs about them. Numeric cases within one client do not create extra entries.
+
+- **Mathematical quality and first principles.** The floating debt proof matches its reset
+  coupon to the conditional settlement bond before deriving outstanding principal. The
+  same-contract price comparison for different reset dates is not an equality of cash flows.
+- **Coherence and architecture.** The atlas reads the actual claim arguments and cashflow
+  interpreters of compiled price applications, including the conditional prices. It no
+  longer credits names found only in the assumptions or unrelated terms.
+- **Economy and idiom.** One index record drives all matrix families. Capture of a named
+  interpreter is tested on an actual local price, the same price only in a premise, and
+  a conditional mark.
+- **Concept clarity and elegance.** The reset strip's amounts must be observed by settlement
+  for dynamic valuation. The no-payment-after-call result uses the increasing schedule.
+  The atlas labels matches as valuation statements, which include bounds and comparisons,
+  rather than counting them as solved pricing models.
+
+### Ranked backlog
+
+1. Preserve adaptedness, causal observation dates and integrability when using separate data
+   feeds to write obligations in a market's valuation theorem. [#1112]
+2. Derive the half-line consumption strategy and the bare-deflator utility dual without
+   assuming an equivalent pricing law. [#1166]

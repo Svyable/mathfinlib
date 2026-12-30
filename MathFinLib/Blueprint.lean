@@ -6,10 +6,13 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Choice.Portfolio.UniversalPortfolio
+import MathFinLib.Choice.Portfolio.RelativeArbitrage
 import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS
 import MathFinLib.Pricing.ContinuousExerciseHedge
+import MathFinLib.Insurance.Deductible
 import MathFinLib.Pricing.ContinuousExerciseLp
 import MathFinLib.Probability.Martingales.ContinuousSnell
 import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
@@ -9621,3 +9624,57 @@ attribute [blueprint "thm:terminal-deflator-log-rate"
   with value $c\log(x/(cz))$ and marginal value $c/x$. The dual optimum on the clock equals the
   reference density, and an equivalent pricing law is not required. -/)]
   MathFinLib.TerminalDeflatorLog.logUtility_of_terminalDeflator
+
+attribute [blueprint "thm:universal-portfolio"
+  (title := "Universal portfolios")
+  (statement := /-- For $d+1$ assets, $n$ dates and nonzero nonnegative price relatives $x_t$, the
+  strategy $b_t = \int b\,S_{t-1}(b)\,db / \int S_{t-1}(b)\,db$ on the simplex, under its uniform
+  law, holds a portfolio at every date and ends with wealth $\int S_n(b)\,db$, which is at least
+  $\max_b S_n(b) / \binom{n+d}{d}$. Over all causal strategies holding portfolios, the largest
+  infimum over such sequences of the ratio of final wealth to $\max_b S_n(b)$ is $1/V_n$, where
+  $V_n = \sum_{n_0+\dots+n_d=n} \binom{n}{n_0,\dots,n_d} \prod_i (n_i/n)^{n_i}$. -/)]
+  MathFinLib.universal_portfolio
+
+attribute [blueprint "thm:universal-portfolio-arbitrage-free"
+  (title := "The best constant mix in a market without arbitrage")
+  (uses := ["thm:universal-portfolio", "thm:martingale-transform"])
+  (statement := /-- Let $Q$ be an equivalent martingale measure up to $n$ for positive discounted
+  stocks. For their discounted price relatives the universal portfolio has mean wealth one under
+  $Q$, and the best constant mix chosen in hindsight is integrable with mean at most $V_n$. -/)]
+  MathFinLib.IsEMM.integral_bestMixWealth_le
+
+attribute [blueprint "thm:functionally-generated-portfolios"
+  (title := "Fernholz master formula")
+  (uses := ["thm:ito-formula-continuous-semimartingales", "thm:semimartingale-integral"])
+  (statement := /-- For a complete filtration, let continuous semimartingale weights $\mu$ sum to
+  one and stay in an open set on which $G > 0$ is $C^2$, and let $\Gamma = -\frac12\sum_{ij}\int
+  D^2_{ij}G(\mu)\, d\langle\mu_i,\mu_j\rangle$. The holdings
+  $D_iG(\mu)+\Gamma+G(\mu)-\sum_j\mu_jD_jG(\mu)$ are self-financing with wealth $G(\mu)+\Gamma$.
+  The portfolio weights $\mu_i(1+D_i\log G(\mu)-\sum_j\mu_jD_j\log G(\mu))$ give a positive
+  self-financing wealth $V$ with $\log(V_t/V_0) = \log(G(\mu_t)/G(\mu_0)) + \int_0^t
+  d\Gamma_s/G(\mu_s)$. -/)]
+  MathFinLib.functionally_generated_portfolios
+
+attribute [blueprint "thm:relative-arbitrage-volatility"
+  (title := "Enough volatility beats the market")
+  (uses := ["thm:functionally-generated-portfolios", "thm:semimartingale-integral"])
+  (statement := /-- Let at least two market weights be continuous semimartingales in the open
+  unit simplex under a probability $P$ and a complete filtration, with $\mu_0$ constant, let $H$
+  be their entropy, $\Gamma_t = \frac12\sum_i\int_0^t d\langle\mu_i\rangle/\mu_i$, and let $T$
+  be a date with $\Gamma_T > H(\mu_0)$ almost surely. The holdings generated additively by
+  $H/H(\mu_0)$ have wealth $(H(\mu_t)+\Gamma_t)/H(\mu_0)$, which starts at one, stays
+  nonnegative and exceeds one at $T$. No probability equivalent to $P$ on $\mathcal F_T$ makes
+  the stopped market weights martingales. This refers to market units, not prices in the
+  original bank-account numéraire. The condition holds for $T > H(\mu_0)/\eta$ if
+  $\Gamma_t - \eta t$ is nondecreasing for some $\eta > 0$ (`lt_entropyVariation_of_monotone`). -/)]
+  MathFinLib.entropy_relative_arbitrage
+
+attribute [blueprint "thm:deductible-optimal"
+  (title := "Arrow's deductible minimizes retained risk at equal expected retention")
+  (uses := ["def:convex-order", "thm:es-convex-order", "def:expected-utility"])
+  (statement := /-- Let $X$ be a measurable loss and let $R$ be an integrable retention, with
+  $0 \le R \le X$ pointwise. If $d \ge 0$ gives $\min(X,d)$ the same mean as $R$, then
+  $\min(X,d)$ is below $R$ in convex order. At levels $0<\alpha<1$ it also has no greater
+  expected shortfall. For integrable losses and indemnities, equal premiums imply equal
+  expected retentions when the same injective function of expected indemnity is used. -/)]
+  MathFinLib.deductible_convexOrder

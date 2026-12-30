@@ -772,7 +772,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hedged-expected-shortfall",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedExpectedShortfall.lean"},
  {"uses":
   ["thm:admissible-replication",
    "def:market",
@@ -1329,7 +1330,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:common-shock-basket-cds",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/FirstToDefaultCDS.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/FirstToDefaultCDS.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -2241,7 +2243,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-hedged-expected-shortfall",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedExpectedShortfall.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedExpectedShortfall.lean"},
  {"uses":
   ["def:market",
    "def:ex-dividend-price",
@@ -4262,7 +4265,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-risk-parity-centered-var",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/MarketComponentVaR.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/MarketComponentVaR.lean"},
  {"uses":
   ["def:filtered-brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -7550,7 +7554,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-hansen-jagannathan-frontier",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarketSharpeFrontier.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarketSharpeFrontier.lean"},
  {"uses": ["def:value-at-risk", "def:quantile", "thm:gaussian-portfolio-var"],
   "title": "The gradient of Gaussian portfolio value at risk",
   "text":
@@ -7632,7 +7637,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bounded-continuous-snell-envelope",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ContinuousSnell.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ContinuousSnell.lean"},
  {"uses": [],
   "title": "Doob's $L^p$ maximal inequality",
   "text":
@@ -7940,7 +7946,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-efficient-shortfall-hedging",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/EfficientHedging.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/EfficientHedging.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:filtered-brownian-motion",
@@ -8036,7 +8043,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bounded-continuous-exercise-dual",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousExerciseHedge.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousExerciseHedge.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:filtered-brownian-motion",
@@ -8505,7 +8513,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-follmer-schweizer",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/FiniteFollmerSchweizer.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/FiniteFollmerSchweizer.lean"},
  {"uses":
   ["def:bs-call-price",
    "thm:esscher-tilt",
@@ -9795,7 +9804,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-payment-risk-minimisation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/PaymentRisk.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/PaymentRisk.lean"},
  {"uses": ["def:portfolio-variance"],
   "title": "Markowitz first-order conditions are necessary",
   "text":
@@ -9993,7 +10003,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-conditional-risk-tower",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteDynamicRisk.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteDynamicRisk.lean"},
  {"uses":
   ["def:quantile",
    "def:call-transform",
@@ -10066,7 +10077,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bounded-american-superhedging",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousExerciseHedge.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousExerciseHedge.lean"},
  {"uses":
   ["def:expected-shortfall",
    "def:call-transform",
@@ -14249,7 +14261,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spx-vix-priced-tail-certificate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteCertificate.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteCertificate.lean"},
  {"uses": ["def:call-transform", "def:spx-vix-potentials"],
   "title": "A continuum SPX/VIX hedge can rule out a finite call quote",
   "text":
@@ -14260,7 +14273,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spx-vix-positive-bid-certificate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteCertificate.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteCertificate.lean"},
  {"uses":
   ["thm:optional-decomposition-jumps",
    "thm:snell-envelope-continuous",
@@ -14363,7 +14377,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:cashflow-cancellation-snell",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CancellableCashflows.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CancellableCashflows.lean"},
  {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",
@@ -14412,7 +14427,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:random-inada-utility-duality",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/RandomUtilityConjugacy.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/RandomUtilityConjugacy.lean"},
  {"uses":
   ["def:call-transform",
    "thm:spx-vix-priced-tail-certificate",
@@ -14426,7 +14442,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spx-vix-settlement-bid-certificate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteRobustness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/QuoteRobustness.lean"},
  {"uses": ["def:call-transform", "thm:spx-vix-settlement-bid-certificate"],
   "title": "Exact rational data can certify an SPX/VIX bid conflict",
   "text":
@@ -14437,7 +14454,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spx-vix-rational-book-certificate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/RationalQuoteCheck.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/RationalQuoteCheck.lean"},
  {"uses":
   ["def:market",
    "thm:cashflow-cancellation-snell",
@@ -14455,7 +14473,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:cashflow-cancellation-notice-lag",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CancellableCashflowsWithLag.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CancellableCashflowsWithLag.lean"},
  {"uses":
   ["thm:optional-decomposition-jumps",
    "thm:bipolar-l0",
@@ -14512,7 +14531,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:overnight-cap-canonical-black",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/OvernightCouponPricing.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/OvernightCouponPricing.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -14529,7 +14549,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:overnight-coupon-rollover",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/OvernightCashflows.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/OvernightCashflows.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -14544,7 +14565,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:overnight-payer-swap-par-rate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/OvernightCashflows.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/OvernightCashflows.lean"},
  {"uses":
   ["thm:model-free-variance",
    "def:market",
@@ -14562,7 +14584,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:log-contract-canonical-strip",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LogContractSettlement.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LogContractSettlement.lean"},
  {"uses":
   ["thm:spx-vix-rational-book-certificate",
    "def:market",
@@ -14579,7 +14602,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:spx-vix-normalized-log-ask",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LogContractSettlement.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LogContractSettlement.lean"},
  {"uses":
   ["thm:change-of-numeraire",
    "def:market",
@@ -14598,7 +14622,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:cross-currency-settlement-price",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CurrencyCashflows.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CurrencyCashflows.lean"},
  {"uses":
   ["thm:snell-envelope",
    "def:market",
@@ -14616,7 +14641,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:binary-refraction-snell",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RefractionCashflows.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RefractionCashflows.lean"},
  {"uses":
   ["thm:bipolar-l0",
    "def:stochastic-integral-general",
@@ -14633,7 +14659,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:tight-wealth-maximal",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/TightWealthDeflator.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/TightWealthDeflator.lean"},
  {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",
@@ -14655,4 +14682,79 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:terminal-deflator-log-rate",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/TerminalDeflatorLog.lean"}]
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/TerminalDeflatorLog.lean"},
+ {"uses": [],
+  "title": "Universal portfolios",
+  "text":
+  "For $d+1$ assets, $n$ dates and nonzero nonnegative price relatives $x_t$, the\n  strategy $b_t = \\int b\\,S_{t-1}(b)\\,db / \\int S_{t-1}(b)\\,db$ on the simplex, under its uniform\n  law, holds a portfolio at every date and ends with wealth $\\int S_n(b)\\,db$, which is at least\n  $\\max_b S_n(b) / \\binom{n+d}{d}$. Over all causal strategies holding portfolios, the largest\n  infimum over such sequences of the ratio of final wealth to $\\max_b S_n(b)$ is $1/V_n$, where\n  $V_n = \\sum_{n_0+\\dots+n_d=n} \\binom{n}{n_0,\\dots,n_d} \\prod_i (n_i/n)^{n_i}$.",
+  "name": "MathFinLib.universal_portfolio",
+  "module": "MathFinLib.Choice.Portfolio.UniversalPortfolio",
+  "line": 423,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:universal-portfolio",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/UniversalPortfolio.lean"},
+ {"uses": ["def:emm", "thm:universal-portfolio", "thm:martingale-transform"],
+  "title": "The best constant mix in a market without arbitrage",
+  "text":
+  "Let $Q$ be an equivalent martingale measure up to $n$ for positive discounted\n  stocks. For their discounted price relatives the universal portfolio has mean wealth one under\n  $Q$, and the best constant mix chosen in hindsight is integrable with mean at most $V_n$.",
+  "name": "MathFinLib.IsEMM.integral_bestMixWealth_le",
+  "module": "MathFinLib.Choice.Portfolio.UniversalPortfolio",
+  "line": 476,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:universal-portfolio-arbitrage-free",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/UniversalPortfolio.lean"},
+ {"uses":
+  ["def:quadratic-covariation",
+   "def:local-martingale",
+   "def:stochastic-integral-general",
+   "def:integral-operator",
+   "thm:quadratic-covariation",
+   "def:stochastic-exponential",
+   "def:path-covariation",
+   "thm:local-martingale-integrator",
+   "def:emery-topology",
+   "thm:stochastic-exponential-equation",
+   "thm:ito-formula-continuous-semimartingales",
+   "thm:semimartingale-integral"],
+  "title": "Fernholz master formula",
+  "text":
+  "For a complete filtration, let continuous semimartingale weights $\\mu$ sum to\n  one and stay in an open set on which $G > 0$ is $C^2$, and let $\\Gamma = -\\frac12\\sum_{ij}\\int\n  D^2_{ij}G(\\mu)\\, d\\langle\\mu_i,\\mu_j\\rangle$. The holdings\n  $D_iG(\\mu)+\\Gamma+G(\\mu)-\\sum_j\\mu_jD_jG(\\mu)$ are self-financing with wealth $G(\\mu)+\\Gamma$.\n  The portfolio weights $\\mu_i(1+D_i\\log G(\\mu)-\\sum_j\\mu_jD_j\\log G(\\mu))$ give a positive\n  self-financing wealth $V$ with $\\log(V_t/V_0) = \\log(G(\\mu_t)/G(\\mu_0)) + \\int_0^t\n  d\\Gamma_s/G(\\mu_s)$.",
+  "name": "MathFinLib.functionally_generated_portfolios",
+  "module": "MathFinLib.Choice.Portfolio.MultiplicativeGeneration",
+  "line": 313,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:functionally-generated-portfolios",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MultiplicativeGeneration.lean"},
+ {"uses":
+  ["def:quadratic-covariation",
+   "def:local-martingale",
+   "def:stochastic-integral-general",
+   "def:integral-operator",
+   "thm:functionally-generated-portfolios",
+   "thm:quadratic-covariation",
+   "thm:jump-integral-local-martingale",
+   "def:path-covariation",
+   "def:sigma-martingale",
+   "thm:local-martingale-integrator",
+   "thm:ansel-stricker",
+   "def:emery-topology",
+   "thm:semimartingale-integral"],
+  "title": "Enough volatility beats the market",
+  "text":
+  "Let at least two market weights be continuous semimartingales in the open\n  unit simplex under a probability $P$ and a complete filtration, with $\\mu_0$ constant, let $H$\n  be their entropy, $\\Gamma_t = \\frac12\\sum_i\\int_0^t d\\langle\\mu_i\\rangle/\\mu_i$, and let $T$\n  be a date with $\\Gamma_T > H(\\mu_0)$ almost surely. The holdings generated additively by\n  $H/H(\\mu_0)$ have wealth $(H(\\mu_t)+\\Gamma_t)/H(\\mu_0)$, which starts at one, stays\n  nonnegative and exceeds one at $T$. No probability equivalent to $P$ on $\\mathcal F_T$ makes\n  the stopped market weights martingales. This refers to market units, not prices in the\n  original bank-account numéraire. The condition holds for $T > H(\\mu_0)/\\eta$ if\n  $\\Gamma_t - \\eta t$ is nondecreasing for some $\\eta > 0$ (`lt_entropyVariation_of_monotone`).",
+  "name": "MathFinLib.entropy_relative_arbitrage",
+  "module": "MathFinLib.Choice.Portfolio.RelativeArbitrage",
+  "line": 56,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:relative-arbitrage-volatility",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"},
+ {"uses": ["thm:es-convex-order", "def:convex-order", "def:expected-utility"], "title": "Arrow's deductible minimizes retained risk at equal expected retention", "text": "Let $X$ be a measurable loss and let $R$ be an integrable retention, with\n  $0 \\le R \\le X$ pointwise. If $d \\ge 0$ gives $\\min(X,d)$ the same mean as $R$, then\n  $\\min(X,d)$ is below $R$ in convex order. At levels $0<\\alpha<1$ it also has no greater\n  expected shortfall. For integrable losses and indemnities, equal premiums imply equal\n  expected retentions when the same injective function of expected indemnity is used.", "name": "MathFinLib.deductible_convexOrder", "module": "MathFinLib.Insurance.Deductible", "line": 130, "leanOk": true, "latexEnv": "theorem", "label": "thm:deductible-optimal", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Deductible.lean"}]

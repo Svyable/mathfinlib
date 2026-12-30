@@ -175,6 +175,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TiedScenarios
+public import MathFinLibExamples.Applications.TradingWithoutAModel
 public import MathFinLibExamples.Applications.TwoDateCallCalibration
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
@@ -199,6 +200,7 @@ public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.WrittenDownBond
 public import MathFinLibExamples.Applications.AccumulatingPayouts
+public import MathFinLibExamples.Applications.ArrowDeductible
 public import MathFinLibExamples.Applications.CheapestSuperhedge
 public import MathFinLibExamples.Applications.CoveredCallFinancing
 public import MathFinLibExamples.Applications.CrashInsurance
@@ -250,6 +252,9 @@ Each application states what the library supplies and what it does not.
   and the value of restricting the exercise dates.
 * `Applications.AmericanPutOnTree`: the value of early exercise of a put read from a fine
   Cox–Ross–Rubinstein tree is positive and hardly more than the interest on the strike.
+* `Applications.ArrowDeductible`: on a loss uniform on 1, 3, 8, the deductible `min(X, 3)` and
+  the proportional `(7/12) · X` leave the insured the same expected `7/3`, and the variance of
+  what is kept is `8/9` against `637/216` — Arrow's optimality, strict on this law.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
@@ -641,6 +646,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.TickPriceEsscher`: a price that moves only by ticks. Under the Esscher measure one
   tick is a fair game, and a trend makes the ticks come less often than without one, by 40% if nine
   of ten go up.
+* `Applications.TradingWithoutAModel`: the two-asset minimax ratio, the discounted price of
+  hindsight, and entropy and mirror portfolios with self-financing wealth certificates.
 * `Applications.TwoModels`: an investor who trusts neither of two models gets the value of the
   market under one mixture of them.
 * `Applications.UnlistedClaim`: a payment that depends on an unlisted company, hedged with a listed

@@ -115,13 +115,12 @@ Open a payoff to see the actual theorems and remaining targets.</p>
 <div class="actions"><a href="build.html">Open the contract builder</a>
 <a href="applications.html">Worked applications</a></div>
 <details><summary>How to read the counts</summary>
-<p>A match names a contract definition and a pricing functional
-(<code>Market.price</code>, <code>Contract.value</code>, <code>priceAt</code> or <code>americanPrice</code>).
-For a claim with its own cashflow interpreter, a <code>Market.price</code> application must
-use that interpreter.
-Statements are grouped by the model family of their module. “Every market” groups modules
-outside a specific family. Read the theorem’s hypotheses to see where it applies.
-An empty match can also mean the theorem uses another representation.</p></details>
+<p>A match comes from a compiled theorem conclusion whose price or value uses the contract
+definition or its cashflow interpreter. A price in a hypothesis alone does not count.
+Matches can be bounds or comparisons, not just price formulas.
+“General valuation” groups statements outside a specific model family. Read the theorem’s
+hypotheses to see where it applies. An empty match can also mean the theorem uses another
+representation.</p></details>
 <div class="filter-row js"><select id="atlas-mode" aria-label="Contract coverage">
 <option value="">All contracts</option><option value="W">Written contracts</option>
 <option value="priced">With pricing statements</option>{options}</select>

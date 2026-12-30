@@ -681,6 +681,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Arrow's deductible optimal in convex order (2026-12-29)
+
+Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module
+`MathFinLib/Insurance/Deductible.lean`. `deductible_convexOrder`: for a measurable loss `X`,
+a contract keeping `R` with `0 ≤ R ≤ X` pointwise, and `d ≥ 0` with `∫ R = ∫ min(X, d)`, the
+deductible keeps the least risk: `min(X, d)` is below `R` in convex order. Corollaries: least
+expected shortfall at every level (`deductible_expectedShortfall_le`), least second moment
+(`deductible_sqIntegral_le`), least variance (`deductible_variance_le`), greatest expected
+utility of terminal wealth under a concave `u` at a constant wealth level
+(`deductible_expectedUtility_ge`). Worked example `deductible_proportional_example`: the loss
+uniform on `2, 5, 5` with `d = 3`; the proportional contract `(2/3) X` leaves the insured the
+same expected `8/3` (the same expected payment `4/3`), and the second moments of what is kept
+are `22/3` and `8`. What is not proved: the price
+functional is modeled by the equal-expected-payment hypothesis, not derived from a premium
+principle; the layer-optimality of the upstream issue's item 2 is not touched.
+
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
 No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`
@@ -10767,3 +10783,23 @@ over the possible drift increments. Dividing its expectation by the step gives a
 quantity tending to zero. `libor_global_covariance` derives the conditional covariance
 rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
 it with the bond-implied forward pair and building a full tenor discount process remain open in #65.
+
+### Portfolios that need no model (2026-12-28)
+
+`mf-universal-portfolio-minimax` (`MathFinLib.universal_portfolio`) is the finite-horizon theory of
+universal portfolios for nonzero nonnegative price relatives: the wealth of the uniformly averaged
+portfolio, its guarantee of the best constant mix divided by `(n+d).choose d`, and `1/V_n` as the
+largest worst-case ratio over causal strategies.
+`mf-universal-portfolio-arbitrage-free` (`MathFinLib.IsEMM.integral_bestMixWealth_le`) bounds the
+mean of the best constant mix by `V_n` under an equivalent martingale measure for positive prices.
+
+`mf-fernholz-master-formula` (`MathFinLib.functionally_generated_portfolios`) states both master
+formulas with a random initial `G(μ₀)`. `mf-volatility-relative-arbitrage`
+(`MathFinLib.entropy_relative_arbitrage`) gives the entropy holdings which beat the market at a date
+where the entropy variation exceeds the initial entropy, and excludes an equivalent martingale law
+for the weights.
+
+Not proved: the universal portfolios of stochastic portfolio theory, short-time relative arbitrage
+and relative arbitrage from market diversity.
+
+Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).

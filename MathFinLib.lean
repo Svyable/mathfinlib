@@ -1784,6 +1784,9 @@ public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Choice.Portfolio.FunctionalGeneration
 public import MathFinLib.Choice.Portfolio.MultiplicativeGeneration
 public import MathFinLib.Choice.Portfolio.EntropyGeneration
+public import MathFinLib.Probability.Laws.UniformSimplex
+public import MathFinLib.Choice.Portfolio.UniversalPortfolio
+public import MathFinLib.Choice.Portfolio.RelativeArbitrage
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
 public import MathFinLib.Choice.Portfolio.RiskParity
@@ -1895,6 +1898,7 @@ public import MathFinLib.Insurance.SurvivalForce
 public import MathFinLib.Insurance.PolicyReserve
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
+public import MathFinLib.Insurance.Deductible
 public import MathFinLib.Insurance.DistortionReinsurance
 public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.BuhlmannCredibility

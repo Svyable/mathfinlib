@@ -1614,7 +1614,7 @@ pays = "eligible coupons release arrears; an autocall pays par and coupons due; 
 status = ["W"]
 lean = ["MathFinLib.Contracts.CouponMemory.expiringNote"]
 library = ["MathFinLib.Market.price_expiringCouponMemory_of_ae_all_eligible"]
-have = "No missed coupons and no call recover the price of fixed coupons plus par. A call leaves no later nonzero payment."
+have = "No missed coupons and no call recover the price of fixed coupons plus par. On an increasing schedule a call leaves no later nonzero payment."
 targets = "—"
 
 [[contract]]
@@ -1650,7 +1650,7 @@ pays = "each clipped return on its own payment date"
 status = ["W"]
 lean = ["MathFinLib.Contracts.resetCouponStrip"]
 library = ["MathFinLib.Market.price_resetCouponStrip", "MathFinLib.Market.price_resetCouponStrip_sub_unfloored"]
-have = "A separately settled strip prices compared with a maturity-settled strip by changing the discount factor on each actual coupon."
+have = "Settlement dates change the discount on each coupon. The dynamic valuation theorem requires each observation no later than its payment date."
 targets = "—"
 
 [[contract]]

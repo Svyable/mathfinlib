@@ -176,17 +176,43 @@ def valueUsesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (c
         return ← valueConstants env aux
     return #[]
 
-/-- The named interpreters of actual `Market.price` applications in a statement. A
-`HasCashflows` instance mentioned only in another expression, e.g. in an integrability
-hypothesis about `cashflowPV`, does not identify the claim being priced. -/
-def priceCashflowInstances (type : Expr) : MetaM NameSet := do
-  let (_, names) ← (Meta.forEachExpr' (m := StateRefT NameSet MetaM) type fun e => do
-    -- `Market.price` takes ι, Ω, the measurable space, the claim type, its interpreter,
-    -- the market, the law and the claim.
-    if e.isAppOfArity `MathFinLib.Market.price 8 then
-      if let .const n _ := e.getAppArgs[4]!.getAppFn then
-        modify (·.insert n)
-    return true).run {}
+-- The arity, zero-based claim position, and optional interpreter position of each price.
+private def pricePositions (n : Name) : Option (Nat × Nat × Option Nat) :=
+  if n == `MathFinLib.Market.price then some (8, 7, some 4)
+  else if n == `MathFinLib.Contracts.HasCashflows.valueOf then some (9, 8, some 4)
+  else if n == `MathFinLib.Market.exDividendPriceAt ||
+      n == `MathFinLib.Market.cumDividendPriceAt then some (9, 8, some 4)
+  else if n == `MathFinLib.Contracts.Contract.value ||
+      n == `MathFinLib.Market.priceAt then some (7, 6, none)
+  else if n == `MathFinLib.Market.americanPrice then some (7, 5, none)
+  else none
+
+/-- Discover the actual claim arguments and named interpreters of price applications in a
+theorem's conclusion. Binder domains do not earn coverage, even when they contain a price. -/
+def priceSubjects (type : Expr) (isIndexed : Name → Bool) : NameSet := Id.run do
+  let mut names : NameSet := {}
+  let mut todo := #[type]
+  let mut seen : ExprSet := {}
+  while let some e := todo.back? do
+    todo := todo.pop
+    if seen.contains e then continue
+    seen := seen.insert e
+    match e with
+    | .app f a =>
+      if let .const n _ := e.getAppFn then
+        if let some (arity, claim, via) := pricePositions n then
+          if e.getAppNumArgs == arity then
+            let args := e.getAppArgs
+            for h in (args[claim]!.getUsedConstants) do
+              if isIndexed h then names := names.insert h
+            if let some i := via then
+              if let .const h _ := args[i]!.getAppFn then
+                names := names.insert h
+      todo := (todo.push f).push a
+    | .forallE _ _ body _ | .lam _ _ body _ => todo := todo.push body
+    | .mdata _ body | .proj _ _ body => todo := todo.push body
+    | .letE _ _ value body _ => todo := todo.push (body.instantiate1 value)
+    | _ => pure ()
   return names
 
 /-- The statement on one line, or the raw `Expr` if the delaborator fails. -/
@@ -203,9 +229,9 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
   let uses := usesOf env isIndexed n ci
   let typeNames := ci.type.getUsedConstants
   let typeUsesLib := typeNames.any (inLibrary env)
-  let priceInstances ← if typeNames.contains `MathFinLib.Market.price then
-    priceCashflowInstances ci.type
-  else pure {}
+  let subjects := if typeNames.any (fun p ↦ (pricePositions p).isSome) then
+    priceSubjects ci.type isIndexed
+  else {}
   let mut attrs : Array Json := #[]
   if simps.isLemma (.decl n) then attrs := attrs.push "simp"
   if isInstanceCore env n then attrs := attrs.push "instance"
@@ -228,8 +254,8 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
     ("uses", toJson (uses.toArray.qsort Name.lt)),
     ("upstream_uses", toJson ((upstreamUsesOf env isIndexed upstream n ci).qsort Name.lt)),
     ("attrs", Json.arr attrs)] ++
-    (if priceInstances.isEmpty then [] else
-      [("price_cashflow_instances", toJson (priceInstances.toArray.qsort Name.lt))]) ++ extra)
+    (if subjects.isEmpty then [] else
+      [("price_subjects", toJson (subjects.toArray.qsort Name.lt))]) ++ extra)
 
 /-- The indexed declarations, sorted. -/
 def indexedNames (root : Name) (env : Environment) : Array Name :=

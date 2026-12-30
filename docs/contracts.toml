@@ -807,10 +807,13 @@ n = 57
 id = "swing-option"
 name = "Swing option"
 class = "exercise"
-pays = "n exercise rights, a volume each"
-status = ["X"]
-targets = "the multiple-stopping Snell recursion (Carmona–Touzi)"
-nodes = ["def:snell-envelope"]
+pays = "elected grid payments, with a cap on rights used and a minimum gap in grid steps"
+status = ["W"]
+lean = ["MathFinLib.Contracts.swingCashflows"]
+library = ["MathFinLib.Market.isGreatest_swingCashflows", "MathFinLib.refractionDates_eq_of_feasible"]
+have = "Adapted binary exercise schedules attain their greatest value at the refraction-aware Snell rule. Payments occur on their own dates. Rights may expire unused."
+targets = "nonbinary volume and mandatory minimum take; continuous-time exercise"
+nodes = ["thm:binary-refraction-snell"]
 
 [[contract]]
 n = 58

@@ -34,8 +34,7 @@ Every module connects to the library (`tests/test_architecture.py`):
 * A formula the library can derive is derived, not posited. A cost-of-carry forward comes from
   `forward_price_from_no_arbitrage`; a bond price comes from a pricing measure the library
   constructs.
-* A module is imported by another module or cited by a corpus entry. A result that nothing uses
-  and nothing cites is a claim nobody checks.
+* A module has a [consumer](architecture.md#module-consumers). An import alone does not count.
 * Imports follow the layers of [`architecture.md`](architecture.md), and a join lives in the module
   that consumes it.
 

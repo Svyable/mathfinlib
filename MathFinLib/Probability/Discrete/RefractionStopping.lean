@@ -302,30 +302,6 @@ private theorem refractionDates_payoff_step (hδ : 0 < δ) {S : ℕ → ℕ → 
 
 variable [IsProbabilityMeasure P]
 
-open scoped Classical in
-private theorem condExp_refraction_step {s : Set Ω} {f g : Ω → ℝ}
-    (hs : MeasurableSet[𝓕 k] s) (hZ : Adapted 𝓕 Z) (hz : Integrable (Z k) P)
-    (hf : Integrable f P) (hg : Integrable g P) :
-    P[s.piecewise (Z k + f) g | 𝓕 k] =ᵐ[P] s.piecewise
-      (Z k + P[P[f | 𝓕 (k + δ)] | 𝓕 k]) (P[P[g | 𝓕 (k + 1)] | 𝓕 k]) := by
-  classical
-  rw [← indicator_add_compl_eq_piecewise]
-  filter_upwards [
-    condExp_add ((hz.add hf).indicator (𝓕.le k _ hs))
-      (hg.indicator (𝓕.le k _ hs.compl)) (𝓕 k),
-    condExp_indicator (hz.add hf) hs, condExp_indicator hg hs.compl,
-    condExp_add hz hf (𝓕 k),
-    condExp_condExp_of_le (μ := P) (f := f) (𝓕.mono (Nat.le_add_right k δ)) (𝓕.le (k + δ)),
-    condExp_condExp_of_le (μ := P) (f := g) (𝓕.mono (Nat.le_succ k)) (𝓕.le (k + 1))]
-    with ω hpart hleft hright hadd hfω hgω
-  rw [hpart, Pi.add_apply, hleft, hright]
-  by_cases hω : ω ∈ s
-  · rw [indicator_of_mem hω, indicator_of_notMem (notMem_compl_iff.mpr hω), add_zero,
-      hadd, Pi.add_apply, condExp_of_stronglyMeasurable (𝓕.le k) (hZ k).stronglyMeasurable hz,
-      piecewise_eq_of_mem _ _ _ hω, Pi.add_apply, hfω]
-  · rw [indicator_of_notMem hω, indicator_of_mem (mem_compl hω), zero_add,
-      piecewise_eq_of_notMem _ _ _ hω, hgω]
-
 private theorem refractionDates_evaluation (hδ : 0 < δ) (hZ : Adapted 𝓕 Z)
     (hi : ∀ k, Integrable (Z k) P) {S : ℕ → ℕ → Set Ω}
     (hS : ∀ r k, MeasurableSet[𝓕 k] (S r k)) (r k : ℕ) :
@@ -348,7 +324,28 @@ private theorem refractionDates_evaluation (hδ : 0 < δ) (hZ : Adapted 𝓕 Z)
     · obtain ⟨heI, heLe, heEq⟩ := refractionDates_evaluation hδ hZ hi hS r (k + δ)
       obtain ⟨hwI, hwLe, hwEq⟩ := refractionDates_evaluation hδ hZ hi hS (r + 1) (k + 1)
       rw [refractionDates_payoff_step hδ r hk, refractionValue_succ r hk]
-      have hc := condExp_refraction_step (δ := δ) (hS (r + 1) k) hZ (hi k) heI hwI
+      let s := S (r + 1) k
+      let e := refractionPayoff Z (refractionDates N δ S r (k + δ))
+      let w := refractionPayoff Z (refractionDates N δ S (r + 1) (k + 1))
+      have hs := hS (r + 1) k
+      have hc : P[s.piecewise (Z k + e) w | 𝓕 k] =ᵐ[P] s.piecewise
+          (Z k + P[P[e | 𝓕 (k + δ)] | 𝓕 k]) (P[P[w | 𝓕 (k + 1)] | 𝓕 k]) := by
+        rw [← indicator_add_compl_eq_piecewise]
+        filter_upwards [
+          condExp_add (((hi k).add heI).indicator (𝓕.le k _ hs))
+            (hwI.indicator (𝓕.le k _ hs.compl)) (𝓕 k),
+          condExp_indicator ((hi k).add heI) hs, condExp_indicator hwI hs.compl,
+          condExp_add (hi k) heI (𝓕 k),
+          condExp_condExp_of_le (μ := P) (f := e) (𝓕.mono (Nat.le_add_right k δ)) (𝓕.le (k + δ)),
+          condExp_condExp_of_le (μ := P) (f := w) (𝓕.mono (Nat.le_succ k)) (𝓕.le (k + 1))]
+          with ω hpart hleft hright hadd he hw
+        rw [hpart, Pi.add_apply, hleft, hright]
+        by_cases hω : ω ∈ s
+        · rw [indicator_of_mem hω, indicator_of_notMem (notMem_compl_iff.mpr hω), add_zero,
+            hadd, Pi.add_apply, condExp_of_stronglyMeasurable (𝓕.le k) (hZ k).stronglyMeasurable
+              (hi k), piecewise_eq_of_mem _ _ _ hω, Pi.add_apply, he]
+        · rw [indicator_of_notMem hω, indicator_of_mem (mem_compl hω), zero_add,
+            piecewise_eq_of_notMem _ _ _ hω, hw]
       refine ⟨Integrable.piecewise (𝓕.le k _ (hS _ _)).nullMeasurableSet
         ((hi k).add heI).integrableOn hwI.integrableOn, ?_, ?_⟩
       · filter_upwards [hc, condExp_mono (m := 𝓕 k) integrable_condExp

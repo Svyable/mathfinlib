@@ -69,6 +69,7 @@ names = [
   "MathFinLib.escrowedCallValue", "MathFinLib.discountedTreeValue",
   "MathFinLib.Contracts.twoFactorBondPrice", "MathFinLib.TenorGrid.price",
   "MathFinLib.currencySwapValue", "MathFinLib.Contracts.bermudanValue",
+  "MathFinLib.Market.cashflowExerciseValueOf",
   "MathFinLib.Contracts.callableValue",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPerpetualPrice",
@@ -114,16 +115,19 @@ quotes = [
   "MathFinLib.quoteConstA",
   "MathFinLib.quoteConstB",
 ]
-# Marked holdings or accumulated trading gains at a supplied asset price.
+# Holdings or accumulated trading gains at supplied asset prices, before valuation.
 holdings = [
   "MathFinLib.ContinuousMarket.portfolioValue",
   "MathFinLib.Market.priceGain",
   "MathFinLib.DeFi.cpPoolValue",
   "MathFinLib.DeFi.v3PositionValue",
+  "MathFinLib.SpxVix.quoteCertificateDelta",
+  "MathFinLib.SpxVix.quoteCertificateGamma",
 ]
-# Discounted reward at exercise before optimizing or taking expectations.
+# Realized rewards or portfolio payoffs before optimizing or taking expectations.
 payoff = [
   "MathFinLib.Market.exerciseValue",
+  "MathFinLib.SpxVix.quoteCertificatePayoff",
 ]
 # Insurance loading rules on supplied moments. Expected-value scaling is also checked below.
 loading = [
@@ -168,6 +172,7 @@ control_values = [
   "MathFinLib.MertonPortfolio.value", "MathFinLib.MertonPortfolio.derivValue",
   "MathFinLib.MertonPortfolio.timeDerivValue", "MathFinLib.MertonPortfolio.secondDerivValue",
   "MathFinLib.primalUtilityValue", "MathFinLib.dualUtilityValue", "MathFinLib.gainUtilityValue",
+  "MathFinLib.randomPrimalUtilityValue", "MathFinLib.randomDualUtilityValue",
   "MathFinLib.robustUtilityValue", "MathFinLib.robustDualValue", "MathFinLib.robustGainUtilityValue",
 ]
 # Values read from a process and values formed by local quadratic hedge regression.

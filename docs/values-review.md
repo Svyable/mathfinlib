@@ -5495,3 +5495,122 @@ Black-76, Stulz and LP valuation links. Closed forms remain available with
 explicit links to the regimes where they are contract values. The pricing
 audit tracks those links and the present values. Premium loadings and terminal
 payoffs have their own mathematical roles.
+
+## 2026-12-29 — corpus 1657 — stopping times, compensated jumps, and funded notes
+
+Six independent source reviewers compared the hypotheses, proof dependencies and public
+consumers. The integration removed a redundant terminal-measurability hypothesis from
+Clark–Ocone, extracted the robust exercise proof for arbitrary adapted rewards rather than
+spot-only formulas, and connected the two compensated integrals at finite-intensity cutoffs.
+The harmonic client retains the identity with the `L²` slab integral and proves that the
+positive-horizon jumps are not summable.
+
+- **First principles and economy.** Conditional expectation on the predictable product
+  space identifies the Clark–Ocone integrand; the stock hedge uses the existing weighted
+  integral rather than a new hedge object. The scenario tower uses separation in `L¹`,
+  not a finite set of atoms.
+- **Statement fidelity and client use.** The two-state exercise claim cannot be written as
+  a function of the constant prices. Its fair-law value is one half and its upper price
+  and least hedge capital are one. The stochastic clock example computes the log optimum,
+  but the separating-law assumptions remain visible.
+- **Architecture and scale.** Four funded note prices use the same bond and option quotes.
+  The capped buffered note adds an economic payoff, not a new pricer. Settlement and
+  valuation remain different: the two-state client uses the public price theorems to
+  distinguish the uncapped and capped issue prices and to compute the par coupon.
+
+The remaining ranked extensions are:
+
+1. Construct the general vector Föllmer–Schweizer decomposition using the Galtchouk–Kunita–
+   Watanabe projection and successive stopped intervals of bounded bracket energy. The
+   present construction trades one Brownian direction, and its preservation theorem treats
+   continuous square-integrable orthogonal martingales. [#1167]
+2. Derive financing from all local martingale deflator budgets without assuming separating
+   laws, then pass to an optional utility field and identify the infimum over the deflators
+   themselves. The unit-mass clock result proves this neither for random utilities nor
+   for NUPBR-only markets. [#1166]
+
+## 2026-12-29 — corpus 1661, modules 1982 — exercise information, joint quotes, and settlement
+
+- **Statement fidelity.** In the finite exercise product, information before an exercise
+  notice does not distinguish the pending dates. One static position finances all
+  branches. The exact information-gap example from Aksamit–Deng–Obłój–Tan needs 3/2
+  of initial capital; half buys the digital, leaving one in cash. The native stopping
+  value is 1. The supremum over equivalent laws on the product is not attained; the
+  law under the magnitude signal attains the value with smaller support.
+- **Economic scope.** The SPX/VIX model has the two conditional constraints of Guyon.
+  The exact synthetic desk quotes pass the variance-swap check and are separately
+  feasible. The compact-support certificate does not infer support from calls. With
+  no upper cap or positive floor, the portfolio needs the independently priced
+  positive log-chord residual; a finite set of vanilla quotes is not taken to price
+  it. The results give a sufficient incompatibility test, not general strong duality.
+- **Integration.** The exercise theorem consumes calibrated gains rather than creating
+  a second price functional. The certificate consumes the canonical joint law and
+  the same index and log-contract gains. The settlement theorem consumes the existing
+  cashflow schedule and conditional bond prices. Its client gives the exact reduction
+  from 3/2 to 3/4 when the fixing is unchanged but the payment is delayed into a
+  state with a higher funding rate. The risk envelope also bounds the existing
+  conditional contract prices, and the two-scenario client prices a listed call with
+  the same payoff as the liability in the tower counterexample.
+
+## 2026-12-30 — corpus 1669, modules 2009 — bounded-energy hedges and random utility
+
+Three independent source readers traced the statements, proofs and actual consumers: one for the
+continuous hedge, one for random utility, and one for the joint quote and cancellation rules.
+
+- **Inspired mathematics and architecture.** The contraction acts on the closed maturity-gain
+  space. Stopping on the risk clock and working back through the windows produce one actual
+  integral and orthogonality to the original assets. The two-driver client constructs its own
+  unit hedge and consumes the general valuation and uniqueness theorems, not general existence.
+- **Library coherence and idiom.** The valuation reuses the existing running-supremum norm
+  bound to pass from a local martingale to a true martingale under the equivalent law. The
+  sampled-rule transport now sits below the pricing use, rather than importing a Black–Scholes
+  model. Random utility exposes its dual derivative as a `HasDerivAt` fact.
+- **First principles and concept clarity.** Outward perturbation of an actual dual optimiser
+  yields an affordable inverse-marginal rate; inward comparison gives budget saturation. The
+  conjugacy is for the abstract polar domains. Membership of genuinely financed rates in the
+  local-deflator polar is still only one direction of the market identification.
+- **Economy and elegance.** Separate first-date and terminal transfers cover the two deficits
+  of the same chord hedge; the observed-settlement reserve enters only the expectation bound.
+  The boundary witness fixes the index laws and matches the bid with zero debit prices.
+  The cancellation client uses the actual signed payments, including an earlier receipt and
+  a later fee, rather than choosing among precomputed unconditional prices. The scope now
+  distinguishes a discounted expected value from a market price, and a compulsory notice
+  from a grid that admits lapse.
+
+### Ranked backlog
+
+1. Identify the trading-financed optional set under no unbounded profit with bounded risk and
+   connect it to the infimum over the local deflators themselves. Abstract conjugacy works
+   without normalizing the clock measure; it does not identify the market domains. [#1166]
+2. Replace the small-energy restriction by stopped-window gluing, prove minimal-law valuation, and
+   identify gains and cost. [done: `FollmerSchweizerValuation.lean` and `FollmerSchweizerPricingLaw.lean`]
+
+## 2026-12-30 — corpus 1672, modules 2023 — local deflators, exact quotes and notice lags
+
+- **First principles and statement fidelity.** Independent readers traced the financing
+  converse and the utility hypotheses. Every stopped market decomposes the same nonnegative
+  majorant, and one trading gain is recovered by gluing. The budget uses the deflator at
+  the withdrawal, not its left limit. Trivial initial information is necessary for the
+  stated unconditional budget: with a fair coin known at zero, paying two on heads has
+  expected cost one but cannot be financed by one unit of cash.
+- **Integration and economy.** The optional consumption domain comes from actual trading
+  finance, not an assumed polar. Countable mixtures of normalized deflators and the exact
+  infimum over the bare deflators give the market dual without constructing a single
+  unstopped pricing law. The log client pays two ordered, possibly random withdrawals;
+  the specified deflator is one.
+- **Economic scope and executable checks.** The independent quote review distinguished a
+  sufficient rejection test from joint strong duality or a live arbitrage. Three shared
+  strikes per maturity and the observed middle bids cover two separate debits. The log
+  ask and settlement allowance do not follow from those calls. A feasible case needs
+  both debits; a second exact rational case crosses the strict threshold with both
+  debits, the settlement reserve and a negative forward gap.
+- **Concept clarity and clients.** The notice and effective dates have different roles.
+  In the two-state swap the interim payment survives and notice costs four. Cutting
+  payments off at notice would cost one; illegally waiting to see the effective-date
+  fixing would cost three. The theorem consumes the same schedule, financing and finite
+  stopping APIs as immediate cancellation.
+
+The open utility extension is to derive the corresponding identification under NUPBR
+without the continuous reference and locally bounded gains assumptions, and to remove the
+finite horizon [#1166]. A market with no equivalent local martingale measure is a stronger
+worked client than the unit-deflator checks.

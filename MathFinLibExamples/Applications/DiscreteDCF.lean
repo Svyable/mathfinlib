@@ -52,7 +52,7 @@ theorem growing_perpetuity_value
   rw [hvalue, div_mul_eq_mul_div, hcash]
   norm_num
 
-/-- With a debt ratio of one half, the WACC is 11.2% in every period. -/
+/-- With a debt ratio of one half, the WACC is 11.2% at every preterminal valuation date. -/
 theorem wacc_at_half_debt
     {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {F : Filtration ℕ m}

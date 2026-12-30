@@ -115,8 +115,9 @@ which coupling is used. -/
 theorem name_default_probability (common : Bool) (i : Fin 2) (u : ℝ≥0) :
     FairCoin.law.real {ω | 1 ≤ (market common).asset i u ω} =
       if (2 : ℝ) ≤ (u : ℝ) then 1 / 2 else 0 := by
-  rw [← integral_indicator_one (measurableSet_le measurable_const ((market common).measurable_asset i u)),
-    FairCoin.integral_eq]
+  have hm : MeasurableSet {ω | 1 ≤ (market common).asset i u ω} :=
+    measurableSet_le measurable_const ((market common).measurable_asset i u)
+  rw [← integral_indicator_one hm, FairCoin.integral_eq]
   cases common <;> fin_cases i <;> by_cases hu : (2 : ℝ) ≤ (u : ℝ) <;>
     norm_num [Set.indicator_apply, threshold, early, hu]
 
@@ -133,7 +134,8 @@ noncomputable def terms : KthDefaultSwap (Fin 2) where
   protection := 10
 
 private theorem count_mono (common : Bool) (ω : Bool) :
-    Monotone (Contracts.CreditBasket.defaultCount terms.names (scenarioAt (market common).asset ω)) := by
+    Monotone (Contracts.CreditBasket.defaultCount terms.names
+      (scenarioAt (market common).asset ω)) := by
   refine Contracts.CreditBasket.defaultCount_mono _ _ (fun i _ u v huv h ↦ ?_)
   have he := (threshold common i u ω).mp h
   exact (threshold common i v ω).mpr ⟨he.1.trans (NNReal.coe_le_coe.mpr huv), he.2⟩

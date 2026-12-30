@@ -117,6 +117,7 @@ structure KthDefaultSwap (ι : Type*) where
   /-- `date 0` is the opening observation; `date periods` is maturity. -/
   date : ℕ → ℝ≥0
   date_mono : Monotone date
+  /-- The number of accrual periods, excluding the opening observation. -/
   periods : ℕ
   /-- The annualized premium, multiplied by the accrual fraction on each grid period. -/
   spread : ℝ

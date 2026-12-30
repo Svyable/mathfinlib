@@ -43,11 +43,16 @@ variable {ι : Type*}
 
 /-- One delivery period, invoiced after or at the meter reading. -/
 structure MinimumOfftake (ι : Type*) where
+  /-- The observation that records the delivered quantity. The meter need not be traded. -/
   meter : ι
+  /-- The date on which delivered quantity is measured. -/
   fixing : ℝ≥0
+  /-- The common settlement date of the metered purchase and the shortfall charge. -/
   payment : ℝ≥0
   fixing_le_payment : fixing ≤ payment
+  /-- The minimum quantity the buyer must pay for. -/
   minimum : ℝ≥0
+  /-- Cash charged per unit of delivered or untaken minimum quantity. -/
   unitPrice : ℝ≥0
 
 /-- Cash received for the nonnegative volume physically delivered as recorded by the meter. -/
@@ -76,11 +81,16 @@ theorem MinimumOfftake.pathPV_contract (p : MinimumOfftake ι) (D : ℝ≥0 → 
 
 /-- One unit of input fuel can be converted into `ratio` units of a distinct output commodity. -/
 structure ConversionTolling (ι : Type*) where
+  /-- The commodity supplying the feedstock. -/
   input : ι
+  /-- The commodity produced by conversion. -/
   output : ι
   output_ne_input : output ≠ input
+  /-- Units of output produced per unit of input. -/
   ratio : {x : ℝ // 0 < x}
+  /-- The date on which both commodity quotes determine whether to convert. -/
   decision : ℝ≥0
+  /-- The settlement date of the margin net of the exercise fee. -/
   payment : ℝ≥0
   decision_le_payment : decision ≤ payment
 

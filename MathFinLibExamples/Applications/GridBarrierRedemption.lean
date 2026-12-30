@@ -36,7 +36,7 @@ open scoped NNReal
 
 namespace MathFinLib.Examples.GridBarrierRedemption
 
-/-- A quote on date 1 that touches or narrowly misses the barrier, with a separate terminal quote. -/
+/-- The date 1 quote touches or narrowly misses the barrier; the terminal quote is separate. -/
 noncomputable def quote (touch : Bool) (terminal : ℝ) : Scenario Unit :=
   fun _ t ↦ if t = 1 then (if touch then 70 else 71) else terminal
 
@@ -74,8 +74,10 @@ theorem pricingLaw : market.IsPricingMeasure 2 law :=
 theorem no_touch_protection_premium :
     market.price law (barrierReverseConvertible 100 5 1 100 70 1 2 []) -
       market.price law (reverseConvertible 100 5 1 100 2) = 1 / 9 := by
-  rw [market.price_barrierReverseConvertible law _ _ _ _ _ _ Integrable.of_finite Integrable.of_finite,
-    Market.price_reverseConvertible (M := market) (Q := law) (T := 2) Integrable.of_finite Integrable.of_finite]
+  rw [market.price_barrierReverseConvertible law _ _ _ _ _ _
+      Integrable.of_finite Integrable.of_finite,
+    Market.price_reverseConvertible (M := market) (Q := law) (T := 2)
+      Integrable.of_finite Integrable.of_finite]
   simp only [downAndIn, europeanPut, Market.price_contract, Contract.value_eq_integral,
     Contract.pathPV_pay, law, integral_dirac, eval_downAndInPayoff, List.mem_singleton,
     scenarioAt, europeanPutPayoff, Payoff.eval]

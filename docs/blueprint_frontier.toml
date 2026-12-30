@@ -800,14 +800,6 @@ family = "insurance"
 # ---- Insurance risk: contracts and risk sharing
 
 [[node]]
-label = "thm:deductible-optimal"
-title = "Arrow's theorem: a deductible is the best contract for its price"
-statement = "Let X ≥ 0 be an integrable loss and R a part of it that the insured keeps, 0 ≤ R ≤ X. If d ≥ 0 gives min(X, d) the same mean as R, then min(X, d) is below R in convex order. So, among all contracts whose price depends only on the expected payment and is the same, the deductible contract max(X − d, 0) gives the largest expected utility to every risk-averse insured, and the smallest variance and expected shortfall of what is kept."
-uses = ["def:convex-order", "thm:es-convex-order", "def:expected-utility"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:reinsurance-layers"
 title = "Optimal reinsurance under distortion risk measures, layer by layer"
 statement = "Let X ≥ 0 be a bounded loss with survival function S(x) = P(X > x), and let an insurer cede I(X), where I(0) = 0 and both I and x − I(x) are nondecreasing, so that I′ exists almost everywhere with values in [0, 1]. Let g and h be distortion functions (nondecreasing from [0,1] to [0,1], 0 at 0 and 1 at 1) and θ ≥ 0, let the insurer measure risk by ρ_g(Z) = ∫₀^∞ g(P(Z > x)) dx and pay (1 + θ)ρ_h(I(X)). The least value of ρ_g(X − I(X)) + (1 + θ)ρ_h(I(X)) is ∫₀^∞ min(g(S(x)), (1 + θ)h(S(x))) dx, and I attains it if and only if, for almost every x, I′(x) = 1 where (1 + θ)h(S(x)) < g(S(x)) and I′(x) = 0 where (1 + θ)h(S(x)) > g(S(x)); where the two are equal I′(x) is free. For expected shortfall at a level α with θ/(1+θ) < α < 1, that is g(s) = min(s/(1 − α), 1), and h(s) = s, the contract I(x) = (x − q)⁺ with q = inf{x ≥ 0 : P(X ≤ x) ≥ θ/(1+θ)} attains it."

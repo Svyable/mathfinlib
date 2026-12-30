@@ -57,6 +57,9 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
     st = dict(issue=1, limit_usd=10.0, usd=0.0, reader_usd=0.0, turns=0, checks=0, readings=0, started=time.time(),
               author="claude-sonnet-5-6", pending="the brief")
     st.update((k, v) for k, v in kw.items() if k in st)
+    if kw.get("prepare"):
+        st.update(prepare=str(root / "proposal"), base="a" * 40)
+        monkeypatch.setattr(cloud.land, "words", lambda *a: ("title", "closes #1"))
     return cloud.work(root, st, kw.get("minutes", 60)), sent, log, st
 
 
@@ -64,6 +67,41 @@ def test_the_statement_is_read_before_the_proof_and_the_result_while_github_buil
     end, sent, log, _ = drive(tmp_path, monkeypatch, ["", "ready"], [(True, "")], [PART, FINE], [""])
     assert end == "ready" and log == ["statement", "gates", "draft", "reader", "build"]
     assert sent[0].startswith("the brief") and cloud.DRAFT in sent[0] and "the instance is missing" in sent[1]
+
+
+def test_ci_never_publishes_from_the_model_runner_and_waits_for_the_reader(tmp_path, monkeypatch):
+    end, _, log, _ = drive(tmp_path, monkeypatch, ["", "ready", "ready"], [(True, "")] * 2,
+                           [FINE, PART, FINE], prepare=True, reader_cost=0.5)
+    assert end == "ready" and "draft" not in log and "build" not in log
+    proposal = tmp_path / "proposal"
+    data = json.loads((proposal / "proposal.json").read_text())
+    assert data["spent"] == 4.5 and data["checks"] == 2 and data["readings"] == 3
+    assert {x.name for x in proposal.iterdir()} == {"proposal.json", "contribution.patch", "PULL.md", "REPORT.md"}
+    assert (proposal / "contribution.patch").read_text() == str(len(log) - 1)
+
+
+def test_repair_inherits_cost_and_checks_but_no_author_session_or_credential(tmp_path):
+    root, proposal = tmp_path / "job", tmp_path / "proposal"
+    src = root / "src"
+    src.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=src, check=True)
+    (src / "A.lean").write_text("before\n")
+    data = dict(base="b", issue=7, spent=8.25, checks=6, readings=4, moves=1,
+                session="untrusted", published_head="untrusted", limit_usd=1000)
+    solve.write(proposal / "proposal.json", json.dumps(data))
+    solve.write(proposal / "contribution.patch", "--- a/A.lean\n+++ b/A.lean\n@@ -1 +1 @@\n-before\n+after\n")
+    solve.write(proposal / "failure.txt", "CI found a problem")
+    for name in solve.LETTERS:
+        solve.write(proposal / name, "the letter")
+    state = dict(issue=7, base="b", session="fresh", usd=0.0, reader_usd=0.0, limit_usd=10.0, pending="brief")
+    cloud._repair(root, state, proposal)
+    assert solve.remaining_usd(state) == 1.75 and state["checks"] == 6 and state["readings"] == 4
+    assert state["session"] == "fresh" and "published_head" not in state
+    assert (src / "A.lean").read_text() == "after\n" and "CI found a problem" in state["pending"]
+    for invalid in (-1, float("nan")):
+        solve.write(proposal / "proposal.json", json.dumps(data | {"spent": invalid}))
+        with pytest.raises(ValueError, match="spend"):
+            cloud._repair(root, state, proposal)
 
 
 def test_a_missing_statement_is_asked_for_again(tmp_path, monkeypatch):
@@ -271,6 +309,25 @@ def test_draft_only_replaces_a_commit_published_by_this_run(tmp_path, monkeypatc
         cloud.draft(tmp_path, state)
     assert state["published_head"] == own
     assert git("--git-dir", str(remote), "rev-parse", ref) == theirs
+
+
+def test_clean_publisher_rejects_stale_or_redirected_solver_proposals(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "--allow-empty", "-qm", "base"], check=True)
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    monkeypatch.setattr(cloud.land, "newest", lambda: base)
+    proposal = tmp_path / "proposal"
+    data = dict(base=base, phase="ready", issue=12, title="a theorem", body="closes #12", branch="main")
+    for delta in ({"base": "0" * 40}, {"issue": 13}, {"body": "closes #14"}):
+        solve.write(proposal / "proposal.json", json.dumps(data | delta))
+        with pytest.raises(ValueError):
+            cloud.publish(proposal, 12)
+    solve.write(proposal / "proposal.json", json.dumps(data))
+    solve.write(proposal / "contribution.patch", "--- /dev/null\n+++ b/tools/verify/automation.py\n@@ -0,0 +1 @@\n+bad\n")
+    with pytest.raises(ValueError, match="cannot deliver"):
+        cloud.publish(proposal, 12)
+    assert not (tmp_path / "tools").exists()
 
 
 def test_a_failed_build_comes_back_with_its_log(monkeypatch):

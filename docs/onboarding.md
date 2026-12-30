@@ -145,17 +145,20 @@ honest `description` and `formalization_status` (CONTRIBUTING, section 5). Then:
 
 ```bash
 python3 -m tools.verify.axiom_audit_gen --write
-python3 -m tools.verify.ledger status
-python3 -m tools.verify.ledger verify        # stale rows only; the daemon must be up
+python3 -m tools.verify.ledger status --strict
+# Small changes only: stop lean-repl and build the library in the verify service first.
+python3 -m tools.verify.ledger verify
 ```
 
 ## 6. Run the gates
 
 ```bash
-python3 -m pytest tests/ -q
+python3 -m pip install --require-hashes -r requirements/verify.txt
+python3 -m pytest tests/ -q -m 'not compiled' --strict-skips
 ```
 
-The whole directory must pass. CONTRIBUTING, section 7, names what each main file enforces.
+Use Python 3.12, Node and jq in a full Linux checkout. CI also runs compiled tests. See
+[CONTRIBUTING, section 7](../CONTRIBUTING.md#7-gates) for both lanes.
 Read your docstrings and descriptions against your statements once more before you push.
 
 ## 7. Open the pull request

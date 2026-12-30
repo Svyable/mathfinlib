@@ -6,7 +6,7 @@ modules=()
 index=0
 while IFS= read -r -d '' path; do
   case "$path" in
-    MathFinLib/AxiomAudit*.lean|MathFinLib/Blueprint.lean) continue ;;
+    MathFinLib/AxiomAudit.lean|MathFinLib/AxiomAuditGen.lean|MathFinLib/Blueprint.lean) continue ;;
     MathFinLib/*.lean) ;;
     *) continue ;;
   esac
@@ -18,6 +18,13 @@ while IFS= read -r -d '' path; do
 done
 total=${#modules[@]}
 echo "shard ${SHARD:-0}/${SHARDS:-1}: checking $total modules"
+if [[ -n ${REPLAY_RECEIPT:-} ]]; then
+  : > "$REPLAY_RECEIPT"
+  if (( !total )); then
+    echo "::error::empty replay shard"
+    exit 1
+  fi
+fi
 
 failed=()
 index=0
@@ -28,6 +35,9 @@ for module in "${modules[@]}"; do
   if output=$(MATHFINLIB_REPLAY_MODULE="$module" timeout --kill-after=10s 3m \
       lean scripts/replay-module.lean < /dev/null) && [[ "$output" == "Kernel accepted $module" ]]; then
     echo "$module ok in $((SECONDS - start))s"
+    if [[ -n ${REPLAY_RECEIPT:-} ]]; then
+      printf '%s\n' "$module" >> "$REPLAY_RECEIPT"
+    fi
   else
     status=$?
     printf '%s\n' "$output"

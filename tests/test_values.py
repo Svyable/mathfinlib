@@ -573,6 +573,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("sc-ito-formula-scalar-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
+    ("mf-continuous-snell-envelope-lp", "MeasureTheory.MemLp.integrable"):
+        "Mathlib's `MemLp.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
     ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
     ("mf-systemic-var-es-level-sets", "Measure.map"): "Mathlib's `Measure.map`, in a `let` of the statement",

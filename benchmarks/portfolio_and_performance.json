@@ -3,6 +3,54 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-finite-clock-local-deflator-utility",
+      "name": "Financed random utility and bare local-deflator duality on a finite stochastic clock",
+      "description": "In a market with the usual conditions, trivial initial information, finitely many locally bounded gains, a continuous reference local martingale deflator and nonzero clock mass at most one, the stated finiteness conditions give full random utility duality on the optional clock measure. The primal rate is actually financed, the optional rates are unique almost everywhere at matched capital and price, and the saturated budget pairs them. The dual infimum is unchanged over bare local martingale deflators. No global separating law is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal Topology\n\ntheorem finite_clock_local_deflator_utility {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    [F.IsRightContinuous] {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hZ : IsClockDeflator F P S T Z) (hZc : ∀ ω, Continuous (Z · ω)) (hT : 0 < T)\n    (hκT : ∀ᵐ ω ∂P, κ T ω ≤ 1) (hμ : hκ.optionalClockMeasure T P ≠ 0)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hb : ∀ i, IsLocallyBounded F P (uncurry fun t ω ↦ S i t ω - S i 0 ω))\n    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[F 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U)\n    (hu : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U (polarL0 μ (clockDeflatorRates F P S T)) x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (clockDeflatorRates F P S T)\n      ∀ y > 0, randomDualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let G := clockDeflatorRates F P S T\n    let C := polarL0 μ G\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U (polarL0 μ C)\n    (∀ x > 0, u x ∈ Ioo ⊥ ⊤ ∧ hκ.HasRandomClockUtilityOptimum P S T x U C) ∧\n      (∀ y > 0, v y ∈ Ioo ⊥ ⊤ ∧ v y = (⨆ x ∈ Ioi (0 : ℝ), u x - ((x * y : ℝ) : EReal)) ∧\n        v y = randomDualUtilityValue μ U G y) ∧\n      IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) (𝓝[>] 0) atBot ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) atTop (𝓝 0) :=\n  hκ.randomUtilityDuality_of_localDeflators hZ hZc hT hκT hμ hS hb h₀ hU hu hv\n"
+      },
+      "metadata": {
+        "reference": "Chau, Cosso, Fontana and Mostovyi (2017), Lemma 3.1 and Theorem 2.4.",
+        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Lemma 3.1 and Theorem 2.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "All conclusions on the stated finite horizon, for locally bounded gains and a continuous reference deflator. The optional measure need not be a probability. Attainment in the bipolar does not imply attainment among bare deflators. The result does not derive existence of a reference deflator from NUPBR or cover the general infinite-horizon theorem."
+      }
+    },
+    {
+      "id": "mf-random-inada-abstract-utility-conjugacy",
+      "name": "Random Inada utility on polar sets: conjugacy, gradients and unique optimizers",
+      "description": "On a nonzero finite measure μ, two nonnegative polar sets C and D satisfy the utility dual-pair conditions. For a measurable random Inada field with primal values above minus infinity and dual values finite at positive arguments, the values over xC and yD are finite and conjugate, and their real representatives are continuously differentiable. Optimal rates at marginal prices are unique μ-almost everywhere, satisfy the pointwise marginal relation and exhaust the budget. The theorem does not identify the domains with trading-financed rates or a local-deflator hull.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.RandomUtilityConjugacy\n\nopen MathFinLib MeasureTheory Set\n\ntheorem random_inada_conjugacy_export {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsFiniteMeasure μ] [NeZero μ] {U : Ω → ℝ → ℝ} {C D : Set (Ω → ℝ)}\n    (hCD : IsUtilityDualPair μ C D) (hU : IsRandomInadaUtility U)\n    (hu : ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U C x)\n    (hv : ∀ y > 0, randomDualUtilityValue μ U D y < ⊤) :\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U D\n    (∀ x > 0, u x = ⨅ y ∈ Ioi (0 : ℝ), (v y + ((x * y : ℝ) : EReal))) ∧\n    (∀ y > 0, v y = ⨆ x ∈ Ioi (0 : ℝ), (u x - ((x * y : ℝ) : EReal))) ∧\n    IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun x ↦ (u x).toReal) (Ioi 0) ∧\n    ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n    ∀ x > 0, let y := deriv (fun r ↦ (u r).toReal) x\n      ∃ h ∈ D, (∀ᵐ ω ∂μ, 0 < h ω) ∧\n        erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * h ω)) = v y ∧\n        (∀ k ∈ D, erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * k ω)) = v y → k =ᵐ[μ] h) ∧\n        ∃ g ∈ C, (∀ᵐ ω ∂μ, 0 < x * g ω ∧ deriv (U ω) (x * g ω) = y * h ω) ∧\n          (∫ ω, x * g ω * (y * h ω) ∂μ) = x * y ∧\n          erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * g ω)) = u x ∧\n          ∀ f ∈ C, erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * f ω)) = u x → f =ᵐ[μ] g :=\n  ⟨fun _ h ↦ hCD.randomPrimalUtilityValue_eq_iInf hU hu hv h,\n    fun _ h ↦ hCD.randomDualUtilityValue_eq_iSup hU hu hv h,\n    hCD.isInadaUtility_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomDualUtilityValue hU hu hv,\n    fun _ h ↦ hCD.exists_randomUtilityOptimisers hU hu hv h⟩\n"
+      },
+      "metadata": {
+        "reference": "Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), Theorems 3.2–3.3.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Abstract duality for a random Inada utility and a finite nonzero reference measure. No asymptotic elasticity or deterministic utility restriction. This does not identify the trading-financed optional rates or price them by bare local martingale deflators."
+      }
+    },
+    {
+      "id": "mf-financed-random-utility-deflator-bound",
+      "name": "Optional-clock Fenchel bound for financed random utility under a local deflator",
+      "description": "For an actually financed nonnegative optional consumption rate on a finite stochastic-clock horizon, a local martingale deflator bounds its expected random Inada utility by expected conjugate utility at the scaled deflator plus capital times the scale. No equivalent pricing law or normalization of the clock mass is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomBounds\n\nopen MathFinLib MeasureTheory Function\nopen scoped NNReal\n\ntheorem financed_random_utility_deflator_bound {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x y : ℝ}\n    {c : ℝ≥0 × Ω → ℝ} {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hF : hκ.FinancesRate P S T x c) (hc : IsOptionalProcess F (curry c))\n    (hc₀ : ∀ z, 0 ≤ c z) (hZ : IsClockDeflator F P S T Z) (hx : 0 ≤ x) (hy : 0 ≤ y)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    erealIntegral μ (fun z ↦ extendedUtility (U z) (c z)) ≤\n      erealIntegral μ (fun z ↦ utilityConjugate (U z) (y * Z z.1 z.2)) + ((x * y : ℝ) : EReal) :=\n  MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add\n    (hκ := hκ) (hF := hF) hc hc₀ hZ hx hy hU\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), for stochastic-clock utility duality.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Weak duality for a financed optional rate and a given local martingale deflator. It proves neither the converse budget test nor attainment."
+      }
+    },
+    {
       "id": "mf-market-hansen-jagannathan-frontier",
       "name": "Market-wide Hansen–Jagannathan frontier on a finite space",
       "description": "At a positive riskless return, suppose the finite market admits a signed kernel satisfying the cash and excess-return pricing equations and some asset has a nonzero risk premium. A minimum-variance signed kernel exists, and a tangent portfolio with positive variance attains a maximum Sharpe ratio equal to the kernel volatility divided by its mean.",
@@ -43,6 +91,23 @@
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Finite dates and finitely many full-support states with a common Inada utility. Pricing on dated information atoms uses deterministic discount factors and equivalent martingale measures. Capital is divided by the sum of the discount factors. This is the deterministic finite-date case of consumption duality."
+      }
+    },
+    {
+      "id": "mf-unit-clock-utility-optimisers",
+      "name": "Attained Utility Optima on a Unit-Mass Stochastic Clock",
+      "domain": "mathematical_finance",
+      "description": "On a stochastic clock with unit mass at the horizon, a market admitting separating laws and a deterministic Inada utility with finite dual values have conjugate primal and dual values. At a positive initial capital there is an optional financed rate attaining utility and a strictly positive bipolar pricing density attaining the dual at a matched multiplier. The inverse-marginal relation and exhausted budget hold on the optional clock measure.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockOptimisers\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem unit_clock_utility_optimisers {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {F : Filtration ℝ≥0 m} {P : Measure Ω} [IsProbabilityMeasure P] [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x : ℝ} {U : ℝ → ℝ}\n    (hκ : IsCadlagIncreasing F κ) (hmass : κ T =ᵐ[P] fun _ ↦ 1)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hne : (Payoff.separatingLaws P (admissibleGains F P S T)).Nonempty)\n    (hU : IsInadaUtility U) (hx : 0 < x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n      ∀ y, 0 < y → dualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n    let D := polarL0 μ C\n    (primalUtilityValue μ U C x =\n      ⨅ y ∈ Ioi (0 : ℝ), dualUtilityValue μ U D y + ((x * y : ℝ) : EReal)) ∧\n    ∃ y > 0, ∃ Z ∈ D, (∀ᵐ z ∂μ, 0 < Z z) ∧\n      erealIntegral μ (fun z ↦ utilityConjugate U (y * Z z)) = dualUtilityValue μ U D y ∧\n      ∃ c : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c) ∧ (∀ z, 0 ≤ c z) ∧\n        hκ.FinancesRate P S T x c ∧ (∀ᵐ z ∂μ, c z = inverseMarginal U (y * Z z)) ∧\n        (∫ z, c z * (y * Z z) ∂μ) = x * y ∧\n        erealIntegral μ (fun z ↦ extendedUtility U (c z)) = primalUtilityValue μ U C x ∧\n        ∀ c' : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c') → (∀ z, 0 ≤ c' z) →\n          hκ.FinancesRate P S T x c' →\n          erealIntegral μ (fun z ↦ extendedUtility U (c' z)) ≤\n            erealIntegral μ (fun z ↦ extendedUtility U (c z)) :=\n  IsCadlagIncreasing.exists_optimalRate hκ hmass hS hne hU hx hv\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015)",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Unit-mass optional clock on a finite horizon, a common deterministic utility, and a nonempty separating-law family. The dual optimizer is in the pricing-density bipolar, not asserted to be a local martingale deflator.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
       }
     },
     {

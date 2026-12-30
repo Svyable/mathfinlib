@@ -507,6 +507,7 @@ graph TD
   modelFreeVariance["Model-free implied variance as a $1/K^2$ strip of options"]:::proved
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
+  obizhaevaWangGrid["Obizhaeva–Wang execution on an equally spaced grid"]:::proved
   oneFactorCopulaDefault["One-factor Gaussian copula default"]:::proved
   panjerMean["The mean of Panjer's law is Wald's mean"]:::proved
   poissonProcessFromWaitingTimes["Independent exponential waiting times give a Poisson process"]:::proved
@@ -1074,7 +1075,7 @@ graph TD
     marketMakingGeneralIntensity["The inventory-bounded market maker with general fill intensities"]:::frontier
     marketMakingStationaryQuotes["The stationary quotes of the Avellaneda-Stoikov market maker"]:::frontier
     multiplicativeImpactLiquidation["Liquidation with multiplicative transient impact: the free boundary in closed form"]:::frontier
-    obizhaevaWang["Obizhaeva-Wang: the optimal schedule under exponential resilience"]:::frontier
+    obizhaevaWang["Obizhaeva–Wang: the continuous optimal schedule under exponential resilience"]:::frontier
     orderBookErgodicity["A limit order book with bounded inflow and draining long queues is ergodic"]:::frontier
     orderBookPriceThresholds["Price thresholds in a random limit order book"]:::frontier
     orderBookStationaryDepth["The stationary depth of a book with market orders and cancellations"]:::frontier
@@ -2312,6 +2313,8 @@ graph TD
   market --> numeraireInvariance
   pricingMeasure --> numeraireInvariance
   changeOfNumeraire --> numeraireInvariance
+  propagatorImpactCost --> obizhaevaWangGrid
+  propagatorNoArbitrage --> obizhaevaWangGrid
   quantile --> oneFactorCopulaDefault
   standardNormalCdf --> oneFactorCopulaDefault
   bernoulliMixture --> oneFactorCopulaDefault
@@ -6843,7 +6846,8 @@ graph TD
   sigmaMartingale --> nupbrSigmaMartingaleDeflator
   delbaenSchachermayerSigma --> nupbrSigmaMartingaleDeflator
   integrabilityContinuousSemimartingale --> nupbrSigmaMartingaleDeflator
-  propagatorNoArbitrage --> obizhaevaWang
+  obizhaevaWangGrid --> obizhaevaWang
+  transientImpactOptimal --> obizhaevaWang
   consumptionInvestmentDuality --> opportunityProcess
   utilityConjugate --> opportunityProcess
   martingaleRepresentationVector --> optimalRelativeArbitrage
@@ -7646,6 +7650,7 @@ graph TD
 | `thm:model-free-variance` Model-free implied variance as a $1/K^2$ strip of options | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amodel-free-variance%22%20in%3Abody) |
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
+| `thm:obizhaeva-wang-grid` Obizhaeva–Wang execution on an equally spaced grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang-grid%22%20in%3Abody) |
 | `thm:one-factor-copula-default` One-factor Gaussian copula default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-factor-copula-default%22%20in%3Abody) |
 | `thm:panjer-mean` The mean of Panjer's law is Wald's mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-mean%22%20in%3Abody) |
 | `thm:poisson-process-from-waiting-times` Independent exponential waiting times give a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-from-waiting-times%22%20in%3Abody) |
@@ -8452,7 +8457,7 @@ graph TD
 | `thm:numeraire-portfolio-existence` The numéraire portfolio exists exactly under NUPBR | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-portfolio-existence%22%20in%3Abody) |
 | `thm:nupbr-before-random-time` NUPBR survives an insider who knows a random time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-before-random-time%22%20in%3Abody) |
 | `thm:nupbr-sigma-martingale-deflator` No arbitrage of the first kind is the existence of a deflator | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-sigma-martingale-deflator%22%20in%3Abody) |
-| `thm:obizhaeva-wang` Obizhaeva-Wang: the optimal schedule under exponential resilience | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang%22%20in%3Abody) |
+| `thm:obizhaeva-wang` Obizhaeva–Wang: the continuous optimal schedule under exponential resilience | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang%22%20in%3Abody) |
 | `thm:opportunity-process` The opportunity process of power utility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aopportunity-process%22%20in%3Abody) |
 | `thm:optimal-relative-arbitrage` Optimal relative arbitrage against the market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptimal-relative-arbitrage%22%20in%3Abody) |
 | `thm:optimal-relative-arbitrage-eigenvalue-bound` The eigenvalue ceiling in the relative arbitrage problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptimal-relative-arbitrage-eigenvalue-bound%22%20in%3Abody) |

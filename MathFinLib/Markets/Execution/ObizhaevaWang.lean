@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 # The Obizhaeva-Wang schedule under exponential resilience
@@ -64,122 +65,13 @@ open Finset Matrix Real
 
 variable {n : ℕ}
 
-/-- The strict form of `sum_exp_quadForm_nonneg`: at distinct times and `ρ > 0` the
-exponential quadratic form of a nonzero schedule is strictly positive. The induction of
-`sum_exp_quadForm_nonneg` is repeated verbatim; the decay factor `a` of the peeled latest
-time is now strictly below one, and the peel equality `form = folded form + (1 - a²) xₘ²`
-leaves a strictly positive term at every time carrying a nonzero trade. -/
+/-- At distinct times and `ρ > 0` the exponential quadratic form of a nonzero schedule
+is strictly positive. The same fold proves nonnegativity without these restrictions. -/
 theorem sum_exp_quadForm_pos {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 < ρ)
     (t : ι → ℝ) (ht : Function.Injective t) :
     ∀ (k : ℕ) (s : Finset ι), s.card = k → ∀ x : ι → ℝ, (∃ i ∈ s, x i ≠ 0) →
-      0 < ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) := by
-  intro k
-  induction k with
-  | zero => intro s hs x hx; exact absurd hx (by rw [card_eq_zero.1 hs]; simp)
-  | succ k ih =>
-    intro s hs x hx
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · obtain ⟨a, rfl⟩ := card_eq_one.1 hs
-      obtain ⟨i, hi, hne⟩ := hx
-      simp only [mem_singleton] at hi
-      obtain rfl := hi
-      simpa using mul_self_pos.mpr hne
-    obtain ⟨m, hm, hmax⟩ := exists_max_image s t (card_pos.1 (by omega))
-    have hs' : (s.erase m).card = k := by simp [card_erase_of_mem hm, hs]
-    obtain ⟨p, hp, hpmax⟩ := exists_max_image (s.erase m) t (card_pos.1 (by omega))
-    have hpm : t p < t m := by
-      have hle : t p ≤ t m := hmax p (mem_of_mem_erase hp)
-      rcases lt_or_eq_of_le hle with h | h
-      · exact h
-      · exact absurd (ht h) (by simpa using (mem_erase.1 hp).1)
-    set a := exp (-ρ * (t m - t p)) with ha
-    have ha1 : a < 1 := by
-      rw [ha, exp_lt_one_iff]
-      nlinarith [hρ, sub_pos.2 hpm]
-    -- the Markov property of the kernel against the latest time
-    have hmk (i : ι) (hi : i ∈ s.erase m) :
-        exp (-ρ * |t m - t i|) = a * exp (-ρ * |t p - t i|) := by
-      rw [abs_of_nonneg (sub_nonneg.2 (hmax i (mem_of_mem_erase hi))),
-        abs_of_nonneg (sub_nonneg.2 (hpmax i hi)), ha, ← exp_add]
-      congr 1
-      ring
-    set S := ∑ i ∈ s.erase m, x i * exp (-ρ * |t p - t i|) with hS
-    -- split off the latest time
-    have hsplit : ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) =
-        x m ^ 2 + 2 * (a * x m) * S +
-          ∑ i ∈ s.erase m, ∑ j ∈ s.erase m, x i * x j * exp (-ρ * |t i - t j|) := by
-      simp only [← add_sum_erase s _ hm, sub_self, abs_zero, mul_zero, exp_zero, mul_one,
-        sum_add_distrib]
-      have h1 : ∑ j ∈ s.erase m, x m * x j * exp (-ρ * |t m - t j|) = a * x m * S := by
-        rw [hS, mul_sum]
-        exact sum_congr rfl fun j hj ↦ by rw [hmk j hj]; ring
-      have h2 : ∑ i ∈ s.erase m, x i * x m * exp (-ρ * |t i - t m|) = a * x m * S := by
-        rw [← h1]
-        exact sum_congr rfl fun j _ ↦ by rw [abs_sub_comm (t j) (t m)]; ring
-      rw [h1, h2]
-      ring
-    -- the same form for the schedule with the latest trade folded into `p`
-    have hfold : ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (x i + if i = p then a * x m else 0) * (x j + if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) =
-        (∑ i ∈ s.erase m, ∑ j ∈ s.erase m, x i * x j * exp (-ρ * |t i - t j|)) +
-          2 * (a * x m) * S + (a * x m) ^ 2 := by
-      have e1 : ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          x i * (if j = p then a * x m else 0) * exp (-ρ * |t i - t j|) = (a * x m) * S := by
-        calc _ = ∑ i ∈ s.erase m, x i * (a * x m) * exp (-ρ * |t i - t p|) :=
-              sum_congr rfl fun i _ ↦ by
-                refine (sum_eq_single_of_mem p hp (fun j _ hjp ↦ by simp [hjp])).trans ?_
-                simp
-          _ = _ := by
-              rw [hS, mul_sum]
-              exact sum_congr rfl fun i _ ↦ by rw [abs_sub_comm (t i) (t p)]; ring
-      have e2 : ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (if i = p then a * x m else 0) * x j * exp (-ρ * |t i - t j|) = (a * x m) * S := by
-        refine (sum_eq_single_of_mem p hp (fun i _ hip ↦ by simp [hip])).trans ?_
-        rw [hS, mul_sum]
-        exact sum_congr rfl fun j _ ↦ by simp; ring
-      have e3 : ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (if i = p then a * x m else 0) * (if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) = (a * x m) ^ 2 := by
-        refine (sum_eq_single_of_mem p hp (fun i _ hip ↦ by simp [hip])).trans ?_
-        refine (sum_eq_single_of_mem p hp (fun j _ hjp ↦ by simp [hjp])).trans ?_
-        simp [sq]
-      have hexp (i j : ι) : (x i + if i = p then a * x m else 0) *
-            (x j + if j = p then a * x m else 0) * exp (-ρ * |t i - t j|) =
-          x i * x j * exp (-ρ * |t i - t j|) +
-          (x i * (if j = p then a * x m else 0) * exp (-ρ * |t i - t j|) +
-            (if i = p then a * x m else 0) * x j * exp (-ρ * |t i - t j|)) +
-          (if i = p then a * x m else 0) * (if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) := by ring
-      simp only [hexp, sum_add_distrib, e1, e2, e3]
-      ring
-    -- the peel equality: the folded form carries everything except `(1 - a²) xₘ²`
-    have hform : ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) =
-        ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (x i + if i = p then a * x m else 0) * (x j + if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) + (1 - a ^ 2) * x m ^ 2 := by
-      rw [hsplit]
-      linear_combination hfold.symm
-    rcases eq_or_ne (x m) 0 with hxm | hxm
-    · -- the latest trade is zero: the folded form is the form of `x` and the witness survives
-      obtain ⟨i, hi, hne⟩ := hx
-      have hi' : i ∈ s.erase m := mem_erase.2 ⟨fun hcon ↦ hne (by rw [hcon]; exact hxm), hi⟩
-      have hrec := ih (s.erase m) hs' x ⟨i, hi', hne⟩
-      have hconv : ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (x i + if i = p then a * x m else 0) * (x j + if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) =
-        ∑ i ∈ s.erase m, ∑ j ∈ s.erase m, x i * x j * exp (-ρ * |t i - t j|) := by
-        exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by
-          by_cases h1 : i = p <;> by_cases h2 : j = p <;> simp [h1, h2, hxm]
-      rw [hform, hconv, hxm, zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero]
-      exact hrec
-    · have hap : 0 < a := by rw [ha]; exact exp_pos _
-      have hxm2 : 0 < x m ^ 2 := by rw [pow_two]; exact mul_self_pos.mpr hxm
-      have hdiag : 0 < (1 - a ^ 2) * x m ^ 2 := mul_pos (by nlinarith [hap, ha1]) hxm2
-      have hrec := sum_exp_quadForm_nonneg (le_of_lt hρ) t k (s.erase m) hs'
-        (fun i ↦ x i + if i = p then a * x m else 0)
-      rw [hform]
-      linarith
+      0 < ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) :=
+  fun k s hs x hx ↦ (sum_exp_quadForm_bounds hρ.le t k s hs x).2 hρ ht hx
 
 /-- **The exponential propagator is positive definite at distinct times**: for `ρ > 0` and
 distinct trading times the matrix `exp (-ρ |tᵢ - tⱼ|)` is `Matrix.PosDef`. This strengthens
@@ -197,9 +89,15 @@ theorem posDef_propagatorMatrix_exp {ρ : ℝ} (hρ : 0 < ρ) (t : Fin n → ℝ
 
 /-! ### The uniform grid and the Obizhaeva-Wang schedule -/
 
-/-- The `N + 1` equally spaced times of `[0, T]`: `0, T / N, …, T`. At `N = 0` every entry
-is `0` (the value is junk there); the schedule theorems assume `1 ≤ N`. -/
-noncomputable def uniformGrid (T : ℝ) (N : ℕ) : Fin (N + 1) → ℝ := fun i ↦ (i : ℝ) * T / N
+/-- Scale Mathlib's equally spaced unit-interval grid to horizon `T`. For `N = 0` the
+single date is `0`; the optimal-schedule theorems assume `1 ≤ N`. -/
+noncomputable def uniformGrid (T : ℝ) (N : ℕ) : Fin (N + 1) → ℝ :=
+  fun i ↦ (bernstein.z i : ℝ) * T
+
+/-- The date at an index of the rescaled grid. -/
+theorem uniformGrid_apply (T : ℝ) (N : ℕ) (i : Fin (N + 1)) :
+    uniformGrid T N i = (i : ℝ) * T / N := by
+  rw [uniformGrid, bernstein.z, div_mul_eq_mul_div]
 
 theorem uniformGrid_injective {T : ℝ} (hT : T ≠ 0) {N : ℕ} :
     Function.Injective (uniformGrid T N) := by
@@ -207,26 +105,24 @@ theorem uniformGrid_injective {T : ℝ} (hT : T ≠ 0) {N : ℕ} :
   · exact fun i j _ ↦ Fin.ext (by have := i.isLt; have := j.isLt; omega)
   · intro i j hij
     have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega : N ≠ 0)
-    simp only [uniformGrid] at hij
+    simp only [uniformGrid_apply] at hij
     have h1 : (i : ℝ) * T = (j : ℝ) * T := (div_left_inj₀ hN0).mp hij
     exact Fin.ext (Nat.cast_injective (mul_right_cancel₀ hT h1))
 
-/-- The Obizhaeva-Wang schedule for total volume `x` at the `N + 1` equally spaced times of
-`[0, T]` with decay rate `ρ`: the block `x / ((N - 1) * (1 - a) + 2)` at the first and the
-last time and `(1 - a)` times that block at each other time, `a = exp (-ρ * T / N)`.
-At `N = 0` the value is junk (the single entry trades `x / 2`); `owSchedule_sum` rules that
-out with `1 ≤ N`. -/
-noncomputable def owSchedule (ρ T x : ℝ) (N : ℕ) : Fin (N + 1) → ℝ :=
-  fun i ↦ if (i : ℕ) = 0 ∨ (i : ℕ) = N then x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
-    else (1 - exp (-ρ * T / N)) * x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
-
-/-- The schedule read as a function of the natural index; `owSchedule` is its restriction to
-`Fin (N + 1)`. -/
-private noncomputable def owScheduleNat (ρ T x : ℝ) (N k : ℕ) : ℝ :=
+/-- The order rule at a natural grid index. The endpoint block is
+`x / ((N - 1) * (1 - a) + 2)`, where `a = exp (-ρ * T / N)`; interior orders are
+`1 - a` times that block. A trading schedule uses only the indices `k ≤ N`. -/
+noncomputable def owScheduleNat (ρ T x : ℝ) (N k : ℕ) : ℝ :=
   if k = 0 ∨ k = N then x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
     else (1 - exp (-ρ * T / N)) * x / ((N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2)
 
-/-- With `ρ > 0` and `T > 0` the schedule's denominator is at least `2`. -/
+/-- The Obizhaeva–Wang schedule is the order rule restricted to the `N + 1` trading dates.
+The volume identity assumes `1 ≤ N`. -/
+noncomputable def owSchedule (ρ T x : ℝ) (N : ℕ) : Fin (N + 1) → ℝ :=
+  fun i ↦ owScheduleNat ρ T x N i
+
+/-- For positive decay and horizon, and at least one interval, the schedule's denominator is
+positive. -/
 theorem owSchedule_denom_pos {ρ T : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN : 1 ≤ N) :
     0 < (N - 1 : ℕ) * (1 - exp (-ρ * T / N)) + 2 := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega : N ≠ 0)
@@ -245,7 +141,7 @@ theorem owSchedule_sum (ρ T x : ℝ) {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T) (hN 
   have hD0 : D ≠ 0 := (owSchedule_denom_pos hρ hT hN).ne'
   have key : ∑ i : Fin (N + 1), owSchedule ρ T x N i =
       ∑ k ∈ range (N + 1), owScheduleNat ρ T x N k := by
-    exact Fin.sum_univ_eq_sum_range (owScheduleNat ρ T x N) (N + 1)
+    simpa only [owSchedule] using Fin.sum_univ_eq_sum_range (owScheduleNat ρ T x N) (N + 1)
   rw [key, Finset.sum_range_succ (owScheduleNat ρ T x N) N,
     ← @Finset.add_sum_erase ℕ ℝ _ _ (Finset.range N) (owScheduleNat ρ T x N) 0
       (Finset.mem_range.2 (by omega))]
@@ -443,6 +339,7 @@ theorem owSchedule_mulVec_propagatorMatrix_const (ρ T x : ℝ) {N : ℕ} (hρ :
           owSchedule ρ T x N j =
       ∑ k ∈ range (N + 1),
         exp (-ρ * |(m : ℝ) * T / N - (k : ℝ) * T / N|) * owScheduleNat ρ T x N k := by
+      simp only [uniformGrid_apply, owSchedule]
       exact Fin.sum_univ_eq_sum_range
         (fun k : ℕ ↦ exp (-ρ * |(m : ℝ) * T / N - (k : ℝ) * T / N|) * owScheduleNat ρ T x N k)
         (N + 1)

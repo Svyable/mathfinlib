@@ -14591,4 +14591,5 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:cross-currency-settlement-price",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CurrencyCashflows.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CurrencyCashflows.lean"},
+ {"uses": ["thm:propagator-no-arbitrage", "def:propagator-impact-cost"], "title": "Obizhaeva–Wang execution on an equally spaced grid", "text": "With positive resilience $\\rho$, horizon $T>0$, and $N\\ge1$, the unique\n  impact-cost minimizer among signed schedules of total volume $x$ on $N+1$ equally spaced\n  dates has endpoint blocks $x/((N-1)(1-a)+2)$ and interior trades $(1-a)$ times the block,\n  with $a=e^{-\\rho T/N}$. This is a finite-grid result, not an optimum over continuous\n  signed measures.", "name": "MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost", "module": "MathFinLib.Markets.Execution.ObizhaevaWang", "line": 418, "leanOk": true, "latexEnv": "theorem", "label": "thm:obizhaeva-wang-grid", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/ObizhaevaWang.lean"}]

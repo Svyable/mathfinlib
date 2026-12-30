@@ -102,6 +102,7 @@ public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.LeastFavourablePrice
 public import MathFinLibExamples.Applications.NoiseSpectrum
+public import MathFinLibExamples.Applications.ObizhaevaWangExecution
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LargestLoss
@@ -639,6 +640,8 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
+* `Applications.ObizhaevaWangExecution`: two endpoint blocks and a smaller middle order save
+  `5/36` against equal orders on a three-date grid with transient impact.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
 * `Applications.VolatilityMisspecification`: the price is `σ₁ W` and the hedge uses `σ₂ W`; the

@@ -198,6 +198,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanAMM
 import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
+import MathFinLib.Markets.Execution.ObizhaevaWang
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -7524,6 +7525,16 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
   MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
+
+attribute [blueprint "thm:obizhaeva-wang-grid"
+  (title := "Obizhaeva–Wang execution on an equally spaced grid")
+  (uses := ["def:propagator-impact-cost", "thm:propagator-no-arbitrage"])
+  (statement := /-- With positive resilience $\rho$, horizon $T>0$, and $N\ge1$, the unique
+  impact-cost minimizer among signed schedules of total volume $x$ on $N+1$ equally spaced
+  dates has endpoint blocks $x/((N-1)(1-a)+2)$ and interior trades $(1-a)$ times the block,
+  with $a=e^{-\rho T/N}$. This is a finite-grid result, not an optimum over continuous
+  signed measures. -/)]
+  MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
 attribute [blueprint "thm:longstaff-schwartz-population"
   (title := "Population Longstaff-Schwartz convergence")

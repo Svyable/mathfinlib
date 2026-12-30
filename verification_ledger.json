@@ -3293,6 +3293,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-american-put-admissible-stock-hedge": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "american_options.json",
+      "build_hash": "9eec4794632f22c2a0df8f472efd8a980f54f358fdd640029037bff7ad1c0b45",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5831f35e216d0b4cbae532bf25af4e51f8ec7df4b57a6a9e68fab3548376a760",
+      "date": "2026-12-30",
+      "dependencies": "b8f5850f36b51dbaf976aae8f6af08a3bbb14819e451d5963dec6b7025b80508",
+      "elapsed_s": 6.1251504519999855,
+      "id": "mf-american-put-admissible-stock-hedge",
+      "input_hash": "a3f6c317fa98addbb32a56865fb691bcec9f07117d7f13ac4a12d234103f036e",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "e564558e0cfac464e9a44e8a937467f53ca6b3b360541eab1440b92282b0b52c",
+      "schema": 2,
+      "snippet": "641945ddc5b992929280b04ea84cfe3d127a281810177fcdb11380f459dab40d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "cca03d3c300fbc67f066bced64ae9a6423b7d190",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-american-put-ae-horizon-invariance": {
       "audit": {
         "anonymous": 0,
@@ -3795,6 +3823,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0e75defdd0e214fe451fee7f23ed58fd38e112bb",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-american-put-stock-hedge": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "american_options.json",
+      "build_hash": "da943a31d0391ca2079d805e8d81ad5069c1c7ef5af37ae47c8e5ee43a2caa4c",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "94107fd0aa779c8204011039c2a2031921430447ef8878241710b047b0693ebf",
+      "date": "2026-12-30",
+      "dependencies": "7505a4e8c7c39a2ecc0b4fab3d4a1f291b60b0530cd51852585851997c5d0b1b",
+      "elapsed_s": 2.568258374999999,
+      "id": "mf-american-put-stock-hedge",
+      "input_hash": "b6cab80a2858a1007b1f4f5a9c14977c18a4a39389f1b47f18eea885d400d15c",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "5c442b980612227ea477bc8bc6f0eafea93ef6f3f4d1b80748344173eb7886e5",
+      "schema": 2,
+      "snippet": "9d49bfb8d62f4788d7bb9041a61de8e57eab9b8b2b940445edff4e8892930420",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "cca03d3c300fbc67f066bced64ae9a6423b7d190",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-american-sampled-value-snell-envelope": {

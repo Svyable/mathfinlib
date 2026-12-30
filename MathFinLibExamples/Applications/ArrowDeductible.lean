@@ -10,15 +10,12 @@ public import MathFinLib
 /-!
 # The same premium: a deductible against a proportional contract
 
-A loss is uniform on `1`, `3`, `8`. Two contracts leave the insured the same expected `7/3`:
-the deductible `min(X, 3)`, which retains `1, 3, 3`, and the proportional contract
-`(7/12) · X`, which retains `7/12, 7/4, 14/3`. The insurer's expected payment is `5/3` under
-each, so at actuarial fairness they cost the same premium. Arrow's theorem says a buyer who
-judges a contract by any convex view of what is kept does at least as well under the
-deductible. On this law the
-gap is strict and computable: the variance of what is kept is `8/9` under the deductible
-against `637/216` under the proportional contract — the same premium keeps `637/192` times
-the variance.
+A loss is uniform on `1`, `3`, `8`. The deductible `min(X, 3)` retains `1, 3, 3`, and the
+proportional contract `(7/12) · X` retains `7/12, 7/4, 14/3`. The insurer's expected payment is
+`5/3` under each, so both expected-value premiums are `2` at a common loading of `1/5`.
+Cancelling the loading factor and subtracting the expected indemnities from the expected loss
+gives equal expected retentions. Arrow's theorem then compares their variances: `8/9` under
+the deductible against `637/216` under the proportional contract.
 
 ## Main results
 
@@ -27,16 +24,16 @@ the variance.
 
 ## What the library supplies
 
-* `MathFinLib.deductible_variance_le`: Arrow's theorem read on the variance — among contracts
-  of the same expected payment, the deductible keeps the least variance.
+* `MathFinLib.expectedValuePremium`: the expected indemnity multiplied by `1 + θ`.
+* `MathFinLib.deductible_variance_le`: Arrow's variance comparison at equal expected retention.
 * `MathFinLib.uniform3`: the uniform law on three atoms, with `MathFinLib.integral_uniform3`
   computing its integrals as the average of the three values.
 
 ## What it does not
 
-The premium is the expected payment by hypothesis; no premium principle is derived. One loss
-law and one rival contract are computed. Expected shortfall and expected utility are covered
-by the module's corollaries and are not evaluated here.
+The comparison uses one loss law, one rival contract, and expected-value pricing. It does not
+compare expected shortfall or expected utility numerically, or use a premium that depends on
+the variance of the indemnity.
 
 ## References
 
@@ -53,55 +50,69 @@ JEL G22
 
 namespace MathFinLib.Examples.ArrowDeductible
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory ProbabilityTheory
 
 /-- **The same premium, the deductible keeps less variance.** The loss is uniform on `1, 3, 8`,
-the deductible is `min(X, 3)` and the rival contract is the proportional `(7/12) · X`; both
-leave the insured the same expected `7/3`, so the insurer's expected payment is `5/3` under
-each. The variance of what is kept is `8/9` under the deductible and `637/216` under the
-proportional contract. -/
+the deductible is `min(X, 3)` and the rival contract is the proportional `(7/12) · X`.
+Both expected-value premiums are `2` at a common loading of `1/5`. The variance of what is
+kept is `8/9` under the deductible and `637/216` under the proportional contract. -/
 theorem deductible_beats_proportional :
     variance (fun ω : Fin 3 ↦ min (![(1 : ℝ), 3, 8] ω) 3) (uniform3 0 1 2) = 8 / 9 ∧
     variance (fun ω : Fin 3 ↦ (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω) (uniform3 0 1 2) = 637 / 216 ∧
     variance (fun ω : Fin 3 ↦ min (![(1 : ℝ), 3, 8] ω) 3) (uniform3 0 1 2) ≤
       variance (fun ω : Fin 3 ↦ (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω) (uniform3 0 1 2) := by
-  have hXm : Measurable (fun ω : Fin 3 ↦ ![(1 : ℝ), 3, 8] ω) := Measurable.of_discrete
-  have hRm : Measurable (fun ω : Fin 3 ↦ (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω) :=
-    Measurable.of_discrete
-  have hRX : ∀ ω : Fin 3, 0 ≤ (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω ∧
-      (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω ≤ ![(1 : ℝ), 3, 8] ω := by
+  let X : Fin 3 → ℝ := ![1, 3, 8]
+  let G : Fin 3 → ℝ := fun ω ↦ min (X ω) 3
+  let R : Fin 3 → ℝ := fun ω ↦ (7 : ℝ) / 12 * X ω
+  let P : Measure (Fin 3) := uniform3 0 1 2
+  let θ : ℝ := 1 / 5
+  have hθ : 0 ≤ θ := by norm_num [θ]
+  have hXm : Measurable X := Measurable.of_discrete
+  have hRm : Measurable R := Measurable.of_discrete
+  have hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω := by
     intro ω
-    fin_cases ω <;> simp <;> norm_num
-  have hR2 : Integrable (fun ω : Fin 3 ↦ ((7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω) ^ 2)
-      (uniform3 0 1 2) :=
-    Integrable.mono' (integrable_const ((14 : ℝ) ^ 2 / 3 ^ 2))
-      Measurable.of_discrete.aestronglyMeasurable
-      (Eventually.of_forall fun ω ↦ by
-        fin_cases ω <;> simp <;> norm_num)
-  have hmean : ∫ ω, min (![(1 : ℝ), 3, 8] ω) 3 ∂(uniform3 0 1 2) = 7 / 3 ∧
-      ∫ ω, (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω ∂(uniform3 0 1 2) = 7 / 3 := by
-    constructor
-    · rw [integral_uniform3 (f := fun ω ↦ min (![(1 : ℝ), 3, 8] ω) 3) Measurable.of_discrete]
-      norm_num
-    · rw [integral_uniform3 (f := fun ω ↦ (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω)
-        Measurable.of_discrete]
-      norm_num
-  have hg : Integrable (fun ω : Fin 3 ↦ min (![(1 : ℝ), 3, 8] ω) 3) (uniform3 0 1 2) :=
-    Integrable.mono' (integrable_const ((3 : ℝ) ^ 2)) Measurable.of_discrete.aestronglyMeasurable
-      (Eventually.of_forall fun ω ↦ by
-        fin_cases ω <;> simp <;> norm_num)
-  have hprem : ∫ ω, (7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω ∂(uniform3 0 1 2)
-      = ∫ ω, min (![(1 : ℝ), 3, 8] ω) 3 ∂(uniform3 0 1 2) :=
-    hmean.2.trans hmean.1.symm
+    fin_cases ω <;> simp [R, X] <;> norm_num
+  have hR2 : Integrable (fun ω ↦ R ω ^ 2) P := Integrable.of_finite
+  have hX : Integrable X P := Integrable.of_finite
+  have hG : Integrable G P := Integrable.of_finite
+  have hR : Integrable R P := Integrable.of_finite
+  let IG : Fin 3 → ℝ := fun ω ↦ X ω - G ω
+  let IR : Fin 3 → ℝ := fun ω ↦ X ω - R ω
+  have hIG : Integrable IG P := hX.sub hG
+  have hIR : Integrable IR P := hX.sub hR
+  have hpriceG : expectedValuePremium θ (∫ ω, IG ω ∂P) = 2 := by
+    rw [show P = uniform3 (0 : Fin 3) 1 2 from rfl,
+      integral_uniform3 (f := IG) Measurable.of_discrete]
+    norm_num [expectedValuePremium, θ, IG, G, X]
+  have hpriceR : expectedValuePremium θ (∫ ω, IR ω ∂P) = 2 := by
+    rw [show P = uniform3 (0 : Fin 3) 1 2 from rfl,
+      integral_uniform3 (f := IR) Measurable.of_discrete]
+    norm_num [expectedValuePremium, θ, IR, R, X]
+  have hprem := hpriceR.trans hpriceG.symm
+  have hIndemnity : ∫ ω, IR ω ∂P = ∫ ω, IG ω ∂P :=
+    mul_left_cancel₀ (ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one hθ)) hprem
+  have hretention (S I : Fin 3 → ℝ) (hI : Integrable I P)
+      (hS : ∀ ω, S ω = X ω - I ω) : ∫ ω, S ω ∂P = ∫ ω, X ω ∂P - ∫ ω, I ω ∂P := by
+    rw [integral_congr_ae (ae_of_all P hS), integral_sub hX hI]
+  have hretG := hretention G IG hIG (fun ω ↦ (sub_sub_cancel (X ω) (G ω)).symm)
+  have hretR := hretention R IR hIR (fun ω ↦ (sub_sub_cancel (X ω) (R ω)).symm)
+  have hret : ∫ ω, R ω ∂P = ∫ ω, G ω ∂P := by
+    rw [hretR, hretG, hIndemnity]
+  have hmeanG : ∫ ω, G ω ∂P = 7 / 3 := by
+    rw [show P = uniform3 (0 : Fin 3) 1 2 from rfl,
+      integral_uniform3 (f := G) Measurable.of_discrete]
+    norm_num [G, X]
+  have hmeanR := hret.trans hmeanG
+  change variance G P = 8 / 9 ∧ variance R P = 637 / 216 ∧ variance G P ≤ variance R P
   refine ⟨?_, ?_, deductible_variance_le (d := 3) hXm hRm hR2 hRX
-    (by norm_num : (0 : ℝ) ≤ 3) hprem⟩
-  · rw [variance_eq_integral hg.aemeasurable, hmean.1,
-      integral_uniform3 (f := fun ω ↦ (min (![(1 : ℝ), 3, 8] ω) 3 - 7 / 3) ^ 2)
-      Measurable.of_discrete]
-    norm_num
-  · rw [variance_eq_integral hRm.aemeasurable, hmean.2,
-      integral_uniform3 (f := fun ω ↦ ((7 : ℝ) / 12 * ![(1 : ℝ), 3, 8] ω - 7 / 3) ^ 2)
-        Measurable.of_discrete]
-    norm_num
+    (by norm_num : (0 : ℝ) ≤ 3) hret⟩
+  · rw [variance_eq_integral hG.aemeasurable, hmeanG,
+      show P = uniform3 (0 : Fin 3) 1 2 from rfl,
+      integral_uniform3 (f := fun ω ↦ (G ω - 7 / 3) ^ 2) Measurable.of_discrete]
+    norm_num [G, X]
+  · rw [variance_eq_integral hRm.aemeasurable, hmeanR,
+      show P = uniform3 (0 : Fin 3) 1 2 from rfl,
+      integral_uniform3 (f := fun ω ↦ (R ω - 7 / 3) ^ 2) Measurable.of_discrete]
+    norm_num [R, X]
 
 end MathFinLib.Examples.ArrowDeductible

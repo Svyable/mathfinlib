@@ -13,11 +13,12 @@ public import MathFinLib.Risk.ConvexOrderSums
 # Arrow's theorem: the deductible is the best contract for its price
 
 A loss `X` is insured under a contract that leaves the insured `R`, with `0 ≤ R ≤ X` pointwise.
-If the premium depends on the contract only through the expected payment and two contracts cost
-the same, then the deductible contract that retains `min(X, d)` is best for the insured: it
-retains the least risk in convex order. Every risk-averse buyer — an expected utility maximiser
-with a concave `u`, and every observer of the second moment, the variance, or the expected
-shortfall — agrees.
+Among contracts with the same expected retention, the deductible `min(X, d)` retains the least
+risk in convex order. This gives comparisons for second moments, variance, expected shortfall
+at levels `0 < α < 1`, and expected utility of terminal wealth. For integrable losses and
+indemnities, equal expected retention is equivalent to equal expected indemnity. Equal premiums
+imply that equality when both contracts use the same injective function of expected indemnity,
+as under the expected-value premium principle with a common nonnegative loading.
 
 ## Main definitions
 
@@ -28,7 +29,7 @@ shortfall — agrees.
 * `deductible_convexOrder`: the convex-order inequality. If `0 ≤ R ≤ X` pointwise, `0 ≤ d` and
   `∫ R = ∫ min(X, d)`, then `min(X, d)` is below `R` in convex order.
 * `deductible_expectedShortfall_le`: the deductible minimises the expected shortfall of what is
-  kept, at every level, among contracts of the same price.
+  kept, at levels `0 < α < 1`, among contracts of the same expected retention.
 * `deductible_sqIntegral_le`: the deductible minimises the second moment of what is kept.
 * `deductible_variance_le`: the deductible minimises the variance of what is kept.
 * `deductible_expectedUtility_ge`: the deductible maximises the expected utility of terminal
@@ -123,10 +124,9 @@ theorem deductible_pointwise {φ : ℝ → ℝ} (hφ : ConvexOn ℝ univ φ)
         linarith
 
 /-- **Arrow's theorem, in convex order.** A contract keeps `R` of the loss `X`, with
-`0 ≤ R ≤ X` pointwise. If the deductible `min(X, d)` costs the same — the premium depends only
-on the expected payment, and the expected payments agree — then the deductible keeps the least
-risk: `min(X, d)` is below `R` in convex order, so every convex risk view of what is kept,
-integrable under both contracts, prefers it. -/
+`0 ≤ R ≤ X` pointwise. If the deductible `min(X, d)` has the same expected retention as `R`,
+then it is below `R` in convex order: every convex function of the retention that is integrable
+under both contracts has lower or equal expectation under the deductible. -/
 theorem deductible_convexOrder (hXm : Measurable X) (hR : Integrable R P)
     (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)
     (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P) :
@@ -164,8 +164,8 @@ theorem deductible_convexOrder (hXm : Measurable X) (hR : Integrable R P)
   rw [hsplit, sub_self, mul_zero, add_zero] at hmono
   exact hmono
 
-/-- The expected shortfall of what is kept is least under the deductible, at every level,
-among contracts of the same price. -/
+/-- The expected shortfall of what is kept is least under the deductible at levels `0 < α < 1`,
+among contracts of the same expected retention. -/
 theorem deductible_expectedShortfall_le (hXm : Measurable X) (hR : Integrable R P)
     (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)
     (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P) {α : ℝ} (hα : α ∈ Ioo 0 1) :
@@ -182,7 +182,7 @@ theorem deductible_expectedShortfall_le (hXm : Measurable X) (hR : Integrable R 
     (deductible_convexOrder hXm hR hRX hd hprem) hα
 
 /-- The second moment of what is kept is least under the deductible, among contracts of the
-same price. -/
+same expected retention. -/
 theorem deductible_sqIntegral_le (hXm : Measurable X) (hRm : Measurable R)
     (hR2 : Integrable (fun ω ↦ R ω ^ 2) P) (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)
     (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P) :
@@ -231,7 +231,7 @@ theorem deductible_sqIntegral_le (hXm : Measurable X) (hRm : Measurable R)
   exact hco
 
 /-- The variance of what is kept is least under the deductible, among contracts of the same
-price. -/
+expected retention. -/
 theorem deductible_variance_le (hXm : Measurable X) (hRm : Measurable R)
     (hR2 : Integrable (fun ω ↦ R ω ^ 2) P) (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)
     (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P) :
@@ -285,7 +285,7 @@ theorem deductible_variance_le (hXm : Measurable X) (hRm : Measurable R)
   linarith
 
 /-- The expected utility of terminal wealth `u(w₀ - R)` is greatest under the deductible, for
-every concave `u` and every wealth level `w₀`, among contracts of the same price. -/
+every concave `u` and every wealth level `w₀`, among contracts of the same expected retention. -/
 theorem deductible_expectedUtility_ge {u : ℝ → ℝ} (hu : ConcaveOn ℝ univ u) (w₀ : ℝ)
     (hXm : Measurable X) (hR : Integrable R P) (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)
     (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P)
@@ -339,27 +339,9 @@ theorem deductible_expectedUtility_ge {u : ℝ → ℝ} (hu : ConcaveOn ℝ univ
       linarith [key ω]
     have h4 : (-u (w₀ - d) - s * d) + s * min (X ω) d ≤ -u (w₀ - min (X ω) d) := by
       linarith [hs (min (X ω) d)]
-    rcases le_total 0 (-u (w₀ - R ω) + s * (min (X ω) d - R ω)) with hB | hB
-    · rw [abs_of_nonneg hB]
-      rcases le_total 0 ((-u (w₀ - d) - s * d) + s * min (X ω) d) with hC | hC
-      · rw [abs_of_nonneg hC]
-        rcases le_total 0 (-u (w₀ - min (X ω) d)) with h0 | h0
-        · rw [abs_of_nonneg h0]; linarith
-        · rw [abs_of_nonpos (by linarith : -u (w₀ - min (X ω) d) ≤ 0)]; linarith
-      · rw [abs_of_nonpos (by linarith : (-u (w₀ - d) - s * d) + s * min (X ω) d ≤ 0)]
-        rcases le_total 0 (-u (w₀ - min (X ω) d)) with h0 | h0
-        · rw [abs_of_nonneg h0]; linarith
-        · rw [abs_of_nonpos (by linarith : -u (w₀ - min (X ω) d) ≤ 0)]; linarith
-    · rw [abs_of_nonpos (by linarith : -u (w₀ - R ω) + s * (min (X ω) d - R ω) ≤ 0)]
-      rcases le_total 0 ((-u (w₀ - d) - s * d) + s * min (X ω) d) with hC | hC
-      · rw [abs_of_nonneg hC]
-        rcases le_total 0 (-u (w₀ - min (X ω) d)) with h0 | h0
-        · rw [abs_of_nonneg h0]; linarith
-        · rw [abs_of_nonpos (by linarith : -u (w₀ - min (X ω) d) ≤ 0)]; linarith
-      · rw [abs_of_nonpos (by linarith : (-u (w₀ - d) - s * d) + s * min (X ω) d ≤ 0)]
-        rcases le_total 0 (-u (w₀ - min (X ω) d)) with h0 | h0
-        · rw [abs_of_nonneg h0]; linarith
-        · rw [abs_of_nonpos (by linarith : -u (w₀ - min (X ω) d) ≤ 0)]; linarith
+    refine abs_le.mpr ⟨?_, ?_⟩
+    · exact (neg_le_neg (le_add_of_nonneg_left (abs_nonneg _))).trans ((neg_abs_le _).trans h4)
+    · exact h3.trans ((le_abs_self _).trans (le_add_of_nonneg_right (abs_nonneg _)))
   have hco0 := deductible_convexOrder hXm hR hRX hd hprem
   have hco := hco0 (φ := fun x : ℝ ↦ -u (w₀ - x)) hφcvx
     ((integrable_map_measure hφm.aestronglyMeasurable hgMeas.aemeasurable).mpr hgφΩ)
@@ -406,6 +388,6 @@ theorem deductible_proportional_example :
     rw [integral_uniform3 (Measurable.pow_const Measurable.of_discrete 2)]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
-  exact ⟨hgv.symm, hRv.symm, by rw [hgv, hRv]; norm_num⟩
+  exact ⟨hgv.symm, hRv.symm, hsq⟩
 
 end MathFinLib

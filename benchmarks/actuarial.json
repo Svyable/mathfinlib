@@ -1226,7 +1226,7 @@
     {
       "id": "mf-arrow-deductible",
       "name": "Arrow's deductible: the best contract for its price",
-      "description": "If a contract keeps R of a loss X with 0 ≤ R ≤ X pointwise and the deductible min(X, d) has the same expected payment, then min(X, d) is below R in convex order and keeps the least expected shortfall at every level. The module's corollaries give the same for the second moment and the variance (deductible_sqIntegral_le, deductible_variance_le) and the reverse for the expected utility of terminal wealth under a concave u at every wealth level (deductible_expectedUtility_ge); a worked example compares a proportional contract of the same price on a three-atom loss (deductible_proportional_example).",
+      "description": "If the retained loss R is integrable, 0 ≤ R ≤ X pointwise and the deductible min(X, d) with d ≥ 0 has the same expected retention, then min(X, d) is below R in convex order and has no greater expected shortfall for 0 < α < 1. The module also gives second-moment and variance comparisons and the concave-utility comparison under their respective integrability hypotheses.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Insurance.Deductible\n\nopen MathFinLib MeasureTheory Set\n\ntheorem arrow_deductible {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {X R : Ω → ℝ} {d : ℝ} (hXm : Measurable X)\n    (hR : Integrable R P) (hRX : ∀ ω, 0 ≤ R ω ∧ R ω ≤ X ω) (hd : 0 ≤ d)\n    (hprem : ∫ ω, R ω ∂P = ∫ ω, min (X ω) d ∂P) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    expectedShortfall (fun ω ↦ min (X ω) d) P α ≤ expectedShortfall R P α ∧\n      ConvexOrder (P.map fun ω ↦ min (X ω) d) (P.map R) :=\n  ⟨deductible_expectedShortfall_le hXm hR hRX hd hprem hα,\n    deductible_convexOrder hXm hR hRX hd hprem⟩\n"
@@ -1243,7 +1243,7 @@
           }
         ],
         "formalization_status": "full",
-        "formalization_scope": "Pointwise domination 0 ≤ R ≤ X with an integrable retained loss and equal expected payments as the price hypothesis; the convex order quantifies over convex views integrable under both contracts. The utility reading takes u concave on the whole line, at a constant wealth level, with u(w₀ − R) integrable. The worked example is a three-atom uniform loss.",
+        "formalization_scope": "Equal expected retentions, not equal prices under arbitrary premium rules. With integrable losses and indemnities, equal premiums give this equality when the same injective function of expected indemnity prices both contracts. The convex order quantifies over convex views integrable under both laws. The separate utility result assumes concavity on the real line and integrability of u(w₀ − R). A worked application compares a deductible and proportional coverage at the same expected-value premium with a common loading.",
         "provenance": {
           "model": "ZCode/GLM-5.3",
           "note": "Drafted by ZCode (GLM-5.3) under the contributor's direction: the subgradient proof as sketched in the upstream issue, with the chord-slope case made explicit."

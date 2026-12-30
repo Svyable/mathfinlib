@@ -99,7 +99,7 @@ noncomputable def uniform3 (x y z : α) : Measure α :=
 
 instance (x y z : α) : IsProbabilityMeasure (uniform3 x y z) :=
   ⟨by
-    simp only [uniform3, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [uniform3, smul_apply, add_apply, measure_univ, smul_eq_mul]
     rw [show (1 : ℝ≥0∞) + 1 + 1 = 3 by norm_num]
     exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
 

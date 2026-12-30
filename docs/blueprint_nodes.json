@@ -14756,4 +14756,5 @@
   "latexEnv": "theorem",
   "label": "thm:relative-arbitrage-volatility",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"},
+ {"uses": ["thm:es-convex-order", "def:convex-order", "def:expected-utility"], "title": "Arrow's deductible minimizes retained risk at equal expected retention", "text": "Let $X$ be a measurable loss and let $R$ be an integrable retention, with\n  $0 \\le R \\le X$ pointwise. If $d \\ge 0$ gives $\\min(X,d)$ the same mean as $R$, then\n  $\\min(X,d)$ is below $R$ in convex order. At levels $0<\\alpha<1$ it also has no greater\n  expected shortfall. For integrable losses and indemnities, equal premiums imply equal\n  expected retentions when the same injective function of expected indemnity is used.", "name": "MathFinLib.deductible_convexOrder", "module": "MathFinLib.Insurance.Deductible", "line": 130, "leanOk": true, "latexEnv": "theorem", "label": "thm:deductible-optimal", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Deductible.lean"}]

@@ -206,6 +206,7 @@ public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.WrittenDownBond
 public import MathFinLibExamples.Applications.AccumulatingPayouts
+public import MathFinLibExamples.Applications.ArrowDeductible
 public import MathFinLibExamples.Applications.CheapestSuperhedge
 public import MathFinLibExamples.Applications.CoveredCallFinancing
 public import MathFinLibExamples.Applications.CrashInsurance
@@ -257,6 +258,9 @@ Each application states what the library supplies and what it does not.
   and the value of restricting the exercise dates.
 * `Applications.AmericanPutOnTree`: the value of early exercise of a put read from a fine
   Cox–Ross–Rubinstein tree is positive and hardly more than the interest on the strike.
+* `Applications.ArrowDeductible`: on a loss uniform on 1, 3, 8, the deductible `min(X, 3)` and
+  the proportional `(7/12) · X` leave the insured the same expected `7/3`, and the variance of
+  what is kept is `8/9` against `637/216` — Arrow's optimality, strict on this law.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield

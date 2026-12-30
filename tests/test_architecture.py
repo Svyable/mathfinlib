@@ -38,8 +38,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 from tools.verify import layers, library
-from tools.verify.corpus import iter_entries
 from tools.verify.library import INIT
 
 NOTATION_RE = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(scoped|local)[ \t]+)?"
@@ -49,7 +50,8 @@ NOTATION_RE = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(scoped|local)[ \t]+)
 STAGING: dict[str, str] = {}
 
 
-def _all_modules() -> dict[str, list[str]]:
+@pytest.fixture(scope="module")
+def all_modules() -> dict[str, list[str]]:
     """Every library module (aggregators, `Init` and the umbrella `MathFinLib` included) and its
     library imports."""
     paths = [library.UMBRELLA] + library.modules(aggregators=True)
@@ -57,32 +59,21 @@ def _all_modules() -> dict[str, list[str]]:
             for p in paths}
 
 
-def _modules() -> dict[str, list[str]]:
+@pytest.fixture(scope="module")
+def mods(all_modules) -> dict[str, list[str]]:
     """The library's graph: aggregators (`library.AGGREGATORS`) and `Init` are not nodes, and
     edges to `Init` are dropped."""
-    graph = _all_modules()
-    return {m: [i for i in imps if i != INIT] for m, imps in graph.items()
+    return {m: [i for i in imps if i != INIT] for m, imps in all_modules.items()
             if m not in library.AGGREGATORS and m not in {INIT, "MathFinLib"}}
 
 
-def _importers(mods: dict[str, list[str]]) -> dict[str, set[str]]:
-    importers: dict[str, set[str]] = {m: set() for m in mods}
-    for m, imps in mods.items():
-        for i in imps:
-            if i in importers:
-                importers[i].add(m)
-    return importers
+@pytest.fixture(scope="module")
+def imported(mods) -> set[str]:
+    return {i for imps in mods.values() for i in imps if i in mods}
 
 
-def _cited_by_corpus() -> set[str]:
-    cited = set()
-    for _, entry in iter_entries():
-        cited.update(library.library_imports(entry["code"]["lean"]))
-    return cited
-
-
-def test_every_module_has_a_layer() -> None:
-    stray = sorted(m for m in _modules() if layers.layer(m) is None)
+def test_every_module_has_a_layer(mods) -> None:
+    stray = sorted(m for m in mods if layers.layer(m) is None)
     assert not stray, (
         "every module lives under one of " + ", ".join(f"{x}/" for x in layers.LAYERS)
         + " (tools/verify/layers.py):\n  " + "\n  ".join(stray))
@@ -100,41 +91,37 @@ def test_limb_edges_are_acyclic() -> None:
     assert not [x for x in layers.LIMBS if reaches(x, x)], "the declared limb edges have a cycle"
 
 
-def test_tower_folders_import_in_their_declared_order() -> None:
+def test_tower_folders_import_in_their_declared_order(mods) -> None:
     for root, (order, reason) in layers.FOLDER_ORDERS.items():
         assert reason and len(set(order)) == len(order), root
-        folders = {m.removeprefix(root + ".").split(".")[0] for m in _modules()
+        folders = {m.removeprefix(root + ".").split(".")[0] for m in mods
                    if m.startswith(root + ".") and m.count(".") > root.count(".") + 1}
         assert folders == set(order), (root, sorted(folders ^ set(order)))
-    back = layers.folder_against_order(layers.import_graph())
+    back = layers.folder_against_order(mods)
     assert not back, "an import points to a later folder of its tower (tools/verify/layers.py):\n  " \
         + "\n  ".join(f"{m} -> {i}" for m, i in back)
 
 
-def test_file_chains_derive_from_the_import_graph() -> None:
-    mods = _modules()
-    graph = layers.import_graph()
+def test_file_chains_derive_from_the_import_graph(mods) -> None:
     for folder, caption in layers.STAGE_CAPTIONS.items():
         assert caption and not caption.isspace(), folder
         assert any(folder.startswith(r + ".") for r in layers.FOLDER_ORDERS), folder
         stems = {m.removeprefix(folder + ".") for m in mods if m.startswith(folder + ".")}
         assert stems, folder
         assert not any("." in s for s in stems), folder
-        chain = layers.file_chain(graph, folder)
+        chain = layers.file_chain(mods, folder)
         assert len(chain) == len(stems) and set(chain) == stems, folder
         position = {f"{folder}.{stem}": i for i, stem in enumerate(chain)}
         for module, i in position.items():
-            for dependency in graph[module]:
+            for dependency in mods[module]:
                 if dependency in position:
                     assert position[dependency] < i, (module, dependency)
 
 
-def test_every_module_is_connected() -> None:
-    mods = _modules()
-    importers = _importers(mods)
+def test_every_module_is_connected(mods, imported) -> None:
     islands = sorted(
         m for m, imps in mods.items()
-        if m not in STAGING and not any(i in mods for i in imps) and not importers[m]
+        if m not in STAGING and not any(i in mods for i in imps) and m not in imported
     )
     assert not islands, (
         "these modules import no library module and no library module imports them. Build "
@@ -144,11 +131,9 @@ def test_every_module_is_connected() -> None:
     )
 
 
-def test_every_module_is_used() -> None:
-    mods = _modules()
-    importers = _importers(mods)
-    cited = _cited_by_corpus()
-    unused = sorted(m for m in mods if m not in STAGING and not importers[m] and m not in cited)
+def test_every_module_is_used(mods, imported, benchmark_entries) -> None:
+    cited = {m for _, entry in benchmark_entries for m in library.library_imports(entry["code"]["lean"])}
+    unused = sorted(m for m in mods if m not in STAGING and m not in imported and m not in cited)
     assert not unused, (
         "nothing imports these modules and no corpus entry cites them. Give the headline "
         "result a corpus entry, or let the module that needs it import it:\n  "
@@ -156,16 +141,15 @@ def test_every_module_is_used() -> None:
     )
 
 
-def test_every_module_reaches_init() -> None:
-    mods = _all_modules()
+def test_every_module_reaches_init(all_modules) -> None:
     reach: dict[str, bool] = {INIT: True}
 
     def sees_init(m: str) -> bool:  # the import graph is acyclic
         if m not in reach:
-            reach[m] = any(sees_init(i) for i in mods.get(m, ()))
+            reach[m] = any(sees_init(i) for i in all_modules.get(m, ()))
         return reach[m]
 
-    blind = sorted(m for m in mods if m != INIT and not sees_init(m))
+    blind = sorted(m for m in all_modules if m != INIT and not sees_init(m))
     assert not blind, (
         "these modules do not import `MathFinLib.Init`, directly or through another library "
         "module. A module that imports no library module starts with "
@@ -193,8 +177,7 @@ def test_judged_solutions_do_not_import_the_whole_library() -> None:
         "import before it judges them:\n  " + "\n  ".join(whole))
 
 
-def test_staging_entries_name_an_issue_and_exist() -> None:
-    mods = _modules()
+def test_staging_entries_name_an_issue_and_exist(mods) -> None:
     for m, issue in STAGING.items():
         assert m in mods, f"STAGING lists {m}, which no longer exists"
         assert re.search(r"/issues/\d+$", issue), f"STAGING entry {m} must name an issue URL"

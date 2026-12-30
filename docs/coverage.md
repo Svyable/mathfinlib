@@ -681,6 +681,35 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
+
+One `full` entry, `mf-obizhaeva-wang-schedule`, in
+`MathFinLib/Markets/Execution/ObizhaevaWang.lean`.
+
+For the decay kernel `G(s) = exp(-ρ s)` and the `N + 1` equally spaced times of `[0, T]`
+(`uniformGrid`, injective whenever `T ≠ 0`), the Obizhaeva-Wang schedule for total volume `x` —
+the block `x / ((N - 1) * (1 - a) + 2)` at the first and the last time and `(1 - a)` times that
+block at each other time, `a = exp(-ρ * T / N)` (`owSchedule`) — is proved to trade exactly `x`
+(`owSchedule_sum`), to have stationary marginal costs: every propagator quadratic row is the
+common level `x * (1 + a) / D` (`owSchedule_mulVec_propagatorMatrix_const`), and to minimise the
+impact cost (`owSchedule_isMinOn`), with the minimiser unique
+(`existsUnique_owSchedule_isMinOn_impactCost`). The exponential propagator matrix at distinct
+trading times is positive definite (`posDef_propagatorMatrix_exp`), which also makes the
+library's `existsUnique_isMinOn_add_impactCost` apply to the exponential kernel. The discrete
+Obizhaeva-Wang blocks agree with the printed form of Alfonsi–Fruth–Schied, Corollary 6.1
+(arXiv:0708.1756; the `N = 1` boundary is the half-half split). The minimality proof combines
+the stationary gap (`add_impactCost_sub_eq_quadratic_of_stationary`) with positivity of the
+exponential quadratic form (`sum_exp_quadForm_pos`), obtained from the same fold as
+nonnegativity.
+
+Not proved: the continuous-time half of the Obizhaeva–Wang result (among signed measures on
+`[0, T]` the unique minimiser trades `x / (ρ T + 2)` at the ends and at the constant rate
+`ρ x / (ρ T + 2)` in between); the general-kernel statements behind
+`thm:transient-impact-optimal` and the convexity route (`#176`) remain open, and the blueprint
+node `thm:obizhaeva-wang` stays on the frontier with this entry added to its core list. The OW
+citation locator (Prop. 1) follows Alfonsi–Fruth–Schied's own reference to the paper; the
+verified printed source here is their Corollary 6.1.
+
 ### Arrow's deductible optimal in convex order (2026-12-29)
 
 Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module

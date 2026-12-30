@@ -55,7 +55,7 @@ class IndexedDecl:
     axioms: tuple[str, ...] | None = None
     # tagged constants of other packages (Mathlib's Brownian motion), which have no record here
     upstream_uses: tuple[str, ...] = ()
-    price_cashflow_instances: tuple[str, ...] = ()
+    price_subjects: tuple[str, ...] = ()
 
     @property
     def path(self) -> str:
@@ -99,7 +99,7 @@ class DeclIndex:
                 value_uses=tuple(r["value_uses"]) if "value_uses" in r else None,
                 axioms=tuple(r["axioms"]) if "axioms" in r else None,
                 upstream_uses=tuple(r.get("upstream_uses", ())),
-                price_cashflow_instances=tuple(r.get("price_cashflow_instances", ())),
+                price_subjects=tuple(r.get("price_subjects", ())),
             )
             idx.decls[d.name] = d
         return idx

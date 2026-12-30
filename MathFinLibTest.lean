@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibTest.ApiStability
+public import MathFinLibTest.AtlasPrices
 public import MathFinLibTest.Automation
 public import MathFinLibTest.Builder
 public import MathFinLibTest.CreditGrid

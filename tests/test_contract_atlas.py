@@ -68,22 +68,28 @@ def test_check_reports_an_unlisted_contract_and_a_stale_name():
 
 
 def test_the_matrix_places_a_price_by_the_family_of_its_module(tmp_path):
-    def rec(name, module, typ, uses):
+    def rec(name, module, typ, uses, subjects=()):
         return {"name": name, "kind": "theorem", "module": module, "line": 1, "type": typ,
-                "type_hash": name, "uses": uses}
+                "type_hash": name, "uses": uses, "price_subjects": subjects}
     decls = [
         rec("MathFinLib.Contracts.BlackScholes.price_call", "MathFinLib.Models.BlackScholes.Market",
             "∀ M Q, M.price Q (MathFinLib.Contracts.europeanCall K T) = 0",
-            ["MathFinLib.Market.price", "MathFinLib.Contracts.europeanCall"]),
+            ["MathFinLib.Market.price", "MathFinLib.Contracts.europeanCall"],
+            ["MathFinLib.Contracts.europeanCall"]),
         rec("MathFinLib.value_call_of_martingale", "MathFinLib.Pricing.Parity",
             "MathFinLib.Contracts.Contract.value Q D X (MathFinLib.Contracts.europeanCall K T) = 0",
-            ["MathFinLib.Contracts.Contract.value", "MathFinLib.Contracts.europeanCall"]),
+            ["MathFinLib.Contracts.Contract.value", "MathFinLib.Contracts.europeanCall"],
+            ["MathFinLib.Contracts.europeanCall"]),
         rec("MathFinLib.tenor", "MathFinLib.Models.Rates.Tenor",
             "g.price (MathFinLib.Contracts.europeanCall K T) = 0",
             ["MathFinLib.TenorGrid.price", "MathFinLib.Contracts.europeanCall"]),
         rec("MathFinLib.Market.conditional_call_mark", "MathFinLib.Pricing.ExerciseCashflows",
             "M.cumDividendPriceAt Q t (MathFinLib.Contracts.europeanCall K T) = p",
-            ["MathFinLib.Market.cumDividendPriceAt", "MathFinLib.Contracts.europeanCall"]),
+            ["MathFinLib.Market.cumDividendPriceAt", "MathFinLib.Contracts.europeanCall"],
+            ["MathFinLib.Contracts.europeanCall"]),
+        rec("MathFinLib.call_price_only_in_premise", "MathFinLib.Pricing.Parity",
+            "M.price Q (MathFinLib.Contracts.europeanCall K T) = p → p = p",
+            ["MathFinLib.Market.price", "MathFinLib.Contracts.europeanCall"]),
     ]
     path = tmp_path / "idx.json"
     path.write_text(json.dumps({"toolchain": "t", "decls": decls}), encoding="utf-8")
@@ -103,7 +109,7 @@ def test_cashflow_claim_is_not_credited_with_prices_of_other_contracts(tmp_path)
         dict(name="actual", kind="theorem", module="MathFinLib.Pricing.CreditLinkedDebt",
              type=f"∀ (c : {typ}), M.price Q c = p", type_hash="actual",
              uses=[price, instance], type_uses=[price, instance],
-             price_cashflow_instances=[instance]),
+             price_subjects=[instance]),
         dict(name="deferred", kind="theorem", module="MathFinLib.Pricing.CreditLinkedDebt",
              type=f"∀ (c : {typ}), M.price Q (c.maturityRecoveryNote) = p",
              type_hash="deferred", uses=[price, instance], type_uses=[price]),
@@ -111,7 +117,7 @@ def test_cashflow_claim_is_not_credited_with_prices_of_other_contracts(tmp_path)
              type=f"∀ (c : {typ}), Integrable (M.cashflowPV c) Q → "
                   "M.price Q (c.maturityRecoveryNote) = p",
              type_hash="mixed", uses=[price, instance], type_uses=[price, instance],
-             price_cashflow_instances=["MathFinLib.Contracts.instHasCashflowsContract"]),
+             price_subjects=["MathFinLib.Contracts.instHasCashflowsContract"]),
     ]
     path = tmp_path / "idx.json"
     path.write_text(json.dumps({"toolchain": "t", "decls": decls}), encoding="utf-8")

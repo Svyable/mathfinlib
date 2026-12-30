@@ -12,10 +12,9 @@ declaration index:
 * ``check`` — every row is well formed; every named contract, payoff or terminal claim in
   ``MathFinLib/`` sits in a row (``lean``) or in the list of payoff helpers; every name a row cites
   exists; every node label is a proved node, a frontier node, or marked ``new:``.
-* ``matrix`` — for each row, the theorems whose statement names one of its definitions together
-  with the pricing functional (``Market.price``, ``Contract.value``, ``Market.priceAt``,
-  ``Market.americanPrice``), by the model family of the module that proves them; a theorem in a
-  module of no family prices the contract in every market.
+* ``matrix`` — for each row, find the compiled theorem conclusions with one of its definitions
+  in the claim argument of a canonical valuation, or its named interpreter in use. Group the
+  matches by module family. The matches include bounds, not only exact price formulas.
 
     python3 -m tools.verify.contract_atlas check
     python3 -m tools.verify.contract_atlas matrix decl-index.json
@@ -51,13 +50,9 @@ STATUSES = {
     "H": "written with payAtHit, whose integrability is not yet a theorem",
 }
 
-PRICING = ("MathFinLib.Market.price", "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceAt",
-           "MathFinLib.Market.exDividendPriceAt", "MathFinLib.Market.cumDividendPriceAt",
-           "MathFinLib.Market.americanPrice")
 GENERAL = "every market"
 
 _NODE_RE = re.compile(r'blueprint\s+"([a-z]+:[a-z0-9-]+)"')
-_TOKEN_END = r"(?![\w.'])"
 
 
 def load(path: Path = ATLAS) -> dict:
@@ -268,48 +263,36 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
 # ------------------------------------------------------------------- matrix
 
 
-def _mentions(text: str, name: str) -> bool:
-    return re.search(re.escape(name) + _TOKEN_END, text) is not None
-
-
-def _prices(d) -> bool:
-    """The statement applies a pricing functional. The index prints `Market.price M Q c` as
-    `M.price Q c`, so the statement is read for the full name or the field form, and the
-    declaration's recorded uses must contain the functional (`TenorGrid.price` is another
-    `.price`)."""
-    used = [p for p in PRICING if p in d.uses]
-    return any(_mentions(d.type, p) or re.search(r"[\w)⋯]\." + re.escape(p.rsplit(".", 1)[-1])
-                                                   + _TOKEN_END, d.type)
-               for p in used)
-
-
 def family_of(module: str) -> str:
-    """The model family column of a module; modules of no family price in every market."""
+    """The model family of a module, or the general-valuation column."""
     return taxonomy.family_of(module) or GENERAL
 
 
 def matrix(idx: DeclIndex, atlas: dict | None = None) -> dict[int, dict[str, list[str]]]:
-    """For each row, the theorems whose statement prices its definition or uses its named claim
-    interpreter, by family column. A claim type occurring only as a parameter for other valued
-    contracts is not a match."""
+    """Match typed price subjects in conclusions, not names anywhere in the declaration."""
     atlas = load() if atlas is None else atlas
-    theorems = [d for d in idx.theorems() if not d.private and _prices(d)]
+    by_subject: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for d in idx.theorems():
+        if not d.private and d.price_subjects:
+            match = (family_of(d.module), d.name)
+            for subject in d.price_subjects:
+                by_subject[subject].append(match)
     out: dict[int, dict[str, list[str]]] = {}
     for r in atlas["contracts"]:
-        cells: dict[str, list[str]] = defaultdict(list)
-        lean = r.get("lean", [])
-        cashflow = r.get("cashflow")
-        for d in theorems:
-            if (any(_mentions(d.type, name) for name in lean)
-                    or (cashflow and cashflow["instance"] in d.price_cashflow_instances)):
-                cells[family_of(d.module)].append(d.name)
+        cells: dict[str, set[str]] = defaultdict(set)
+        subjects = list(r.get("lean", ()))
+        if cashflow := r.get("cashflow"):
+            subjects.append(cashflow["instance"])
+        for subject in subjects:
+            for family, name in by_subject.get(subject, ()):
+                cells[family].add(name)
         out[r["n"]] = {k: sorted(v) for k, v in cells.items()}
     return out
 
 
 def columns() -> list[tuple[str, str]]:
-    """The matrix's columns: every market, then the families in taxonomy order."""
-    return [(GENERAL, "Every market")] + [(k, f["title"]) for k, f in taxonomy.families().items()]
+    """The general valuation column and the model families in taxonomy order."""
+    return [(GENERAL, "General valuation")] + [(k, f["title"]) for k, f in taxonomy.families().items()]
 
 
 def summary(atlas: dict | None = None, mat: dict | None = None) -> dict[str, int]:

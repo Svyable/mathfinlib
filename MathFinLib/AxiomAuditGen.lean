@@ -6609,6 +6609,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.cumHazard_piecewise_const
 
+/-- info: 'MathFinLib.deductible_convexOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.deductible_convexOrder
+
+/-- info: 'MathFinLib.deductible_expectedShortfall_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.deductible_expectedShortfall_le
+
 /-- info: 'MathFinLib.defaultCorrelation_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.defaultCorrelation_eq

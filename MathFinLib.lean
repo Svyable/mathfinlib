@@ -1898,6 +1898,7 @@ public import MathFinLib.Insurance.PolicyReserve
 public import MathFinLib.Probability.Laws.SundtJewell
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
+public import MathFinLib.Insurance.Deductible
 public import MathFinLib.Insurance.DistortionReinsurance
 public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.BuhlmannCredibility

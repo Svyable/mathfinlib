@@ -12,6 +12,7 @@ import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS
 import MathFinLib.Pricing.ContinuousExerciseHedge
+import MathFinLib.Insurance.Deductible
 import MathFinLib.Pricing.ContinuousExerciseLp
 import MathFinLib.Probability.Martingales.ContinuousSnell
 import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
@@ -9699,3 +9700,13 @@ attribute [blueprint "thm:relative-arbitrage-volatility"
   original bank-account numéraire. The condition holds for $T > H(\mu_0)/\eta$ if
   $\Gamma_t - \eta t$ is nondecreasing for some $\eta > 0$ (`lt_entropyVariation_of_monotone`). -/)]
   MathFinLib.entropy_relative_arbitrage
+
+attribute [blueprint "thm:deductible-optimal"
+  (title := "Arrow's deductible minimizes retained risk at equal expected retention")
+  (uses := ["def:convex-order", "thm:es-convex-order", "def:expected-utility"])
+  (statement := /-- Let $X$ be a measurable loss and let $R$ be an integrable retention, with
+  $0 \le R \le X$ pointwise. If $d \ge 0$ gives $\min(X,d)$ the same mean as $R$, then
+  $\min(X,d)$ is below $R$ in convex order. At levels $0<\alpha<1$ it also has no greater
+  expected shortfall. For integrable losses and indemnities, equal premiums imply equal
+  expected retentions when the same injective function of expected indemnity is used. -/)]
+  MathFinLib.deductible_convexOrder

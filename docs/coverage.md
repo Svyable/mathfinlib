@@ -10777,3 +10777,23 @@ over the possible drift increments. Dividing its expectation by the step gives a
 quantity tending to zero. `libor_global_covariance` derives the conditional covariance
 rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
 it with the bond-implied forward pair and building a full tenor discount process remain open in #65.
+
+### Portfolios that need no model (2026-12-28)
+
+`mf-universal-portfolio-minimax` (`MathFinLib.universal_portfolio`) is the finite-horizon theory of
+universal portfolios for nonzero nonnegative price relatives: the wealth of the uniformly averaged
+portfolio, its guarantee of the best constant mix divided by `(n+d).choose d`, and `1/V_n` as the
+largest worst-case ratio over causal strategies.
+`mf-universal-portfolio-arbitrage-free` (`MathFinLib.IsEMM.integral_bestMixWealth_le`) bounds the
+mean of the best constant mix by `V_n` under an equivalent martingale measure for positive prices.
+
+`mf-fernholz-master-formula` (`MathFinLib.functionally_generated_portfolios`) states both master
+formulas with a random initial `G(μ₀)`. `mf-volatility-relative-arbitrage`
+(`MathFinLib.entropy_relative_arbitrage`) gives the entropy holdings which beat the market at a date
+where the entropy variation exceeds the initial entropy, and excludes an equivalent martingale law
+for the weights.
+
+Not proved: the universal portfolios of stochastic portfolio theory, short-time relative arbitrage
+and relative arbitrage from market diversity.
+
+Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).

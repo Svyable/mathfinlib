@@ -16216,11 +16216,32 @@
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-dcf-continuous-gbm-wacc": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
       "benchmark_file": "dcf.json",
-      "date": "2026-12-28",
-      "elapsed_s": 2.9,
-      "input_hash": "e302f1d139dc1893f925ad08e849b9ac27e06c8c1a4eb9ba7f9d32bb95c2cca8",
-      "verified_at_commit": "a86159b02"
+      "build_hash": "8603e1f682df2b8dce1b579891ff4da7b118e8e56bc2e1efd5df2c52eaf453e6",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "6c89533735746e53a410dadc01555be004082093a3c6c423d12fe8bec8cff9b5",
+      "date": "2026-12-30",
+      "dependencies": "12ef039894500964db9e2b9b090e627f2db865e59994c3d3e61b11e4fcea43cb",
+      "elapsed_s": 2.067988054000125,
+      "id": "mf-dcf-continuous-gbm-wacc",
+      "input_hash": "f0f3f4fc51a6ec39652f1fb5602988b51a254b3830bc68d76e695a21adbfbcc5",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f879304e9969b6e51fa597e42cd0887afa5e34aa8fb9916b29986dd1cce23f67",
+      "schema": 2,
+      "snippet": "b27fd4b601bd78b8f16f7a5993182c8b5a109e5ff70fc7e534df3bbc14dbcb57",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "1655a6e185c0e54ae7b9615974c524539eeb5362",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-dcf-cutoff-schedule-value": {
       "audit": {

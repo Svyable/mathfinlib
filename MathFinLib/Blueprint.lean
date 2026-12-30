@@ -6,6 +6,8 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Choice.Portfolio.UniversalPortfolio
+import MathFinLib.Choice.Portfolio.RelativeArbitrage
 import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
 import MathFinLib.Models.Credit.FirstToDefaultCDS

@@ -3,6 +3,22 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-tight-terminal-wealth-maximal-strategy",
+      "name": "An Attained Maximal Wealth Under Tightness",
+      "description": "When the final wealths of the nonnegative unit-capital strategies are bounded in probability, some actual strategy gives final wealth at least one and is asymptotically maximal among final wealths. The strategy's wealth stays away from zero almost surely on the trading horizon.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem tight_terminal_wealth_maximal_strategy {Ω ι : Type*} [Fintype ι]\n    {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {F : Filtration ℝ≥0 m} [F.IsComplete P] {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hb : BoundedInMeasure P ((· T) '' admissibleWealth F P S T)) :\n    ∃ X ∈ admissibleWealth F P S T, (∀ᵐ ω ∂P, 1 ≤ X T ω) ∧\n      (∀ᵐ ω ∂P, ∃ b > (0 : ℝ), ∀ t ≤ T, b ≤ X t ω) ∧\n      IsAsymptoticallyMaximal P ((· T) '' admissibleWealth F P S T) (X T) :=\n  exists_maximal_admissibleWealth_of_boundedInMeasure hS hb\n"
+      },
+      "metadata": {
+        "reference": "C. Kardaras, On the closure in the Emery topology of semimartingale wealth-process sets (2013); F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing (1994), Section 4.",
+        "citations": [{"key": "Kardaras2013Emery"}, {"key": "DelbaenSchachermayer1994", "locator": "Section 4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Terminal maximality is attained by a semimartingale trading strategy. No change of numéraire, equivalent pricing law, or converse construction of a local deflator is asserted."
+      }
+    },
+    {
       "id": "mf-continuous-bounded-energy-follmer-schweizer",
       "name": "Continuous vector Föllmer–Schweizer hedge and its minimal-law value",
       "description": "With usual filtration conditions, finitely many continuous traded martingales and drift given by predictable brackets with a continuous traded risk integral, suppose the risk bracket at maturity is bounded. A square-integrable maturity claim has a predictable Föllmer–Schweizer hedge and its value is the conditional expectation under the normalized negative-risk exponential. In this class the initial capital, traded gains and orthogonal cost are unique up to indistinguishability; the law makes the stopped assets and stopped orthogonal locally square-integrable martingales local martingales.",

@@ -16,9 +16,9 @@ public import MathFinLib.Choice.Utility.StochasticClockDeflatorInfimum
 The clock's optional measure need not be a probability. The same utility proof works whenever
 an exact financing criterion identifies the normalized feasible rates with a polar. The proofs
 use that criterion to lift the optional version of the abstract optimiser to a financed rate.
-When the original market has no assumed separating law, locally bounded gains and a continuous
-reference deflator suffice on a finite horizon; the dual infimum is then also over bare local
-martingale deflators. There is no asymptotic elasticity assumption.
+On a finite horizon, a positive càdlàg reference deflator suffices without a separating law
+for the original market. The dual infimum is then also over bare local martingale deflators.
+There is no asymptotic elasticity assumption.
 
 ## Main definitions
 
@@ -37,7 +37,7 @@ martingale deflators. There is no asymptotic elasticity assumption.
   intermediate consumption*][Mostovyi2015IntermediateConsumption], Theorem 3.2.
 * [H. N. Chau, A. Cosso, C. Fontana and O. Mostovyi, *Optimal investment with intermediate
   consumption under no unbounded profit with bounded risk*][ChauCossoFontanaMostovyi2017],
-  Theorem 2.4. Here the budget converse is for locally bounded gains and a continuous reference.
+  Theorem 2.4. We assume a reference deflator and trivial initial information on a finite horizon.
 
 ## Tags
 
@@ -196,15 +196,15 @@ theorem exists_optimalRandomRate (hb : ∀ᵐ ω ∂P, κ T ω ≤ 1)
     (hκ.financesRate_mul_iff hc hx hS hne).trans
       (hκ.financesRate_one_iff_mem_polar hc hc₀ hb hS hne)
 
-/-- Random Inada utility under a stochastic clock of mass at most one, with trivial initial
-information, locally bounded gains and a continuous local martingale deflator. The primal optimizer
-is actually financed; the optional dual optimizer is unique in the bipolar, and the dual value is
-the infimum over bare local martingale deflators. The theorem does not assume a separating law. -/
+/-- Random Inada utility on a finite stochastic clock of mass at most one, with trivial initial
+information and a positive càdlàg local martingale deflator. The primal optimizer is actually
+financed; the optional dual optimizer is unique in the bipolar, and the dual value is the
+infimum over bare local martingale deflators. Gains need not be locally bounded and the market
+need not admit a separating law. -/
 theorem randomUtilityDuality_of_localDeflators [𝓕.IsRightContinuous]
-    {Z : ℝ≥0 → Ω → ℝ} (hZ : IsClockDeflator 𝓕 P S T Z) (hZc : ∀ ω, Continuous (Z · ω))
+    {Z : ℝ≥0 → Ω → ℝ} (hZ : IsClockDeflator 𝓕 P S T Z)
     (hT : 0 < T) (hκT : ∀ᵐ ω ∂P, κ T ω ≤ 1) (hμ : hκ.optionalClockMeasure T P ≠ 0)
     (hS : ∀ i, IsIntegrator 𝓕 P (S i))
-    (hb : ∀ i, IsLocallyBounded 𝓕 P (uncurry fun t ω ↦ S i t ω - S i 0 ω))
     (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[𝓕 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)
     (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra 𝓕) U)
     (hu : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
@@ -246,7 +246,7 @@ theorem randomUtilityDuality_of_localDeflators [𝓕.IsRightContinuous]
     exact EReal.coe_lt_top _
   · exact hκ.hasRandomClockUtilityOptimum_of_finances_iff_polar hi hμ hU hx hCD hu hv
       fun _ hc hc₀ ↦
-        hκ.financesRate_mul_iff_mem_polar_clockDeflatorRates hc hc₀ hZ hZc hT hS hb h₀ hx
+        hκ.financesRate_mul_iff_mem_polar_clockDeflatorRates hc hc₀ hZ hT hS h₀ hx
   · exact ⟨hCD.bot_lt_randomDualUtilityValue hU one_pos hy (hu 1 one_pos), hv y hy⟩
   · exact hCD.randomDualUtilityValue_eq_iSup hU hu hv hy
   · exact hκ.randomDualUtilityValue_clockDeflatorRates hi hne hU hy hCD.one_mem hu hv

@@ -10575,6 +10575,25 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Expectile.lean"},
  {"uses": ["def:continuous-doleans-exponential", "def:filtered-brownian-motion", "def:ito-integral-clm", "def:brownian-motion", "def:full-horizon-ito-integral"], "title": "Girsanov's theorem", "text": "Let $B$ be a Brownian motion relative to a filtration and let $\\theta$ be\n  predictable for that filtration, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$, $\\theta$ in $L^2$ on $[0,T]$.\n  Under $Q=Z_T\\,\\mu$, $Z_T$ the Doléans density of $-\\theta$, the drift-corrected process\n  $B+\\int_0^{\\cdot\\wedge T}\\theta\\,ds$ is a pre-Brownian motion relative to the same\n  filtration on all of $[0,\\infty)$. The measure depends on $T$. Bounded $\\theta$ is the special case\n  `Btheta_isFilteredPreBrownian_predictable_of_bdd`.", "name": "MathFinLib.isFilteredPreBrownian_of_novikov", "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov", "line": 366, "leanOk": true, "latexEnv": "theorem", "label": "thm:girsanov-brownian-characterisation", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
+ {"uses":
+  ["def:continuous-doleans-exponential",
+   "def:filtered-brownian-motion",
+   "def:full-horizon-ito-integral",
+   "def:brownian-motion",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "The Novikov density process is a martingale",
+  "text":
+  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$.",
+  "name": "MathFinLib.novikovDensity_condExp_ae_eq",
+  "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale",
+  "line": 182,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:novikov-density-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovDensityMartingale.lean"},
  {"uses": [],
   "title": "Value of a concentrated-liquidity position",
   "text":

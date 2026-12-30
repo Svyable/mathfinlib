@@ -13,8 +13,8 @@ no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk me
 actuarial mathematics.
 
 The [corpus](docs/glossary.md#corpus) records 1685 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1647 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 19 are
+with a Lean statement, proof and literature references. Of these, 1648 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -117,8 +117,8 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally bounded gains,
-  trivial initial information and a positive continuous reference deflator. Deriving the
+- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
+  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
   general result from NUPBR alone remains open
   ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many

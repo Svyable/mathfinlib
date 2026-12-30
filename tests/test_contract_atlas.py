@@ -102,3 +102,27 @@ def test_the_matrix_places_a_price_by_the_family_of_its_module(tmp_path):
                           ca.GENERAL: ["MathFinLib.Market.conditional_call_mark",
                                        "MathFinLib.value_call_of_martingale"]}
     assert matrix[57] == {ca.GENERAL: ["MathFinLib.Market.isGreatest_swingCashflows"]}
+
+
+def test_cashflow_claim_is_not_credited_with_prices_of_other_contracts(tmp_path):
+    typ = "MathFinLib.Contracts.CreditLinkedNote"
+    instance = typ + ".instHasCashflows"
+    price = "MathFinLib.Market.price"
+    decls = [
+        dict(name="actual", kind="theorem", module="MathFinLib.Pricing.CreditLinkedDebt",
+             type=f"∀ (c : {typ}), M.price Q c = p", type_hash="actual",
+             uses=[price, instance], type_uses=[price, instance],
+             price_cashflow_instances=[instance]),
+        dict(name="deferred", kind="theorem", module="MathFinLib.Pricing.CreditLinkedDebt",
+             type=f"∀ (c : {typ}), M.price Q (c.maturityRecoveryNote) = p",
+             type_hash="deferred", uses=[price, instance], type_uses=[price]),
+        dict(name="mixed_premise", kind="theorem", module="MathFinLib.Pricing.CreditLinkedDebt",
+             type=f"∀ (c : {typ}), Integrable (M.cashflowPV c) Q → "
+                  "M.price Q (c.maturityRecoveryNote) = p",
+             type_hash="mixed", uses=[price, instance], type_uses=[price, instance],
+             price_cashflow_instances=["MathFinLib.Contracts.instHasCashflowsContract"]),
+    ]
+    path = tmp_path / "idx.json"
+    path.write_text(json.dumps({"toolchain": "t", "decls": decls}), encoding="utf-8")
+    atlas = dict(contracts=[dict(n=78, cashflow={"type": typ, "instance": instance})])
+    assert ca.matrix(DeclIndex.load(path), atlas) == {78: {ca.GENERAL: ["actual"]}}

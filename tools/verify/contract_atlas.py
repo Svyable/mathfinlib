@@ -3,8 +3,8 @@
 ``docs/contracts.toml`` lists the contracts the library's formalization is organized around
 (``docs/specs/2026-12-04-contract-atlas-design.md``), in eleven classes by the structure of what
 they pay. Each row says whether the library writes the contract today, which ``Contract``,
-``Payoff`` or ``TerminalClaim`` definitions write it, what the library already proves about it,
-the theorems it should hold, and its blueprint nodes.
+``Payoff`` or ``TerminalClaim`` definitions write it (or which named ``HasCashflows`` instance
+interprets it), what the library already proves about it, its targets and its blueprint nodes.
 
 This module holds the atlas to the sources and reads the contract × family matrix off the
 declaration index:
@@ -41,7 +41,7 @@ BLUEPRINT = ROOT / "MathFinLib" / "Blueprint.lean"
 FRONTIER = ROOT / "docs" / "blueprint_frontier.toml"
 
 STATUSES = {
-    "W": "written as a Contract, Payoff or TerminalClaim definition",
+    "W": "written as a contract, payoff or interpreted cashflow claim",
     "E": "expressible now with the existing constructors",
     "U": "expressible once the reading is an observed underlying tied by a model bundle",
     "V": "needs a value node (a payoff of prices at a date)",
@@ -200,6 +200,7 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
     for dup in sorted({i for i in ids if ids.count(i) > 1}):
         problems.append(f"two rows share the id {dup!r}")
     written: dict[str, int] = {}
+    cashflow_types: dict[str, int] = {}
     for r in rows:
         n = r.get("n")
         for key in ("id", "name", "class", "pays", "status", "targets"):
@@ -211,8 +212,23 @@ def check(atlas: dict | None = None, defs: dict[str, str] | None = None,
         if bad:
             problems.append(f"row {n} has unknown statuses {bad}")
         lean = r.get("lean", [])
-        if ("W" in r.get("status", [])) != bool(lean):
-            problems.append(f"row {n}: status W and a non-empty `lean` go together")
+        cashflow = r.get("cashflow")
+        if ("W" in r.get("status", [])) != (bool(lean) or cashflow is not None):
+            problems.append(f"row {n}: status W needs a `lean` definition or named cashflow claim")
+        if cashflow is not None:
+            if (not isinstance(cashflow, dict) or set(cashflow) != {"type", "instance"}
+                    or not all(isinstance(v, str) and v for v in cashflow.values())):
+                problems.append(f"row {n}: `cashflow` must name a claim type and its instance")
+            else:
+                typ, inst = cashflow["type"], cashflow["instance"]
+                tdecl, idecl = decls.get(typ), decls.get(inst)
+                if tdecl is None or tdecl.kind not in {"structure", "inductive"}:
+                    problems.append(f"row {n}: {typ} is not a declared claim type")
+                if idecl is None or idecl.kind != "instance":
+                    problems.append(f"row {n}: {inst} is not a declared cashflow instance")
+                if typ in cashflow_types:
+                    problems.append(f"{typ} is in rows {cashflow_types[typ]} and {n}")
+                cashflow_types[typ] = n
         for name in lean:
             if name not in defs:
                 problems.append(f"row {n} names {name}, which is not a Contract, Payoff or "
@@ -273,15 +289,19 @@ def family_of(module: str) -> str:
 
 
 def matrix(idx: DeclIndex, atlas: dict | None = None) -> dict[int, dict[str, list[str]]]:
-    """For each row, the theorems whose statement names one of its definitions together with
-    the pricing functional, by family column."""
+    """For each row, the theorems whose statement prices its definition or uses its named claim
+    interpreter, by family column. A claim type occurring only as a parameter for other valued
+    contracts is not a match."""
     atlas = load() if atlas is None else atlas
     theorems = [d for d in idx.theorems() if not d.private and _prices(d)]
     out: dict[int, dict[str, list[str]]] = {}
     for r in atlas["contracts"]:
         cells: dict[str, list[str]] = defaultdict(list)
+        lean = r.get("lean", [])
+        cashflow = r.get("cashflow")
         for d in theorems:
-            if any(_mentions(d.type, name) for name in r.get("lean", [])):
+            if (any(_mentions(d.type, name) for name in lean)
+                    or (cashflow and cashflow["instance"] in d.price_cashflow_instances)):
                 cells[family_of(d.module)].append(d.name)
         out[r["n"]] = {k: sorted(v) for k, v in cells.items()}
     return out

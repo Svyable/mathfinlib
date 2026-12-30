@@ -176,6 +176,19 @@ def valueUsesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (c
         return ← valueConstants env aux
     return #[]
 
+/-- The named interpreters of actual `Market.price` applications in a statement. A
+`HasCashflows` instance mentioned only in another expression, e.g. in an integrability
+hypothesis about `cashflowPV`, does not identify the claim being priced. -/
+def priceCashflowInstances (type : Expr) : MetaM NameSet := do
+  let (_, names) ← (Meta.forEachExpr' (m := StateRefT NameSet MetaM) type fun e => do
+    -- `Market.price` takes ι, Ω, the measurable space, the claim type, its interpreter,
+    -- the market, the law and the claim.
+    if e.isAppOfArity `MathFinLib.Market.price 8 then
+      if let .const n _ := e.getAppArgs[4]!.getAppFn then
+        modify (·.insert n)
+    return true).run {}
+  return names
+
 /-- The statement on one line, or the raw `Expr` if the delaborator fails. -/
 def ppType (t : Expr) : MetaM String := do
   try
@@ -190,6 +203,9 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
   let uses := usesOf env isIndexed n ci
   let typeNames := ci.type.getUsedConstants
   let typeUsesLib := typeNames.any (inLibrary env)
+  let priceInstances ← if typeNames.contains `MathFinLib.Market.price then
+    priceCashflowInstances ci.type
+  else pure {}
   let mut attrs : Array Json := #[]
   if simps.isLemma (.decl n) then attrs := attrs.push "simp"
   if isInstanceCore env n then attrs := attrs.push "instance"
@@ -211,7 +227,9 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
     ("type_uses", toJson ((typeNames.filter isIndexed).qsort Name.lt)),
     ("uses", toJson (uses.toArray.qsort Name.lt)),
     ("upstream_uses", toJson ((upstreamUsesOf env isIndexed upstream n ci).qsort Name.lt)),
-    ("attrs", Json.arr attrs)] ++ extra)
+    ("attrs", Json.arr attrs)] ++
+    (if priceInstances.isEmpty then [] else
+      [("price_cashflow_instances", toJson (priceInstances.toArray.qsort Name.lt))]) ++ extra)
 
 /-- The indexed declarations, sorted. -/
 def indexedNames (root : Name) (env : Environment) : Array Name :=

@@ -41,7 +41,9 @@ namespace MathFinLib
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 m}
 
-private theorem exists_optional_nonneg_rep
+/-- An almost everywhere nonnegative, optionally a.e. measurable rate has a pointwise
+nonnegative optional representative. -/
+theorem exists_optional_nonneg_rep
     {μ : @Measure (ℝ≥0 × Ω) (optionalSigmaAlgebra 𝓕)} {f : ℝ≥0 × Ω → ℝ}
     (hf : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
       AEMeasurable f μ) (hf₀ : 0 ≤ᵐ[μ] f) :

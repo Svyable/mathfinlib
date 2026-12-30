@@ -824,7 +824,10 @@ private theorem hold_finances_twoDate {x : ℝ} (hx : 0 < x) :
         ht.not_ge (WithTop.coe_le_coe.mp h)
       have h2 : ¬ (↑(2 : ℝ≥0) : WithTop ℝ≥0) ≤ t := fun h ↦
         ht.not_ge ((by norm_num : (1 : ℝ≥0) ≤ 2).trans (WithTop.coe_le_coe.mp h))
-      have hzero : twoDateClock t ω = 0 := by simp [twoDateClock, clockAtom, h1, h2]
+      have hzero : twoDateClock t ω = 0 := by
+        change (if (↑(1 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) +
+          (if (↑(2 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) = (0 : ℝ)
+        rw [if_neg h1, if_neg h2, add_zero]
       rw [hzero, mul_zero]
       exact mul_nonneg hx.le (inv_pos.mpr (deflator_pos hp hl t ω)).le
     · have hstock : S () t ω = 2 := by norm_num [S, stock, deflator_of_one_le _ ht]
@@ -884,7 +887,7 @@ theorem twoDateLogOptimum_without_pricing_law {x : ℝ} (hx : 0 < x) :
   have hZe : Z =ᵐ[μ] fun _ ↦ 1 / 2 := by
     let E : Set (ℝ≥0 × Ω) := {z | Z z = 1 / 2}
     have hE : MeasurableSet E :=
-      measurableSet_eq (hκ.clockDeflatorRatesAllDates_pos hG).1 measurable_const
+      measurableSet_eq_fun (hκ.clockDeflatorRatesAllDates_pos hG).1 measurable_const
     have h1 (ω : Ω) : (1, ω) ∈ E := deflator_of_one_le _ le_rfl ω
     have h2 (ω : Ω) : (2, ω) ∈ E := deflator_of_one_le _ (by norm_num) ω
     apply ae_iff.mpr
@@ -918,7 +921,7 @@ theorem twoDateLogOptimum_without_pricing_law {x : ℝ} (hx : 0 < x) :
     u x ≤ v (2 / x) + ((x * (2 / x) : ℝ) : EReal) :=
       hCD.randomPrimalUtilityValue_le_add hU hx hvx
     _ ≤ ((2 * (Real.log ((2 / x) * (1 / 2))⁻¹ - 1) : ℝ) : EReal) +
-          ((x * (2 / x) : ℝ) : EReal) := add_le_add_right (hvle _ hvx) _
+          ((x * (2 / x) : ℝ) : EReal) := add_le_add (hvle _ hvx) le_rfl
     _ = ((2 * Real.log x : ℝ) : EReal) := by
       rw [← EReal.coe_add, show ((2 / x) * (1 / 2))⁻¹ = x by field_simp [hx.ne'],
         show x * (2 / x) = 2 by field_simp [hx.ne']]

@@ -49,7 +49,7 @@ random dual utility, stochastic clock, local martingale deflator, bipolar, MSC 9
 namespace MathFinLib
 
 open MeasureTheory Filter Set Function
-open scoped ENNReal NNReal Topology
+open scoped ENNReal NNReal Pointwise Topology
 
 section Abstract
 
@@ -60,6 +60,20 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ
 def HasCountableUtilityMixtures (μ : Measure Ω) (G : Set (Ω → ℝ)) : Prop :=
   ∀ (g : ℕ → Ω → ℝ) (a : ℕ → ℝ), (∀ n, g n ∈ G) → (∀ n, 0 ≤ a n) → HasSum a 1 →
     ∃ z ∈ G, ∀ᵐ ω ∂μ, HasSum (fun n ↦ a n * g n ω) (z ω)
+
+omit [IsFiniteMeasure μ] in
+/-- A constant multiple of rates commutes with every normalized countable mixture. -/
+theorem HasCountableUtilityMixtures.smul (hG : HasCountableUtilityMixtures μ G) (r : ℝ) :
+    HasCountableUtilityMixtures μ (r • G) := by
+  intro g w hg hw hw₁
+  have he (n : ℕ) : ∃ f ∈ G, r • f = g n := hg n
+  choose f hf he using he
+  obtain ⟨z, hz, hs⟩ := hG f w hf hw hw₁
+  refine ⟨r • z, ⟨z, hz, rfl⟩, hs.mono fun p hp ↦ ?_⟩
+  have e (n : ℕ) : w n * g n p = r * (w n * f n p) := by
+    rw [← he n]
+    simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm]
+  simpa only [e, Pi.smul_apply, smul_eq_mul] using hp.mul_left r
 
 omit [IsFiniteMeasure μ] in
 private theorem HasCountableUtilityMixtures.mix (hG : HasCountableUtilityMixtures μ G) {f g : Ω → ℝ}
@@ -79,7 +93,9 @@ private theorem HasCountableUtilityMixtures.mix (hG : HasCountableUtilityMixture
   rw [he]
   exact (hasSum_ite_eq 0 (a * f ω)).add (hasSum_ite_eq 1 (b * g ω))
 
-private theorem exists_generators_clipped_tendsto (hG : HasCountableUtilityMixtures μ G)
+/-- In the bipolar of a nonempty mixture-closed generator set, clipping individual generators
+at the candidate rate gives a sequence converging almost everywhere to that rate. -/
+theorem HasCountableUtilityMixtures.exists_clipped_tendsto_ae (hG : HasCountableUtilityMixtures μ G)
     (hGn : G ⊆ nonnegL0 μ)
     (hne : G.Nonempty) {f : Ω → ℝ} (hf : f ∈ polarL0 μ (polarL0 μ G)) :
     ∃ g : ℕ → Ω → ℝ, (∀ n, g n ∈ G) ∧
@@ -106,7 +122,7 @@ private theorem exists_generator_conjugate_good (hU : IsRandomInadaUtility U)
     ∃ g ∈ G, ∃ A : Set Ω, MeasurableSet A ∧ μ A < δ ∧
       ∀ᵐ ω ∂μ, ω ∉ A → (utilityConjugate (U ω) (s * g ω)).toENNReal ≤
         (utilityConjugate (U ω) (s * h ω)).toENNReal + 1 := by
-  obtain ⟨g, hg, hlim⟩ := exists_generators_clipped_tendsto hG hGn hne hh
+  obtain ⟨g, hg, hlim⟩ := hG.exists_clipped_tendsto_ae hGn hne hh
   let F (f : Ω → ℝ) (ω : Ω) := (utilityConjugate (U ω) (s * f ω)).toENNReal
   have hFm (f : Ω → ℝ) (hf : f ∈ nonnegL0 μ) : AEMeasurable (F f) μ :=
     (hU.aemeasurable_utilityConjugate (hf.1.const_mul s)).ereal_toENNReal
@@ -268,7 +284,7 @@ private theorem generator_value_le_bipolar_value_of_lt (hU : IsRandomInadaUtilit
     (hU.aemeasurable_utilityConjugate ((hGp z hz).1.const_mul (q - p)))
     ((hCD.bot_lt_randomDualUtilityValue hU one_pos hε (hu 1 one_pos)).trans_le
       (iInf₂_le z hzD)).ne' hzt.ne
-  obtain ⟨g, hg, hlim⟩ := exists_generators_clipped_tendsto hG hGn hne hh
+  obtain ⟨g, hg, hlim⟩ := hG.exists_clipped_tendsto_ae hGn hne hh
   let R (n : ℕ) (ω : Ω) := p * min (h ω) (g n ω) + (q - p) * z ω
   let J (n : ℕ) (ω : Ω) := max (utilityConjugate (U ω) (R n ω)).toReal (φ ω)
   have hJm (n : ℕ) : AEStronglyMeasurable (J n) μ :=

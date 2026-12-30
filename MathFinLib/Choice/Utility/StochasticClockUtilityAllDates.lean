@@ -21,6 +21,10 @@ deflators, not just their bipolar. The optional dual optimizer itself lives in t
 
 ## Main results
 
+* `IsCadlagIncreasing.randomPrimalUtilityValue_eq_financed_allDates`: the primal polar value
+  uses exactly the rates financed by actual strategies.
+* `IsCadlagIncreasing.mem_smul_bipolar_allDates_iff_dominated_limit`: the scaled bipolar is
+  the closure in clock measure of the optional rates dominated by scaled global deflators.
 * `IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure`: financed primal
   attainment, duality over global deflators and regularity of the whole-clock utility values.
 
@@ -38,7 +42,7 @@ stochastic clock, NUPBR, optional consumption, utility duality, MSC 91G10, MSC 9
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Function
-open scoped NNReal Pointwise Topology
+open scoped ENNReal NNReal Pointwise Topology
 
 namespace MathFinLib.IsCadlagIncreasing
 
@@ -62,6 +66,109 @@ private theorem financesRateAllDates_const (hS : ∀ i, IsIntegrator 𝓕 P (S i
     obtain ⟨n, hn⟩ := exists_nat_ge t
     simpa only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul, add_zero] using
       (mul_le_mul_of_nonneg_left (hκ.mono ω hn) hr).trans (hω n)
+
+/-- The primal value of the polar is the supremum over actually financed optional rates.
+This equality does not require finiteness or attainment of either supremum. -/
+theorem randomPrimalUtilityValue_eq_financed_allDates
+    {Z : ℝ≥0 → Ω → ℝ} {x : ℝ} (hx : 0 < x)
+    (hZ : ∀ T : ℝ≥0, IsClockDeflator 𝓕 P S T Z)
+    (hS : ∀ i, IsIntegrator 𝓕 P (S i))
+    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[𝓕 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a) :
+    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
+    let μ := hκ.optionalClockMeasureHalfLine P
+    let C := polarL0 μ (clockDeflatorRatesAllDates 𝓕 P S)
+    randomPrimalUtilityValue μ U C x =
+      ⨆ c : ℝ≥0 × Ω → ℝ, ⨆ _ : IsOptionalProcess 𝓕 (curry c) ∧
+        (∀ z, 0 ≤ c z) ∧ hκ.FinancesRateAllDates P S x c,
+        erealIntegral μ (fun z ↦ extendedUtility (U z) (c z)) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
+  intro μ C
+  let G := clockDeflatorRatesAllDates 𝓕 P S
+  have hGn : G ⊆ nonnegL0 μ := fun g hg ↦
+    let h := hκ.clockDeflatorRatesAllDates_pos hg
+    ⟨h.1.aemeasurable, h.2.mono fun _ hg₀ ↦ hg₀.le⟩
+  unfold randomPrimalUtilityValue
+  refine le_antisymm (iSup₂_le fun g hg ↦ ?_) (iSup₂_le fun c hc ↦ ?_)
+  · obtain ⟨f, hf, hf₀, he⟩ := exists_optional_nonneg_rep hg.1.1 hg.1.2
+    have hfm : Measurable f := hf
+    have hfC : f ∈ C := (isConvexSolidClosed_polarL0 hGn).congr_ae hg he.symm
+    exact le_iSup₂_of_le (fun z ↦ x * f z)
+      ⟨hfm.const_mul x, fun z ↦ mul_nonneg hx.le (hf₀ z),
+        (hκ.financesRateAllDates_mul_iff_mem_polar hf hf₀ hZ hS h₀ hx).2 hfC⟩
+      (erealIntegral_congr (he.mono fun z hz ↦ congrArg
+        (fun a ↦ extendedUtility (U z) (x * a)) hz.symm)).le
+  · obtain ⟨hcopt, hc₀, hfc⟩ := hc
+    let j : ℝ≥0 × Ω → ℝ := fun z ↦ c z / x
+    have hcm : Measurable c := hcopt
+    have hjopt : IsOptionalProcess 𝓕 (curry j) := hcm.div_const x
+    have hjx (z : ℝ≥0 × Ω) : x * j z = c z := mul_div_cancel₀ _ hx.ne'
+    have hj : j ∈ C := (hκ.financesRateAllDates_mul_iff_mem_polar hjopt
+      (fun z ↦ div_nonneg (hc₀ z) hx.le) hZ hS h₀ hx).1 (by simpa only [hjx] using hfc)
+    exact le_iSup₂_of_le j hj (by simp only [hjx, le_rfl])
+
+omit [𝓕.IsRightContinuous] in
+/-- A nonnegative optional rate belongs to the scaled bipolar exactly when it is a limit in
+clock measure of optional nonnegative rates, each dominated by an individual scaled deflator.
+The order is almost everywhere for the whole clock measure. -/
+theorem mem_smul_bipolar_allDates_iff_dominated_limit
+    (hclock : ∀ n : ℕ, κ n ≤ᵐ[P] fun _ ↦ B)
+    (hne : (clockDeflatorRatesAllDates 𝓕 P S).Nonempty)
+    {y : ℝ} (hy : 0 < y) {g : ℝ≥0 × Ω → ℝ}
+    (hg : IsOptionalProcess 𝓕 (curry g)) (hg₀ : ∀ z, 0 ≤ g z) :
+    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
+    let μ := hκ.optionalClockMeasureHalfLine P
+    let G := clockDeflatorRatesAllDates 𝓕 P S
+    g ∈ y • polarL0 μ (polarL0 μ G) ↔
+      ∃ f : ℕ → ℝ≥0 × Ω → ℝ,
+        (∀ n, IsOptionalProcess 𝓕 (curry (f n)) ∧ (∀ z, 0 ≤ f n z) ∧
+          ∃ Z, (∀ T : ℝ≥0, IsClockDeflator 𝓕 P S T Z) ∧
+            f n ≤ᵐ[μ] fun z ↦ y * uncurry Z z) ∧
+        TendstoInMeasure μ f atTop g := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
+  intro μ G
+  let H := y • G
+  let D := polarL0 μ (polarL0 μ H)
+  let : IsFiniteMeasure μ := hκ.isFiniteMeasure_optionalClockMeasureHalfLine hclock
+  have hGp (v : ℝ≥0 × Ω → ℝ) (hv : v ∈ H) : Measurable v ∧ ∀ᵐ z ∂μ, 0 < v z := by
+    obtain ⟨w, hw, rfl⟩ := hv
+    have h := hκ.clockDeflatorRatesAllDates_pos hw
+    exact ⟨h.1.const_smul y, h.2.mono fun _ hpos ↦ mul_pos hy hpos⟩
+  have hHn : H ⊆ nonnegL0 μ := fun w hw ↦ ⟨(hGp w hw).1.aemeasurable,
+    (hGp w hw).2.mono fun _ h ↦ h.le⟩
+  have hHne : H.Nonempty := by
+    obtain ⟨w, hw⟩ := hne
+    exact ⟨y • w, ⟨w, hw, rfl⟩⟩
+  have hD : D = y • polarL0 μ (polarL0 μ G) := by
+    dsimp only [D, H]
+    rw [polarL0_smul_set hy, polarL0_smul_set (inv_pos.mpr hy), inv_inv]
+  rw [← hD]
+  constructor
+  · intro hgD
+    have hmix : HasCountableUtilityMixtures μ H :=
+      (hκ.hasCountableUtilityMixtures_clockDeflatorRatesAllDates (P := P) (S := S)).smul y
+    obtain ⟨s, hs, hlim⟩ := hmix.exists_clipped_tendsto_ae hHn hHne hgD
+    let f (n : ℕ) (z : ℝ≥0 × Ω) := max 0 (min (g z) (s n z))
+    have hgm : Measurable g := hg
+    have hfm (n : ℕ) : Measurable (f n) :=
+      measurable_const.max (hgm.min (hGp _ (hs n)).1)
+    refine ⟨f, fun n ↦ ?_, tendstoInMeasure_of_tendsto_ae (fun n ↦
+      (hfm n).aestronglyMeasurable) (hlim.mono fun z hz ↦ ?_)⟩
+    · obtain ⟨w, hw, he⟩ := hs n
+      obtain ⟨Z, hZ, rfl⟩ := hw
+      refine ⟨hfm n, fun _ ↦ le_max_left _ _, Z, hZ, ?_⟩
+      change f n ≤ᵐ[μ] y • uncurry Z
+      rw [he]
+      exact (hGp _ (hs n)).2.mono fun _ hp ↦ max_le hp.le (min_le_right _ _)
+    · simpa only [f, max_eq_right (hg₀ z)] using tendsto_const_nhds.max hz
+  · rintro ⟨f, hf, hlim⟩
+    have hclosed : IsConvexSolidClosed μ D := isConvexSolidClosed_polarL0 polarL0_subset
+    refine (forall_tendsto_ae_iff_forall_tendstoInMeasure hclosed.subset).1 hclosed.closed
+      f g (fun n ↦ ?_) hlim
+    obtain ⟨hm, hn, Z, hZ, hle⟩ := hf n
+    have hm' : Measurable (f n) := hm
+    have hZ' : y • uncurry Z ∈ H := ⟨uncurry Z, ⟨Z, hZ, rfl⟩, rfl⟩
+    exact hclosed.solid _ (subset_polarL0_polarL0 hHn hZ') _
+      ⟨hm'.aemeasurable, .of_forall hn⟩ hle
 
 /-- For a nonzero bounded half-line clock, usual information with trivial initial
 information, integrable trading, NUPBR on each finite horizon, and the stated one-sided
@@ -94,7 +201,9 @@ theorem randomUtilityDuality_allDates_of_boundedInMeasure
       Tendsto (deriv fun y ↦ (v y).toReal) (𝓝[>] 0) atBot ∧
       Tendsto (deriv fun y ↦ (v y).toReal) atTop (𝓝 0) ∧
       StrictAntiOn (fun y ↦ (v y).toReal) (Ioi 0) ∧
-      StrictConvexOn ℝ (Ioi 0) (fun y ↦ (v y).toReal) := by
+      StrictConvexOn ℝ (Ioi 0) (fun y ↦ (v y).toReal) ∧
+      ∀ y > 0, ∀ R ∈ polarL0 μ C,
+        (∫⁻ z, (-utilityConjugate (U z) (y * R z)).toENNReal ∂μ) < ∞ := by
   let : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra 𝓕
   let μ := hκ.optionalClockMeasureHalfLine P
   let G := clockDeflatorRatesAllDates 𝓕 P S
@@ -174,17 +283,10 @@ theorem randomUtilityDuality_allDates_of_boundedInMeasure
     rw [hvr]
     simpa only [mul_comm, id_eq, one_mul] using ((hvDiff y hy).hasDerivAt.comp y
       ((hasDerivAt_id y).mul_const r⁻¹)).deriv
-  have hmix : HasCountableUtilityMixtures μ G' := by
-    intro g w hg hw hw₁
-    have he (n : ℕ) : ∃ f ∈ G, r • f = g n := hg n
-    choose f hf he using he
-    obtain ⟨z, hz, hs⟩ := hκ.hasCountableUtilityMixtures_clockDeflatorRatesAllDates f w hf hw hw₁
-    refine ⟨r • z, ⟨z, hz, rfl⟩, hs.mono fun p hp ↦ ?_⟩
-    have e (n : ℕ) : w n * g n p = r * (w n * f n p) := by
-      rw [← he n]
-      simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm]
-    simpa only [e, Pi.smul_apply, smul_eq_mul] using hp.mul_left r
-  refine ⟨fun x hx ↦ ⟨⟨hu x hx, ?_⟩, ?_⟩, fun y hy ↦ ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hmix : HasCountableUtilityMixtures μ G' :=
+    (hκ.hasCountableUtilityMixtures_clockDeflatorRatesAllDates (P := P) (S := S)).smul r
+  refine ⟨fun x hx ↦ ⟨⟨hu x hx, ?_⟩, ?_⟩, fun y hy ↦ ⟨?_, ?_, ?_⟩,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · change u x < ⊤
     rw [hUe]
     change randomPrimalUtilityValue μ U C' (x * r) < ⊤
@@ -251,5 +353,11 @@ theorem randomUtilityDuality_allDates_of_boundedInMeasure
     exact (by
       simpa only [Function.comp_apply, smul_eq_mul, add_mul, mul_assoc] using
         hstrict.2 (hm hp) (hm hq) (fun he ↦ hpq (mul_right_cancel₀ hri.ne' he)) ha hb hab)
+  · intro y hy R hR
+    have hR' : r • R ∈ D' := hD'.symm ▸ ⟨R, hR, rfl⟩
+    have he (z : ℝ≥0 × Ω) : (y * r⁻¹) * (r • R) z = y * R z := by
+      simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, inv_mul_cancel_left₀ hr.ne']
+    simpa only [he] using hCD.lintegral_negativePart_randomUtilityConjugate_lt_top hU
+      one_pos (mul_pos hy hri) (hu' 1 one_pos) hR'
 
 end MathFinLib.IsCadlagIncreasing

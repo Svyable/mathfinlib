@@ -4883,6 +4883,20 @@ attribute [blueprint "def:ab0-class"
   nonnegative and sums to one is a separate hypothesis where it is needed. -/)]
   MathFinLib.IsAB0
 
+attribute [blueprint "def:negative-binomial-mass"
+  (title := "The negative binomial mass function")
+  (statement := /-- For shape $r > 0$ and $0 < a < 1$, the mass at $n$ is
+  $\frac{r(r+1)\cdots(r+n-1)}{n!}(1-a)^r a^n$, with the empty product equal to one. -/)]
+  MathFinLib.negBinomialMass
+
+attribute [blueprint "thm:negative-binomial-poisson-gamma-pgf"
+  (title := "The Poisson–Gamma mixture has the negative binomial generating function")
+  (statement := /-- For shape $r > 0$ and scale $\beta > 0$, set $a = \beta/(1+\beta)$.
+  For real $z$ with $|az| < 1$, the series $\sum_{n=0}^\infty p_n z^n$ for the negative binomial
+  mass function equals the generating function obtained by mixing Poisson rates against the
+  Gamma law of shape $r$ and scale $\beta$. -/)]
+  MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
+
 attribute [blueprint "thm:sundt-jewell"
   (title := "The Sundt–Jewell theorem")
   (statement := /-- Let $p \ge 0$ on $\mathbb N$ sum to one. Then $p_n = (a + b/n)\,p_{n-1}$ for

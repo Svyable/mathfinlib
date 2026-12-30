@@ -7163,7 +7163,8 @@ Quot.sound] -/
 /-! ### The laws of the `(a, b, 0)` class (#665)
 
 `isAB0_iff` is the Sundt–Jewell theorem: a probability mass function in the class is the point mass
-at `0`, a Poisson, a negative binomial or a binomial law. -/
+at `0`, a Poisson, a negative binomial or a binomial law. The negative binomial mass function has
+the generating function of the Poisson–Gamma mixture. -/
 
 /-- info: 'MathFinLib.IsAB0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7172,6 +7173,14 @@ at `0`, a Poisson, a negative binomial or a binomial law. -/
 /-- info: 'MathFinLib.isAB0_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isAB0_iff
+
+/-- info: 'MathFinLib.negBinomialMass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.negBinomialMass
+
+/-- info: 'MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
 
 /-! ### Ergodicity of a finite chain, the reflected OU law, the error function, the
 multi-asset FTAP, the model-free variance strip and Lee's moment formula

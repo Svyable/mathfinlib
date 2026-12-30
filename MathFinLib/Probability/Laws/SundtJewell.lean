@@ -11,6 +11,8 @@ public import Mathlib.Analysis.PSeries
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
+import Mathlib.Probability.ProbabilityMassFunction.Basic
+
 /-!
 # The Sundt–Jewell characterization of the `(a, b, 0)` class
 
@@ -184,26 +186,21 @@ end IsAB0
 
 /-! ### The negative binomial law -/
 
-private lemma hasSum_ascPochhammer_mul_pow (r : ℝ) {x : ℝ} (hx : |x| < 1) :
-    HasSum (fun n : ℕ ↦ (ascPochhammer ℝ n).eval r / n ! * x ^ n) (1 / (1 - x) ^ r) := by
-  have hball : x ∈ Metric.eball (0 : ℝ) 1 := by
-    rw [Metric.mem_eball, edist_zero_right, ← ofReal_norm, ENNReal.ofReal_lt_one]
-    exact hx
-  have h := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero r).hasSum hball
-  simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] at h
-  refine h.congr_fun fun n ↦ ?_
-  rw [← Ring.multichoose_eq]
-  congr 1
-  rw [div_eq_iff (by positivity), mul_comm, ← nsmul_eq_mul,
-    Ring.factorial_nsmul_multichoose_eq_ascPochhammer, Polynomial.ascPochhammer_smeval_eq_eval]
-
 /-- The **generating function of the negative binomial law**: `∑ₙ pₙ zⁿ = ((1 - a)/(1 - a z))^r`,
 the binomial series with a real exponent. -/
 theorem hasSum_negBinomialMass_mul_pow (r : ℝ) {a z : ℝ} (ha : a < 1) (hz : |a * z| < 1) :
     HasSum (fun n ↦ negBinomialMass r a n * z ^ n) (((1 - a) / (1 - a * z)) ^ r) := by
+  have hball : a * z ∈ Metric.eball (0 : ℝ) 1 := by
+    rw [Metric.mem_eball, edist_zero_right, ← ofReal_norm, ENNReal.ofReal_lt_one]
+    exact hz
+  have h := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero r).hasSum hball
+  simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] at h
   rw [Real.div_rpow (by linarith) (by linarith [(abs_lt.1 hz).2]), div_eq_mul_one_div]
-  refine ((hasSum_ascPochhammer_mul_pow r hz).mul_left ((1 - a) ^ r)).congr_fun fun n ↦ ?_
-  rw [negBinomialMass, mul_pow]
+  refine (h.mul_left ((1 - a) ^ r)).congr_fun fun n ↦ ?_
+  have hc : Ring.choose (r + n - 1) n = (ascPochhammer ℝ n).eval r / n ! := by
+    rw [← Ring.multichoose_eq, eq_div_iff (by positivity), mul_comm, ← nsmul_eq_mul,
+      Ring.factorial_nsmul_multichoose_eq_ascPochhammer, Polynomial.ascPochhammer_smeval_eq_eval]
+  rw [hc, negBinomialMass, mul_pow]
   ring
 
 /-- The negative binomial mass function sums to `1`. -/
@@ -281,14 +278,6 @@ theorem isAB0_binomial (m : ℕ) {q : I} (hq : (q : ℝ) < 1) :
 
 /-! ### The characterization -/
 
-private lemma hasSum_measureReal_singleton (μ : Measure ℕ) [IsProbabilityMeasure μ] :
-    HasSum (fun n ↦ μ.real {n}) 1 := by
-  have h : ∑' n, μ {n} = 1 := by
-    rw [← measure_iUnion (fun i j hij ↦ Set.disjoint_singleton.2 hij)
-      fun n ↦ measurableSet_singleton n, Set.iUnion_of_singleton, measure_univ]
-  have hs := ENNReal.hasSum_toReal (f := fun n ↦ μ {n}) (by simp [h])
-  rwa [← ENNReal.tsum_toReal_eq fun n ↦ measure_ne_top μ _, h, ENNReal.toReal_one] at hs
-
 namespace IsAB0
 
 variable {a b : ℝ} {p : ℕ → ℝ}
@@ -354,7 +343,9 @@ theorem eq_binomial (hp : IsAB0 a b p) (h0 : ∀ n, 0 ≤ p n) (h1 : HasSum p 1)
       · rw [hb]
         field_simp
         ring
-    · exact hasSum_measureReal_singleton _
+    · let q := (binomial m ⟨-a / (1 - a), hq⟩).toPMF
+      have hs := ENNReal.hasSum_toReal q.tsum_coe_ne_top
+      rwa [← ENNReal.tsum_toReal_eq q.apply_ne_top, q.tsum_coe, ENNReal.toReal_one] at hs
 
 end IsAB0
 

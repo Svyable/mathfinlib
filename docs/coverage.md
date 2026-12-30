@@ -4962,9 +4962,9 @@ The relation `IsAB0` moved there from `PanjerRecursion.lean`.
   (`a < 0`, `b = -a (m + 1)`, `m ≥ 1`), with the parameters in terms of `(a, b)`. The Poisson and
   binomial laws are Mathlib's measures; the negative binomial law with a real shape is the mass
   function `negBinomialMass`.
-* `mf-negative-binomial-poisson-gamma-pgf`: `∑ₙ pₙ zⁿ` for the negative binomial mass function is the
-  generating function of the Poisson–Gamma mixture (`GammaPoissonMixturePgf.lean`), for
-  `|β z / (1 + β)| < 1`.
+* `mf-negative-binomial-poisson-gamma-pgf`, node `thm:negative-binomial-poisson-gamma-pgf`, tagged on
+  `MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture`: `∑ₙ pₙ zⁿ` for the negative binomial mass
+  function is the generating function of the Poisson–Gamma mixture for `|β z / (1 + β)| < 1`.
 
 Not proved: that the mixed law itself, as a measure, has the mass function `negBinomialMass` (only
 the generating functions are identified), and the `(a, b, 1)` and higher classes.

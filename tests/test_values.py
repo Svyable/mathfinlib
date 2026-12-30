@@ -1,6 +1,6 @@
 """Values gates — mechanical enforcement of the honesty contract over the
 LIBRARY sources and the generated audit artifacts (complementing
-``test_router.py``'s benchmark-level checks).
+``test_corpus.py``'s benchmark-level checks).
 
 1. ``test_mathfin_sources_free_of_forbidden_text`` — scout/search/interactive
    tactics and trust-extending commands never land in committed ``MathFinLib/``
@@ -118,7 +118,7 @@ RFL_TAIL_RE = re.compile(
 
 # Entry ids allowed to cite an rfl-class declaration, each justified.
 # (Definition entries — id containing "-def-" — are skipped wholesale: the
-# documented definitional-`full` convention, see test_router.py's
+# documented definitional-`full` convention, see test_corpus.py's
 # DEFINITIONAL_FULL_ALLOWLIST.)
 DEFINITIONAL_RFL_ALLOWLIST: set = set()
 

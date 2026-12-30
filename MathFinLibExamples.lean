@@ -92,6 +92,7 @@ public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
+public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.InstalmentCall
@@ -406,6 +407,8 @@ Each application states what the library supplies and what it does not.
   not bounded below.
 * `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
+* `Applications.IndexTilt`: the distribution of the original real-rate driver increments
+  after tilting by the inflation index.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.InstalmentCall`: a call paid in two instalments, the second optional.

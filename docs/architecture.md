@@ -18,6 +18,23 @@ Probability is load-bearing only when the modules above it consume it, so a join
 constructor `X.of_isPreBrownian` or an equality between two encodings, is built in the module that
 uses it. There is no separate bridges directory.
 
+## Module consumers
+
+Use `python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-consumers`
+from the project root with both indexes from the same build. CI accounts for each content module
+once, in this order:
+
+1. A public declaration in another library module depends on one of its declarations, in the
+   type or value, possibly through private helpers. An unused private proof is not a consumer.
+2. A named worked proof uses a public theorem from the module. The compiled application check
+   excludes copied statements and follows local helpers.
+3. A benchmark proof cites one of its theorems. This last category is a source-level citation
+   resolved by the axiom audit's parser, not independent evidence of reuse.
+
+Imports alone do not count. A benchmark-only module whose cited theorems reach no other library
+module is flagged for review, not rejected. It may use Mathlib directly, or the connection may
+lie in a corollary rather than in the main proof. Review the claim before proposing a bridge.
+
 ## The pricing trunk
 
 The [one-trunk design](specs/2026-11-07-one-trunk-design.md) is implemented for its

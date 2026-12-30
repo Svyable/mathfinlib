@@ -156,7 +156,7 @@ noncomputable def overnightFloor (c : ℕ → OvernightCoupon ι) (K : ℝ) (n :
     (fun i ↦ (overnightPayoff (c i) .compounded).put ((c i).accrual * K)) n
 
 /-- One cash-flow interpretation for every overnight accrual convention. -/
-@[simp] theorem pathPV_overnightLeg (D : ℝ≥0 → ℝ) (s : Scenario ι) (c : ℕ → OvernightCoupon ι)
+theorem pathPV_overnightLeg (D : ℝ≥0 → ℝ) (s : Scenario ι) (c : ℕ → OvernightCoupon ι)
     (rule : OvernightConvention) (n : ℕ) :
     HasCashflows.pathPV D s (overnightLeg c rule n) =
       ∑ i ∈ Finset.range n, D (c i).payment * (c i).amount s rule := by

@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Probability.ConditionalProbability
@@ -22,7 +23,7 @@ the simplex form a copy of the simplex scaled by `1 - s`, so their probability i
 
 ## Main definitions
 
-* `portfolioSimplex`: nonnegative weights summing to one.
+* `portfolioSimplex`: the ambient coordinate image of Mathlib's `StdSimplex`.
 * `uniformSimplex`: the uniform law on the simplex of `d + 1` weights.
 
 ## Main results
@@ -44,19 +45,22 @@ uniform distribution, standard simplex, Dirichlet law, MSC 60E05
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set Convexity
 open scoped Pointwise
 
-/-- The simplex of `m` weights: nonnegative and summing to one. -/
-def portfolioSimplex (m : ℕ) : Set (Fin m → ℝ) := {b | (∀ i, 0 ≤ b i) ∧ ∑ i, b i = 1}
+/-- The image of Mathlib's standard simplex in the ambient space of portfolio weights. -/
+def portfolioSimplex (m : ℕ) : Set (Fin m → ℝ) :=
+  Set.range (fun w : StdSimplex ℝ (Fin m) ↦ (w.weights : Fin m → ℝ))
 
-theorem isCompact_portfolioSimplex (m : ℕ) : IsCompact (portfolioSimplex m) := by
-  have hK := isCompact_univ_pi fun _ : Fin m ↦ isCompact_Icc (a := (0 : ℝ)) (b := 1)
-  refine hK.of_isClosed_subset ?_ fun b hb i _ ↦
-    ⟨hb.1 i, hb.2 ▸ Finset.single_le_sum (fun j _ ↦ hb.1 j) (Finset.mem_univ i)⟩
-  simp only [portfolioSimplex, ofPred_and, ofPred_forall]
-  exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_eq (by fun_prop) continuous_const)
+/-- The ambient weights of the standard simplex are nonnegative and sum to one. -/
+@[simp] theorem mem_portfolioSimplex {m : ℕ} {b : Fin m → ℝ} :
+    b ∈ portfolioSimplex m ↔ (∀ i, 0 ≤ b i) ∧ ∑ i, b i = 1 := by
+  rw [portfolioSimplex, StdSimplex.range_toFun_comp_weights]
+  simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+
+/-- The ambient image of the standard simplex is compact. -/
+theorem isCompact_portfolioSimplex (m : ℕ) : IsCompact (portfolioSimplex m) :=
+  isCompact_range (continuous_pi fun i ↦ StdSimplex.continuous_weights_apply ℝ i)
 
 private def corner (d : ℕ) : Set (Fin d → ℝ) := {y | (∀ i, 0 ≤ y i) ∧ ∑ i, y i ≤ 1}
 
@@ -78,7 +82,7 @@ private theorem continuous_lift (d : ℕ) : Continuous (lift (d := d)) := by
 
 private theorem lift_mem_iff {d : ℕ} (y : Fin d → ℝ) :
     lift y ∈ portfolioSimplex (d + 1) ↔ y ∈ corner d := by
-  simp [lift, portfolioSimplex, corner, Fin.forall_fin_succ', Fin.sum_univ_castSucc]
+  simp [lift, corner, Fin.forall_fin_succ', Fin.sum_univ_castSucc]
 
 private theorem measurableSet_corner (d : ℕ) : MeasurableSet (corner d) := by
   have h : corner d = lift ⁻¹' portfolioSimplex (d + 1) := by
@@ -130,9 +134,10 @@ theorem _root_.Continuous.integrable_uniformSimplex {d : ℕ} {f : (Fin (d + 1) 
 theorem uniformSimplex_real_le {d : ℕ} {b : Fin (d + 1) → ℝ} (hb : b ∈ portfolioSimplex (d + 1))
     {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     (uniformSimplex d).real {c | ∀ i, s * b i ≤ c i} = (1 - s) ^ d := by
+  have ⟨hb₀, hb₁⟩ := mem_portfolioSimplex.mp hb
   set z : Fin d → ℝ := fun i ↦ s * b i.castSucc with hz
   have hsum : ∑ i : Fin d, b i.castSucc = 1 - b (Fin.last d) := by
-    rw [← hb.2, Fin.sum_univ_castSucc]; ring
+    rw [← hb₁, Fin.sum_univ_castSucc]; ring
   have hset : lift ⁻¹' {c | ∀ i, s * b i ≤ c i} ∩ corner d = (z + ·) '' ((1 - s) • corner d) := by
     ext y
     have himg : y ∈ (z + ·) '' ((1 - s) • corner d) ↔ y - z ∈ (1 - s) • corner d := by
@@ -162,8 +167,8 @@ theorem uniformSimplex_real_le {d : ℕ} {b : Fin (d + 1) → ℝ} (hb : b ∈ p
       exact ⟨h1, by linarith⟩
     · rintro ⟨h1, h2⟩
       have h3 : s * b (Fin.last d) ≤ 1 - ∑ i, y i := by linarith
-      refine ⟨⟨h1, h3⟩, fun i ↦ (mul_nonneg hs0 (hb.1 _)).trans (h1 i), ?_⟩
-      linarith [mul_nonneg hs0 (hb.1 (Fin.last d))]
+      refine ⟨⟨h1, h3⟩, fun i ↦ (mul_nonneg hs0 (hb₀ _)).trans (h1 i), ?_⟩
+      linarith [mul_nonneg hs0 (hb₀ (Fin.last d))]
   have hE : MeasurableSet {c : Fin (d + 1) → ℝ | ∀ i, s * b i ≤ c i} := by
     simp only [ofPred_forall]
     exact MeasurableSet.iInter fun i ↦ measurableSet_le measurable_const (measurable_pi_apply i)
@@ -216,24 +221,26 @@ theorem div_choose_le_integral_uniformSimplex {d n : ℕ} {b : Fin (d + 1) → �
     push_cast
     field_simp
   -- `t c` is the largest fraction of `b` below `c`
+  have ⟨hb₀, hb₁⟩ := mem_portfolioSimplex.mp hb
   have hsupp : (Finset.univ.filter fun i ↦ 0 < b i).Nonempty := by
     by_contra hne
     have : ∑ i, b i = 0 := Finset.sum_eq_zero fun i _ ↦
-      le_antisymm (not_lt.1 fun hi ↦ hne ⟨i, by simpa using hi⟩) (hb.1 i)
-    linarith [hb.2]
+      le_antisymm (not_lt.1 fun hi ↦ hne ⟨i, by simpa using hi⟩) (hb₀ i)
+    linarith
   set t : (Fin (d + 1) → ℝ) → ℝ := fun c ↦
     (Finset.univ.filter fun i ↦ 0 < b i).inf' hsupp fun i ↦ c i / b i with ht
   have hle (c) (hc : c ∈ portfolioSimplex (d + 1)) (s : ℝ) :
       s ≤ t c ↔ ∀ i, s * b i ≤ c i := by
     simp only [ht, Finset.le_inf'_iff, Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨fun h i ↦ ?_, fun h i hi ↦ (le_div_iff₀ hi).2 (h i)⟩
-    rcases (hb.1 i).lt_or_eq with hi | hi
+    rcases (hb₀ i).lt_or_eq with hi | hi
     · exact (le_div_iff₀ hi).1 (h i hi)
-    · rw [← hi, mul_zero]; exact hc.1 i
+    · rw [← hi, mul_zero]; exact (mem_portfolioSimplex.mp hc).1 i
   have ht01 (c) (hc : c ∈ portfolioSimplex (d + 1)) : t c ∈ Icc (0 : ℝ) 1 := by
-    refine ⟨(hle c hc 0).2 fun i ↦ by simpa using hc.1 i, ?_⟩
+    have ⟨hc₀, hc₁⟩ := mem_portfolioSimplex.mp hc
+    refine ⟨(hle c hc 0).2 fun i ↦ by simpa using hc₀ i, ?_⟩
     have := Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ (hle c hc _).1 le_rfl i
-    rwa [← Finset.mul_sum, hb.2, hc.2, mul_one] at this
+    rwa [← Finset.mul_sum, hb₁, hc₁, mul_one] at this
   have htm : Measurable t := measurable_of_Ici fun s ↦ by
     have : t ⁻¹' Ici s = ⋂ i ∈ Finset.univ.filter (fun i ↦ 0 < b i), {c | s ≤ c i / b i} := by
       ext c

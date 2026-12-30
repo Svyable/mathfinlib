@@ -1872,6 +1872,7 @@ graph TD
   standardNormalCdf --> unilateralCva
   v3PositionValue --> uniswapV3CoveredCall
   emm --> universalPortfolioArbitrageFree
+  martingaleTransform --> universalPortfolioArbitrageFree
   universalPortfolio --> universalPortfolioArbitrageFree
   emm --> varianceOptimalHedging
   riskContribution --> varianceVarRiskParity
@@ -3632,8 +3633,10 @@ graph TD
   quadraticCovariation --> functionallyGeneratedPortfolios
   stochasticExponential --> functionallyGeneratedPortfolios
   stochasticIntegralGeneral --> functionallyGeneratedPortfolios
+  itoFormulaContinuousSemimartingales --> functionallyGeneratedPortfolios
   localMartingaleIntegrator --> functionallyGeneratedPortfolios
   quadraticCovariation --> functionallyGeneratedPortfolios
+  semimartingaleIntegral --> functionallyGeneratedPortfolios
   stochasticExponentialEquation --> functionallyGeneratedPortfolios
   admissibleGain --> fundedHedgeCashflows
   contract --> fundedHedgeCashflows
@@ -4169,6 +4172,7 @@ graph TD
   jumpIntegralLocalMartingale --> relativeArbitrageVolatility
   localMartingaleIntegrator --> relativeArbitrageVolatility
   quadraticCovariation --> relativeArbitrageVolatility
+  semimartingaleIntegral --> relativeArbitrageVolatility
   compensator --> specialSemimartingale
   localMartingale --> specialSemimartingale
   compensator --> specialSemimartingale

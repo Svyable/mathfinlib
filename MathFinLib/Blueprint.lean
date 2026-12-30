@@ -9503,6 +9503,95 @@ attribute [blueprint "thm:common-shock-basket-cds"
   and a nonempty grid, the unique par spread is the CDS grid spread at that survival law. -/)]
   MathFinLib.Contracts.value_cdsBuyer_marshallOlkin_eq_zero_iff
 
+attribute [blueprint "thm:finite-clock-local-deflator-utility"
+  (title := "Finite stochastic-clock utility duality under local martingale deflators")
+  (uses := ["thm:random-inada-utility-duality", "thm:optional-decomposition-jumps",
+    "thm:bipolar-l0"])
+  (statement := /-- With the usual conditions, trivial initial information, locally bounded
+  traded gains, a continuous reference deflator, and a nonzero finite-horizon clock with mass
+  at most one, take an optional random Inada utility with finite upper dual and lower primal
+  values at positive arguments. The primal and dual values are finite and conjugate, their
+  real values have Inada derivative limits, and actual optional consumption and its bipolar
+  dual rate are optimal and unique on the clock measure. They satisfy the marginal identity
+  and exhaust the budget. The dual infimum is unchanged over bare local deflators. An
+  equivalent separating law for the original prices is not assumed. -/)]
+  MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators
+
+attribute [blueprint "thm:spx-vix-rational-book-certificate"
+  (title := "Exact rational data can certify an SPX/VIX bid conflict")
+  (uses := ["thm:spx-vix-settlement-bid-certificate"])
+  (statement := /-- Given normalized SPX call quotes at three shared traded strikes at both dates,
+  a terminal forward and a separate upper price for the scaled negative logarithm, the
+  rational verifier bounds the two index debits and charges the proposed settlement error
+  allowance. Under the stated moment conditions, a strict accepted rejection rules out all
+  calibrated joint laws and allowed settlement couplings. A failed comparison does not prove
+  feasibility, and the log price and error allowance are not inferred from the calls. -/)]
+  MathFinLib.SpxVix.RationalQuoteBook.rejects_sound
+
+attribute [blueprint "thm:cashflow-cancellation-notice-lag"
+  (title := "A cancellable swap preserves payments until the effective date")
+  (uses := ["thm:cashflow-cancellation-snell"])
+  (statement := /-- The exercise policy stops on a finite notice grid. Each branch has a
+  possibly later effective date at which the fee replaces the current and later settlements.
+  All earlier signed settlements, including lag-period payments, survive. For integrable
+  discounted branches, the least expected cost is the straight swap value less the Snell
+  value of the elected savings on the notice filtration, and a notice rule attains it. -/)]
+  MathFinLib.Market.isLeast_laggedCancellationCost
+
+attribute [blueprint "thm:overnight-coupon-rollover"
+  (title := "Funding-matched overnight leg as a bond difference")
+  (uses := ["thm:cashflow-fixing-settlement", "thm:zero-coupon-bond-price"])
+  (statement := /-- For contiguous accrual periods, each measured fixing produces the actual
+  funding account growth on its subperiod. If the coupons settle at their accrual ends, their
+  combined discounted value is the start bond less the end bond. The endpoint discounts are
+  integrable. -/)]
+  MathFinLib.Market.price_overnightLeg_eq_bond_difference
+
+attribute [blueprint "thm:overnight-payer-swap-par-rate"
+  (title := "The overnight swap par rate uses actual coupon payments")
+  (uses := ["thm:cashflow-fixing-settlement", "def:pricing-functional"])
+  (statement := /-- A payer swap pays fixed and receives compounded floating, both at each
+  coupon's specified settlement. With both discounted legs integrable and a strictly positive
+  fixed-rate annuity, par is the actual floating-leg price divided by that annuity. -/)]
+  MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff
+
+attribute [blueprint "thm:overnight-cap-canonical-black"
+  (title := "Accrual-clock Black price for a dated overnight caplet")
+  (uses := ["thm:cashflow-fixing-settlement", "thm:bs-call"])
+  (statement := /-- Assume the annualized amount of the actual compounded coupon has the stated
+  lognormal law and the deflator at its payment date is deterministic. The canonical one-coupon
+  cap price uses variance time computed from the accrual dates, then scales by the total daycount
+  and the payment deflator. The lognormal law is a model input. -/)]
+  MathFinLib.Market.price_overnightCap_black
+
+attribute [blueprint "thm:log-contract-canonical-strip"
+  (title := "A dated log settlement is priced by the canonical option strip")
+  (uses := ["thm:model-free-variance", "def:pricing-functional"])
+  (statement := /-- In a constant-rate money-market model with a pricing law and positive
+  log-integrable terminal stock, the short log payoff written at the pricing forward has
+  present value equal to the put and call strips weighted by inverse strike squared, times
+  its notional. -/)]
+  MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip
+
+attribute [blueprint "thm:spx-vix-normalized-log-ask"
+  (title := "The normalized log ask bounds the dated log claim in present-value units")
+  (uses := ["thm:log-contract-canonical-strip", "thm:spx-vix-rational-book-certificate"])
+  (statement := /-- Under constant-rate funding and a pricing law with positive log-integrable
+  stock at the pricing forward, an upper log quote in the normalized terminal asset's forward
+  units bounds the canonical present value exactly when the quote, after discounting to time
+  zero, bounds the price of the same dated scaled log claim. -/)]
+  MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog
+
+attribute [blueprint "thm:cross-currency-settlement-price"
+  (title := "Value a cross-currency swap at the exchange rates of its settlements")
+  (uses := ["thm:cashflow-ex-dividend-numeraire", "thm:change-of-numeraire"])
+  (statement := /-- In a domestic pricing model the domestic value of the foreign account is
+  traded. Signed foreign amounts are translated at their individual settlement dates. The price
+  of the swap is time-zero spot times the foreign value of those payments under the appropriate
+  numéraire law, less the domestic leg. Discounted payments are integrable, and the converted
+  amounts are known at their own dates. This does not model collateral basis. -/)]
+  MathFinLib.Market.price_crossCurrencySwap
+
 attribute [blueprint "thm:universal-portfolio"
   (title := "Universal portfolios")
   (statement := /-- For $d+1$ assets, $n$ dates and nonzero nonnegative price relatives $x_t$, the
@@ -9515,14 +9604,15 @@ attribute [blueprint "thm:universal-portfolio"
 
 attribute [blueprint "thm:universal-portfolio-arbitrage-free"
   (title := "The best constant mix in a market without arbitrage")
-  (statement := /-- Let $Q$ be an equivalent martingale measure up to $n$ for stock prices which are
-  positive everywhere. Under $Q$ the universal portfolio's wealth over their price relatives has
-  mean one, and the wealth of the best constant mix in hindsight is integrable with mean at most
-  $V_n$. -/)]
+  (uses := ["thm:universal-portfolio", "thm:martingale-transform"])
+  (statement := /-- Let $Q$ be an equivalent martingale measure up to $n$ for positive discounted
+  stocks. For their discounted price relatives the universal portfolio has mean wealth one under
+  $Q$, and the best constant mix chosen in hindsight is integrable with mean at most $V_n$. -/)]
   MathFinLib.IsEMM.integral_bestMixWealth_le
 
 attribute [blueprint "thm:functionally-generated-portfolios"
   (title := "Fernholz master formula")
+  (uses := ["thm:ito-formula-continuous-semimartingales", "thm:semimartingale-integral"])
   (statement := /-- For a complete filtration, let continuous semimartingale weights $\mu$ sum to
   one and stay in an open set on which $G > 0$ is $C^2$, and let $\Gamma = -\frac12\sum_{ij}\int
   D^2_{ij}G(\mu)\, d\langle\mu_i,\mu_j\rangle$. The holdings
@@ -9534,12 +9624,14 @@ attribute [blueprint "thm:functionally-generated-portfolios"
 
 attribute [blueprint "thm:relative-arbitrage-volatility"
   (title := "Enough volatility beats the market")
+  (uses := ["thm:functionally-generated-portfolios", "thm:semimartingale-integral"])
   (statement := /-- Let at least two market weights be continuous semimartingales in the open
   unit simplex under a probability $P$ and a complete filtration, with $\mu_0$ constant, let $H$
   be their entropy, $\Gamma_t = \frac12\sum_i\int_0^t d\langle\mu_i\rangle/\mu_i$, and let $T$
   be a date with $\Gamma_T > H(\mu_0)$ almost surely. The holdings generated additively by
   $H/H(\mu_0)$ have wealth $(H(\mu_t)+\Gamma_t)/H(\mu_0)$, which starts at one, stays
   nonnegative and exceeds one at $T$. No probability equivalent to $P$ on $\mathcal F_T$ makes
-  $(\mu_t)_{t\le T}$ a martingale. The condition on $T$ holds for $T > H(\mu_0)/\eta$ when
+  the stopped market weights martingales. This refers to market units, not prices in the
+  original bank-account numéraire. The condition holds for $T > H(\mu_0)/\eta$ if
   $\Gamma_t - \eta t$ is nondecreasing for some $\eta > 0$ (`lt_entropyVariation_of_monotone`). -/)]
   MathFinLib.entropy_relative_arbitrage

@@ -77,11 +77,11 @@ noncomputable def shtarkovSum (m n : ℕ) : ℝ :=
 
 private theorem barycentre_mem [NeZero m] :
     (fun _ ↦ (m : ℝ)⁻¹) ∈ portfolioSimplex m :=
-  ⟨fun _ ↦ by positivity, by simp [NeZero.ne m]⟩
+  mem_portfolioSimplex.mpr ⟨fun _ ↦ by positivity, by simp [NeZero.ne m]⟩
 
 private theorem dotProduct_nonneg_of_mem {b y : Fin m → ℝ} (hb : b ∈ portfolioSimplex m)
     (hy : 0 ≤ y) : 0 ≤ b ⬝ᵥ y :=
-  sum_nonneg fun i _ ↦ mul_nonneg (hb.1 i) (hy i)
+  sum_nonneg fun i _ ↦ mul_nonneg ((mem_portfolioSimplex.mp hb).1 i) (hy i)
 
 private theorem continuous_rebalancedWealth_const (x : Fin n → Fin m → ℝ) :
     Continuous fun b : Fin m → ℝ ↦ rebalancedWealth (fun _ ↦ b) x := by
@@ -98,7 +98,9 @@ private theorem exists_bestMix [NeZero m] (x : Fin n → Fin m → ℝ) :
     ((isCompact_portfolioSimplex m).image (continuous_rebalancedWealth_const x)).bddAbove
     (mem_image_of_mem _ hc)
 
-private theorem bestMixWealth_pos [NeZero m] {x : Fin n → Fin m → ℝ}
+/-- The best constant mix has positive wealth if each date has at least one positive price
+relative and none are negative. -/
+theorem bestMixWealth_pos [NeZero m] {x : Fin n → Fin m → ℝ}
     (hx : ∀ t, 0 ≤ x t ∧ x t ≠ 0) : 0 < bestMixWealth x := by
   obtain ⟨-, -, -, h⟩ := exists_bestMix x
   refine lt_of_lt_of_le (prod_pos fun t _ ↦ ?_) (h _ barycentre_mem)
@@ -166,16 +168,17 @@ private theorem universalPortfolio_spec {l : List (Fin (d + 1) → ℝ)}
   have hi (i : Fin (d + 1)) :
       Integrable (fun b ↦ b i * (l.map (b ⬝ᵥ ·)).prod) (uniformSimplex d) :=
     ((continuous_apply i).mul hc).integrable_uniformSimplex
-  refine ⟨⟨fun i ↦ div_nonneg (integral_nonneg_of_ae ?_) hpos.le, ?_⟩, hpos, fun y ↦ ?_⟩
+  refine ⟨mem_portfolioSimplex.mpr ⟨fun i ↦ div_nonneg (integral_nonneg_of_ae ?_) hpos.le, ?_⟩,
+    hpos, fun y ↦ ?_⟩
   · filter_upwards [ae_uniformSimplex_mem d] with b hb
-    refine mul_nonneg (hb.1 i) ?_
+    refine mul_nonneg ((mem_portfolioSimplex.mp hb).1 i) ?_
     rw [prod_map_dotProduct]
     exact prod_nonneg fun t _ ↦ dotProduct_nonneg_of_mem hb (hx t).1
   · simp only [universalPortfolio]
     rw [← sum_div, div_eq_one_iff_eq hpos.ne', ← integral_finsetSum _ fun i _ ↦ hi i]
     refine integral_congr_ae ((ae_uniformSimplex_mem d).mono fun b hb ↦ ?_)
     dsimp only
-    rw [← sum_mul, hb.2, one_mul]
+    rw [← sum_mul, (mem_portfolioSimplex.mp hb).2, one_mul]
   · have h : universalPortfolio l ⬝ᵥ y =
         (∑ i, ∫ b, b i * (l.map (b ⬝ᵥ ·)).prod * y i ∂uniformSimplex d) /
           ∫ b, (l.map (b ⬝ᵥ ·)).prod ∂uniformSimplex d := by
@@ -240,17 +243,18 @@ private theorem pureBest_eq_prod (j : Fin n → Fin m) :
 /-- No portfolio makes more than `pureBest j` on the sequence `j`. -/
 private theorem prod_le_pureBest {b : Fin m → ℝ} (hb : b ∈ portfolioSimplex m)
     (j : Fin n → Fin m) : ∏ t, b (j t) ≤ pureBest j := by
+  have ⟨hb₀, hb₁⟩ := mem_portfolioSimplex.mp hb
   have hk (t : Fin n) : (0 : ℝ) < #{s | j s = j t} := by
     exact_mod_cast card_pos.2 ⟨t, by simp⟩
   have hn (t : Fin n) : (0 : ℝ) < n := by exact_mod_cast t.pos
   set u : Fin n → ℝ := fun t ↦ b (j t) / ((#{s | j s = j t} : ℝ) / n) with hu
   have hsum : ∑ t, u t ≤ n := by
     have h1 : ∑ t, b (j t) / (#{s | j s = j t} : ℝ) ≤ 1 := by
-      rw [← sum_fiberwise' univ j fun i ↦ b i / (#{s | j s = i} : ℝ), ← hb.2]
+      rw [← sum_fiberwise' univ j fun i ↦ b i / (#{s | j s = i} : ℝ), ← hb₁]
       refine sum_le_sum fun i _ ↦ ?_
       rw [sum_const, nsmul_eq_mul]
       rcases eq_or_ne (#{s | j s = i} : ℝ) 0 with h | h
-      · rw [h, zero_mul]; exact hb.1 i
+      · rw [h, zero_mul]; exact hb₀ i
       · rw [mul_div_cancel₀ _ h]
     calc ∑ t, u t = n * ∑ t, b (j t) / (#{s | j s = j t} : ℝ) := by
           rw [mul_sum]
@@ -259,7 +263,7 @@ private theorem prod_le_pureBest {b : Fin m → ℝ} (hb : b ∈ portfolioSimple
       _ ≤ n := mul_le_of_le_one_right (Nat.cast_nonneg _) h1
   have hu1 : ∏ t, u t ≤ 1 := by
     calc ∏ t, u t ≤ ∏ t, Real.exp (u t - 1) := by
-          refine prod_le_prod₀ (fun t _ ↦ div_nonneg (hb.1 _) (div_pos (hk t) (hn t)).le)
+          refine prod_le_prod₀ (fun t _ ↦ div_nonneg (hb₀ _) (div_pos (hk t) (hn t)).le)
             fun t _ ↦ ?_
           simpa using Real.add_one_le_exp (u t - 1)
       _ ≤ 1 := by
@@ -277,7 +281,8 @@ private theorem bestMixWealth_single [NeZero m] (j : Fin n → Fin m) :
   refine le_antisymm (he ▸ prod_le_pureBest hb j) ?_
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [he, pureBest]
-  refine hmax (fun i ↦ (#{s | j s = i} : ℝ) / n) ⟨fun i ↦ by positivity, ?_⟩
+  refine hmax (fun i ↦ (#{s | j s = i} : ℝ) / n)
+    (mem_portfolioSimplex.mpr ⟨fun _ ↦ by positivity, ?_⟩)
   have h : ∑ i, #{s | j s = i} = n := by
     rw [← card_eq_sum_card_fiberwise (fun _ _ ↦ mem_univ _), card_univ, Fintype.card_fin]
   rw [← sum_div, ← Nat.cast_sum, h, div_self (Nat.cast_ne_zero.2 hn.ne')]
@@ -337,7 +342,8 @@ private theorem exists_rebalancedWealth_eq_mixture [NeZero m] (q : (Fin n → Fi
     have hS : 0 < ∑ j, q j := sum_pos (fun j _ ↦ hq j) univ_nonempty
     set h : Fin m → ℝ := fun a ↦ (∑ j, q (Fin.cons a j)) / ∑ j, q j with hh
     have hmem : h ∈ portfolioSimplex m := by
-      refine ⟨fun a ↦ div_nonneg (sum_nonneg fun j _ ↦ (hq _).le) hS.le, ?_⟩
+      refine mem_portfolioSimplex.mpr
+        ⟨fun a ↦ div_nonneg (sum_nonneg fun j _ ↦ (hq _).le) hS.le, ?_⟩
       rw [hh, ← sum_div, ← hsplit q, div_self hS.ne']
     set q' : (Fin m → ℝ) → (Fin n → Fin m) → ℝ := fun y j ↦ ∑ a, y a * q (Fin.cons a j) with hq'
     have hpos (y : Fin m → ℝ) (hy : 0 ≤ y ∧ y ≠ 0) (j) : 0 < q' y j := by
@@ -404,7 +410,7 @@ private theorem sum_rebalancedWealth_single (σ : List (Fin m → ℝ) → (Fin 
     change ∑ a, ∑ j : Fin n → Fin m,
       rebalancedWealth σ (fun t ↦ Pi.single ((Fin.cons a j : Fin (n + 1) → Fin m) t) 1) = 1
     simp only [hfirst, ← mul_sum, htail, mul_one]
-    exact (hσ [] (by simp)).2
+    exact (mem_portfolioSimplex.mp (hσ [] (by simp))).2
 
 /-- **Universal portfolios**, for `d + 1` assets and `n` dates.
 
@@ -464,9 +470,9 @@ theorem universal_portfolio (d n : ℕ) :
 /-! ### Markets without arbitrage -/
 
 /-- **The value of hindsight in a market without arbitrage.** Let `Q` be an equivalent martingale
-measure up to `n` for stock prices `S` which are positive everywhere, and take their price
-relatives. Under `Q` the universal portfolio's wealth has mean one, and the wealth of the best
-constant mix in hindsight is integrable with mean at most `V_n`. -/
+measure up to `n` for positive discounted stock prices `S`, and take their discounted price
+relatives. Under `Q` the universal portfolio's wealth has mean one and the hindsight mix has
+integrable wealth with mean at most `V_n`. -/
 theorem IsEMM.integral_bestMixWealth_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P Q : Measure Ω} {𝓕 : Filtration ℕ mΩ}
     {S : ℕ → Ω → EuclideanSpace ℝ (Fin (d + 1))} (hQ : IsEMM 𝓕 P S n Q)
@@ -537,7 +543,7 @@ theorem IsEMM.integral_bestMixWealth_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
     refine integral_congr_ae ((ae_uniformSimplex_mem d).mono fun b hb ↦ ?_)
     dsimp only
     have h : ∑ i, b i * (r t ω i - 1) = b ⬝ᵥ r t ω - 1 := by
-      simp only [mul_sub, mul_one, sum_sub_distrib, hb.2, dotProduct]
+      simp only [mul_sub, mul_one, sum_sub_distrib, (mem_portfolioSimplex.mp hb).2, dotProduct]
     have e (i : Fin (d + 1)) : (b i * ∏ s ∈ range t, b ⬝ᵥ r s ω) * (r t ω i - 1) =
         (∏ s ∈ range t, b ⬝ᵥ r s ω) * (b i * (r t ω i - 1)) := by ring
     simp only [e, ← mul_sum, h, prod_range_succ]

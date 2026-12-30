@@ -5700,3 +5700,59 @@ atlas recognizes proofs about them. Numeric cases within one client do not creat
    feeds to write obligations in a market's valuation theorem. [#1112]
 2. Derive the half-line consumption strategy and the bare-deflator utility dual without
    assuming an equivalent pricing law. [#1166]
+
+## 2026-12-30 — corpus 1681, modules 2049 — reaching a threshold is not settling at the hit
+
+Three independent readers checked the target note, basket contract and economic interpretation
+of both worked examples. Exact hits, overshoots and non-hits exercise one target-note
+application; the common and exclusive couplings exercise one basket application.
+
+- **Mathematical content and first principles.** The clipped coupon is the decrease in the
+  remaining budget, and principal is paid once. The basket uses a threshold on the number of
+  names, not on their summed quotes. The example whose count jumps over rank one settles
+  protection on the next grid date, not on the date of default.
+- **Integration and idiom.** Single-name and basket CDS use the same premium and protection
+  payoff builders. The basket price derives from the measurable observed count and settlement
+  deflators. It does not assume independent defaults or a deterministic funding curve.
+- **Economy and scope.** The full target note differs from the clipped one only by the overshoot
+  paid on the actual crossing date. The illustrative digital matches that rebate on these
+  paths but is not traded in the example. The reserve calculation compares two quotes under
+  the chosen law; it is not a claim about attainable hedges or uniqueness of the pricing law.
+
+### Ranked backlog
+
+1. Use one financed optional rate and one bare-deflator dual over the full clock under
+   finite-horizon NUPBR. [#1166]
+2. Use the shared credit payoffs in both contracts and distinguish a jump over the rank
+   between payment dates from a payment at default. [done: `Applications.CreditBasket`]
+
+## 2026-12-30 — corpus 1681, modules 2050 — contract evidence and observations outside trading
+
+Three independent readers traced claims to their Lean statements, checked reuse and boundary
+conditions, and followed the worked consumers. The review considered the half-line clock proof
+as well as the dated contracts; the utility optimizer remains a separate result, not an implication
+of the verified financing budget alone.
+
+- **Mathematics and first principles.** The basket client keeps single-name marginals and the
+  pricing law fixed, but changes dependence and the second-to-default price. A terminal count
+  is not a first-hit event without absorbing statuses. The full target-redemption coupon
+  prices as the clipped coupon plus the strict overshoot paid at the crossing.
+- **Coherence and architecture.** `MinimumOfftake.value_contract` takes a metering feed
+  separately from the cash market. Both the traded-slot specialization and the nontraded
+  meter valuation use the same cashflow interpreter. The clock measure is assembled from
+  existing finite optional measures, preserving the atom at a closed prefix endpoint.
+- **Economy and idiom.** The atlas takes typed claim arguments and interpreter instances
+  from price applications in conclusions, not from assumptions or nearby text. The tests
+  distinguish a price in a premise from a conditional mark and an unconditional valuation.
+- **Concept clarity and elegance.** The reset strip's observations must precede its payments
+  for dynamic valuation. Increasing dates are required for the no-later-coupon claim.
+  Barrier and lookback prices are valuation identities under supplied laws; a financial
+  reading requires an integrable, causal contract and a pricing measure. No law is obtained
+  merely by writing a contract or computing its value in a worked example.
+
+### Ranked backlog
+
+1. Connect the all-date financing budget to the bare-deflator utility value and demonstrate
+   genuine consumption beyond a finite prefix without a separating law. [#1166]
+2. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
+   feeds and multi-date obligations. [#1112]

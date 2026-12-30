@@ -198,10 +198,14 @@ sensitivities = [
   "MathFinLib.fxPremiumIncludedDelta",
 ]
 
+# Fixed terms specified in the contract, not prices computed by valuation.
+contract_terms = [
+  "MathFinLib.Contracts.MinimumOfftake.unitPrice",
+]
 # Premium cash flows and their accrued balance before valuation.
 premium_flows = [
   "MathFinLib.Contracts.cdsPremiumAccount", "MathFinLib.Contracts.cdsPremiumLeg",
-  "MathFinLib.Contracts.cdsPremiumLegAccrual",
+  "MathFinLib.Contracts.cdsPremiumLegAccrual", "MathFinLib.Contracts.creditPremiumAmount",
 ]
 # Coefficients in the DCF sum and the market maker's quadratic objective.
 coefficients = [

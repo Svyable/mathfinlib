@@ -51,23 +51,38 @@ namespace MathFinLib.SpxVix
 
 /-- Outside calls are bought at the ask; the quoted middle call is sold at the bid. -/
 structure ChordCallQuotes where
+  /-- Ask for the long call at the left endpoint. -/
   leftAsk : ℚ
+  /-- Bid received for the short call at the traded interior strike. -/
   middleBid : ℚ
+  /-- Ask for the long call at the right endpoint. -/
   rightAsk : ℚ
 
 /-- Normalized quote and reserve inputs. `logAsk` prices the payoff `-(2 / tenor) * log y`. -/
 structure RationalQuoteBook where
+  /-- Positive time interval between the VIX fixing and the terminal index date. -/
   tenor : ℚ
+  /-- Positive left SPX strike, shared by the two maturities. -/
   leftStrike : ℚ
+  /-- Traded interior SPX strike, shared by the two maturities. -/
   middleStrike : ℚ
+  /-- Right SPX strike, shared by the two maturities. -/
   rightStrike : ℚ
+  /-- Positive strike of the call on the observed VIX settlement level. -/
   vixStrike : ℚ
+  /-- Lower quote on that VIX call, in the certificate's common forward units. -/
   vixBid : ℚ
+  /-- Upper quote on the same VIX call. -/
   vixAsk : ℚ
+  /-- Calls at the first index date used to price the first-date debit. -/
   firstCalls : ChordCallQuotes
+  /-- Calls at the terminal index date used to price the terminal debit. -/
   terminalCalls : ChordCallQuotes
+  /-- Exact mean of the terminal index in the same normalized units as the strikes. -/
   forward : ℚ
+  /-- Independently provided upper cost of the scaled negative-log leg in forward units. -/
   logAsk : ℚ
+  /-- Upper bound on the coupling's mean absolute difference between modeled and observed VIX. -/
   settlementError : ℚ
 
 namespace RationalQuoteBook

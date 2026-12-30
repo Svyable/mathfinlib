@@ -2880,6 +2880,86 @@
         "formalization_status": "full",
         "formalization_scope": "The paths stay in the open domain and the generator is positive there. Initial generator value is constant almost surely. Both corrections have continuous locally finite-variation versions."
       }
+    },
+    {
+      "id": "mf-universal-portfolio-minimax",
+      "name": "Universal portfolios: the uniform guarantee and the minimax ratio",
+      "domain": "mathematical_finance",
+      "description": "For d+1 assets, n dates and nonzero nonnegative price relatives, the portfolio averaged over all constant mixes by past wealth ends with their mean wealth, at least that of the best constant mix divided by the binomial coefficient (n+d choose d). Over all causal strategies holding portfolios, the largest worst-case ratio to the best constant mix is the reciprocal of the sum V_n over compositions of n.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.UniversalPortfolio\n\nopen MathFinLib Finset\nopen scoped Matrix\nopen MeasureTheory ProbabilityTheory Set\n\ntheorem universal_portfolio_benchmark (d n : ℕ) :\n    (∀ x : Fin n → Fin (d + 1) → ℝ, (∀ t, 0 ≤ x t ∧ x t ≠ 0) →\n      (∀ t : ℕ, universalPortfolio ((List.ofFn x).take t) ∈ portfolioSimplex (d + 1)) ∧\n      rebalancedWealth universalPortfolio x =\n        ∫ b, rebalancedWealth (fun _ ↦ b) x ∂uniformSimplex d ∧\n      bestMixWealth x / (n + d).choose d ≤ rebalancedWealth universalPortfolio x) ∧\n    IsGreatest (range fun σ : {σ : List (Fin (d + 1) → ℝ) → (Fin (d + 1) → ℝ) //\n          ∀ past, (∀ y ∈ past, 0 ≤ y ∧ y ≠ 0) → σ past ∈ portfolioSimplex (d + 1)} ↦\n        ⨅ x : {x : Fin n → Fin (d + 1) → ℝ // ∀ t, 0 ≤ x t ∧ x t ≠ 0},\n          rebalancedWealth σ.1 x.1 / bestMixWealth x.1)\n      (shtarkovSum (d + 1) n)⁻¹ :=\n  MathFinLib.universal_portfolio d n\n"
+      },
+      "metadata": {
+        "reference": "CoverThomas2006",
+        "citations": [
+          {
+            "key": "CoverThomas2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, no transaction costs, price relatives nonnegative and nonzero. The uniform law is that of the first d weights uniform on the corner simplex."
+      }
+    },
+    {
+      "id": "mf-universal-portfolio-arbitrage-free",
+      "name": "The best constant mix in a market without arbitrage",
+      "domain": "mathematical_finance",
+      "description": "Under an equivalent martingale measure up to n for everywhere positive stock prices, the universal portfolio's wealth over the price relatives has mean one, and the wealth of the best constant mix chosen in hindsight is integrable with mean at most V_n.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.UniversalPortfolio\n\nopen MathFinLib\nopen scoped Matrix\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {d n : ℕ}\n\ntheorem best_constant_mix_mean_benchmark {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P Q : Measure Ω} {𝓕 : Filtration ℕ mΩ}\n    {S : ℕ → Ω → EuclideanSpace ℝ (Fin (d + 1))} (hQ : IsEMM 𝓕 P S n Q)\n    (hS : ∀ t ω i, 0 < S t ω i) :\n    let x := fun ω (t : Fin n) i ↦ S (t + 1) ω i / S t ω i\n    ∫ ω, rebalancedWealth universalPortfolio (x ω) ∂Q = 1 ∧\n      Integrable (fun ω ↦ bestMixWealth (x ω)) Q ∧\n      ∫ ω, bestMixWealth (x ω) ∂Q ≤ shtarkovSum (d + 1) n :=\n  MathFinLib.IsEMM.integral_bestMixWealth_le hQ hS\n"
+      },
+      "metadata": {
+        "reference": "CoverThomas2006",
+        "citations": [
+          {
+            "key": "CoverThomas2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Prices are discounted or interest is zero; they are positive at every date on every path, and the martingale measure is given."
+      }
+    },
+    {
+      "id": "mf-fernholz-master-formula",
+      "name": "Fernholz's master formula, additive and multiplicative",
+      "domain": "mathematical_finance",
+      "description": "For continuous semimartingale market weights summing to one in an open set on which G is positive and twice continuously differentiable, the additive holdings are self-financing with wealth G plus the drift correction, and the multiplicative holdings have positive wealth whose logarithm relative to its start is the log ratio of G plus the integral of the correction divided by G.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MultiplicativeGeneration\n\nopen MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\nvariable [IsFiniteMeasure P]\n\ntheorem master_formula_benchmark\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1) {D : Set (ι → ℝ)} (hD : IsOpen D)\n    (hd : ∀ t ω, (μ · t ω) ∈ D) {G : (ι → ℝ) → ℝ} (hG : ContDiffOn ℝ 2 G D)\n    (hpos : ∀ x ∈ D, 0 < G x) :\n    ∃ Γ : ℝ≥0 → Ω → ℝ, IsFiniteVariationProcess 𝓕 Γ ∧\n    (∀ᵐ ω ∂P, ∀ t, Γ t ω = generatedDrift 𝓕 P μ G t ω) ∧\n    (∃ (φ : ι → ℝ≥0 × Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral 𝓕 P μ φ Y ∧\n      ∀ᵐ ω ∂P, ∀ t,\n        ∑ i, μ i t ω * φ i (t, ω) = G (μ · 0 ω) + Y t ω ∧\n        G (μ · 0 ω) + Y t ω = G (μ · t ω) + Γ t ω ∧\n        ∀ i, φ i (t, ω) = pd G i (μ · t ω) + Γ t ω + G (μ · t ω)\n          - ∑ j, μ j t ω * pd G j (μ · t ω)) ∧\n    ∃ (ψ : ι → ℝ≥0 × Ω → ℝ) (V : ℝ≥0 → Ω → ℝ),\n      IsVectorIntegral 𝓕 P μ ψ (fun t ω ↦ V t ω - V 0 ω) ∧\n      ∀ᵐ ω ∂P, ∀ t, 0 < V t ω ∧ ∑ i, μ i t ω * ψ i (t, ω) = V t ω ∧\n        (∀ i, μ i t ω * ψ i (t, ω) / V t ω =\n          μ i t ω * (1 + pd (fun x ↦ Real.log (G x)) i (μ · t ω)\n            - ∑ j, μ j t ω * pd (fun x ↦ Real.log (G x)) j (μ · t ω))) ∧\n        Real.log (V t ω / V 0 ω) = Real.log (G (μ · t ω) / G (μ · 0 ω))\n          + stochInt 𝓕 P Γ (fun z ↦ (G (μ · z.1 z.2))⁻¹) t ω :=\n  MathFinLib.functionally_generated_portfolios hμ hc hs hD hd hG hpos\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open set. The correction is taken in a finite-variation version."
+      }
+    },
+    {
+      "id": "mf-volatility-relative-arbitrage",
+      "name": "Enough volatility beats the market",
+      "domain": "mathematical_finance",
+      "description": "Let at least two market weights be continuous semimartingales in the open simplex with a constant start, and let the entropy variation exceed the initial entropy at a date T almost surely. The entropy-generated holdings start at one, keep nonnegative wealth and are above one at T, and no probability equivalent on the information at T makes the stopped weights martingales.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.RelativeArbitrage\n\nopen MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\ntheorem relative_arbitrage_benchmark [Nontrivial ι] [IsProbabilityMeasure P]\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ t ω, ∑ i, μ i t ω = 1) (hp : ∀ t ω i, 0 < μ i t ω)\n    {x₀ : ι → ℝ} (h0 : ∀ᵐ ω ∂P, (μ · 0 ω) = x₀) {T : ℝ≥0}\n    (hT : ∀ᵐ ω ∂P, weightEntropy x₀ < entropyVariation 𝓕 P μ T ω) :\n    let G := fun x : ι → ℝ ↦ weightEntropy x / weightEntropy x₀\n    let Γ := entropyVariation 𝓕 P μ\n    (∃ (φ : ι → ℝ≥0 × Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral 𝓕 P μ φ Y ∧\n      ∀ᵐ ω ∂P, (∀ t,\n        (∀ i, φ i (t, ω) = pd G i (μ · t ω) + Γ t ω / weightEntropy x₀ + G (μ · t ω)\n          - ∑ j, μ j t ω * pd G j (μ · t ω)) ∧\n        ∑ i, μ i t ω * φ i (t, ω) = 1 + Y t ω ∧\n        1 + Y t ω = (weightEntropy (μ · t ω) + Γ t ω) / weightEntropy x₀ ∧\n        0 ≤ 1 + Y t ω) ∧ Y 0 ω = 0 ∧ 1 < 1 + Y T ω) ∧\n    ∀ Q : Measure Ω, IsProbabilityMeasure Q → (∀ A, MeasurableSet[𝓕 T] A → (Q A = 0 ↔ P A = 0)) →\n      ¬ ∀ i, Martingale (fun t ↦ μ i (min t T)) 𝓕 Q :=\n  MathFinLib.entropy_relative_arbitrage hμ hc hs hp h0 hT\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open simplex, a deterministic date."
+      }
     }
   ]
 }

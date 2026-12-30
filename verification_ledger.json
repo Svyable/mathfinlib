@@ -2989,21 +2989,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "portfolio_and_performance.json",
-      "build_hash": "cd17991b4e1a9d09d4ec6e0aa4cc15ad638466e0fd365344647a8855d496e34c",
+      "build_hash": "2a8bf42132ebd12eea5956d6733fff96ba07cbccc4c990f807896354ace8b0d6",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "c7d4bf22751c82711982a7609070949fd3f885196d864ccf521f422e2bfbbe97",
-      "date": "2026-12-29",
-      "dependencies": "4934cd3742617bcd95dab3e91356c50e9086a43c7b22a74b29a1138d4ecdbb83",
-      "elapsed_s": 2.5203665880000017,
+      "compiled_hash": "6a77513f72cbb206e1ce63fcef32a182901cf81380b30f73d9b2237d0371d5b8",
+      "date": "2026-12-30",
+      "dependencies": "4928fceb649bc4e8dbc3389b7d1ca4d560e9ea89c6b12c97b2d6ab9bfbdfa05a",
+      "elapsed_s": 2.0695416080000086,
       "id": "mf-additive-portfolio-generation",
-      "input_hash": "7893206a51fc3f649d869d3f49b1b08e2d7d5cc111bed1234615fd4d2bc932ef",
+      "input_hash": "d57c9affa42b0502fb45d373dc89e112376ddf398757f0ab363919f7d91feeaf",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "ae320b38a39da2b89226392ef4e5f907a5311a66be49fd901efe0013eb45c726",
+      "receipt_hash": "1e5dc046e729c28df09ffdc705ac2568124191bae35b3c71a81d409d2d20c9eb",
       "schema": 2,
       "snippet": "2cc684ec32aa309c164dd1c9be53b435a1c07a105e01ebb97a5c8ee35ebd86ee",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-admissible-claims-fatou-closed": {
@@ -18165,21 +18165,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "portfolio_and_performance.json",
-      "build_hash": "5b1f09e881184bfae602689e0b23265fb323bccbe071a348c3e8b525d1bb1c84",
+      "build_hash": "6c654c09c54d9487eb0e72dbdb192dff8461209e5514953725e3ae136d51d000",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "7bb56cb8f52b047408f3509c13ddcafe9c910bc8ec7c5819142fb0712cf1a9b0",
-      "date": "2026-12-29",
-      "dependencies": "62c723a65082133661f6ddc07f9dd2306ea3ad7c503720a8546aa460e4bae8cc",
-      "elapsed_s": 2.7707981259999883,
+      "compiled_hash": "d19553984a5f09016a6ee28a1b29d4fba2d1eedb424f779703e2f46233431ef7",
+      "date": "2026-12-30",
+      "dependencies": "19b3e15530ecbb55d38f8c3d70dd8cb3a8ab827894bdefb5db08a31f633cef32",
+      "elapsed_s": 2.1200638610000624,
       "id": "mf-entropy-generated-outperformance",
-      "input_hash": "4fedd41d08b0fcaf07b48385a51806b1bea3f748772a5fd74f4c593c52a93896",
+      "input_hash": "75c570e6a009d54b126efdd53cbf7a74ce212c433830ba154623e6e67fd7caf6",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "176fa8882c530499ae148cabf10100b7aa12a06a9571613b01da7e1254e71f84",
+      "receipt_hash": "298ef4f4ac87fbb94f053791300b2174cca9161e68d56734d479610a831cc14b",
       "schema": 2,
       "snippet": "e7a141b76e9f66b094258bd1d61347e0a7a5ad0efbd0a56d8748247281bc5577",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-entropy-moment-constraints": {
@@ -19076,6 +19076,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-fernholz-master-formula": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "14747183c12ae1034671d1c476a1580dec84b455d77126341458dac147e9b987",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "dbb9e408c8d639d8c8943700505db1d207dcce4d8623aabd433e9c1129665f7e",
+      "date": "2026-12-30",
+      "dependencies": "7b08bbdc1209a8e5788134771380c495bf0d78fde764dd897121d5b4be4d06b7",
+      "elapsed_s": 2.169174715999816,
+      "id": "mf-fernholz-master-formula",
+      "input_hash": "c0568733d9d36f63cd353ef9cc6598389401c37c53f69d39da7798b4dbf9ed84",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "5da5584e17316a73df298c7f978b39d21cf2702a5cc38e161b12f4ab23fa5f53",
+      "schema": 2,
+      "snippet": "f9424de8dd47d1491fdc4cb48178209c7f2b5036e78443ea41e0bcf7a0ef756e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-financed-random-utility-deflator-bound": {
@@ -30604,21 +30632,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "portfolio_and_performance.json",
-      "build_hash": "7017c305afad2443ddd9e21d4d82778489b4acb892f98f4f6f9b62de94dd6b0e",
+      "build_hash": "83c3ca613e23237cf1b336c7a90d1b622701b8418f0c1e0139f1eac882e54009",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "c802bb724071fe436c36894449761c892ddf6651ad754a69482525418566cd06",
-      "date": "2026-12-29",
-      "dependencies": "530c79cb73915607b05acdd16bcb63694db5cfdf391829739ceb81a698f101e6",
-      "elapsed_s": 3.9749307399999907,
+      "compiled_hash": "dbb9e408c8d639d8c8943700505db1d207dcce4d8623aabd433e9c1129665f7e",
+      "date": "2026-12-30",
+      "dependencies": "7b08bbdc1209a8e5788134771380c495bf0d78fde764dd897121d5b4be4d06b7",
+      "elapsed_s": 2.119062470000017,
       "id": "mf-multiplicative-portfolio-master-equation",
-      "input_hash": "074ddbf220ed6bd5df0edc0a39c94b8750b5aa5909171aa081a85b3fa2dc05f8",
+      "input_hash": "9e5283309af6fcb42b89b04a2ccce1719da409d6a0edfcfa17e98d0b4be29fd5",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "5e886542916a8e96c37b6cbadeb5bb09952d33dc829f384c9c7fdaef672ced42",
+      "receipt_hash": "9968e75f4d3a49e19c43f806ed29da048fa49619dde69218ff1cc1a023edc062",
       "schema": 2,
       "snippet": "4f054f74bea547c399d3d7e1e29a426710533a097183a979979eead21d31344f",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-natural-cubic-spline-exists-unique": {
@@ -37817,6 +37845,62 @@
       "verified_at_commit": "0d7f97fa431b2cb9c58f65ff432ab4d90ffc73c8",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-universal-portfolio-arbitrage-free": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "b35bf59e9c864009e851fdf1f067de0898ad70c1dfd5255cdc624a7d3495bd4f",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fda7717d65032589d479358c3e49029a6a7b4754cf4c62e8b23ab8748b8e5e9c",
+      "date": "2026-12-30",
+      "dependencies": "f151d0755ca3e15a974463f59221e8f81acd59bcb792a48966d3564bc158e046",
+      "elapsed_s": 1.9683509829999366,
+      "id": "mf-universal-portfolio-arbitrage-free",
+      "input_hash": "7afe15066d3d92b846d9f8d7616a79cdd3126a5670a5f289c415b9590760b5ac",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "7e0a17c0f9c875270e0b49042ed23d42b5a83a01a9f329dae5ea1dfa7541628b",
+      "schema": 2,
+      "snippet": "534b712c7147ea9efa42788330f516ba5b604dceb5c2933db7dbebe79e9d7af7",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-universal-portfolio-minimax": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "e45214177e72a41122b603afe5717ce8dd3a4967e47eb64dd5e4f07b7223a533",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fda7717d65032589d479358c3e49029a6a7b4754cf4c62e8b23ab8748b8e5e9c",
+      "date": "2026-12-30",
+      "dependencies": "f151d0755ca3e15a974463f59221e8f81acd59bcb792a48966d3564bc158e046",
+      "elapsed_s": 2.0193989690001217,
+      "id": "mf-universal-portfolio-minimax",
+      "input_hash": "b4cbd64074a4667185705e3c76121d930581aae83f5a7ba04b9f49192bf4c5a3",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "35aa40815413671122239833c8bc7d178a14c5afa91f3e8e76783a05c06d2b00",
+      "schema": 2,
+      "snippet": "06273ffdc2be5ed18425e1aa7a668ba62b483641b5b0bbae0ec1a25db0fcf32e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-universally-measurable-section": {
       "audit": {
         "anonymous": 0,
@@ -38970,6 +39054,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-volatility-relative-arbitrage": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "9c6865aa5e1c379319209cf972e011ae2f2e20503c6fd3c5ca1f035fe419ad5d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "066e7cbee3a092cb9a3f537ef4160fa26742eb54332c8651506c1e6796559e01",
+      "date": "2026-12-30",
+      "dependencies": "cbe63ba438bab38b8ec64015a53bc60e931a8c1d9d1583edaffd4813c92ef6f3",
+      "elapsed_s": 2.1191691050000827,
+      "id": "mf-volatility-relative-arbitrage",
+      "input_hash": "be4ca2b2ad7c656f15d6a02e811304c75a43e7ea8571c6cc0ea7bea35e2e2e5b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "4c68b0713dd3267ff1f00d0b821d7367cf572b846ba3f8345ea3cfe83a9d9712",
+      "schema": 2,
+      "snippet": "9bba86581bb78a7cc862f8bbbdd284bf7000aae23ca06aab0a3081a5afadb9c7",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f4b1b54fd03cbe41722d378184d6e9d8159491a5",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-volatility-swap-lognormal-variance": {

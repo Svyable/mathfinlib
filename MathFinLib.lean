@@ -1764,6 +1764,9 @@ public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Choice.Portfolio.FunctionalGeneration
 public import MathFinLib.Choice.Portfolio.MultiplicativeGeneration
 public import MathFinLib.Choice.Portfolio.EntropyGeneration
+public import MathFinLib.Probability.Laws.UniformSimplex
+public import MathFinLib.Choice.Portfolio.UniversalPortfolio
+public import MathFinLib.Choice.Portfolio.RelativeArbitrage
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
 public import MathFinLib.Choice.Portfolio.RiskParity

@@ -166,6 +166,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TiedScenarios
+public import MathFinLibExamples.Applications.TradingWithoutAModel
 public import MathFinLibExamples.Applications.TwoDateCallCalibration
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
@@ -632,6 +633,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.TickPriceEsscher`: a price that moves only by ticks. Under the Esscher measure one
   tick is a fair game, and a trend makes the ticks come less often than without one, by 40% if nine
   of ten go up.
+* `Applications.TradingWithoutAModel`: the two-asset minimax ratio, the discounted price of
+  hindsight, and entropy and mirror portfolios with self-financing wealth certificates.
 * `Applications.TwoModels`: an investor who trusts neither of two models gets the value of the
   market under one mixture of them.
 * `Applications.UnlistedClaim`: a payment that depends on an unlisted company, hedged with a listed

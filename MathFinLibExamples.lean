@@ -154,7 +154,9 @@ public import MathFinLibExamples.Applications.SpxVixDeskData
 public import MathFinLibExamples.Applications.SpxVixQuoteConflict
 public import MathFinLibExamples.Applications.SpxVixRationalQuotes
 public import MathFinLibExamples.Applications.NonUnitClockLogUtility
+public import MathFinLibExamples.Applications.StrictLocalDeflatorMarket
 public import MathFinLibExamples.Applications.LaggedCancellableSwap
+public import MathFinLibExamples.Applications.RefractionSwing
 public import MathFinLibExamples.Applications.OvernightCouponConventions
 public import MathFinLibExamples.Applications.AccrualClockCaplet
 public import MathFinLibExamples.Applications.CrossCurrencyFunding

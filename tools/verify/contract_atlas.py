@@ -53,7 +53,7 @@ STATUSES = {
 
 PRICING = ("MathFinLib.Market.price", "MathFinLib.Contracts.Contract.value", "MathFinLib.Market.priceAt",
            "MathFinLib.Market.exDividendPriceAt", "MathFinLib.Market.cumDividendPriceAt",
-           "MathFinLib.Market.americanPrice")
+           "MathFinLib.Market.americanPrice", "MathFinLib.Contracts.HasCashflows.valueOf")
 GENERAL = "every market"
 
 _NODE_RE = re.compile(r'blueprint\s+"([a-z]+:[a-z0-9-]+)"')

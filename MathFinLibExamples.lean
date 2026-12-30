@@ -153,6 +153,10 @@ public import MathFinLibExamples.Applications.SpxVixQuoteConflict
 public import MathFinLibExamples.Applications.SpxVixRationalQuotes
 public import MathFinLibExamples.Applications.NonUnitClockLogUtility
 public import MathFinLibExamples.Applications.LaggedCancellableSwap
+public import MathFinLibExamples.Applications.OvernightCouponConventions
+public import MathFinLibExamples.Applications.AccrualClockCaplet
+public import MathFinLibExamples.Applications.CrossCurrencyFunding
+public import MathFinLibExamples.Applications.LogStripPricing
 public import MathFinLibExamples.Applications.StableStraddleBound
 public import MathFinLibExamples.Applications.StopLossStartGain
 public import MathFinLibExamples.Applications.StopLossTarget

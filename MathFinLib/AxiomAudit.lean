@@ -11981,4 +11981,34 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.isLeast_laggedCancellationCost
 
+/-- info: 'MathFinLib.Market.price_overnightLeg_eq_bond_difference' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_overnightLeg_eq_bond_difference
+
+/-- info: 'MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff
+
+/-- info: 'MathFinLib.Market.price_overnightCap_black' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_overnightCap_black
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip
+
+/-- info: 'MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog
+
+/-- info: 'MathFinLib.Market.price_crossCurrencySwap' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_crossCurrencySwap
+
 end MathFinLib.AxiomAudit

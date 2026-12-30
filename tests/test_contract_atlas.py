@@ -42,11 +42,15 @@ noncomputable def price (c : Contract Unit) : ℝ := 0
 private noncomputable def hidden : Contract Unit := .zero
 noncomputable def legs (n : ℕ)
     (t : ℕ → ℝ≥0) : Contract Unit := .zero
+noncomputable def shortLog (T : ℝ≥0) : MathFinLib.Contracts.TerminalClaim Unit :=
+  TerminalClaim.onAsset () T (fun x ↦ -Real.log x) Real.measurable_log.neg
+def logMaturity (c : TerminalClaim Unit) : ℝ≥0 := c.maturity
 end MathFinLib.Contracts
 """
     assert set(_defs(tmp_path, src)) == {"MathFinLib.Contracts.europeanCall",
                                          "MathFinLib.Contracts.Payoff.obsMax",
-                                         "MathFinLib.Contracts.legs"}
+                                         "MathFinLib.Contracts.legs",
+                                         "MathFinLib.Contracts.shortLog"}
 
 
 def test_check_reports_an_unlisted_contract_and_a_stale_name():

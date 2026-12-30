@@ -725,6 +725,7 @@ public import MathFinLib.Contracts.Instruments.StructuredNotes
 public import MathFinLib.Contracts.Instruments.DelayedSettlement
 public import MathFinLib.Contracts.StaticHedge
 public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.OvernightAccrual
 public import MathFinLib.Contracts.Instruments.CashflowPurchase
 public import MathFinLib.Contracts.Instruments.Rates
 public import MathFinLib.Contracts.Instruments.Autocall
@@ -765,8 +766,10 @@ public import MathFinLib.Pricing.ContractHedge
 public import MathFinLib.Pricing.DiffusionMarket
 public import MathFinLib.Pricing.MarkovMarket
 public import MathFinLib.Pricing.DynamicValue
+public import MathFinLib.Pricing.OvernightCashflows
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
+public import MathFinLib.Pricing.CurrencyCashflows
 public import MathFinLib.Pricing.ExerciseCashflows
 public import MathFinLib.Pricing.SampledExerciseRule
 public import MathFinLib.Pricing.BermudanCashflows
@@ -1387,6 +1390,7 @@ public import MathFinLib.Models.Rates.ForwardMeasure
 -- Inflation is FX: the zero-coupon inflation swap and the YoY convexity
 public import MathFinLib.Models.Rates.Inflation
 public import MathFinLib.Models.Rates.OvernightCompounding
+public import MathFinLib.Models.Rates.OvernightCouponPricing
 public import MathFinLib.Models.Rates.JarrowYildirim
 -- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
@@ -2063,6 +2067,7 @@ public import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
 public import MathFinLib.Probability.Analysis.RationalLogBounds
 public import MathFinLib.Models.ModelFree.SpxVix.QuoteFromVanillas
 public import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
+public import MathFinLib.Models.ModelFree.LogContractSettlement
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 

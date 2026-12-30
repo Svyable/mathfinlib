@@ -502,6 +502,7 @@ import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
 import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
+import MathFinLib.Models.ModelFree.LogContractSettlement
 import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
@@ -533,6 +534,9 @@ import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
 import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
 import MathFinLib.Pricing.CancellableCashflows
 import MathFinLib.Pricing.CancellableCashflowsWithLag
+import MathFinLib.Pricing.OvernightCashflows
+import MathFinLib.Pricing.CurrencyCashflows
+import MathFinLib.Models.Rates.OvernightCouponPricing
 import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
@@ -9531,3 +9535,57 @@ attribute [blueprint "thm:cashflow-cancellation-notice-lag"
   discounted branches, the least expected cost is the straight swap value less the Snell
   value of the elected savings on the notice filtration, and a notice rule attains it. -/)]
   MathFinLib.Market.isLeast_laggedCancellationCost
+
+attribute [blueprint "thm:overnight-coupon-rollover"
+  (title := "Funding-matched overnight leg as a bond difference")
+  (uses := ["thm:cashflow-fixing-settlement", "thm:zero-coupon-bond-price"])
+  (statement := /-- For contiguous accrual periods, each measured fixing produces the actual
+  funding account growth on its subperiod. If the coupons settle at their accrual ends, their
+  combined discounted value is the start bond less the end bond. The endpoint discounts are
+  integrable. -/)]
+  MathFinLib.Market.price_overnightLeg_eq_bond_difference
+
+attribute [blueprint "thm:overnight-payer-swap-par-rate"
+  (title := "The overnight swap par rate uses actual coupon payments")
+  (uses := ["thm:cashflow-fixing-settlement", "def:pricing-functional"])
+  (statement := /-- A payer swap pays fixed and receives compounded floating, both at each
+  coupon's specified settlement. With both discounted legs integrable and a strictly positive
+  fixed-rate annuity, par is the actual floating-leg price divided by that annuity. -/)]
+  MathFinLib.Market.price_overnightPayerSwap_eq_zero_iff
+
+attribute [blueprint "thm:overnight-cap-canonical-black"
+  (title := "Accrual-clock Black price for a dated overnight caplet")
+  (uses := ["thm:cashflow-fixing-settlement", "thm:bs-call"])
+  (statement := /-- Assume the annualized amount of the actual compounded coupon has the stated
+  lognormal law and the deflator at its payment date is deterministic. The canonical one-coupon
+  cap price uses variance time computed from the accrual dates, then scales by the total daycount
+  and the payment deflator. The lognormal law is a model input. -/)]
+  MathFinLib.Market.price_overnightCap_black
+
+attribute [blueprint "thm:log-contract-canonical-strip"
+  (title := "A dated log settlement is priced by the canonical option strip")
+  (uses := ["thm:model-free-variance", "def:pricing-functional"])
+  (statement := /-- In a constant-rate money-market model with a pricing law and positive
+  log-integrable terminal stock, the short log payoff written at the pricing forward has
+  present value equal to the put and call strips weighted by inverse strike squared, times
+  its notional. -/)]
+  MathFinLib.Market.IsPricingMeasure.price_shortLog_eq_strip
+
+attribute [blueprint "thm:spx-vix-normalized-log-ask"
+  (title := "The normalized log ask bounds the dated log claim in present-value units")
+  (uses := ["thm:log-contract-canonical-strip", "thm:spx-vix-rational-book-certificate"])
+  (statement := /-- Under constant-rate funding and a pricing law with positive log-integrable
+  stock at the pricing forward, an upper log quote in the normalized terminal asset's forward
+  units bounds the canonical present value exactly when the quote, after discounting to time
+  zero, bounds the price of the same dated scaled log claim. -/)]
+  MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog
+
+attribute [blueprint "thm:cross-currency-settlement-price"
+  (title := "Value a cross-currency swap at the exchange rates of its settlements")
+  (uses := ["thm:cashflow-ex-dividend-numeraire", "thm:change-of-numeraire"])
+  (statement := /-- In a domestic pricing model the domestic value of the foreign account is
+  traded. Signed foreign amounts are translated at their individual settlement dates. The price
+  of the swap is time-zero spot times the foreign value of those payments under the appropriate
+  numéraire law, less the domestic leg. Discounted payments are integrable, and the converted
+  amounts are known at their own dates. This does not model collateral basis. -/)]
+  MathFinLib.Market.price_crossCurrencySwap

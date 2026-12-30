@@ -177,26 +177,6 @@ private theorem integral_piecewise_novikov (hB : IsFilteredPreBrownian B ℱ P)
         integral_sq_novikovSwitch_of_notMem θ hsT ha]
   exact (integral_congr_ae hmix.symm).trans hmassSw
 
-/-- Integrated energy up to s is known at s. -/
-private lemma stronglyMeasurable_novikovEnergy {θ : ℝ≥0 → Ω → ℝ}
-    (hθ : IsStronglyPredictable ℱ θ) (s : ℝ≥0) :
-    StronglyMeasurable[ℱ s]
-      (fun ω ↦ ∫ u in Set.Ioc (0 : ℝ≥0) s, θ u ω ^ 2 ∂timeMeasure) := by
-  have hp := hθ.isStronglyProgressive s
-  let _ : MeasurableSpace Ω := ℱ s
-  let stop : ℝ≥0 → Set.Iic s := fun u ↦ ⟨min u s, Set.mem_Iic.mpr (min_le_right u s)⟩
-  have hstop : Measurable stop := (continuous_id.min continuous_const).measurable.subtype_mk
-  have hg : StronglyMeasurable (fun p : ℝ≥0 × Ω ↦ θ (stop p.1) p.2 ^ 2) :=
-    ((hp.comp_measurable (hstop.prodMap measurable_id))).pow 2
-  have hg' : StronglyMeasurable (fun ω ↦ ∫ u, θ (stop u) ω ^ 2 ∂timeMeasureT s) :=
-    hg.integral_prod_left'
-  convert hg' using 1
-  ext ω
-  apply setIntegral_congr_fun measurableSet_Ioc
-  intro u hu
-  dsimp [stop]
-  rw [min_eq_left hu.2]
-
 /-- The Doléans exponential of minus the Itô integral of a predictable drift satisfies
 the martingale identity for each deterministic pair of times on the Novikov horizon. -/
 theorem novikovDensity_condExp_ae_eq (hB : IsFilteredPreBrownian B ℱ P)
@@ -228,7 +208,13 @@ theorem novikovDensity_condExp_ae_eq (hB : IsFilteredPreBrownian B ℱ P)
       simpa using hmix ∅ (@MeasurableSet.empty Ω (ℱ u))
     have hiu := hi (Z u) hmu
     have ha := itoProcessCLM_aeStronglyMeasurable hB T u φ
-    have he := (stronglyMeasurable_novikovEnergy hθ u).aestronglyMeasurable (μ := P)
+    have hsq : IsStronglyPredictable ℱ (fun v ω ↦ θ v ω ^ 2) :=
+      (continuous_pow 2).comp_stronglyMeasurable hθ
+    have he : AEStronglyMeasurable[ℱ u]
+        (fun ω ↦ ∫ v in Set.Ioc (0 : ℝ≥0) u, θ v ω ^ 2 ∂timeMeasure) P := by
+      change AEStronglyMeasurable[ℱ u] (AdaptedDrift.driftPath (fun v ω ↦ θ v ω ^ 2) u) P
+      have hξ := AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyPredictable hsq
+      exact (hξ u).aestronglyMeasurable
     have hm : AEStronglyMeasurable[ℱ u] (Z u) P :=
       Real.continuous_exp.comp_aestronglyMeasurable (ha.neg.sub (he.const_mul (2⁻¹ : ℝ)))
     refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le u) (hi ZT hmass)

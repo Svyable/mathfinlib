@@ -683,6 +683,8 @@ graph TD
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
   nettingExposure["Netting does not raise expected exposure"]:::proved
   novikovDensityMartingale["The Novikov density process is a martingale"]:::proved
+  overnightCouponRollover["Funding-matched overnight leg as a bond difference"]:::proved
+  overnightPayerSwapParRate["The overnight swap par rate uses actual coupon payments"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
   piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
@@ -3236,6 +3238,16 @@ graph TD
   itoIntegralClm --> novikovDensityMartingale
   simpleItoIntegral --> novikovDensityMartingale
   isometryExtension --> novikovDensityMartingale
+  contract --> overnightCouponRollover
+  contractValue --> overnightCouponRollover
+  market --> overnightCouponRollover
+  pricingFunctional --> overnightCouponRollover
+  cashflowFixingSettlement --> overnightCouponRollover
+  zeroCouponBondPrice --> overnightCouponRollover
+  contract --> overnightPayerSwapParRate
+  market --> overnightPayerSwapParRate
+  pricingFunctional --> overnightPayerSwapParRate
+  cashflowFixingSettlement --> overnightPayerSwapParRate
   brownianMotion --> physicalMeasurePricing
   continuousDoleansExponential --> physicalMeasurePricing
   contract --> physicalMeasurePricing
@@ -7815,6 +7827,8 @@ graph TD
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
 | `thm:netting-exposure` Netting does not raise expected exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetting-exposure%22%20in%3Abody) |
 | `thm:novikov-density-martingale` The Novikov density process is a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
+| `thm:overnight-coupon-rollover` Funding-matched overnight leg as a bond difference | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-coupon-rollover%22%20in%3Abody) |
+| `thm:overnight-payer-swap-par-rate` The overnight swap par rate uses actual coupon payments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-payer-swap-par-rate%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |

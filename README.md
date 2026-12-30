@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1647 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1610 are proved in
+The [corpus](docs/glossary.md#corpus) records 1677 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1640 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -117,9 +117,7 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
-  The martingale property of the density process is still open in that generality.
-  Stochastic-clock utility duality is proved on a finite horizon with locally bounded gains,
+- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally bounded gains,
   trivial initial information and a positive continuous reference deflator. Deriving the
   general result from NUPBR alone remains open
   ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).

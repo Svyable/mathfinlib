@@ -459,8 +459,9 @@ Each application states what the library supplies and what it does not.
   on two coins and the least risk capital after trading the first coin.
 * `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
   variance for the expected return the client names.
-* `Applications.NovikovDigital`: a binary payoff known at time s has the same expected value
-  using the Novikov density at s or at the terminal horizon.
+* `Applications.NovikovDigital`: a negative Brownian observation switches on a drift. The
+  terminal Novikov tilt values an observed digital using the earlier density, and the same
+  density satisfies the conditional martingale identity between two interior dates.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond

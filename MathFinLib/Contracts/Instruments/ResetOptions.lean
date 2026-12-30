@@ -133,7 +133,7 @@ def cliquet (p : ReturnResets ι) (lo hi floor : ℝ) (n : ℕ) (T : ℝ≥0) : 
   .pay T (.max (.const floor) (p.aggregate lo hi n))
 
 /-- Settle each locally clamped return at its own payment date rather than at maturity.
-Each payment is scheduled no earlier than the corresponding observation. -/
+For a cashflow known at settlement, schedule each payment at or after its observation. -/
 noncomputable def resetCouponStrip (p : ReturnResets ι) (payment : ℕ → ℝ≥0)
     (lo hi : ℝ) (n : ℕ) : Contract ι :=
   payFlows payment (p.coupon lo hi) n

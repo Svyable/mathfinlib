@@ -36,8 +36,8 @@ control may depend on the whole past.
 The lower bound uses no control theory. The density `Z_T = exp(-θ B_T - θ² T / 2)` prices every such
 wealth, `E[Z_T X_T] = x e^{rT}`, so `x e^{rT} - E X_T` is the covariance of `Z_T` and `X_T`, and the
 Cauchy-Schwarz inequality with `Var Z_T = e^{θ² T} - 1` gives the bound. For the feedback strategy
-the distance `X_t - g e^{-r (T - t)}` is a geometric Brownian motion with drift `r - θ²` and
-volatility `-θ`, which gives its mean and its variance.
+the distance `X_t - g e^{-r (T - t)}` is a geometric Brownian motion from `x - g e^{-rT}` with drift
+`r - θ²` and volatility `-θ`, which gives its mean and its variance.
 
 The target mean `z` is any real number. Chiu and Zhou ask for `z ≥ x e^{rT}`, the efficient part;
 the formula for the least variance does not need it.
@@ -125,7 +125,8 @@ private theorem isStronglyPredictable_gbm (hB : IsFilteredPreBrownian B ℱ μ)
   unfold gbmValue
   fun_prop
 
-/-- The mean, the second moment and the variance of geometric Brownian motion. -/
+/-- The value at a fixed time of a geometric Brownian motion, driven by a Brownian motion of the
+filtration, is square integrable, with this mean, second moment and variance. -/
 private theorem moments_gbm (hB : IsFilteredPreBrownian B ℱ μ) (S₀ m σ : ℝ) (t : ℝ≥0) :
     MemLp (fun ω ↦ gbmValue S₀ m σ t (B t ω)) 2 μ ∧
       ∫ ω, gbmValue S₀ m σ t (B t ω) ∂μ = S₀ * Real.exp (m * t) ∧
@@ -166,6 +167,8 @@ private theorem moments_gbm (hB : IsFilteredPreBrownian B ℱ μ) (S₀ m σ : �
   push_cast
   ring_nf
 
+/-- For a Brownian motion with continuous paths, geometric Brownian motion is square integrable over
+`(0, T] × Ω`. -/
 private theorem memLp_gbm (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (S₀ m σ : ℝ) (T : ℝ≥0) :
     MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ gbmValue S₀ m σ s (B s ω)) 2

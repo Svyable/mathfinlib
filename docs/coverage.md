@@ -720,8 +720,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Entry `mf-merton-pide` (`benchmarks/jumps_and_variance_swaps.json`, status `full`), module
 `MathFinLib/Models/Jumps/MertonPIDE.lean`. The Merton call price solves the integro-differential
-equation at every date before expiry and every positive spot (`mertonCallPrice_satisfies_pide`).
-The proof differentiates the Poisson series in the time to maturity
+equation at every date before expiry and every positive spot, for `K > 0`, `σ > 0` and `k > −1`
+(`mertonCallPrice_satisfies_pide`). The proof differentiates the Poisson series in the time to maturity
 (`hasDerivAt_mertonCallFormula_maturity`) and identifies the jump integral: the mean of the `n`-jump
 price over one more jump is the `(n + 1)`-jump price (`integral_mertonCallTerm_mul_exp`,
 `integral_mertonCallFormula_mul_exp`). Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the

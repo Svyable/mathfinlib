@@ -41,8 +41,10 @@ Poisson weights, the conditional spots `S e^{-kΛτ} (1 + k)ⁿ` and the conditi
 ## References
 
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976],
-  for the model and the equation, which was compared with the restatement in the next reference.
-* [M. Abedi, *Entropic Dynamics of Jump-Diffusion Option Pricing*][Abedi2026], equation (71).
+  for the model. The original was not consulted for the equation, which is taken from the next
+  reference.
+* [M. Abedi, *Entropic Dynamics of Jump-Diffusion Option Pricing*][Abedi2026], equation (71),
+  which attributes the equation to Merton.
 
 ## Tags
 
@@ -270,7 +272,6 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
   have hPsucc (n : ℕ) (t : ℝ) : P (n + 1) t = W n t := by
     simp only [hP, hW, Nat.factorial_succ, Nat.add_sub_cancel, Nat.cast_mul]
     field_simp
-  -- a Poisson weight changes at the rate `Λ (wₙ₋₁ - wₙ)`
   have hweight (n : ℕ) (t : ℝ) : HasDerivAt (W n) (Λ * (P n t - W n t)) t := by
     have hl : HasDerivAt (fun u ↦ (Λ : ℝ) * u) Λ t := hasDerivAt_const_mul _
     refine ((hl.fun_neg.exp.mul (hl.pow n)).div_const _).congr_deriv ?_
@@ -355,7 +356,6 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
   have hmain := (hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo isPreconnected_Ioo hderiv hbound
     hTmem hCsum hTmem).congr_of_eventuallyEq ((eventually_gt_nhds hT).mono fun _ ↦ hseries)
   refine hmain.congr_deriv (HasSum.tsum_eq ?_)
-  -- the shifted series is the mean price after a jump
   have hjump : HasSum (fun n ↦ P n T * C n T)
       (∫ y, mertonCallFormula (S * rexp y) K r σ T k δ (Λ * T.toNNReal)
         ∂mertonLogJumpLaw k δ) := by
@@ -389,7 +389,8 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
 
 /-- **Merton's integro-differential equation.** Let `V(u, s)` be the Merton call price at time `u`
 and spot `s`, for the expiry `T`, with `Λ(T - u)` expected jumps over the remaining life. The mean
-relative jump under the log-jump law `ν` is `k`. At every `t < T` and `S > 0` the price is
+relative jump under the log-jump law `ν` is `k`. For `K > 0`, `σ > 0`, `k > -1`, every `t < T` and
+every `S > 0`, the price is
 differentiable in time and twice differentiable in the spot, the price change at a jump is
 integrable, and
 `∂_t V + ½σ²S² ∂_SS V + (r - Λk) S ∂_S V - r V + Λ ∫ (V(t, S e^y) - V(t, S)) dν(y) = 0`. -/

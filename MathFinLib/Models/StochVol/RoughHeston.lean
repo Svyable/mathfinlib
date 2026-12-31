@@ -120,9 +120,9 @@ theorem roughVarianceKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0)
 theorem roughHestonKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
     ∀ i, IntegrableOn (fun s ↦ roughHestonKernel H s i ^ 2) (Ioc 0 t) timeMeasure := by
   refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
-  · change IntegrableOn (fun _ : ℝ≥0 ↦ (1 : ℝ)) (Ioc 0 t) timeMeasure
-    exact integrableOn_Ioc_of_continuousOn continuousOn_const
-  · exact roughVarianceKernel_integrableOn_sq hH t
+  · simpa [roughHestonKernel] using
+      (integrableOn_Ioc_of_continuousOn (g := fun _ : ℝ≥0 ↦ (1 : ℝ)) (t := t) continuousOn_const)
+  · simpa [roughHestonKernel] using roughVarianceKernel_integrableOn_sq hH t
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ Q}
@@ -368,7 +368,7 @@ theorem IsRoughHestonState.mean_variance_volterra
     _ = _ := by
       rw [integral_add (integrable_const v₀) hDi, integral_const, probReal_univ, one_smul, hD,
         integral_finsetSum _ (fun j _ ↦ (hNoise j).1)]
-      simp only [hzero, Finset.sum_const_zero, add_zero]
+      simp only [hzero, Finset.sum_const_zero, add_zero, k]
 
 /-- The continuous deterministic mean profile is obtained by Volterra iteration, and any
 stochastic rough Heston solution with continuous mean and bounded first absolute moment must

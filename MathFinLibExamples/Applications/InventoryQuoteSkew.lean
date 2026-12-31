@@ -55,7 +55,6 @@ theorem hasDerivAt_skew_terminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Ma
     exact congrArg (fun N : Matrix (Fin 1) (Fin 1) ℝ ↦ N 0 0) h
   have hA : HasDerivAt A (2 * d * A (T : ℝ) ^ 2 - γ * C₀ 0 0 / 2) (T : ℝ) :=
     hC.hasDerivAt_mmMatrixValueCoeff_fin_one hQ hT hd hγ (T : ℝ)
-  rw [hAt] at hA
   have hSkew : (fun s ↦
       (mmQuoteAsk A (fun _ ↦ 0) z c s q - mmQuoteBid A (fun _ ↦ 0) z c s q) / 2) =
       fun s ↦ A s * (-2 * q) := by
@@ -64,6 +63,8 @@ theorem hasDerivAt_skew_terminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Ma
     ring
   have hT' : (T : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
   rw [hSkew, hC.variance_deflated_gain_fin_one hQ hT, mul_div_cancel_right₀ _ hT']
-  convert hA.mul_const (-2 * q) using 1 <;> ring
+  apply (hA.mul_const (-2 * q)).congr_deriv
+  rw [hAt]
+  ring
 
 end MathFinLib.Examples.InventoryQuoteSkew

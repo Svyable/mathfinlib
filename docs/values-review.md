@@ -5807,3 +5807,34 @@ objects, and worked clients.
   with one position across two clock atoms. Both payments occur at or after the stock
   freezes, so this is not an example of price risk between payments. Nonzero bounded
   clock mass and one-sided finiteness remain hypotheses.
+
+## 2026-12-31 — corpus 1691, modules 2087 — capital, admissible information and traded accounts
+
+Three independent readings examined the financial claims, their inherited objects, and whether
+the worked proofs use them. The capped holding is a check on a *positive* support charge; a
+subspace or a cone alone would only check whether a pricing direction is admitted. The market
+calibration example starts with option prices from an actual pricing measure and ends with
+bounds on a path-dependent contract, not a restatement of terminal marginals.
+
+- **Risk and statistics.** The infimum of residual risk, its least penalty, and primal
+  attainment are separate claims. The examples distinguish a constrained capital change
+  from a finite positive penalty at a particular law. The cube-moment connection uses
+  martingale orthogonality. The default-clock calculation consumes the independent minimum
+  law; standalone statistical results need no invented market assumptions.
+- **Exercise and information.** An analytic graph of one-step pricing laws and a measurable
+  law selector do not supply a predictable hedge across product kernels. The augmented
+  quasi-sure condition uses all lifts with the original marginal, not just independent
+  date lifts. A quoted payoff calibrated in the native market remains calibrated after
+  enlarging information only if the lifted stock is still a martingale.
+- **Collateral and fractional memory.** Collateral adjusts the cashflow evaluator, not
+  the list of traded accounts. Reading the factor as accrued yield requires path
+  integrability. The fractional endpoint now uses the same kernel as the stochastic
+  model. The forward client tests a pricing law given a solution and a Novikov moment;
+  it is not evidence of nonnegative weak existence or of a fractional option transform.
+
+### Ranked backlog
+
+1. Compose the local nondominated proof over conditional priors, choose predictable holdings,
+   and keep static quotes at inception while augmenting the exercise information. [#1245] [#1544]
+2. Establish nonnegative weak square-root Volterra existence and identify the global complex
+   transform before claiming a rough option price. [#1124]

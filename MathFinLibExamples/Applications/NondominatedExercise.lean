@@ -37,7 +37,7 @@ The same `3/4` is the least capital to hedge all exercise dates with one initial
 ## References
 
 * [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated
-  discrete-time models*](https://arxiv.org/abs/1305.6008), §3.
+  discrete-time models*][BouchardNutz2015], §3.
 * [A. Aksamit, S. Deng, J. Obłój and X. Tan, *Robust pricing–hedging duality for American options
   in discrete time financial markets*][AksamitDengOblojTan2019], Example 0.1.
 

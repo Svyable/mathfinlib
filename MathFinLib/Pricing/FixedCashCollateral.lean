@@ -262,7 +262,7 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
       _ = ∫ _ω in A, (0 : ℝ) ∂Q := by
         refine setIntegral_congr_ae hm ?_
         filter_upwards [hpull, hdiff] with ω h₁ h₂ _
-        rw [h₁, Pi.mul_apply, h₂, mul_zero]
+        rw [h₁, Pi.mul_apply, h₂, Pi.zero_apply, mul_zero]
       _ = 0 := integral_zero _ _
   have heq : (∫ ω in A, (∫ u in (s : ℝ)..t, H u ω) ∂Q) = 0 := by
     simp only [intervalIntegral.integral_of_le (show (s : ℝ) ≤ t from hst)]
@@ -378,7 +378,8 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
       ∑ i ∈ Finset.range n, if dates i ≤ s then w i else 0 := by
     rw [M.paidPV_payFlows dates a n s, Finset.sum_apply, Finset.sum_filter]
   have heff : (M.withCashCollateral y hy).paidPV t (payFlows dates a n) ω =
-      ∑ i ∈ Finset.range n, if dates i ≤ t then collateralFactor y (dates i) ω * w i else 0 := by
+      ∑ i ∈ Finset.range n,
+        if dates i ≤ t then collateralFactor y (dates i) ω * w i else 0 := by
     rw [(M.withCashCollateral y hy).paidPV_payFlows dates a n t, Finset.sum_apply, Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hi : dates i ≤ t
@@ -412,7 +413,10 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
       intro h
       simpa only [Real.toNNReal_coe] using hprim (dates i) h) (w i),
     Real.toNNReal_coe, Real.toNNReal_coe]
-  by_cases h : dates i ≤ t <;> simp [h] <;> ring
+  by_cases h : dates i ≤ t
+  · simp [h]
+    ring
+  · simp [h]
 
 private theorem exp_primitive_deriv_ae {f : ℝ → ℝ} {t : ℝ}
     (hf : IntervalIntegrable f volume 0 t) :
@@ -686,7 +690,8 @@ theorem exDividendPriceAt_payFlows_relativeDiscount [IsFiniteMeasure Q]
     M.exDividendPriceAt Q s (payFlows dates a n) =ᵐ[Q]
       Q[(fun ω ↦
         ∑ i ∈ (Finset.range n).filter (fun i ↦ s < dates i),
-          (M.deflator (dates i) ω / M.deflator s ω) * (a i).eval (scenarioAt M.asset ω)) | M.𝓕 s] := by
+          (M.deflator (dates i) ω / M.deflator s ω) *
+            (a i).eval (scenarioAt M.asset ω)) | M.𝓕 s] := by
   let R := M.remainingPV s (payFlows dates a n)
   let D := fun ω ↦ (M.deflator s ω)⁻¹
   have hD : StronglyMeasurable[M.𝓕 s] D :=
@@ -776,7 +781,7 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
     change x₀ * f₀ / (M.asset k t ω / collateralFactor y t ω) * X t ω =
       x₀ * (collateralFactor y t ω * (F.numeraire 0 ω / F.numeraire t ω))
     rw [hk, hF₀]
-    field_simp [(hX t ω).ne', (F.numeraire_pos t ω).ne', (collateralFactor_pos y t ω).ne'] <;> ring
+    field_simp [(hX t ω).ne', (F.numeraire_pos t ω).ne', (collateralFactor_pos y t ω).ne']
   have hscaled (i : ℕ) (hi : i < n) (ω : Ω) :
       A.deflator (dates i) ω * (c i).eval (scenarioAt A.asset ω) =
         x₀ * (EF.deflator (dates i) ω * (aF i).eval (scenarioAt EF.asset ω)) := by

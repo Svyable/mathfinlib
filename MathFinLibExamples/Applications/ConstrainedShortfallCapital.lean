@@ -135,6 +135,40 @@ private theorem stress_lower_bound {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i)
   refine ⟨hp, ((constrainedHedgedRisk_representation hρ hC h0 hp).isLUB_toReal liability).1 ?_⟩
   exact ⟨law q, ⟨inferInstance, law_ac q, by simp [hpen, hsup]⟩, by simp [hpen, hsup]⟩
 
+/-- The stress vector `(2/3, 1/3, 0)` has zero original penalty. Capping holdings at one half
+adds a finite penalty of `5/6`, instead of simply admitting or rejecting the stress. -/
+theorem capped_holding_penalty :
+    leastPenalty (constrainedHedgedRisk risk (holding '' Icc 0 (1 / 2 : ℝ)))
+      (law ![2 / 3, 1 / 3, 0]) = ((5 / 6 : ℝ) : EReal) := by
+  let q : Fin 3 → ℝ := ![2 / 3, 1 / 3, 0]
+  let C := holding '' Icc 0 (1 / 2 : ℝ)
+  have hq : ∀ i, 0 ≤ q i := by intro i; fin_cases i <;> norm_num [q]
+  have h1 : ∑ i, q i = 1 := by norm_num [q, Fin.sum_univ_three]
+  have hcap : ∀ i, q i ≤ 2 / 3 := by intro i; fin_cases i <;> norm_num [q]
+  letI : IsProbabilityMeasure (law q) :=
+    Measure.isProbabilityMeasure_ofWeights (fun i _ ↦ hq i) h1
+  have hzero : (0 : Lp ℝ ∞ P) ∈ C := ⟨0, ⟨le_rfl, by norm_num⟩, map_zero holding⟩
+  have hhalf : holding (1 / 2) ∈ C := ⟨1 / 2, ⟨by norm_num, le_rfl⟩, rfl⟩
+  have hm : 2 * q 0 + q 1 - q 2 = 5 / 3 := by norm_num [q]
+  have heval : (∫ i, holding (1 / 2) i ∂law q) = 5 / 6 := by
+    rw [holding_integral hq, hm]
+    norm_num
+  have hsup : gainSupport C (law q) = ((5 / 6 : ℝ) : EReal) := by
+    unfold gainSupport
+    refine le_antisymm (iSup_le fun g ↦ EReal.coe_le_coe_iff.2 ?_) ?_
+    · obtain ⟨a, ha, hga⟩ := g.prop
+      change (∫ i, (g : Lp ℝ ∞ P) i ∂law q) ≤ 5 / 6
+      rw [← hga, holding_integral hq, hm]
+      linarith [ha.2]
+    · rw [← heval]
+      exact le_iSup (fun g : C ↦ ((∫ i, (g : Lp ℝ ∞ P) i ∂law q : ℝ) : EReal))
+        ⟨holding (1 / 2), hhalf⟩
+  have hpen := stress_penalty hq h1 hcap
+  have hp : IsProperHedge risk C := isProperHedge_of_finite_penalty (law_ac q) hzero
+    (by rw [hpen]; simp) (by rw [hsup]; simp)
+  change leastPenalty (constrainedHedgedRisk risk C) (law q) = ((5 / 6 : ℝ) : EReal)
+  rw [leastPenalty_constrainedHedgedRisk (law_ac q) hzero hp, hpen, hsup, zero_add]
+
 private theorem unrestricted_adjusted :
     constrainedHedgedRisk risk (gains.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)) liability =
       0 := by

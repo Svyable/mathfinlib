@@ -60,7 +60,7 @@ private theorem integral_domestic (f : Bool → ℝ) :
   ring
 
 /-- Domestic units per foreign unit after the date-1 revelation. -/
-def fxSettlement (ω : Bool) : ℝ := if ω then 3 / 2 else 1 / 2
+noncomputable def fxSettlement (ω : Bool) : ℝ := if ω then 3 / 2 else 1 / 2
 
 /-- The traded FX quote in domestic units, since the foreign balance is one. -/
 noncomputable def domestic : Market Unit Bool :=
@@ -108,7 +108,7 @@ private theorem equivalent_cash_laws : IsEquivProbMeasure domesticLaw foreignLaw
 private instance : IsProbabilityMeasure foreignLaw := equivalent_cash_laws.isProb
 
 /-- Foreign floating reset, observed after the revelation. -/
-def floatingReset (ω : Bool) : ℝ := if ω then 1 / 10 else 0
+noncomputable def floatingReset (ω : Bool) : ℝ := if ω then 1 / 10 else 0
 
 /-- The foreign evaluator observes the reset in foreign terms, with a unit cash account. -/
 noncomputable def foreign : Market Unit Bool :=
@@ -149,17 +149,20 @@ theorem fundingYield_progressive : IsStronglyProgressive domestic.𝓕 fundingYi
     exact measurable_const.indicator (ht'.inter hw)
 
 /-- Domestic evaluator using the agreed collateral factor. -/
-noncomputable def E : Market Unit Bool := domestic.withCashCollateral fundingYield fundingYield_progressive
+noncomputable def E : Market Unit Bool :=
+  domestic.withCashCollateral fundingYield fundingYield_progressive
 
 /-- Foreign evaluator using the same agreed collateral factor. -/
-noncomputable def EF : Market Unit Bool := foreign.withCashCollateral fundingYield fundingYield_progressive
+noncomputable def EF : Market Unit Bool :=
+  foreign.withCashCollateral fundingYield fundingYield_progressive
 
 private theorem collateral_factor_settlement (ω : Bool) :
     collateralFactor fundingYield 2 ω = if ω then 1 else 1 / 2 := by
   cases ω
   · unfold collateralFactor
     have hwhen (u : ℝ) : (1 : ℝ≥0) < u.toNNReal ↔ (1 : ℝ) < u := by
-      rw [← not_le, ← not_le, Real.toNNReal_le_iff_le_coe] <;> rfl
+      simpa only [not_le, NNReal.coe_one] using
+        not_congr (Real.toNNReal_le_iff_le_coe (r := u) (p := (1 : ℝ≥0)))
     have he : (fun u : ℝ ↦ fundingYield u.toNNReal false) =
         (Ioi (1 : ℝ)).indicator (fun _ ↦ -Real.log 2) := by
       funext u
@@ -218,9 +221,13 @@ noncomputable def schedule : FloatingDebtSchedule where
   date i := if i = 0 then 1 else 2
   accrual _ := 1
   outstanding i := if i = 0 then 1 else 0
-  date_lt i hi := by obtain rfl : i = 0 := by omega; norm_num
+  date_lt i hi := by
+    obtain rfl : i = 0 := by omega
+    norm_num
   accrual_pos _ _ := one_pos
-  outstanding_le i hi := by obtain rfl : i = 0 := by omega; norm_num
+  outstanding_le i hi := by
+    obtain rfl : i = 0 := by omega
+    norm_num
   outstanding_final := by norm_num
 
 /-- Dates of the inception exchange and final settlement. -/
@@ -279,19 +286,23 @@ private theorem foreign_exchange (spread : ℝ) :
     schedule, Payoff.eval, foreign_discount, collateral_factor_settlement]
   ring
 
-private theorem foreign_leg : EF.price foreignLaw (floatingRateNote schedule (fun _ ↦ ()) 0) = 19 / 20 := by
+private theorem foreign_leg :
+    EF.price foreignLaw (floatingRateNote schedule (fun _ ↦ ()) 0) = 19 / 20 := by
+  have hfix (ω : Bool) : EF.asset () 1 ω = floatingReset ω := by
+    change foreign.asset () 1 ω = floatingReset ω
+    norm_num [foreign, Market.revealed]
   rw [Market.price_contract, Contract.value_eq_integral, integral_foreign]
   norm_num [floatingRateNote, pathPV_payFlows, Finset.sum_range_succ, floatingRatePayment,
     floatingRateCoupon, FloatingDebtSchedule.principalPayment, schedule, Payoff.eval, scenarioAt,
-    foreign_discount, collateral_factor_settlement, EF, Market.withCashCollateral,
-    Market.withNumeraire, foreign, Market.revealed, floatingReset]
+    foreign_discount, collateral_factor_settlement, hfix, floatingReset]
 
 /-- The foreign-currency spread annuity, also its domestic value since inception spot is one. -/
 theorem foreign_annuity : EF.floatingSpreadAnnuity foreignLaw schedule = 7 / 8 := by
-  simp only [Market.floatingSpreadAnnuity, schedule, Finset.sum_range_one, if_pos rfl, zero_add,
-    zero_ne_one.symm, if_false, mul_one, zeroCurve]
-  rw [integral_foreign]
-  norm_num [foreign_discount, collateral_factor_settlement]
+  change (∑ i ∈ Finset.range 1, zeroCurve foreignLaw EF.deflator (schedule.date (i + 1)) *
+    (schedule.outstanding i * schedule.accrual i)) = 7 / 8
+  rw [Finset.sum_range_one]
+  change zeroCurve foreignLaw EF.deflator 2 * (1 * 1) = 7 / 8
+  norm_num [zeroCurve, integral_foreign, foreign_discount, collateral_factor_settlement]
 
 /-- The projected foreign coupon uses the joint collateral discount and foreign-account law,
 so its value per unit of annuity is `3/35`, not the unweighted expectation. -/

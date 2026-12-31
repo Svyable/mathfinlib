@@ -137,10 +137,10 @@ theorem IsClockDeflator.exists_splice_horizon (hM : IsClockDeflator 𝓕 P S u M
     ((hM.adapted (min t u)).mono hle).add
       ((hCa t).mul ((hZ.adapted t).sub ((hZ.adapted (min t u)).mono hle)))
   have hVc (ω : Ω) : IsCadlag (V · ω) := by
-    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ u
-    simpa only [V, τ, stoppedProcess_coe_const] using
-      ((hM.cadlag ω).stoppedProcess τ).add
-        ((hCc ω).mul ((hZ.cadlag ω).sub ((hZ.cadlag ω).stoppedProcess τ)))
+    have hm : Monotone (fun t : ℝ≥0 ↦ min t u) := fun _ _ h ↦ min_le_min_right u h
+    have hc : Continuous (fun t : ℝ≥0 ↦ min t u) := continuous_id.min continuous_const
+    exact ((hM.cadlag ω).comp_of_monotone_of_continuous hm hc).add
+      ((hCc ω).mul ((hZ.cadlag ω).sub ((hZ.cadlag ω).comp_of_monotone_of_continuous hm hc)))
   have hbefore (t : ℝ≥0) (ht : t ≤ u) (ω : Ω) : V t ω = M t ω := by
     simp only [V, min_eq_left ht, sub_self, mul_zero, add_zero]
   have hηeq : ∀ᵐ ω ∂P, η ω = M u ω / Z u ω := by
@@ -172,22 +172,21 @@ theorem IsClockDeflator.exists_splice_horizon (hM : IsClockDeflator 𝓕 P S u M
       convert ((stronglyMeasurable_const (b := x)).add (hH.adapted 0)).mul (hM.adapted 0) using 1
       funext ω
       simp only [A, zero_min, Pi.mul_apply, Pi.add_apply]
-    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ v
+    have hm : Monotone (fun t : ℝ≥0 ↦ min t v) := fun _ _ h ↦ min_le_min_right v h
+    have hc : Continuous (fun t : ℝ≥0 ↦ min t v) := continuous_id.min continuous_const
     have hWa : StronglyAdapted 𝓕 W := fun t ↦
       stronglyMeasurable_const.add ((hH.adapted (min t v)).mono (𝓕.mono (min_le_left t v)))
-    have hWc (ω : Ω) : IsCadlag (W · ω) := by
-      simpa only [τ, stoppedProcess_coe_const] using
-        IsCadlag.const.add ((hH.cadlag ω).stoppedProcess τ)
+    have hWc (ω : Ω) : IsCadlag (W · ω) :=
+      IsCadlag.const.add ((hH.cadlag ω).comp_of_monotone_of_continuous hm hc)
     have hB : IsLocalMartingale B 𝓕 P := hZ.wealth x Y hY
     have hBa : StronglyAdapted 𝓕 B := hWa.mul fun t ↦
       (hZ.adapted (min t v)).mono (𝓕.mono (min_le_left t v))
-    have hBc (ω : Ω) : IsCadlag (B · ω) := by
-      simpa only [τ, stoppedProcess_coe_const] using (hWc ω).mul ((hZ.cadlag ω).stoppedProcess τ)
+    have hBc (ω : Ω) : IsCadlag (B · ω) :=
+      (hWc ω).mul ((hZ.cadlag ω).comp_of_monotone_of_continuous hm hc)
     refine isLocalMartingale_congr_ae
       (localMartingale_horizon_splice (hM.wealth x Y hYu) hA₀ hB hBa hBc hη hη₀)
       (hWa.mul fun t ↦ (hVa (min t v)).mono (𝓕.mono (min_le_left t v)))
-      (fun ω ↦ by
-        simpa only [τ, stoppedProcess_coe_const] using (hWc ω).mul ((hVc ω).stoppedProcess τ)) ?_
+      (fun ω ↦ (hWc ω).mul ((hVc ω).comp_of_monotone_of_continuous hm hc)) ?_
     filter_upwards [hafter] with ω ha t
     change A (min t u) ω + C t ω * (B t ω - B (min t u) ω) = W t ω * V (min t v) ω
     rcases le_total t u with ht | ht
@@ -267,9 +266,10 @@ theorem IsClockDeflator.exists_global_extension (hM : IsClockDeflator 𝓕 P S u
     exact (stronglyMeasurable_const.add ((hH.adapted (min t T)).mono hle)).mul
       ((hZa (min t T)).mono hle)
   · intro ω
-    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ T
-    simpa only [τ, stoppedProcess_coe_const] using
-      (IsCadlag.const.add ((hH.cadlag ω).stoppedProcess τ)).mul ((hZc ω).stoppedProcess τ)
+    have hm : Monotone (fun t : ℝ≥0 ↦ min t T) := fun _ _ h ↦ min_le_min_right T h
+    have hc : Continuous (fun t : ℝ≥0 ↦ min t T) := continuous_id.min continuous_const
+    exact (IsCadlag.const.add ((hH.cadlag ω).comp_of_monotone_of_continuous hm hc)).mul
+      ((hZc ω).comp_of_monotone_of_continuous hm hc)
   · change (x + Y (min t T) ω) * (A n).1 (min t T) ω = (x + Y (min t T) ω) * Z (min t T) ω
     rw [hZeq n _ ((min_le_right t T).trans hn) ω]
 

@@ -139,10 +139,10 @@ theorem ouVar_pos {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
 /-! ### The expectation form: `P_t f(x) = 𝔼[f(X_t)]` -/
 
 /-- **The semigroup integrates against the terminal law**:
-`P_t f(x) = ∫ y, f y ∂N(e^{-κt}·x, ouVar σ κ t)` for `t > 0`. The heat kernel is the density of
-that normal law, so no measurability of `f` is needed; for a measurable bounded `f` the
-integral converges, since the law is a probability. Junk edge: where `f` is not integrable, both
-sides are the Bochner integral's default `0`. -/
+`P_t f(x) = ∫ y, f y ∂N(e^{-κt}·x, ouVar σ κ t)` for `σ ≠ 0`, `0 < κ` and `0 < t`. The heat
+kernel is the density of that normal law, so no measurability of `f` is needed; for a measurable
+bounded `f` the integral converges, since the law is a probability. Junk edge: where `f` is not
+integrable, both sides are the Bochner integral's default `0`. -/
 theorem ouSemigroup_eq_integral_gaussianReal (f : ℝ → ℝ) {σ κ t : ℝ} (x : ℝ) (hσ : σ ≠ 0)
     (hκ : 0 < κ) (ht : 0 < t) :
     ouSemigroup f σ κ t x
@@ -181,8 +181,7 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
 /-! ### The contraction -/
 
 /-- A measurable bounded payoff times the shifted heat kernel is integrable (`v > 0`).
-Public because the contraction below, the derivative integrals of `OUSemigroupGenerator.lean`
-and `OUDynkin.lean` all need it. -/
+Public because `OUSemigroupGenerator.lean` and `OUDynkin.lean` also use it. -/
 theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Measurable f) {C : ℝ}
     (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
     Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=

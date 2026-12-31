@@ -8158,6 +8158,62 @@
       "verified_at_commit": "b2b2cbf490338081af95b0e621607255c148a4dc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-hjm-holee-short-rate": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "e06c573529a1d2aee301b1f0754f1b80233d3cf2d14a2104f4c7da4123b651cf",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "974065144fd8011e480c17d1044d7b727f823aba051b3f276f62c0be832623a4",
+      "date": "2026-12-31",
+      "dependencies": "e929f061618d14403d676450771d66734cd991f2862c5a6901eb9ff06a7f863e",
+      "elapsed_s": 4.125830788999963,
+      "id": "mf-hjm-holee-short-rate",
+      "input_hash": "13c7fe8006d940ad8a9ed8350195b0f220a255b99a2a8e86c0059dcdb296363d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "966c21446d4d3c802c022aa044327fb3c94a52251b6e2a12fceb492e5dcd9234",
+      "schema": 2,
+      "snippet": "71dd53762182684bab823e5d387f94e66545db864bb4ae5d927d6b89614ad35e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "721904f29f048e39b28f0e26c791c599eeffa4db",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-hjm-short-rate-sde": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "b740c3912316efa53e8341d7c6621b44b4da3fd999217059eaab6778b56257c0",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "974065144fd8011e480c17d1044d7b727f823aba051b3f276f62c0be832623a4",
+      "date": "2026-12-31",
+      "dependencies": "e929f061618d14403d676450771d66734cd991f2862c5a6901eb9ff06a7f863e",
+      "elapsed_s": 2.269291322000015,
+      "id": "mf-hjm-short-rate-sde",
+      "input_hash": "8005a58cb56f31121de352bdd3f2e0b61a974fbc94f27f331a170278139ef863",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "780df79faa428ab3c8263e766d09c15fdf85e81637be96b5201d0a35e3a795bc",
+      "schema": 2,
+      "snippet": "9ee20e1ce27270e6913837b8fb4691a99b05b5f8889a76f4cd8c4bc163d94c3b",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "721904f29f048e39b28f0e26c791c599eeffa4db",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-ho-lee-futures-forward-convexity": {
       "audit": {
         "anonymous": 0,

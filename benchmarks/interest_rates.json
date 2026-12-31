@@ -2126,7 +2126,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hoLee (MathFinLib/Models/Rates/HJMHoLee.lean) is an HJMModel with constant volatility sigma, drift sigma^2 (u - s) and forward curve hoLeeFwd, for a continuous initial curve f0 and a Brownian motion with continuous paths (hBc); its Ito dynamics use (sigma . B)_t = sigma (B_t - B_0) a.s. (itoProcessCLM_detEmbed_constKernel). hoLee_integral_discount applies HJMModel.integral_discount_eq_of_detVol, which derives the integrability hypotheses of integral_discount_eq from the deterministic volatility. SCOPE: a one-factor model with constant volatility over a Brownian filtration; horizon t <= H; the continuity of f0 and of the Brownian paths are hypotheses. The seam is an equality of the two bond prices (HJM expected discount and HoLee.bondPrice_eq for the induced curve): it does not prove that the HJM short rate f(t,t) is the Ho-Lee short rate or that the two models coincide as processes, and HoLee.bondPrice_eq is stated through the Wiener representation HoLee.bondRate of int_0^T r, an identification made in HoLeeBondPrice.lean and not re-proved here. Vasicek and general affine HJM models are not covered. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. hoLee (MathFinLib/Models/Rates/HJMHoLee.lean) is an HJMModel with constant volatility sigma, drift sigma^2 (u - s) and forward curve hoLeeFwd, for a continuous initial curve f0 and a Brownian motion with continuous paths (hBc); its Ito dynamics use (sigma . B)_t = sigma (B_t - B_0) a.s. (itoProcessCLM_detEmbed_constKernel). hoLee_integral_discount applies HJMModel.integral_discount_eq_of_detVol, which derives the integrability hypotheses of integral_discount_eq from the deterministic volatility. SCOPE: a one-factor model with constant volatility over a Brownian filtration; horizon t <= H; the continuity of f0 and of the Brownian paths are hypotheses. The seam is an equality of the two bond prices (HJM expected discount and HoLee.bondPrice_eq for the induced curve): that the HJM short rate f(t,t) is the Ho-Lee short rate on every path is mf-hjm-holee-short-rate, and HoLee.bondPrice_eq is stated through the Wiener representation HoLee.bondRate of int_0^T r, an identification made in HoLeeBondPrice.lean and not re-proved here. Vasicek and general affine HJM models are not covered. Axioms-clean."
       }
     },
     {
@@ -2940,6 +2940,72 @@
         "provenance": {
           "model": "ZCode/GLM-5.3-flash",
           "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
+        }
+      }
+    },
+    {
+      "id": "mf-hjm-short-rate-sde",
+      "name": "The Short Rate of a Heath-Jarrow-Morton Model Is an Ito Process",
+      "domain": "mathematical_finance",
+      "description": "In a Heath-Jarrow-Morton model on [0,H] over one Brownian motion with continuous paths, suppose the initial curve f(0,T), the drift alpha(s,T) and the volatility sigma(s,T) are absolutely continuous in the maturity T with derivatives f0', alpha', sigma'. The first two derivatives are jointly measurable, and integrable along almost every path, and s -> 1_{s<u} sigma'(s,u) is an integrable family in L2(dt x mu) over the maturities u, jointly integrable in all variables. Suppose also that almost every path of the short rate r_t = f(t,t) is continuous. Then dr = (d_T f(t,t) + alpha(t,t)) dt + sigma(t,t) dB on [0,H]. If the drift condition alpha(s,u) = sigma(s,u) sigma*(s,u) holds, alpha(t,t) = 0 and dr = d_T f(t,t) dt + sigma(t,t) dB. The slope d_T f(t,t) is any jointly measurable process equal, for almost every maturity u, to f0'(u) + int_0^u alpha'(s,u) ds + int_0^u sigma'(s,u) dB_s almost surely; it exists. At each date t <= H the curve is the integral of its own slope d_T f(t,u) = f0'(u) + int_0^t alpha'(s,u) ds + int_0^t sigma'(s,u) dB_s, u >= t, again in a jointly measurable version: f(t,T) = f(t,t) + int_t^T d_T f(t,u) du almost surely.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMShortRate\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.FilteredIto\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\n/-- `dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`, for `r_t = f(t,t)`. -/\ntheorem verify_hjm_shortRate {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBm H) {f₀' D : ℝ≥0 → Ω → ℝ} {α' σ' : ℝ≥0 → ℝ≥0 → Ω → ℝ}\n    {φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))}\n    (h : M.HasMaturityDeriv f₀' α' σ' φ) (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H)) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H M.shortRate\n      (fun t ω ↦ D t ω + M.drift t t ω) fun _ t ω ↦ M.vol t t ω :=\n  HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate h hD hBc hr\n\n/-- Under the drift condition `α(t,t) = 0`: `dr = ∂_T f(t,t) dt + σ(t,t) dB`. -/\ntheorem verify_hjm_shortRate_drift {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)}\n    {H : ℝ≥0} (M : HJMModel μ hB hBm H) {f₀' D : ℝ≥0 → Ω → ℝ} {α' σ' : ℝ≥0 → ℝ≥0 → Ω → ℝ}\n    {φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))}\n    (h : M.HasMaturityDeriv f₀' α' σ' φ) (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H))\n    (hα : ∀ᵐ ω ∂μ, ∀ s u, s < H → s ≤ u → u ≤ H →\n      M.drift s u ω = M.vol s u ω * M.starVol s u ω) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H M.shortRate D\n      fun _ t ω ↦ M.vol t t ω :=\n  HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq h hD hBc hr hα\n\n/-- `D` exists, and at each date the curve is the integral of its maturity derivative. -/\ntheorem verify_hjm_fwdDeriv {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)}\n    {H : ℝ≥0} (M : HJMModel μ hB hBm H) {f₀' : ℝ≥0 → Ω → ℝ} {α' σ' : ℝ≥0 → ℝ≥0 → Ω → ℝ}\n    {φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))}\n    (h : M.HasMaturityDeriv f₀' α' σ' φ) :\n    (∃ D, M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D) ∧\n      ∀ t ≤ H, ∃ D, M.IsFwdDeriv f₀' α' φ (fun u ↦ min u t) D ∧ ∀ T, t ≤ T → T ≤ H →\n        M.fwd t T =ᵐ[μ] fun ω ↦ M.shortRate t ω + ∫ u in Ioc t T, D u ω ∂timeMeasure :=\n  ⟨HJMModel.HasMaturityDeriv.exists_isFwdDeriv_diag h, fun _ ht ↦\n    (HJMModel.HasMaturityDeriv.exists_isFwdDeriv_min h ht).imp fun _ hD ↦\n      ⟨hD, fun _ h1 h2 ↦ HJMModel.HasMaturityDeriv.fwd_eq_add_integral h hD h1 h2⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1; Veraar 2012, Thm 2.2 (stochastic Fubini)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          },
+          {
+            "key": "Veraar2012",
+            "locator": "Thm 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written (HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate and its companions, MathFinLib/Models/Rates/HJMShortRate.lean). SCOPE: one driving Brownian motion with continuous paths, its natural filtration completed by the null sets, and the measure taken as given. HasMaturityDeriv states differentiability in integrated form; the derivative of the volatility is a Bochner integrable family in L2(dt x mu) with a jointly integrable representative. The continuity of the short rate is a hypothesis, because an HJMModel fixes f(t,T) only up to a null set for each t and T. The slope is a density in the maturity: no derivative of f(t,T) in T at the single point T = t is claimed. Deterministic coefficients with continuous derivatives satisfy HasMaturityDeriv (exists_hasMaturityDeriv_of_det), in particular the volatility sigma exp(-kappa (u - s)).",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted with Claude Opus 5.6 under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-hjm-holee-short-rate",
+      "name": "The Ho-Lee HJM Model and the Ho-Lee Short-Rate Model Have the Same Short Rate",
+      "domain": "mathematical_finance",
+      "description": "Take the Ho-Lee forward curve model with constant volatility sigma on the initial curve f0(u) = r0 + int_0^u theta - sigma^2 u^2/2, over a Brownian motion with continuous paths and for a continuous theta. On every path and at every time the short rate f(t,t) equals the explicit solution of dr = theta(t) dt + sigma dB started at r0; it solves this stochastic differential equation on every horizon; and int_0^T f(s,s) ds equals HoLee.bondRate, the Wiener representation behind the Ho-Lee bond price, almost surely. For any continuous initial curve f0 that is absolutely continuous on [0,H], f0(T) = f0(0) + int_0^T f0'(u) du, the short rate satisfies dr = (f0'(t) + sigma^2 t) dt + sigma dB on [0,H].",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMShortRate\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.FilteredIto\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\n/-- On the curve induced by `dr = θ(t) dt + σ dB`, the HJM short rate `f(t,t)` is the Ho–Lee short\nrate on every path, and `HoLee.bondRate` is its integral. -/\ntheorem verify_hoLee_shortRate (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ) :\n    let M := hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)\n    (∀ t ω, M.shortRate t ω = Rates.gaussRatePath θ 0 σ r₀ B t ω) ∧\n      ∀ T, M.integratedRate T =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T :=\n  ⟨hoLee_shortRate_eq_gaussRatePath hB hBm hBc H hθ σ r₀,\n    hoLee_integratedRate_ae_eq_bondRate hB hBm hBc H hθ σ r₀⟩\n\n/-- That short rate solves `dr = θ(t) dt + σ dB`, `r₀ = f(0,0)`, on any horizon. -/\ntheorem verify_hoLee_shortRate_sde (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ)\n    (T : ℝ≥0) :\n    IsScalarSDESolution (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBm))\n      (fun t _ ↦ θ t) (fun _ _ _ ↦ σ) T (fun _ ↦ r₀)\n      (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate :=\n  hoLee_isScalarSDESolution_shortRate hB hBm hBc H hθ σ r₀ T\n\n/-- For any initial curve with an integrable derivative, `dr = (f₀'(t) + σ² t) dt + σ dB`. -/\ntheorem verify_hoLee_shortRate_curve (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {H : ℝ≥0} (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ}\n    (hf₀ : Continuous f₀) (hf₀' : Measurable f₀') (hint : IntegrableOn f₀' (Ioc 0 H) timeMeasure)\n    (hfd : ∀ T ≤ H, f₀ T = f₀ 0 + ∫ u in Ioc 0 T, f₀' u ∂timeMeasure) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H\n      (hoLee hB hBm hBc H σ f₀ hf₀).shortRate (fun t _ ↦ f₀' t + σ ^ 2 * t) fun _ _ _ ↦ σ :=\n  hoLee_hasItoDifferential_shortRate hB hBm hBc σ hf₀ hf₀' hint hfd\n"
+      },
+      "metadata": {
+        "reference": "Ho and Lee 1986; Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.2",
+        "citations": [
+          {
+            "key": "HoLee1986",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written (MathFinLib/Models/Rates/HJMShortRate.lean). The explicit solution is Rates.gaussRatePath at mean reversion zero, whose equation is isScalarSDESolution_gaussRatePath. So the two models have the same short rate as a process, where mf-hjm-holee-expected-discount equates only their bond prices at time 0. SCOPE: constant volatility, one Brownian motion, the measure taken as given. The last statement is an instance of mf-hjm-short-rate-sde.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted with Claude Opus 5.6 under the contributor's direction."
         }
       }
     },

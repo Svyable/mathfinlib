@@ -3845,6 +3845,38 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.shortRate_sde
 
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.fwd_eq_add_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.fwd_eq_add_integral
+
+/-- info: 'MathFinLib.HJM.HJMModel.exists_hasMaturityDeriv_of_det' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.exists_hasMaturityDeriv_of_det
+
+/-- info: 'MathFinLib.HJM.hoLee_shortRate_eq_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.hoLee_shortRate_eq_gaussRatePath
+
+/-- info: 'MathFinLib.HJM.hoLee_integratedRate_ae_eq_bondRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.hoLee_integratedRate_ae_eq_bondRate
+
+/-- info: 'MathFinLib.HJM.hoLee_hasItoDifferential_shortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.hoLee_hasItoDifferential_shortRate
+
+/-- info: 'MathFinLib.HasItoDifferential.of_forall_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.of_forall_ae_eq
+
 /-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_hullWhite

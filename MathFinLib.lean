@@ -377,6 +377,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 -- Itô differentials: functions, products and quotients of processes, uniqueness of coefficients
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialDrift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoExpMul
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
@@ -1698,6 +1699,9 @@ public import MathFinLib.Models.Rates.HJMFiniteFactor
 public import MathFinLib.Models.Rates.HJMHoLee
 -- Ho–Lee: the mean of a term rate exceeds the forward rate by ½σ²T₁T₂
 public import MathFinLib.Models.Rates.HoLeeFuturesForward
+
+-- The short rate f(t,t) of an HJM model: its Itô differential, and the Ho–Lee short rate
+public import MathFinLib.Models.Rates.HJMShortRate
 
 -- Risk
 public import MathFinLib.Risk.Gaussian

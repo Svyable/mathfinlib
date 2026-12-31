@@ -721,9 +721,11 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 Entries `mf-hjm-short-rate-sde` and `mf-hjm-holee-short-rate` (`benchmarks/interest_rates.json`,
 both `full`), module `MathFinLib/Models/Rates/HJMShortRate.lean`.
 
-`HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`: if the initial curve, the drift and the
-volatility are absolutely continuous in the maturity with integrable derivatives, and the short rate
-`r_t = f(t,t)` has continuous paths, then `dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`.
+`HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`: over a Brownian motion with continuous
+paths, if the initial curve, the drift and the volatility are absolutely continuous in the maturity
+with integrable derivatives, and the short rate `r_t = f(t,t)` has continuous paths, then
+`dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`. The derivative of the volatility is integrable
+as a family in `L²(dt ⊗ μ)` indexed by the maturity, with a jointly integrable representative.
 Under the drift condition `α(t,t) = 0` (`hasItoDifferential_shortRate_of_drift_eq`). The slope
 `∂_T f` is a density in the maturity, given by `HJMModel.IsFwdDeriv`; it exists in a jointly
 measurable version, and `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du` (`fwd_eq_add_integral`). Deterministic

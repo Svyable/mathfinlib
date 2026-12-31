@@ -43,15 +43,20 @@ One Brownian motion drives the curve, and the measure is taken as given.
 
 ## Main results
 
+* `HJMModel.HasMaturityDeriv.exists_isFwdDeriv_min`,
+  `HJMModel.HasMaturityDeriv.exists_isFwdDeriv_diag`: the maturity derivative of the curve exists,
+  at a fixed date and on the diagonal.
 * `HJMModel.HasMaturityDeriv.fwd_eq_add_integral`: the curve is the integral of its derivative.
+* `HJMModel.HasMaturityDeriv.integrableOn_drift_diag`,
+  `HJMModel.HasMaturityDeriv.memLp_vol_diag`: the coefficients on the diagonal.
 * `HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`: the differential of the short rate.
 * `HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq`: the same under the drift
   condition.
 * `HJMModel.exists_hasMaturityDeriv_of_det`: deterministic coefficients with continuous derivatives.
 * `hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`,
   `hoLee_integratedRate_ae_eq_bondRate`: the HJM model and the short-rate model of Ho and Lee.
-* `hoLee_hasItoDifferential_shortRate`: the Ho–Lee short rate for any initial curve with an
-  integrable derivative.
+* `hoLee_hasMaturityDeriv`, `hoLee_hasItoDifferential_shortRate`: the Ho–Lee coefficients, and the
+  Ho–Lee short rate for any initial curve with an integrable derivative.
 * `expVol_exists_hasMaturityDeriv`: the volatility `σ e^{-κ(u-s)}`.
 
 ## References

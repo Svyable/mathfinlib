@@ -37,8 +37,8 @@ which is proved for `r ≤ q` only.
 `strikeResetPut K q t T` is the put whose strike is reset at a fixed date `t`. The contract
 language writes it for each fixed date, but not for a date the holder chooses:
 
-* a `Contract` pays at fixed dates or at the first time the asset is at or below a level, and a
-  `Payoff` observes the asset at fixed dates, so neither can refer to `S_θ`;
+* a `Contract` pays at a fixed date or at the first time the asset enters a set, and the amount, a
+  `Payoff`, reads the asset at fixed dates only, so neither can refer to `S_θ`;
 * a holder's choice enters through `Market.americanPrice`, whose reward at `t` is a `Payoff`. For
   the floor the reward is linear in the spot. For the reset right it is the price at `t` of a put
   struck at `max K S_t`, a function of the spot that contains the normal distribution function,

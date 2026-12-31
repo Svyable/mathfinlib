@@ -88,11 +88,13 @@ theorem PredictableMemLp.of_driftPath (h0 : nullsAlg mΩ μ ≤ ℱ 0) {D : ℝ�
   filter_upwards [ha, hva] with ω h1 h2
   exact memLp_one_iff_integrable.2 (h1.congr (h2.mono fun _ h ↦ h.symm))
 
-/-- **From the equation at each date to the differential, for a drift that is only integrable.**
-Let `X` be adapted, with almost every path continuous on `[0, T]`, and let `σ` be in `L²(dt ⊗ μ)`
-over `(0, T]`. If at each date `t ≤ T`, almost surely, `X_t = X_0 + ∫₀ᵗ a ds + (σ ● W)_t`, with the
-`L²` Itô integral, and almost every path of `a` is integrable on `(0, T]`, then `dX = a dt + σ dW`
-on `[0, T]`. In `HasItoDifferential.of_ae_eq_add_itoProcessCLM` the drift is assumed predictable. -/
+/-- **From the equation at each date to the differential, for a drift that is only integrable.** Let
+`W` be a Brownian motion of the filtration with continuous paths. Let `X` be adapted, with almost
+every path continuous on `[0, T]`, and let `σ` be in `L²(dt ⊗ μ)` over `(0, T]`. If at each date
+`t ≤ T`, almost surely, `X_t = X_0 + ∫₀ᵗ a ds + (σ ● W)_t`, with the `L²` Itô integral, and almost
+every path of `a` is integrable on `(0, T]`, then `dX = a dt + σ dW` on `[0, T]`, in the filtration
+completed by the null sets. In `HasItoDifferential.of_ae_eq_add_itoProcessCLM` the drift is assumed
+predictable. -/
 theorem HasItoDifferential.of_forall_ae_eq [IsProbabilityMeasure μ] {W X σ : ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)
     (hX : StronglyAdapted ℱ X)

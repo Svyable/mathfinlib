@@ -59,7 +59,7 @@ One Brownian motion with continuous paths drives the curve, and the measure is t
 * `hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`,
   `hoLee_integratedRate_ae_eq_bondRate`: the HJM model and the short-rate model of Ho and Lee.
 * `hoLee_hasMaturityDeriv`, `hoLee_hasItoDifferential_shortRate`: the Ho–Lee coefficients, and the
-  Ho–Lee short rate for any initial curve with an integrable derivative.
+  Ho–Lee short rate for any absolutely continuous initial curve.
 * `expVol_exists_hasMaturityDeriv`: the volatility `σ e^{-κ(u-s)}`.
 
 ## References
@@ -124,13 +124,14 @@ structure HasMaturityDeriv (f₀' : ℝ≥0 → Ω → ℝ) (α' σ' : ℝ≥0 �
   integrable_volDeriv : Integrable φ (timeMeasureT H)
 
 /-- **`D u` is the maturity derivative `∂_T f(τ u, T)` at `T = u`**, for almost every maturity
-`u ∈ (0,H]`:
+`u ∈ (0,H]`, given by its formula in the derivatives of the coefficients:
 
 `D u = f₀'(u) + ∫₀^{τ u} α'(s,u) ds + ∫₀^{τ u} σ'(s,u) dB_s` almost surely,
 
 in a version that is jointly measurable in `(u,ω)`. With `τ u = min u t` it is the derivative of the
 curve at time `t`, for maturities `u ≥ t` (`fwd_eq_add_integral`), and with `τ u = u` it is the
-derivative on the diagonal, `∂_T f(u,u)`. -/
+derivative on the diagonal, `∂_T f(u,u)`. This reading supposes that `f₀'`, `α'` and `φ` are the
+derivatives of the coefficients of the model (`HasMaturityDeriv`). -/
 def IsFwdDeriv (_M : HJMModel μ hB hBm H) (f₀' : ℝ≥0 → Ω → ℝ) (α' : ℝ≥0 → ℝ≥0 → Ω → ℝ)
     (φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))) (τ : ℝ≥0 → ℝ≥0)
     (D : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -324,9 +325,9 @@ theorem fwd_eq_add_integral {t T : ℝ≥0} (hD : M.IsFwdDeriv f₀' α' φ (fun
 
 `dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`.
 
-`D` is any version of the maturity derivative of the forward curve on the diagonal. The path of the
-short rate is assumed continuous, since the model fixes `f(t,T)` only up to a null set for each `t`
-and `T`. No drift condition is assumed. -/
+`D` is any version of the maturity derivative of the forward curve on the diagonal. The Brownian
+paths are continuous. The path of the short rate is assumed continuous, since the model fixes
+`f(t,T)` only up to a null set for each `t` and `T`. No drift condition is assumed. -/
 theorem hasItoDifferential_shortRate (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H)) :
@@ -345,7 +346,8 @@ theorem hasItoDifferential_shortRate (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ 
 
 /-- **Under the drift condition the short rate drifts at the slope of the forward curve**:
 `dr = ∂_T f(t,t) dt + σ(t,t) dB` on `[0,H]`. The condition `α(s,u) = σ(s,u) σ*(s,u)` gives
-`α(s,s) = 0`, because `σ*(s,s) = 0`. -/
+`α(s,s) = 0`, because `σ*(s,s) = 0`. The Brownian paths and the short rate are continuous, as in
+`hasItoDifferential_shortRate`. -/
 theorem hasItoDifferential_shortRate_of_drift_eq (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H))
@@ -443,7 +445,7 @@ variable {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ)
 
 /-- **The short rate of the Ho–Lee HJM model is the short rate of the Ho–Lee model**, on every path
 and at every time: on the initial curve `hoLeeCurve θ σ r₀`, `f(t,t)` is the path `gaussRatePath` at
-mean reversion `κ = 0`. -/
+mean reversion `κ = 0`. Here `θ` and the Brownian paths are continuous. -/
 theorem hoLee_shortRate_eq_gaussRatePath (t : ℝ≥0) (ω : Ω) :
     (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate t ω
       = gaussRatePath θ 0 σ r₀ B t ω := by
@@ -455,7 +457,7 @@ theorem hoLee_shortRate_eq_gaussRatePath (t : ℝ≥0) (ω : Ω) :
   ring
 
 /-- **The short rate of the Ho–Lee HJM model solves the Ho–Lee equation** `dr = θ(t) dt + σ dB`,
-`r₀ = f(0,0)`, on any horizon. -/
+`r₀ = f(0,0)`, on any horizon, for `θ` and Brownian paths that are continuous. -/
 theorem hoLee_isScalarSDESolution_shortRate (T : ℝ≥0) :
     IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hBm)) (fun t _ ↦ θ t)
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀)
@@ -467,7 +469,8 @@ theorem hoLee_isScalarSDESolution_shortRate (T : ℝ≥0) :
 
 /-- **`HoLee.bondRate` is the integral of the short rate of the HJM model**:
 `∫₀ᵀ f(s,s) ds = bondRate T` almost surely. So the discount factors of the two models agree almost
-surely, and not only their expectations (`hoLee_integral_discount_eq_shortRate`). -/
+surely, and not only their expectations (`hoLee_integral_discount_eq_shortRate`). Here `θ` and the
+Brownian paths are continuous. -/
 theorem hoLee_integratedRate_ae_eq_bondRate (T : ℝ≥0) :
     (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).integratedRate T
       =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T := by
@@ -486,7 +489,7 @@ variable {H} (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ} (hf₀ : Continuous f₀)
 
 include hf₀' hint hfd in
 /-- The Ho–Lee coefficients are differentiable in the maturity, with `α' = σ²` and `σ' = 0`, for an
-initial curve with integrable derivative `f₀'`. -/
+absolutely continuous initial curve with derivative `f₀'`. -/
 theorem hoLee_hasMaturityDeriv : (hoLee hB hBm hBc H σ f₀ hf₀).HasMaturityDeriv
     (fun u _ ↦ f₀' u) (fun _ _ _ ↦ σ ^ 2) (fun _ _ _ ↦ 0) fun _ ↦ 0 where
   measurable_initial := hf₀'.comp measurable_fst
@@ -513,8 +516,8 @@ theorem hoLee_hasMaturityDeriv : (hoLee hB hBm hBc H σ f₀ hf₀).HasMaturityD
   integrable_volDeriv := integrable_zero _ _ _
 
 include hf₀' hint hfd in
-/-- **The Ho–Lee short rate for an arbitrary initial curve**: with initial curve `f₀` of integrable
-derivative `f₀'`, `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)`
+/-- **The Ho–Lee short rate for an arbitrary initial curve**: over continuous Brownian paths, with a
+continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) du`, `f₀'` integrable, `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)`
 of the forward curve at the short end. -/
 theorem hoLee_hasItoDifferential_shortRate :
     HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H
@@ -544,7 +547,7 @@ private lemma eq_add_integral {g g' : ℝ → ℝ} (hd : ∀ x, HasDerivAt g (g'
 
 /-- **The model with volatility `σ e^{-κ(u-s)}` has differentiable coefficients**, with
 `σ'(s,u) = -κ σ e^{-κ(u-s)}` and `α'(s,u) = σ² (2 e^{-2κ(u-s)} - e^{-κ(u-s)})`, for an initial curve
-with continuous derivative. Here the derivative of the volatility is not zero. -/
+with continuous derivative. For `σ ≠ 0` the derivative of the volatility is not zero. -/
 theorem expVol_exists_hasMaturityDeriv {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ}
     (hf₀ : Continuous f₀) (hf₀' : Continuous f₀')
     (hfd : ∀ T, f₀ T = f₀ 0 + ∫ u in Ioc 0 T, f₀' u ∂timeMeasure) :

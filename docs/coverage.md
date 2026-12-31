@@ -737,8 +737,8 @@ Deterministic coefficients with continuous derivatives satisfy `HasMaturityDeriv
 For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `θ` continuous, `f(t,t)` is the solution of
 `dr = θ(t) dt + σ dB` on every path (`hoLee_shortRate_eq_gaussRatePath`,
 `hoLee_isScalarSDESolution_shortRate`), and `HoLee.bondRate` is its integral almost surely
-(`hoLee_integratedRate_ae_eq_bondRate`). For any initial curve with an integrable derivative,
-`dr = (f₀'(t) + σ² t) dt + σ dB` (`hoLee_hasItoDifferential_shortRate`).
+(`hoLee_integratedRate_ae_eq_bondRate`). For any continuous initial curve that is
+absolutely continuous on `[0,H]`, `dr = (f₀'(t) + σ² t) dt + σ dB` (`hoLee_hasItoDifferential_shortRate`).
 
 `HasItoDifferential.of_forall_ae_eq` (`Probability/Brownian/Ito/Filtered/ItoDifferentialDrift.lean`)
 gives an Itô differential from the equation at each date, for a drift that is only integrable in

@@ -19,7 +19,9 @@ at the bounded Brownian times; no convergence theorem at the compressed endpoint
 
 ## Main results
 
-* `isClockDeflator_deflator`: the constructed process deflates every admissible wealth.
+* `isClockDeflator_deflator_allDates`: one process deflates admissible wealth on all horizons.
+* `twoDateLogOptimum_without_pricing_law`: a single holding finances optimal log withdrawals
+  across two clock dates without an equivalent local pricing law.
 * `stock_isIntegrator`: the reciprocal stock admits the semimartingale integral.
 * `not_nonempty_localMartingaleLaws`: no equivalent probability prices the bounded stock.
 
@@ -38,7 +40,7 @@ JEL G13, MSC 91G20, MSC 60G44
 
 namespace MathFinLib.Examples.StrictLocalDeflatorMarket
 
-open MeasureTheory ProbabilityTheory Set Filter Topology
+open MeasureTheory ProbabilityTheory Set Filter Topology Function
 open MathFinLib.BlackScholes.AmericanPut.Stopping
 open scoped NNReal ENNReal
 
@@ -497,8 +499,6 @@ private theorem deflator_min_one (c : ℝ) (t : ℝ≥0) :
   · ext ω
     rw [min_eq_right ht, deflator_of_one_le c le_rfl, deflator_of_one_le c ht]
 
-private def terminalTime (_ : Ω) : WithTop ℝ≥0 := (1 : ℝ≥0)
-
 private theorem exists_stopped_density {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) (n : ℕ) :
     ∃ Q : Measure Ω, IsEquivProbMeasure law Q ∧
       IsDensityProcess filtration law Q (stoppedProcess (deflator c) (localizer c n)) := by
@@ -574,18 +574,20 @@ theorem stock_isIntegrator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) (i : Unit) :
     have hI := isIntegrator_of_isLocalMartingale (.of_prop ⟨hm, hSc⟩) hm.stronglyAdapted hSc
     exact (hI.of_absolutelyContinuous hQ.ac').control
 
-/-- The continuous deflator makes the wealth of every admissible stock strategy a local
-martingale up to time one. This is a statement about the actual stochastic integrals. -/
-theorem isClockDeflator_deflator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
-    IsClockDeflator filtration law (stock c) 1 (deflator c) := by
+private theorem isClockDeflator_deflator_of_one_le {c : ℝ} (hc : 0 < c) (hc₁ : c < 1)
+    {T : ℝ≥0} (hT : 1 ≤ T) : IsClockDeflator filtration law (stock c) T (deflator c) := by
   refine ⟨adapted_deflator hc₁, fun ω ↦ (continuous_deflator hc₁ ω).isCadlag,
     ae_of_all _ fun ω t ↦ deflator_pos hc hc₁ t ω, ae_of_all _ (deflator_zero c),
     isLocalMartingale_deflator hc₁, ?_⟩
   intro x Y hY
   obtain ⟨H, hH⟩ := hY.exists_integrand
-  let W : ℝ≥0 → Ω → ℝ := fun t ω ↦ x + Y (min t 1) ω
-  change IsLocalMartingale (W * fun t ↦ deflator c (min t 1)) filtration law
-  simp only [deflator_min_one]
+  let W : ℝ≥0 → Ω → ℝ := fun t ω ↦ x + Y (min t T) ω
+  change IsLocalMartingale (W * fun t ↦ deflator c (min t T)) filtration law
+  have hz : (fun t ↦ deflator c (min t T)) = deflator c := by
+    funext t
+    rw [← deflator_min_one c (min t T), min_right_comm,
+      min_eq_left ((min_le_right t 1).trans hT), deflator_min_one]
+  rw [hz]
   apply (isStable_martingale (𝓕 := filtration) (P := law)).locally_locally_iff'.mp
   refine ⟨localizer c, localizer_isLocalizingSequence hc₁, fun n ↦ ?_⟩
   change IsLocalMartingale (stoppedProcess
@@ -595,8 +597,9 @@ theorem isClockDeflator_deflator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
   have := hQ.isProb
   have : filtration.IsComplete Q := .of_absolutelyContinuous hQ.ac'
   have hσ := localizer_stopping hc₁ n
-  have hT : IsStoppingTime filtration terminalTime := isStoppingTime_const filtration (1 : ℝ≥0)
-  have hJ := hH.stoppedProcess hT
+  let cap : Ω → WithTop ℝ≥0 := fun _ ↦ (T : WithTop ℝ≥0)
+  have hcap : IsStoppingTime filtration cap := isStoppingTime_const filtration T
+  have hJ := hH.stoppedProcess hcap
   have hJs := (isVectorIntegral_stoppedProcess_iff hJ.integrator hJ.predictable hσ).2
     (hJ.stoppedProcess hσ)
   have hs := (isVectorIntegral_iff_of_absolutelyContinuous hQ.ac hQ.ac').2 hJs
@@ -607,7 +610,7 @@ theorem isClockDeflator_deflator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
         hm.stronglyAdapted (fun ω ↦ ((continuous_stock hc hc₁ i ω).stoppedProcess _).isCadlag))
     (fun i ↦ ae_of_all _ fun ω ↦ (continuous_stock hc hc₁ i ω).stoppedProcess _)
   let Ws : ℝ≥0 → Ω → ℝ := stoppedProcess W (localizer c n)
-  have hWs : Ws = (fun _ _ ↦ x) + stoppedProcess (stoppedProcess Y terminalTime) (localizer c n) := by
+  have hWs : Ws = (fun _ _ ↦ x) + stoppedProcess (stoppedProcess Y cap) (localizer c n) := by
     rfl
   have hWa : StronglyAdapted filtration Ws := by
     rw [hWs]
@@ -619,6 +622,19 @@ theorem isClockDeflator_deflator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
     rw [hWs]
     exact isLocalMartingale_add (isLocalMartingale_const stronglyMeasurable_const) hYQ
   exact (hD.isLocalMartingale_iff hQ.ac hQ.ac' hWa hWc).1 hWQ
+
+/-- The deflator makes every admissible stopped wealth a local martingale up to time one. -/
+theorem isClockDeflator_deflator {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
+    IsClockDeflator filtration law (stock c) 1 (deflator c) :=
+  isClockDeflator_deflator_of_one_le hc hc₁ le_rfl
+
+/-- The same deflator works for every deterministic horizon. Beyond time one it is frozen,
+and an earlier horizon uses the horizon-one deflator without changing it. -/
+theorem isClockDeflator_deflator_allDates {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) (T : ℝ≥0) :
+    IsClockDeflator filtration law (stock c) T (deflator c) := by
+  rcases le_total T 1 with hT | hT
+  · exact (isClockDeflator_deflator hc hc₁).mono hT
+  · exact isClockDeflator_deflator_of_one_le hc hc₁ hT
 
 private theorem stock_norm_le {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) (i : Unit) (t : ℝ≥0) (ω : Ω) :
     ‖stock c i t ω‖ ≤ c⁻¹ := by
@@ -674,6 +690,15 @@ theorem bounded_terminal_wealth_without_pricing_law {c : ℝ} (hc : 0 < c) (hc�
   ⟨(isClockDeflator_deflator hc hc₁).boundedInMeasure_admissibleWealth (stock_isIntegrator hc hc₁),
     not_nonempty_marketLocalPricingLaws hc hc₁⟩
 
+/-- Finite-horizon NUPBR holds on every horizon even though no equivalent local pricing law
+exists through time one. This supplies the market input to whole-clock financing. -/
+theorem bounded_terminal_wealth_allDates_without_pricing_law
+    {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
+    (∀ T : ℝ≥0, BoundedInMeasure law ((· T) '' admissibleWealth filtration law (stock c) T)) ∧
+      ¬ ((market hc₁).localPricingLaws 1).Nonempty :=
+  ⟨fun T ↦ (isClockDeflator_deflator_allDates hc hc₁ T).boundedInMeasure_admissibleWealth
+    (stock_isIntegrator hc hc₁), not_nonempty_marketLocalPricingLaws hc hc₁⟩
+
 /-- Terminal wealth boundedness gives an attainable maximal unit-capital wealth whose path
 has a positive floor on the horizon, although this market has no equivalent pricing law. -/
 theorem maximal_unit_wealth_stays_positive {c : ℝ} (hc : 0 < c) (hc₁ : c < 1) :
@@ -719,5 +744,195 @@ theorem log_optimum_without_pricing_law {x : ℝ} (hx : 0 < x) :
   have hf := h.2.1
   rw [hr] at hv hf
   exact ⟨not_nonempty_marketLocalPricingLaws hp hl, hv, hf, h.2.2.2.2.1⟩
+
+/-- Two unit withdrawals, one at the end of trading and one after the stock is frozen. -/
+noncomputable def twoDateClock : ℝ≥0 → Ω → ℝ :=
+  clockAtom (fun _ ↦ (1 : ℝ≥0)) (fun _ ↦ 1) +
+    clockAtom (fun _ ↦ (2 : ℝ≥0)) (fun _ ↦ 1)
+
+theorem twoDateClock_increasing : IsCadlagIncreasing filtration twoDateClock :=
+  (TerminalDeflatorLog.terminalClock filtration (T := 1) one_pos zero_le_one).add
+    (TerminalDeflatorLog.terminalClock filtration (T := 2) (by norm_num) zero_le_one)
+
+private theorem twoDateClock_le (t : ℝ≥0) (ω : Ω) : twoDateClock t ω ≤ 2 := by
+  change (if (↑(1 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) +
+    (if (↑(2 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) ≤ (2 : ℝ)
+  split_ifs <;> norm_num
+
+private theorem twoDateClock_lintegral {f : ℝ≥0 × Ω → ℝ≥0∞}
+    (hf : Measurable[optionalSigmaAlgebra filtration] f) :
+    @lintegral _ (optionalSigmaAlgebra filtration)
+      (twoDateClock_increasing.optionalClockMeasureHalfLine law) f =
+      ∫⁻ ω, f (1, ω) + f (2, ω) ∂law := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra filtration
+  have hAtom (u : ℝ≥0) (hu : 0 < u) (t : ℝ≥0) (ω : Ω) :
+      (TerminalDeflatorLog.terminalClock filtration hu zero_le_one).pathMeasure t ω =
+        if u ≤ t then Measure.dirac u else 0 := by
+    simpa only [ENNReal.ofReal_one, one_smul] using
+      (clockAtom_pathMeasure (η := fun _ ↦ (1 : ℝ)) (isStoppingTime_const filtration u)
+        (fun _ ↦ WithTop.coe_lt_coe.mpr hu) stronglyMeasurable_const (fun _ ↦ zero_le_one)
+        (ω := ω) (u := u) rfl t)
+  have hprefix (n : ℕ) :
+      ∫⁻ z, f z ∂twoDateClock_increasing.optionalClockMeasure n law =
+      ∫⁻ ω, (if (1 : ℝ≥0) ≤ n then f (1, ω) else 0) +
+        (if (2 : ℝ≥0) ≤ n then f (2, ω) else 0) ∂law := by
+    rw [twoDateClock_increasing.lintegral_optionalClockMeasure hf]
+    refine lintegral_congr fun ω ↦ ?_
+    let h₁ := TerminalDeflatorLog.terminalClock filtration (T := 1) one_pos zero_le_one
+    let h₂ := TerminalDeflatorLog.terminalClock filtration (T := 2) (by norm_num) zero_le_one
+    change (∫⁻ t, f (t, ω) ∂(h₁.add h₂).pathMeasure n ω) = _
+    rw [h₁.pathMeasure_add h₂, hAtom 1 one_pos, hAtom 2 (by norm_num), lintegral_add_measure]
+    by_cases h1 : (1 : ℝ≥0) ≤ n <;> by_cases h2 : (2 : ℝ≥0) ≤ n <;>
+      simp [h1, h2, lintegral_dirac]
+  rw [twoDateClock_increasing.lintegral_optionalClockMeasureHalfLine hf]
+  refine le_antisymm (iSup_le fun n ↦ ?_) (le_iSup_of_le 2 ?_)
+  · rw [hprefix]
+    refine lintegral_mono fun ω ↦ add_le_add ?_ ?_ <;> split_ifs <;> simp
+  · rw [hprefix]
+    norm_num
+
+private theorem hold_finances_twoDate {x : ℝ} (hx : 0 < x) :
+    twoDateClock_increasing.FinancesRateAllDates law (stock (1 / 2)) x (fun _ ↦ x) := by
+  let hA := twoDateClock_increasing.const_smul hx.le
+  refine ⟨x • twoDateClock, hA, .of_forall (fun ω t ↦ ?_), ?_⟩
+  · rw [withDensity_const]
+    refine Measure.ext_of_Iic _ _ fun s ↦ ?_
+    rw [smul_apply, hA.pathMeasure_Iic, twoDateClock_increasing.pathMeasure_Iic, smul_eq_mul,
+      ← ENNReal.ofReal_mul hx.le]
+    rfl
+  · let S := stock (1 / 2)
+    have hp : (0 : ℝ) < 1 / 2 := by norm_num
+    have hl : (1 / 2 : ℝ) < 1 := by norm_num
+    let Y : ℝ≥0 → Ω → ℝ := fun t ω ↦ x * (S () t ω - S () 0 ω)
+    have hshare := isVectorIntegral_single (S := S) (stock_isIntegrator hp hl) ()
+    have hshares : IsVectorIntegral filtration law S (fun _ _ ↦ x) Y := by
+      convert hshare.add_smul hshare (x - 1) using 1
+      · funext i w
+        cases i
+        simp [Pi.add_apply, Pi.smul_apply]
+      · funext t ω
+        simp only [Y, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+    refine ⟨_, Y, hshares, .of_forall fun ω t ↦ ?_⟩
+    have he : x + Y t ω = x * S () t ω := by
+      simp [Y, S, stock]
+      ring
+    change x * twoDateClock t ω ≤ x + Y t ω
+    rw [he]
+    rcases lt_or_ge t 1 with ht | ht
+    · have h1 : ¬ (↑(1 : ℝ≥0) : WithTop ℝ≥0) ≤ t := fun h ↦
+        ht.not_ge (WithTop.coe_le_coe.mp h)
+      have h2 : ¬ (↑(2 : ℝ≥0) : WithTop ℝ≥0) ≤ t := fun h ↦
+        ht.not_ge ((by norm_num : (1 : ℝ≥0) ≤ 2).trans (WithTop.coe_le_coe.mp h))
+      have hzero : twoDateClock t ω = 0 := by
+        change (if (↑(1 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) +
+          (if (↑(2 : ℝ≥0) : WithTop ℝ≥0) ≤ t then 1 else 0) = (0 : ℝ)
+        rw [if_neg h1, if_neg h2, add_zero]
+      rw [hzero, mul_zero]
+      exact mul_nonneg hx.le (inv_pos.mpr (deflator_pos hp hl t ω)).le
+    · have hstock : S () t ω = 2 := by norm_num [S, stock, deflator_of_one_le _ ht]
+      rw [hstock]
+      exact mul_le_mul_of_nonneg_left (twoDateClock_le t ω) hx.le
+
+/-- With two unit clock atoms the optimal log rate is `x` at each payment and expected
+utility is `2 log x`. The same stock holding finances both payments. The market has no local
+pricing law on the first prefix, but the whole-clock dual value is an infimum over its global
+deflators, and the optional optimizer is attained and unique on the clock. -/
+theorem twoDateLogOptimum_without_pricing_law {x : ℝ} (hx : 0 < x) :
+    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra filtration
+    let μ := twoDateClock_increasing.optionalClockMeasureHalfLine law
+    let S := stock (1 / 2)
+    let G := clockDeflatorRatesAllDates filtration law S
+    let C := polarL0 μ G
+    let U : (ℝ≥0 × Ω) → ℝ → ℝ := fun _ ↦ Real.log
+    ¬ ((market (by norm_num : (1 / 2 : ℝ) < 1)).localPricingLaws 1).Nonempty ∧
+      twoDateClock_increasing.FinancesRateAllDates law S x (fun _ ↦ x) ∧
+      randomPrimalUtilityValue μ U C x = ((2 * Real.log x : ℝ) : EReal) ∧
+      HasOptionalUtilityOptimum μ (twoDateClock_increasing.FinancesRateAllDates law S x) x U C ∧
+      ∀ y > 0, randomDualUtilityValue μ U (polarL0 μ C) y = randomDualUtilityValue μ U G y := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra filtration
+  intro μ S G C U
+  let hκ := twoDateClock_increasing
+  let Z := uncurry (deflator (1 / 2))
+  let D := polarL0 μ C
+  let u := randomPrimalUtilityValue μ U C
+  let v := randomDualUtilityValue μ U D
+  have hp : (0 : ℝ) < 1 / 2 := by norm_num
+  have hl : (1 / 2 : ℝ) < 1 := by norm_num
+  have hS := stock_isIntegrator hp hl
+  have hZ := isClockDeflator_deflator_allDates hp hl
+  have hG : Z ∈ G := ⟨_, hZ, rfl⟩
+  have hGn : G ⊆ nonnegL0 μ := fun g hg ↦
+    let hh := hκ.clockDeflatorRatesAllDates_pos hg
+    ⟨hh.1.aemeasurable, hh.2.mono fun _ h ↦ h.le⟩
+  have hZD : Z ∈ D := subset_polarL0_polarL0 hGn hG
+  have hC₁ : (fun _ ↦ 1) ∈ C := by
+    apply (hκ.financesRateAllDates_mul_iff_mem_polar (c := fun _ ↦ 1) measurable_const
+      (fun _ ↦ zero_le_one) hZ hS initial_observation_constant one_pos).1
+    simpa only [one_mul] using hold_finances_twoDate one_pos
+  have hCD : IsUtilityDualPair μ C D :=
+    ⟨(polarL0_polarL0_polarL0 hGn).symm, rfl, hC₁, Z, hZD,
+      (hκ.clockDeflatorRatesAllDates_pos hG).2⟩
+  have hmass : μ univ = 2 := by
+    have hm := twoDateClock_lintegral (f := fun _ ↦ 1) measurable_const
+    simpa [lintegral_const, show (1 : ℝ≥0∞) + 1 = 2 by norm_num] using hm
+  have hμ : μ ≠ 0 := fun h ↦ by norm_num [h] at hmass
+  have hbound (n : ℕ) : twoDateClock n ≤ᵐ[law] fun _ ↦ 2 :=
+    .of_forall fun ω ↦ twoDateClock_le _ ω
+  let : IsFiniteMeasure μ := hκ.isFiniteMeasure_optionalClockMeasureHalfLine hbound
+  have hconst (a : ℝ) : erealIntegral μ (fun _ ↦ (a : EReal)) = ((2 * a : ℝ) : EReal) := by
+    rw [erealIntegral_coe (f := fun _ ↦ a) (integrable_const a), integral_const, measureReal_def,
+      hmass]
+    norm_num [smul_eq_mul]
+  have hZe : Z =ᵐ[μ] fun _ ↦ 1 / 2 := by
+    let E : Set (ℝ≥0 × Ω) := {z | Z z = 1 / 2}
+    have hE : MeasurableSet E :=
+      measurableSet_eq_fun (hκ.clockDeflatorRatesAllDates_pos hG).1 measurable_const
+    have h1 (ω : Ω) : (1, ω) ∈ E := deflator_of_one_le _ le_rfl ω
+    have h2 (ω : Ω) : (2, ω) ∈ E := deflator_of_one_le _ (by norm_num) ω
+    apply ae_iff.mpr
+    change μ Eᶜ = 0
+    let f : ℝ≥0 × Ω → ℝ≥0∞ := Eᶜ.indicator fun _ ↦ 1
+    calc
+      μ Eᶜ = ∫⁻ z, f z ∂μ := by simp only [f, lintegral_indicator_const hE.compl, one_mul]
+      _ = ∫⁻ ω, f (1, ω) + f (2, ω) ∂law :=
+        twoDateClock_lintegral (measurable_const.indicator hE.compl)
+      _ = 0 := by simp [f, h1, h2]
+  have hU : IsRandomInadaUtility U := ⟨fun _ ↦ isInadaUtility_log, fun _ _ ↦ measurable_const⟩
+  have hlower (a : ℝ) (ha : 0 < a) : ((2 * Real.log a : ℝ) : EReal) ≤ u a := by
+    exact le_iSup₂_of_le (fun _ ↦ 1) hC₁ (by
+      simpa only [U, mul_one, extendedUtility_of_pos _ ha, hconst] using (le_rfl :
+        ((2 * Real.log a : ℝ) : EReal) ≤ ((2 * Real.log a : ℝ) : EReal)))
+  have hcost (b : ℝ) (hb : 0 < b) :
+      erealIntegral μ (fun z ↦ utilityConjugate Real.log (b * Z z)) =
+      ((2 * (Real.log (b * (1 / 2))⁻¹ - 1) : ℝ) : EReal) := by
+    have h := mul_pos hb hp
+    apply (erealIntegral_congr (hZe.mono fun _ he ↦ ?_)).trans (hconst _)
+    rw [he, isInadaUtility_log.utilityConjugate_eq h, inverseMarginal_log h, inv_mul_cancel₀ h.ne']
+  have hvle (b : ℝ) (hb : 0 < b) :
+      v b ≤ ((2 * (Real.log (b * (1 / 2))⁻¹ - 1) : ℝ) : EReal) :=
+    (iInf₂_le Z hZD).trans_eq (hcost b hb)
+  have hd := hκ.randomUtilityDuality_allDates_of_boundedInMeasure hS initial_observation_constant
+    (bounded_terminal_wealth_allDates_without_pricing_law hp hl).1 hbound hμ hU
+    (fun a ha ↦ (EReal.bot_lt_coe _).trans_le (hlower a ha))
+    (fun b hb ↦ (hvle b hb).trans_lt (EReal.coe_lt_top _))
+  have hvx : 0 < 2 / x := div_pos (by norm_num) hx
+  have hup : u x ≤ ((2 * Real.log x : ℝ) : EReal) := calc
+    u x ≤ v (2 / x) + ((x * (2 / x) : ℝ) : EReal) :=
+      hCD.randomPrimalUtilityValue_le_add hU hx hvx
+    _ ≤ ((2 * (Real.log ((2 / x) * (1 / 2))⁻¹ - 1) : ℝ) : EReal) +
+          ((x * (2 / x) : ℝ) : EReal) := add_le_add (hvle _ hvx) le_rfl
+    _ = ((2 * Real.log x : ℝ) : EReal) := by
+      rw [← EReal.coe_add, show ((2 / x) * (1 / 2))⁻¹ = x by field_simp [hx.ne'],
+        show x * (2 / x) = 2 by field_simp [hx.ne']]
+      congr 1
+      ring
+  exact ⟨not_nonempty_marketLocalPricingLaws hp hl, hold_finances_twoDate hx,
+    hup.antisymm (hlower x hx), (hd.1 x hx).2, fun y hy ↦ (hd.2.1 y hy).2.2⟩
+
+/-- info: 'MathFinLib.Examples.StrictLocalDeflatorMarket.twoDateLogOptimum_without_pricing_law'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms twoDateLogOptimum_without_pricing_law
 
 end MathFinLib.Examples.StrictLocalDeflatorMarket

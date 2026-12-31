@@ -6442,9 +6442,8 @@ One `full` entry in `benchmarks/black_scholes.json`. Corpus 779 → 780.
   J. D. Faires, *Numerical Analysis*, 9th ed. (2011), Theorem 3.11. The strict-diagonal-
   dominance step formalized here is the same nonsingularity argument that theorem's proof
   uses, run on the normalized system rather than on B&F's own unnormalized one. SCOPE:
-  does not construct a single global function glued across all
-  pieces and does not prove global `C²` matching of one-sided derivatives at interior
-  knots (left to future work).
+  this entry does not construct a single global function glued across all pieces or prove
+  global `C²` matching at the knots (since proved: `mf-cubic-spline-global-glue`, 2026-12-31).
 
 ### Removable singularities in two stochastic-vol smile models (2026-11-01)
 
@@ -10878,8 +10877,6 @@ One `full` entry in `benchmarks/volatility_smile.json`. Corpus 1691 → 1692.
   convention of the definition.
 - Not proved: that every `C²` piecewise-cubic interpolant with natural ends is a `gluedSpline`, and
   any no-arbitrage property of a spline through a smile.
-
-This closes the scope note of 2026-11-05 on the global function and its `C²` matching.
 
 ### Portfolios that need no model (2026-12-28)
 

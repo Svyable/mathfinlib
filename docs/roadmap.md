@@ -58,9 +58,10 @@ The next rungs, each carried by an open issue; the blueprint's
   with jumps, with σ-martingale laws if the jumps are not locally bounded. A next step is an
   infinite horizon.
 * **Interest rates.** The Heath–Jarrow–Morton drift condition is proved for regular models with one
-  driver, and the CMS convexity adjustment in the linear terminal swap-rate model. The short
-  rate `f(t,t)` has its equation. Next are several drivers, the change from the physical to a
-  pricing measure and the Musiela parametrization ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138);
+  driver, and the CMS convexity adjustment in the linear terminal swap-rate model. The
+  equation of the short rate `f(t,t)` is proved for one driver, coefficients that are absolutely
+  continuous in the maturity and a short rate with continuous paths. Next are several drivers, the
+  change from the physical to a pricing measure and the Musiela parametrization ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138);
   [`hjm-program.md`](hjm-program.md#what-is-open)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves

@@ -546,9 +546,10 @@ private lemma eq_add_integral {g g' : ℝ → ℝ} (hd : ∀ x, HasDerivAt g (g'
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x) (hc.intervalIntegrable _ _)]
   ring
 
-/-- **The model with volatility `σ e^{-κ(u-s)}` has differentiable coefficients**, with
+/-- **The model with volatility `σ e^{-κ(u-s)}`, `κ ≠ 0`, has differentiable coefficients**, with
 `σ'(s,u) = -κ σ e^{-κ(u-s)}` and `α'(s,u) = σ² (2 e^{-2κ(u-s)} - e^{-κ(u-s)})`, for an initial curve
-with continuous derivative. For `σ ≠ 0` the derivative of the volatility is not zero. -/
+with continuous derivative, over continuous Brownian paths. For `σ ≠ 0` the derivative of the
+volatility is not zero. -/
 theorem expVol_exists_hasMaturityDeriv {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ}
     (hf₀ : Continuous f₀) (hf₀' : Continuous f₀')
     (hfd : ∀ T, f₀ T = f₀ 0 + ∫ u in Ioc 0 T, f₀' u ∂timeMeasure) :

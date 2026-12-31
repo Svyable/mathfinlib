@@ -42,9 +42,9 @@ deterministic function of its supplied inputs.
   `ω/(1 − α − β)`, for `α, β ≥ 0` with `α + β < 1`.
 * `archVar_valueAtRisk`: the value-at-risk one day ahead under ARCH(m);
   `archVar_one_eq_garchVar`: ARCH(1) is GARCH(1,1) at `β = 0`.
-* `condVariance_eq_garchVar`: the GJR-GARCH variance without its leverage term is GARCH(1,1), and
-  `integral_condVariance_eq_garchForecast`: its mean under independent standard normal shocks is the
-  multi-step forecast.
+* `condVariance_eq_garchVar`: the GJR-GARCH variance without its leverage term is GARCH(1,1);
+  `integral_condVariance_eq_garchForecast`: without that term, and for independent standard normal
+  shocks, its mean is the multi-step forecast.
 * `exp_garchLogLik`: the exponential of the log-likelihood is the product of the conditional
   Gaussian densities, when the variances on the window are positive.
 * `dotProduct_ewmaCov_mulVec`: the portfolio variance under the EWMA covariance matrix is the
@@ -133,9 +133,10 @@ noncomputable def garchForecast (om al be v : ℝ) : ℕ → ℝ
   | 0 => v
   | n + 1 => om + (al + be) * garchForecast om al be v n
 
-/-- **The multi-step forecast is the mean of the variance.** Let the measurable shocks `ε t` be
-independent and standard normal under the probability measure `P`. When `β₃ = 0` the mean under `P`
-of the variance `GJRGarch.condVariance` at `t` is the `t`-step GARCH(1,1) forecast from `h₁`. -/
+/-- **The multi-step forecast is the mean of the variance without the leverage term.** Let the
+measurable shocks `ε t` be independent and standard normal under the probability measure `P`. When
+`β₃ = 0` the mean under `P` of the variance `GJRGarch.condVariance` at `t` is the `t`-step
+GARCH(1,1) forecast from `h₁`. -/
 theorem integral_condVariance_eq_garchForecast [IsProbabilityMeasure P] (m : GJRGarch)
     (h : m.β₃ = 0) {ε : ℕ → Ω → ℝ} (hε : ∀ t, Measurable (ε t)) (hind : iIndepFun ε P)
     (hlaw : ∀ t, HasLaw (ε t) (gaussianReal 0 1) P) (t : ℕ) :

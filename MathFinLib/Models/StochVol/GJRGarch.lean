@@ -32,9 +32,10 @@ with a rate `r` per period, a unit risk premium `λ` and an initial variance `h�
   `ln (S_{t+1} / S_t) = r − h_{t+1} / 2 + √h_{t+1} ϵ_{t+1}`,
   `h_{t+1} = β₀ + h_t [β₁ + β₂ (ϵ_t − λ)² + β₃ max(0, −ϵ_t + λ)²]`.
 
-The discounted price is a `Q`-martingale up to `n`, so `Q` is a pricing measure of the market. This
-is Duan's locally risk-neutral measure for the model. `Q` depends on the horizon, and equivalence is
-claimed on a finite horizon only.
+The discounted price is a `Q`-martingale up to `n`, so `Q` is a pricing measure of the market whose
+one asset is the discounted price, held constant between integer dates. This is Duan's locally
+risk-neutral measure for the model. `Q` depends on the horizon, and equivalence is claimed on a
+finite horizon only.
 
 Under `Q` the mean variance follows `𝔼[h_{t+1}] = β₀ + φ 𝔼[h_t]` for `1 ≤ t ≤ n`, with
 `φ = β₁ + (β₂ + β₃ N(λ)) (1 + λ²) + β₃ λ n(λ)`, where `N` and `n` are the standard normal
@@ -70,7 +71,8 @@ variance held fixed.
 * `GJRGarch.log_price_succ_div`, `GJRGarch.condVariance_succ`: the return and the variance in the
   shocks `ε_t + λ`.
 * `GJRGarch.isEMM_pricingMeasure`, `GJRGarch.isPricingMeasure_pricingMeasure`: the discounted price
-  is a `Q`-martingale up to the horizon, and `Q` is a pricing measure of the market.
+  is a `Q`-martingale up to the horizon, and `Q` is a pricing measure of the market of that one
+  asset.
 * `GJRGarch.integral_varianceFactor`: the mean of the factor that multiplies `h_t` is `φ`, which is
   nonnegative (`GJRGarch.persistence_nonneg`).
 * `GJRGarch.integrable_condVariance_and_integral`: up to the horizon the variance is `Q`-integrable,
@@ -405,10 +407,10 @@ theorem isEMM_pricingMeasure (n : ℕ) :
         (hint n le_rfl)]
 
 open Contracts.DiscreteMarket in
-/-- **The locally risk-neutral measure prices the market.** Let the measurable shocks be independent
-and standard normal under the probability measure `P`. The locally risk-neutral measure of the
-horizon `n` is a pricing measure up to `n` of the market whose asset is the discounted price, held
-constant between integer dates, with the information of the shocks. -/
+/-- **The locally risk-neutral measure prices the market of the discounted price.** Let the
+measurable shocks be independent and standard normal under the probability measure `P`. The locally
+risk-neutral measure of the horizon `n` is a pricing measure up to `n` of the market whose asset is
+the discounted price, held constant between integer dates, with the information of the shocks. -/
 theorem isPricingMeasure_pricingMeasure (n : ℕ) :
     (toMarket P (incrementFiltration ε hε) (fun _ : Unit ↦ m.discountedPrice S₀ r lam ε) n
       fun _ t _ ↦ m.stronglyMeasurable_discountedPrice hε t).IsPricingMeasure n

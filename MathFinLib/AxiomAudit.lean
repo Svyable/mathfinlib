@@ -6127,7 +6127,9 @@ over the second-maturity forward `fxForward S₁ r δ (T − t₁)`. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.IsRebalancingValue.sub_cpPoolValue_eq
 
-/-- info: 'MathFinLib.DeFi.IsRebalancingValue.hasItoDifferential_holding_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.DeFi.IsRebalancingValue.hasItoDifferential_holding_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
 #guard_msgs in
 #print axioms MathFinLib.DeFi.IsRebalancingValue.hasItoDifferential_holding_sub
 

@@ -75,8 +75,8 @@ where `LVH_t = V(P₀) + x*(P₀) (P_t − P₀) − V(P_t)`. It is stated as th
 * `IsRebalancingValue.poolValue_le`: the loss is not negative for a concave value function.
 * `IsRebalancingValue.hasItoDifferential_holding_sub`: loss-versus-holding less
   loss-versus-rebalancing moves by `(V'(P₀) − V'(P)) dP`.
-* `cpPoolValue_eq_holding_mul`: the loss-versus-holding of the constant-product pool is the
-  impermanent loss on the value of the holding.
+* `cpPoolValue_eq_holding_mul`: the loss-versus-holding of the constant-product pool is minus the
+  impermanent loss times the value of the holding.
 * `IsRebalancingValue.sub_cpPoolValue_eq`: the constant-product pool loses `σ²/8` of its value per
   unit time.
 * `concaveOn_cpPoolValue`: the value of the constant-product pool is concave in the price.
@@ -298,9 +298,9 @@ end Rebalancing
 
 /-- The value of the constant-product pool at the price `P` (Example 3, eq. (19) of the source):
 `2L√P`, with `L ≥ 0` the liquidity of the pool. It is meant for `P > 0`. It stands beside
-`constantProductPayoff`, which is a claim paid at one date and written in the deposits:
-Itô's formula needs the value as a function of the price alone.
-`cpPoolValue_eq_lpPortfolioValue` ties them. -/
+`constantProductPayoff`, a claim in an invariant `k` paid at one date: Itô's formula needs the
+value as a function of the price alone. `cpPoolValue_eq_lpPortfolioValue` ties this value to the
+reserves of a deposit. -/
 noncomputable def cpPoolValue (L : ℝ) : ℝ → ℝ := fun p ↦ 2 * L * Real.sqrt p
 
 /-- The holding of the risky asset in the constant-product pool, `x*(P) = V'(P) = L/√P`: for `L ≥ 0`
@@ -392,20 +392,27 @@ theorem cpPoolHedge_eq_reservesX (x0 y0 P : ℝ) (hx0 : 0 < x0) (hy0 : 0 < y0)
   congr 1
   field_simp [hx0.ne', hy0.ne', hP.ne']
 
-/-- **The loss-versus-holding of the constant-product pool** is its impermanent loss on the value of
-the holding: against keeping the reserves of the price `P₀`, the pool at `P` is worth the holding
-times `1 + impermanentLoss (P/P₀)`. -/
+/-- **The loss-versus-holding of the constant-product pool** is minus its impermanent loss times the
+value of the holding: against keeping the reserves of the price `P₀`, the pool at `P` is worth the
+holding times `1 + impermanentLoss (P/P₀)`. It is `eval_constantProductPayoff_eq_hodl_mul` in the
+price variables of `cpPoolValue`. -/
 theorem cpPoolValue_eq_holding_mul (L : ℝ) {P0 P : ℝ} (h0 : 0 < P0) (hP : 0 < P) :
     cpPoolValue L P = (cpPoolValue L P0 + cpPoolHedge L P0 * (P - P0))
       * (1 + impermanentLoss (P / P0)) := by
   obtain ⟨s, hs, rfl⟩ : ∃ s : ℝ, 0 < s ∧ s ^ 2 = P0 :=
     ⟨Real.sqrt P0, Real.sqrt_pos.2 h0, Real.sq_sqrt h0.le⟩
-  obtain ⟨u, hu, rfl⟩ : ∃ u : ℝ, 0 < u ∧ u ^ 2 = P :=
-    ⟨Real.sqrt P, Real.sqrt_pos.2 hP, Real.sq_sqrt hP.le⟩
-  simp only [cpPoolValue, cpPoolHedge, impermanentLoss, ← div_pow, Real.sqrt_sq hs.le,
-    Real.sqrt_sq hu.le, Real.sqrt_sq (div_pos hu hs).le]
-  have : s ^ 2 + u ^ 2 ≠ 0 := by positivity
-  field_simp
+  -- the deposit of liquidity one at the price `s²`
+  have h := eval_constantProductPayoff_eq_hodl_mul (inv_pos.2 hs) hs (0 : ℝ≥0) (fun _ _ ↦ P) hP
+  simp only [constantProductPayoff, Contracts.Payoff.eval, eval_sqrtObs] at h
+  change 2 * Real.sqrt (s⁻¹ * s) * Real.sqrt P = (s⁻¹ * P + s) * (1 + impermanentLoss (P * s⁻¹ / s))
+    at h
+  rw [inv_mul_cancel₀ hs.ne', Real.sqrt_one, mul_one,
+    show P * s⁻¹ / s = P / s ^ 2 by field_simp] at h
+  have hH : cpPoolValue L (s ^ 2) + cpPoolHedge L (s ^ 2) * (P - s ^ 2) = L * (s⁻¹ * P + s) := by
+    rw [cpPoolValue, cpPoolHedge, Real.sqrt_sq hs.le]
+    field_simp
+    ring
+  rw [hH, mul_assoc, ← h, cpPoolValue]
   ring
 
 /-- **The loss of the constant-product pool** (Lemma 2 at Example 3, eq. (19) of the source):

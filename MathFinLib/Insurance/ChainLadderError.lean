@@ -18,7 +18,7 @@ next development year is proportional to the claims so far, `Var[C (j + 1) | �
 (`IsMackVarianceRow`). The claims are assumed positive, so that the factors can be estimated.
 
 **The first two assumptions make the estimated factors unbiased.** The factor `f̂_j`
-(`chainFactor`) is a ratio of column sums. Its denominator is known from the first `j` columns. By
+(`chainFactor`) is a ratio of column sums. Its denominator is known from the columns up to `j`. By
 independence the other accident years do not change the conditional mean of a claim
 (`IsMackTriangle.condExp_rowsInformation`), so given these columns `f̂_j` has mean `f j`
 (`IsMackTriangle.condExp_chainFactor`). A product of factors of distinct columns has the product of
@@ -38,7 +38,7 @@ squared error of a sum of completed ultimates given `D` has two parts
 
 The second part depends on the unknown factors, and with `f̂` in place of `f` it is zero. Mack's
 standard error estimates it: he writes `∏ f̂_j - ∏ f_j` as a sum with one term per column,
-replaces the square of the term of column `k` by its conditional mean given the first `k` columns
+replaces the square of the term of column `k` by its conditional mean given the columns up to `k`
 and the product of two terms by zero, and puts the estimates in place of the parameters. That
 estimator is not defined here, and nothing is proved about it.
 
@@ -54,21 +54,25 @@ expectation carry the missing integrability as a hypothesis.
 * `chainVarianceFactor n C j`: Mack's estimator `α̂_j²` of the variance parameter.
 * `IsMackVarianceRow P 𝓕 C f α`: Mack's model for one accident year, with the variance assumption.
 * `IsMackTriangle P 𝓕 C f`: Mack's model for independent accident years with positive claims.
-* `rowsInformation`, `triangleInformation 𝓕 n j`: the information in the first `j` columns of the
+* `rowsInformation`, `triangleInformation 𝓕 n j`: the information in the columns up to `j` of the
   triangle; for `j = n`, in the whole observed triangle.
 
 ## Main results
 
 * `IsMackVarianceRow.condVar_eq`: `Var[C N | 𝓕 m]` in closed form.
 * `IsMackTriangle.of_iIndepFun`: the triangle from independent rows of claims.
-* `IsMackTriangle.condExp_chainFactor`: `E[f̂_j | B_j] = f j`, with `B_j` the first `j` columns.
+* `IsMackTriangle.condExp_rowsInformation`: given the known parts of all accident years, the others
+  do not matter for one of them.
+* `IsMackTriangle.condExp_sum_sq`: the errors of different accident years are uncorrelated.
+* `IsMackTriangle.condExp_chainFactor`: `E[f̂_j | B_j] = f j`, with `B_j` the columns up to `j`.
 * `IsMackTriangle.integral_prod_chainFactor`: `E[∏ f̂_j] = ∏ f j` over distinct columns.
 * `IsMackTriangle.integral_chainComplete`: the completed ultimate has the expectation of the
   ultimate.
 * `IsMackTriangle.condLExp_chainFactor_sub_sq`, `IsMackTriangle.condVar_chainFactor`: the
   conditional mean squared error of `f̂_j` given `B_j` is `α j ^ 2` over its denominator.
 * `IsMackTriangle.condExp_chainVarianceFactor`: `E[α̂_j² | B_j] = α j ^ 2` for `j + 1 < n`.
-* `IsMackTriangle.condExp_ultimate`: the conditional mean of an ultimate given the triangle.
+* `IsMackTriangle.condExp_ultimate`, `IsMackTriangle.condExp_sum_ultimate`: the conditional mean of
+  an ultimate, and of a sum of them, given the triangle.
 * `IsMackTriangle.condVar_sum_ultimate`: the process variances of accident years add up.
 * `IsMackTriangle.condLExp_sum_chainComplete_sub_sq`,
   `IsMackTriangle.condExp_sum_chainComplete_sub_sq`: the mean squared error for a set of accident
@@ -106,14 +110,15 @@ noncomputable def chainProcessVariance (f α c : ℕ → ℝ) (N m : ℕ) : ℝ 
 
 /-- Mack's **estimator of the variance parameter** `α_j ^ 2`: the weighted squared deviations of the
 individual development factors `C i (j + 1) / C i j` from `f̂_j`, over the `n - j` rows observed in
-both columns, divided by `n - j - 1`. -/
+both columns, divided by `n - j - 1`. For `j + 1 < n` it is an estimator; otherwise the value `0`
+stands for no estimate. -/
 noncomputable def chainVarianceFactor (n : ℕ) (C : ℕ → ℕ → ℝ) (j : ℕ) : ℝ :=
   (n - j - 1 : ℝ)⁻¹ *
     ∑ i ∈ range (n - j), C i j * (C i (j + 1) / C i j - chainFactor n C j) ^ 2
 
 /-- The completed ultimate is the last observed claim times the factors still to come, for every
 accident year `i ≤ n`; for `i = 0` nothing is to come. -/
-theorem chainComplete_ultimate {n i : ℕ} (C : ℕ → ℕ → ℝ) (hi : i ≤ n) :
+private theorem chainComplete_ultimate {n i : ℕ} (C : ℕ → ℕ → ℝ) (hi : i ≤ n) :
     chainComplete n C i n = C i (n - i) * ∏ j ∈ Ico (n - i) n, chainFactor n C j := by
   rcases Nat.eq_zero_or_pos i with rfl | hi0
   · simp [chainComplete_eq n C 0 n (by omega)]
@@ -121,7 +126,7 @@ theorem chainComplete_ultimate {n i : ℕ} (C : ℕ → ℕ → ℝ) (hi : i ≤
 
 /-- One more development year: the variance so far is carried by `f N ^ 2`, and the year adds
 `α N ^ 2` times the prediction of the claims at its start. -/
-theorem chainProcessVariance_succ (f α c : ℕ → ℝ) {N m : ℕ} (h : m ≤ N) :
+private theorem chainProcessVariance_succ (f α c : ℕ → ℝ) {N m : ℕ} (h : m ≤ N) :
     chainProcessVariance f α c (N + 1) m
       = α N ^ 2 * chainPrediction f c N m + f N ^ 2 * chainProcessVariance f α c N m := by
   have h1 : ∑ k ∈ Ico m N, (∏ j ∈ Ico m k, f j) * α k ^ 2 * ∏ j ∈ Ico (k + 1) (N + 1), f j ^ 2
@@ -157,12 +162,12 @@ theorem IsMackRow.condExp_succ_sub [IsProbabilityMeasure P] (h : IsMackRow P �
 namespace IsMackVarianceRow
 
 /-- The one-year prediction error is square integrable. -/
-theorem memLp_sub (h : IsMackVarianceRow P 𝓕 C f α) (j : ℕ) :
+private theorem memLp_sub (h : IsMackVarianceRow P 𝓕 C f α) (j : ℕ) :
     MemLp (fun ω ↦ C (j + 1) ω - f j * C j ω) 2 P :=
   (h.memLp (j + 1)).sub ((h.memLp j).const_mul (f j))
 
 /-- The conditional mean square of the one-year prediction error is `α j ^ 2 · C j`. -/
-theorem condExp_sub_sq (h : IsMackVarianceRow P 𝓕 C f α) (j : ℕ) :
+private theorem condExp_sub_sq (h : IsMackVarianceRow P 𝓕 C f α) (j : ℕ) :
     P[fun ω ↦ (C (j + 1) ω - f j * C j ω) ^ 2 | 𝓕 j] =ᵐ[P] fun ω ↦ α j ^ 2 * C j ω := by
   refine (condExp_congr_ae ?_).trans (h.condVar_succ j)
   filter_upwards [h.condExp_succ j] with ω h1
@@ -257,7 +262,7 @@ theorem IsMackTriangle.of_iIndepFun {C : ℕ → ℕ → Ω → ℝ} (hC : ∀ i
 def rowsInformation (𝓕 : ℕ → Filtration ℕ mΩ) (n : ℕ) (k : ℕ → ℕ) : MeasurableSpace Ω :=
   ⨆ i ∈ range (n + 1), 𝓕 i (k i)
 
-/-- The **information in the first `j` columns** of the triangle with `n` development periods:
+/-- The **information in the columns up to `j`** of the triangle with `n` development periods:
 accident year `i ≤ n` is known up to development year `min j (n - i)`. It is Mack's `B_j`; for
 `j = n` it is the information in the whole observed triangle, Mack's `D`. -/
 @[instance_reducible]
@@ -366,40 +371,40 @@ theorem condExp_sum_sq [IsProbabilityMeasure P] (h : IsMackTriangle P 𝓕 C f) 
 
 /-! ### The estimated factors -/
 
-/-- A claim of the observed triangle in column `j ≤ c` is known from the first `c` columns. -/
-theorem stronglyMeasurable_claims (h : IsMackTriangle P 𝓕 C f) {i j c : ℕ} (hij : i + j ≤ n)
+/-- A claim of the observed triangle in column `j ≤ c` is known from the columns up to `c`. -/
+private theorem stronglyMeasurable_claims (h : IsMackTriangle P 𝓕 C f) {i j c : ℕ} (hij : i + j ≤ n)
     (hj : j ≤ c) : StronglyMeasurable[triangleInformation 𝓕 n c] (C i j) :=
   ((h.row i).adapted j).mono <| ((𝓕 i).mono (by omega : j ≤ min c (n - i))).trans
     (le_rowsInformation (k := fun i ↦ min c (n - i)) (by omega))
 
-/-- The denominator `S_j` of a development factor is known from the first `j` columns. -/
-theorem stronglyMeasurable_sum (h : IsMackTriangle P 𝓕 C f) (j : ℕ) :
+/-- The denominator `S_j` of a development factor is known from the columns up to `j`. -/
+private theorem stronglyMeasurable_sum (h : IsMackTriangle P 𝓕 C f) (j : ℕ) :
     StronglyMeasurable[triangleInformation 𝓕 n j] fun ω ↦ ∑ i ∈ range (n - j), C i j ω :=
   Finset.stronglyMeasurable_fun_sum _ fun i hi ↦
     h.stronglyMeasurable_claims (by have := mem_range.1 hi; omega) le_rfl
 
-/-- The development factor of column `j` is known from the first `j + 1` columns. -/
-theorem stronglyMeasurable_chainFactor (h : IsMackTriangle P 𝓕 C f) {j c : ℕ} (hj : j < c) :
+/-- The development factor of column `j` is known from the columns up to `c`, for `j < c`. -/
+private theorem stronglyMeasurable_chainFactor (h : IsMackTriangle P 𝓕 C f) {j c : ℕ} (hj : j < c) :
     StronglyMeasurable[triangleInformation 𝓕 n c] fun ω ↦ chainFactor n (C · · ω) j :=
   (Finset.stronglyMeasurable_fun_sum _ fun i hi ↦ h.stronglyMeasurable_claims
       (by have := mem_range.1 hi; omega) hj).div
     ((h.stronglyMeasurable_sum j).mono (triangleInformation_mono hj.le))
 
 /-- The denominator of a development factor is almost surely positive, for `j < n`. -/
-theorem sum_pos (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
+private theorem sum_pos (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
     ∀ᵐ ω ∂P, 0 < ∑ i ∈ range (n - j), C i j ω := by
   filter_upwards [ae_all_iff.2 fun i ↦ h.pos i j] with ω h1
   exact Finset.sum_pos (fun i _ ↦ h1 i) ⟨0, mem_range.2 (by omega)⟩
 
 /-- The estimated development factor is almost surely positive, for `j < n`. -/
-theorem chainFactor_pos (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
+private theorem chainFactor_pos (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
     ∀ᵐ ω ∂P, 0 < chainFactor n (C · · ω) j := by
   filter_upwards [ae_all_iff.2 fun i ↦ h.pos i (j + 1), h.sum_pos hj] with ω h1 h2
   exact div_pos (Finset.sum_pos (fun i _ ↦ h1 i) ⟨0, mem_range.2 (by omega)⟩) h2
 
 /-- The estimated factor misses the model's by the sum of the one-year prediction errors over the
 denominator. -/
-theorem chainFactor_sub (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
+private theorem chainFactor_sub (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
     ∀ᵐ ω ∂P, chainFactor n (C · · ω) j - f j
       = (∑ i ∈ range (n - j), C i j ω)⁻¹
         * ∑ i ∈ range (n - j), (C i (j + 1) ω - f j * C i j ω) := by
@@ -408,7 +413,7 @@ theorem chainFactor_sub (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
   field_simp
 
 /-- The completed ultimate of an accident year is known from the observed triangle. -/
-theorem stronglyMeasurable_chainComplete (h : IsMackTriangle P 𝓕 C f) (i : ℕ) (hi : i ≤ n) :
+private theorem stronglyMeasurable_chainComplete (h : IsMackTriangle P 𝓕 C f) (i : ℕ) (hi : i ≤ n) :
     StronglyMeasurable[triangleInformation 𝓕 n n] fun ω ↦ chainComplete n (C · · ω) i n := by
   simp only [chainComplete_ultimate _ hi]
   exact (h.stronglyMeasurable_claims (by omega) (Nat.sub_le n i)).mul
@@ -417,9 +422,9 @@ theorem stronglyMeasurable_chainComplete (h : IsMackTriangle P 𝓕 C f) (i : �
 
 variable [IsProbabilityMeasure P]
 
-/-- **One column ahead**: given the first `j` columns, the claims of an accident year observed at
+/-- **One column ahead**: given the columns up to `j`, the claims of an accident year observed at
 `j + 1` have conditional mean `f j · C i j`. -/
-theorem condExp_claims_succ (h : IsMackTriangle P 𝓕 C f) {i j : ℕ} (hij : i + j < n) :
+private theorem condExp_claims_succ (h : IsMackTriangle P 𝓕 C f) {i j : ℕ} (hij : i + j < n) :
     P[C i (j + 1) | triangleInformation 𝓕 n j] =ᵐ[P] fun ω ↦ f j * C i j ω := by
   have h1 := h.condExp_rowsInformation (n := n) (by omega : i ≤ n) (fun i ↦ min j (n - i))
     (((h.row i).adapted (j + 1)).mono (le_iSup (fun j ↦ 𝓕 i j) (j + 1)))
@@ -427,8 +432,8 @@ theorem condExp_claims_succ (h : IsMackTriangle P 𝓕 C f) {i j : ℕ} (hij : i
   rw [min_eq_left (by omega : j ≤ n - i)] at h1
   exact h1.trans ((h.row i).condExp_succ j)
 
-/-- Given the first `j` columns, the numerator of `f̂_j` has conditional mean `f j · S_j`. -/
-theorem condExp_sum_succ (h : IsMackTriangle P 𝓕 C f) (j : ℕ) :
+/-- Given the columns up to `j`, the numerator of `f̂_j` has conditional mean `f j · S_j`. -/
+private theorem condExp_sum_succ (h : IsMackTriangle P 𝓕 C f) (j : ℕ) :
     P[fun ω ↦ ∑ i ∈ range (n - j), C i (j + 1) ω | triangleInformation 𝓕 n j]
       =ᵐ[P] fun ω ↦ f j * ∑ i ∈ range (n - j), C i j ω := by
   have h1 := condExp_finsetSum (μ := P) (s := range (n - j)) (f := fun i ↦ C i (j + 1))
@@ -444,11 +449,11 @@ theorem condExp_sum_succ (h : IsMackTriangle P 𝓕 C f) (j : ℕ) :
   rw [e1, Finset.sum_apply, mul_sum]
   exact sum_congr rfl e2
 
-/-- For `j < n` and a nonnegative integrable `R` known from the first `j` columns, the product of
+/-- For `j < n` and a nonnegative integrable `R` known from the columns up to `j`, the product of
 `R` and the estimated factor `f̂_j` is integrable, with conditional mean `R · f j` given these
 columns. -/
-theorem integrable_mul_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) {R : Ω → ℝ}
-    (hR : StronglyMeasurable[triangleInformation 𝓕 n j] R) (hR0 : 0 ≤ᵐ[P] R)
+private theorem integrable_mul_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n)
+    {R : Ω → ℝ} (hR : StronglyMeasurable[triangleInformation 𝓕 n j] R) (hR0 : 0 ≤ᵐ[P] R)
     (hRi : Integrable R P) :
     Integrable (fun ω ↦ R ω * chainFactor n (C · · ω) j) P ∧
       P[fun ω ↦ R ω * chainFactor n (C · · ω) j | triangleInformation 𝓕 n j]
@@ -477,7 +482,7 @@ theorem integrable_mul_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj
   rw [hR']
   exact ⟨hi, (condExp_mul_of_stronglyMeasurable_left ham hi hNi).trans hE⟩
 
-/-- **The chain-ladder factors are unbiased** (Mack): given the first `j` columns of the triangle,
+/-- **The chain-ladder factors are unbiased** (Mack): given the columns up to `j` of the triangle,
 the estimated development factor `f̂_j` has conditional mean `f j`, for `j < n`. The variance
 assumption is not used. -/
 theorem condExp_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < n) :
@@ -485,10 +490,10 @@ theorem condExp_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < 
   simpa using (h.integrable_mul_chainFactor hj (R := fun _ ↦ 1) stronglyMeasurable_const
     (.of_forall fun _ ↦ zero_le_one) (integrable_const 1)).2
 
-/-- **Known claims times later factors**: for a nonnegative integrable `R` known from the first `m`
-columns and a finite set `s` of columns `j` with `m ≤ j < n`, the product of `R` and the estimated
+/-- **Known claims times later factors**: for a nonnegative integrable `R` known from the columns
+up to `m` and a finite set `s` of columns `j` with `m ≤ j < n`, the product of `R` and the estimated
 factors of `s` is integrable, with expectation `E[R] · ∏ j ∈ s, f j`. -/
-theorem integral_mul_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) {m : ℕ} {R : Ω → ℝ}
+private theorem integral_mul_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) {m : ℕ} {R : Ω → ℝ}
     (hR : StronglyMeasurable[triangleInformation 𝓕 n m] R) (hR0 : 0 ≤ᵐ[P] R) (hRi : Integrable R P)
     (s : Finset ℕ) (hs : ∀ j ∈ s, m ≤ j ∧ j < n) :
     Integrable (fun ω ↦ R ω * ∏ j ∈ s, chainFactor n (C · · ω) j) P ∧
@@ -545,10 +550,10 @@ section Variance
 variable (h : IsMackTriangle P 𝓕 C f) (hv : ∀ i, IsMackVarianceRow P (𝓕 i) (C i) f α)
 include h hv
 
-/-- Under the variance assumption and given the first `j` columns, the one-year prediction errors of
+/-- Under the variance assumption and given the columns up to `j`, the one-year prediction errors of
 the accident years observed at `j + 1` have total conditional mean square `α j ^ 2` times the
 denominator `S_j`. -/
-theorem condExp_sum_sub_sq (j : ℕ) :
+private theorem condExp_sum_sub_sq (j : ℕ) :
     P[fun ω ↦ (∑ i ∈ range (n - j), (C i (j + 1) ω - f j * C i j ω)) ^ 2 |
         triangleInformation 𝓕 n j]
       =ᵐ[P] fun ω ↦ α j ^ 2 * ∑ i ∈ range (n - j), C i j ω := by
@@ -569,7 +574,7 @@ theorem condExp_sum_sub_sq (j : ℕ) :
   exact h2 i
 
 /-- **The error of an estimated factor** (Mack): under the variance assumption, for `j < n` and
-given the first `j` columns, the conditional mean square of `f̂_j - f_j` is `α j ^ 2 / S_j`, with
+given the columns up to `j`, the conditional mean square of `f̂_j - f_j` is `α j ^ 2 / S_j`, with
 `S_j` the denominator of `f̂_j`. The left side is the conditional expectation of a nonnegative
 variable, which exists without an integrability condition. -/
 theorem condLExp_chainFactor_sub_sq {j : ℕ} (hj : j < n) :
@@ -593,7 +598,7 @@ theorem condLExp_chainFactor_sub_sq {j : ℕ} (hj : j < n) :
   field_simp
 
 /-- **The variance of an estimated factor** (Mack): under the variance assumption, for `j < n` and
-given the first `j` columns, `f̂_j` has conditional variance `α j ^ 2 / S_j`, if the reciprocal of
+given the columns up to `j`, `f̂_j` has conditional variance `α j ^ 2 / S_j`, if the reciprocal of
 its denominator `S_j` is integrable. -/
 theorem condVar_chainFactor {j : ℕ} (hj : j < n)
     (hS : Integrable (fun ω ↦ (∑ i ∈ range (n - j), C i j ω)⁻¹) P) :
@@ -622,7 +627,7 @@ theorem condVar_chainFactor {j : ℕ} (hj : j < n)
   exact (ENNReal.ofReal_eq_ofReal_iff e4 (by positivity)).1 (e3.symm.trans e2)
 
 /-- **The variance parameter is estimated without bias** (Mack): under the variance assumption, for
-`j + 1 < n` and given the first `j` columns, `α̂_j²` has conditional mean `α j ^ 2`. -/
+`j + 1 < n` and given the columns up to `j`, `α̂_j²` has conditional mean `α j ^ 2`. -/
 theorem condExp_chainVarianceFactor {j : ℕ} (hj : j + 1 < n) :
     P[fun ω ↦ chainVarianceFactor n (C · · ω) j | triangleInformation 𝓕 n j]
       =ᵐ[P] fun _ ↦ α j ^ 2 := by

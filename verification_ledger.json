@@ -9761,6 +9761,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-calibrated-drift-unique": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "commodities.json",
+      "build_hash": "bf82a2fb5fed8ab24ad18cd50d39a43ebec3af20bf3e29de57f52cc59467d9f1",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "ed5b0607550da8c7dd66e1fc860a7b2447298ca3c1bea26cb7ec5a4d41b3f8d8",
+      "date": "2026-12-31",
+      "dependencies": "a7f819e374c6097b565bb6df2d03ff118b3e3eac78dbb0b61a597695df62043c",
+      "elapsed_s": 4.125976841000011,
+      "id": "mf-calibrated-drift-unique",
+      "input_hash": "05ad6393cf62c6f2e81e4545eea7d2aa24823ab89b70f1f0cb351708c0c9a390",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "d373cfe3864f0ca675b642c173116f77cac921e0abb701d5dcc8330297e182da",
+      "schema": 2,
+      "snippet": "78471c4f2060573373b388e9b5494564e0b90dd46a585d383a6606fffc2bfa19",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "e8b3afb34c81be6b85e20e9bb6cb3113b3f37576",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-calibrated-semistatic-no-arbitrage": {
       "audit": {
         "anonymous": 0,
@@ -27524,21 +27552,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "commodities.json",
-      "build_hash": "2be343498915a30c73e5e8fe9407c8988ad902c012210e47e3af87a041b7f675",
+      "build_hash": "70800082cca6097df7b293cd4701423c7a6a01e741a15bbfafb9c7861ff68cac",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "b659028bc8c2cf836655fcf194c0f977d135cf4d34f8bb49ad2c080572cb900e",
-      "date": "2026-12-29",
-      "dependencies": "a84a83419b96ba7ebfa413f14ebf146b507ed6d84dc58a3d060d943b7431cb03",
-      "elapsed_s": 2.521319285000004,
+      "compiled_hash": "ed5b0607550da8c7dd66e1fc860a7b2447298ca3c1bea26cb7ec5a4d41b3f8d8",
+      "date": "2026-12-31",
+      "dependencies": "a7f819e374c6097b565bb6df2d03ff118b3e3eac78dbb0b61a597695df62043c",
+      "elapsed_s": 2.1706385590000536,
       "id": "mf-log-price-futures-calibration",
-      "input_hash": "85a7e09577460c2bd5029b1bafbdbaa711232e8a3a97b8e59763dcb5b716c9cb",
+      "input_hash": "b6098d0c726ddeab3ebd5add7c4488bc2097cfecd179bd1bd88c25ecac22810c",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "6ea2933f57cf423aac4af3c58bddeea5ea7106c38bd8b589d2ee2ab698480df5",
+      "receipt_hash": "cf2f12092ef6a83ad51e298a1547d81450c3ed3ecdfaaa74124dd95cf6ca71c5",
       "schema": 2,
       "snippet": "9c0018b1a435f6700040a126c2329fb25b21d41baee6b3a2fa0c45476b532e84",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verified_at_commit": "e8b3afb34c81be6b85e20e9bb6cb3113b3f37576",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-longstaff-schwartz-empirical": {

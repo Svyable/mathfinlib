@@ -186,14 +186,14 @@ theorem expected_roundTrip_cost (G : ℝ → ℝ) (t x : Fin n → ℝ) (S₀ : 
 
 /-! ### The exponential kernel is positive semidefinite -/
 
-/-- The quadratic form of the exponential kernel over a finite set of times is nonnegative. The
-proof peels off the latest time `m`: with `p` the latest of the others and
-`a = exp (-ρ (t m - t p)) ≤ 1`, the Markov property `K m i = a · K p i` shows that the form is
-that of the remaining times with the trade at `m` folded into `p` (as `a x m`), plus
-`(1 - a²) (x m)²`. -/
-theorem sum_exp_quadForm_nonneg {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 ≤ ρ) (t : ι → ℝ) :
+/-- The quadratic form of the exponential kernel is nonnegative, and strictly positive for
+a nonzero schedule when decay is positive and times are distinct. Peel off the latest time
+`m` and fold its trade into the preceding time `p` with factor `a = exp (-ρ (t m - t p))`.
+The term left over is `(1 - a²) (x m)²`. -/
+theorem sum_exp_quadForm_bounds {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 ≤ ρ) (t : ι → ℝ) :
     ∀ (k : ℕ) (s : Finset ι), s.card = k → ∀ x : ι → ℝ,
-      0 ≤ ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) := by
+      let q := ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|)
+      0 ≤ q ∧ (0 < ρ → Function.Injective t → (∃ i ∈ s, x i ≠ 0) → 0 < q) := by
   intro k
   induction k with
   | zero => intro s hs x; simp [card_eq_zero.1 hs]
@@ -201,13 +201,18 @@ theorem sum_exp_quadForm_nonneg {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 
     intro s hs x
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · obtain ⟨a, rfl⟩ := card_eq_one.1 hs
-      simpa using mul_self_nonneg (x a)
+      simp only [sum_singleton, sub_self, abs_zero, mul_zero, exp_zero, mul_one]
+      refine ⟨mul_self_nonneg (x a), fun _ _ ↦ ?_⟩
+      rintro ⟨i, hi, hne⟩
+      rw [mem_singleton.1 hi] at hne
+      exact mul_self_pos.mpr hne
     obtain ⟨m, hm, hmax⟩ := exists_max_image s t (card_pos.1 (by omega))
     have hs' : (s.erase m).card = k := by simp [card_erase_of_mem hm, hs]
     obtain ⟨p, hp, hpmax⟩ := exists_max_image (s.erase m) t (card_pos.1 (by omega))
     have hpm : t p ≤ t m := hmax p (mem_of_mem_erase hp)
     set a := exp (-ρ * (t m - t p)) with ha
-    have ha1 : a ≤ 1 := exp_le_one_iff.2 (by nlinarith [mul_nonneg hρ (sub_nonneg.2 hpm)])
+    have ha1 : a ≤ 1 :=
+      exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hρ) (sub_nonneg.2 hpm))
     have ha0 : 0 ≤ a := (exp_pos _).le
     -- the Markov property of the kernel against the latest time
     have hmk (i : ι) (hi : i ∈ s.erase m) :
@@ -266,13 +271,37 @@ theorem sum_exp_quadForm_nonneg {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 
             exp (-ρ * |t i - t j|) := by ring
       simp only [hexp, sum_add_distrib, e1, e2, e3]
       ring
-    have key : 0 ≤ ∑ i ∈ s.erase m, ∑ j ∈ s.erase m,
-          (x i + if i = p then a * x m else 0) * (x j + if j = p then a * x m else 0) *
-            exp (-ρ * |t i - t j|) :=
-      ih (s.erase m) hs' (fun i ↦ x i + if i = p then a * x m else 0)
-    rw [hfold] at key
-    rw [hsplit]
-    nlinarith [mul_nonneg (sq_nonneg (x m)) (sub_nonneg.2 (by nlinarith : a ^ 2 ≤ 1))]
+    let y (i : ι) := x i + if i = p then a * x m else 0
+    have hform : ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) =
+        (∑ i ∈ s.erase m, ∑ j ∈ s.erase m, y i * y j * exp (-ρ * |t i - t j|)) +
+          (1 - a ^ 2) * x m ^ 2 := by
+      dsimp only [y]
+      rw [hsplit]
+      linear_combination hfold.symm
+    have hrec := ih (s.erase m) hs' y
+    have hd : 0 ≤ (1 - a ^ 2) * x m ^ 2 := mul_nonneg
+      (by nlinarith only [mul_nonneg (sub_nonneg.2 ha1) (add_nonneg zero_le_one ha0)]) (sq_nonneg _)
+    dsimp only
+    rw [hform]
+    refine ⟨add_nonneg hrec.1 hd, fun hρ' ht ⟨i, hi, hxi⟩ ↦ ?_⟩
+    by_cases hm0 : x m = 0
+    · have him : i ≠ m := fun h ↦ hxi (h.symm ▸ hm0)
+      have hy : y i ≠ 0 := by simpa [y, hm0] using hxi
+      exact add_pos_of_pos_of_nonneg (hrec.2 hρ' ht ⟨i, mem_erase.2 ⟨him, hi⟩, hy⟩) hd
+    · have hpm' : t p < t m := lt_of_le_of_ne hpm fun he ↦ (mem_erase.1 hp).1 (ht he)
+      have ha' : a < 1 := by
+        rw [ha, exp_lt_one_iff]
+        exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr hρ') (sub_pos.2 hpm')
+      have hd' : 0 < (1 - a ^ 2) * x m ^ 2 := mul_pos
+        (by nlinarith only [mul_pos (sub_pos.2 ha') (add_pos_of_pos_of_nonneg zero_lt_one ha0)])
+        (by rw [pow_two]; exact mul_self_pos.mpr hm0)
+      exact add_pos_of_nonneg_of_pos hrec.1 hd'
+
+/-- The exponential quadratic form is nonnegative, even with repeated times or zero decay. -/
+theorem sum_exp_quadForm_nonneg {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 ≤ ρ) (t : ι → ℝ) :
+    ∀ (k : ℕ) (s : Finset ι), s.card = k → ∀ x : ι → ℝ,
+      0 ≤ ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) :=
+  fun k s hs x ↦ (sum_exp_quadForm_bounds hρ t k s hs x).1
 
 /-- **The exponential propagator is positive semidefinite**: for `ρ ≥ 0` the matrix
 `exp (-ρ |tᵢ - tⱼ|)` of any finitely many times is `Matrix.PosSemidef` (the covariance of a

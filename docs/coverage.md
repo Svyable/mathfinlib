@@ -190,6 +190,16 @@ motion of any filtration (`_filtered`); the natural-filtration statements are th
 Limits: one Brownian factor drives every rate (correlation one), the filtration contains the null
 sets at time zero, and no bank account or spot measure is built.
 
+## Continuous-time WACC valuation
+
+[`gbmValue_wacc_from_gains`](../MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean)
+values a levered firm at a fixed date by discounting expected unlevered cash flows
+and a common liquidation payment. The unlevered value follows a geometric Brownian
+motion with constant coefficients. The theorem assumes a common equivalent martingale
+measure for discounted gains, the payment identities and the conditional integration
+and regularity conditions described in the [model](../MathFinLib/Pricing/DCF/Continuous/README.md).
+It does not construct a levered price process or prove a simultaneous process identity.
+
 ## Infinite-horizon valuation and market-value financing
 
 Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing
@@ -286,6 +296,17 @@ example](../MathFinLibExamples/Applications/ExponentialClaimsRuin.lean) finds
 `ψ(u) = ρ e^{−(β − λ/c)u}`, sums the geometric series of exponential variables and shows that
 Cramér's approximation is then exact.
 
+## Novikov density martingale
+
+[`gir-thm-9.1.7`](../benchmarks/girsanov_finance.json) is now `full`.
+[`novikovDensity_condExp_ae_eq`](../MathFinLib/Probability/Brownian/Girsanov/NovikovDensityMartingale.lean)
+proves `E[Z_t | ℱ_s] = Z_s` almost surely for each deterministic pair `s ≤ t ≤ T`.
+The drift is predictable for the filtration relative to which the driver is pre-Brownian,
+with almost surely finite energy and Novikov’s condition at T. The result advances
+[#40](https://github.com/formal-applied-math/mathfinlib/issues/40).
+The [binary payoff example](../MathFinLibExamples/Applications/NovikovDigital.lean)
+uses the natural Brownian filtration to evaluate the same event at two density dates.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -293,7 +314,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
-| `gir-thm-9.1.7` | Prove the density process is a martingale under Novikov's condition (#40). Unit mass at the horizon and the shifted driver's law are available. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
 | `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |
@@ -687,9 +707,38 @@ The `full` entry `mf-calibrated-drift-unique` in `benchmarks/commodities.json` a
 `eqOn_levelTheta_of_expectedSpot_eq` to
 `MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve `L` and
 positive mean-reversion speed, a continuous drift whose log spot, started at `L 0`, has expected
-spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpus moves from 1686 to
-1687 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
+spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpus moves from 1690 to
+1691 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
 or about identifying the speed and volatility from the curve.
+
+### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
+
+One `full` entry, `mf-obizhaeva-wang-schedule`, in
+`MathFinLib/Markets/Execution/ObizhaevaWang.lean`.
+
+For the decay kernel `G(s) = exp(-ρ s)` and the `N + 1` equally spaced times of `[0, T]`
+(`uniformGrid`, injective whenever `T ≠ 0`), the Obizhaeva-Wang schedule for total volume `x` —
+the block `x / ((N - 1) * (1 - a) + 2)` at the first and the last time and `(1 - a)` times that
+block at each other time, `a = exp(-ρ * T / N)` (`owSchedule`) — is proved to trade exactly `x`
+(`owSchedule_sum`), to have stationary marginal costs: every propagator quadratic row is the
+common level `x * (1 + a) / D` (`owSchedule_mulVec_propagatorMatrix_const`), and to minimise the
+impact cost (`owSchedule_isMinOn`), with the minimiser unique
+(`existsUnique_owSchedule_isMinOn_impactCost`). The exponential propagator matrix at distinct
+trading times is positive definite (`posDef_propagatorMatrix_exp`), which also makes the
+library's `existsUnique_isMinOn_add_impactCost` apply to the exponential kernel. The discrete
+Obizhaeva-Wang blocks agree with the printed form of Alfonsi–Fruth–Schied, Corollary 6.1
+(arXiv:0708.1756; the `N = 1` boundary is the half-half split). The minimality proof combines
+the stationary gap (`add_impactCost_sub_eq_quadratic_of_stationary`) with positivity of the
+exponential quadratic form (`sum_exp_quadForm_pos`), obtained from the same fold as
+nonnegativity.
+
+Not proved: the continuous-time half of the Obizhaeva–Wang result (among signed measures on
+`[0, T]` the unique minimiser trades `x / (ρ T + 2)` at the ends and at the constant rate
+`ρ x / (ρ T + 2)` in between); the general-kernel statements behind
+`thm:transient-impact-optimal` and the convexity route (`#176`) remain open, and the blueprint
+node `thm:obizhaeva-wang` stays on the frontier with this entry added to its core list. The OW
+citation locator (Prop. 1) follows Alfonsi–Fruth–Schied's own reference to the paper; the
+verified printed source here is their Corollary 6.1.
 
 ### Arrow's deductible optimal in convex order (2026-12-29)
 
@@ -4347,9 +4396,8 @@ of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléan
 integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
 `Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
 the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
-`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`
-(since proved: `isBrownianReal_of_novikov`); the
-price is the exponential of the drift-corrected process, not the solution of an SDE with drift
+`N(0, t)` law of `B^θ_t`. See `novikovDensity_condExp_ae_eq` for the density and
+`isBrownianReal_of_novikov` for path continuity of `B^θ`. The price is the exponential of the drift-corrected process, not the solution of an SDE with drift
 `r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
 
 ### Girsanov's theorem under Novikov's condition (2026-12-10)
@@ -4373,7 +4421,7 @@ surely, and bounded continuous functions of the increments pass to the limit
 `IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
 `isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
 
-Not proved: that `t ↦ Z_t` is a martingale; progressive `θ` that is not predictable. Path continuity
+The density identity is `novikovDensity_condExp_ae_eq`. The drift must be predictable. Path continuity
 of `B^θ`, for `B` with almost surely continuous paths, is `isBrownianReal_of_novikov`. Novikov's
 condition is at the single horizon `T`. The truncation limit uses the bounded exponential-martingale
 identity; the public bounded theorems of `GirsanovFiltered` are now instances of the Novikov ones.
@@ -4973,9 +5021,27 @@ mathematics (`docs/sources.md`).
   `thm:compound-poisson-wald`. Mean only; positive integer claims only.
 
 Not proved: the life-table layer of general `lₓ, eₓ` tables (issue #117); for Panjer, claim sizes
-with `f(0) > 0` (a separate argument), and the binomial and negative binomial instances of the
-`(a,b,0)` class (only Poisson is proved). The Panjer statements take a measurable count and
+with `f(0) > 0` (a separate argument). The laws of the `(a,b,0)` class are in the next section. The
+Panjer statements take a measurable count and
 measurable claims in `ℕ` almost surely. The curtate results assume a lifetime without atoms.
+
+### The laws of the `(a, b, 0)` class (2026-12-27)
+
+Two `full` entries, in `MathFinLib/Probability/Laws/SundtJewell.lean`, by Amadeo Rodríguez Ribas.
+The relation `IsAB0` moved there from `PanjerRecursion.lean`.
+
+* `mf-sundt-jewell`, node `thm:sundt-jewell`, tagged on `MathFinLib.isAB0_iff`: a probability mass
+  function on `ℕ` satisfies `pₙ = (a + b/n) pₙ₋₁` exactly if it is the point mass at `0`
+  (`a + b = 0`), Poisson (`a = 0 < b`), negative binomial (`0 < a < 1`, `a + b > 0`) or binomial
+  (`a < 0`, `b = -a (m + 1)`, `m ≥ 1`), with the parameters in terms of `(a, b)`. The Poisson and
+  binomial laws are Mathlib's measures; the negative binomial law with a real shape is the mass
+  function `negBinomialMass`.
+* `mf-negative-binomial-poisson-gamma-pgf`, node `thm:negative-binomial-poisson-gamma-pgf`, tagged on
+  `MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture`: `∑ₙ pₙ zⁿ` for the negative binomial mass
+  function is the generating function of the Poisson–Gamma mixture for `|β z / (1 + β)| < 1`.
+
+Not proved: that the mixed law itself, as a measure, has the mass function `negBinomialMass` (only
+the generating functions are identified), and the `(a, b, 1)` and higher classes.
 
 ### The aggregate claims' mean and variance (2026-12-02)
 

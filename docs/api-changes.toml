@@ -100,3 +100,9 @@ name = "MathFinLib.isAB0_poissonMeasure"
 before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
 after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
 reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.Btheta_isBrownianOn_predictable"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta", "axiom", "6415164665459977437", "umbrella"]
+after = []
+reason = "Its conclusion did not depend on the approximating sequence `V`. Call `Btheta_isBrownianOn_predictable_of_bdd` with the same arguments, omitting `V` and `hV`."

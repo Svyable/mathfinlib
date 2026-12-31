@@ -53,7 +53,7 @@ adapted because `θ` is predictable. It is stopped at `T`, where the density sto
 * `Btheta_isBrownianOn_predictable_of_bdd`: for a bounded predictable `θ` and `T`, `B^θ`
   is `IsBrownianOn` `[0, T]` under `Q = μ.withDensity Z_T`; path continuity is not stated.
 * `isExpQMartingale_BthetaPredictable`: the exponential-martingale data for `B^θ` under `Q`,
-  given such an approximating sequence.
+  given a sequence of simple processes approximating `θ̂` in `L²`.
 * `integral_ZTpred_eq_one`, `isProbabilityMeasure_predGirsanov`: `∫ Z_T = 1`, and `Q` is a
   probability measure, given such an approximating sequence.
 * `ZTpred_ae_eq_contDoleansExp_itoIntPred`: `ZTpred` is the Doléans density of `θ` itself, a.e.

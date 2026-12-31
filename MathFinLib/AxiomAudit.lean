@@ -6926,6 +6926,11 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.girsanov_of_novikov
 
+/-- info: 'MathFinLib.novikovDensity_condExp_ae_eq' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.novikovDensity_condExp_ae_eq
+
 /-- info: 'MathFinLib.discounted_isEMM_of_novikov' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7168,6 +7173,28 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_compoundSum_panjer
 
+/-! ### The laws of the `(a, b, 0)` class (#665)
+
+`isAB0_iff` is the Sundt–Jewell theorem: a probability mass function in the class is the point mass
+at `0`, a Poisson, a negative binomial or a binomial law. The negative binomial mass function has
+the generating function of the Poisson–Gamma mixture. -/
+
+/-- info: 'MathFinLib.IsAB0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsAB0
+
+/-- info: 'MathFinLib.isAB0_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isAB0_iff
+
+/-- info: 'MathFinLib.negBinomialMass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.negBinomialMass
+
+/-- info: 'MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
+
 /-! ### Ergodicity of a finite chain, the reflected OU law, the error function, the
 multi-asset FTAP, the model-free variance strip and Lee's moment formula
 (#21, #702, #18, #313, #103, #17) -/
@@ -7230,6 +7257,31 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
+
+/-- info: 'MathFinLib.Propagator.posDef_propagatorMatrix_exp' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.posDef_propagatorMatrix_exp
+
+/-- info: 'MathFinLib.Propagator.owSchedule_sum' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.owSchedule_sum
+
+/-- info: 'MathFinLib.Propagator.owSchedule_mulVec_propagatorMatrix_const' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.owSchedule_mulVec_propagatorMatrix_const
+
+/-- info: 'MathFinLib.Propagator.owSchedule_isMinOn' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.owSchedule_isMinOn
+
+/-- info: 'MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
 /-- info: 'MathFinLib.lagrangian_FOC_of_variance_isMin' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
@@ -7666,6 +7718,11 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.DCF.milesEzzell_from_unlevered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.milesEzzell_from_unlevered
+
+/-- info: 'MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains
 
 /-- info: 'MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral_of_integrable'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/

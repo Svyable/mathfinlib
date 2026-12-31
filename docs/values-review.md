@@ -139,6 +139,21 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1648, modules 1964 — continuous-time WACC valuation
+
+The three DCF reviews of the integration draft covered six modules and one
+benchmark. These counts add only that scope to the preceding review. The
+reviews identified implicit regularity requirements and the absence of a
+worked application. The revised theorem derives the unlevered conditional
+means, states the remaining conditional integration assumptions, and
+retains the liquidation payment. The named application `value_of_equal_rates`
+uses the valuation formula as an input and derives the linear multiple.
+
+Two further questions remain outside this contribution, in order of priority.
+First, construct a nondegenerate joint market satisfying the common gains
+and regularity hypotheses. Second, identify conditions under which the
+fixed-date value ratio holds simultaneously at all dates.
+
 ## 2026-12-28 — corpus 1647, modules 1958 — traded positions connect valuation, choice and risk
 
 Three independent readers reviewed work outside their own developments. The review traced
@@ -5756,3 +5771,24 @@ of the verified financing budget alone.
    genuine consumption beyond a finite prefix without a separating law. [#1166]
 2. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
    feeds and multi-date obligations. [#1112]
+
+## 2026-12-31 — corpus 1690, modules 2070 — continuous valuation, count laws and grid execution
+
+Two independent readers matched the four contributions to their source statements, shared
+objects, and worked clients.
+
+- **Mathematics and scope.** The WACC statement uses a supplied common pricing law for
+  discounted gains and explicit conditional integrability hypotheses. Predictable Novikov
+  identifies the density at deterministic pairs of dates; it neither chooses a path
+  modification nor proves a stopping-time statement.
+- **Coherence and first principles.** The count classification separates normalization
+  from the recurrence and uses Mathlib's Poisson and binomial laws. The one negative
+  binomial mass drives both the Panjer client and the Poisson–Gamma generating function.
+- **Economy and architecture.** The execution proof uses the common propagator objective,
+  exponential positive-definite kernel and stationary-gap machinery. Its corpus proof
+  now states feasibility, equal marginal costs and uniqueness of the named schedule
+  together. It does not claim a solution over continuous signed measures.
+- **Idiomatic use and clarity.** The funded DCF client preserves its common-measure premise;
+  the triggered Novikov client computes a binary expected payoff under the tilt, not a
+  replication price. The count client evaluates the PGF from the classified count at
+  `1/2`; the execution client obtains the unique three-trade schedule from the grid theorem.

@@ -55,6 +55,32 @@
       }
     },
     {
+      "id": "mf-obizhaeva-wang-schedule",
+      "name": "The Obizhaeva-Wang execution schedule under exponential resilience (discrete)",
+      "description": "For positive resilience and horizon and at least one grid interval, the explicit Obizhaeva-Wang schedule trades exactly the target volume, has equal marginal costs on all equally spaced dates, and uniquely minimizes exponential propagator impact cost among signed schedules of that volume.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.ObizhaevaWang\n\nopen Matrix Finset MathFinLib.Propagator\n\ntheorem obizhaeva_wang_unique_optimum {ρ T x : ℝ} {N : ℕ} (hρ : 0 < ρ) (hT : 0 < T)\n    (hN : 1 ≤ N) :\n    let a := Real.exp (-ρ * T / N)\n    let D : ℝ := (N - 1 : ℕ) * (1 - a) + 2\n    let G := fun s : ℝ ↦ Real.exp (-ρ * s)\n    let t := uniformGrid T N\n    let w := owSchedule ρ T x N\n    let A : Set (Fin (N + 1) → ℝ) := {y | ∑ i, y i = x}\n    (∑ i, w i = x) ∧\n      (∀ i, (propagatorMatrix G t *ᵥ w) i = x * (1 + a) / D) ∧\n      IsMinOn (impactCost G t) A w ∧\n      (∀ y ∈ A, IsMinOn (impactCost G t) A y → y = w) := by\n  dsimp only\n  have hs := owSchedule_sum ρ T x hρ hT hN\n  have hm := owSchedule_isMinOn (x := x) hρ hT hN\n  refine ⟨hs, owSchedule_mulVec_propagatorMatrix_const ρ T x hρ hT hN, hm, ?_⟩\n  intro v hv hmin\n  obtain ⟨u, -, hu⟩ := existsUnique_owSchedule_isMinOn_impactCost (x := x) hρ hT hN\n  exact (hu v ⟨hv, hmin⟩).trans (hu _ ⟨hs, hm⟩).symm\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. A. Obizhaeva and J. Wang, Optimal trading strategy and supply/demand dynamics (Journal of Financial Markets 2013); A. Alfonsi, A. Fruth and A. Schied, Optimal execution strategies in limit order books with general shape functions (Quantitative Finance 2010)",
+        "citations": [
+          {
+            "key": "ObizhaevaWang2013",
+            "locator": "Prop. 1"
+          },
+          {
+            "key": "AlfonsiFruthSchied2010",
+            "locator": "Cor. 6.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the discrete-time statement: the explicit schedule at the N + 1 equally spaced times of [0, T] for the exponential kernel exp(-rho s), its feasibility (owSchedule_sum), its stationary marginal costs (owSchedule_mulVec_propagatorMatrix_const), the positive definiteness of the propagator matrix at distinct times (posDef_propagatorMatrix_exp), and minimality plus uniqueness of the minimiser (owSchedule_isMinOn, existsUnique_owSchedule_isMinOn_impactCost, applying the library's PD existence theorem with c = 0). Not proved: the continuous-time half of the Obizhaeva-Wang result (among signed measures X on [0, T] the unique minimiser trades x/(rho T + 2) at the ends and at the constant rate rho x / (rho T + 2) in between); the general-kernel Fredholm condition (Gatheral-Schied-Slynko), which is mf-propagator-fixed-volume-optimum's assumed PosDef made explicit only for the exponential kernel here. N = 0 is excluded (1 <= N; at N = 0 uniformGrid collapses to the single time 0 and the schedule value is junk, as the docstrings disclose). The OW locator Prop. 1 follows Alfonsi-Fruth-Schied's citation [16, Proposition 1] of the paper; the discrete form verified here is their Corollary 6.1. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-almgren-chriss-EL",
       "name": "The Almgren-Chriss Schedule Is Optimal",
       "description": "The closed-form Almgren-Chriss trajectory X(t) = X_0 · sinh(κ(T-t))/sinh(κT) satisfies the Euler-Lagrange equation X'' = κ² X for every κ and T. For impact η > 0, risk weight c ≥ 0, T > 0 and κ = √(c/η), take this trajectory, or the straight line X_0 (T-t)/T when c = 0. It is admissible (absolutely continuous on [0, T] with square-integrable velocity, from X_0 to 0), it minimizes ∫(η y'² + c y²) dt over the admissible trajectories, and every admissible trajectory that costs no more agrees with it on [0, T]. For a deterministic schedule y against a price σB with B a Brownian motion, the implementation shortfall η∫y'² dt − σ∫y dB has mean plus λ times variance equal to ∫(η y'² + λσ² y²) dt. So for λ ≥ 0 the trajectory with c = λσ² has the smallest mean plus λ times variance of the shortfall among the deterministic admissible schedules, and a schedule that does as well agrees with it on [0, T]. Adapted schedules are not compared.",

@@ -2359,10 +2359,14 @@
         "lean": "import MathFinLib.Models.Jumps.MertonPIDE\n\nopen MeasureTheory ProbabilityTheory MathFinLib Real\nopen scoped NNReal\n\ntheorem merton_pide_thm {S K r σ T k δ t : ℝ} {Λ : ℝ≥0} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hk : -1 < k) (ht : t < T) (V : ℝ → ℝ → ℝ)\n    (hV : V = fun u s ↦ mertonCallPrice s K r σ (T - u) k δ (Λ * (T - u).toNNReal)) :\n    ∫ y, (rexp y - 1) ∂mertonLogJumpLaw k δ = k ∧ ∃ Vt VS VSS : ℝ,\n      HasDerivAt (fun u ↦ V u S) Vt t ∧\n      HasDerivAt (V t) VS S ∧\n      HasDerivAt (deriv (V t)) VSS S ∧\n      Integrable (fun y ↦ V t (S * rexp y) - V t S) (mertonLogJumpLaw k δ) ∧\n      Vt + 1 / 2 * σ ^ 2 * S ^ 2 * VSS + (r - Λ * k) * S * VS - r * V t S\n        + Λ * ∫ y, (V t (S * rexp y) - V t S) ∂mertonLogJumpLaw k δ = 0 := by\n  subst hV\n  exact mertonCallPrice_satisfies_pide hS hK hσ hk ht\n"
       },
       "metadata": {
-        "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
+        "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144; equation compared with its restatement in Abedi (2026), equation (71)",
         "citations": [
           {
             "key": "Merton1976"
+          },
+          {
+            "key": "Abedi2026",
+            "locator": "equation (71)"
           }
         ],
         "difficulty": "advanced",

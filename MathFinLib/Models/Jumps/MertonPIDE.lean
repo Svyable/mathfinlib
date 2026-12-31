@@ -40,8 +40,9 @@ Poisson weights, the conditional spots `S e^{-kΛτ} (1 + k)ⁿ` and the conditi
 
 ## References
 
-* [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
-* [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
+* [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976],
+  for the model and the equation, which was compared with the restatement in the next reference.
+* [M. Abedi, *Entropic Dynamics of Jump-Diffusion Option Pricing*][Abedi2026], equation (71).
 
 ## Tags
 
@@ -146,22 +147,16 @@ theorem integral_mertonCallFormula_mul_exp (hS : 0 < S) (hK : 0 < K) (hσ : 0 < 
 
 /-! ### The derivative in the time to maturity -/
 
-/-- The Poisson weight at the mean `l t`: its derivative is `l` times the previous weight minus
-the weight. -/
-private lemma hasDerivAt_poissonWeight (l t : ℝ) (n : ℕ) :
-    HasDerivAt (fun u ↦ rexp (-(l * u)) * (l * u) ^ n / n !)
-      (l * ((rexp (-(l * t)) * (n * (l * t) ^ (n - 1)) / n !)
-        - rexp (-(l * t)) * (l * t) ^ n / n !)) t := by
-  have hl : HasDerivAt (fun u ↦ l * u) l t := by simpa using (hasDerivAt_id t).const_mul l
-  refine ((hl.fun_neg.exp.mul (hl.pow n)).div_const _).congr_deriv ?_
-  simp only [Pi.pow_apply]
-  ring
-
-private lemma poissonWeight_pred_succ (l t : ℝ) (n : ℕ) :
-    rexp (-(l * t)) * ((n + 1 : ℕ) * (l * t) ^ (n + 1 - 1)) / (n + 1)!
-      = rexp (-(l * t)) * (l * t) ^ n / n ! := by
-  rw [Nat.factorial_succ, Nat.add_sub_cancel, Nat.cast_mul]
-  field_simp
+/-- The derivative of the `n`-jump call price in the time to maturity `t`, with `Λt` expected
+jumps. -/
+private noncomputable def mertonCallTermRate (S K r σ k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) (t : ℝ) : ℝ :=
+  mertonSpot S k (Λ * t.toNNReal) n
+      * gaussianPDFReal 0 1 (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t)
+      * (σ ^ 2 / (2 * (mertonVol σ δ t n * √t)))
+    + r * (K * rexp (-(r * t))
+      * Phi (bsd2 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))
+    - k * Λ * (mertonSpot S k (Λ * t.toNNReal) n
+      * Phi (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))
 
 /-- **The `n`-jump price in the time to maturity.** The total variance `σ²t + nδ²` moves at the
 rate `σ²` and the conditional spot at the rate `-kΛ` times itself. The contributions of `d₁` and
@@ -170,13 +165,8 @@ rate `σ²` and the conditional spot at the rate `-kΛ` times itself. The contri
 private lemma hasDerivAt_mertonCallTerm_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hk : -1 < k) (n : ℕ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun u ↦ mertonCallTerm S K r σ u k δ (Λ * u.toNNReal) n)
-      (mertonSpot S k (Λ * t.toNNReal) n
-          * gaussianPDFReal 0 1 (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t)
-          * (σ ^ 2 / (2 * (mertonVol σ δ t n * √t)))
-        + r * (K * rexp (-(r * t))
-          * Phi (bsd2 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))
-        - k * Λ * (mertonSpot S k (Λ * t.toNNReal) n
-          * Phi (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))) t := by
+      (mertonCallTermRate S K r σ k δ Λ n t) t := by
+  unfold mertonCallTermRate
   set s : ℝ → ℝ := fun u ↦ mertonSpot S k (Λ * u.toNNReal) n with hs_def
   set w : ℝ → ℝ := fun u ↦ mertonVol σ δ u n * √u with hw_def
   have hspos (u : ℝ) : 0 < s u := mertonSpot_pos hS hk _ n
@@ -225,15 +215,10 @@ private lemma hasDerivAt_mertonCallTerm_maturity (hS : 0 < S) (hK : 0 < K) (hσ 
 /-- A bound for the derivative of the `n`-jump price, with `n` only in the conditional spot. -/
 private lemma abs_mertonCallTerm_maturity_le (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k)
     (n : ℕ) {t : ℝ} (ht : 0 < t) :
-    |mertonSpot S k (Λ * t.toNNReal) n
-          * gaussianPDFReal 0 1 (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t)
-          * (σ ^ 2 / (2 * (mertonVol σ δ t n * √t)))
-        + r * (K * rexp (-(r * t))
-          * Phi (bsd2 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))
-        - k * Λ * (mertonSpot S k (Λ * t.toNNReal) n
-          * Phi (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))|
+    |mertonCallTermRate S K r σ k δ Λ n t|
       ≤ mertonSpot S k (Λ * t.toNNReal) n * (σ / (2 * √t) + |k| * Λ)
         + |r| * (K * rexp (-(r * t))) := by
+  unfold mertonCallTermRate
   have hs := (mertonSpot_pos hS hk (Λ * t.toNNReal) n).le
   have hv := le_mertonVol δ hσ.le ht n
   have hsq : 0 < √t := Real.sqrt_pos.2 ht
@@ -272,13 +257,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
         - r * mertonCallFormula S K r σ T k δ (Λ * T.toNNReal)
         + Λ * ∫ y, (mertonCallFormula (S * rexp y) K r σ T k δ (Λ * T.toNNReal)
             - mertonCallFormula S K r σ T k δ (Λ * T.toNNReal)) ∂mertonLogJumpLaw k δ) T := by
-  set A : ℕ → ℝ → ℝ := fun n t ↦ mertonSpot S k (Λ * t.toNNReal) n
-          * gaussianPDFReal 0 1 (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t)
-          * (σ ^ 2 / (2 * (mertonVol σ δ t n * √t)))
-        + r * (K * rexp (-(r * t))
-          * Phi (bsd2 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t))
-        - k * Λ * (mertonSpot S k (Λ * t.toNNReal) n
-          * Phi (bsd1 (mertonSpot S k (Λ * t.toNNReal) n) K r (mertonVol σ δ t n) t)) with hA
+  set A : ℕ → ℝ → ℝ := mertonCallTermRate S K r σ k δ Λ with hA
   set C : ℕ → ℝ → ℝ := fun n t ↦ mertonCallTerm S K r σ t k δ (Λ * t.toNNReal) n with hC
   set W : ℕ → ℝ → ℝ := fun n t ↦ rexp (-(Λ * t)) * (Λ * t) ^ n / n ! with hW
   set P : ℕ → ℝ → ℝ := fun n t ↦ rexp (-(Λ * t)) * (n * (Λ * t) ^ (n - 1)) / n ! with hP
@@ -288,7 +267,15 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
       mertonCallFormula S K r σ t k δ (Λ * t.toNNReal) = ∑' n, W n t * C n t := by
     rw [mertonCallFormula_eq_tsum, hmean ht]
   have hP0 (t : ℝ) : P 0 t = 0 := by simp [hP]
-  have hPsucc (n : ℕ) (t : ℝ) : P (n + 1) t = W n t := poissonWeight_pred_succ _ _ n
+  have hPsucc (n : ℕ) (t : ℝ) : P (n + 1) t = W n t := by
+    simp only [hP, hW, Nat.factorial_succ, Nat.add_sub_cancel, Nat.cast_mul]
+    field_simp
+  -- a Poisson weight changes at the rate `Λ (wₙ₋₁ - wₙ)`
+  have hweight (n : ℕ) (t : ℝ) : HasDerivAt (W n) (Λ * (P n t - W n t)) t := by
+    have hl : HasDerivAt (fun u ↦ (Λ : ℝ) * u) Λ t := hasDerivAt_const_mul _
+    refine ((hl.fun_neg.exp.mul (hl.pow n)).div_const _).congr_deriv ?_
+    simp only [hP, hW, Pi.pow_apply]
+    ring
   -- the bounds on `(T / 2, 2 T)`
   have hT2 : 0 < T / 2 := half_pos hT
   set x : ℝ := Λ * (2 * T) with hx
@@ -317,8 +304,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
   have hderiv (n : ℕ) (t : ℝ) (ht : t ∈ Ioo (T / 2) (2 * T)) :
       HasDerivAt (fun u ↦ W n u * C n u)
         (Λ * (P n t - W n t) * C n t + W n t * A n t) t :=
-    (hasDerivAt_poissonWeight _ _ n).mul
-      (hasDerivAt_mertonCallTerm_maturity hS hK hσ hk n (hT2.trans ht.1))
+    (hweight n t).mul (hasDerivAt_mertonCallTerm_maturity hS hK hσ hk n (hT2.trans ht.1))
   have hbound (n : ℕ) (t : ℝ) (ht : t ∈ Ioo (T / 2) (2 * T)) :
       ‖Λ * (P n t - W n t) * C n t + W n t * A n t‖
         ≤ (Λ * B) * (p n * (1 + k) ^ n + q n * (1 + k) ^ n)
@@ -396,7 +382,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
       ((hjump.sub hprice).mul_left (Λ : ℝ))).congr_fun fun n ↦ ?_
   have hvol := (mertonVol_pos (δ := δ) hσ hT n).ne'
   have hsq := (Real.sqrt_pos.2 hT).ne'
-  simp only [hA, hC, hW, mertonCallTerm, neg_mul]
+  simp only [hA, hC, hW, mertonCallTermRate, mertonCallTerm, neg_mul]
   rw [mertonSpot_eq_mul_one S]
   field_simp
   ring

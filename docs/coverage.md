@@ -722,9 +722,9 @@ One new `full` entry, `mf-gjr-garch-pricing-measure` (`benchmarks/girsanov_finan
 `MathFinLib/Models/StochVol/GJRGarch.lean`. The corpus goes from 1691 to 1692 entries, and from 1654
 to 1655 `full` ones.
 
-The model has independent standard normal shocks `ε`, the log return `r + λ√h − h/2 + √h ε` and the
-variance recursion `h' = β₀ + h (β₁ + β₂ ε² + β₃ max(0, −ε)²)` with nonnegative parameters
-(`GJRGarch`). For each horizon `n` the measure with density proportional to
+Under a probability measure the model has measurable, independent standard normal shocks `ε`, the
+log return `r + λ√h − h/2 + √h ε` and the variance recursion
+`h' = β₀ + h (β₁ + β₂ ε² + β₃ max(0, −ε)²)` with nonnegative parameters (`GJRGarch`). For each horizon `n` the measure with density proportional to
 `exp(−λ (ε₁ + ⋯ + ε_n))` is proved equivalent to the physical one
 (`isEquivProbMeasure_pricingMeasure`). Under it the shocks `ε + λ` are independent
 (`iIndepFun_pricingMeasure`), the first `n` are standard normal (`hasLaw_pricingMeasure`), and the
@@ -734,7 +734,8 @@ discounted price is a martingale up to `n`, so it is a pricing measure of the di
 (`integral_varianceFactor`, `integral_condVariance_succ`). For `φ < 1` its value at the horizon `n`
 converges to `β₀ / (1 − φ)` as `n → ∞` (`tendsto_integral_condVariance`). Under the physical measure
 the factor is `β₁ + β₂ + β₃/2` (`tendsto_integral_condVariance_physical`). Without the leverage term
-the variance is the library's GARCH(1,1) recursion (`condVariance_eq_garchVar`).
+the variance is the library's GARCH(1,1) recursion (`condVariance_eq_garchVar`), and its mean under
+the physical measure is the multi-step forecast (`integral_condVariance_eq_garchForecast`).
 
 The information of the shocks is `incrementFiltration`, which moves unchanged from
 `Insurance/Lundberg.lean` to `Probability/Dependence/IncrementFiltration.lean`, with the adaptedness

@@ -12,6 +12,7 @@ public import MathFinLib.Probability.Dependence.IncrementFiltration
 public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import MathFinLib.Probability.Jumps.EsscherIncrements
+public import Mathlib.Analysis.SpecificLimits.ArithmeticGeometric
 
 /-!
 # The GJR-GARCH model and its locally risk-neutral measure
@@ -194,9 +195,10 @@ theorem log_price_succ_div (hS : 0 < S₀) (e : ℕ → ℝ) (t : ℕ) :
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ε : ℕ → Ω → ℝ}
 
 /-- **The locally risk-neutral measure for a horizon of `n` periods**: `P` with a density
-proportional to `exp (−λ (ε₀ + ⋯ + ε_{n−1}))`. For independent standard normal shocks it is a
-probability measure equivalent to `P` (`isEquivProbMeasure_pricingMeasure`). When the
-exponential is not integrable it is the zero measure. -/
+proportional to `exp (−λ (ε₀ + ⋯ + ε_{n−1}))`. For measurable shocks that are
+independent and standard normal under a probability measure `P` it is a probability measure
+equivalent to `P` (`isEquivProbMeasure_pricingMeasure`). When the exponential is not integrable it
+is the zero measure. -/
 noncomputable def pricingMeasure (P : Measure Ω) (ε : ℕ → Ω → ℝ) (lam : ℝ) (n : ℕ) : Measure Ω :=
   P.tilted fun ω ↦ -lam * ∑ i ∈ range n, ε i ω
 
@@ -552,10 +554,10 @@ horizon `n`, converges to `β₀ / (1 − φ)`. -/
 theorem tendsto_integral_condVariance (hφ : m.persistence lam < 1) :
     Tendsto (fun n ↦ ∫ ω, m.condVariance (ε · ω) n ∂pricingMeasure P ε lam n) atTop
       (𝓝 (m.β₀ / (1 - m.persistence lam))) := by
-  simp only [(m.integrable_condVariance_and_integral hε hind hlaw le_rfl).2]
-  have h := ((hasSum_geometric_of_lt_one (m.persistence_nonneg lam) hφ).tendsto_sum_nat.const_mul
-    m.β₀).add ((tendsto_pow_atTop_nhds_zero_of_lt_one (m.persistence_nonneg lam) hφ).mul_const m.h₁)
-  simpa [div_eq_mul_inv] using h
+  refine (tendsto_arithGeom_nhds_of_lt_one (u₀ := m.h₁) (m.persistence_nonneg lam) hφ).congr
+    fun n ↦ ?_
+  rw [arithGeom_eq_add_sum, (m.integrable_condVariance_and_integral hε hind hlaw le_rfl).2,
+    add_comm]
 
 /-- **The long-run mean variance under the physical measure.** Let the measurable shocks be
 independent and standard normal under the probability measure `P`. If `β₁ + β₂ + β₃ / 2 < 1`, the

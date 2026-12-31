@@ -116,13 +116,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:novikov-density-martingale"
-title = "The Novikov density process is a martingale"
-statement = "For a predictable θ with E exp(½∫₀ᵀθ²) finite, the exponential density process Z satisfies E[Z_t | 𝓕_s] = Z_s for s ≤ t ≤ T."
-uses = ["thm:girsanov-brownian-characterisation", "def:continuous-doleans-exponential"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."

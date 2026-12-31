@@ -296,6 +296,17 @@ example](../MathFinLibExamples/Applications/ExponentialClaimsRuin.lean) finds
 `ψ(u) = ρ e^{−(β − λ/c)u}`, sums the geometric series of exponential variables and shows that
 Cramér's approximation is then exact.
 
+## Novikov density martingale
+
+[`gir-thm-9.1.7`](../benchmarks/girsanov_finance.json) is now `full`.
+[`novikovDensity_condExp_ae_eq`](../MathFinLib/Probability/Brownian/Girsanov/NovikovDensityMartingale.lean)
+proves `E[Z_t | ℱ_s] = Z_s` almost surely for each deterministic pair `s ≤ t ≤ T`.
+The drift is predictable for the filtration relative to which the driver is pre-Brownian,
+with almost surely finite energy and Novikov’s condition at T. The result advances
+[#40](https://github.com/formal-applied-math/mathfinlib/issues/40).
+The [binary payoff example](../MathFinLibExamples/Applications/NovikovDigital.lean)
+uses the natural Brownian filtration to evaluate the same event at two density dates.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -303,7 +314,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
-| `gir-thm-9.1.7` | Prove the density process is a martingale under Novikov's condition (#40). Unit mass at the horizon and the shifted driver's law are available. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
 | `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |
@@ -4347,9 +4357,8 @@ of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléan
 integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
 `Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
 the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
-`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`
-(since proved: `isBrownianReal_of_novikov`); the
-price is the exponential of the drift-corrected process, not the solution of an SDE with drift
+`N(0, t)` law of `B^θ_t`. See `novikovDensity_condExp_ae_eq` for the density and
+`isBrownianReal_of_novikov` for path continuity of `B^θ`. The price is the exponential of the drift-corrected process, not the solution of an SDE with drift
 `r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
 
 ### Girsanov's theorem under Novikov's condition (2026-12-10)
@@ -4373,7 +4382,7 @@ surely, and bounded continuous functions of the increments pass to the limit
 `IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
 `isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
 
-Not proved: that `t ↦ Z_t` is a martingale; progressive `θ` that is not predictable. Path continuity
+The density identity is `novikovDensity_condExp_ae_eq`. The drift must be predictable. Path continuity
 of `B^θ`, for `B` with almost surely continuous paths, is `isBrownianReal_of_novikov`. Novikov's
 condition is at the single horizon `T`. The truncation limit uses the bounded exponential-martingale
 identity; the public bounded theorems of `GirsanovFiltered` are now instances of the Novikov ones.

@@ -114,13 +114,11 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
+- **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
-  The martingale property of the density process is still open in that generality.
-  Stochastic-clock utility duality is proved on a finite horizon with locally bounded gains,
-  trivial initial information and a positive continuous reference deflator. Deriving the
+- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
+  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
   general result from NUPBR alone remains open
   ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
@@ -209,6 +207,7 @@ For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 t
   <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
   <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
   <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
+  <a href="https://github.com/SymmetricSymplectic"><img src="https://github.com/SymmetricSymplectic.png?size=88" width="44" height="44" alt="Félix Alfonso Camacho Moya" title="Félix Alfonso Camacho Moya"></a>
 </p>
 
 Raphael Coelho maintains the library. What each contributor did is in the

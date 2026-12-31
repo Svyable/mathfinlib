@@ -89,6 +89,7 @@ import MathFinLib.Probability.Dependence.MarshallOlkin
 import MathFinLib.Models.Rates.KeyRateDuration
 import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.BackwardComparison
@@ -1085,6 +1086,14 @@ attribute [blueprint "thm:girsanov-brownian-characterisation"
   `Btheta_isFilteredPreBrownian_predictable_of_bdd`. -/)]
   MathFinLib.isFilteredPreBrownian_of_novikov
 
+attribute [blueprint "thm:novikov-density-martingale"
+  (title := "The Novikov density process is a martingale")
+  (statement := /-- Let $B$ be pre-Brownian for $\mathbb{F}$ and $\theta$ predictable with
+  almost surely finite energy on $(0,T]$. If $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$,
+  the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
+  almost surely for each deterministic pair $s\le t\le T$. -/)]
+  MathFinLib.novikovDensity_condExp_ae_eq
+
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
   (statement := /-- Let $\theta$ be a market price of risk, predictable for a filtration relative
@@ -1094,7 +1103,7 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
   equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
   The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at
-  $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
+  $a = \sigma$. The density identity is in `thm:novikov-density-martingale`. -/)]
   MathFinLib.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:ito-integral-martingale"

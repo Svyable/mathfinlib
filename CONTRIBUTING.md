@@ -8,7 +8,7 @@ This file holds the rules. [`docs/onboarding.md`](docs/onboarding.md) walks thro
 contribution from clone to merged pull request, and
 [`docs/troubleshooting.md`](docs/troubleshooting.md) lists setup failures with their fixes.
 Issues labelled
-[`good first issue`](https://github.com/formal-applied-math/formal-mathfin/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[`good first issue`](https://github.com/formal-applied-math/mathfinlib/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 are the entry points; [`docs/issue-labels.md`](docs/issue-labels.md) explains the labels.
 Terms such as corpus, entry, frontier and ledger are defined in
 [`docs/glossary.md`](docs/glossary.md).
@@ -17,11 +17,11 @@ Terms such as corpus, entry, frontier and ledger are defined in
 
 Before writing a theorem, a definition, a tool or a doc, search for it. Search in this order:
 
-1. The library itself. The declaration index is the environment's own record of every MathFin
+1. The library itself. The declaration index is the environment's own record of every MathFinLib
    declaration (statement, docstring, uses). Search it with
    `python3 -m tools.verify.find forward measure`, `--mentions IsEMM` or
-   `--used-by MathFin.X`; `python3 -m tools.verify.find --help` shows where to get a current
-   index. Then grep `MathFin/` and read the module docstrings of the area you are entering.
+   `--used-by MathFinLib.X`; `python3 -m tools.verify.find --help` shows where to get a current
+   index. Then grep `MathFinLib/` and read the module docstrings of the area you are entering.
 2. BrownianMotion, Degenne's package, which the Brownian and Itô material builds on.
 3. Mathlib (`scripts/loogle.sh`, or grep the pinned sources).
 
@@ -47,31 +47,44 @@ A limb imports another limb only through a declared edge in `layers.EDGES`. A th
 two places lives in the module that uses it; there is no bridges directory.
 [`docs/organization.md`](docs/organization.md) explains the organization.
 
-Every module imports a library module or is imported by one, and is imported by another module
-or cited by a corpus entry. A new module stands on what the library has (the normal law `Phi`,
-`valueAtRisk`, `bsV`, the numéraire, `zcbFormula`, and so on). A formula the library can derive is
+Every module imports a library module or is imported by one. It also needs a
+[consumer](docs/architecture.md#module-consumers); an import alone is not use.
+A new module stands on what the library has (the normal law `Phi`,
+`valueAtRisk`, `bsCallPrice`, the numéraire, `zcbPrice`, and so on). A formula the library can derive is
 derived, not posited. A module that connects to nothing needs a bridge: a proved theorem tying it
 to the library's objects.
 
-Worked demonstrations go in `MathFinExamples/` and API checks in `MathFinTest/`. Both import only
-`MathFin`, and nothing in `MathFin/` imports them. [`docs/design.md`](docs/design.md) states the
+Worked demonstrations go in `MathFinLibExamples/` and API checks in `MathFinLibTest/`. Both import only
+`MathFinLib`, and nothing in `MathFinLib/` imports them. [`docs/design.md`](docs/design.md) states the
 rules for definitions and statements: a term called a price, an expectation or a probability
 carries the conditions that make it one.
+
+For a foundational theorem, show how a reader can use it to answer another question. Add a
+named public theorem in [Applications](MathFinLibExamples/Applications/) or extend an existing
+application. Give the inputs, their sources, the conclusion and its limits. Use the public API,
+including the existing contract or market definitions. Include the file in its aggregate module.
+CI traces calls to public theorems across all areas of the library. A signature check or a
+restatement of the theorem belongs in `MathFinLibTest/` and cannot serve as its application.
 
 ## 3. Module header and attribution
 
 A module opens with the copyright block, then the `module` keyword, its `public import`s, the
-module docstring, and `@[expose] public section`. `MathFin/Models/Binomial/Model.lean` is a
+module docstring, and `@[expose] public section`. `MathFinLib/Models/Binomial/Model.lean` is a
 complete example. Without `@[expose] public section` the declarations are module-private:
-importers see nothing while the build stays green (`tests/test_router.py` checks this). A module
-that imports no other library module starts with `public import MathFin.Init`.
+importers see nothing while the build stays green (`tests/test_corpus.py` checks this). A module
+that imports no other library module starts with `public import MathFinLib.Init`.
 
 Put your own name on both the `Copyright (c) YEAR <name>` and the `Authors: <name>` line. The
 copyright is yours, and a header copied from a neighbouring module carries someone else's name.
 Commit under your own name. Contributions are merged with a merge commit, never squashed, so the
 history credits you. If your git name differs from the one in your headers, add a line to
-`.mailmap`. Add yourself under Contributors in `README.md` in your first pull request
-(`tests/test_attribution.py` checks both).
+`.mailmap`. In your first pull request, add a linked GitHub avatar under Contributors in
+`README.md` with your name as its alt text, and a line in `docs/contributors.md` saying what you
+contributed (`tests/test_attribution.py` checks the README).
+
+If your result is on paper somewhere, cite that work, also when you found your proof without it. For
+an open problem of the catalogue, search GitHub as well as arXiv for an earlier proof, and say in the
+pull request what you searched ([how a solution is recorded](docs/research-problems/README.md#how-a-solution-is-recorded)).
 
 ## 4. The documentation standard
 
@@ -86,7 +99,7 @@ raises a ratchet count and fails CI.
 
 A theorem that belongs in the corpus gets an entry in the benchmark file for its area
 (`benchmarks/*.json`, for example `black_scholes.json` or `risk_measures.json`). The proof stays in
-`MathFin/`; the entry is a 5 to 25 line snippet that imports the module, restates the statement and
+`MathFinLib/`; the entry is a 5 to 25 line snippet that imports the module, restates the statement and
 cites the library lemma. Only a single-line wrapper may stay inline.
 
 - `metadata.formalization_status` is `full`, `library_wrapper` or `reduced_core`. `full` is derived
@@ -103,10 +116,11 @@ cites the library lemma. Only a single-line wrapper may stay inline.
 - A proof that was ported, vendored or drafted by a model records where it came from in
   `metadata.provenance` (`source`, `upstream`, `note`, `model`). The dataset publishes it beside
   `formalization_scope`.
-- The verification ledger (`verification_ledger.json`) records the input hash under which each
-  entry last verified. After any `MathFin/` or benchmark edit, run
-  `python3 -m tools.verify.ledger status`; re-verify stale rows with
-  `python3 -m tools.verify.ledger verify` (the REPL daemon must be up).
+- The verification ledger (`verification_ledger.json`) binds a check to the snippet, imports,
+  pins, verifier, compiled inputs and axiom audit. After any `MathFinLib/` or benchmark edit, run
+  `python3 -m tools.verify.ledger status --strict`. A historical input hash alone is not proof
+  evidence. For a small change, stop `lean-repl`, build the current library in the verify service,
+  then run `python3 -m tools.verify.ledger verify`. Leave large sweeps to the runners.
 - A `library_wrapper` entry also needs a row in `UPSTREAM_CITATIONS`
   (`tools/verify/axiom_audit_gen.py`) naming, fully qualified, the upstream theorems it uses.
 - Regenerate the exhaustive axiom audit after any benchmark edit:
@@ -122,32 +136,104 @@ The [blueprint](docs/blueprint.md) is the map of results. A math issue (`type:pr
 `type:research`, `open-problem`) carries a body line `Blueprint: <label>` naming the node it
 advances. A result that is not on the blueprint gets an entry in `docs/blueprint_frontier.toml`
 first. A pull request that delivers a frontier node tags the declaration in
-`MathFin/Blueprint.lean` under the same label and deletes the frontier entry.
+`MathFinLib/Blueprint.lean` under the same label and deletes the frontier entry.
 `python3 -m tools.verify.blueprint_issues check` holds both directions.
 
 ## 7. Gates
 
-Run the whole `tests/` directory (`python3 -m pytest tests/ -q`, inside the Docker image or in a
-Python 3.12 environment) and `lake build && lake lint`. CI runs the tests and
-`ledger status` before the Lean build, then the declaration index and ratchet checks. The main
-files:
+Use a full checkout with Git history, Node, jq and a clean Python 3.12 environment on Linux:
 
-- `tests/test_router.py`: Lean-only code, no `sorry`, `@[expose] public section`, a declared
+```bash
+python3 -m pip install --require-hashes -r requirements/verify.txt
+python3 -m pytest tests/ -q -m 'not compiled' --strict-skips
+```
+
+`build.yml` defers only the ledger-row presence test to the stricter receipt check. It runs
+`lake build`, `lake lint`, the compiled fixtures in `lake env`, index, ratchet, proof and API
+checks. `scripts/reproduce.sh` runs both test lanes in a clean Lean checkout. Unexpected
+skips fail CI. A green Python run alone does not check proofs. The main files:
+
+- `tests/test_corpus.py`: Lean-only code, no `sorry`, `@[expose] public section`, a declared
   `formalization_status` on every entry.
-- `tests/test_values.py`: no forbidden tactics or text in `MathFin/`, no `rfl`-backed `full`
+- `tests/test_values.py`: no forbidden tactics or text in `MathFinLib/`, no `rfl`-backed `full`
   entry, the blueprint spine inside the curated audit, and a byte-fresh `AxiomAuditGen.lean`.
 - `tests/test_ledger.py`: every entry has a ledger row, and ids are unique.
-- `tests/test_architecture.py`: every module in a layer, imports pointing one way, every module
-  connected and used.
+- `tests/test_architecture.py`: layers, import direction and connectivity. After compilation,
+  `python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-landmarks --require-consumers`
+  checks application proofs and module use with the two indexes from the same build.
+- `python3 -m tools.verify.catedra check --base <base-sha>`: new catalogue solutions must match
+  the independently reviewed target on the base. After changing the catalogue, regenerate its
+  table with `python3 -m tools.verify.research_problems render`.
 - `tests/test_doc_standard.py`: the docstring layout of section 4.
 - `tests/test_ratchet.py`: no debt count (long files, duplicate statements, off-blueprint entries,
   layer violations) rises above its baseline in `ratchet.json`.
 - `tests/test_attribution.py`: header names and the Contributors list, from git history.
 - `tests/test_blueprint_issues.py` and `tests/test_taxonomy.py`: the issue and taxonomy links.
 
-The pull request run summary lists the declarations a change adds, removes and renames, and whose
-statements it changes. A golf or refactor change should change no statement. Use the pull request
-template (`.github/PULL_REQUEST_TEMPLATE.md`).
+### Proof integrity
+
+The build audits the compiled declarations of the library, worked applications, API clients and
+comparator solutions. Lean follows axiom dependencies through types and values, including private
+proofs, generated helpers and unused axioms. The allowed axioms are `propext`, `Classical.choice`
+and `Quot.sound`. The comparator challenges and frontier statements have their own build path.
+The source pass re-elaborates anonymous examples in changed Lean files and in files that already
+contain examples. CI publishes the findings as the `proof-integrity` artifact.
+
+After `lake build`, run the same check in the pinned environment with
+`python3 -m tools.verify.proof_integrity --report proof-integrity.json --base <base-sha>`.
+Use `--source-mode all` to re-elaborate every source in the audit scope.
+
+### Required check and promotion
+
+`verification` covers pull requests, merge groups and main. A missing base, unknown change or
+missing receipt never authorizes a skip. For a same-repository PR up to date with its base,
+CI can commit refreshed rows. A superseded head fails; approve or rerun checks on the new head.
+For a fork, download `proposed-ledger`, review the delta and apply it on the branch. Submitted
+rows that differ from verified main are checked again. Manual `ledger-sweep.yml` runs return a
+`ledger-fragment-build` artifact; merge it on the identical checkout with
+`python3 -m tools.verify.ledger merge-fragments --scope stale fragment-build.json` (use `all`
+for an all-entry sweep). Never edit hashes by hand.
+
+Rollout: migrate historical rows through a real full sweep. Leave `MATHFINLIB_REUSE` unset
+while comparing `verification-plan` with completed judgments and builds on documentation,
+proof, pin and automation changes. Investigate any failure on a proposed skip before setting
+this repository variable to `true`. Unset it to return to shadow mode. Only exact input matches
+against a verified main push can reuse comparator results. Only allowlisted documentation-only
+PRs may omit compilation; main still builds. Manual and periodic independent checks ignore reuse.
+
+After a green migration and a tested merge-group run, a maintainer can require **verification**
+from GitHub Actions in a `main` ruleset, require a current PR or merge queue, and block force
+pushes and deletion. Retain merge commits and author credit. Check write-token permissions and
+review workflow changes before enforcing the rule. This checkout cannot enforce server settings.
+
+For a release, dispatch `assurance.yml` at the verified main tip before `release.yml`. It uses
+a fresh project build, full benchmark and source inventories, kernel replay, downstream clients,
+independent comparators and Doppio for the landmarks plus three pilot results. Doppio is an
+additional check, not a replacement for Lean. The separate `doppio.yml` also accepts `pilot`
+and `library`. To replay, put the archived `doppio.json` beside `doppio.ndjson.gz` and run
+`python3 -m tools.verify.doppio --replay DIRECTORY` from the same built revision. Verify release
+assets with `gh attestation verify FILE --repo formal-applied-math/mathfinlib`, then check
+`SHA256SUMS` in the unpacked archive. A changed main tip needs new evidence before publication.
+
+### Public API stability
+
+The declaration index artifact includes `api-index.json`. It records the exact exported types,
+binder modes, universes, declaration kinds, import paths and public re-exports. CI compares this inventory
+with the verified inventory at the exact base of a pull request or main push. New declarations
+extend the next baseline automatically. `MathFinLibTest/ApiStability.lean` also compiles typed
+clients across the library using `import MathFinLib`.
+
+For an intentional compatibility change, record the exact transition shown by CI and its reason
+in [`docs/api-changes.toml`](docs/api-changes.toml). Describe the change and how callers migrate in
+the pull request. If the exact base has no retained artifact, run the `build` workflow for that
+revision to regenerate it. Generate an inventory with
+`MATHFINLIB_INDEX_REVISION=$(git rev-parse HEAD) lake exe mathfinlib_index --public-api api-index.json`.
+Compare two inventories with `python3 -m tools.verify.public_api base/api-index.json api-index.json`
+and pass the full commit SHAs with `--base-revision` and `--head-revision`. Include reviewed
+transitions with `--changes docs/api-changes.toml`.
+
+The pull request run summary also lists additions, removals, renames and changes in statement.
+Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 A change to a pin file (`lean-toolchain`, `lakefile.lean`, `lake-manifest.json`) follows
 [`docs/pin-bumps.md`](docs/pin-bumps.md).

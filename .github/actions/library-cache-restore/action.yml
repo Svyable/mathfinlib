@@ -1,0 +1,19 @@
+name: Restore the compiled library
+description: The modules main has compiled, saved by `./.github/actions/library-cache-save`
+
+# `lean-setup` runs it after the Mathlib cache. On its own it needs no Lean: publish-image.yml hands
+# the files to the image build.
+
+runs:
+  using: composite
+  steps:
+    - name: Restore the compiled library
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          .lake/build
+          .lake/packages/BrownianMotion/.lake/build
+          .lake/packages/LeanArchitect/.lake/build
+        key: library-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-${{ env.REVISION || github.sha }}
+        restore-keys: |
+          library-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}-

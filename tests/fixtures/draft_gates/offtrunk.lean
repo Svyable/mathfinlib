@@ -1,5 +1,7 @@
-import MathFin.Models.Rates.ZCB
+import MathFinLib.Models.BlackScholes.Formula
 
-theorem selftest_offtrunk (r T : ℝ) (hr : 0 < r) (hT : 0 < T) :
-    MathFin.zcbFormula r 0 T < 1 := by
-  sorry
+-- The draft claims a price from an analytic expression alone, without a pricing measure.
+noncomputable def selftest_callPrice (S K σ T : ℝ) := MathFinLib.bsCallFormula K 0 σ S T
+
+theorem selftest_offtrunk (S K σ T : ℝ) :
+    selftest_callPrice S K σ T = MathFinLib.bsCallFormula K 0 σ S T := rfl

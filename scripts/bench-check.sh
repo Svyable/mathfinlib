@@ -9,15 +9,15 @@
 # snippet-level sibling of lean-check.sh — use it to iterate on benchmark
 # entries without paying the ~5-min verify-container cold boot per attempt.
 #
-# Note: this checks elaboration only. The canonical delivery gate remains the
-# docker `verify` service (router + backend + confidence tiers).
+# This and the batch CLI check elaboration only. Only the stateless ledger
+# checker can certify a snippet (see CONTRIBUTING.md, section 7).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JSON="${1:?usage: bench-check.sh <benchmark.json> <theorem-id>}"
 ID="${2:?usage: bench-check.sh <benchmark.json> <theorem-id>}"
 
-TMP="$REPO/MathFin/BenchCheckScratch.lean"
+TMP="$REPO/MathFinLib/BenchCheckScratch.lean"
 trap 'rm -f "$TMP"' EXIT
 
 python3 - "$JSON" "$ID" > "$TMP" <<'PYEOF'
@@ -31,4 +31,4 @@ if not hits:
 sys.stdout.write(hits[0]["code"]["lean"])
 PYEOF
 
-"$REPO/scripts/lean-check.sh" MathFin/BenchCheckScratch.lean
+"$REPO/scripts/lean-check.sh" MathFinLib/BenchCheckScratch.lean

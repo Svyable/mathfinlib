@@ -23,6 +23,20 @@ Colors are consistent per dimension so an issue's labels read at a glance:
 hue, `type:*` another, while `difficulty:*` and `status:*`
 use a semantic scale (green → amber → red).
 
+## Who takes an issue
+
+- The **cátedra** works a [catalogue](research-problems/README.md) issue through its record ID, even if
+  someone changes the issue labels. It also owns `open-problem`, `type:research`, `status:research`
+  and any `chair:<name>` assignment. For an issue outside the catalogue, use `status:ready` and one
+  chair label, for example `chair:formalizer`, to request that chair. A missing or misspelled chair
+  does not hand research work to the solver.
+- The [**issue solver**](../tools/solver/README.md) takes ordinary `type:proof` issues, never a
+  catalogue, research, chair or tracking issue. A `frontier` label alone does not assign work.
+  Naming a number for a retry does not override ownership.
+
+For example, give a concrete Lean task its own `type:proof` issue, linked to the research question.
+Add `chair:builder` to the task if it needs the cátedra's Builder instead of the solver.
+
 ## Area and family labels
 
 The library has one organization, stated once in [`docs/taxonomy.toml`](taxonomy.toml) and
@@ -53,7 +67,7 @@ Three labels are not mathematics and stay hand-set:
 |---|---|
 | `frontier` | An issue for a frontier node of the blueprint, a result stated and not yet formalized. It carries a `Blueprint:` line. |
 | `tracking` | An umbrella issue that collects others. The blueprint check exempts it from the `Blueprint:` rule. |
-| `autoform`, `new-defs` | Set by the autoformalization pipeline. |
+| `autoform`, `new-defs` | Set by the former autoformalization pipeline (`formal-foundry`). |
 
 ## Type labels
 
@@ -83,46 +97,16 @@ Three labels are not mathematics and stay hand-set:
 | `status:needs-triage` | New issue that has not been classified yet. | human |
 | `status:needs-info` | Waiting on clarification before work should start. | human |
 | `status:research` | Sourced mathematical question under research, outside the `status:ready` implementation queue. | human |
-| `status:ready` | Scoped enough for a contributor to pick up. | human, or the pipeline on release |
-| `status:in-progress` | Someone is actively working on it. | human, or the pipeline on seed |
+| `status:ready` | Scoped enough for a contributor to pick up. | human |
+| `status:in-progress` | Someone is actively working on it. | human |
 | `status:blocked-upstream` | Blocked on Mathlib, BrownianMotion, or another external project. | human |
 | `status:blocked-design` | Blocked on a modeling, theorem-shape, or architecture decision. | human |
-| `status:review` | PR exists and maintainer review is the next step. | human, or the pipeline on PR |
+| `status:review` | PR exists and maintainer review is the next step. | human |
 
-### Three of these are machine-written
-
-The autoformalization pipeline in `formal-foundry` reads this backlog and writes three of the
-status labels. The issue is the state machine, and everything the pipeline stores locally is a
-cache of it.
-
-So the pipeline moves an issue between three of the eight statuses:
-
-| transition | when |
-|---|---|
-| `status:ready` → `status:in-progress` | a gated Lean stub for the issue is staged in the pipeline's queue |
-| `status:in-progress` → `status:review` | a PR closing the issue has been opened |
-| back to `status:ready` | the PR was closed unmerged, or the staged stub was retired |
-| → closed | GitHub closes it when the PR merges |
-
-Three consequences for triage:
-
-- A label may move without a human touching it. If an issue you filed is
-  suddenly `status:in-progress` with nobody assigned, a machine drafted a statement
-  for it. Nothing has been merged — see below.
-- The other statuses are set by hand, and the pipeline does not overrule them.
-  `status:blocked-design` in particular looks identical to "ready" from the
-  machine's side (no PR, no stub), so it is explicitly excluded: parking an issue
-  there reliably keeps it out of the pipeline. An issue with *no* status label is
-  likewise never promoted — the pipeline repairs its own writes, it does not decide
-  what is worth proving.
-- `status:review` means a human reviews it. Scout-not-author is unchanged:
-  a machine may draft a statement and find a proof, and a person refines and merges
-  it. No label transition here is an approval of anything.
-
-Label writes are best-effort by design — a failed write must never fail a pipeline
-run — so a stale status is possible. The pipeline re-derives all three from the
-observable facts (open PRs, staged stubs) at the start of each run, so a stale one
-corrects itself rather than needing a manual fix.
+The `formal-foundry` pipeline used to write `status:ready`, `status:in-progress` and
+`status:review`. Its schedules have been disabled since 2026-12-10, so a person sets every status
+now, and a label the pipeline left behind may be stale. `status:ready` alone does not assign an
+issue to the cátedra.
 
 ## Triage examples
 

@@ -25,13 +25,13 @@ never "sound". A gate that cannot answer (no daemon, a draft that does not elabo
 ``indeterminate``, which is not a pass.
 
     python3 -m tools.verify.draft_gates Draft.lean                       # map, trunk, triviality, vacuity, disproof
-    python3 -m tools.verify.draft_gates Draft.lean --gate depth --pointer MathFin/Pricing/Foo.lean
+    python3 -m tools.verify.draft_gates Draft.lean --gate depth --pointer MathFinLib/Pricing/Foo.lean
     python3 -m tools.verify.draft_gates Draft.lean --print-probe vacuity  # the Lean text, no daemon
     python3 -m tools.verify.draft_gates --selftest   # the fixtures of tests/fixtures/draft_gates
 
 Exit 0: every gate passed; 1: a gate rejected; 2: a gate could not answer. The elaboration goes
 to the lean-repl daemon on 127.0.0.1:7878, the request ``scripts/lean-check.sh`` makes; with
-``--direct`` or ``MATHFIN_LEAN_DIRECT=1`` (a GitHub runner, which has no daemon) it is one
+``--direct`` or ``MATHFINLIB_LEAN_DIRECT=1`` (a GitHub runner, which has no daemon) it is one
 ``lake env lean`` per probe instead (``lake_check``). Host-side, stdlib only.
 """
 
@@ -158,7 +158,7 @@ def _names(names) -> str:
 
 
 def module_of(pointer: str) -> str:
-    """``MathFin/Pricing/Foo.lean`` -> ``MathFin.Pricing.Foo``."""
+    """``MathFinLib/Pricing/Foo.lean`` -> ``MathFinLib.Pricing.Foo``."""
     return pointer.removesuffix(".lean").replace("/", ".")
 
 
@@ -170,7 +170,7 @@ def depth_probe(text: str, qualified: str, modules: list[str], objects: list[str
         "\nopen Lean in\nrun_cmd do\n"
         "  let env ← getEnv\n"
         f"  let some ci := env.find? `{qualified}\n"
-        f'    | throwError "{DEPTH_MARKER} declaration {qualified} not found"\n'
+        f'    | throwError "declaration {qualified} not found"\n'
         "  let mods := env.header.moduleNames\n"
         f"  let ptr : List Name := [{_names(modules)}]\n"
         f"  let objs : NameSet := ([{_names(objects)}] : List Name).foldl (·.insert ·) {{}}\n"
@@ -196,7 +196,7 @@ def depth_probe(text: str, qualified: str, modules: list[str], objects: list[str
     return text.rstrip() + "\n" + meta
 
 
-def reach_probe(text: str, qualified: str, *, root: str = "MathFin", anchors=(), prices=(),
+def reach_probe(text: str, qualified: str, *, root: str = "MathFinLib", anchors=(), prices=(),
                 functional=(), through_proof: bool = False) -> str:
     """The draft plus a ``run_cmd`` that walks from the theorem's type (and, with
     ``through_proof``, its proof) through the types and bodies of declarations of ``root`` and
@@ -258,13 +258,13 @@ def reach_probe(text: str, qualified: str, *, root: str = "MathFin", anchors=(),
 # ---------------------------------------------------------------- the library's own tables
 
 def library_scope() -> dict:
-    """The map's anchors (the declarations ``MathFin/Blueprint.lean`` tags, as exported to
+    """The map's anchors (the declarations ``MathFinLib/Blueprint.lean`` tags, as exported to
     ``docs/blueprint_nodes.json``) and the trunk table of ``trunk.toml``."""
     from . import program_tree, trunk_reach
 
     table = trunk_reach.load_table()
     return {"anchors": sorted(n["name"] for n in program_tree.load_nodes()
-                              if (n.get("name") or "").startswith("MathFin.")),
+                              if (n.get("name") or "").startswith("MathFinLib.")),
             "prices": table["prices"], "functional": sorted(table["anchors"])}
 
 
@@ -349,8 +349,8 @@ def lake_check(text: str, timeout: float) -> dict:
 
 def checker(direct: bool, timeout: float):
     """``check(lean_text) -> reply``: the daemon, or ``lake_check`` when ``direct`` or
-    ``MATHFIN_LEAN_DIRECT=1``."""
-    if direct or os.environ.get("MATHFIN_LEAN_DIRECT") == "1":
+    ``MATHFINLIB_LEAN_DIRECT=1``."""
+    if direct or os.environ.get("MATHFINLIB_LEAN_DIRECT") == "1":
         return lambda t: lake_check(t, timeout)
     from .ledger import daemon_check
 
@@ -363,7 +363,7 @@ GATES = ("depth", "map", "trunk", "triviality", "vacuity", "disproof")
 DEFAULT_GATES = ("map", "trunk", "triviality", "vacuity", "disproof")
 
 
-def probe_text(gate: str, text: str, *, root: str = "MathFin", namespace: str = "",
+def probe_text(gate: str, text: str, *, root: str = "MathFinLib", namespace: str = "",
                pointers=(), objects=(), scope: dict | None = None) -> str | None:
     """The Lean text a gate elaborates; ``None`` when the gate does not apply (``depth`` with
     nothing to build on, a draft with no ``sorry`` to replace)."""
@@ -419,17 +419,33 @@ FIXTURES = Path("tests/fixtures/draft_gates")
 
 def selftest(check, fixtures: Path = FIXTURES) -> list[str]:
     """Run each fixture's gates against `check` and compare with `expected.json`
-    (`{file: {gate: "pass" | "reject"}}`); the mismatches, as messages. An indeterminate answer
-    is a mismatch: the gate's Lean did not run."""
+    (`{file: {gate: "pass" | "reject"}}`, or `expect` with depth scope or a draft price).
+    A skipped or indeterminate probe never satisfies an expectation."""
     expected = json.loads((fixtures / "expected.json").read_text(encoding="utf-8"))
     out = []
+    scope = None
     for name, gates in expected.items():
         text = (fixtures / name).read_text(encoding="utf-8")
-        for gate, want in gates.items():
-            r = run_gate(gate, text, check)
-            got = "indeterminate" if r["indeterminate"] else "reject" if r["rejected"] else "pass"
+        for gate, spec in gates.items():
+            if gate in ("map", "trunk") and scope is None:
+                scope = library_scope()
+            options = spec if isinstance(spec, dict) else {"expect": spec}
+            want = options["expect"]
+            probe_scope = scope
+            # All registered prices can be on trunk. Exercise a proposed price locally,
+            # without requiring the library to retain an unfounded price for this test.
+            if gate == "trunk" and "draft_price" in options:
+                probe_scope = {**scope, "prices": [*scope["prices"], options["draft_price"]]}
+            r = run_gate(gate, text, check, scope=probe_scope, pointers=options.get("pointers", ()),
+                         objects=options.get("objects", ()))
+            if r.get("skipped"):
+                got = "skipped"
+            elif r["indeterminate"]:
+                got = "indeterminate"
+            else:
+                got = "reject" if r["rejected"] else "pass"
             print(f"{name:<14} {gate:<11} {got:<13} {r['verdict'][:100]}", flush=True)
-            if got != want:
+            if want not in ("pass", "reject") or got != want:
                 out.append(f"{name} {gate}: expected {want}, got {got} ({r['verdict'][:200]})")
     return out
 
@@ -444,14 +460,14 @@ def main(argv: list[str] | None = None) -> int:
                     help="library module the statement must build on (depth)")
     ap.add_argument("--object", action="append", default=[], dest="objects",
                     help="fully qualified declaration the statement must build on (depth)")
-    ap.add_argument("--root", default="MathFin", help="root namespace of the library's own modules")
+    ap.add_argument("--root", default="MathFinLib", help="root namespace of the library's own modules")
     ap.add_argument("--namespace", default="", help="namespace the draft declares its theorem in")
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("--print-probe", choices=GATES, help="print the Lean text of one gate and exit")
     ap.add_argument("--selftest", action="store_true",
                     help=f"run the fixtures of {FIXTURES} and compare with their expected verdicts")
     ap.add_argument("--direct", action="store_true",
-                    help="elaborate with `lake env lean`, not the daemon (also MATHFIN_LEAN_DIRECT=1)")
+                    help="elaborate with `lake env lean`, not the daemon (also MATHFINLIB_LEAN_DIRECT=1)")
     args = ap.parse_args(argv)
     if args.selftest:
         bad = selftest(checker(args.direct, args.timeout))
@@ -463,15 +479,19 @@ def main(argv: list[str] | None = None) -> int:
     text = Path(args.draft).read_text(encoding="utf-8")
     kwargs = {"root": args.root, "namespace": args.namespace, "pointers": args.pointer, "objects": args.objects}
     if args.print_probe:
-        print(probe_text(args.print_probe, text, **kwargs) or "does not apply")
-        return 0
+        probe = probe_text(args.print_probe, text, **kwargs)
+        print(probe or "does not apply")
+        return 2 if probe is None else 0
 
     check = checker(args.direct, args.timeout)
-    results = [run_gate(g, text, check, **kwargs) for g in args.gate or DEFAULT_GATES]
+    gates = args.gate or DEFAULT_GATES
+    if "map" in gates or "trunk" in gates:
+        kwargs["scope"] = library_scope()
+    results = [run_gate(g, text, check, **kwargs) for g in gates]
     print(json.dumps(results, indent=2, ensure_ascii=False))
     if any(r["rejected"] for r in results):
         return 1
-    return 2 if any(r["indeterminate"] for r in results) else 0
+    return 2 if any(r["indeterminate"] or r.get("skipped") for r in results) else 0
 
 
 if __name__ == "__main__":

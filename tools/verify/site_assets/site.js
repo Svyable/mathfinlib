@@ -1,215 +1,347 @@
-// MathFin documentation site: theme, search, math, graphs, chart tooltips.
+// Navigation, discovery and reading aids. Documentation is static HTML.
 (() => {
+  const root = document.documentElement;
   const base = document.body.dataset.base || "";
-  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const byId = id => document.getElementById(id);
+  const element = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const theme = byId("theme"), system = matchMedia("(prefers-color-scheme: dark)");
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+  const reflect = () => theme.setAttribute("aria-pressed", dark());
+  reflect();
+  system.addEventListener("change", reflect);
+  theme.onclick = () => {
+    root.dataset.theme = dark() ? "light" : "dark";
+    reflect();
+    try { localStorage.setItem("mf-theme", root.dataset.theme); } catch (_) {}
+  };
 
-  // ---------------------------------------------------------------- theme
-  const themeBtn = document.getElementById("theme");
-  try {
-    const saved = localStorage.getItem("mf-theme");
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (_) {}
-  const graphs = [];
-  if (themeBtn) themeBtn.addEventListener("click", () => {
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("mf-theme", next); } catch (_) {}
-    graphs.forEach((g) => g.restyle());
+  const toggle = byId("nav-toggle"), nav = byId("navigation");
+  const closeMenus = except => nav.querySelectorAll("details[open]").forEach(m => {
+    if (m !== except) m.open = false;
+  });
+  const closeNav = () => { toggle.setAttribute("aria-expanded", false); closeMenus(); };
+  toggle.onclick = () => toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+  document.addEventListener("click", e => {
+    if (e.target.closest("#nav-toggle")) return;
+    if (!nav.contains(e.target) || e.target.closest("a")) closeNav();
+    else closeMenus(e.target.closest("details"));
+  });
+  document.addEventListener("focusin", e => {
+    if (!nav.contains(e.target) && e.target !== toggle) closeNav();
+    else closeMenus(e.target.closest("details"));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const menu = nav.querySelector("details[open]");
+    if (menu) { closeMenus(); menu.querySelector("summary").focus(); }
+    else if (toggle.getAttribute("aria-expanded") === "true") { closeNav(); toggle.focus(); }
   });
 
-  // ---------------------------------------------------------------- math
-  const renderMath = (el) => {
-    if (window.renderMathInElement) {
-      renderMathInElement(el, {
-        delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
-        throwOnError: false, ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
-      });
-    }
-  };
-  const mathReady = () => document.querySelectorAll("[data-math]").forEach(renderMath);
-  if (document.readyState === "complete") mathReady(); else addEventListener("load", mathReady);
-
-  // ---------------------------------------------------------------- search
-  const box = document.getElementById("q");
-  const out = document.getElementById("results");
-  let rows = null, sel = -1, hits = [];
-  const load = async () => rows || (rows = await (await fetch(base + "search.json")).json());
-  const score = (r, terms, raw) => {
-    const n = r.n.toLowerCase(), short = n.slice(n.lastIndexOf(".") + 1);
-    let s = 0;
-    for (const t of terms) {
-      if (!r.h.includes(t)) return -1;
-      if (short === t) s += 100; else if (short.startsWith(t)) s += 40;
-      else if (n.includes(t)) s += 20; else s += 2;
-    }
-    if (short === raw) s += 200;
-    if (r.k === "theorem" || r.k === "def" || r.k === "structure") s += 3;
-    return s - n.length / 200;
-  };
-  const show = () => {
-    out.innerHTML = "";
-    hits.forEach((r, i) => {
-      const a = document.createElement("a");
-      a.href = base + r.u; if (i === sel) a.className = "sel";
-      const nm = document.createElement("div"); nm.className = "r-name"; nm.textContent = r.n;
-      const md = document.createElement("div"); md.className = "r-mod"; md.textContent = r.k + " · " + r.m;
-      a.append(nm, md);
-      if (r.d) { const dd = document.createElement("div"); dd.className = "r-doc"; dd.textContent = r.d; a.append(dd); }
-      out.append(a);
-    });
-    out.classList.toggle("open", hits.length > 0);
-  };
-  if (box && out) {
-    box.addEventListener("input", async () => {
-      const raw = box.value.trim().toLowerCase();
-      const terms = raw.split(/\s+/).filter(Boolean);
-      if (!terms.length) { hits = []; show(); return; }
-      const all = await load();
-      hits = all.map((r) => [score(r, terms, raw), r]).filter(([s]) => s >= 0)
-        .sort((a, b) => b[0] - a[0]).slice(0, 40).map(([, r]) => r);
-      sel = hits.length ? 0 : -1; show();
-    });
-    box.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown") { sel = Math.min(sel + 1, hits.length - 1); show(); e.preventDefault(); }
-      else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); show(); e.preventDefault(); }
-      else if (e.key === "Enter" && hits[sel]) { location.href = base + hits[sel].u; }
-      else if (e.key === "Escape") { box.blur(); out.classList.remove("open"); }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== box && !/input|textarea/i.test(document.activeElement.tagName)) {
-        box.focus(); e.preventDefault();
+  // Mobile and non-scripted readers use the native disclosure list.
+  const featured = document.querySelector(".featured");
+  if (featured) {
+    const entries = [...featured.children];
+    const narrow = matchMedia("(max-width: 800px)");
+    let active = 0;
+    function layout() {
+      featured.classList.toggle("split", !narrow.matches);
+      if (narrow.matches) {
+        featured.replaceChildren(...entries);
+        entries[active].open = true;
+        return;
       }
-    });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".search")) out.classList.remove("open"); });
+      active = Math.max(0, entries.findIndex(e => e.open));
+      const list = element("div", "chooser");
+      const info = element("div", "excerpt");
+      info.setAttribute("aria-live", "polite");
+      const pick = i => {
+        active = i;
+        [...list.children].forEach((b,j) => b.setAttribute("aria-pressed", i === j));
+        info.replaceChildren(entries[i].querySelector("div").cloneNode(true));
+      };
+      entries.forEach((entry, i) => {
+        const b = element("button", "", entry.querySelector("summary").textContent);
+        const arrow = entry.querySelector("svg").cloneNode(true);
+        arrow.style.transform = "rotate(-90deg)";
+        b.append(arrow);
+        b.onclick = () => pick(i);
+        list.append(b);
+      });
+      pick(active);
+      featured.replaceChildren(list, info);
+    }
+    narrow.addEventListener("change", layout);
+    layout();
   }
 
-  // ---------------------------------------------------------------- tooltips
-  const tip = document.createElement("div"); tip.className = "tip"; document.body.append(tip);
-  const moveTip = (x, y) => {
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = Math.min(x + 14, innerWidth - w - 8) + scrollX + "px";
-    tip.style.top = Math.min(y + 14, innerHeight - h - 8) + scrollY + "px";
-  };
-  const showTip = (htmlText, x, y) => { tip.innerHTML = htmlText; tip.style.display = "block"; moveTip(x, y); };
-  const hideTip = () => { tip.style.display = "none"; };
-  document.querySelectorAll("[data-tip]").forEach((el) => {
-    el.addEventListener("mousemove", (e) => showTip(el.dataset.tip, e.clientX, e.clientY));
-    el.addEventListener("mouseleave", hideTip);
-  });
-
-  // ---------------------------------------------------------------- graphs
-  if (!window.cytoscape) return;
-  if (window.cytoscapeDagre) cytoscape.use(cytoscapeDagre);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  const palette = () => ({
-    ink: css("--ink"), ink2: css("--ink-2"), muted: css("--muted"), line: css("--line"), axis: css("--axis"),
-    surface: css("--surface"), s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), good: css("--good"),
-    accent: css("--accent"),
-  });
-  const layerColor = (p, layer) => ({ roots: p.s1, trunk: p.s2, limbs: p.s3 }[layer] || p.muted);
-
-  const styleFor = (kind, p) => {
-    const common = [
-      { selector: "node", style: {
-          "label": "data(label)", "color": p.ink, "font-family": "system-ui, -apple-system, Segoe UI, sans-serif",
-          "font-size": 11, "text-wrap": "wrap", "text-max-width": 150, "text-valign": "bottom", "text-margin-y": 5,
-          "background-color": p.muted, "border-width": 2, "border-color": p.surface, "width": 14, "height": 14,
-          "min-zoomed-font-size": 6 } },
-      { selector: "edge", style: {
-          "width": 1, "line-color": p.axis, "target-arrow-color": p.axis, "target-arrow-shape": "triangle",
-          "arrow-scale": 0.7, "curve-style": "bezier", "opacity": 0.8 } },
-      { selector: ".faded", style: { "opacity": 0.12 } },
-      { selector: "node.hi", style: { "border-color": p.ink, "border-width": 2.5 } },
-      { selector: "edge.hi", style: { "line-color": p.ink2, "target-arrow-color": p.ink2, "opacity": 1, "width": 2 } },
-    ];
-    if (kind === "map") return common.concat([
-      { selector: "node", style: {
-          "width": "data(sz)", "height": "data(sz)", "background-color": (n) => layerColor(p, n.data("layer")),
-          "font-size": 14, "font-weight": 600, "text-valign": "bottom", "text-margin-y": 6,
-          "text-background-color": p.surface, "text-background-opacity": 0.85, "text-background-padding": 2,
-          "text-background-shape": "round-rectangle", "text-max-width": 140 } },
-      { selector: "edge", style: { "width": "data(ew)", "curve-style": "bezier", "opacity": 0.45,
-          "arrow-scale": 0.7 } },
-    ]);
-    const wFor = (n) => Math.min(String(n.data("label")).length * 6.6, 150) + 20;
-    const hFor = (n) => Math.ceil(String(n.data("label")).length * 6.6 / 150) * 15 + 14;
-    return common.concat([
-      { selector: "node", style: { "shape": "round-rectangle", "width": wFor, "height": hFor,
-          "text-valign": "center", "text-halign": "center", "text-margin-y": 0, "text-max-width": 150,
-          "background-color": p.surface, "border-color": p.axis, "border-width": 1.5, "font-size": 11.5,
-          "min-zoomed-font-size": 4 } },
-      { selector: "node.proved", style: { "border-color": p.good, "border-width": 2 } },
-      { selector: "node.upstream", style: { "border-color": p.s1, "border-width": 2 } },
-      { selector: "node.frontier", style: { "border-style": "dashed", "border-color": p.muted, "color": p.ink2 } },
-      { selector: "node.center", style: { "background-color": p.accent, "color": p.surface, "border-color": p.accent,
-          "font-weight": 600 } },
-      { selector: "node.roots", style: { "border-color": p.s1, "border-width": 2 } },
-      { selector: "node.trunk", style: { "border-color": p.s2, "border-width": 2 } },
-      { selector: "node.limbs", style: { "border-color": p.s3, "border-width": 2 } },
-      { selector: "edge", style: { "curve-style": "bezier", "arrow-scale": 0.6 } },
-    ]);
-  };
-
-  document.querySelectorAll("[data-graph]").forEach((el) => {
-    const spec = JSON.parse(document.getElementById(el.dataset.graph).textContent);
-    const kind = spec.kind || "dag";
-    const p0 = palette();
-    const elements = spec.nodes.map((n) => ({ data: n, classes: n.cls || "" }))
-      .concat(spec.edges.map((e, i) => ({ data: Object.assign({ id: "e" + i }, e), classes: e.cls || "" })));
-    const ring = { roots: 3, trunk: 2, limbs: 1 };
-    const layout = kind === "map"
-      ? { name: "concentric", animate: false, padding: 30, minNodeSpacing: 34, startAngle: 3.4,
-          concentric: (n) => ring[n.data("layer")] || 1, levelWidth: () => 1, avoidOverlap: true }
-      : { name: window.cytoscapeDagre ? "dagre" : "breadthfirst", rankDir: spec.rankDir || "LR",
-          nodeSep: 10, rankSep: 56, edgeSep: 6, padding: 20, directed: true };
-    const cy = cytoscape({ container: el, elements, style: styleFor(kind, p0), layout,
-      minZoom: 0.15, maxZoom: 3, boxSelectionEnabled: false });
-    graphs.push({ restyle: () => cy.style(styleFor(kind, palette())) });
-
-    // a layered graph gets the height that shows it at a readable scale, not a fixed box
-    const fitBox = () => {
-      if (kind !== "map") {
-        const bb = cy.elements().boundingBox();
-        const z = Math.min(1, (el.clientWidth - 40) / Math.max(bb.w, 1));
-        el.style.height = Math.round(Math.max(180, Math.min(1500, bb.h * z + 60))) + "px";
-        cy.resize();
-      }
-      cy.fit(undefined, 24);
-      if (cy.zoom() > 1.1) { cy.zoom(1.1); cy.center(); }
-    };
-    fitBox();
-
-    // hover: neighbourhood highlight + tooltip
-    cy.on("mouseover", "node", (e) => {
-      const n = e.target, hood = n.closedNeighborhood();
-      cy.elements().not(hood).addClass("faded"); hood.addClass("hi");
-      const d = n.data();
-      const lines = [`<b>${esc(d.full || d.label)}</b>`];
-      if (d.info) lines.push(esc(d.info));
-      const oe = e.originalEvent; if (oe) showTip(lines.join("<br>"), oe.clientX, oe.clientY);
-      el.style.cursor = d.url || spec.panel ? "pointer" : "default";
+  const render = el => {
+    if (window.renderMathInElement) renderMathInElement(el, {
+      delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}],
+      throwOnError: false, ignoredTags: ["script","noscript","style","textarea","pre","code"],
     });
-    cy.on("mousemove", "node", (e) => { const oe = e.originalEvent; if (oe) moveTip(oe.clientX, oe.clientY); });
-    cy.on("mouseout", "node", () => { cy.elements().removeClass("faded hi"); hideTip(); el.style.cursor = "default"; });
-    cy.on("tap", "node", (e) => {
-      const d = e.target.data();
-      if (spec.panel) {
-        const side = document.getElementById(spec.panel);
-        const card = document.getElementById("bp-" + d.id);
-        if (side && card) {
-          side.innerHTML = card.innerHTML; renderMath(side);
-          side.scrollIntoView({ block: "nearest", behavior: "smooth" }); return;
+  };
+  document.querySelectorAll("[data-math]").forEach(el => {
+    const folded = el.closest("details:not([open])");
+    if (folded) folded.addEventListener("toggle", () => render(el), {once: true});
+    else render(el);
+  });
+
+  // Keep shareable anchors usable even inside collapsed sections and filtered lists.
+  const fold = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[-–—]/g, " ");
+  const filters = [];
+  document.querySelectorAll("input[data-filter]").forEach(box => {
+    const scope = document.querySelector(box.dataset.filter);
+    const items = [...scope.querySelectorAll("[data-text]")].map(el => [el, fold(el.dataset.text)]);
+    const sections = [...scope.querySelectorAll("section, .topic")];
+    const select = box.dataset.select && byId(box.dataset.select);
+    const params = new URLSearchParams(location.search);
+    if (select && params.has("s")) select.value = params.get("s");
+    if (params.has("q")) box.value = params.get("q");
+    const count = element("span", "filter-count muted");
+    count.setAttribute("role", "status");
+    box.after(count);
+    const apply = () => {
+      const terms = fold(box.value.trim()).split(/\s+/).filter(Boolean);
+      let n = 0;
+      items.forEach(([el, text]) => {
+        el.hidden = !terms.every(t => text.includes(t)) ||
+          Boolean(select?.value && !el.dataset.tags?.split(" ").includes(select.value));
+        n += !el.hidden;
+      });
+      sections.forEach(s => {
+        const matches = s.querySelectorAll("[data-text]:not([hidden])").length;
+        s.hidden = !matches;
+        if (s.classList.contains("topic")) {
+          s.querySelector(".topic-count").textContent = matches;
+          s.open = Boolean(matches && (terms.length || (select?.value && n <= 50)));
         }
+      });
+      count.textContent = n ? n === items.length ? "" : n + " of " + items.length : "No matches. Try fewer words or clear the filter.";
+    };
+    function update(keepAnchor = false) {
+      apply();
+      const url = new URL(location.href);
+      for (const [key, value] of [["q", box.value.trim()], ["s", select?.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
       }
-      if (d.url) location.href = base + d.url;
-    });
+      if (!keepAnchor) url.hash = "";
+      history.replaceState(null, "", url);
+    }
+    box.addEventListener("input", () => update());
+    if (select) select.addEventListener("change", () => update());
+    filters.push({scope, reset: () => { box.value = ""; if (select) select.value = ""; update(true); }});
+    if (box.value || select?.value) apply();
+  });
+  function reveal() {
+    let el;
+    try { el = byId(decodeURIComponent(location.hash.slice(1))); } catch (_) { return; }
+    if (!el || !location.hash) return;
+    if (el.closest("[hidden]")) filters.filter(f => f.scope.contains(el)).forEach(f => f.reset());
+    for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  }
+  addEventListener("hashchange", reveal);
+  if (location.hash) document.fonts.ready.then(reveal);
 
-    // tools
-    const tools = document.createElement("div"); tools.className = "graph-tools";
-    const fit = document.createElement("button"); fit.textContent = "fit"; fit.onclick = fitBox;
-    tools.append(fit); el.append(tools);
+  document.querySelectorAll("[data-lean]").forEach(card => {
+    const name = card.dataset.lean;
+    const b = element("button", "copy-check", "Copy Lean check");
+    b.dataset.copy = "import MathFinLib\n\n#check " + name + "\n#print axioms " + name;
+    b.title = b.dataset.copy;
+    card.querySelector(".decl-h").append(b);
+  });
+
+  let notify;
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const value = btn.dataset.copy || btn.closest(".snippet").querySelector("pre").textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      byId("feedback").textContent = "Copied";
+    } catch (_) {
+      byId("feedback").textContent = "Copy unavailable. Select the text to copy it.";
+    }
+    clearTimeout(notify);
+    notify = setTimeout(() => { byId("feedback").textContent = ""; }, 2500);
+  });
+  // ---------------------------------------------------------------- the corpus, filtered across areas
+  const form = document.getElementById("corpus-filter");
+  if (form) {
+    const out = document.getElementById("corpus-results");
+    const overview = document.getElementById("corpus-areas");
+    const { a, s, q } = form.elements;
+    const names = Object.fromEntries([...a.options].map((o) => [o.value, o.text]));
+    const statuses = Object.fromEntries([...s.options].map((o) => [o.value, o.text]));
+    let data = null, shown = 0, hits = [];
+    const more = () => {
+      out.querySelector("button")?.remove();
+      hits.slice(shown, shown + 100).forEach((r) => {
+        const div = element("div", "entry");
+        const eid = element("div", "eid", `${r.i} · ${names[r.a]} · ${statuses[r.s] || r.s}`);
+        r.m.forEach((m) => {
+          const link = element("a", "", m.slice(m.lastIndexOf(".") + 1));
+          link.href = `${base}m/${m}.html`;
+          eid.append(" · ", link);
+        });
+        const entry = element("a", "", "Scope and Lean proof");
+        entry.href = base + "corpus/" + r.a + ".html#" + encodeURIComponent(r.i);
+        div.append(eid, element("div", "ename", r.n), element("p", "", r.d), entry);
+        out.append(div);
+      });
+      shown = Math.min(shown + 100, hits.length);
+      if (shown < hits.length) {
+        const b = element("button", "more", `Show more (${hits.length - shown} left)`);
+        b.type = "button"; b.onclick = more;
+        out.append(b);
+      }
+    };
+    let version = 0;
+    const apply = async () => {
+      const id = ++version;
+      const text = q.value.toLowerCase().trim();
+      const params = new URLSearchParams();
+      for (const [k, v] of [["a", a.value], ["s", s.value], ["q", text]]) if (v) params.set(k, v);
+      history.replaceState(null, "", params.size ? `?${params}` : location.pathname + location.hash);
+      out.textContent = "";
+      overview.hidden = params.size > 0;
+      if (!params.size) return;
+      let rows;
+      try {
+        data ||= fetch(`${base}corpus.json`).then(r => r.json());
+        rows = await data;
+      } catch (_) {
+        data = null;
+        if (id === version) {
+          out.textContent = "The entries could not be loaded. Open an area below.";
+          overview.hidden = false;
+        }
+        return;
+      }
+      if (id !== version) return;
+      hits = rows.filter((r) => (!a.value || r.a === a.value) && (!s.value || r.s === s.value)
+        && (!text || `${r.i} ${r.n} ${r.d}`.toLowerCase().includes(text)));
+      shown = 0;
+      out.textContent = "";
+      out.append(element("p", "muted", hits.length === 1 ? "1 entry" : `${hits.length} entries`));
+      more();
+    };
+    const start = new URLSearchParams(location.search);
+    a.value = start.get("a") || ""; s.value = start.get("s") || ""; q.value = start.get("q") || "";
+    form.addEventListener("input", apply);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    if (start.size) apply();
+  }
+
+  const dialog = byId("finder"), box = byId("q"), out = byId("results");
+  const status = byId("q-status"), scope = byId("search-kind");
+  let worker, serial = 0, selected = -1, timer;
+  let searching = false, moved = false, submit = false;
+  const choices = [
+    ["Theorems and scope","landmarks.html"], ["All modules","modules.html"],
+    ["Worked applications","applications.html"], ["Contract builder","build.html"],
+    ["Program tree","tree.html"], ["Research frontier","frontier.html"],
+  ].map(([n, u]) => ({n, u}));
+  const choose = i => {
+    out.children[selected]?.setAttribute("aria-selected", false);
+    selected = i;
+    const a = out.children[i];
+    if (a) {
+      a.setAttribute("aria-selected", true);
+      box.setAttribute("aria-activedescendant", a.id);
+      a.scrollIntoView({block: "nearest"});
+    } else box.removeAttribute("aria-activedescendant");
+  };
+  const show = (hits, message) => {
+    const old = moved && out.children[selected]?.href;
+    out.replaceChildren();
+    status.textContent = message;
+    hits.forEach((r, i) => {
+      const a = element("a");
+      a.href = base + r.u;
+      a.id = "hit-" + i;
+      a.setAttribute("role","option");
+      a.tabIndex = -1;
+      a.append(element("div", "r-name" + (r.m ? " mono" : ""), r.n));
+      const kind = {landmark: "Headline theorem", frontier: "Frontier · unproved",
+        input: "Shared input", def: "Definition"}[r.k] || r.k;
+      if (kind) a.append(element("div","r-mod",kind + (r.m ? " · " + r.m : "")));
+      if (r.d) a.append(element("div","r-doc",r.d));
+      out.append(a);
+    });
+    box.setAttribute("aria-expanded", hits.length > 0);
+    choose(hits.length ? Math.max(0, [...out.children].findIndex(a => a.href === old)) : -1);
+  };
+  const fail = () => {
+    searching = submit = false;
+    show(choices, "Search unavailable. Browse these pages.");
+  };
+  function search() {
+    const id = ++serial, text = box.value.trim(), kind = scope.value;
+    clearTimeout(timer);
+    moved = submit = false;
+    searching = Boolean(text);
+    if (!text) return show(choices, "Quick links");
+    show([], "Searching…");
+    timer = setTimeout(() => {
+      try {
+        if (!worker) {
+          worker = new Worker(base + "assets/search.js");
+          worker.onerror = () => { worker.terminate(); worker = null; fail(); };
+          worker.onmessage = ({data}) => {
+            if (data.id !== serial) return;
+            const {pending, failed, count, hits} = data;
+            searching = pending > 0;
+            if (failed && !pending && !count) return fail();
+            const total = count > hits.length ? "First " + hits.length + " of " + count : count + (count === 1 ? " result" : " results");
+            show(hits, pending ? "Searching declarations…" : failed ? "Partial results" :
+              count ? total : "No matches. Try fewer words or another category.");
+            if (submit && !searching) out.children[selected]?.click();
+          };
+        }
+        worker.postMessage({id, text, kind});
+      } catch (_) { fail(); }
+    }, 80);
+  }
+  const open = trigger => {
+    closeNav();
+    scope.value = trigger?.dataset.search || "";
+    dialog.showModal();
+    box.focus();
+    box.select();
+    search();
+  };
+  document.querySelectorAll("[data-search]").forEach(b => b.onclick = () => open(b));
+  dialog.querySelector("[data-close]").onclick = () => dialog.close();
+  dialog.addEventListener("click", e => {
+    if (e.target === dialog || e.target.closest('a')) dialog.close();
+  });
+  dialog.addEventListener("close", () => { serial++; clearTimeout(timer); });
+  box.addEventListener("input", search);
+  scope.onchange = () => { box.focus(); search(); };
+  box.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      moved = Boolean(out.children.length);
+      if (moved) choose((selected + (e.key === "ArrowDown" ? 1 : -1) + out.children.length) % out.children.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (searching && !moved) submit = true;
+      else out.children[selected]?.click();
+    } else if (e.key === "Escape") { e.preventDefault(); dialog.close(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (dialog.open || e.defaultPrevented || e.altKey) return;
+    if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
+        (e.key === "/" && !e.target.matches("input,textarea,select,[contenteditable]"))) {
+      e.preventDefault();
+      open();
+    }
   });
 })();

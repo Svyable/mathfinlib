@@ -29,11 +29,11 @@ Mathlib from source, which takes hours, so retry the cache first.
 
 Symptom: `lake build` runs for a long time on a fresh clone.
 
-Cause: without the Mathlib cache, Mathlib compiles from source, and BrownianMotion and `MathFin`
+Cause: without the Mathlib cache, Mathlib compiles from source, and BrownianMotion and `MathFinLib`
 always compile from source.
 
 Fix: run `lake exe cache get` before `lake build`. Later builds are incremental. Check a single
-module with `lake build MathFin.Models.Binomial.Model`. A fast edit-check loop is the REPL daemon
+module with `lake build MathFinLib.Models.Binomial.Model`. A fast edit-check loop is the REPL daemon
 (see the last section).
 
 ## Out of memory
@@ -53,10 +53,10 @@ Symptom: `lake build` is green, but a benchmark snippet or another module report
 identifier or constant for a declaration in your new module.
 
 Cause: the module lacks `@[expose] public section` after its docstring, so every declaration in it
-is module-private. `tests/test_router.py` fails on this.
+is module-private. `tests/test_corpus.py` fails on this.
 
 Fix: add `@[expose] public section` right after the module docstring, as in
-`MathFin/Models/Binomial/Model.lean`. Also check that the module is listed in `MathFin.lean` and
+`MathFinLib/Models/Binomial/Model.lean`. Also check that the module is listed in `MathFinLib.lean` and
 that the importing file uses `public import`.
 
 ## The ledger shows stale or missing entries
@@ -64,18 +64,17 @@ that the importing file uses `public import`.
 Symptom: `python3 -m tools.verify.ledger status` prints STALE or MISSING, or
 `tests/test_ledger.py` fails.
 
-Cause: the ledger records, per entry, a hash of the snippet code, the transitive `MathFin` modules
-it imports and the toolchain pins. Any change to those inputs makes the entry stale. A merge can
-also drop a row, because git's text merge combines changes to a flat map without a conflict.
+The strict ledger binds exact snippet and imported module bytes, dependency pins, verifier and
+policy. Even prose edits in a dependency can invalidate a receipt. Legacy hashes show history
+only. A merge can also drop rows. Run `python3 -m tools.verify.ledger status --strict`.
 
-Fix: with the REPL daemon up, run `python3 -m tools.verify.ledger verify`, which re-verifies only
-the stale entries, then `status` again. Do not edit `MathFin/` while it runs: rows verified after
-the edit record the earlier hash and are stale again. Set up the merge driver and hook once per
-clone so merges do not drop rows:
+For a small change, stop the daemon, build the current library in the verify service and run
+`python3 -m tools.verify.ledger verify`. Do not edit sources during the run. For many entries,
+use the pull request checks. Set up the merge driver and hook once per clone:
 
 ```bash
-git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
-git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
+git config merge.mathfinlib-ledger.name "semantic merge for verification_ledger.json"
+git config merge.mathfinlib-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks
 ```
 
@@ -92,7 +91,7 @@ Fix by test:
 - `tests/test_values.py`, stale `AxiomAuditGen.lean`: run
   `python3 -m tools.verify.axiom_audit_gen --write`.
 - `tests/test_values.py`, forbidden text: remove `sorry`, `admit`, `native_decide`, `polyrith`,
-  `?`-suggestion tactics, `hammer`, `loogle` or `leansearch` from `MathFin/`. Comments are
+  `?`-suggestion tactics, `hammer`, `loogle` or `leansearch` from `MathFinLib/`. Comments are
   exempt.
 - `tests/test_values.py`, `rfl`-backed `full` entry: a definition closed by `rfl` is `reduced_core`,
   not `full`; the proof must do real work, or the status changes.
@@ -111,7 +110,7 @@ Fix by test:
 
 Symptom: the pull returns `denied` or `toomanyrequests`.
 
-Cause: the image `ghcr.io/formal-applied-math/mathfin-verify` is public and needs no login, so
+Cause: the image `ghcr.io/formal-applied-math/mathfinlib-verify` is public and needs no login, so
 this is a rate limit on anonymous pulls or a stale credential in your Docker configuration.
 
 Fix: retry later, or log in to `ghcr.io` with a personal access token that has the
@@ -137,19 +136,27 @@ daemon down (`docker compose -f docker/docker-compose.yml down lean-repl`). Do n
 `publish-image.yml` workflow, and locally you only pull it. Corpus-scale sweeps and the
 kernel replay run on CI runners, which have more memory.
 
+### The benchmark CLI rejects `--parallel` or an old timeout setting
+
+Remove `--parallel`. The batch runner checks snippets in file order using one Lean REPL.
+Move `default_timeout` from `[mathfinlib.orchestrator]` into `[mathfinlib.lean]` alongside
+`local_project` and remove the old table. In `pyproject.toml` use `[tool.mathfinlib.lean]`.
+`--timeout` overrides the configured seconds per snippet, excluding initial project setup.
+A successful batch checks elaboration; it does not create strict ledger receipts.
+
 ### "unknown constant" after editing a single-file bind mount
 
 Symptom: `lean-check.sh` or a benchmark run reports an unknown constant for a declaration that
 exists and builds.
 
-Cause: compose mounts some single files (`MathFin.lean`, `lakefile.lean`, `lake-manifest.json`,
-`lean-toolchain`, `mathfin.toml`). A single-file mount pins the inode, and a rename-based write
+Cause: compose mounts some single files (`MathFinLib.lean`, `lakefile.lean`, `lake-manifest.json`,
+`lean-toolchain`, `mathfinlib.toml`). A single-file mount pins the inode, and a rename-based write
 (an editor save, `sed -i`, `mv`) replaces the host file, so a running container keeps the old
-content. Directory mounts (`MathFin/`, `benchmarks/`) are not affected.
+content. Directory mounts (`MathFinLib/`, `benchmarks/`) are not affected.
 
 Fix: restart the service (`docker compose -f docker/docker-compose.yml restart lean-repl`), or
 copy the file into the running container with `docker exec -i <container> sh -c 'cat >
-/app/MathFin.lean' < MathFin.lean`, where `<container>` is the name `docker compose ps` shows.
+/app/MathFinLib.lean' < MathFinLib.lean`, where `<container>` is the name `docker compose ps` shows.
 
 ### `lean-check.sh` is slow or falls back to the cold path
 
@@ -184,24 +191,13 @@ Cause: the daemon does not write `.olean` files for downstream imports.
 
 Fix: run `lake build` or restart the daemon after changing a module that other files import.
 
-### Timeouts on entry after entry during `ledger verify`
+### A ledger audit times out or refuses the build
 
-Symptom: a corpus-scale `ledger verify` fails on timeouts just above the cap, and keeps failing.
-
-Cause: `LEAN_ELAB_TIMEOUT` defaults to 180 seconds in the compose file, enough to author one file
-and too tight for a sweep. A timeout kills the REPL, the next entry pays the reload out of its own
-budget and times out too, and the failure repeats.
-
-Fix: stop the sweep, raise the cap, restart the daemon and rerun.
-
-```bash
-docker compose -f docker/docker-compose.yml down lean-repl
-LEAN_ELAB_TIMEOUT=600 docker compose -f docker/docker-compose.yml up -d lean-repl
-python3 -m tools.verify.ledger verify
-```
-
-For a large sweep use the `ledger-sweep.yml` workflow on a runner instead
-(`gh workflow run ledger-sweep.yml --ref <branch> -f scope=stale`).
+The ledger uses the stateless checker, not the REPL. A build mismatch, timeout or missing
+report prevents a new receipt. Stop `lean-repl`, rebuild the library in the same volume, then
+retry a small selection with `python3 -m tools.verify.ledger verify --limit 1 --timeout 600`.
+For a large sweep use `ledger-sweep.yml` on a runner. It produces a fragment, not a commit;
+see [CONTRIBUTING](../CONTRIBUTING.md#required-check-and-promotion).
 
 ### The daemon stops answering after a long session
 
@@ -218,10 +214,9 @@ Fix: restart the daemon. On a long session, restart it before it wedges.
 
 Symptom: a command inside the container fails writing a file under `docs/`.
 
-Cause: compose mounts `tools/`, `benchmarks/`, `tests/`, `mathfin.toml` and the Lake files, but not
-`docs/`.
+Cause: compose mounts `docs/` read-only.
 
 Fix: write the output on the host, for example
-`docker compose -f docker/docker-compose.yml run --rm -T --entrypoint sh verify -c 'lake exe blueprint_export MathFin.Blueprint' > docs/blueprint_nodes.json`.
+`docker compose -f docker/docker-compose.yml run --rm -T --entrypoint sh verify -c 'lake exe blueprint_export MathFinLib.Blueprint' > docs/blueprint_nodes.json`.
 Check that the captured output parses before overwriting a tracked file, because compose may print
 lifecycle messages. `blueprint_export` loads the environment, so run it with the daemon down.

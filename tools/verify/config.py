@@ -3,80 +3,46 @@
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 
-@dataclass
+@dataclass(frozen=True)
 class LeanConfig:
-    # Path to the in-repo Lake project that the Lean backend elaborates
-    # against. The project's own ``lakefile.lean`` + ``lake-manifest.json`` +
-    # ``lean-toolchain`` are authoritative for Mathlib/Lean versions and
-    # transitive deps; benchmark snippets just `import MathFin.X` and
-    # reference compiled lemmas by name.
-    #
-    # Path is relative to the CWD when the verifier runs (in Docker that's
-    # ``/app``, which is the repo root with ``lakefile.lean`` + ``MathFin/``
-    # directly under it).
     local_project: str = "."
-
-    @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> LeanConfig:
-        return cls(local_project=d.get("local_project", cls.local_project))
-
-
-@dataclass
-class OrchestratorConfig:
     default_timeout: float = 60.0
 
-    @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> OrchestratorConfig:
-        return cls(
-            default_timeout=d.get("default_timeout", cls.default_timeout),
-        )
 
-
-@dataclass
-class MathFinConfig:
-    lean: LeanConfig = field(default_factory=LeanConfig)
-    orchestrator: OrchestratorConfig = field(default_factory=OrchestratorConfig)
-
-    @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> MathFinConfig:
-        return cls(
-            lean=LeanConfig.from_dict(d.get("lean", {})),
-            orchestrator=OrchestratorConfig.from_dict(d.get("orchestrator", {})),
-        )
-
-
-def load_config(path: str | Path | None = None) -> MathFinConfig:
+def load_config(path: str | Path | None = None) -> LeanConfig:
     """Load configuration from a TOML file.
 
     Falls back to defaults if no path is provided or file doesn't exist.
     """
     if path is None:
-        for candidate in ["mathfin.toml", "pyproject.toml"]:
+        for candidate in ["mathfinlib.toml", "pyproject.toml"]:
             p = Path(candidate)
             if p.exists():
                 path = p
                 break
 
-    if path is None:
-        return MathFinConfig()
-
-    path = Path(path)
-    if not path.exists():
-        return MathFinConfig()
+    if path is None or not Path(path).exists():
+        return LeanConfig()
 
     with open(path, "rb") as f:
         raw = tomllib.load(f)
 
-    if "tool" in raw and "mathfin" in raw["tool"]:
-        data = raw["tool"]["mathfin"]
-    elif "mathfin" in raw:
-        data = raw["mathfin"]
-    else:
-        data = raw
-
-    return MathFinConfig.from_dict(data)
+    tool = raw.get("tool", {})
+    if not isinstance(tool, dict):
+        raise ValueError("Expected a tool configuration table")
+    data = tool.get("mathfinlib", raw.get("mathfinlib", raw))
+    if not isinstance(data, dict):
+        raise ValueError("Expected a mathfinlib configuration table")
+    if "orchestrator" in data:
+        raise ValueError("Move orchestrator.default_timeout to lean.default_timeout")
+    lean = data.get("lean", {})
+    if not isinstance(lean, dict):
+        raise ValueError("Expected a Lean configuration table")
+    return LeanConfig(
+        local_project=lean.get("local_project", LeanConfig.local_project),
+        default_timeout=lean.get("default_timeout", LeanConfig.default_timeout),
+    )

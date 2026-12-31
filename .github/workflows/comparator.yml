@@ -1,90 +1,113 @@
 name: comparator
 
-# Judge every Palomar entry's Solution against its Challenge with Lean's own comparator (`lake comparator`, in
-# core since v4.35.0; it replaces the standalone leanprover/comparator). Comparator checks that
-# each theorem named in an entry's comparator config (`comparator.json` at the root for ADEH,
-# `Palomar/<Entry>/comparator.json` for the rest) proves the same statement as the Mathlib-only
-# Challenge, uses no axiom outside `propext`, `Quot.sound`, `Classical.choice`, and is accepted
-# by the kernel. `--paranoid` also runs every external checker bundled with Lean
-# (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), so the verdict needs every one
-# of them, not only Lean's kernel. The project is built and exported inside a `bwrap` sandbox.
-#
-# The cátedra's open problems use the same check (docs/specs/2026-11-20-catedra-design.md):
-# `comparator/<MF-OP-id>.json` names the pinned statement as the challenge (in `MathFinFrontier/`
-# while open, in `Catedra/<ID>/Challenge.lean` once solved) and `Catedra/<ID>/Solution.lean` as the
-# solution. A problem with no solution yet is listed and skipped.
-#
-# Runs on pull requests and pushes to main that change an entry or the library its Solutions use,
-# monthly, and on demand. docs/palomar.md lists the entries and their registry submissions.
-
+# Each comparison keeps Lake's bwrap sandbox and all bundled external kernels.
+# Only the canonical caller may pass an input plan derived from verified main.
 on:
+  workflow_call:
+    inputs:
+      planned:
+        type: boolean
+        default: false
   workflow_dispatch:
   schedule:
-    - cron: "47 5 1 * *"   # the 1st of each month, 05:47 UTC
-  push:
-    branches: [main]
-    paths:
-      - Challenge.lean
-      - Solution.lean
-      - comparator.json
-      - comparator/**
-      - Catedra/**
-      - MathFinFrontier/**
-      - Palomar/**
-      - MathFin/**
-      - lean-toolchain
-      - lake-manifest.json
-  pull_request:
-    paths:
-      - Challenge.lean
-      - Solution.lean
-      - comparator.json
-      - comparator/**
-      - Catedra/**
-      - MathFinFrontier/**
-      - Palomar/**
-      - MathFin/**
-      - lean-toolchain
-      - lake-manifest.json
-      - .github/workflows/comparator.yml
+    - cron: '47 5 1 * *'
 
-concurrency:
-  group: comparator-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  comparator:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      entries: ${{ steps.select.outputs.entries }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.planned
+        with:
+          name: verification-plan
+          path: plan
+      - name: Select judgments before allocating any runners
+        id: select
+        shell: bash
+        run: |
+          if [[ '${{ inputs.planned }}' != true ]]; then
+            python3 -m tools.verify.ci_evidence plan --independent
+          fi
+          jq -er '"entries=" + (.matrix|tojson)' plan/challenges.json >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparator-inventory
+          path: plan/challenges.json
+          if-no-files-found: error
+          overwrite: true
 
+  judge:
+    name: judge (${{ matrix.entry.id }})
+    needs: list
+    if: needs.list.outputs.entries != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.list.outputs.entries) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Sandbox (bubblewrap, unprivileged user namespaces)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
-          # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor; bwrap needs them.
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-
-      - name: Lean + Mathlib cache
-        uses: leanprover/lean-action@v1
-        with:
-          build: "false"
-          lint: "false"
-          use-mathlib-cache: "true"
-
-      - name: Judge each Solution against its Challenge (all bundled kernels)
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: ./.github/actions/lean-setup
+      - name: Judge the Solution against its Challenge (all bundled kernels)
+        env:
+          CONFIG: ${{ matrix.entry.config }}
+          KEY: ${{ matrix.entry.key }}
+          ENTRY: ${{ matrix.entry.id }}
         run: |
-          status=0
-          for config in comparator.json Palomar/*/comparator.json; do
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          for config in comparator/*.json; do
-            solution=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['solution_module'].replace('.', '/') + '.lean')" "$config")
-            if [ ! -f "$solution" ]; then echo "$config: no solution yet ($solution)"; continue; fi
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          exit $status
+          lake comparator --config "$CONFIG" --paranoid
+          jq -n --arg id "$ENTRY" --arg key "$KEY" --arg revision "$GITHUB_SHA" \
+            '{id:$id, key:$key, revision:$revision, status:"passed"}' > receipt.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: judgment-${{ matrix.entry.id }}
+          path: receipt.json
+          if-no-files-found: error
+          overwrite: true
+
+  comparator:
+    name: Every entry accepted
+    needs: [list, judge]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require completed work or a genuinely empty matrix
+        env:
+          LIST: ${{ needs.list.result }}
+          RESULT: ${{ needs.judge.result }}
+          MATRIX: ${{ needs.list.outputs.entries }}
+        run: |
+          test "$LIST" = success
+          if [[ "$MATRIX" == '[]' ]]; then test "$RESULT" = skipped; else test "$RESULT" = success; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: comparator-inventory
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.judge.result == 'success'
+        with:
+          pattern: judgment-*
+          path: judgments
+      - run: python3 -m tools.verify.ci_evidence judge
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparator-evidence
+          path: comparators.json
+          if-no-files-found: error
+          overwrite: true

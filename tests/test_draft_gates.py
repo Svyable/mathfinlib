@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tools.verify import draft_gates as g
 
 DRAFT = """module
-import MathFin.Pricing.Foo
+import MathFinLib.Pricing.Foo
 
-namespace MathFin
+namespace MathFinLib
 
 private lemma helper (x : ℝ) : x = x := rfl
 
@@ -17,7 +19,7 @@ theorem target {r : ℝ} (h : 0 < r) (f : ℕ → ℝ) :
     ∀ n, price r (f n) = r := by
   sorry
 
-end MathFin
+end MathFinLib
 """
 
 
@@ -53,11 +55,11 @@ def test_vacuity_and_disproof_swap_the_conclusion_and_keep_the_binders():
 
 
 def test_depth_probe_names_its_scope_and_marker():
-    text = g.probe_text("depth", DRAFT, namespace="MathFin", pointers=["MathFin/Pricing/Foo.lean"],
-                        objects=["MathFin.Market.price"])
+    text = g.probe_text("depth", DRAFT, namespace="MathFinLib", pointers=["MathFinLib/Pricing/Foo.lean"],
+                        objects=["MathFinLib.Market.price"])
     assert text.startswith(DRAFT.rstrip())
-    assert "env.find? `MathFin.target" in text
-    assert "`MathFin.Pricing.Foo" in text and "`MathFin.Market.price" in text
+    assert "env.find? `MathFinLib.target" in text
+    assert "`MathFinLib.Pricing.Foo" in text and "`MathFinLib.Market.price" in text
     assert g.DEPTH_MARKER in text
 
 
@@ -67,18 +69,18 @@ def test_depth_skips_with_nothing_to_build_on():
 
 
 def test_map_probe_carries_anchors_and_trunk_probe_walks_the_proof():
-    scope = {"anchors": ["MathFin.A"], "prices": ["MathFin.P"], "functional": ["MathFin.T"]}
-    m = g.probe_text("map", DRAFT, namespace="MathFin", scope=scope)
-    t = g.probe_text("trunk", DRAFT, namespace="MathFin", scope=scope)
-    assert "`MathFin.A" in m and g.MAP_MARKER in m and "ci.value?" not in m
-    assert "`MathFin.P" in t and "`MathFin.T" in t and "ci.value?" in t
+    scope = {"anchors": ["MathFinLib.A"], "prices": ["MathFinLib.P"], "functional": ["MathFinLib.T"]}
+    m = g.probe_text("map", DRAFT, namespace="MathFinLib", scope=scope)
+    t = g.probe_text("trunk", DRAFT, namespace="MathFinLib", scope=scope)
+    assert "`MathFinLib.A" in m and g.MAP_MARKER in m and "ci.value?" not in m
+    assert "`MathFinLib.P" in t and "`MathFinLib.T" in t and "ci.value?" in t
     assert "the program map" not in t       # no anchors in the trunk probe: its map half is off
 
 
 def test_library_scope_reads_the_librarys_tables():
     scope = g.library_scope()
-    assert scope["anchors"] and all(a.startswith("MathFin.") for a in scope["anchors"])
-    assert "MathFin.IsEMM" in scope["functional"] and scope["prices"]
+    assert scope["anchors"] and all(a.startswith("MathFinLib.") for a in scope["anchors"])
+    assert "MathFinLib.IsEMM" in scope["functional"] and scope["prices"]
 
 
 def test_marker_verdict():
@@ -126,8 +128,10 @@ def test_cli_prints_a_probe_without_the_daemon(tmp_path, capsys):
 def test_cli_exit_codes(tmp_path, monkeypatch):
     import tools.verify.ledger as ledger
 
+    monkeypatch.delenv("MATHFINLIB_LEAN_DIRECT", raising=False)
     f = tmp_path / "Draft.lean"
     f.write_text(DRAFT)
+    assert g.main([str(f), "--gate", "depth"]) == 2
     monkeypatch.setattr(ledger, "daemon_check", lambda t, timeout: {"errors": ["x"]})
     assert g.main([str(f), "--gate", "vacuity"]) == 0
     monkeypatch.setattr(ledger, "daemon_check", lambda t, timeout: {"errors": [], "sorry_count": 0})
@@ -136,16 +140,33 @@ def test_cli_exit_codes(tmp_path, monkeypatch):
     assert g.main([str(f), "--gate", "vacuity"]) == 2
 
 
-def test_selftest_compares_with_the_expected_verdicts(capsys):
+def test_selftest_compares_with_the_expected_verdicts():
     def check(text):  # a daemon that closes nothing and finds every probe clean
         return {"errors": ["unsolved goals"] if "first | grind" in text or "first | rfl" in text
                 else [], "sorry_count": 0}
     bad = g.selftest(check)
     # the fake daemon passes every gate, so exactly the expected rejections are reported
-    import json
     expected = json.loads((g.FIXTURES / "expected.json").read_text(encoding="utf-8"))
-    rejects = sum(v == "reject" for g in expected.values() for v in g.values())
+    rejects = sum((v["expect"] if isinstance(v, dict) else v) == "reject"
+                  for gates in expected.values() for v in gates.values())
     assert len(bad) == rejects and all("expected reject, got pass" in b for b in bad)
+    assert any(" depth: " in b for b in bad)
+
+
+def test_selftest_checks_both_depth_outcomes():
+    def reject_depth(text):
+        return {"errors": ["depth-gate: no dependency"] if g.DEPTH_MARKER in text else []}
+
+    bad = g.selftest(reject_depth)
+    assert any("depth: expected pass, got reject" in b for b in bad)
+    assert not any("got skipped" in b for b in bad)
+
+
+def test_selftest_cannot_pass_an_unexecuted_probe(tmp_path):
+    (tmp_path / "draft.lean").write_text(DRAFT)
+    (tmp_path / "expected.json").write_text(json.dumps({"draft.lean": {"depth": "pass"}}))
+    [problem] = g.selftest(None, tmp_path)
+    assert "depth: expected pass, got skipped" in problem
 
 
 def test_lean_output_is_read_in_the_daemons_shape():

@@ -8,7 +8,7 @@ and what has to be true before a bump merges.
 ## Cadence
 
 A bump moves Lean, Mathlib and BrownianMotion together, as the recent ones did, to revisions that
-build together. MathFin builds on BrownianMotion, so it cannot move to a Lean or Mathlib version
+build together. MathFinLib builds on BrownianMotion, so it cannot move to a Lean or Mathlib version
 that BrownianMotion does not build on.
 
 The bumps recorded in the history of `lean-toolchain` came 12 to 56 days apart:
@@ -35,38 +35,26 @@ includes a compatible port.
 
 ## What has to be true before it merges
 
-The order is the one described in the header of
-[`.github/workflows/pin-bump.yml`](../.github/workflows/pin-bump.yml):
-
-1. **The library builds at the new pins.** The `pin-bump build` workflow runs on any pull request
-   that changes a pin file, and does nothing else. A green run means there is something worth
-   verifying, not that the corpus is verified. Locally, `lake build && lake lint` must exit
-   cleanly.
+1. **The library builds at the new pins.** The regular `build` workflow compiles and lints the
+   library once, then shares the identified build with kernel replay and the benchmark sweep.
+   `pin-bump.yml` is a manual build diagnostic, not authorization to merge.
 2. **The axiom audit is regenerated.** Run `python3 -m tools.verify.axiom_audit_gen --write` and
-   commit the result, so that `MathFin/AxiomAuditGen.lean` is byte-fresh
+   commit the result, so that `MathFinLib/AxiomAuditGen.lean` is byte-fresh
    (`tests/test_values.py` checks it) and every cited theorem still depends only on `propext`,
    `Classical.choice` and `Quot.sound`.
 3. **The whole corpus is re-verified.** A pin bump changes the pin part of every entry's input
-   hash, so every row of `verification_ledger.json` goes stale. The `ledger sweep` workflow does
-   this on a runner for pull requests that change a pin file, in up to twelve parallel shards, where
-   one machine would take many hours. It
-   commits the refreshed ledger to the branch. Do not use `ledger rebase-pins` instead: it is not a
-   shortcut after a substantive bump. `python3 -m tools.verify.ledger status` must exit 0.
-4. **The repository checks pass.** `python3 -m pytest tests/ -q`, then the `build` workflow, which
-   runs these gates before the Lean build.
+   hash. CI verifies the entire inventory, balances shards by observed duration and rejects
+   missing, duplicate or stale receipts. A fresh PR head must pass after any bot commit.
+   `python3 -m tools.verify.ledger status --strict` must exit 0. Never transfer results by
+   changing a pin hash.
+4. **The repository checks pass.** Follow [the gates](../CONTRIBUTING.md#7-gates). Check the
+   Doppio binary, exporter version and negative controls against the new toolchain before release.
 
 ## Re-test the automation at each bump
 
-[`CLAUDE.md`](../CLAUDE.md) records two tool verdicts that depend on the Lean version. Re-test them
-when the pins move, and update the note if the answer changed:
-
-- **`grind`**: it does not close nonlinear real inequalities on the corpus sample, and the note says
-  to re-test this at each toolchain bump. The trials and the boundary are in
-  [`patterns.md`](patterns.md).
-- **`hammer`** (LeanHammer): the 2026-06-06 pilot verdict has expired, because the pilot ran one
-  Lean version off its target. The `hammer-retest` workflow takes the LeanHammer revision as an
-  input and must target the Lean version of the new pins. The procedure is in
-  [`hammer-pilot-2026-06-06.md`](hammer-pilot-2026-06-06.md).
+[`CLAUDE.md`](../CLAUDE.md) records a verdict that depends on the Lean version: **`grind`** does not
+close nonlinear real inequalities on the corpus sample. Re-test it when the pins move, and update
+the note if the answer changed. The trials and the boundary are in [`patterns.md`](patterns.md).
 
 ## The values review
 

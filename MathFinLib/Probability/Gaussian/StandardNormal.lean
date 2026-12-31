@@ -1,0 +1,240 @@
+/-
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho, Yang Ye
+-/
+module
+
+public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Laws.SymmetricCDF
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.Topology.Separation.CompletelyRegular
+
+/-!
+# Standard normal primitives: CDF, tail, and the Gaussian MGF
+
+The pricing-independent core of the Black–Scholes computation: the standard
+normal CDF `Φ`, its symmetry and tail identities, the completing-the-square
+shift, and the moment-generating function `∫ exp(c·z) ∂N(0,1) = exp(c²/2)`.
+
+These are **foundations**, not pricing: every closed-form Gaussian
+expectation in the BS family (`Call`, `Forward`, the Greeks, the lognormal
+moments) reduces to the four lemmas below. They previously lived inside
+`Models/BlackScholes/Call.lean` and `Models/BlackScholes/Forward.lean`, which forced the
+*Foundations* files that need them (`GaussianCDFDeriv`, `StandardGaussianMGF`)
+to import the pricing layer — a layering inversion. Hoisting them here lets
+`Call`/`Forward` and the Foundations Gaussian files all build on a common,
+pricing-free base.
+
+## Main definitions
+
+* `Phi`: the standard normal CDF, `Φ(x) = P(Z ≤ x)` for `Z ~ N(0, 1)`: Mathlib's `cdf` of
+  `gaussianReal 0 1`.
+
+## Main results
+
+* `Phi_neg`, `Phi_add_Phi_neg`, `Phi_le_one`, `Phi_eq_integral` — the reflection `Φ(−x) = 1 − Φ(x)`,
+  the bound `Φ ≤ 1`, and `Φ` as an integral of the density.
+* `setIntegral_gaussianPDFReal_eq_toReal` — the `∫ pdf = N(s).toReal` bridge
+  every closed-form Gaussian integral factors through.
+* `gaussianPDFReal_zero_one_apply` — the standard-normal density `ϕ(z) = exp(−z²/2)/√(2π)`.
+* `gaussianPDFReal_zero_one_neg` — evenness of the standard-normal density
+  `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous;
+  `gaussianPDFReal_le_inv_sqrt` — it is at most `1/√(2πv)`.
+* `gaussianReal_Ioi_toReal` — the right tail `Q(Ioi a) = Φ(-a)`.
+* `gaussianReal_Ioi_eq_ofReal_Phi`, `gaussianReal_Ici_eq_ofReal_Phi` — the tails of `N(c, T)`,
+  `N(c, T)((b, ∞)) = Φ((c − b)/√T)`.
+* `exp_mul_gaussianPDFReal_zero_one` — the completing-the-square shift.
+* `integral_exp_mul_gaussianPDFReal_Ioi` — the shifted Gaussian tail integral
+  `∫_{Ioi a} exp(c·z)·pdf = exp(c²/2)·Φ(c − a)` (the asset-payoff primitive).
+* `integral_exp_mul_gaussianPDFReal_univ` — the standard-normal MGF
+  `∫ exp(c·z)·pdf = exp(c²/2)`.
+* `hasSubgaussianMGF_id_gaussianReal` — a standard normal is sub-Gaussian with parameter `1`, in
+  the sense of Mathlib's `HasSubgaussianMGF`.
+
+## Tags
+
+standard normal CDF, Gaussian tail, moment generating function, completing the square,
+normal distribution function, Black–Scholes building block, MSC 60E05, MSC 60E10, MSC 91G20
+-/
+
+@[expose] public section
+
+namespace MathFinLib
+
+open MeasureTheory ProbabilityTheory Real
+open scoped NNReal ENNReal
+
+/-! ### Standard normal CDF -/
+
+/-- The standard normal cumulative distribution function `Φ(x) = P(Z ≤ x)`
+where `Z ~ N(0, 1)`. -/
+noncomputable def Phi (x : ℝ) : ℝ :=
+  cdf (gaussianReal 0 1) x
+
+lemma Phi_def (x : ℝ) : Phi x = (gaussianReal 0 1 (Set.Iic x)).toReal := by
+  rw [Phi, cdf_eq_real, measureReal_def]
+
+lemma Phi_nonneg (x : ℝ) : 0 ≤ Phi x := cdf_nonneg _ _
+
+/-- **Standard normal CDF upper bound** `Φ(x) ≤ 1`. The pricing-free home of the bound used across
+the Black–Scholes price rectangle (`PriceBounds`) and the KMV–Merton default probability
+(`KMVMerton`). -/
+lemma Phi_le_one (x : ℝ) : Phi x ≤ 1 := cdf_le_one _ _
+
+/-- The set-integral of the standard-normal density over a measurable set `s`
+equals the (real) Gaussian measure of `s`: `∫_{z ∈ s} ϕ(μ,1,z) dz = N(μ,1)(s)`.
+The `.toReal`-of-`gaussianReal` bridge that every closed-form Gaussian integral
+factors through (`Phi_eq_integral`, the call/put/digital tails, the MGF shift). -/
+lemma setIntegral_gaussianPDFReal_eq_toReal {s : Set ℝ} (hs : MeasurableSet s) (μ : ℝ) :
+    ∫ z in s, gaussianPDFReal μ 1 z = (gaussianReal μ 1 s).toReal := by
+  rw [gaussianReal_apply_eq_integral μ (one_ne_zero : (1 : ℝ≥0) ≠ 0) s]
+  exact (ENNReal.toReal_ofReal (setIntegral_nonneg hs
+    (fun _ _ ↦ gaussianPDFReal_nonneg _ _ _))).symm
+
+/-- `Φ(x)` as the Lebesgue integral of the standard-normal density over `(-∞, x]`. -/
+lemma Phi_eq_integral (x : ℝ) :
+    Phi x = ∫ z in Set.Iic x, gaussianPDFReal 0 1 z := by
+  rw [Phi_def, setIntegral_gaussianPDFReal_eq_toReal measurableSet_Iic (0 : ℝ)]
+
+/-- `Φ(-x) = 1 − Φ(x)`. Symmetry of the standard normal around 0. -/
+lemma Phi_neg (x : ℝ) : Phi (-x) = 1 - Phi x := by
+  have : NullSingletonClass (gaussianReal (0 : ℝ) 1) := nullSingletonClass_gaussianReal one_ne_zero
+  exact cdf_neg_of_map_neg_eq_self (μ := gaussianReal 0 1)
+    (by rw [gaussianReal_map_neg, neg_zero]) x
+
+/-- `Φ(x) + Φ(-x) = 1`. -/
+lemma Phi_add_Phi_neg (x : ℝ) : Phi x + Phi (-x) = 1 := by
+  rw [Phi_neg]; ring
+
+/-- The standard normal density at a point: `ϕ(z) = exp(−z²/2)/√(2π)`. -/
+lemma gaussianPDFReal_zero_one_apply (z : ℝ) :
+    gaussianPDFReal 0 1 z = (√(2 * π))⁻¹ * Real.exp (-z ^ 2 / 2) := by
+  simp [gaussianPDFReal]
+
+/-- **Standard normal PDF evenness**: `ϕ(-z) = ϕ(z)`, since the density depends
+on `z` only through `z²`. Model-agnostic — consumed by the Greeks and the
+put-strike convexity. -/
+lemma gaussianPDFReal_zero_one_neg (z : ℝ) :
+    gaussianPDFReal 0 1 (-z) = gaussianPDFReal 0 1 z := by
+  simp only [gaussianPDFReal_zero_one_apply, neg_sq]
+
+/-- A Gaussian density is continuous. -/
+lemma continuous_gaussianPDFReal (μ : ℝ) (v : ℝ≥0) : Continuous (gaussianPDFReal μ v) := by
+  rw [gaussianPDFReal_def]
+  fun_prop
+
+/-- A Gaussian density is at most `1/√(2πv)`. -/
+lemma gaussianPDFReal_le_inv_sqrt (μ : ℝ) (v : ℝ≥0) (x : ℝ) :
+    gaussianPDFReal μ v x ≤ (√(2 * π * v))⁻¹ := by
+  rw [gaussianPDFReal]
+  refine mul_le_of_le_one_right (inv_nonneg.2 (Real.sqrt_nonneg _)) (Real.exp_le_one_iff.2 ?_)
+  rw [neg_div]
+  exact neg_nonpos.2 (by positivity)
+
+/-! ### Tail probabilities of the standard normal -/
+
+/-- `Q(Ioi a) = 1 − Φ(a) = Φ(-a)`. The right tail of the standard normal. -/
+lemma gaussianReal_Ioi_toReal (a : ℝ) :
+    (gaussianReal 0 1 (Set.Ioi a)).toReal = Phi (-a) := by
+  have h_compl : Set.Ioi a = (Set.Iic a)ᶜ := by ext y; simp
+  rw [h_compl, prob_compl_eq_one_sub measurableSet_Iic]
+  rw [ENNReal.toReal_sub_of_le (by
+        rw [show (1 : ℝ≥0∞) = gaussianReal (0 : ℝ) 1 Set.univ from measure_univ.symm]
+        exact measure_mono (Set.subset_univ _)) (by simp)]
+  rw [Phi_neg, ENNReal.toReal_one, Phi_def]
+
+/-- **The upper tail of a Gaussian in terms of `Φ`.** For `T ≠ 0`,
+`N(c, T)((b, ∞)) = Φ((c − b)/√T)`. -/
+lemma gaussianReal_Ioi_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
+    gaussianReal c T (Set.Ioi b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+  have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT))
+  have hlaw : HasLaw (fun x : ℝ ↦ (x - c) / Real.sqrt T) (gaussianReal 0 1) (gaussianReal c T) :=
+    hasLaw_sub_div_of_gaussianReal HasLaw.id hs (Real.sq_sqrt (NNReal.coe_nonneg T)).symm
+  have hset : {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} = Set.Ioi b := by
+    ext x
+    simp only [Set.mem_setOf_eq, Set.mem_Ioi]
+    rw [div_lt_div_iff_of_pos_right hs]
+    constructor <;> intro h <;> linarith
+  calc gaussianReal c T (Set.Ioi b)
+      = gaussianReal c T {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} := by
+        rw [hset]
+    _ = gaussianReal 0 1 (Set.Ioi ((b - c) / Real.sqrt T)) :=
+        hlaw.measure_eq (p := fun y ↦ (b - c) / Real.sqrt T < y) measurableSet_Ioi
+    _ = ENNReal.ofReal (Phi (-((b - c) / Real.sqrt T))) := by
+        rw [← gaussianReal_Ioi_toReal, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    _ = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+        rw [← neg_div, neg_sub]
+
+/-- The same for the closed tail, since `N(c, T)` has no atoms. -/
+lemma gaussianReal_Ici_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
+    gaussianReal c T (Set.Ici b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+  haveI := nullSingletonClass_gaussianReal (μ := c) hT
+  rw [← gaussianReal_Ioi_eq_ofReal_Phi hT c b]
+  exact (measure_congr Ioi_ae_eq_Ici).symm
+
+/-! ### Completing the square -/
+
+/-- The exponential shift identity: `exp(c·z) · gaussianPDFReal 0 1 z =
+exp(c²/2) · gaussianPDFReal c 1 z`. This is the algebraic content of
+"completing the square" `c·z − z²/2 = c²/2 − (z − c)²/2`. -/
+lemma exp_mul_gaussianPDFReal_zero_one (c z : ℝ) :
+    Real.exp (c * z) * gaussianPDFReal 0 1 z =
+      Real.exp (c^2 / 2) * gaussianPDFReal c 1 z := by
+  rw [gaussianPDFReal_zero_one_apply, gaussianPDFReal, mul_left_comm, mul_left_comm (Real.exp _),
+    ← Real.exp_add, ← Real.exp_add]
+  simp only [NNReal.coe_one, mul_one]
+  ring_nf
+
+/-- The shifted Gaussian tail integral — the core BS computational primitive:
+  `∫ z in Ioi a, exp(c·z) · gaussianPDFReal 0 1 z dz = exp(c²/2) · Φ(c − a)`.
+
+Combines `exp_mul_gaussianPDFReal_zero_one` (algebraic completing-the-square)
+with `gaussianReal_map_add_const` (push forward via shift). -/
+lemma integral_exp_mul_gaussianPDFReal_Ioi (a c : ℝ) :
+    ∫ z in Set.Ioi a, Real.exp (c * z) * gaussianPDFReal 0 1 z
+      = Real.exp (c^2 / 2) * Phi (c - a) := by
+  rw [setIntegral_congr_fun measurableSet_Ioi
+        (fun z _ ↦ exp_mul_gaussianPDFReal_zero_one c z), integral_const_mul]
+  congr 1
+  have h_int_eq : ∫ z in Set.Ioi a, gaussianPDFReal c 1 z
+      = (gaussianReal c (1 : ℝ≥0) (Set.Ioi a)).toReal :=
+    setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi c
+  have h_shift : gaussianReal c (1 : ℝ≥0) (Set.Ioi a) =
+                 gaussianReal 0 1 (Set.Ioi (a - c)) := by
+    have hmap : (gaussianReal (0 : ℝ) 1).map (fun y ↦ y + c) = gaussianReal c 1 := by
+      rw [gaussianReal_map_add_const, zero_add]
+    rw [← hmap, Measure.map_apply (by fun_prop) measurableSet_Ioi]
+    congr 1; ext y; simp [Set.mem_Ioi, sub_lt_iff_lt_add, add_comm]
+  rw [h_int_eq, h_shift, gaussianReal_Ioi_toReal, neg_sub]
+
+/-! ### Standard-normal moment generating function -/
+
+/-- **MGF of the standard normal**: `∫ z, exp(c·z) · pdf(0,1,z) dz = exp(c²/2)`.
+
+Combines `exp_mul_gaussianPDFReal_zero_one` (completing-the-square) with
+Mathlib's `integral_gaussianPDFReal_eq_one`.
+
+Mathlib's `mgf_gaussianReal` gives the same value as an integral against the
+`gaussianReal` *measure*; this is the explicit Lebesgue/pdf form the Black–Scholes
+integrals consume directly, and the completing-the-square shift it factors through
+(`exp_mul_gaussianPDFReal_zero_one`) plus the truncated `Ioi` sibling above are the
+load-bearing primitives with no Mathlib analogue. -/
+lemma integral_exp_mul_gaussianPDFReal_univ (c : ℝ) :
+    ∫ z, Real.exp (c * z) * gaussianPDFReal 0 1 z = Real.exp (c^2 / 2) := by
+  rw [show (fun z ↦ Real.exp (c * z) * gaussianPDFReal 0 1 z)
+        = (fun z ↦ Real.exp (c^2 / 2) * gaussianPDFReal c 1 z) from
+      funext (exp_mul_gaussianPDFReal_zero_one c),
+      integral_const_mul,
+      integral_gaussianPDFReal_eq_one c (one_ne_zero : (1 : ℝ≥0) ≠ 0), mul_one]
+
+/-- **A standard normal is sub-Gaussian with parameter `1`**: its moment generating function is
+`exp(t²/2)`, the bound that `HasSubgaussianMGF` asks for, with equality. -/
+theorem hasSubgaussianMGF_id_gaussianReal : HasSubgaussianMGF id 1 (gaussianReal 0 1) where
+  integrable_exp_mul := integrable_exp_mul_gaussianReal
+  mgf_le t := by simp [mgf_id_gaussianReal]
+
+end MathFinLib

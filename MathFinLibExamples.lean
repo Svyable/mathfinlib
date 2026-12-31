@@ -231,9 +231,12 @@ public import MathFinLibExamples.Applications.CrashInsurance
 public import MathFinLibExamples.Applications.CreditLineTarget
 public import MathFinLibExamples.Applications.DefaultCompensator
 public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.ExpectedRateAboveForward
 public import MathFinLibExamples.Applications.GeometricMeanPortfolio
 public import MathFinLibExamples.Applications.GridTimeSteps
 public import MathFinLibExamples.Applications.GrowthBenchmark
+public import MathFinLibExamples.Applications.HindsightPremium
+public import MathFinLibExamples.Applications.HumpedVolatility
 public import MathFinLibExamples.Applications.LimitsOfPortfolios
 public import MathFinLibExamples.Applications.MarketComparison
 public import MathFinLibExamples.Applications.ModelErrorHedge
@@ -252,6 +255,7 @@ public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LeadLagGain
+public import MathFinLibExamples.Applications.LeveragedIndexFund
 public import MathFinLibExamples.Applications.LogReturnWithJumps
 public import MathFinLibExamples.Applications.MeasureChangeTest
 public import MathFinLibExamples.Applications.MergedClaims
@@ -261,9 +265,16 @@ public import MathFinLibExamples.Applications.RandomLogConsumption
 public import MathFinLibExamples.Applications.RateMemory
 public import MathFinLibExamples.Applications.RecursiveUtility
 public import MathFinLibExamples.Applications.RepairedCallQuotes
+public import MathFinLibExamples.Applications.RiskNeutralVarianceLevel
+public import MathFinLibExamples.Applications.RoughVarianceSimulation
+public import MathFinLibExamples.Applications.SharedJumpFirstDefault
+public import MathFinLibExamples.Applications.ShoutOrWait
+public import MathFinLibExamples.Applications.SplineButterfly
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
+public import MathFinLibExamples.Applications.TickDataVarianceSwap
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
+public import MathFinLibExamples.Applications.WiderSpreadEntry
 
 /-!
 # Worked examples
@@ -423,6 +434,8 @@ Each application states what the library supplies and what it does not.
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
   subjective rate gives half of its value, and the risk-neutral payments give all of it.
+* `Applications.ExpectedRateAboveForward`: the expected short rate of the Ho–Lee model lies above
+  today's forward rate by `σ² T² / 2`: `4.5` percentage points at `σ = 1%` and thirty years.
 * `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, identifies the
   optimal wealth and the pricing law attaining the dual, compares it with stock delivery and checks
   both limits in risk aversion.
@@ -462,6 +475,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.
+* `Applications.HindsightPremium`: the right to buy at the lowest price of the period is worth at
+  least the at-the-money call, under every pricing measure of the Black–Scholes market.
+* `Applications.HumpedVolatility`: with the forward-rate volatility `(1 + x) e^{-κx}` two numbers
+  drive the whole forward curve, and one does not.
 * `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.IndexTilt`: the distribution of the original real-rate driver increments
@@ -565,24 +582,34 @@ Each application states what the library supplies and what it does not.
 * `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
   instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
   risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.
+* `Applications.RiskNeutralVarianceLevel`: in the GJR-GARCH model a positive risk premium makes the
+  long-run variance higher under the pricing measures than in the data.
 * `Applications.RoughHestonLimit`: a rough Heston pricer run with the exponent `H = 1/2` must return
   the price of the Heston model, for every contract that pays at fixed dates and reads the asset
   only.
+* `Applications.RoughVarianceSimulation`: finitely many Ornstein–Uhlenbeck factors reproduce the
+  mean of every Lipschitz payoff of a rough driver, at every date up to the horizon.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
   part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
   dates; and a holding on rational dates for which such sums mislead.
+* `Applications.SharedJumpFirstDefault`: two names with a shared jump in their intensities both
+  survive at least as often as independent names with the same curves.
 * `Applications.SharedNoiseWeights`: the weights of a long-only fund in three sectors move as a
   diffusion in a disc with weak mean reversion. Two managers who run the model on one noise see the
   same weights at all times, and on two noises the same law.
 * `Applications.ShortSaleBan`: what a ban on short sales costs a fund with exponential utility, and
   how it changes the seller's price of a claim.
+* `Applications.ShoutOrWait`: when the rate is at most the dividend yield, the right to choose the
+  date of a shout adds nothing to the put struck today, and waiting to a fixed date loses value.
 * `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
   entropy divided by the risk aversion.
 
+* `Applications.SplineButterfly`: the natural cubic spline through four arbitrage-free call quotes
+  prices a butterfly at `-0.30`, so no market has its prices.
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
 * `Applications.StochasticVolatilityJumpDrift`: the drift that makes the discounted price of a stock
@@ -654,6 +681,8 @@ Each application states what the library supplies and what it does not.
   skew-scale `ηθ^(−γ)` and at-the-money variance `vt` rise with maturity.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
+* `Applications.WiderSpreadEntry`: a mean-reverting spread entered twice as far from its mean takes
+  longer to close, and at most twice as long.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
   volatility is known, and one scenario rule that is nearly the worst at every price.
 * `Applications.WrongFraction`: a saver who holds the wrong constant share of stocks loses as much
@@ -681,6 +710,9 @@ Each application states what the library supplies and what it does not.
   steps a year at 20% volatility to keep the order of payoffs, and then does not amplify errors.
 * `Applications.GrowthBenchmark`: in a market with jumps, a fund ends with twice the growth-optimal
   wealth with a probability of at most one half.
+* `Applications.LeveragedIndexFund`: an index fund at constant leverage. With a growth-optimal
+  leverage of `1.5`, leverage `2` grows without bound, `4` loses everything in the long run although
+  its mean grows at `26%` a year, and `3` does neither.
 * `Applications.LimitsOfPortfolios`: a limit of self-financing portfolios in the semimartingale
   topology is self-financing, and its holdings are limits of holdings.
 * `Applications.MarketComparison`: one of two markets superhedges all that the other does exactly
@@ -698,6 +730,9 @@ Each application states what the library supplies and what it does not.
   risk are the conditional means of its payoff under one pricing law.
 * `Applications.SameTargetSameWealth`: two investors whose final wealths approach the same maximal
   target hold nearly the same wealth at all times before.
+* `Applications.TickDataVarianceSwap`: on one-second quotes the noise makes the mean realised
+  variance more than `70` times the variance of the day; the two-scale estimator has a mean within
+  `4%` of it.
 * `Applications.TickPriceEsscher`: a price that moves only by ticks. Under the Esscher measure one
   tick is a fair game, and a trend makes the ticks come less often than without one, by 40% if nine
   of ten go up.

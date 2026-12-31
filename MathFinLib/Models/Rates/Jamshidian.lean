@@ -411,14 +411,16 @@ theorem value_bondPut_hullWhite (hB : IsMeasurablePathPreBrownian B μ)
       (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) X
       = zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀
           hκ)) T₀ * k
-          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
+          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount
+              (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)
               * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)
         - zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀
           hκ)) T₁
-          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
+          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount
+              (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)
@@ -450,7 +452,8 @@ theorem value_caplet_hullWhite (hB : IsMeasurablePathPreBrownian B μ)
       (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) X = (1 + δ * K) *
         (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀
             hκ)) T₀ * (1 / (1 + δ * K))
-          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
+          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount
+              (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) T₀)
             (1 / (1 + δ * K)) 0
@@ -479,14 +482,16 @@ theorem value_bondPut_vasicek (hB : IsMeasurablePathPreBrownian B μ)
       (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) X
       = zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀
           * k
-          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount
+              (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)
               * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)
         - zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ))
           T₁
-          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount
+              (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)
@@ -515,14 +520,16 @@ theorem value_caplet_vasicek (hB : IsMeasurablePathPreBrownian B μ)
       (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) X = (1 + δ * K) *
         (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀
             * (1 / (1 + δ * K))
-          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount
+              (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀)
             (1 / (1 + δ * K)) 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)
           - zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ))
             T₁
-            * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+            * Phi (-bsd1 (zeroCurve μ (shortRateDiscount
+                (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀)
             (1 / (1 + δ * K)) 0
@@ -642,14 +649,16 @@ theorem value_bondPut_gsr_self (hB : IsMeasurablePathPreBrownian B μ)
       (gsrIntegratedRate hB.toIsPreBrownianReal r₀ θ σ σ hκ Tstar)) X
       = zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀
           * k
-          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount
+              (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)
               * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)
         - zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ))
           T₁
-          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
+          * Phi (-bsd1 (zeroCurve μ (shortRateDiscount
+              (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₁
               / zeroCurve μ (shortRateDiscount
               (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)) T₀) k 0
             (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ)

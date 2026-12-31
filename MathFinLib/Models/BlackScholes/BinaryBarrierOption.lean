@@ -472,7 +472,7 @@ lie on either side of the barrier. -/
 theorem price_exDividend_binaryBarrier_of_isPricingMeasure (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {U : ℝ≥0}
     {R : Measure Ω} (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R)
-      (d : BarrierDirection)
+    (d : BarrierDirection)
     (e : BarrierEffect) (q : ℝ) (hS : 0 < S) (hX : 0 < X) (hH : 0 < H) (hσ : 0 < σ) (hT : 0 < T)
     (hHS : d.Beyond S H) (n : ℕ) (isCall : Bool) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R (ExDividendClaim.mk q
@@ -490,7 +490,7 @@ dividends of `price_exDividend_binaryBarrier_of_isPricingMeasure`. -/
 theorem price_binaryBarrier_of_isPricingMeasure (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {U : ℝ≥0}
     {R : Measure Ω} (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R)
-      (d : BarrierDirection)
+    (d : BarrierDirection)
     (e : BarrierEffect) (hS : 0 < S) (hX : 0 < X) (hH : 0 < H) (hσ : 0 < σ) (hT : 0 < T)
     (hHS : d.Beyond S H) (n : ℕ) (isCall : Bool) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R (binaryBarrier d e isCall n X H T) =
@@ -508,7 +508,7 @@ before `T` see `price_exDividend_barrierOption_knockOut_of_isPricingMeasure`. -/
 theorem price_exDividend_barrierOption_of_isPricingMeasure (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {U : ℝ≥0}
     {R : Measure Ω} (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R)
-      (d : BarrierDirection)
+    (d : BarrierDirection)
     (e : BarrierEffect) (q : ℝ) (hS : 0 < S) (hX : 0 < X) (hH : 0 < H) (hσ : 0 < σ) (hT : 0 < T)
     (hHS : d.Beyond S H) (isCall : Bool) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R

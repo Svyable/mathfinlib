@@ -255,8 +255,8 @@ theorem tendsto_americanPrice_crrMarket (hW : IsMeasurablePathPreBrownian W μ)
     (hQ' : (BlackScholes.market μ hW.measurable S₀ m r σ).IsPricingMeasure T Q') :
     Tendsto (fun n ↦ (Binomial.crrMarket (P n) S₀ r σ T n).americanPrice (Q n) g T) atTop
       (𝓝 ((BlackScholes.market μ hW.measurable S₀ m r σ).americanPrice Q' g T)) := by
-  rw [BlackScholes.americanPrice_eq_stoppingValue_of_isPricingMeasure hW.measurable
-    hW.toIsPreBrownianReal hWcont hσ hS₀ hg hG.continuous hQ']
+  rw [BlackScholes.americanPrice_eq_stoppingValue_of_isPricingMeasure hW
+    hWcont hσ hS₀ hg hG.continuous hQ']
   refine ((tendstoUniformlyOn_crr_americanPrice
     (BlackScholes.isFilteredPreBrownian_girsanovDriver hW
       hW.isFilteredPreBrownian_natural ((m - r) / σ) T)

@@ -55,8 +55,7 @@ least the call struck at `S`. -/
 theorem price_europeanCall_le_price_lookback (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
     {S a r σ : ℝ} {T : ℝ≥0} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure T R)
-      (hS : 0 < S)
-    (hr : r ≠ 0) (hσ : 0 < σ) (hT : 0 < T) :
+    (hS : 0 < S) (hr : r ≠ 0) (hσ : 0 < σ) (hT : 0 < T) :
     (market μ hW.measurable S a r σ).price R (europeanCall S T)
       ≤ (market μ hW.measurable S a r σ).price R (FloatingLookbackCall.mk T S) := by
   rw [price_europeanCall_of_isPricingMeasure (m := a) (r := r) hW hWcont hS hS hσ

@@ -150,7 +150,8 @@ theorem condExp_exp_neg_wienerIntegralLp [IsProbabilityMeasure μ]
     μ[fun ω ↦ Real.exp (-(M_T + wienerIntegralLp B hB.toIsPreBrownianReal T f ω))
         | Filtration.natural B (fun s ↦ (hB.measurable s).stronglyMeasurable) t]
       =ᵐ[μ] fun ω ↦ Real.exp (-(M_t + wienerIntegralLp B hB.toIsPreBrownianReal t f' ω))
-        * (Real.exp (-c + v / 2) * Real.exp (-(b * (m + wienerIntegralLp B hB.toIsPreBrownianReal t h ω)))) := by
+        * (Real.exp (-c + v / 2)
+          * Real.exp (-(b * (m + wienerIntegralLp B hB.toIsPreBrownianReal t h ω)))) := by
   have hfun : (fun ω ↦ Real.exp (-(M_T + wienerIntegralLp B hB.toIsPreBrownianReal T f ω)))
       = fun ω ↦ Real.exp (-M_T + 0 * wienerIntegralLp B hB.toIsPreBrownianReal t 0 ω
           - 1 * wienerIntegralLp B hB.toIsPreBrownianReal T f ω) := by

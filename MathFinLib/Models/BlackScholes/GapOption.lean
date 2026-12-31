@@ -153,8 +153,7 @@ theorem price_gapOption_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W 
 theorem price_gapCall_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
     {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
-      (K₁ q : ℝ)
-    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (K₁ q : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q (gapCall K₁ K₂ T)) =
       S * Real.exp (-q * T) * Phi (bsd1 S K₂ (r - q) σ T) -
         K₁ * Real.exp (-r * T) * Phi (bsd2 S K₂ (r - q) σ T) := by
@@ -166,8 +165,7 @@ theorem price_gapCall_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ
 theorem price_gapPut_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
     {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
-      (K₁ q : ℝ)
-    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (K₁ q : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q (gapPut K₁ K₂ T)) =
       K₁ * Real.exp (-r * T) * Phi (-bsd2 S K₂ (r - q) σ T) -
         S * Real.exp (-q * T) * Phi (-bsd1 S K₂ (r - q) σ T) := by

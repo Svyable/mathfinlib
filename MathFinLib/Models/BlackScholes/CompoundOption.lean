@@ -339,7 +339,7 @@ theorem price_compoundOption_of_isPricingMeasure (hW : IsMeasurablePathPreBrowni
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     {K₁ K₂ q L : ℝ} {T₁ T₂ U : ℝ≥0} {R : Measure Ω}
     (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R) (isCall₁ isCall₂ : Bool)
-      (hS : 0 < S)
+    (hS : 0 < S)
     (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT₁ : 0 < T₁) (hT : T₁ < T₂) (hU : T₁ ≤ U) (hL : 0 < L)
     (hLK : bsDivOptionFormula isCall₂ K₂ r q σ L (T₂ - T₁) = K₁) :
     (market μ hW.measurable S m r σ).price R
@@ -439,8 +439,7 @@ theorem price_compoundOption_sub_of_isPricingMeasure (hW : IsMeasurablePathPreBr
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     {K₂ : ℝ} {T₁ T₂ U : ℝ≥0} {R : Measure Ω}
     (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R) (isCall₂ : Bool) (K₁ q : ℝ)
-      (hS : 0 < S)
-    (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : T₁ < T₂) (hU : T₁ ≤ U) :
+    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : T₁ < T₂) (hU : T₁ ≤ U) :
     (market μ hW.measurable S m r σ).price R
           (ExDividendClaim.mk q (compoundOption true isCall₂ K₁ K₂ r q σ T₁ T₂)) -
         (market μ hW.measurable S m r σ).price R

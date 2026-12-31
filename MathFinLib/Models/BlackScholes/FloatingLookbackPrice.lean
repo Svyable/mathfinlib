@@ -299,8 +299,7 @@ theorem price_exDividend_floatingLookbackCall_of_isPricingMeasure
     (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a q m : ℝ}
     {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure U R)
-      (hq : q ≠ r)
-    (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (hq : q ≠ r) (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     (market μ hW.measurable S a r σ).price R (ExDividendClaim.mk q (FloatingLookbackCall.mk T m)) =
       lookbackFloatingFormula 1 S m r q σ T := by
   have hS : 0 < S := hm.trans_le hmS
@@ -347,8 +346,7 @@ inception. -/
 theorem price_floatingLookbackCall_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a m : ℝ}
     {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure U R)
-      (hr : r ≠ 0)
-    (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (hr : r ≠ 0) (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     (market μ hW.measurable S a r σ).price R (FloatingLookbackCall.mk T m) =
       lookbackFloatingFormula 1 S m r 0 σ T := by
   rw [← price_exDividendClaim_zero, price_exDividend_floatingLookbackCall_of_isPricingMeasure hW

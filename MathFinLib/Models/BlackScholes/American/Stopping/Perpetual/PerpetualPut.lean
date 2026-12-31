@@ -792,7 +792,7 @@ theorem tendsto_americanPrice_market_brownianPerpetualPut
   rw [brownianPerpetualPut_eq_canonical hK hr hσ hS]
   refine (((tendsto_canonicalPrice_atTop (normalizedRate_pos hr hσ).le _).comp hc).const_mul
     K).congr fun T ↦ ?_
-  rw [(americanPrice_market_europeanPutPayoff_eq_canonicalPrice hW.measurable hW.toIsPreBrownianReal
+  rw [(americanPrice_market_europeanPutPayoff_eq_canonicalPrice hW
     hpaths hσ le_rfl hK hr.le hS).2, Real.toNNReal_mul (by positivity), Real.toNNReal_coe]
   rfl
 

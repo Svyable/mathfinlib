@@ -65,8 +65,7 @@ put with the same strike, barrier and window. -/
 theorem price_window (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R) (hK : 0 < K) (hKS : K ≤ S)
-      (hσ : 0 < σ)
-    (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
+    (hσ : 0 < σ) (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
     price (μ := μ) hB.measurable R S K m r σ true htT =
       Real.exp (-r * T) * (S - K) + price (μ := μ) hB.measurable R S K m r σ false htT := by
   have hS := hK.trans_le hKS
@@ -120,8 +119,7 @@ theorem price_put_wholeLife (hW : ∀ t, Measurable (W t)) :
 theorem price_wholeLife (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R) (hK : 0 < K) (hKS : K ≤ S)
-      (hσ : 0 < σ)
-    (hT : 0 < T) (hU : T ≤ U) :
+    (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     price (μ := μ) hB.measurable R S K m r σ true (le_refl T) = Real.exp (-r * T) * (S - K) := by
   rw [price_window hB hWc hR hK hKS hσ hT le_rfl hU, price_put_wholeLife, add_zero]
 
@@ -129,8 +127,7 @@ theorem price_wholeLife (hB : IsMeasurablePathPreBrownian W μ)
 theorem price_wholeLife_le_price_window (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R) (hK : 0 < K) (hKS : K ≤ S)
-      (hσ : 0 < σ)
-    (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
+    (hσ : 0 < σ) (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
     price (μ := μ) hB.measurable R S K m r σ true (le_refl T) ≤ price (μ := μ) hB.measurable R S K m
       r σ true htT := by
   rw [price_wholeLife hB hWc hR hK hKS hσ (ht.trans_le htT) hU,

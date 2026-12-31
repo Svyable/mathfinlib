@@ -172,7 +172,7 @@ strike is any positive number. It is the call of
 theorem price_exDividend_partialBarrierCall_of_isPricingMeasure
     (hB : IsMeasurablePathPreBrownian W μ) (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {U : ℝ≥0}
     {R : Measure Ω} (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R)
-      (d : BarrierDirection)
+    (d : BarrierDirection)
     (q : ℝ) (hS : 0 < S) (hK : 0 < K) (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H)
     (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R
@@ -188,7 +188,7 @@ case without dividends of `price_exDividend_partialBarrierCall_of_isPricingMeasu
 theorem price_partialBarrierCall_of_isPricingMeasure (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {U : ℝ≥0}
     {R : Measure Ω} (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R)
-      (d : BarrierDirection)
+    (d : BarrierDirection)
     (hS : 0 < S) (hK : 0 < K) (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H) (ht : 0 < t₁)
     (htT : t₁ ≤ T) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R (barrierOption d .knockOut true K H htT) =
@@ -304,8 +304,7 @@ theorem price_continuousDownOutCall_of_isPricingMeasure {μ : Measure Ω} [IsPro
     (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {S K H m r σ : ℝ} {T U : ℝ≥0} {R : Measure Ω}
     (hR : (market μ hB.measurable S m r σ).IsPricingMeasure U R) (hH : 0 < H) (hHS : H ≤ S)
-      (hHK : H ≤ K)
-    (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (hHK : H ≤ K) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
     (market μ hB.measurable S m r σ).price R (barrierOption .down .knockOut true K H (le_refl T)) =
       ptDownOutCall S K H r r σ T := by
   simpa only [price_exDividendClaim_zero, sub_zero] using

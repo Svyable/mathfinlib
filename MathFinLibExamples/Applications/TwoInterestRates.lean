@@ -448,7 +448,7 @@ backward equation with the driver `hedgeDriver`, and
 theorem exists_least_hedge (hW : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : σ ≠ 0) (hS₀ : S₀ ≠ 0) (hrR : r ≤ R)
     (hξ : AEStronglyMeasurable[nullAugmentation (natFiltration hW.measurable) μ T] ξ μ)
-      (hξ2 : MemLp ξ 2 μ) :
+    (hξ2 : MemLp ξ 2 μ) :
     ∃ (Y : ℝ≥0 → Ω → ℝ) (Z : ℝ≥0 → Ω → Unit → ℝ),
       IsScalarBSDESolution (isBrownianFamily hW) T
         (fun _ _ y z ↦ hedgeDriver m σ r R y (z ())) ξ Y Z ∧

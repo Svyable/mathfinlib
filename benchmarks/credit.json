@@ -797,7 +797,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.CVA.expectedExposure_of_hasLaw_gaussianReal (MathFinLib/Risk/ExposureMeasures.lean): the identity on a standard normal space has law N(0, 1), so z ↦ m + √v z has law N(m, v) (gaussianReal_const_add, gaussianReal_const_mul); integrating max(·, 0) through both laws (HasLaw.integral_comp) reduces EE to CVA.expectedExposure_gaussian, the Bachelier call at b = √v, s = 1. SCOPE: one fixed time s; the law of V_s is a hypothesis; v = 0 is excluded."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.CVA.expectedExposure_of_hasLaw_gaussianReal (MathFinLib/Models/Credit/CVA.lean): the identity on a standard normal space has law N(0, 1), so z ↦ m + √v z has law N(m, v) (hasLaw_const_add_mul_of_stdNormal); integrating max(·, 0) through both laws (HasLaw.integral_comp) reduces EE to CVA.expectedExposure_gaussian, the Bachelier call at b = √v, s = 1. SCOPE: one fixed time s; the law of V_s is a hypothesis; v = 0 is excluded."
       }
     },
     {

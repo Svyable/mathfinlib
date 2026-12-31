@@ -2006,7 +2006,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.bsLogReturn_hasLaw (MathFinLib/Models/BlackScholes/GBMLogMoments.lean): Mathlib's gaussianReal_const_mul and gaussianReal_const_add applied to the standard-normal driver; log(S_T/S₀) = bsLogReturn is bsLogReturn_eq. SCOPE: the lognormal hypothesis BSCallHyp is assumed (it is derived from a Brownian model elsewhere in the library)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.bsLogReturn_hasLaw (MathFinLib/Models/BlackScholes/GBMLogMoments.lean): hasLaw_const_add_mul_of_stdNormal applied to the standard-normal driver; log(S_T/S₀) = bsLogReturn is bsLogReturn_eq. SCOPE: the lognormal hypothesis BSCallHyp is assumed (it is derived from a Brownian model elsewhere in the library)."
       }
     },
     {

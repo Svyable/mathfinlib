@@ -250,14 +250,13 @@ theorem varianceSwap_fairStrike {S_0 : ℝ} (hS : 0 < S_0) (r σ T : ℝ) (hT : 
   have hlaw : HasLaw (fun z ↦ (r - σ ^ 2 / 2) * (T.toNNReal : ℝ) + σ * Real.sqrt T.toNNReal * z)
       (gaussianReal ((r - σ ^ 2 / 2) * T.toNNReal) (.mk (σ ^ 2) (sq_nonneg _) * T.toNNReal))
       (gaussianReal 0 1) := by
-    have := gaussianReal_const_add (gaussianReal_const_mul (HasLaw.id : HasLaw id (gaussianReal 0 1)
-      (gaussianReal 0 1)) (σ * Real.sqrt T.toNNReal)) ((r - σ ^ 2 / 2) * T.toNNReal)
-    rw [show σ * Real.sqrt T.toNNReal * 0 + (r - σ ^ 2 / 2) * T.toNNReal
-        = (r - σ ^ 2 / 2) * T.toNNReal by ring,
-      show (NNReal.mk ((σ * Real.sqrt T.toNNReal) ^ 2) (sq_nonneg _) * 1)
-        = .mk (σ ^ 2) (sq_nonneg _) * T.toNNReal from NNReal.eq (by
-          simp [mul_pow])] at this
-    exact this
+    have hv : (.mk (σ ^ 2) (sq_nonneg _) * T.toNNReal : ℝ≥0)
+        = .mk ((σ * Real.sqrt T.toNNReal) ^ 2) (sq_nonneg _) := by
+      refine NNReal.eq ?_
+      change σ ^ 2 * (T.toNNReal : ℝ) = (σ * Real.sqrt T.toNNReal) ^ 2
+      rw [mul_pow, Real.sq_sqrt (NNReal.coe_nonneg _)]
+    rw [hv]
+    exact hasLaw_const_add_mul_of_stdNormal HasLaw.id _ _
   rw [jumpDiffusionIncrementLaw_zero, ← hlaw.map_eq, integral_map hlaw.aemeasurable (by fun_prop),
     Real.coe_toNNReal _ hT.le, NNReal.coe_zero, mul_zero, zero_mul, add_zero] at h
   exact h

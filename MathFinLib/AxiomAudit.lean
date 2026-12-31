@@ -12171,6 +12171,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsMackTriangle.integral_prod_chainFactor
 
+/-- info: 'MathFinLib.IsMackTriangle.integral_chainComplete' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.integral_chainComplete
+
 /-- info: 'MathFinLib.IsMackTriangle.condLExp_chainFactor_sub_sq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

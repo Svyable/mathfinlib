@@ -176,10 +176,11 @@ theorem condLExp_ofReal_sq_sub [IsFiniteMeasure P] (hm : m ≤ mΩ) {Y Z : Ω �
   change _ = P[U ^ 2 | m] ω + _
   linear_combination (P[U ^ 2 | m] ω + W ω ^ 2) * h8
 
-/-- **Independent information leaves the condition**: if `X` is measurable for `m`, `m₁ ≤ m` and
-`m₂` is independent of `m`, then `E[X | m₁ ⊔ m₂] = E[X | m₁]`. -/
+/-- **Independent information leaves the condition**: if `X` is integrable and measurable for `m`,
+`m₁ ≤ m` and `m₂` is independent of `m`, then `E[X | m₁ ⊔ m₂] = E[X | m₁]`. -/
 theorem condExp_sup_eq_condExp_of_indep [IsProbabilityMeasure P] (h₁ : m₁ ≤ m) (hm : m ≤ mΩ)
-    (h₂ : m₂ ≤ mΩ) (hind : Indep m m₂ P) {X : Ω → ℝ} (hX : StronglyMeasurable[m] X) (hi : Integrable X P) :
+    (h₂ : m₂ ≤ mΩ) (hind : Indep m m₂ P) {X : Ω → ℝ}
+    (hX : StronglyMeasurable[m] X) (hi : Integrable X P) :
     P[X | m₁ ⊔ m₂] =ᵐ[P] P[X | m₁] := by
   have h₁' := h₁.trans hm
   refine (ae_eq_condExp_of_forall_setIntegral_eq (sup_le h₁' h₂) hi

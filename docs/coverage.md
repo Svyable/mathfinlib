@@ -728,7 +728,8 @@ assumption to a row. Given the first `j` columns, the chain-ladder factor has co
 (`condExp_chainFactor`), and under the variance assumption its conditional mean squared error is
 `α_j² / S_j` (`condLExp_chainFactor_sub_sq`) and the estimator of `α_j²` is unbiased
 (`condExp_chainVarianceFactor`). The mean of a product of factors of distinct columns is the product
-of the model's factors (`integral_prod_chainFactor`). Given the observed triangle, the conditional
+of the model's factors (`integral_prod_chainFactor`), and the completed ultimate has the mean of the
+ultimate (`integral_chainComplete`). Given the observed triangle, the conditional
 variance of an ultimate has Mack's closed form (`IsMackVarianceRow.condVar_eq`), the variances of
 accident years add up (`condVar_sum_ultimate`), and the mean squared error of the completed ultimates
 of a set of accident years is this process variance plus the squared estimation error

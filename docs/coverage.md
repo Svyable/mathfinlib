@@ -728,8 +728,8 @@ round trip has nonnegative cost iff `f u = κ u` for a real `κ`
 is a finite sum (`IsBlockSchedule.permanentImpactCost_eq_sum`), and under linear impact it is
 `Propagator.impactCost` of the trades for the constant kernel
 (`permanentImpactCost_linear_eq_impactCost`), which is `κ/2` times the squared net trade
-(`Propagator.impactCost_const`). Square-root permanent impact therefore admits manipulation
-(`not_noPermanentImpactManipulation_sqrt`).
+(`Propagator.impactCost_const`). By the equivalence, square-root permanent impact admits
+manipulation (`not_noPermanentImpactManipulation_sqrt`).
 
 Not proved: the statement for absolutely continuous strategies, temporary impact, random schedules,
 and impact that depends on the position. The blueprint node `thm:permanent-impact-linear` stays on

@@ -5824,6 +5824,22 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.kyleEquilibriumCoefficients_of_profit
 
+/-- info: 'MathFinLib.claimsLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.claimsLaw
+
+/-- info: 'MathFinLib.credibilityPremium_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.credibilityPremium_mse_le
+
+/-- info: 'MathFinLib.condExp_nextClaim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condExp_nextClaim
+
+/-- info: 'MathFinLib.integral_sq_condExp_nextClaim_sub_affine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sq_condExp_nextClaim_sub_affine
+
 /-- info: 'MathFinLib.buhlmann_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.buhlmann_mse_le

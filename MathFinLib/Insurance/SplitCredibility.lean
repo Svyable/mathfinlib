@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -67,23 +67,45 @@ variable {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [Measura
 
 /-! ### Two claims with a common parameter -/
 
+omit [MeasurableSpace Θ] [MeasurableSingletonClass Θ] in
+private lemma condMean_eq_sum (hm : IsLatentModel p w) (f : Ξ → ℝ) (θ : Θ) :
+    condMean (w θ) f = ∑ ξ, w θ ξ * f ξ :=
+  Measure.integral_ofWeights _ (fun ξ _ ↦ hm.w_nonneg θ ξ) f
+
 /-- The mean of a function of one claim: the mean over `Θ` of its conditional mean. -/
 lemma integral_apply_mixtureLaw (hm : IsLatentModel p w) (f : Ξ → ℝ) (i : Fin n) :
     ∫ ω, f (ω.2 i) ∂mixtureLaw n p w = ∑ θ, p θ * ∑ ξ, w θ ξ * f ξ := by
-  rw [mixtureLaw, Measure.integral_ofWeights _ fun ω _ ↦
-    mul_nonneg (hm.p_nonneg _) (Finset.prod_nonneg fun i _ ↦ hm.w_nonneg _ _),
-    Fintype.sum_prod_type]
-  simp_rw [mul_assoc, ← Finset.mul_sum, sum_pi_weight_mul_apply (hm.w_sum _)]
+  have := hm.isProbabilityMeasure_prior
+  have := hm.isMarkovKernel
+  simp_rw [← condMean_eq_sum hm f]
+  rw [mixtureLaw_eq_claimsLaw hm, integral_claim .of_finite,
+    Measure.integral_ofWeights _ fun θ _ ↦ hm.p_nonneg θ]
+  rfl
 
 /-- The mean of a product of functions of two claims. -/
 lemma integral_apply_mul_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
     (hij : i ≠ j) :
     ∫ ω, f (ω.2 i) * g (ω.2 j) ∂mixtureLaw n p w =
       ∑ θ, p θ * ((∑ ξ, w θ ξ * f ξ) * ∑ ξ, w θ ξ * g ξ) := by
-  rw [mixtureLaw, Measure.integral_ofWeights _ fun ω _ ↦
-    mul_nonneg (hm.p_nonneg _) (Finset.prod_nonneg fun i _ ↦ hm.w_nonneg _ _),
-    Fintype.sum_prod_type]
-  simp_rw [mul_assoc, ← Finset.mul_sum, sum_pi_weight_mul_apply_mul_apply (hm.w_sum _) f g hij]
+  have := hm.isProbabilityMeasure_prior
+  have := hm.isMarkovKernel
+  simp_rw [← condMean_eq_sum hm]
+  rw [mixtureLaw_eq_claimsLaw hm]
+  refine (integral_claim_mul_claim (f := fun q ↦ f q.2) (g := fun q ↦ g q.2)
+    (measurable_of_finite _) (measurable_of_finite _) .of_discrete .of_discrete hij).trans ?_
+  exact Measure.integral_ofWeights _ (fun θ _ ↦ hm.p_nonneg θ) _
+
+/-- **Two claims covary through the parameter only**: the covariance of `f(Xᵢ)` and `g(Xⱼ)` is the
+covariance of the conditional means `E[f(X) | Θ]` and `E[g(X) | Θ]`. -/
+theorem covariance_apply_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
+    (hij : i ≠ j) :
+    cov[fun ω ↦ f (ω.2 i), fun ω ↦ g (ω.2 j); mixtureLaw n p w] =
+      cov[fun θ ↦ condMean (w θ) f, fun θ ↦ condMean (w θ) g; Measure.ofWeights Finset.univ p] := by
+  have := hm.isProbabilityMeasure_prior
+  have := hm.isMarkovKernel
+  rw [mixtureLaw_eq_claimsLaw hm]
+  exact covariance_claim_claim (measurable_of_finite f) (measurable_of_finite g) .of_discrete
+    .of_discrete hij
 
 lemma covariance_apply_apply_mixtureLaw_eq_sum (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
     (hij : i ≠ j) :
@@ -94,20 +116,6 @@ lemma covariance_apply_apply_mixtureLaw_eq_sum (hm : IsLatentModel p w) (f g : �
   rw [covariance_eq_sub .of_discrete .of_discrete]
   simp only [Pi.mul_apply, integral_apply_mixtureLaw hm,
     integral_apply_mul_apply_mixtureLaw hm f g hij]
-
-/-- **Two claims covary through the parameter only**: the covariance of `f(Xᵢ)` and `g(Xⱼ)` is the
-covariance of the conditional means `E[f(X) | Θ]` and `E[g(X) | Θ]`. -/
-theorem covariance_apply_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
-    (hij : i ≠ j) :
-    cov[fun ω ↦ f (ω.2 i), fun ω ↦ g (ω.2 j); mixtureLaw n p w] =
-      cov[fun θ ↦ condMean (w θ) f, fun θ ↦ condMean (w θ) g; Measure.ofWeights Finset.univ p] := by
-  have := Measure.isProbabilityMeasure_ofWeights (s := Finset.univ) (fun θ _ ↦ hm.p_nonneg θ)
-    hm.p_sum
-  have hc (h : Ξ → ℝ) (θ : Θ) : condMean (w θ) h = ∑ ξ, w θ ξ * h ξ :=
-    Measure.integral_ofWeights _ (fun ξ _ ↦ hm.w_nonneg θ ξ) h
-  rw [covariance_apply_apply_mixtureLaw_eq_sum hm f g hij,
-    covariance_eq_sub .of_discrete .of_discrete]
-  simp only [Pi.mul_apply, Measure.integral_ofWeights _ fun θ _ ↦ hm.p_nonneg θ, hc]
 
 lemma variance_apply_mixtureLaw (hm : IsLatentModel p w) (f : Ξ → ℝ) (i : Fin n) :
     Var[fun ω ↦ f (ω.2 i); mixtureLaw n p w] =

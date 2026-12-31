@@ -517,8 +517,9 @@ theorem hoLee_hasMaturityDeriv : (hoLee hB hBm hBc H σ f₀ hf₀).HasMaturityD
 
 include hf₀' hint hfd in
 /-- **The Ho–Lee short rate for an arbitrary initial curve**: over continuous Brownian paths, with a
-continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) du`, `f₀'` integrable, `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)`
-of the forward curve at the short end. -/
+continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) du`, `f₀'` integrable,
+`dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)` of the forward
+curve at the short end. -/
 theorem hoLee_hasItoDifferential_shortRate :
     HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H
       (hoLee hB hBm hBc H σ f₀ hf₀).shortRate (fun t _ ↦ f₀' t + σ ^ 2 * t)

@@ -113,6 +113,17 @@ theorem directedOn_of_convex {priors : Set (ProbabilityMeasure Ω)}
     exact (Measure.absolutelyContinuous_smul hhalf).trans
       (Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl))
 
+/-- Probability laws carried by a common set form a directed family under absolute continuity. -/
+theorem directedOn_carriedBy (s : Set Ω) :
+    DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
+      {P | ∀ᵐ ω ∂(P : Measure Ω), ω ∈ s} := by
+  refine directedOn_of_convex (convex_iff_add_mem.2 ?_)
+  rintro _ ⟨P, hP, rfl⟩ _ ⟨R, hR, rfl⟩ a b _ _ hab
+  have hprob : IsProbabilityMeasure (a • (P : Measure Ω) + b • (R : Measure Ω)) := ⟨by
+    simpa only [Measure.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one] using hab⟩
+  exact ⟨⟨_, hprob⟩, ae_add_measure_iff.2
+    ⟨Measure.ae_smul_measure hP a, Measure.ae_smul_measure hR b⟩, rfl⟩
+
 private def nullPortfolios (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Submodule ℝ F :=
   ⨅ P : priors, OnePeriodVector.gainsKernel (P.1 : Measure Ω) Y
 
@@ -201,7 +212,8 @@ theorem noArbitrage_iff (hY : Measurable Y)
       (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
 
 private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable Y)
-    (hNA : OnePeriodVector.NoArbitrage (R : Measure Ω) Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ}
+    (hNA : OnePeriodVector.NoArbitrage (R : Measure Ω) Y)
+    {f : Ω → ℝ} (hf : AEMeasurable f (R : Measure Ω)) {x : ℝ}
     (hx : ∀ Q, OnePeriodVector.IsCentringMeasure (R : Measure Ω) Y Q →
       Integrable f Q → ∫ ω, f ω ∂Q ≤ x) :
     (∃ Q, OnePeriodVector.IsCentringMeasure (R : Measure Ω) Y Q ∧ Integrable f Q) ∧
@@ -224,21 +236,33 @@ private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable 
   obtain ⟨Q, hQ⟩ := (OnePeriodVector.ftap_one_period_vector (R : Measure Ω) Y hY).1 hNA
   have hT := (hcemm Q).2 hQ
   have hs (n : ℕ) (_ : n ≤ 1) := hS n
-  obtain ⟨Q', hQ', hfQ'⟩ := exists_isEMM_integrable_claim hs hT.noArbitrage hf
+  let g := hf.mk f
+  have hg : Measurable g := hf.measurable_mk
+  have hfg : f =ᵐ[(R : Measure Ω)] g := hf.ae_eq_mk
+  obtain ⟨Q', hQ', hgQ'⟩ := exists_isEMM_integrable_claim hs hT.noArbitrage hg
   obtain ⟨φ, hφ, hhedge⟩ :=
-    (predictablySuperhedges_const_iff_forall_integral_le hs hT.noArbitrage hf).2
-      (fun U hU hfU ↦ hx U ((hcemm U).1 hU) hfU)
+    (predictablySuperhedges_const_iff_forall_integral_le hs hT.noArbitrage hg).2 (by
+      intro U hU hgU
+      have hU' := (hcemm U).1 hU
+      have he : f =ᵐ[U] g := hU'.ac.ae_le hfg
+      rw [← integral_congr_ae he]
+      exact hx U hU' ((integrable_congr he).2 hgU))
   obtain ⟨θ, hθ⟩ := stronglyMeasurable_bot_iff.mp (h0 ▸ hφ 0 Nat.zero_lt_one)
-  exact ⟨⟨Q', (hcemm Q').1 hQ', hfQ'⟩, θ, by
-    simpa [Filter.EventuallyLE, martingaleTransform, hS0, hS1, hθ] using hhedge⟩
+  have hQ'' := (hcemm Q').1 hQ'
+  refine ⟨⟨Q', hQ'', (integrable_congr (hQ''.ac.ae_le hfg)).2 hgQ'⟩, θ, ?_⟩
+  have he : ∀ᵐ ω ∂(R : Measure Ω), g ω ≤ x + inner ℝ θ (Y ω) := by
+    simpa [Filter.EventuallyLE, martingaleTransform, hS0, hS1, hθ] using hhedge
+  filter_upwards [he, hfg] with ω hw hgw
+  rwa [hgw]
 
-/-- **One-period nondominated semistatic superhedging.** The same constant holdings cover the claim
-under all priors iff every calibrated pricing law integrating the claim values it at most at `x`.
-No boundedness assumption on the real Borel claim is needed. In particular, this is a hedge at the
-supremum whenever the integrable dual prices have a finite supremum. -/
-theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measurable Y)
+/-- **One-period nondominated semistatic superhedging.** A single constant holding works under
+all priors iff every calibrated law integrating the claim values it at most at `x`. A measurable
+version may be chosen separately at each prior; no common Borel version is required. -/
+theorem superhedges_iff_forall_integral_le_of_aemeasurable
+    (hne : priors.Nonempty) (hY : Measurable Y)
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
-    (hNA : NoArbitrage priors Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ} :
+    (hNA : NoArbitrage priors Y) {f : Ω → ℝ}
+    (hf : ∀ R ∈ priors, AEMeasurable f (R : Measure Ω)) {x : ℝ} :
     Superhedges priors Y f x ↔ ∀ Q ∈ pricingMeasures priors Y, Integrable f (Q : Measure Ω) →
       ∫ ω, f ω ∂(Q : Measure Ω) ≤ x := by
   constructor
@@ -258,7 +282,7 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
       {θ | ∀ᵐ ω ∂(R : Measure Ω), f ω ≤ x + inner ℝ θ (Y ω)}
     have hsolve (R : ProbabilityMeasure Ω) (hR : R ∈ priors)
         (hNR : OnePeriodVector.NoArbitrage (R : Measure Ω) Y) :=
-      supervised_reference hY hNR hf (x := x) fun Q hQ hfQ ↦
+      supervised_reference hY hNR (hf R hR) (x := x) fun Q hQ hfQ ↦
         hx ⟨Q, hQ.isProb⟩ ⟨hQ.int, hQ.fair, R, hR, hQ.ac⟩ hfQ
     obtain ⟨U, hU, hfU⟩ := (hsolve R₀ hR₀ hNA₀).1
     have hNU := OnePeriodVector.noArbitrage_of_isEMM U Y hY
@@ -314,6 +338,15 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
       hC.inter_iInter_nonempty (fun R : priors ↦ D R.1) (fun R ↦ hD R.1) hfinite
     exact ⟨θ, fun R hR ↦ mem_iInter.1 hAll ⟨R, hR⟩⟩
 
+/-- For a real Borel payoff, the one-step hedge threshold is the supremum of the values under
+calibrated laws that integrate the payoff. No global bound on the payoff is needed. -/
+theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measurable Y)
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
+    (hNA : NoArbitrage priors Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ} :
+    Superhedges priors Y f x ↔ ∀ Q ∈ pricingMeasures priors Y, Integrable f (Q : Measure Ω) →
+      ∫ ω, f ω ∂(Q : Measure Ω) ≤ x :=
+  superhedges_iff_forall_integral_le_of_aemeasurable hne hY hdir hNA fun _ _ ↦ hf.aemeasurable
+
 end FiniteDimensional
 
 section LocalPricing
@@ -360,18 +393,19 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
     exact ⟨⟨(hY.comp measurable_prodMk_left).aestronglyMeasurable, hI⟩, h0, R, hR, hQR⟩
 
 omit [StandardBorelSpace Ω] in
-/-- For a Borel continuation, a finite cash level superhedges at a history exactly when it bounds
-the extended upper expectation. In the forward direction, the hedge is an integrable upper bound
-under every pricing law. This does not choose the holdings measurably in the history. -/
-theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × ProbabilityMeasure Ω)}
-    {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → ℝ} (hf : Measurable f)
-    (a : X) (hne : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+/-- If the continuation has a measurable version under each allowed prior at this history,
+a finite cash level superhedges exactly when it bounds the extended upper expectation. In the
+forward direction, the hedge is an integrable upper bound under every pricing law. -/
+theorem superhedges_section_iff_upperExpectation_le_of_aemeasurable
+    {𝒟 : Set (X × ProbabilityMeasure Ω)} {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → ℝ}
+    (a : X) (hf : ∀ R : ProbabilityMeasure Ω, (a, R) ∈ 𝒟 →
+      AEMeasurable (fun ω ↦ f (a, ω)) (R : Measure Ω))
+    (hne : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {R | (a, R) ∈ 𝒟})
     (hNA : NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω))) {x : ℝ} :
     Superhedges {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) x ↔
       upperExpectation (localPricingGraph 𝒟 Y) (fun p ↦ (f p : EReal)) a ≤ (x : EReal) := by
-  have hfm : Measurable (fun ω : Ω ↦ f (a, ω)) := hf.comp measurable_prodMk_left
   have hYm : Measurable (fun ω : Ω ↦ Y (a, ω)) := hY.comp measurable_prodMk_left
   constructor
   · rintro ⟨θ, hθ⟩
@@ -392,10 +426,25 @@ theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × Probabilit
     rw [erealIntegral_coe hI, integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hYQ,
       hfair, inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
   · intro h
-    refine (superhedges_iff_forall_integral_le hne hYm hdir hNA hfm).2 fun Q hQ hI ↦ ?_
+    refine (superhedges_iff_forall_integral_le_of_aemeasurable hne hYm hdir hNA hf).2
+      fun Q hQ hI ↦ ?_
     have h' := (erealIntegral_le_upperExpectation
       (f := fun p ↦ (f p : EReal)) (show (a, Q) ∈ localPricingGraph 𝒟 Y from hQ)).trans h
     rwa [erealIntegral_coe hI, EReal.coe_le_coe_iff] at h'
+
+omit [StandardBorelSpace Ω] in
+/-- The local upper expectation of a Borel continuation is the hedge threshold at that history.
+This equality alone does not choose the holdings measurably. -/
+theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × ProbabilityMeasure Ω)}
+    {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → ℝ} (hf : Measurable f)
+    (a : X) (hne : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
+      {R | (a, R) ∈ 𝒟})
+    (hNA : NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω))) {x : ℝ} :
+    Superhedges {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) x ↔
+      upperExpectation (localPricingGraph 𝒟 Y) (fun p ↦ (f p : EReal)) a ≤ (x : EReal) :=
+  superhedges_section_iff_upperExpectation_le_of_aemeasurable hY a
+    (fun _ _ ↦ (hf.comp measurable_prodMk_left).aemeasurable) hne hdir hNA
 
 /-- One universally measurable pricing kernel selects nearly optimal laws in all nonempty
 arbitrage-free directed fibres, whose dual feasibility follows from the one-period FTAP.

@@ -10,16 +10,18 @@ public import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 /-!
 # Universally measurable one-step holdings
 
-For Borel continuation values, Borel cash and uniformly bounded Borel gains, a fixed candidate
-holding fails at a history if some prior gives positive mass to its Borel violation section.
-With an analytic prior graph that failure set is analytic. Cash slack allows the holdings to be
-chosen from a countable dense sequence, so one can take the first feasible candidate in the
-universal completion of the history σ-algebra.
+For upper semianalytic continuation values and uniformly bounded Borel gains, a fixed candidate's
+failure set at each rational cash level is analytic: some allowed prior gives positive mass to the
+violation section. Comparing these rational levels with the universally measurable cash level
+after projection makes candidate feasibility universally measurable. Positive cash slack lets us
+choose the first feasible candidate from a countable dense sequence.
 
 ## Main results
 
-* `Nondominated.exists_universallyMeasurable_holding`: selects a holding with cash slack when an
+* `Nondominated.exists_universallyMeasurable_holding_of_isUpperSemianalytic`: selects a holding
+  with cash slack for an upper semianalytic continuation and universally measurable cash when an
   exact hedge exists in every fibre.
+* `Nondominated.exists_universallyMeasurable_holding`: the Borel specialization.
 * `Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le`: obtains the same
   selection from the local dual threshold for a Borel continuation.
 
@@ -47,11 +49,12 @@ variable {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [StandardBorelS
   [MeasurableSpace F] [BorelSpace F]
   {𝒟 : Set (X × ProbabilityMeasure Ω)} {Y : X × Ω → F} {f : X × Ω → ℝ} {c : X → ℝ}
 
-/-- If each history admits a holding that superhedges at its Borel cash level, then adding any
-positive cash slack permits one universally measurable choice of holding. The holding depends only
-on the history, and at each history the inequality holds almost surely under every allowed prior. -/
-theorem exists_universallyMeasurable_holding
-    (h𝒟 : IsMeasurableAnalytic 𝒟) (hY : Measurable Y) (hf : Measurable f) (hc : Measurable c)
+/-- If each history admits an exact hedge of a real upper semianalytic continuation at its
+universally measurable cash level, positive cash slack permits a universally measurable holding.
+At each history the inequality holds almost surely under every allowed prior. -/
+theorem exists_universallyMeasurable_holding_of_isUpperSemianalytic
+    (h𝒟 : IsMeasurableAnalytic 𝒟) (hY : Measurable Y) (hf : IsUpperSemianalytic f)
+    (hc : Measurable[universalCompletion X] c)
     {M : ℝ} (hM : ∀ p, ‖Y p‖ ≤ M)
     (hexact : ∀ a, Superhedges {P | (a, P) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) (c a))
     {ε : ℝ} (hε : 0 < ε) :
@@ -64,21 +67,50 @@ theorem exists_universallyMeasurable_holding
     ∀ P : ProbabilityMeasure Ω, (a, P) ∈ 𝒟 →
       ∀ᵐ ω ∂(P : Measure Ω), f (a, ω) ≤ c a + ε + inner ℝ (u n) (Y (a, ω))
   have hgood (n : ℕ) : MeasurableSet[universalCompletion X] {a | good a n} := by
-    let B : Set (X × Ω) := {p | f p ≤ c p.1 + ε + inner ℝ (u n) (Y p)}
-    have hB : MeasurableSet B :=
-      measurableSet_le hf (((hc.comp measurable_fst).add measurable_const).add
-        (hY.const_inner (𝕜 := ℝ)))
-    have hbad : IsMeasurableAnalytic {a | ∃ P : ProbabilityMeasure Ω,
-        (a, P) ∈ 𝒟 ∧ ¬ ∀ᵐ ω ∂(P : Measure Ω), (a, ω) ∈ B} :=
-      (h𝒟.inter hB.setOf_ae_mem.compl.isMeasurableAnalytic).setOf_exists
-    convert hbad.measurableSet_universalCompletion.compl using 1
-    ext a
-    change good a n ↔ ¬ ∃ P : ProbabilityMeasure Ω,
-      (a, P) ∈ 𝒟 ∧ ¬ ∀ᵐ ω ∂(P : Measure Ω), (a, ω) ∈ B
-    constructor
-    · rintro ha ⟨P, hP, hn⟩
-      exact hn (ha P hP)
-    · exact fun ha P hP ↦ not_not.mp fun hn ↦ ha ⟨P, hP, hn⟩
+    let g : X × Ω → ℝ := fun p ↦ inner ℝ (u n) (Y p)
+    have hg : Measurable g := hY.const_inner (𝕜 := ℝ)
+    let B (q : ℚ) : Set (X × Ω) := {p | (q : ℝ) + g p < f p}
+    have hB (q : ℚ) : IsMeasurableAnalytic (B q) := by
+      have hq : Measurable (fun p : X × Ω ↦ (q : ℝ) + g p) := measurable_const.add hg
+      have hsub := hf.map (Φ := fun p r ↦ r - ((q : ℝ) + g p))
+        (show Measurable (fun p : (X × Ω) × ℝ ↦ p.2 - ((q : ℝ) + g p.1)) from
+          measurable_snd.sub (hq.comp measurable_fst))
+        (fun _ _ _ h ↦ sub_le_sub_right h _)
+      simpa only [B, sub_pos] using hsub 0
+    let bad (q : ℚ) : Set X := {a | ∃ P : ProbabilityMeasure Ω, (a, P) ∈ 𝒟 ∧
+      0 < (P : Measure Ω) {ω | (a, ω) ∈ B q}}
+    have hbad (q : ℚ) : IsMeasurableAnalytic (bad q) :=
+      (h𝒟.inter ((hB q).isUpperSemianalytic_measure_section 0)).setOf_exists
+    have hcash : Measurable[universalCompletion X] (fun a ↦ c a + ε) :=
+      hc.add measurable_const
+    have htest (q : ℚ) : MeasurableSet[universalCompletion X] {a | c a + ε < (q : ℝ)} :=
+      measurableSet_lt hcash measurable_const
+    have heq : {a | good a n} = (⋃ q : ℚ, {a | c a + ε < (q : ℝ)} ∩ bad q)ᶜ := by
+      ext a
+      simp only [mem_setOf_eq, mem_compl_iff, mem_iUnion, mem_inter_iff]
+      constructor
+      · rintro ha ⟨q, hq, P, hP, hpos⟩
+        have hnull : (P : Measure Ω) {ω | (a, ω) ∈ B q} = 0 := by
+          apply measure_eq_zero_iff_ae_notMem.mpr
+          filter_upwards [ha P hP] with ω hω
+          exact not_lt_of_ge (hω.trans (add_le_add_right hq.le _))
+        exact hpos.ne' hnull
+      · intro ha P hP
+        have hq (q : ℚ) : ∀ᵐ ω ∂(P : Measure Ω), c a + ε < (q : ℝ) → (a, ω) ∉ B q := by
+          by_cases hcashq : c a + ε < (q : ℝ)
+          · have hnull : (P : Measure Ω) {ω | (a, ω) ∈ B q} = 0 :=
+              le_antisymm (le_of_not_gt (fun hpos ↦ ha ⟨q, hcashq, P, hP, hpos⟩)) bot_le
+            filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with ω hω
+            exact fun _ ↦ hω
+          · exact ae_of_all _ fun _ h ↦ (hcashq h).elim
+        filter_upwards [ae_all_iff.mpr hq] with ω hω
+        change f (a, ω) ≤ c a + ε + g (a, ω)
+        by_contra! hlt
+        obtain ⟨q, hqc, hqf⟩ := exists_rat_btwn (lt_sub_iff_add_lt.mpr hlt)
+        exact hω q hqc (lt_sub_iff_add_lt.mp hqf)
+    rw [heq]
+    exact (measurableSet_iUnion fun q ↦ (htest q).inter
+      (hbad q).measurableSet_universalCompletion).compl
   have hsome (a : X) : ∃ n, good a n := by
     obtain ⟨θ, hθ⟩ := hexact a
     let K := max M 1
@@ -99,6 +131,20 @@ theorem exists_universallyMeasurable_holding
     @measurable_find X (universalCompletion X) good _ hsome hgood
   exact ⟨fun a ↦ u (Nat.find (hsome a)), (measurable_of_countable u).comp hindex,
     fun a ↦ Nat.find_spec (hsome a)⟩
+
+/-- If each history admits a holding that superhedges at its Borel cash level, then adding any
+positive cash slack permits one universally measurable choice of holding. The holding depends only
+on the history, and at each history the inequality holds almost surely under every allowed prior. -/
+theorem exists_universallyMeasurable_holding
+    (h𝒟 : IsMeasurableAnalytic 𝒟) (hY : Measurable Y) (hf : Measurable f) (hc : Measurable c)
+    {M : ℝ} (hM : ∀ p, ‖Y p‖ ≤ M)
+    (hexact : ∀ a, Superhedges {P | (a, P) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) (c a))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ H : X → F, Measurable[universalCompletion X] H ∧
+      ∀ a P, (a, P) ∈ 𝒟 →
+        ∀ᵐ ω ∂(P : Measure Ω), f (a, ω) ≤ c a + ε + inner ℝ (H a) (Y (a, ω)) :=
+  exists_universallyMeasurable_holding_of_isUpperSemianalytic h𝒟 hY hf.isUpperSemianalytic
+    (hc.mono le_universalCompletion le_rfl) hM hexact hε
 
 /-- In nonempty, directed, arbitrage-free fibres, the extended upper expectation bound at a Borel
 cash level supplies an exact fibrewise hedge for a Borel continuation. Adding positive slack then

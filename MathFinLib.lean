@@ -926,6 +926,7 @@ public import MathFinLib.Pricing.FTAP.SemistaticFinite
 public import MathFinLib.Pricing.FTAP.SemistaticBounded
 public import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 public import MathFinLib.Pricing.FTAP.NondominatedHoldings
+public import MathFinLib.Pricing.FTAP.NondominatedProduct
 -- Phase 20: first-principles core derivations
 public import MathFinLib.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -1219,6 +1220,7 @@ public import MathFinLib.Models.LocalVol.DupireDiscounted
 -- closed forms, the pricing PDE, and the gated real-moment profile
 public import MathFinLib.Models.StochVol.Heston
 public import MathFinLib.Models.StochVol.RoughHeston
+public import MathFinLib.Models.StochVol.RoughVarianceApproximation
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance
 public import MathFinLib.Models.StochVol.HestonSmallVolOfVol

@@ -3,11 +3,11 @@
   "theorems": [
     {
       "id": "gir-thm-9.1.7",
-      "name": "Novikov's Condition (unit mean of the Doléans exponential)",
-      "description": "Theorem 9.1.7 (Novikov), unit-mean core: for a predictable θ with almost surely integrable slices θ_·(ω)² on (0,T] and E[exp(½∫₀ᵀ θ² ds)] < ∞, θ has a class in L²((0,T]×Ω) and the Doléans exponential of its L² Itô integral has unit mean, E[exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² ds)] = 1. This is E[Z_T] = 1 at the horizon; the martingale property of t ↦ Z_t, which is the textbook conclusion, is not proved here.",
+      "name": "Novikov's condition and the density martingale",
+      "description": "For a predictable drift θ relative to a filtration ℱ for which B is pre-Brownian, almost sure integrability of θ² on (0,T] and Novikov’s condition at T imply E[Z_t | ℱ_s] = Z_s almost surely for each deterministic pair s ≤ t ≤ T. Here Z_u = exp(−∫₀ᵘ θ dB − ½∫₀ᵘ θ² ds).",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.Girsanov.NovikovIto\n\nopen MathFinLib.FilteredIto (itoIntegralCLM)\nopen MathFinLib.FilteredIto (trimMeasureT)\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.ItoIntegralL2\n\n/-- Theorem 9.1.7 (Novikov), unit mean of the Doléans exponential at the horizon. For a predictable\n    `θ` (for a filtration `𝓕` relative to which `B` is a Brownian motion) whose slices `θ_·(ω)²` are almost surely\n    integrable on `(0, T]` and with `E[exp(½∫₀ᵀ θ² ds)] < ∞`, `θ` has a class `φ` in\n    `L²((0,T] × Ω)` and the Doléans exponential of its `L²` Itô integral has unit mean,\n    `E[exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² ds)] = 1`. The martingale property of `t ↦ Z_t` is not part of this\n    statement. -/\ntheorem novikov_unit_mean\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)\n    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}\n    (hpred : IsStronglyPredictable ℱ θ)\n    (hslice : ∀ᵐ ω ∂μ,\n      Integrable (fun s => θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)))\n    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *\n      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :\n    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),\n      φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ ∧\n        ∫ ω, Real.exp (-(⇑(itoIntegralCLM hB T φ) ω)\n          - 2⁻¹ * ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure) ∂μ = 1 :=\n  exists_integral_contDoleansExp_eq_one_of_novikov hB T hpred hslice hNov\n"
+        "lean": "import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.ItoIntegralL2 MathFinLib.FilteredIto\nopen scoped NNReal ENNReal\n\ntheorem predictable_novikov_density_martingale\n    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 m} (hB : IsFilteredPreBrownian B ℱ P)\n    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}\n    (hθ : IsStronglyPredictable ℱ θ)\n    (hslice : ∀ᵐ ω ∂P, Integrable (fun u ↦ θ u ω ^ 2) (timeMeasureT T))\n    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *\n      ∫ u in Set.Ioc (0 : ℝ≥0) T, θ u ω ^ 2 ∂timeMeasure)) ∂P ≠ ⊤)\n    {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T) :\n    let φ := (memLp_trim_of_novikov T hθ hslice hNov).toLp (Function.uncurry θ)\n    let Z := fun u ↦ contDoleansExp (⇑(itoProcessCLM hB T u φ)) θ u\n    P[Z t | ℱ s] =ᵐ[P] Z s :=\n  MathFinLib.novikovDensity_condExp_ae_eq hB T hθ hslice hNov hst htT\n"
       },
       "metadata": {
         "chapter": 9,
@@ -19,8 +19,14 @@
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Proves E[Z_T] = 1 for Z_T = exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² ds), the L² Itô integral against a Brownian motion B relative to a filtration 𝓕 (adapted to it, with increments independent of the past), under Novikov's condition (with almost surely integrable slices of θ², which makes Z's exponent defined; the L² membership of θ is derived from the condition). Route: truncate θ to [−n,n], apply the bounded predictable Girsanov density (E Z_T(cθₙ) = 1 for all c), pass to the limit by the analytic Hölder/Fatou core (NovikovCore). The martingale property of t ↦ Z_t on [0,T] is not part of this statement. The library has it only inside the proof of Girsanov's theorem for a locally bounded θ, a complete filtration and continuous paths of B (GirsanovDensityProcess.lean); in the generality of this entry it has no theorem. The separate girsanov_of_novikov theorem derives the law of the shifted driver under the measure defined by the terminal density."
+        "formalization_status": "full",
+        "formalization_scope": "The two-time identity uses the same finite-horizon Itô process at both times, including the natural Brownian filtration as a special case. The exceptional set may depend on the time pair. No continuous modification, stopping-time identity or transport of integrals is asserted.",
+        "provenance": {
+          "source": "ai_assisted",
+          "upstream": "https://github.com/formal-applied-math/mathfinlib/issues/40",
+          "note": "AI-assisted adaptation of Félix Alfonso Camacho Moya’s event-switching argument using the filtered Itô integral and terminal normalization.",
+          "model": "ChatGPT"
+        }
       }
     },
     {

@@ -4568,18 +4568,7 @@
   "label": "thm:quadratic-covariation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
- {"uses": [],
-  "title": "Law of the aggregate claims",
-  "text":
-  "$g(s) = \\sum_n p_n f^{*n}(s)$: the probabilities of the sum of a random number\n  of independent claims on the integers, with claim number probabilities $p$ and claim size\n  probabilities $f$.",
-  "name": "MathFinLib.compoundMass",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 131,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:compound-mass",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": [], "title": "Law of the aggregate claims", "text": "$g(s) = \\sum_n p_n f^{*n}(s)$: the probabilities of the sum of a random number\n  of independent claims on the integers, with claim number probabilities $p$ and claim size\n  probabilities $f$.", "name": "MathFinLib.compoundMass", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 122, "leanOk": true, "latexEnv": "definition", "label": "def:compound-mass", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:expected-shortfall",
@@ -5997,7 +5986,7 @@
    "def:full-horizon-ito-integral"],
   "title": "Girsanov EMM from the Itô tower",
   "text":
-  "Let $\\theta$ be a market price of risk, predictable for a filtration relative\n  to which $B$ is a Brownian motion, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds) < \\infty$, and\n  $Q = Z_T\\,\\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\\theta$. Then\n  $Q \\approx \\mu$ and the discounted price $S_0\\exp(\\sigma B^\\theta_t - \\tfrac12\\sigma^2 t)$,\n  $B^\\theta = B + \\int_0^{\\cdot}\\theta\\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time\n  equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.\n  The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at\n  $a = \\sigma$. That $t \\mapsto Z_t$ is a martingale is not stated.",
+  "Let $\\theta$ be a market price of risk, predictable for a filtration relative\n  to which $B$ is a Brownian motion. Assume Novikov's condition and an $L^2$ integrand\n  agreeing with $\\theta$ almost everywhere under the finite predictable measure.\n  For $Q = Z_T\\,\\mu$ built from that Itô integral, the Doléans density gives\n  $Q \\approx \\mu$ and the discounted price $S_0\\exp(\\sigma B^\\theta_t - \\tfrac12\\sigma^2 t)$,\n  $B^\\theta = B + \\int_0^{\\cdot}\\theta\\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time\n  equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.\n  The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at\n  $a = \\sigma$. The density identity is in `thm:novikov-density-martingale`.",
   "name": "MathFinLib.discounted_isEMM_of_novikov",
   "module": "MathFinLib.Pricing.Girsanov",
   "line": 167,
@@ -10574,23 +10563,26 @@
   "label": "thm:expectile-mean-shortfall",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Expectile.lean"},
+ {"uses": ["def:continuous-doleans-exponential", "def:filtered-brownian-motion", "def:ito-integral-clm", "def:brownian-motion", "def:full-horizon-ito-integral"], "title": "Girsanov's theorem", "text": "Let $B$ be a Brownian motion relative to a filtration and let $\\theta$ be\n  predictable for that filtration, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$, $\\theta$ in $L^2$ on $[0,T]$.\n  Under $Q=Z_T\\,\\mu$, $Z_T$ the Doléans density of $-\\theta$, the drift-corrected process\n  $B+\\int_0^{\\cdot\\wedge T}\\theta\\,ds$ is a pre-Brownian motion relative to the same\n  filtration on all of $[0,\\infty)$. The measure depends on $T$. Bounded $\\theta$ is the special case\n  `Btheta_isFilteredPreBrownian_predictable_of_bdd`.", "name": "MathFinLib.isFilteredPreBrownian_of_novikov", "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov", "line": 366, "leanOk": true, "latexEnv": "theorem", "label": "thm:girsanov-brownian-characterisation", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
  {"uses":
   ["def:continuous-doleans-exponential",
    "def:filtered-brownian-motion",
-   "def:ito-integral-clm",
+   "def:full-horizon-ito-integral",
    "def:brownian-motion",
-   "def:full-horizon-ito-integral"],
-  "title": "Girsanov's theorem",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "The Novikov density process is a martingale",
   "text":
-  "Let $B$ be a Brownian motion relative to a filtration and let $\\theta$ be\n  predictable for that filtration, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$, $\\theta$ in $L^2$ on $[0,T]$.\n  Under $Q=Z_T\\,\\mu$, $Z_T$ the Doléans density of $-\\theta$, the drift-corrected process\n  $B+\\int_0^{\\cdot\\wedge T}\\theta\\,ds$ is a pre-Brownian motion relative to the same\n  filtration on all of $[0,\\infty)$. The measure depends on $T$. Bounded $\\theta$ is the special case\n  `Btheta_isFilteredPreBrownian_predictable_of_bdd`.",
-  "name": "MathFinLib.isFilteredPreBrownian_of_novikov",
-  "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov",
-  "line": 359,
+  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$.",
+  "name": "MathFinLib.novikovDensity_condExp_ae_eq",
+  "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale",
+  "line": 182,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:girsanov-brownian-characterisation",
+  "label": "thm:novikov-density-martingale",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovDensityMartingale.lean"},
  {"uses": [],
   "title": "Value of a concentrated-liquidity position",
   "text":
@@ -11651,18 +11643,7 @@
   "label": "thm:exp-moment-agree",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean"},
- {"uses": ["def:compound-mass"],
-  "title": "Panjer recursion",
-  "text":
-  "Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$, be independent of i.i.d. claims $X_i$ with values in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the\n  aggregate loss $S = \\sum_{i \\le N} X_i$ (the library's compound sum) is\n  $P(S = s) = \\sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \\ge 1$\n  $P(S = s) = \\sum_{j=1}^{s}(a + bj/s)\\,f(j)\\,P(S = s-j)$. The count and the claims are measurable;\n  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved\n  (`MathFinLib.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not.",
-  "name": "MathFinLib.measureReal_compoundSum_panjer",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 453,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:panjer-recursion",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": ["def:ab0-class", "def:compound-mass"], "title": "Panjer recursion", "text": "Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$, be independent of i.i.d. claims $X_i$ with values in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the\n  aggregate loss $S = \\sum_{i < N} X_i$ (the library's compound sum) is\n  $P(S = s) = \\sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \\ge 1$\n  $P(S = s) = \\sum_{j=1}^{s}(a + bj/s)\\,f(j)\\,P(S = s-j)$. The count and the claims are measurable;\n  the case $f(0) > 0$ is not covered. The counts in the class are the four laws of the\n  Sundt–Jewell theorem (`MathFinLib.isAB0_iff`); the Poisson case is written out\n  (`MathFinLib.measureReal_compoundSum_poisson`).", "name": "MathFinLib.measureReal_compoundSum_panjer", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 434, "leanOk": true, "latexEnv": "theorem", "label": "thm:panjer-recursion", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses": ["thm:kkt-sufficiency", "def:portfolio-variance"],
   "title": "The two-fund theorem",
   "text":
@@ -12570,18 +12551,7 @@
   "label": "thm:semimartingale-smooth-image",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean"},
- {"uses": ["thm:compound-poisson-wald", "thm:panjer-recursion"],
-  "title": "The mean of Panjer's law is Wald's mean",
-  "text":
-  "In the compound Poisson model, with i.i.d. integrable claims $X_i$ in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \\sum_{i<N} X_i$ has\n  $\\mathbb E[S] = \\sum_s s\\,P(S = s)$. The compound Poisson recursion\n  $s\\,g(s) = \\Lambda\\sum_{j=1}^{s} j f(j)\\,g(s-j)$ summed over $s$ is a Cauchy product, so the\n  series is $\\Lambda\\,\\mathbb E[X_0]$, which is $\\mathbb E[S]$ by Wald's identity. The mean\n  only; the variance is not derived this way.",
-  "name": "MathFinLib.hasSum_mul_measureReal_compoundSum_poisson",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 604,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:panjer-mean",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": ["thm:compound-poisson-wald", "def:ab0-class", "thm:panjer-recursion"], "title": "The mean of Panjer's law is Wald's mean", "text": "In the compound Poisson model, with i.i.d. integrable claims $X_i$ in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \\sum_{i<N} X_i$ has\n  $\\mathbb E[S] = \\sum_s s\\,P(S = s)$. The compound Poisson recursion\n  $s\\,g(s) = \\Lambda\\sum_{j=1}^{s} j f(j)\\,g(s-j)$ summed over $s$ is a Cauchy product, so the\n  series is $\\Lambda\\,\\mathbb E[X_0]$, which is $\\mathbb E[S]$ by Wald's identity. The mean\n  only; the variance is not derived this way.", "name": "MathFinLib.hasSum_mul_measureReal_compoundSum_poisson", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 586, "leanOk": true, "latexEnv": "theorem", "label": "thm:panjer-mean", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",
@@ -14757,4 +14727,25 @@
   "label": "thm:relative-arbitrage-volatility",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"},
+ {"uses":
+  ["def:emm",
+   "def:filtered-brownian-motion",
+   "def:brownian-motion",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Continuous-time WACC valuation under market-value financing",
+  "text":
+  "Let the unlevered firm value follow a geometric Brownian motion\n  under $P$ with constant relative drift $\\mu$ and constant payout yield $d$. The\n  levered firm maintains a constant debt ratio $l$ and pays the unlevered cash flow\n  plus $\\tau r l V_s^L$ per unit of time, with constant tax rate $\\tau$ and risk-free\n  rate $r$. Assume a common liquidation payment at $T$, a common equivalent martingale\n  measure for both discounted gains processes, and the stated integrability and\n  conditional expectation version hypotheses. At each fixed $t \\le T$, the levered\n  value almost surely equals the conditional expected unlevered cash flows and\n  liquidation payment under $P$ discounted to $t$ at $\\mu+d-\\tau r l$.",
+  "name": "MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains",
+  "module": "MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP",
+  "line": 700,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-continuous-wacc",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean"},
+ {"uses": [], "title": "The (a, b, 0) class of claim counts", "text": "A mass function $p$ on $\\mathbb N$ is in the $(a,b,0)$ class if\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$. The definition is the relation alone; that $p$ is\n  nonnegative and sums to one is a separate hypothesis where it is needed.", "name": "MathFinLib.IsAB0", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 86, "leanOk": true, "latexEnv": "definition", "label": "def:ab0-class", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
+ {"uses": [], "title": "The negative binomial mass function", "text": "For shape $r > 0$ and $0 < a < 1$, the mass at $n$ is\n  $\\frac{r(r+1)\\cdots(r+n-1)}{n!}(1-a)^r a^n$, with the empty product equal to one.", "name": "MathFinLib.negBinomialMass", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 92, "leanOk": true, "latexEnv": "definition", "label": "def:negative-binomial-mass", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
+ {"uses": ["def:negative-binomial-mass"], "title": "The Poisson–Gamma mixture has the negative binomial generating function", "text": "For shape $r > 0$ and scale $\\beta > 0$, set $a = \\beta/(1+\\beta)$.\n  For real $z$ with $|az| < 1$, the series $\\sum_{n=0}^\\infty p_n z^n$ for the negative binomial\n  mass function equals the generating function obtained by mixing Poisson rates against the\n  Gamma law of shape $r$ and scale $\\beta$.", "name": "MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 222, "leanOk": true, "latexEnv": "theorem", "label": "thm:negative-binomial-poisson-gamma-pgf", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
+ {"uses": ["def:ab0-class", "def:negative-binomial-mass"], "title": "The Sundt–Jewell theorem", "text": "Let $p \\ge 0$ on $\\mathbb N$ sum to one. Then $p_n = (a + b/n)\\,p_{n-1}$ for\n  $n \\ge 1$ exactly if one of the following holds: $a + b = 0$ and $p$ is the point mass at $0$;\n  $a = 0 < b$ and $p$ is the Poisson law of rate $b$; $0 < a < 1$, $a + b > 0$ and $p$ is the\n  negative binomial law of shape $(a+b)/a$, $p_n = \\binom{r+n-1}{n}(1-a)^r a^n$; $a < 0$,\n  $b = -a(m+1)$ for some $m \\ge 1$ and $p$ is the binomial law of $m$ trials with success\n  probability $-a/(1-a)$.", "name": "MathFinLib.isAB0_iff", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 357, "leanOk": true, "latexEnv": "theorem", "label": "thm:sundt-jewell", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
+ {"uses": ["thm:propagator-no-arbitrage", "def:propagator-impact-cost"], "title": "Obizhaeva–Wang execution on an equally spaced grid", "text": "With positive resilience $\\rho$, horizon $T>0$, and $N\\ge1$, there is\n  a unique impact-cost minimizer among signed schedules of total volume $x$ on $N+1$\n  equally spaced dates. The companion `owSchedule_isMinOn` proves that the explicit\n  schedule attains the minimum: endpoint blocks $x/((N-1)(1-a)+2)$ and interior blocks\n  $(1-a)$ times that, with $a=e^{-\\rho T/N}$. This is not an optimum over continuous\n  signed measures.", "name": "MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost", "module": "MathFinLib.Markets.Execution.ObizhaevaWang", "line": 418, "leanOk": true, "latexEnv": "theorem", "label": "thm:obizhaeva-wang-grid", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/ObizhaevaWang.lean"},
  {"uses": ["thm:es-convex-order", "def:convex-order", "def:expected-utility"], "title": "Arrow's deductible minimizes retained risk at equal expected retention", "text": "Let $X$ be a measurable loss and let $R$ be an integrable retention, with\n  $0 \\le R \\le X$ pointwise. If $d \\ge 0$ gives $\\min(X,d)$ the same mean as $R$, then\n  $\\min(X,d)$ is below $R$ in convex order. At levels $0<\\alpha<1$ it also has no greater\n  expected shortfall. For integrable losses and indemnities, equal premiums imply equal\n  expected retentions when the same injective function of expected indemnity is used.", "name": "MathFinLib.deductible_convexOrder", "module": "MathFinLib.Insurance.Deductible", "line": 130, "leanOk": true, "latexEnv": "theorem", "label": "thm:deductible-optimal", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Deductible.lean"}]

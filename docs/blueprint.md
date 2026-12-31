@@ -59,6 +59,7 @@ with their faithfulness status.
 <!-- BEGIN GENERATED SPINE (tools/blueprint_render.py — do not hand-edit) -->
 ```mermaid
 graph TD
+  ab0Class["The (a, b, 0) class of claim counts"]:::proved
   admissibleGain["Admissible gains as limits of trading strategies"]:::proved
   americanPutFreeBoundaryProblem["The free-boundary problem of the American put"]:::proved
   arrivalCount["Counting process of waiting times"]:::proved
@@ -127,6 +128,7 @@ graph TD
   markovMartingale["Markov martingales"]:::proved
   markovPathMeasure["The Markov path measure"]:::proved
   mertonSpot["The compensated spot after n jumps"]:::proved
+  negativeBinomialMass["The negative binomial mass function"]:::proved
   nflvr["No free lunch with vanishing risk"]:::proved
   noArbitrage["No arbitrage in discrete time"]:::proved
   onePeriodOptimalPortfolio["Optimal portfolio in one period"]:::proved
@@ -342,6 +344,7 @@ graph TD
   mertonPortfolioFraction["The Merton fraction"]:::proved
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
   mertonSeries["Merton's series for a call"]:::proved
+  negativeBinomialPoissonGammaPgf["The Poisson–Gamma mixture has the negative binomial generating function"]:::proved
   onePeriodMarginalUtilityPricing["Marginal utility at the optimal wealth is a pricing density"]:::proved
   onePeriodUtilityMaximisation["An optimal portfolio exists exactly when there is no arbitrage"]:::proved
   panjerRecursion["Panjer recursion"]:::proved
@@ -382,6 +385,7 @@ graph TD
   staticParity["Static parity"]:::proved
   stochasticFubiniIntegrator["Stochastic Fubini for a general integrator"]:::proved
   strassenMartingaleKernel["Strassen's theorem: convex order is a martingale kernel"]:::proved
+  sundtJewell["The Sundt–Jewell theorem"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
   survivalModel["Survival model and life tables"]:::proved
   sviPositiveVariance["Positivity of the raw SVI total variance"]:::proved
@@ -1774,9 +1778,11 @@ graph TD
   exponentialMartingaleIndependentIncrements --> mertonRiskNeutralDrift
   mertonSpot --> mertonSeries
   standardNormalCdf --> mertonSeries
+  negativeBinomialMass --> negativeBinomialPoissonGammaPgf
   emm --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodUtilityMaximisation
+  ab0Class --> panjerRecursion
   compoundMass --> panjerRecursion
   pathCovariation --> pathwiseItoFormula
   contract --> payerSwapValue
@@ -1850,6 +1856,8 @@ graph TD
   contractValue --> staticParity
   integralOperator --> stochasticFubiniIntegrator
   convexOrder --> strassenMartingaleKernel
+  ab0Class --> sundtJewell
+  negativeBinomialMass --> sundtJewell
   superReplication --> superhedgingPriceLowerBound
   hazardSurvival --> survivalModel
   survivalFunction --> survivalModel
@@ -2334,6 +2342,7 @@ graph TD
   standardNormalCdf --> oneFactorCopulaDefault
   bernoulliMixture --> oneFactorCopulaDefault
   quantileTransform --> oneFactorCopulaDefault
+  ab0Class --> panjerMean
   compoundPoissonWald --> panjerMean
   panjerRecursion --> panjerMean
   arrivalCount --> poissonProcessFromWaitingTimes
@@ -7265,6 +7274,7 @@ graph TD
 
 | node | status | issues |
 |---|---|---|
+| `def:ab0-class` The (a, b, 0) class of claim counts | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aab0-class%22%20in%3Abody) |
 | `def:admissible-gain` Admissible gains as limits of trading strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aadmissible-gain%22%20in%3Abody) |
 | `def:american-put-free-boundary-problem` The free-boundary problem of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aamerican-put-free-boundary-problem%22%20in%3Abody) |
 | `def:arrival-count` Counting process of waiting times | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aarrival-count%22%20in%3Abody) |
@@ -7333,6 +7343,7 @@ graph TD
 | `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:markov-path-measure` The Markov path measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-path-measure%22%20in%3Abody) |
 | `def:merton-spot` The compensated spot after n jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amerton-spot%22%20in%3Abody) |
+| `def:negative-binomial-mass` The negative binomial mass function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anegative-binomial-mass%22%20in%3Abody) |
 | `def:nflvr` No free lunch with vanishing risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anflvr%22%20in%3Abody) |
 | `def:no-arbitrage` No arbitrage in discrete time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ano-arbitrage%22%20in%3Abody) |
 | `def:one-period-optimal-portfolio` Optimal portfolio in one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aone-period-optimal-portfolio%22%20in%3Abody) |
@@ -7548,6 +7559,7 @@ graph TD
 | `thm:merton-portfolio-fraction` The Merton fraction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-portfolio-fraction%22%20in%3Abody) |
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |
 | `thm:merton-series` Merton's series for a call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-series%22%20in%3Abody) |
+| `thm:negative-binomial-poisson-gamma-pgf` The Poisson–Gamma mixture has the negative binomial generating function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anegative-binomial-poisson-gamma-pgf%22%20in%3Abody) |
 | `thm:one-period-marginal-utility-pricing` Marginal utility at the optimal wealth is a pricing density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-marginal-utility-pricing%22%20in%3Abody) |
 | `thm:one-period-utility-maximisation` An optimal portfolio exists exactly when there is no arbitrage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-utility-maximisation%22%20in%3Abody) |
 | `thm:panjer-recursion` Panjer recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-recursion%22%20in%3Abody) |
@@ -7588,6 +7600,7 @@ graph TD
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
 | `thm:stochastic-fubini-integrator` Stochastic Fubini for a general integrator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-integrator%22%20in%3Abody) |
 | `thm:strassen-martingale-kernel` Strassen's theorem: convex order is a martingale kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrassen-martingale-kernel%22%20in%3Abody) |
+| `thm:sundt-jewell` The Sundt–Jewell theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asundt-jewell%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
 | `thm:survival-model` Survival model and life tables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asurvival-model%22%20in%3Abody) |
 | `thm:svi-positive-variance` Positivity of the raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-positive-variance%22%20in%3Abody) |

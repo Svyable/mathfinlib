@@ -4568,18 +4568,7 @@
   "label": "thm:quadratic-covariation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
- {"uses": [],
-  "title": "Law of the aggregate claims",
-  "text":
-  "$g(s) = \\sum_n p_n f^{*n}(s)$: the probabilities of the sum of a random number\n  of independent claims on the integers, with claim number probabilities $p$ and claim size\n  probabilities $f$.",
-  "name": "MathFinLib.compoundMass",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 131,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:compound-mass",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": [], "title": "Law of the aggregate claims", "text": "$g(s) = \\sum_n p_n f^{*n}(s)$: the probabilities of the sum of a random number\n  of independent claims on the integers, with claim number probabilities $p$ and claim size\n  probabilities $f$.", "name": "MathFinLib.compoundMass", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 122, "leanOk": true, "latexEnv": "definition", "label": "def:compound-mass", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:expected-shortfall",
@@ -11654,18 +11643,7 @@
   "label": "thm:exp-moment-agree",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean"},
- {"uses": ["def:compound-mass"],
-  "title": "Panjer recursion",
-  "text":
-  "Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$, be independent of i.i.d. claims $X_i$ with values in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the\n  aggregate loss $S = \\sum_{i \\le N} X_i$ (the library's compound sum) is\n  $P(S = s) = \\sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \\ge 1$\n  $P(S = s) = \\sum_{j=1}^{s}(a + bj/s)\\,f(j)\\,P(S = s-j)$. The count and the claims are measurable;\n  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved\n  (`MathFinLib.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not.",
-  "name": "MathFinLib.measureReal_compoundSum_panjer",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 453,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:panjer-recursion",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": ["def:ab0-class", "def:compound-mass"], "title": "Panjer recursion", "text": "Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$, be independent of i.i.d. claims $X_i$ with values in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the\n  aggregate loss $S = \\sum_{i < N} X_i$ (the library's compound sum) is\n  $P(S = s) = \\sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \\ge 1$\n  $P(S = s) = \\sum_{j=1}^{s}(a + bj/s)\\,f(j)\\,P(S = s-j)$. The count and the claims are measurable;\n  the case $f(0) > 0$ is not covered. The counts in the class are the four laws of the\n  Sundt–Jewell theorem (`MathFinLib.isAB0_iff`); the Poisson case is written out\n  (`MathFinLib.measureReal_compoundSum_poisson`).", "name": "MathFinLib.measureReal_compoundSum_panjer", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 434, "leanOk": true, "latexEnv": "theorem", "label": "thm:panjer-recursion", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses": ["thm:kkt-sufficiency", "def:portfolio-variance"],
   "title": "The two-fund theorem",
   "text":
@@ -12573,18 +12551,7 @@
   "label": "thm:semimartingale-smooth-image",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean"},
- {"uses": ["thm:compound-poisson-wald", "thm:panjer-recursion"],
-  "title": "The mean of Panjer's law is Wald's mean",
-  "text":
-  "In the compound Poisson model, with i.i.d. integrable claims $X_i$ in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \\sum_{i<N} X_i$ has\n  $\\mathbb E[S] = \\sum_s s\\,P(S = s)$. The compound Poisson recursion\n  $s\\,g(s) = \\Lambda\\sum_{j=1}^{s} j f(j)\\,g(s-j)$ summed over $s$ is a Cauchy product, so the\n  series is $\\Lambda\\,\\mathbb E[X_0]$, which is $\\mathbb E[S]$ by Wald's identity. The mean\n  only; the variance is not derived this way.",
-  "name": "MathFinLib.hasSum_mul_measureReal_compoundSum_poisson",
-  "module": "MathFinLib.Insurance.PanjerRecursion",
-  "line": 604,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:panjer-mean",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
+ {"uses": ["thm:compound-poisson-wald", "def:ab0-class", "thm:panjer-recursion"], "title": "The mean of Panjer's law is Wald's mean", "text": "In the compound Poisson model, with i.i.d. integrable claims $X_i$ in\n  $\\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \\sum_{i<N} X_i$ has\n  $\\mathbb E[S] = \\sum_s s\\,P(S = s)$. The compound Poisson recursion\n  $s\\,g(s) = \\Lambda\\sum_{j=1}^{s} j f(j)\\,g(s-j)$ summed over $s$ is a Cauchy product, so the\n  series is $\\Lambda\\,\\mathbb E[X_0]$, which is $\\mathbb E[S]$ by Wald's identity. The mean\n  only; the variance is not derived this way.", "name": "MathFinLib.hasSum_mul_measureReal_compoundSum_poisson", "module": "MathFinLib.Insurance.PanjerRecursion", "line": 586, "leanOk": true, "latexEnv": "theorem", "label": "thm:panjer-mean", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PanjerRecursion.lean"},
  {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",

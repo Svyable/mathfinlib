@@ -8661,6 +8661,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.inverseMarginal
 
+/-- info: 'MathFinLib.isAB0_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isAB0_iff
+
 /-- info: 'MathFinLib.isArrivalCount_arrivalCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isArrivalCount_arrivalCount
@@ -11248,6 +11252,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.trinomial_exp_moment_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.trinomial_exp_moment_of_isPricingMeasure
+
+/-- info: 'MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
 
 /-- info: 'MathFinLib.universalPortfolio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

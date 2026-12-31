@@ -82,3 +82,21 @@ name = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators"
 before = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "11799443760159425795", "umbrella"]
 after = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "5727281110989422965", "umbrella"]
 reason = "The finite-clock random utility theorem now allows càdlàg deflators and arbitrary price integrators. Omit the continuity and local boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.IsAB0"
+before = ["MathFinLib.Insurance.PanjerRecursion", "def", "207782934619896146", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "def", "207782934619896146", "umbrella"]
+reason = "The relation moves with its characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.IsAB0.mul_eq"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "92593820400576550", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "92593820400576550", "umbrella"]
+reason = "The recurrence identity moves with the relation. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.isAB0_poissonMeasure"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
+reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."

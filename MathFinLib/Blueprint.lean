@@ -4900,16 +4900,48 @@ attribute [blueprint "thm:survival-model"
   life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
   MathFinLib.survive_eq_exp_neg_integral_force
 
+attribute [blueprint "def:ab0-class"
+  (title := "The (a, b, 0) class of claim counts")
+  (statement := /-- A mass function $p$ on $\mathbb N$ is in the $(a,b,0)$ class if
+  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$. The definition is the relation alone; that $p$ is
+  nonnegative and sums to one is a separate hypothesis where it is needed. -/)]
+  MathFinLib.IsAB0
+
+attribute [blueprint "def:negative-binomial-mass"
+  (title := "The negative binomial mass function")
+  (statement := /-- For shape $r > 0$ and $0 < a < 1$, the mass at $n$ is
+  $\frac{r(r+1)\cdots(r+n-1)}{n!}(1-a)^r a^n$, with the empty product equal to one. -/)]
+  MathFinLib.negBinomialMass
+
+attribute [blueprint "thm:negative-binomial-poisson-gamma-pgf"
+  (title := "The Poisson–Gamma mixture has the negative binomial generating function")
+  (statement := /-- For shape $r > 0$ and scale $\beta > 0$, set $a = \beta/(1+\beta)$.
+  For real $z$ with $|az| < 1$, the series $\sum_{n=0}^\infty p_n z^n$ for the negative binomial
+  mass function equals the generating function obtained by mixing Poisson rates against the
+  Gamma law of shape $r$ and scale $\beta$. -/)]
+  MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
+
+attribute [blueprint "thm:sundt-jewell"
+  (title := "The Sundt–Jewell theorem")
+  (statement := /-- Let $p \ge 0$ on $\mathbb N$ sum to one. Then $p_n = (a + b/n)\,p_{n-1}$ for
+  $n \ge 1$ exactly if one of the following holds: $a + b = 0$ and $p$ is the point mass at $0$;
+  $a = 0 < b$ and $p$ is the Poisson law of rate $b$; $0 < a < 1$, $a + b > 0$ and $p$ is the
+  negative binomial law of shape $(a+b)/a$, $p_n = \binom{r+n-1}{n}(1-a)^r a^n$; $a < 0$,
+  $b = -a(m+1)$ for some $m \ge 1$ and $p$ is the binomial law of $m$ trials with success
+  probability $-a/(1-a)$. -/)]
+  MathFinLib.isAB0_iff
+
 attribute [blueprint "thm:panjer-recursion"
   (title := "Panjer recursion")
   (statement := /-- Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,
   $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, be independent of i.i.d. claims $X_i$ with values in
   $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the
-  aggregate loss $S = \sum_{i \le N} X_i$ (the library's compound sum) is
+  aggregate loss $S = \sum_{i < N} X_i$ (the library's compound sum) is
   $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
   $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
-  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
-  (`MathFinLib.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
+  the case $f(0) > 0$ is not covered. The counts in the class are the four laws of the
+  Sundt–Jewell theorem (`MathFinLib.isAB0_iff`); the Poisson case is written out
+  (`MathFinLib.measureReal_compoundSum_poisson`). -/)]
   MathFinLib.measureReal_compoundSum_panjer
 
 attribute [blueprint "thm:panjer-mean"

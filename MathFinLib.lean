@@ -1903,6 +1903,8 @@ public import MathFinLib.Insurance.SurvivalRelations
 public import MathFinLib.Insurance.LifeExpectancy
 public import MathFinLib.Insurance.SurvivalForce
 public import MathFinLib.Insurance.PolicyReserve
+-- The Sundt–Jewell theorem: the laws of the (a, b, 0) class of claim counts
+public import MathFinLib.Probability.Laws.SundtJewell
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
 public import MathFinLib.Insurance.Deductible

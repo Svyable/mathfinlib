@@ -12389,6 +12389,38 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ### Implied volatility at large strikes (2026-12-31) -/
+
+/-- info: 'MathFinLib.tendsto_impliedVol_mul_sqrt_log_price' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_impliedVol_mul_sqrt_log_price
+
+/-- info: 'MathFinLib.liminf_impliedVol_eq_piterbargValue' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.liminf_impliedVol_eq_piterbargValue
+
+/-- info: 'MathFinLib.Market.piterbargFormula_rpow' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.piterbargFormula_rpow
+
+/-- info: 'MathFinLib.tendsto_bsCallFormula_totalVol_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsCallFormula_totalVol_zero
+
+/-- info: 'MathFinLib.blackForm_le_exp_neg_dpl_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.blackForm_le_exp_neg_dpl_sq
+
+/-- info: 'MathFinLib.mul_gaussianPDFReal_le_blackForm' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mul_gaussianPDFReal_le_blackForm
+
 /-! ### Data, hedging and pricing joints -/
 
 /-- info: 'MathFinLib.OnePeriodVector.IsCentringMeasure' depends on axioms:

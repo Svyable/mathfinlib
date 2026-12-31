@@ -1070,6 +1070,32 @@ the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law
 Not proved: the generator as an unbounded self-adjoint operator on `L²(π)`, its domain and its
 spectrum; symmetry for a general one-dimensional diffusion; the square-root and Jacobi cases.
 
+### Implied volatility at large strikes: the limit against the call price, and power scales (2026-12-31)
+
+- `mf-implied-vol-scale-free-limit` (`benchmarks/volatility_smile.json`, `full`), Gulisashvili's
+  formula (22): if `log(1/C(K))/log K → ∞`, then `I(K)·√(log(1/C(K)))/log K → 1/√(2T)`
+  (`tendsto_impliedVol_mul_sqrt_log_price`, and `Market.tendsto_impliedVol_mul_sqrt_log_price` for
+  the calls of a market). The transfers between a bound on the call price and a bound on the
+  implied volatility now hold strike by strike (`eventually_impliedVol_le`,
+  `eventually_le_impliedVol`), so the `liminf` has the same form as the `limsup`
+  (`liminf_impliedVol_eq_piterbargValue`). In the scale `log(1/C)` both are the value at rate `1`.
+- `mf-piterbarg-formula-power-scales` (same file, `full`): the scales `w(x) = x^γ`, `γ > 0`, satisfy
+  condition (57) (`hasNoSharpRises_rpow`), so Piterbarg's formula holds in each of them
+  (`Market.piterbargFormula_rpow`).
+- `mf-bsV-sigma-zero-limit` now also states `C − (S − K e^{−rT})⁺ ≤ S·σ√T`
+  (`bsCallFormula_sub_intrinsic_le`). The limits at a vanishing volatility and at the maturity are
+  corollaries of one limit in `σ√τ` (`tendsto_bsCallFormula_totalVol_zero`).
+- `BlackFormTail.lean` has the two large-strike bounds in log-moneyness
+  (`blackForm_le_exp_neg_dpl_sq`, `mul_gaussianPDFReal_le_blackForm`).
+
+The worked market in `MathFinLibExamples/Applications/BlackScholesMarket.lean` reads the limit the
+other way: a flat volatility of `20%` gives the rate at which its call prices decay
+(`riskNeutralMarket_wing_decay`).
+
+Not proved: an error term for (22), such as the one in his Corollary 2.7. Formula (22) says nothing
+when the call decays like a power of the strike; that regime is Lee's moment formula
+(`mf-lee-moment-formula`).
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in
@@ -6181,7 +6207,8 @@ for the start and the sign of the revealed asset.
   sharp rises after which the scale gains at most `1` over a short stretch, each spread uniformly
   over a short interval inside that stretch). In the first statement the law may charge `0`: an
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
-  integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
+  integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`) and for every
+  power `w(x) = x^γ`, `γ > 0` (`hasNoSharpRises_rpow`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
   (MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
@@ -6334,10 +6361,6 @@ Not covered, and not to be said:
   intervals `(n, n + exp(−2·w(n))]`, and both indices `1` when they are spread uniformly over
   half cells; over the intervals `(n, n + min(1/2, exp(−c·w(n)))]`, `c ≥ 0`, the tail index is
   `min(3, 1 + c)`.
-- The scale-free asymptotic equivalence `I(K) ∼ log K/√(2T·log(1/C(K)))` from which the paper
-  derives its Theorem 4.2. The proof here goes through the two one-sided transfers at a given
-  scale.
-- Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
 The curated `MathFinLib/AxiomAudit.lean` pins the forty-three headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFinLib/Pricing/Market.lean`
@@ -8885,9 +8908,8 @@ Three new entries carry `formalization_status: full`, closing issue #317's first
 two acceptance criteria. (1) **The `σ → 0⁺` limit** (`mf-bsV-sigma-zero-limit`,
 `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`,
 `MathFinLib.tendsto_bsCallFormula_sigma_zero`): for `S, K, T > 0` the call price tends to
-`max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, by three cases on the forward offset
-`log(S/K) + rT` — positive (both `Φ` terms tend to 1), negative (both tend to
-0), zero (both tend to `1/2`, and the price vanishes with the forward). This is
+`max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, because it exceeds that value by at most `S·σ√T`
+(`bsCallFormula_sub_intrinsic_le`). This is
 the missing piece the module docstring of `ImpliedVolatility.lean` and the
 `mf-implied-vol-exists-above-reference` entry named as unproved; both now scope
 the sentence to themselves and point here. `BisectionIV.lean`'s

@@ -238,3 +238,27 @@ name = "MathFinLib.CubicSpline.hasDerivAt_deriv_interpSpline"
 before = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "999538724544842521", "umbrella"]
 after = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "10683192126337141175", "umbrella"]
 reason = "The statement is unchanged. The module's new imports lead instance search to another proof of the hidden `ContinuousSMul ℝ ℝ` argument of `HasDerivAt`. Callers need no change."
+
+[[declaration]]
+name = "MathFinLib.eventually_impliedVol_le"
+before = ["MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike", "axiom", "14602734174507172707", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike", "axiom", "15244752106902853426", "umbrella"]
+reason = "The bound on the call price moves from a hypothesis into the conclusion, strike by strike. Drop the argument `hC` and combine the result with it: `hC.mp (eventually_impliedVol_le ...)`."
+
+[[declaration]]
+name = "MathFinLib.frequently_le_impliedVol"
+before = ["MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike", "axiom", "7309727318371682629", "umbrella"]
+after = []
+reason = "Replaced by the strikewise implication `eventually_le_impliedVol`, which also covers a bound that holds eventually. Use `hC.mp (eventually_le_impliedVol ...)`."
+
+[[declaration]]
+name = "MathFinLib.lt_forward_iff_offset_neg"
+before = ["MathFinLib.Models.BlackScholes.ImpliedVolExistence", "axiom", "6193241870896284786", "umbrella"]
+after = []
+reason = "It served only the case split in the old proof of `tendsto_bsCallFormula_sigma_zero`. For `S, K > 0`, compare `S / K` with `exp (-(r * T))` through `Real.log_lt_iff_lt_exp`."
+
+[[declaration]]
+name = "MathFinLib.lt_forward_iff_offset_pos"
+before = ["MathFinLib.Models.BlackScholes.ImpliedVolExistence", "axiom", "10877796606184174515", "umbrella"]
+after = []
+reason = "It served only the case split in the old proof of `tendsto_bsCallFormula_sigma_zero`. For `S, K > 0`, compare `S / K` with `exp (-(r * T))` through `Real.lt_log_iff_exp_lt`."

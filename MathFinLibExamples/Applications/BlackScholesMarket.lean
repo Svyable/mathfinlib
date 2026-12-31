@@ -33,6 +33,8 @@ checked by `norm_num`.
    first payoff plus the discounted value of the second call.
 7. The same stock with its drift equal to the rate `5%` is a stock-price model under its own law, so
    its calls have an implied volatility at all large strikes, and there it is the volatility `20%`.
+   So their price decays like `exp (−25 (log K)² / (2T))` in the strike, to leading order in the
+   exponent.
 
 ## What the library supplies
 
@@ -283,5 +285,48 @@ theorem riskNeutralMarket_wing_flat {T : ℝ≥0} (hT : 0 < T) :
   exact (price_europeanCall_of_isPricingMeasure isBrownianReal_brownian.toIsPreBrownianReal
     measurable_brownian continuous_brownian (by norm_num) hK (by norm_num) hT
     (h.isPricingMeasure T)).symm
+
+/-- **The rate at which the sample calls lose value in the strike.** In the same market the call
+price `C K` of a maturity `T > 0` satisfies `√(log (1 / C K)) / log K → 5 / √(2T)`. It is the limit
+of the implied volatility against the call price (`Market.tendsto_impliedVol_mul_sqrt_log_price`),
+read at the flat volatility `20%`. The price is below every power of the strike by the bound
+`C K ≤ 100 · exp (−d₁² / 2)`. -/
+theorem riskNeutralMarket_wing_decay {T : ℝ≥0} (hT : 0 < T) :
+    Filter.Tendsto (fun K ↦ √(Real.log (1 / (market gaussianLimit measurable_brownian 100 0.05 0.05
+      0.2).price gaussianLimit (europeanCall K T))) / Real.log K) Filter.atTop
+      (nhds (5 / √(2 * T))) := by
+  have h := isStockPriceModel_market (r := 0.05) isBrownianReal_brownian.toIsPreBrownianReal
+    measurable_brownian (S_0 := 100) (σ := 0.2) (by norm_num) (by norm_num)
+  obtain ⟨⟨I, hI⟩, hflat⟩ := riskNeutralMarket_wing_flat hT
+  -- `d₁ = (a − log K) / v`, so `log (1 / C K) / log K` is at least linear in `log K`
+  set v := 0.2 * √(T : ℝ)
+  set a := Real.log 100 + (0.05 + 0.2 ^ 2 / 2) * T
+  have hv : 0 < v := by positivity
+  have hlin := (Real.tendsto_log_atTop.const_mul_atTop (r := (2 * v ^ 2)⁻¹)
+    (by positivity)).atTop_add (tendsto_const_nhds (x := -(a / v ^ 2 + Real.log 100)))
+  refine ((Market.tendsto_impliedVol_mul_sqrt_log_price hT (h.price_pay_obs_pos T)
+    (Filter.tendsto_atTop_mono' _ ?_ hlin) hI).const_mul 5).congr' ?_ |>.trans_eq (by ring_nf)
+  · filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1,
+      Real.tendsto_log_atTop.eventually_ge_atTop a, Filter.eventually_gt_atTop 0] with K hL1 hLa hK
+    have hd : bsd1 100 K 0.05 0.2 T = (a - Real.log K) / v := by
+      rw [bsd1, Real.log_div (by norm_num) hK.ne']
+      ring
+    have hle := bsCallFormula_le_mul_exp_neg_bsd1_sq (S := 100) (by norm_num) hK.le
+      (hd.trans_le (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hLa) hv.le))
+    rw [← price_europeanCall_of_isPricingMeasure isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian continuous_brownian (by norm_num) hK (by norm_num) hT
+      (h.isPricingMeasure T), hd] at hle
+    have hlog := Real.log_le_log (h.price_europeanCall_pos T K hT) hle
+    rw [Real.log_mul (by norm_num) (Real.exp_ne_zero _), Real.log_exp] at hlog
+    rw [Real.log_div one_ne_zero (h.price_europeanCall_pos T K hT).ne', Real.log_one, zero_sub,
+      le_div_iff₀ (one_pos.trans_le hL1)]
+    have hsq : ((2 * v ^ 2)⁻¹ * Real.log K + -(a / v ^ 2 + Real.log 100)) * Real.log K
+        = ((a - Real.log K) / v) ^ 2 / 2 - (a / v) ^ 2 / 2 - Real.log 100 * Real.log K := by
+      field_simp
+      ring
+    nlinarith [sq_nonneg (a / v), Real.log_nonneg (show (1 : ℝ) ≤ 100 by norm_num)]
+  · filter_upwards [hflat I hI] with K hK
+    rw [hK]
+    ring
 
 end MathFinLib.Examples.BlackScholesMarket

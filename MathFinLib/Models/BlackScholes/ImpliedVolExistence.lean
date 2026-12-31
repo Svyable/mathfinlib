@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.BlackScholes.ImpliedVolatility
 public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Models.BlackScholes.PriceLimits
 public import MathFinLib.Probability.Analysis.BisectionStraddle
 public import Mathlib.Topology.Order.LeftRightNhds
 
@@ -15,15 +16,14 @@ public import Mathlib.Topology.Order.LeftRightNhds
 
 `ImpliedVolatility.lean` proves uniqueness of the implied volatility and
 existence above a reference volatility; its missing piece was the
-`σ → 0⁺` behaviour. This file completes the picture. As `σ → 0⁺`, both
-`d₁ = (log(S/K) + (r + σ²/2)T)/(σ√T)` and `d₂ = d₁ − σ√T` are driven by the
-`1/σ` term of the forward offset `log(S/K) + rT`: the price tends to
+`σ → 0⁺` behaviour. This file completes the picture. The price exceeds the
+discounted intrinsic value `(S − K·e^{−rT})⁺` by at most `S·σ√T`
+(`bsCallFormula_sub_intrinsic_le`), so it tends to
 
-  `(S − K·e^{−rT})⁺`,
+  `(S − K·e^{−rT})⁺`
 
-whether the spot is above, at, or below the discounted strike (at equality the
-`Φ(d₁)`, `Φ(d₂)` terms both tend to `1/2` and cancel against the vanishing
-forward). So a call price `C` strictly inside the no-arbitrage range
+as `σ → 0⁺`, whether the spot is above, at, or below the discounted strike. So a
+call price `C` strictly inside the no-arbitrage range
 `((S − K·e^{−rT})⁺, S)` straddles the price curve between small and large
 volatilities, and `exists_impliedVol_gt_of_bsCallFormula_lt` applies: every arbitrage-free
 price has a unique positive implied volatility (`exists_impliedVol_of_lt`),
@@ -53,6 +53,8 @@ theorem does not give.
 * `bsCallFormula_lt_S`: the price sits strictly below the spot, for `K, S > 0` and any `σ, r, T`.
 * `exists_impliedVol_of_lt`: every price in the no-arbitrage range has a unique
   positive implied volatility.
+* `existsUnique_bsCallFormula_eq`: the same statement as `∃!`, for `K, T > 0` and a price strictly
+  between the discounted intrinsic value and the spot.
 * `impliedVol_defining_eq`: the defining equation of `impliedVol`.
 * `impliedVol_eq_zero_iff`: `impliedVol` vanishes exactly when no positive
   volatility both prices to `C` and is the only one.
@@ -89,165 +91,18 @@ namespace MathFinLib
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal ENNReal Topology
 
-/-! ### The forward offset's sign converts to a spot-versus-forward comparison -/
-
-/-- The spot is above the discounted strike iff the forward offset `log(S/K) + rT` is
-positive. -/
-theorem lt_forward_iff_offset_pos {S K r T : ℝ} (hK : 0 < K) (hS : 0 < S) :
-    K * Real.exp (-(r * T)) < S ↔ 0 < Real.log (S / K) + r * T := by
-  have h1 : -(r * T) < Real.log (S / K) ↔ Real.exp (-(r * T)) < S / K :=
-    Real.lt_log_iff_exp_lt (div_pos hS hK)
-  have h2 : Real.exp (-(r * T)) < S / K ↔ K * Real.exp (-(r * T)) < S :=
-    lt_div_iff₀' hK
-  rw [show (0 < Real.log (S / K) + r * T ↔ -(r * T) < Real.log (S / K)) from by
-      constructor <;> intro h <;> linarith, ← h2, ← h1]
-
-/-- The spot is below the discounted strike iff the forward offset `log(S/K) + rT` is
-negative. -/
-theorem lt_forward_iff_offset_neg {S K r T : ℝ} (hK : 0 < K) (hS : 0 < S) :
-    S < K * Real.exp (-(r * T)) ↔ Real.log (S / K) + r * T < 0 := by
-  have h1 : Real.log (S / K) < -(r * T) ↔ S / K < Real.exp (-(r * T)) :=
-    Real.log_lt_iff_lt_exp (div_pos hS hK)
-  have h2 : S / K < Real.exp (-(r * T)) ↔ S < K * Real.exp (-(r * T)) := by
-    rw [div_lt_iff₀ hK, mul_comm]
-  rw [show (Real.log (S / K) + r * T < 0 ↔ Real.log (S / K) < -(r * T)) from by
-      constructor <;> intro h <;> linarith, ← h2, ← h1]
-
-/-! ### The limits of `d₁` and `d₂` as `σ → 0⁺` -/
-
-/-- `d₁ → +∞` as `σ → 0⁺` when the forward offset is positive. -/
-private lemma tendsto_bsd1_atTop_of_forward_pos (S K r : ℝ) {T : ℝ} (hT : 0 < T)
-    (h : 0 < Real.log (S / K) + r * T) :
-    Tendsto (fun σ ↦ bsd1 S K r σ T) (𝓝[>] 0) atTop := by
-  have h1 : Tendsto (fun σ : ℝ ↦ (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹)
-      (𝓝[>] 0) atTop :=
-    (tendsto_inv_nhdsGT_zero (𝕜 := ℝ)).const_mul_atTop
-      (div_pos h (Real.sqrt_pos.2 hT))
-  have h2 : Tendsto (fun σ : ℝ ↦ Real.sqrt T / 2 * σ) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ Real.sqrt T / 2 * σ :=
-      continuous_const.mul continuous_id
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  refine h2.add_atTop h1 |>.congr' ?_
-  filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  rw [bsd1_eq_inv_add S K r hσ.ne' hT]
-  linarith
-
-/-- `d₂ → +∞` as `σ → 0⁺` when the forward offset is positive. -/
-private lemma tendsto_bsd2_atTop_of_forward_pos (S K r : ℝ) {T : ℝ} (hT : 0 < T)
-    (h : 0 < Real.log (S / K) + r * T) :
-    Tendsto (fun σ ↦ bsd2 S K r σ T) (𝓝[>] 0) atTop := by
-  have h1 : Tendsto (fun σ : ℝ ↦ (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹)
-      (𝓝[>] 0) atTop :=
-    (tendsto_inv_nhdsGT_zero (𝕜 := ℝ)).const_mul_atTop
-      (div_pos h (Real.sqrt_pos.2 hT))
-  have h2 : Tendsto (fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ)) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ) :=
-      (continuous_const.mul continuous_id).neg
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  refine h2.add_atTop h1 |>.congr' ?_
-  filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  rw [bsd2, bsd1_eq_inv_add S K r hσ.ne' hT]
-  ring
-
-/-- `d₁ → −∞` as `σ → 0⁺` when the forward offset is negative. -/
-private lemma tendsto_bsd1_atBot_of_forward_neg (S K r : ℝ) {T : ℝ} (hT : 0 < T)
-    (h : Real.log (S / K) + r * T < 0) :
-    Tendsto (fun σ ↦ bsd1 S K r σ T) (𝓝[>] 0) atBot := by
-  have h1 : Tendsto (fun σ : ℝ ↦ (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹)
-      (𝓝[>] 0) atBot :=
-    (tendsto_const_mul_atBot_of_neg
-      (div_neg_of_neg_of_pos h (Real.sqrt_pos.2 hT))).2 (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
-  have h2 : Tendsto (fun σ : ℝ ↦ Real.sqrt T / 2 * σ) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ Real.sqrt T / 2 * σ :=
-      continuous_const.mul continuous_id
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  refine h2.add_atBot h1 |>.congr' ?_
-  filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  rw [bsd1_eq_inv_add S K r hσ.ne' hT]
-  linarith
-
-/-- `d₂ → −∞` as `σ → 0⁺` when the forward offset is negative. -/
-private lemma tendsto_bsd2_atBot_of_forward_neg (S K r : ℝ) {T : ℝ} (hT : 0 < T)
-    (h : Real.log (S / K) + r * T < 0) :
-    Tendsto (fun σ ↦ bsd2 S K r σ T) (𝓝[>] 0) atBot := by
-  have h1 : Tendsto (fun σ : ℝ ↦ (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹)
-      (𝓝[>] 0) atBot :=
-    (tendsto_const_mul_atBot_of_neg
-      (div_neg_of_neg_of_pos h (Real.sqrt_pos.2 hT))).2 (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
-  have h2 : Tendsto (fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ)) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ) :=
-      (continuous_const.mul continuous_id).neg
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  refine h2.add_atBot h1 |>.congr' ?_
-  filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  rw [bsd2, bsd1_eq_inv_add S K r hσ.ne' hT]
-  ring
-
-/-- At a vanishing forward offset both `d₁` and `d₂` tend to `0` as `σ → 0⁺`. -/
-private lemma tendsto_bsd1_bsd2_nhds_zero_of_forward_eq (S K r : ℝ) {T : ℝ} (hT : 0 < T)
-    (h : Real.log (S / K) + r * T = 0) :
-    Tendsto (fun σ ↦ bsd1 S K r σ T) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (fun σ ↦ bsd2 S K r σ T) (𝓝[>] 0) (𝓝 0) := by
-  have h1 : Tendsto (fun σ : ℝ ↦ Real.sqrt T / 2 * σ) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ Real.sqrt T / 2 * σ :=
-      continuous_const.mul continuous_id
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  have h2 : Tendsto (fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ)) (𝓝[>] 0) (𝓝 0) := by
-    have hc : Continuous fun σ : ℝ ↦ -(Real.sqrt T / 2 * σ) :=
-      (continuous_const.mul continuous_id).neg
-    simpa using hc.tendsto 0 |>.mono_left nhdsWithin_le_nhds
-  refine ⟨h1.congr' ?_, h2.congr' ?_⟩
-  · filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-    rw [bsd1_eq_inv_add S K r hσ.ne' hT, h]
-    ring
-  · filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-    rw [bsd2, bsd1_eq_inv_add S K r hσ.ne' hT, h]
-    ring
-
 /-! ### The price at vanishing volatility -/
 
 /-- **The Black–Scholes call price at vanishing volatility**: with `S, K > 0` and `T > 0`,
 the price tends to the positive part `(S − K·e^{−rT})⁺` of the discounted intrinsic value
-as `σ → 0⁺`. Above the forward the `Φ` terms tend to `1`; below it they tend to `0`; at
-the forward both tend to `1/2` and the price vanishes together with the forward. -/
-theorem tendsto_bsCallFormula_sigma_zero {S K r : ℝ} (hS : 0 < S) (hK : 0 < K) {T : ℝ} (hT : 0 < T)
-  :
+as `σ → 0⁺`. It is `tendsto_bsCallFormula_totalVol_zero` at a fixed spot and maturity. -/
+theorem tendsto_bsCallFormula_sigma_zero {S K r : ℝ} (hS : 0 < S) (hK : 0 < K) {T : ℝ}
+    (hT : 0 < T) :
     Tendsto (fun σ ↦ bsCallFormula K r σ S T) (𝓝[>] 0)
-      (𝓝 (max (S - K * Real.exp (-(r * T))) 0)) := by
-  rcases lt_trichotomy (K * Real.exp (-(r * T))) S with hF | heq | hF'
-  · have hlog := (lt_forward_iff_offset_pos hK hS).mp hF
-    have hp := ((tendsto_Phi_atTop.comp
-        (tendsto_bsd1_atTop_of_forward_pos S K r hT hlog)).const_mul S).sub
-      ((tendsto_Phi_atTop.comp
-        (tendsto_bsd2_atTop_of_forward_pos S K r hT hlog)).const_mul
-          (K * Real.exp (-(r * T))))
-    have hL : S * 1 - K * Real.exp (-(r * T)) * 1 = S - K * Real.exp (-(r * T)) := by ring
-    rw [hL] at hp
-    rw [max_eq_left (by linarith : (0:ℝ) ≤ S - K * Real.exp (-(r * T)))]
-    exact hp
-  · have hSK : S / K = Real.exp (-(r * T)) := by rw [← heq]; field_simp
-    have hlog : Real.log (S / K) + r * T = 0 := by rw [hSK, Real.log_exp]; ring
-    obtain ⟨h1, h2⟩ := tendsto_bsd1_bsd2_nhds_zero_of_forward_eq S K r hT hlog
-    have hp := ((Filter.Tendsto.comp (continuous_Phi.tendsto 0) h1).const_mul S).sub
-      ((Filter.Tendsto.comp (continuous_Phi.tendsto 0) h2).const_mul
-        (K * Real.exp (-(r * T))))
-    rw [Phi_zero] at hp
-    have hL : S * (1 / 2) - K * Real.exp (-(r * T)) * (1 / 2) = 0 := by
-      rw [heq]
-      ring
-    rw [hL] at hp
-    rw [max_eq_right (by rw [heq]; linarith : S - K * Real.exp (-(r * T)) ≤ 0)]
-    exact hp
-  · have hlog := (lt_forward_iff_offset_neg hK hS).mp hF'
-    have hp := ((tendsto_Phi_atBot.comp
-        (tendsto_bsd1_atBot_of_forward_neg S K r hT hlog)).const_mul S).sub
-      ((tendsto_Phi_atBot.comp
-        (tendsto_bsd2_atBot_of_forward_neg S K r hT hlog)).const_mul
-          (K * Real.exp (-(r * T))))
-    have hL : S * 0 - K * Real.exp (-(r * T)) * 0 = 0 := by ring
-    rw [hL] at hp
-    rw [max_eq_right (by linarith : S - K * Real.exp (-(r * T)) ≤ 0)]
-    exact hp
+      (𝓝 (max (S - K * Real.exp (-(r * T))) 0)) :=
+  tendsto_bsCallFormula_totalVol_zero hK (.of_forall fun _ ↦ hS) self_mem_nhdsWithin
+    (.of_forall fun _ ↦ hT) tendsto_const_nhds tendsto_const_nhds
+    (by simpa using (tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id (x := 𝓝 (0 : ℝ)))).mul_const √T)
 
 /-- **The call price sits strictly above the discounted intrinsic value**: for `K, S, T > 0`
 and `σ > 0`, `(S − K·e^{−rT})⁺ < bsCallFormula K r σ S T`. The price is strictly increasing in `σ`
@@ -298,6 +153,16 @@ theorem exists_impliedVol_of_lt {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS 
     exists_impliedVol_gt_of_bsCallFormula_lt hK hT hS (by linarith : 0 < δ / 2)
       (hball (show δ / 2 ∈ Ioo (0 : ℝ) δ by constructor <;> linarith)) hhi
   exact ⟨σ₀, lt_of_lt_of_le (by linarith : (0 : ℝ) < δ / 2) (le_of_lt hσ₀big), hσ₀C, huniq⟩
+
+/-- **Exactly one volatility in the bracket**: for `K, T > 0`, a price strictly between the
+discounted intrinsic value `(S − K·e^{−rT})⁺` and the spot `S` is the Black–Scholes price at
+exactly one positive volatility. -/
+theorem existsUnique_bsCallFormula_eq {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T)
+    (hlo : max (S - K * Real.exp (-(r * T))) 0 < C) (hhi : C < S) :
+    ∃! σ, 0 < σ ∧ bsCallFormula K r σ S T = C := by
+  obtain ⟨σ, hσ, hC, hu⟩ :=
+    exists_impliedVol_of_lt hK hT ((le_max_right _ _).trans_lt (hlo.trans hhi)) ⟨hlo, hhi⟩
+  exact ⟨σ, ⟨hσ, hC⟩, fun σ' h ↦ hu σ' h.1 h.2⟩
 
 /-! ### The implied volatility function -/
 

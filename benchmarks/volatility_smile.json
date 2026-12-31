@@ -838,7 +838,32 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statements above. In (i) the right side is written out; in the library it is piterbargValue T ℓ, which is 1/√(2Tℓ) for finite positive ℓ (piterbargValue_coe), ∞ at ℓ = 0 and 0 at ℓ = ∞. Along the curve σ = c·log K/√w(K), d₁ and d₂ are −√w(K)/(c√T) to leading order (tendsto_bsd1_curve_div_sqrt, tendsto_bsd2_curve_div_sqrt), so by the two large-strike bounds of MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean the Black–Scholes price is eventually below exp(−p·w) for p < 1/(2c²T) and above it for p > 1/(2c²T) (eventually_bsCallFormula_curve_le_exp, eventually_exp_le_bsCallFormula_curve); strict monotonicity in the volatility turns each comparison of prices into a comparison of I with the curve (eventually_impliedVol_le, frequently_le_impliedVol). The two halves pass to the rate ℓ by continuity of the value in the rate. In (ii), IsLargeStrikeImpliedVol says that I(K) > 0 solves the Black–Scholes equation for the market's call price at all large K; the theorem is (i) at those prices and a finite positive rate, read as a real limsup (limsup_eq_of_limsup_ofReal_eq); Q is any measure and r any rate. That the decay rate of the calls of a market is Gulisashvili's index p̂_w of the law of its asset, which turns this entry into his Theorem 4.2, is the entry mf-implied-vol-limsup-tail-index. Not covered: the scale-free statement I(K) ~ log K/√(2T·log(1/C(K))), from which the paper starts. Lives in MathFinLib/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean and MarketImpliedVol.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statements above. In (i) the right side is written out; in the library it is piterbargValue T ℓ, which is 1/√(2Tℓ) for finite positive ℓ (piterbargValue_coe), ∞ at ℓ = 0 and 0 at ℓ = ∞. Along the curve σ = c·log K/√w(K), d₁ and d₂ are −√w(K)/(c√T) to leading order (tendsto_bsd1_curve_div_sqrt, tendsto_bsd2_curve_div_sqrt), so by the two large-strike bounds of MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean the Black–Scholes price is eventually below exp(−p·w) for p < 1/(2c²T) and above it for p > 1/(2c²T) (eventually_bsCallFormula_curve_le_exp, eventually_exp_le_bsCallFormula_curve); strict monotonicity in the volatility turns each comparison of prices into a comparison of I with the curve (eventually_impliedVol_le, eventually_le_impliedVol). The two halves pass to the rate ℓ by continuity of the value in the rate. In (ii), IsLargeStrikeImpliedVol says that I(K) > 0 solves the Black–Scholes equation for the market's call price at all large K; the theorem is (i) at those prices and a finite positive rate, read as a real limsup (limsup_eq_of_limsup_ofReal_eq); Q is any measure and r any rate. That the decay rate of the calls of a market is Gulisashvili's index p̂_w of the law of its asset, which turns this entry into his Theorem 4.2, is the entry mf-implied-vol-limsup-tail-index. The limit against the call price itself, from which the paper starts, is the entry mf-implied-vol-scale-free-limit. Lives in MathFinLib/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean and MarketImpliedVol.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-scale-free-limit",
+      "name": "Implied Volatility Against the Call Price at Large Strikes (Gulisashvili's Formula (22))",
+      "description": "Let I(K) > 0 satisfy bsCallFormula K r (I K) S T = C K for all large K (S, T > 0, any rate r). If the call price decays faster than every power of the strike, log(1/C(K))/log K → ∞, then I(K)·√(log(1/C(K)))/log K → 1/√(2T), that is, I(K) ∼ log K/√(2T·log(1/C(K))). No scale is chosen: the implied volatility is read off the call price at the same strike. The second statement is the same limit for the calls of maturity T > 0 that a measure Q prices in a market with one asset, with the Q-price of the asset delivered at T, assumed positive, as spot.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol\n\nopen MathFinLib MeasureTheory Filter Topology MathFinLib.Contracts\nopen scoped NNReal\n\n/-- If the call price decays faster than every power of the strike, its implied volatility\nsatisfies `I K · √(log (1 / C K)) / log K → 1 / √(2T)`. -/\ntheorem implied_vol_scale_free_limit_thm {S T r : ℝ} {C I : ℝ → ℝ}\n    (hC : Tendsto (fun K ↦ Real.log (1 / C K) / Real.log K) atTop atTop) (hT : 0 < T) (hS : 0 < S)\n    (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsCallFormula K r (I K) S T = C K) :\n    Tendsto (fun K ↦ I K * √(Real.log (1 / C K)) / Real.log K) atTop (𝓝 (1 / √(2 * T))) :=\n  MathFinLib.tendsto_impliedVol_mul_sqrt_log_price hC hT hS hI\n\n/-- The same for the calls of a market. -/\ntheorem market_implied_vol_scale_free_limit_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {I : ℝ → ℝ} (hT : 0 < T)\n    (hS : 0 < M.price Q (.pay T (.obs () T)))\n    (hC : Tendsto (fun K ↦ Real.log (1 / M.price Q (europeanCall K T)) / Real.log K) atTop atTop)\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    Tendsto (fun K ↦ I K * √(Real.log (1 / M.price Q (europeanCall K T))) / Real.log K) atTop\n      (𝓝 (1 / √(2 * T))) :=\n  MathFinLib.Market.tendsto_impliedVol_mul_sqrt_log_price hT hS hC hI\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353, Section 2, formula (22)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 2, formula (22)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements above. The two transfers of mf-implied-vol-large-strike-limsup hold strike by strike: at every large K, a bound on the call price by a multiple of exp(−ℓ·w(K)) gives a bound on I(K)·√w(K)/log K (eventually_impliedVol_le, eventually_le_impliedVol). So the liminf equals 1/√(2Tℓ) under the dual hypotheses (liminf_impliedVol_eq_piterbargValue). In the scale w = log(1/C) the call price is exp(−w), both sets of hypotheses hold at the rate 1, and the liminf and the limsup agree. Positivity of C at large strikes follows from the hypotheses. The hypothesis excludes a call price that decays like a power of the strike, the regime of Lee's moment formula (mf-lee-moment-formula). The statement is the limit; it gives no error term. In the market statement IsLargeStrikeImpliedVol says that I(K) > 0 solves the Black–Scholes equation for the market's call price at all large K; Q is any measure and r any rate. Lives in MathFinLib/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean and MarketImpliedVol.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6, ZCode/GLM-5.3-flash",
+          "note": "Drafted with ZCode/GLM-5.3-flash and revised with Claude Opus 5.6 under the contributor's direction."
+        }
       }
     },
     {
@@ -1059,6 +1084,34 @@
         "provenance": {
           "model": "ZCode/GLM-5.3-flash, claude-opus-5-6, claude-sonnet-5-6",
           "note": "The entry's modules are by Pavel Gusev; the restatement, renaming and shortening of 2026-12 were drafted with ZCode/GLM-5.3-flash and revised with Claude Opus 5.6 and Claude Sonnet 5.6 under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-piterbarg-formula-power-scales",
+      "name": "Piterbarg's Formula Holds in Every Power Scale",
+      "description": "For every γ > 0 the scale w(x) = x^γ satisfies Gulisashvili's condition (57), so Piterbarg's formula holds in it: in a market with the money-market numéraire at any real rate and a pricing measure up to T > 0, the asset at T nonnegative almost surely with positive delivered price, every large-strike implied volatility I satisfies limsup I(K)·K^{γ/2}/log K = 1/√(2T·p̃) in [0, ∞], with p̃ the supremum of the p for which E_Q[exp(p·S_T^γ)] is finite. The case γ = 1 is the scale of exponential tails.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula\n\nopen MathFinLib MeasureTheory MathFinLib.Contracts\nopen scoped NNReal\n\n/-- A positive power of the strike has no sharp rises (Gulisashvili's condition (57)). -/\ntheorem power_scale_no_sharp_rises_thm {γ : ℝ} (hγ : 0 < γ) :\n    HasNoSharpRises fun x : ℝ ↦ x ^ γ :=\n  MathFinLib.hasNoSharpRises_rpow hγ\n\n/-- Piterbarg's formula holds in the scale `w x = x ^ γ`. -/\ntheorem piterbarg_formula_power_scale_thm {γ : ℝ} (hγ : 0 < γ) {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {I : ℝ → ℝ}\n    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)\n    (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω) (hS : 0 < M.price Q (.pay T (.obs () T)))\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) : M.PiterbargFormula Q (fun K ↦ K ^ γ) T I :=\n  MathFinLib.Market.piterbargFormula_rpow hγ hN hQ hT hnn hS hI\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353, Section 4, condition (57), Lemma 4.3 and formula (55)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55), (57), Lemma 4.3"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. (57) follows from the criterion hasNoSharpRises_of_eventually_le_sub_one: the power is nondecreasing on (0, ∞) and ((x − 1)/x)^γ → 1. The formula is Market.piterbargFormula_of_hasNoSharpRises (entry mf-piterbarg-formula-iff-no-sharp-rises) at this scale, which dominates the logarithm (tendsto_rpow_div_log_atTop). The formula is an identity in [0, ∞]: if S_T^γ has no finite positive exponential moment the limsup is ∞, and if all are finite it is 0. Lives in MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean and MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6, ZCode/GLM-5.3-flash",
+          "note": "Drafted with ZCode/GLM-5.3-flash and revised with Claude Opus 5.6 under the contributor's direction."
         }
       }
     },

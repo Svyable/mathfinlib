@@ -288,7 +288,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
   forward’s sensitivities and verify its terminal condition.
 * `Applications.BlackScholesMarket`: proves call price agreement across pricing laws, absence of
-  free lunches with vanishing risk, and bounded digital replication in a Brownian market.
+  free lunches with vanishing risk, bounded digital replication in a Brownian market, and the rate
+  at which its call prices decay in the strike.
 * `Applications.BlockTradeExecution`: selling a block under permanent linear price impact. For a
   price with no drift, every bounded adapted schedule, blocks included, has the same expected
   proceeds; the variance is the inventory squared against the variance rate of the price.

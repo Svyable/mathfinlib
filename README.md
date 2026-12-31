@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1687 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1649 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 19 are
+The [corpus](docs/glossary.md#corpus) records 1690 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1653 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -114,11 +114,13 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
+- **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
-  The martingale property of the density process is still open in that generality.
+- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
+  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
+  general result from NUPBR alone remains open
+  ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the
@@ -210,6 +212,8 @@ For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 t
   <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
   <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
   <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
+  <a href="https://github.com/SymmetricSymplectic"><img src="https://github.com/SymmetricSymplectic.png?size=88" width="44" height="44" alt="Félix Alfonso Camacho Moya" title="Félix Alfonso Camacho Moya"></a>
+  <a href="https://github.com/amadeorr5"><img src="https://github.com/amadeorr5.png?size=88" width="44" height="44" alt="Amadeo Rodríguez Ribas" title="Amadeo Rodríguez Ribas (GitHub: Amadeo Rodriguez Ribas)"></a>
 </p>
 
 Raphael Coelho maintains the library. What each contributor did is in the

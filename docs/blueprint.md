@@ -59,6 +59,7 @@ with their faithfulness status.
 <!-- BEGIN GENERATED SPINE (tools/blueprint_render.py — do not hand-edit) -->
 ```mermaid
 graph TD
+  ab0Class["The (a, b, 0) class of claim counts"]:::proved
   admissibleGain["Admissible gains as limits of trading strategies"]:::proved
   americanPutFreeBoundaryProblem["The free-boundary problem of the American put"]:::proved
   arrivalCount["Counting process of waiting times"]:::proved
@@ -127,6 +128,7 @@ graph TD
   markovMartingale["Markov martingales"]:::proved
   markovPathMeasure["The Markov path measure"]:::proved
   mertonSpot["The compensated spot after n jumps"]:::proved
+  negativeBinomialMass["The negative binomial mass function"]:::proved
   nflvr["No free lunch with vanishing risk"]:::proved
   noArbitrage["No arbitrage in discrete time"]:::proved
   onePeriodOptimalPortfolio["Optimal portfolio in one period"]:::proved
@@ -342,6 +344,7 @@ graph TD
   mertonPortfolioFraction["The Merton fraction"]:::proved
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
   mertonSeries["Merton's series for a call"]:::proved
+  negativeBinomialPoissonGammaPgf["The Poisson–Gamma mixture has the negative binomial generating function"]:::proved
   onePeriodMarginalUtilityPricing["Marginal utility at the optimal wealth is a pricing density"]:::proved
   onePeriodUtilityMaximisation["An optimal portfolio exists exactly when there is no arbitrage"]:::proved
   panjerRecursion["Panjer recursion"]:::proved
@@ -382,6 +385,7 @@ graph TD
   staticParity["Static parity"]:::proved
   stochasticFubiniIntegrator["Stochastic Fubini for a general integrator"]:::proved
   strassenMartingaleKernel["Strassen's theorem: convex order is a martingale kernel"]:::proved
+  sundtJewell["The Sundt–Jewell theorem"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
   survivalModel["Survival model and life tables"]:::proved
   sviPositiveVariance["Positivity of the raw SVI total variance"]:::proved
@@ -444,6 +448,7 @@ graph TD
   crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   crrPathLimit["The path of the binomial tree converges to geometric Brownian motion"]:::proved
   cvaIsPrice["CVA is the price of the default loss"]:::proved
+  dcfContinuousWacc["Continuous-time WACC valuation under market-value financing"]:::proved
   dcfDeflatedTransversality["Fixed-measure DCF uniqueness under transversality"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
@@ -510,6 +515,7 @@ graph TD
   modelFreeVariance["Model-free implied variance as a $1/K^2$ strip of options"]:::proved
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
+  obizhaevaWangGrid["Obizhaeva–Wang execution on an equally spaced grid"]:::proved
   oneFactorCopulaDefault["One-factor Gaussian copula default"]:::proved
   panjerMean["The mean of Panjer's law is Wald's mean"]:::proved
   poissonProcessFromWaitingTimes["Independent exponential waiting times give a Poisson process"]:::proved
@@ -686,6 +692,7 @@ graph TD
   marketRiskParityCenteredVar["Risk parity equally allocates the centered VaR of a traded portfolio"]:::proved
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
   nettingExposure["Netting does not raise expected exposure"]:::proved
+  novikovDensityMartingale["The Novikov density process is a martingale"]:::proved
   overnightCouponRollover["Funding-matched overnight leg as a bond difference"]:::proved
   overnightPayerSwapParRate["The overnight swap par rate uses actual coupon payments"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
@@ -1079,7 +1086,7 @@ graph TD
     marketMakingGeneralIntensity["The inventory-bounded market maker with general fill intensities"]:::frontier
     marketMakingStationaryQuotes["The stationary quotes of the Avellaneda-Stoikov market maker"]:::frontier
     multiplicativeImpactLiquidation["Liquidation with multiplicative transient impact: the free boundary in closed form"]:::frontier
-    obizhaevaWang["Obizhaeva-Wang: the optimal schedule under exponential resilience"]:::frontier
+    obizhaevaWang["Obizhaeva–Wang: the continuous optimal schedule under exponential resilience"]:::frontier
     orderBookErgodicity["A limit order book with bounded inflow and draining long queues is ergodic"]:::frontier
     orderBookPriceThresholds["Price thresholds in a random limit order book"]:::frontier
     orderBookStationaryDepth["The stationary depth of a book with market orders and cancellations"]:::frontier
@@ -1156,7 +1163,6 @@ graph TD
     freidlinWentzell["Freidlin–Wentzell large deviations for small noise"]:::frontier
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
     meanFieldAdditiveNoise["Uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h"]:::frontier
-    novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     pureHybridCurveConvexity["Convexity of the capital distribution curve in the pure hybrid market"]:::frontier
     rankDiffusionStrongAfterTripleCollision["Strong solutions after a triple collision"]:::frontier
     rankVolatilityStabilizedUniqueness["Uniqueness in law for rank volatility stabilized models"]:::frontier
@@ -1773,9 +1779,11 @@ graph TD
   exponentialMartingaleIndependentIncrements --> mertonRiskNeutralDrift
   mertonSpot --> mertonSeries
   standardNormalCdf --> mertonSeries
+  negativeBinomialMass --> negativeBinomialPoissonGammaPgf
   emm --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodMarginalUtilityPricing
   onePeriodOptimalPortfolio --> onePeriodUtilityMaximisation
+  ab0Class --> panjerRecursion
   compoundMass --> panjerRecursion
   pathCovariation --> pathwiseItoFormula
   contract --> payerSwapValue
@@ -1849,6 +1857,8 @@ graph TD
   contractValue --> staticParity
   integralOperator --> stochasticFubiniIntegrator
   convexOrder --> strassenMartingaleKernel
+  ab0Class --> sundtJewell
+  negativeBinomialMass --> sundtJewell
   superReplication --> superhedgingPriceLowerBound
   hazardSurvival --> survivalModel
   survivalFunction --> survivalModel
@@ -2063,6 +2073,10 @@ graph TD
   contractValue --> cvaIsPrice
   market --> cvaIsPrice
   pricingFunctional --> cvaIsPrice
+  brownianMotion --> dcfContinuousWacc
+  emm --> dcfContinuousWacc
+  filteredBrownianMotion --> dcfContinuousWacc
+  exponentialMartingaleIndependentIncrements --> dcfContinuousWacc
   dcfDiscountDenominator --> dcfDeflatedTransversality
   riskNeutralTransversality --> dcfDeflatedTransversality
   dcfFiniteContinuation --> dcfDeflatedTransversality
@@ -2325,10 +2339,13 @@ graph TD
   market --> numeraireInvariance
   pricingMeasure --> numeraireInvariance
   changeOfNumeraire --> numeraireInvariance
+  propagatorImpactCost --> obizhaevaWangGrid
+  propagatorNoArbitrage --> obizhaevaWangGrid
   quantile --> oneFactorCopulaDefault
   standardNormalCdf --> oneFactorCopulaDefault
   bernoulliMixture --> oneFactorCopulaDefault
   quantileTransform --> oneFactorCopulaDefault
+  ab0Class --> panjerMean
   compoundPoissonWald --> panjerMean
   panjerRecursion --> panjerMean
   arrivalCount --> poissonProcessFromWaitingTimes
@@ -3247,6 +3264,13 @@ graph TD
   exDividendPrice --> nettingExposure
   market --> nettingExposure
   netExDividendValue --> nettingExposure
+  brownianMotion --> novikovDensityMartingale
+  continuousDoleansExponential --> novikovDensityMartingale
+  filteredBrownianMotion --> novikovDensityMartingale
+  fullHorizonItoIntegral --> novikovDensityMartingale
+  itoIntegralClm --> novikovDensityMartingale
+  simpleItoIntegral --> novikovDensityMartingale
+  isometryExtension --> novikovDensityMartingale
   contract --> overnightCouponRollover
   contractValue --> overnightCouponRollover
   market --> overnightCouponRollover
@@ -6890,8 +6914,6 @@ graph TD
   continuousSecondFtap --> nontradableNumeraireCompleteness
   completeMixability --> normInequalitiesCompleteMixability
   lawDeterminedNorm --> normInequalitiesCompleteMixability
-  girsanovBrownianCharacterisation --> novikovDensityMartingale
-  continuousDoleansExponential --> novikovDensityMartingale
   noArbitrageFirstKind --> numerairePortfolioExistence
   nupbrSigmaMartingaleDeflator --> numerairePortfolioExistence
   wealthProcessesEmery --> numerairePortfolioExistence
@@ -6901,7 +6923,8 @@ graph TD
   sigmaMartingale --> nupbrSigmaMartingaleDeflator
   delbaenSchachermayerSigma --> nupbrSigmaMartingaleDeflator
   integrabilityContinuousSemimartingale --> nupbrSigmaMartingaleDeflator
-  propagatorNoArbitrage --> obizhaevaWang
+  obizhaevaWangGrid --> obizhaevaWang
+  transientImpactOptimal --> obizhaevaWang
   consumptionInvestmentDuality --> opportunityProcess
   utilityConjugate --> opportunityProcess
   martingaleRepresentationVector --> optimalRelativeArbitrage
@@ -7254,6 +7277,7 @@ graph TD
 
 | node | status | issues |
 |---|---|---|
+| `def:ab0-class` The (a, b, 0) class of claim counts | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aab0-class%22%20in%3Abody) |
 | `def:admissible-gain` Admissible gains as limits of trading strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aadmissible-gain%22%20in%3Abody) |
 | `def:american-put-free-boundary-problem` The free-boundary problem of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aamerican-put-free-boundary-problem%22%20in%3Abody) |
 | `def:arrival-count` Counting process of waiting times | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aarrival-count%22%20in%3Abody) |
@@ -7322,6 +7346,7 @@ graph TD
 | `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:markov-path-measure` The Markov path measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-path-measure%22%20in%3Abody) |
 | `def:merton-spot` The compensated spot after n jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amerton-spot%22%20in%3Abody) |
+| `def:negative-binomial-mass` The negative binomial mass function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anegative-binomial-mass%22%20in%3Abody) |
 | `def:nflvr` No free lunch with vanishing risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anflvr%22%20in%3Abody) |
 | `def:no-arbitrage` No arbitrage in discrete time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ano-arbitrage%22%20in%3Abody) |
 | `def:one-period-optimal-portfolio` Optimal portfolio in one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aone-period-optimal-portfolio%22%20in%3Abody) |
@@ -7537,6 +7562,7 @@ graph TD
 | `thm:merton-portfolio-fraction` The Merton fraction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-portfolio-fraction%22%20in%3Abody) |
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |
 | `thm:merton-series` Merton's series for a call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-series%22%20in%3Abody) |
+| `thm:negative-binomial-poisson-gamma-pgf` The Poisson–Gamma mixture has the negative binomial generating function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anegative-binomial-poisson-gamma-pgf%22%20in%3Abody) |
 | `thm:one-period-marginal-utility-pricing` Marginal utility at the optimal wealth is a pricing density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-marginal-utility-pricing%22%20in%3Abody) |
 | `thm:one-period-utility-maximisation` An optimal portfolio exists exactly when there is no arbitrage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-utility-maximisation%22%20in%3Abody) |
 | `thm:panjer-recursion` Panjer recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-recursion%22%20in%3Abody) |
@@ -7577,6 +7603,7 @@ graph TD
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
 | `thm:stochastic-fubini-integrator` Stochastic Fubini for a general integrator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-integrator%22%20in%3Abody) |
 | `thm:strassen-martingale-kernel` Strassen's theorem: convex order is a martingale kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrassen-martingale-kernel%22%20in%3Abody) |
+| `thm:sundt-jewell` The Sundt–Jewell theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asundt-jewell%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
 | `thm:survival-model` Survival model and life tables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asurvival-model%22%20in%3Abody) |
 | `thm:svi-positive-variance` Positivity of the raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-positive-variance%22%20in%3Abody) |
@@ -7639,6 +7666,7 @@ graph TD
 | `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:crr-path-limit` The path of the binomial tree converges to geometric Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-path-limit%22%20in%3Abody) |
 | `thm:cva-is-price` CVA is the price of the default loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
+| `thm:dcf-continuous-wacc` Continuous-time WACC valuation under market-value financing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-continuous-wacc%22%20in%3Abody) |
 | `thm:dcf-deflated-transversality` Fixed-measure DCF uniqueness under transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-deflated-transversality%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
@@ -7705,6 +7733,7 @@ graph TD
 | `thm:model-free-variance` Model-free implied variance as a $1/K^2$ strip of options | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amodel-free-variance%22%20in%3Abody) |
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
+| `thm:obizhaeva-wang-grid` Obizhaeva–Wang execution on an equally spaced grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang-grid%22%20in%3Abody) |
 | `thm:one-factor-copula-default` One-factor Gaussian copula default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-factor-copula-default%22%20in%3Abody) |
 | `thm:panjer-mean` The mean of Panjer's law is Wald's mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-mean%22%20in%3Abody) |
 | `thm:poisson-process-from-waiting-times` Independent exponential waiting times give a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-from-waiting-times%22%20in%3Abody) |
@@ -7881,6 +7910,7 @@ graph TD
 | `thm:market-risk-parity-centered-var` Risk parity equally allocates the centered VaR of a traded portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-risk-parity-centered-var%22%20in%3Abody) |
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
 | `thm:netting-exposure` Netting does not raise expected exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetting-exposure%22%20in%3Abody) |
+| `thm:novikov-density-martingale` The Novikov density process is a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:overnight-coupon-rollover` Funding-matched overnight leg as a bond difference | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-coupon-rollover%22%20in%3Abody) |
 | `thm:overnight-payer-swap-par-rate` The overnight swap par rate uses actual coupon payments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aovernight-payer-swap-par-rate%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
@@ -8510,11 +8540,10 @@ graph TD
 | `thm:non-exponential-discounting-merton` Merton's problem with non-exponential discounting: the equilibrium strategy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anon-exponential-discounting-merton%22%20in%3Abody) |
 | `thm:nontradable-numeraire-completeness` Completeness from a non-tradable numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anontradable-numeraire-completeness%22%20in%3Abody) |
 | `thm:norm-inequalities-complete-mixability` Norm inequalities and complete mixability | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anorm-inequalities-complete-mixability%22%20in%3Abody) |
-| `thm:novikov-density-martingale` The Novikov density process is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:numeraire-portfolio-existence` The numéraire portfolio exists exactly under NUPBR | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-portfolio-existence%22%20in%3Abody) |
 | `thm:nupbr-before-random-time` NUPBR survives an insider who knows a random time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-before-random-time%22%20in%3Abody) |
 | `thm:nupbr-sigma-martingale-deflator` No arbitrage of the first kind is the existence of a deflator | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anupbr-sigma-martingale-deflator%22%20in%3Abody) |
-| `thm:obizhaeva-wang` Obizhaeva-Wang: the optimal schedule under exponential resilience | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang%22%20in%3Abody) |
+| `thm:obizhaeva-wang` Obizhaeva–Wang: the continuous optimal schedule under exponential resilience | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aobizhaeva-wang%22%20in%3Abody) |
 | `thm:opportunity-process` The opportunity process of power utility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aopportunity-process%22%20in%3Abody) |
 | `thm:optimal-relative-arbitrage` Optimal relative arbitrage against the market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptimal-relative-arbitrage%22%20in%3Abody) |
 | `thm:optimal-relative-arbitrage-eigenvalue-bound` The eigenvalue ceiling in the relative arbitrage problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptimal-relative-arbitrage-eigenvalue-bound%22%20in%3Abody) |

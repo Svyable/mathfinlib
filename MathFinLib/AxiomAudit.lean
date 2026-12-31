@@ -12171,4 +12171,14 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.isSolution_vasicekYieldModel
 
+/-- info: 'MathFinLib.isBLPosteriorMean_gaussianGain' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isBLPosteriorMean_gaussianGain
+
+/-- info: 'MathFinLib.gaussianUpdateCov_eq_inv' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gaussianUpdateCov_eq_inv
+
 end MathFinLib.AxiomAudit

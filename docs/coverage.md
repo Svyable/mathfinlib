@@ -735,6 +735,10 @@ steps are Bayes' rule for a normal prior and a linear observation
 (`multivariateGaussian_eq_withDensity`). For the Vasicek rate at equal steps, the yields of the
 market bond prices plus normal errors are such a model (`Rates.isSolution_vasicekYieldModel`).
 
+For positive definite covariances, the mean and covariance of this Bayes' rule are the
+Black-Litterman posterior mean and inverse posterior precision (`isBLPosteriorMean_gaussianGain`,
+`gaussianUpdateCov_eq_inv` in `MathFinLib/Choice/Portfolio/BlackLittermanND.lean`).
+
 Not proved: optimality among linear estimates when the noise is not normal; smoothing; parameters
 that change with time; properties of the maximum likelihood estimator. The filter in continuous time
 is a different result.

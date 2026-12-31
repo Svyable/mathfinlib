@@ -785,6 +785,24 @@ from the call and put–call parity: one share held to `T` gains the increment o
 stock. The corpus goes from 1691 to 1692 entries, 1655 of them `full`. Not proved: an
 identification at every `(t, ω)`, or a formula for the holding of a general contract.
 
+### Poisson processes from their increments (2026-12-31)
+
+One `full` entry, `mf-poisson-from-independent-increments` (`benchmarks/poisson_processes.json`), in
+`MathFinLib/Probability/Jumps/PoissonCharacterization.lean`. The corpus goes from 1691 to 1692
+results, and from 1654 to 1655 `full` ones.
+
+`exists_isPoissonProcess_of_indepIncrements`: a counting process that starts at `0`, has
+nondecreasing right-continuous paths and stationary independent increments, and has
+`P(N_h ≥ 2) = o(h)` as `h ↓ 0` is a Poisson process of some rate `r ≥ 0`.
+`IsPoissonProcess.isLittleO_two_le` is the converse for `P(N_h ≥ 2)`, and
+`exists_isPoissonProcess_iff_indepIncrements` the equivalence. The proof goes through the generating
+function of `N_t`; the waiting times are not used. The application
+[`SecondEventCover.lean`](../MathFinLibExamples/Applications/SecondEventCover.lean) derives the
+probability of at most one event, `S (1 - log S)`, from the probability `S` of none.
+
+Not proved: a formula for the rate, the case without the condition on `P(N_h ≥ 2)` (compound
+Poisson counts), and the Lévy–Itô decomposition that the source builds on the theorem.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

@@ -149,6 +149,7 @@ public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
 public import MathFinLibExamples.Applications.RuinCapital
+public import MathFinLibExamples.Applications.SecondEventCover
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SharedNoiseWeights
@@ -350,6 +351,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.SecondEventCover`: for catastrophes with stationary independent increments and
+  `P(N_h ≥ 2) = o(h)`, the probability of no event determines the probability of at most one.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,

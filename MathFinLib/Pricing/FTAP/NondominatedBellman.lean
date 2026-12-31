@@ -115,7 +115,8 @@ theorem twoStepSuperhedges_iff_forall_integral_le
     let u (a : X) : EReal := upperExpectation (localPricingGraph 𝒟 Y₁) (fun p ↦ ↑(f p)) a
     let c (a : X) : ℝ := (u a).toReal
     have hfE : IsUpperSemianalytic (fun p ↦ (f p : EReal)) :=
-      hf.comp_monotone (φ := Real.toEReal) EReal.coe_strictMono.monotone measurable_id.coe_real_ereal
+      hf.comp_monotone (φ := Real.toEReal) EReal.coe_strictMono.monotone
+        measurable_id.coe_real_ereal
     have hIfib (a : X) (S : Measure Ω) [IsProbabilityMeasure S] :
         Integrable (fun ω ↦ f (a, ω)) S :=
       integrable_of_abs_bound (hf.comp_measurable measurable_prodMk_left) (fun ω ↦ hC (a, ω))
@@ -137,12 +138,12 @@ theorem twoStepSuperhedges_iff_forall_integral_le
         rw [erealIntegral_coe (hIfib a S), EReal.coe_le_coe_iff]
         simpa only [integral_const, probReal_univ, one_smul] using
           integral_mono (hIfib a S) (integrable_const C) (fun ω ↦ (abs_le.mp (hC (a, ω))).2)
-    have hut (a : X) : u a ≠ ⊤ := ne_top_of_le_ne_top EReal.coe_ne_top (hub a).2
+    have hut (a : X) : u a ≠ ⊤ := ne_top_of_le_ne_top (EReal.coe_ne_top C) (hub a).2
     have hubot (a : X) : u a ≠ ⊥ := by
       intro he
       have hl := (hub a).1
       rw [he] at hl
-      exact EReal.coe_ne_bot (le_bot_iff.1 hl)
+      exact EReal.coe_ne_bot (-C) (by simpa only [EReal.coe_neg] using le_bot_iff.1 hl)
     have hcast (a : X) : (c a : EReal) = u a := EReal.coe_toReal (hut a) (hubot a)
     have hc : IsUpperSemianalytic c := by
       intro r
@@ -192,6 +193,7 @@ theorem twoStepSuperhedges_iff_forall_integral_le
       _ = (∫ p, f p ∂(S : Measure (X × Ω))) + ε := by
         rw [integral_add hOuter (integrable_const ε), ← Measure.integral_compProd hSInt,
           integral_const, probReal_univ, one_smul]
+        rfl
       _ ≤ x + ε := add_le_add (hprices S hS) le_rfl
 
 end MathFinLib.Nondominated

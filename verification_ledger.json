@@ -20149,6 +20149,62 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-two-scale-realised-variance-consistency": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "1205604f58d05a42221bbdbeab7029d344b4485abb94f8f93f645e2dba4c7312",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "31c537520b2d54361ab1d3c1c39d8090adbc8fc12082b1289dcb7d5ad2b52cb8",
+      "date": "2026-12-31",
+      "dependencies": "ad6f5b16c8707bb2676df43c76f5465bfbad4c2cd24b20249436c36bb26a79f1",
+      "elapsed_s": 2.219523922999997,
+      "id": "mf-two-scale-realised-variance-consistency",
+      "input_hash": "0dbeae55e3777b6ea11e6bbdb028097933d537c659136e88154db2a216555379",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "91bb731737a11e20a3c8c1c66ed912c8d0ea7a745636986a5781fac1f91ca4ac",
+      "schema": 2,
+      "snippet": "2c83a2943f1e953bd4140b51a426096d1db267f9a48f6e971318d65219130cfc",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "433ecf4ca7d1a84eb78dc9bd9fb080591f0a8107",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-two-scale-realised-variance-mean": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "8967c7660ae4d87ed150b5f0b52c332207376609d82572f171e08df721d2be1d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "31c537520b2d54361ab1d3c1c39d8090adbc8fc12082b1289dcb7d5ad2b52cb8",
+      "date": "2026-12-31",
+      "dependencies": "ad6f5b16c8707bb2676df43c76f5465bfbad4c2cd24b20249436c36bb26a79f1",
+      "elapsed_s": 2.2192038480000065,
+      "id": "mf-two-scale-realised-variance-mean",
+      "input_hash": "7d32a0af08801e6594516bc1fdb10e9ec27b4d1532fc4e26dcabac7e5d904f58",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "d0983dece685746de82a15d767b89dde9d208404c88e863d61feca70bd40a9a2",
+      "schema": 2,
+      "snippet": "3d730a158023016e6ea5d9effa1a924e39e8b7f4143a7ae5d149d247477f2792",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "433ecf4ca7d1a84eb78dc9bd9fb080591f0a8107",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-unattainable-claim-price-interval": {
       "audit": {
         "anonymous": 0,

@@ -378,6 +378,41 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.QuadraticVariationL2.tendsto_qv
 
+/-- info: 'MathFinLib.integral_twoScaleVariance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_twoScaleVariance
+
+/-- info: 'MathFinLib.integral_realisedVariance_add_adjacent' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_realisedVariance_add_adjacent
+
+/-- info: 'MathFinLib.integral_sq_twoScaleVariance_sub_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sq_twoScaleVariance_sub_le
+
+/-- info: 'MathFinLib.tendsto_twoScaleVariance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_twoScaleVariance
+
+/-- info: 'MathFinLib.tendsto_twoScaleVariance_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_twoScaleVariance_div
+
+/-- info: 'MathFinLib.tendsto_twoScaleVariance_of_two_thirds' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_twoScaleVariance_of_two_thirds
+
+/-- info: 'MathFinLib.tendsto_realisedVariance_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_realisedVariance_div
+
 /-- info: 'MathFinLib.QuadraticVariationL2.tendstoInMeasure_qv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.QuadraticVariationL2.tendstoInMeasure_qv

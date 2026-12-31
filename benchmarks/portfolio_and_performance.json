@@ -12,7 +12,12 @@
       },
       "metadata": {
         "reference": "H. N. Chau, A. Cosso, C. Fontana and O. Mostovyi, Optimal investment with intermediate consumption under no unbounded profit with bounded risk (2017), Theorem 2.4.",
-        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Theorem 2.4"}],
+        "citations": [
+          {
+            "key": "ChauCossoFontanaMostovyi2017",
+            "locator": "Theorem 2.4"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Finitely many semimartingale price integrators, the usual conditions and trivial initial information; no equivalent local pricing law or asymptotic elasticity assumption. The financed supremum and the closure in clock measure of rates dominated by bare deflators are identified by separate exported domain theorems. Dual attainment is in that closure, not necessarily among the bare deflators. The worked strict-local market has two clock atoms and computes the log value with a single strategy."
@@ -28,7 +33,12 @@
       },
       "metadata": {
         "reference": "H. N. Chau, A. Cosso, C. Fontana and O. Mostovyi, Optimal investment with intermediate consumption under no unbounded profit with bounded risk (2017), Theorem 2.4 (terminal log example via their duality).",
-        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Theorem 2.4"}],
+        "citations": [
+          {
+            "key": "ChauCossoFontanaMostovyi2017",
+            "locator": "Theorem 2.4"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "A single terminal payment and a fixed terminal deflator value, with the reciprocal stock integrator and positive local martingale deflator supplied. Does not derive a pricing law or the deflator's existence."
@@ -44,7 +54,12 @@
       },
       "metadata": {
         "reference": "Chau, Cosso, Fontana and Mostovyi (2017), Lemma 3.1 and Theorem 2.4.",
-        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Lemma 3.1 and Theorem 2.4"}],
+        "citations": [
+          {
+            "key": "ChauCossoFontanaMostovyi2017",
+            "locator": "Lemma 3.1 and Theorem 2.4"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "The stated finite horizon and a positive càdlàg reference deflator, which may jump. The optional measure need not be a probability. Attainment in the bipolar need not be attainment among bare deflators. This does not derive existence of a reference deflator from NUPBR or cover the infinite-horizon theorem."
@@ -60,7 +75,11 @@
       },
       "metadata": {
         "reference": "Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), Theorems 3.2–3.3.",
-        "citations": [{"key": "Mostovyi2015IntermediateConsumption"}],
+        "citations": [
+          {
+            "key": "Mostovyi2015IntermediateConsumption"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Abstract duality for a random Inada utility and a finite nonzero reference measure. No asymptotic elasticity or deterministic utility restriction. This does not identify the trading-financed optional rates or price them by bare local martingale deflators."
@@ -76,7 +95,12 @@
       },
       "metadata": {
         "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), for stochastic-clock utility duality.",
-        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "citations": [
+          {
+            "key": "Mostovyi2015IntermediateConsumption",
+            "locator": "Theorem 3.2"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Weak duality for a financed optional rate and a given local martingale deflator. It proves neither the converse budget test nor attainment."
@@ -135,11 +159,20 @@
       },
       "metadata": {
         "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015)",
-        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "citations": [
+          {
+            "key": "Mostovyi2015IntermediateConsumption",
+            "locator": "Theorem 3.2"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Unit-mass optional clock on a finite horizon, a common deterministic utility, and a nonempty separating-law family. The dual optimizer is in the pricing-density bipolar, not asserted to be a local martingale deflator.",
-        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "OpenAI Codex",
+          "note": "Substantially AI-assisted under the maintainer's direction."
+        }
       }
     },
     {
@@ -2991,6 +3024,58 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open simplex, a deterministic date."
+      }
+    },
+    {
+      "id": "mf-two-scale-realised-variance-mean",
+      "name": "Two Estimators of Variance Whose Bias Does Not Grow With the Sampling Frequency",
+      "description": "A Brownian path σB is observed at the dates iT/n, i = 0, …, n, with independent centred errors of variance η² that are independent of B. For 1 ≤ K ≤ n the two-scale estimator (1/K)∑(Yᵢ − Y_{i−K})² minus ((n − K + 1)/(nK))·∑(Yᵢ − Yᵢ₋₁)² has mean σ²T·(n − K + 1)(K − 1)/(nK), whatever η is. The realised variance plus twice the sum of the products of adjacent returns has mean σ²T + 2η².",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.TwoScaleRealisedVariance\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen scoped NNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}\n  {ε : ℕ → Ω → ℝ} {σ η M : ℝ}\n\n/-- The two-scale estimator has a mean free of the noise. -/\ntheorem two_scale_mean (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)\n    (T : ℝ≥0) {n K : ℕ} (hK : 1 ≤ K) (hKn : K ≤ n) :\n    ∫ ω, twoScaleVariance (noisyObs σ B ε T n · ω) n K ∂P\n      = σ ^ 2 * T * (((n : ℝ) - K + 1) * (K - 1) / (n * K)) :=\n  integral_twoScaleVariance hB hε T hK hKn\n\n/-- The products of adjacent returns reduce the bias from 2nη² to 2η². -/\ntheorem adjacent_corrected_mean (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)\n    (T : ℝ≥0) {n : ℕ} (hn : 1 ≤ n) :\n    ∫ ω, (laggedSqSum (noisyObs σ B ε T n · ω) n 1 + 2 * ∑ i ∈ Finset.range (n - 1),\n      (noisyObs σ B ε T n (i + 1) ω - noisyObs σ B ε T n i ω)\n        * (noisyObs σ B ε T n (i + 2) ω - noisyObs σ B ε T n (i + 1) ω)) ∂P\n      = σ ^ 2 * T + 2 * η ^ 2 :=\n  integral_realisedVariance_add_adjacent hB hε T hn\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "L. Zhang, P. A. Mykland and Y. Aït-Sahalia, 'A tale of two time scales: determining integrated volatility with noisy high-frequency data', J. Amer. Statist. Assoc. 100 (2005), 1394–1411 (the estimator)",
+        "citations": [
+          {
+            "key": "ZhangMyklandAitSahalia2005",
+            "locator": "technical report version (Carnegie Mellon Statistics, report 786), eqs. (14), (16) and (34)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Constant volatility, no drift, equally spaced dates. The errors need not have the same law. The factor (n − K + 1)(K − 1)/(nK) is exact for this model; the paper's small-sample factor 1 − n̄/n is (n + 1)(K − 1)/(nK), and the two agree in the limit. The second statement is a computation on the same model and is not taken from the paper. At K = 1 the two-scale estimator is identically 0 and so is its mean.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Drafted with Claude Code under the contributor's direction: the statements, proofs and corpus entry."
+        }
+      }
+    },
+    {
+      "id": "mf-two-scale-realised-variance-consistency",
+      "name": "The Two-Scale Realised Variance Is Consistent Under Observation Noise",
+      "description": "A Brownian path σB is observed at the dates iT/n, i = 0, …, n, with independent centred errors of variance η² that are independent of B. If the fourth moments of the errors are bounded and K/n^{2/3} → c > 0, the two-scale estimator (1/K)∑(Yᵢ − Y_{i−K})² − ((n − K + 1)/(nK))·∑(Yᵢ − Yᵢ₋₁)² converges to σ²T in L². Under the same moment bound, the realised variance ∑(Yᵢ − Yᵢ₋₁)² divided by n converges to 2η² in L².",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.TwoScaleRealisedVariance\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen scoped NNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}\n  {ε : ℕ → Ω → ℝ} {σ η M : ℝ}\n\n/-- At the scale K ~ c n^(2/3) the two-scale estimator converges to σ²T in L². -/\ntheorem two_scale_consistent (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)\n    (h4 : ∀ i, MemLp (ε i) 4 P) (hM : ∀ i, ∫ ω, ε i ω ^ 4 ∂P ≤ M) (T : ℝ≥0) {K : ℕ → ℕ} {c : ℝ}\n    (hc : 0 < c) (hK : Tendsto (fun n : ℕ ↦ (K n : ℝ) / (n : ℝ) ^ (2 / 3 : ℝ)) atTop (𝓝 c)) :\n    Tendsto (fun n ↦ ∫ ω, (twoScaleVariance (noisyObs σ B ε T n · ω) n (K n)\n      - σ ^ 2 * T) ^ 2 ∂P) atTop (𝓝 0) :=\n  tendsto_twoScaleVariance_of_two_thirds hB hε h4 hM T hc hK\n\n/-- The realised variance divided by the number of returns converges to 2η² in L². -/\ntheorem realised_variance_div_limit (hB : IsPreBrownianReal B P)\n    (hε : IsObservationNoise ε B η P) (h4 : ∀ i, MemLp (ε i) 4 P)\n    (hM : ∀ i, ∫ ω, ε i ω ^ 4 ∂P ≤ M) (T : ℝ≥0) :\n    Tendsto (fun n : ℕ ↦ ∫ ω, (laggedSqSum (noisyObs σ B ε T n · ω) n 1 / n - 2 * η ^ 2) ^ 2 ∂P)\n      atTop (𝓝 0) :=\n  tendsto_realisedVariance_div hB hε h4 hM T\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "L. Zhang, P. A. Mykland and Y. Aït-Sahalia, 'A tale of two time scales: determining integrated volatility with noisy high-frequency data', J. Amer. Statist. Assoc. 100 (2005), 1394–1411 (the estimator and the scale)",
+        "citations": [
+          {
+            "key": "ZhangMyklandAitSahalia2005",
+            "locator": "technical report version (Carnegie Mellon Statistics, report 786), eqs. (33), (34) and (37)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Constant volatility, no drift, equally spaced dates. The errors are independent and need not have the same law; the same sequence of errors is used for every n. The proof bounds the mean square error about the estimator's mean, which itself tends to σ²T, by 96(σ⁴T²K/n + 2σ²η²T/K + nM/K²), M a bound of the fourth moments. The paper's central limit theorem, with rate n^{−1/6} and an explicit asymptotic variance for a random volatility, is not covered.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Drafted with Claude Code under the contributor's direction: the statements, proofs and corpus entry."
+        }
       }
     },
     {

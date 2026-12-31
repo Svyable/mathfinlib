@@ -20,9 +20,9 @@ covariance is at most `1/8` (`autocovariance_digital_le`).
 
 ## Scope
 
-The rate starts from its stationary law `N(θ, s²)`, `2κs² = σ²`, independently of a
-Brownian motion with measurable coordinates. The payoff is a function of the rate at one date, square integrable under that law. Nothing
-is discounted and no price is computed.
+The rate starts from its stationary law `N(θ, s²)`, `2κs² = σ²`, independently of a Brownian
+motion with measurable coordinates. The payoff is a function of the rate at one date, square
+integrable under that law. Nothing is discounted and no price is computed.
 
 ## What the library supplies
 

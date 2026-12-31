@@ -4,3 +4,105 @@
 # `[[module]]` record with `name`, `base` and `reason`. A lost public re-export uses
 # `[[reexport]]` with `module`, `dependency`, `base` and `reason`.
 # See CONTRIBUTING.md for the verification commands.
+
+[[declaration]]
+name = "MathFinLib.StoppingRule.toSampledRule"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "def", "8520718060314128501", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "def", "8520718060314128501", "umbrella"]
+reason = "Physical exercise scheduling no longer depends on Black–Scholes. The old module continues to re-export the unchanged declaration."
+
+[[declaration]]
+name = "MathFinLib.le_sampleTimes_iff"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "4609182362893544198", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "4609182362893544198", "umbrella"]
+reason = "The date and index comparison moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.monotone_sampleTimes"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "16242499667650655261", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "16242499667650655261", "umbrella"]
+reason = "Schedule monotonicity moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "def", "9969043628649444803", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "def", "9969043628649444803", "umbrella"]
+reason = "Schedules now have a model-independent home. Existing imports still expose the same definition."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes_last"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "13594691756361490235", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "13594691756361490235", "umbrella"]
+reason = "The horizon equality moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.sampleTimes_val"
+before = ["MathFinLib.Models.BlackScholes.American.Stopping.Grid.SampledRules", "axiom", "11431039614214968049", "umbrella"]
+after = ["MathFinLib.Pricing.SampledExerciseRule", "axiom", "11431039614214968049", "umbrella"]
+reason = "The finite-index equality moves with the schedule. Existing imports still expose it."
+
+[[declaration]]
+name = "MathFinLib.IsClockDeflator.exists_splice"
+before = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "4133139924506099977", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "16686940864570892218", "umbrella"]
+reason = "Stopped asset prices need only be sigma-martingales. Convert local martingale witnesses using isSigmaMartingale_of_isLocalMartingale with adapted càdlàg paths."
+
+[[declaration]]
+name = "MathFinLib.IsClockDeflator.financesConsumption_stoppedProcess"
+before = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "12641089956591165676", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "1504127192794200528", "umbrella"]
+reason = "Stopped sigma-martingale laws finance the cashflows without locally bounded gains. Omit the boundedness argument."
+
+[[declaration]]
+name = "MathFinLib.IsClockDeflator.exists_localizing_financesConsumption"
+before = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "17464978355832565584", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators", "axiom", "2514683454290515919", "umbrella"]
+reason = "Positive localizers reach the horizon even for jumping deflators and unbounded gains. Omit the continuity and boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.IsClockDeflator.financesConsumption_iff_localDeflators"
+before = ["MathFinLib.Pricing.FTAP.Continuous.ClockBudgetLocalDeflators", "axiom", "17439785022968637172", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.ClockBudgetLocalDeflators", "axiom", "16827246741425822018", "umbrella"]
+reason = "The exact cumulative withdrawal budget applies under a positive càdlàg local deflator, with no local boundedness assumption on gains. Omit the two former proofs."
+
+[[declaration]]
+name = "MathFinLib.IsCadlagIncreasing.financesRate_iff_localDeflators"
+before = ["MathFinLib.Choice.Utility.StochasticClockLocalDeflators", "axiom", "6239326089681258682", "umbrella"]
+after = ["MathFinLib.Choice.Utility.StochasticClockLocalDeflators", "axiom", "7155895743004236858", "umbrella"]
+reason = "The exact optional-rate budget no longer requires a continuous deflator or locally bounded gains. Omit those two proofs."
+
+[[declaration]]
+name = "MathFinLib.IsCadlagIncreasing.financesRate_mul_iff_mem_polar_clockDeflatorRates"
+before = ["MathFinLib.Choice.Utility.StochasticClockLocalDeflators", "axiom", "14949369717769573231", "umbrella"]
+after = ["MathFinLib.Choice.Utility.StochasticClockLocalDeflators", "axiom", "4069411517963896819", "umbrella"]
+reason = "The normalized optional polar now uses the same wider market hypotheses as the budget. Omit the continuity and local boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators"
+before = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "11799443760159425795", "umbrella"]
+after = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "5727281110989422965", "umbrella"]
+reason = "The finite-clock random utility theorem now allows càdlàg deflators and arbitrary price integrators. Omit the continuity and local boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.IsAB0"
+before = ["MathFinLib.Insurance.PanjerRecursion", "def", "207782934619896146", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "def", "207782934619896146", "umbrella"]
+reason = "The relation moves with its characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.IsAB0.mul_eq"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "92593820400576550", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "92593820400576550", "umbrella"]
+reason = "The recurrence identity moves with the relation. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.isAB0_poissonMeasure"
+before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
+after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
+reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
+before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
+reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."

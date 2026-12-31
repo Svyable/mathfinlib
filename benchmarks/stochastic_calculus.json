@@ -1040,6 +1040,57 @@
       }
     },
     {
+      "id": "sc-clark-ocone",
+      "name": "Clark–Ocone Representation on a Brownian Filtration",
+      "description": "For a finite family of independent Brownian motions on its joint natural filtration, let H be a terminal claim with a square-integrable Malliavin derivative D. Its unique square-integrable Itô integrands are the conditional expectations of D on the predictable σ-algebra for the time–probability product measure. The sum of their Itô integrals equals H minus its expectation.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Malliavin.ClarkOcone\n\nopen MathFinLib MathFinLib.FilteredIto MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem clark_ocone {Ω J : Type*} [MeasurableSpace Ω] [Fintype J]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ}\n    {hm : ∀ j t, Measurable (B j t)} {T : ℝ≥0}\n    {h : IsBrownianFamily B (jointNatFiltration hm) μ}\n    {H : Ω → ℝ} {D : J → ℝ≥0 × Ω → ℝ}\n    (hD : HasMalliavinDerivProcess h T H D) (hc : ∀ j ω, Continuous (B j · ω)) :\n    ∃! φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hm)),\n      (H =ᵐ[μ] fun ω ↦ (∫ x, H x ∂μ) + (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) ω) ∧\n        ∀ j, (φ j : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasureT T).prod μ]\n          ((timeMeasureT T).prod μ)[D j | (jointNatFiltration hm).predictable] :=\n  hD.existsUnique_clarkOcone hc\n"
+      },
+      "metadata": {
+        "reference": "Nualart, The Malliavin Calculus and Related Topics (Springer, 2nd ed. 2006)",
+        "citations": [{"key": "Nualart2006", "locator": "Chapter 1"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon and finite Brownian family on its natural filtration. The conditional expectation is in the predictable time–probability product space; the claim does not select versions at each individual date.",
+        "provenance": {"model": "openai-codex/gpt-6.2-sol", "note": "Drafted under the maintainer's direction."}
+      }
+    },
+    {
+      "id": "sc-compensated-ito-levy-mark-field",
+      "name": "Compensated Itô–Lévy Formula for an L² Marked Field",
+      "domain": "stochastic_calculus",
+      "description": "A predictable field in the square-integrable Poisson integrand domain drives a càdlàg martingale with the stated Poisson jumps. For a twice continuously differentiable function with bounded second derivative, the jump correction splits into a compensated local martingale and its intensity drift; no first moment of the untruncated marked field is required.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.CompensatedItoLevy\n\nopen MathFinLib MathFinLib.ItoIntegralL2 MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\ntheorem compensated_ito_levy_mark_field {Ω E : Type*} {mΩ : MeasurableSpace Ω}\n    [mE : MeasurableSpace E] [StandardBorelSpace E] [Nonempty E]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n    {F : Filtration ℝ≥0 mΩ} [F.IsComplete P]\n    (N : PoissonRandomMeasure P ν) (hN : HasJumpIntensity F P N.N ν)\n    (hF : ∀ u, N.history u ≤ F u) (H : levyClosure N)\n    {γ : (ℝ≥0 × Ω) × E → ℝ} (hγ : Measurable[F.predictable.prod mE] γ)\n    (hH : ⇑H.1 =ᵐ[P.prod (referenceIntensity ν)] fun p ↦ γ (markPoint p.1 p.2))\n    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C : ℝ} (hC : ∀ x, ‖deriv (deriv f) x‖ ≤ C) :\n    ∃ (X : ℝ≥0 → Ω → ℝ) (L : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ) (M : ℝ≥0 → Ω → ℝ),\n      Martingale X F P ∧ (∀ ω, IsCadlag (X · ω)) ∧\n      (∀ t : ℝ≥0, X t =ᵐ[P] ⇑(levySlabIntegral N 0 t H)) ∧\n      (∀ᵐ ω ∂P, ∀ s, 0 < s → X s ω - leftProcess X (s, ω)\n        = ∫ z in {(s : ℝ)} ×ˢ univ, γ (markPoint ω z) ∂N.N ω) ∧\n      IsIntegralOperator F P (covariationContinuousPart (stochInt F P X) (stochInt F P X) X X) L ∧\n      IsLocalMartingale M F P ∧\n      (∀ᵐ ω ∂P, ∀ t,\n        compensatedMarkIntegral N.N ν (smallJumpRemainderField f X γ) t ω = M t ω ∧\n        IntegrableOn (fun s ↦ ∫ y, smallJumpRemainderField f X γ ((s, ω), y) ∂ν) (Ioc 0 t)\n          timeMeasure ∧\n        f (X t ω) = f (X 0 ω) + stochInt F P X (fun z ↦ deriv f (leftProcess X z)) t ω\n          + (1 / 2) * L (fun z ↦ deriv (deriv f) (leftProcess X z)) t ω + M t ω\n          + ∫ s in Ioc 0 t, ∫ y, smallJumpRemainderField f X γ ((s, ω), y) ∂ν ∂timeMeasure) :=\n  PoissonRandomMeasure.exists_ito_formula_of_markField N hN hF H hγ hH hf hC\n"
+      },
+      "metadata": {
+        "reference": "D. Applebaum, Lévy Processes and Stochastic Calculus (2009), §4.4",
+        "citations": [{"key": "Applebaum2009", "locator": "§4.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The integrand is represented in the closed Poisson L² domain and the complete filtration contains the Poisson history and retains the given compensator. The driver is purely the compensated Poisson integral; the first-order term is written with the semimartingale integral.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
+      "id": "sc-infinite-poisson-jump-mass",
+      "name": "Infinite Uncompensated Mass of Deterministic L² Poisson Jumps",
+      "domain": "stochastic_calculus",
+      "description": "Nonnegative deterministic Poisson mark weights with a finite second moment and infinite first moment have almost surely infinite uncompensated weighted jump mass over each fixed positive horizon. The weights admit an increasing exhaustion by finite mark sets of finite singleton intensities.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.CompensatedItoLevyDeterministic\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal ENNReal\n\ntheorem infinite_poisson_jump_mass {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]\n    [MeasurableSingletonClass E] {P : Measure Ω} [IsProbabilityMeasure P]\n    {ν : Measure E} [SigmaFinite ν] (N : PoissonRandomMeasure P ν)\n    {T : ℝ≥0} (hT : 0 < T) {g : E → ℝ} (hg : Measurable g) (h₀ : ∀ e, 0 ≤ g e)\n    (h₂ : Integrable (fun e ↦ g e ^ 2) ν) (h₁ : ¬ Integrable g ν)\n    (hν : ∀ e, ν {e} ≠ ⊤) {U : ℕ → Finset E} (hmono : Monotone fun n ↦ (U n : Set E))\n    (hcover : ⋃ n, (U n : Set E) = univ) :\n    ∀ᵐ ω ∂P, ∫⁻ z in Ioc (0 : ℝ) T ×ˢ univ, ENNReal.ofReal (g z.2) ∂N.N ω = ∞ :=\n  ae_lintegral_marks_eq_top_of_not_integrable N hT hg h₀ h₂ h₁ hν hmono hcover\n"
+      },
+      "metadata": {
+        "reference": "D. Applebaum, Lévy Processes and Stochastic Calculus (2009), §4.2",
+        "citations": [{"key": "Applebaum2009", "locator": "§4.2"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Countably exhausted deterministic marks and a positive fixed horizon. The conclusion is an almost-sure statement about the weighted random measure, not just its expectation.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "sc-exit-times-localizing-sequence",
       "name": "Brownian Exit Times Form a Localizing Sequence",
       "domain": "stochastic_calculus",

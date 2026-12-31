@@ -3,6 +3,71 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-tight-terminal-wealth-maximal-strategy",
+      "name": "An Attained Maximal Wealth Under Tightness",
+      "description": "When the final wealths of the nonnegative unit-capital strategies are bounded in probability, some actual strategy gives final wealth at least one and is asymptotically maximal among final wealths. The strategy's wealth stays away from zero almost surely on the trading horizon.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem tight_terminal_wealth_maximal_strategy {Ω ι : Type*} [Fintype ι]\n    {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {F : Filtration ℝ≥0 m} [F.IsComplete P] {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hb : BoundedInMeasure P ((· T) '' admissibleWealth F P S T)) :\n    ∃ X ∈ admissibleWealth F P S T, (∀ᵐ ω ∂P, 1 ≤ X T ω) ∧\n      (∀ᵐ ω ∂P, ∃ b > (0 : ℝ), ∀ t ≤ T, b ≤ X t ω) ∧\n      IsAsymptoticallyMaximal P ((· T) '' admissibleWealth F P S T) (X T) :=\n  exists_maximal_admissibleWealth_of_boundedInMeasure hS hb\n"
+      },
+      "metadata": {
+        "reference": "C. Kardaras, On the closure in the Emery topology of semimartingale wealth-process sets (2013); F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing (1994), Section 4.",
+        "citations": [{"key": "Kardaras2013Emery"}, {"key": "DelbaenSchachermayer1994", "locator": "Section 4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Terminal maximality is attained by a semimartingale trading strategy. No change of numéraire, equivalent pricing law, or converse construction of a local deflator is asserted."
+      }
+    },
+    {
+      "id": "mf-continuous-bounded-energy-follmer-schweizer",
+      "name": "Continuous vector Föllmer–Schweizer hedge and its minimal-law value",
+      "description": "With usual filtration conditions, finitely many continuous traded martingales and drift given by predictable brackets with a continuous traded risk integral, suppose the risk bracket at maturity is bounded. A square-integrable maturity claim has a predictable Föllmer–Schweizer hedge and its value is the conditional expectation under the normalized negative-risk exponential. In this class the initial capital, traded gains and orthogonal cost are unique up to indistinguishability; the law makes the stopped assets and stopped orthogonal locally square-integrable martingales local martingales.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal ENNReal\n\nsection\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P] [F.IsRightContinuous]\n  {S C : ι → ℝ≥0 → Ω → ℝ} {L D : ℝ≥0 → Ω → ℝ} {ϑ : ι → ℝ≥0 × Ω → ℝ} {T K : ℝ≥0}\n  (hRisk : IsVectorIntegral F P S ϑ L) (hS : ∀ i, IsLocalMartingale (S i) F P)\n  (hSc : ∀ i ω, Continuous (S i · ω)) (hL : IsLocalMartingale L F P)\n  (hLc : ∀ ω, Continuous (L · ω)) (hL₀ : ∀ ω, L 0 ω = 0) (hD : IsLocalBracket F P L D)\n  (hC : ∀ i, IsPredictableBracket F P (S i) L (C i)) (hK : ∀ᵐ ω ∂P, D T ω ≤ K)\n\ninclude hRisk hS hSc hL hLc hL₀ hD hC hK in\ntheorem continuous_follmer_schweizer_export (ξ : Lp ℝ 2 P)\n    (hξ : AEStronglyMeasurable[F T] (ξ : Ω → ℝ) P) :\n    let Q := P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (-L T ω - D T ω / 2)))\n    IsEquivProbMeasure P Q ∧\n      (∀ i, IsLocalMartingale (fun t ↦ (S i + C i) (min t T)) F Q) ∧\n      (∀ N : ℝ≥0 → Ω → ℝ, IsLocallySquareIntegrable N F P → StronglyAdapted F N →\n        (∀ ω, IsCadlag (N · ω)) → (∀ i, IsLocalMartingale (fun t ω ↦ N t ω * S i t ω) F P) →\n        IsLocalMartingale (fun t ↦ N (min t T)) F Q) ∧\n      ∃ (a : Ω → ℝ) (H : ι → ℝ≥0 × Ω → ℝ) (Y B N : ℝ≥0 → Ω → ℝ),\n        IsFollmerSchweizerHedge F P S C T (ξ : Ω → ℝ) a H Y B N ∧\n        IsVectorIntegral F P (S + C) H (Y + B) ∧\n        (∀ t ≤ T, (fun ω ↦ a ω + Y t ω + B t ω + N t ω) =ᵐ[Q] Q[⇑ξ | F t]) ∧\n        ∀ a' H' Y' B' N', IsFollmerSchweizerHedge F P S C T (ξ : Ω → ℝ) a' H' Y' B' N' →\n          a =ᵐ[P] a' ∧ ∀ᵐ ω ∂P, ∀ t ≤ T,\n            (Y + B) t ω = (Y' + B') t ω ∧ Y t ω = Y' t ω ∧ B t ω = B' t ω ∧ N t ω = N' t ω := by\n  have hLs := isLocallySquareIntegrable_of_continuous hL (IsVectorIntegral.adapted hRisk) hLc\n  obtain ⟨R, Z, hZt, hRZ, _, _, _, hasset, horth⟩ := exists_boundedEnergyMinimalLaw\n    hRisk hS hLs hLc hL₀ hD hC hK\n  have hR : R = P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (-L T ω - D T ω / 2))) := by\n    simpa only [hZt, min_self] using hRZ\n  obtain ⟨hQ, a, H, Y, B, N, h, hv⟩ := exists_follmerSchweizer_condExp_of_boundedEnergy\n    hRisk hS hSc hL hLc hL₀ hD hC hK ξ hξ\n  exact ⟨hQ, hR ▸ hasset, hR ▸ horth, a, H, Y, B, N, h, IsFollmerSchweizerHedge.isPriceIntegral h, hv,\n    fun _ _ _ _ _ h' ↦ IsFollmerSchweizerHedge.ae_eq_of_boundedEnergy h h' hRisk\n      (fun i ↦ isLocallySquareIntegrable_of_continuous (hS i)\n        (IsIntegrator.adapted (IsVectorIntegral.integrator hRisk i)) (hSc i))\n      hLs hLc hL₀ hD hC hK⟩\nend\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schweizer, Hedging of Contingent Claims (1991); Monat and Stricker for continuous bounded trade-risk energy.",
+        "citations": [{"key": "FollmerSchweizer1991"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite-dimensional continuous market, predictable-bracket structure condition, bounded terminal trade-risk energy, and L² maturity claim. Strategy uniqueness is in the sense of gains and cost, not coordinatewise identification in a redundant market. No small global cap or global L² assumption on the traded prices."
+      }
+    },
+    {
+      "id": "mf-vector-follmer-schweizer-small-energy",
+      "name": "Vector Föllmer–Schweizer decomposition with trade-risk energy below one",
+      "description": "For a finite vector of traded locally square-integrable martingales stopped at maturity and drift given by their predictable brackets with a common locally square-integrable martingale, assume its bracket at maturity is bounded by a deterministic constant strictly below one. Every square-integrable claim known at maturity has a decomposition into time-zero capital, a vector integral against the drifted prices, and a square-integrable residual whose product with each traded martingale is a local martingale.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem vector_follmer_schweizer_small_energy {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsFiniteMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    [F.IsRightContinuous] {S C : ι → ℝ≥0 → Ω → ℝ} {L D : ℝ≥0 → Ω → ℝ} {T c : ℝ≥0}\n    (hS : ∀ i, IsIntegrator F P (S i)) (hL : IsLocallySquareIntegrable L F P)\n    (hLa : StronglyAdapted F L) (hLc : ∀ ω, IsCadlag (L · ω))\n    (hD : IsPredictableBracket F P L L D) (hcap : ∀ᵐ ω ∂P, D T ω ≤ c)\n    (hC : ∀ i, IsPredictableBracket F P (S i) L (C i))\n    (hSs : ∀ i, IsLocallySquareIntegrable (S i) F P)\n    (hstop : ∀ i, stoppedProcess (S i) (fun _ ↦ (T : WithTop ℝ≥0)) = S i)\n    (hc : c < 1) (ξ : Lp ℝ 2 P) (hξ : AEStronglyMeasurable[F T] (ξ : Ω → ℝ) P) :\n    ∃ (a : Ω → ℝ) (H : ι → ℝ≥0 × Ω → ℝ) (Y B N : ℝ≥0 → Ω → ℝ),\n      StronglyMeasurable[F 0] a ∧ MemLp a 2 P ∧\n      IsVectorIntegral F P S H Y ∧ IsSquareIntegrable Y F P ∧\n      IsVectorIntegral F P C H B ∧ IsVectorIntegral F P (S + C) H (Y + B) ∧\n      IsPredictableBracket F P Y L B ∧ MemLp (B T) 2 P ∧\n      IsSquareIntegrable N F P ∧ (∀ᵐ ω ∂P, N 0 ω = 0) ∧\n      (∀ i, IsLocalMartingale (fun t ω ↦ N t ω * S i t ω) F P) ∧\n      ∀ᵐ ω ∂P, ξ ω = a ω + Y T ω + B T ω + N T ω :=\n  exists_follmerSchweizer_of_smallEnergy hS hL hLa hLc hD hcap hC hSs hstop hc ξ hξ\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and M. Schweizer, Hedging of Contingent Claims (1991), for the decomposition.",
+        "citations": [{"key": "FollmerSchweizer1991"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Existence under the predictable-bracket structure condition and a cap strictly below one. This does not cover a general bounded cap or valuation under the minimal martingale measure."
+      }
+    },
+    {
+      "id": "mf-brownian-minimal-martingale-law",
+      "name": "Normalized Minimal Pricing Law in a Two-Driver Brownian Market",
+      "domain": "mathematical_finance",
+      "description": "In a filtration with representation by two Brownian drivers, a stock follows the first driver plus bounded predictable drift. The normalized exponential of the negative drift integral against that driver gives an equivalent law under which the stopped stock is a martingale. The law also preserves continuous martingales with square-integrable terminal values that are strongly orthogonal to the first driver.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerDensity\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto MathFinLib.AdaptedDrift\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem brownian_minimal_martingale_law {Ω : Type*} {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    {B : Fin 2 → ℝ≥0 → Ω → ℝ} {T K : ℝ≥0} {θ : ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B F P) (hBc : ∀ j ω, Continuous (B j · ω))\n    (hrep : HasPredictableRepresentation hB T)\n    (hθ : IsStronglyPredictable F θ) (hθb : ∀ t ω, |θ t ω| ≤ K) :\n    ∃ (Q : Measure Ω) (hθT : PathwiseSquareIntegrable F T θ),\n      Q = P.withDensity (fun ω ↦ ENNReal.ofReal\n        (contDoleansExp (localItoMod (hB.filtered 0) hθT T) θ T ω)) ∧\n      IsEquivProbMeasure P Q ∧ Martingale (fun t ↦ (B 0 + driftPath θ) (min t T)) F Q ∧\n      ∀ M : ℝ≥0 → Ω → ℝ, Martingale M F P → (∀ ω, Continuous (M · ω)) → MemLp (M T) 2 P →\n        IsLocalMartingale (fun t ω ↦ M (min t T) ω * B 0 (min t T) ω) F P →\n        Martingale (fun t ↦ M (min t T)) F Q :=\n  exists_brownianMinimalMartingaleLaw hB hBc hrep hθ hθb\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and M. Schweizer, Hedging of contingent claims under incomplete information (1991)",
+        "citations": [{"key": "FollmerSchweizer1991"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, one traded unit-volatility Brownian driver, a second untraded driver, bounded predictable drift and Brownian predictable representation. The preservation statement is for continuous martingales with square-integrable terminal values; it does not cover arbitrary vector semimartingales.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "mf-finite-follmer-schweizer",
       "name": "Finite-state Föllmer–Schweizer decomposition with drift",
       "description": "A finite-state discounted scalar asset with positive conditional innovation variance admits a backward quadratic hedge of each terminal claim. Its predictable trading gains and orthogonal martingale cost decompose the payoff. At each date the cost increment minimizes the conditional square error for the next recursively determined value.",

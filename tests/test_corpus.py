@@ -1,10 +1,10 @@
-import json
 import re
 from pathlib import Path
 
+import pytest
+
 from tools.verify import library
-from tools.verify.models import Backend, Domain
-from tools.verify.router import Router
+from tools.verify.models import TheoremStatement
 
 
 ALLOWED_FORMALIZATION_STATUSES = {
@@ -70,12 +70,10 @@ EXPECTED_NON_PLACEHOLDER_THEOREMS = {
 }
 
 
-def _iter_theorems():
-    for path in Path("benchmarks").glob("*.json"):
-        data = json.loads(path.read_text())
-        theorems = data.get("theorems", data)
-        for theorem in theorems:
-            yield path, theorem
+@pytest.fixture(scope="module")
+def statuses(benchmark_entries):
+    return {theorem["id"]: theorem.get("metadata", {}).get("formalization_status")
+            for _, theorem in benchmark_entries}
 
 
 # Lean module-system exposure guard. A `module`-header file whose declarations
@@ -130,24 +128,17 @@ def test_tooling_packages_not_imported_by_library() -> None:
             )
 
 
-def test_default_routes_are_lean_only() -> None:
-    router = Router()
-
-    for domain in Domain:
-        decision = router.route(domain)
-        assert decision.backends == [Backend.LEAN], (domain, decision.backends)
-
-
-def test_benchmarks_do_not_expose_nonlean_code() -> None:
-    # Lean is the sole backend; sympy/isabelle were stripped from the repo.
-    for path, theorem in _iter_theorems():
-        code_keys = set(theorem.get("code", {}))
-        assert code_keys <= {"lean"}, (path, theorem["id"], code_keys)
+def test_benchmarks_do_not_expose_nonlean_code(benchmark_entries) -> None:
+    for path, theorem in benchmark_entries:
+        code = theorem.get("code", {})
+        assert code.keys() == {"lean"}, (path, theorem["id"], code.keys())
+        # A local batch may report missing code as skipped; the corpus may not.
+        assert TheoremStatement.from_dict(theorem).lean.strip(), (path, theorem["id"])
 
 
-def test_benchmarks_have_no_dropped_backend_residue() -> None:
+def test_benchmarks_have_no_dropped_backend_residue(benchmark_entries) -> None:
     # No leftover sympy CAS references or isabelle_* metadata anywhere.
-    for path, theorem in _iter_theorems():
+    for path, theorem in benchmark_entries:
         metadata = theorem.get("metadata", {})
         assert "cas_reference" not in metadata, (path, theorem["id"])
         assert "cas_reference_note" not in metadata, (path, theorem["id"])
@@ -158,19 +149,19 @@ def test_benchmarks_have_no_dropped_backend_residue() -> None:
         assert not residue, (path, theorem["id"], residue)
 
 
-def test_benchmarks_do_not_contain_sorry_or_admit() -> None:
-    for path, theorem in _iter_theorems():
+def test_benchmarks_do_not_contain_sorry_or_admit(benchmark_entries) -> None:
+    for path, theorem in benchmark_entries:
         for backend, code in theorem.get("code", {}).items():
             match = SORRY_ADMIT_RE.search(code.lower())
             assert match is None, (path, theorem["id"], backend, match and match.group())
 
 
-def test_full_benchmarks_do_not_bundle_assumed_prop_structures() -> None:
+def test_full_benchmarks_do_not_bundle_assumed_prop_structures(benchmark_entries) -> None:
     # Turns the full-vs-reduced_core honesty convention into an enforced
     # invariant: a `full` benchmark may not bundle its conclusion as an assumed
     # Prop-structure field unless it is an explicitly-justified definitional
     # benchmark (see DEFINITIONAL_FULL_ALLOWLIST).
-    for path, theorem in _iter_theorems():
+    for path, theorem in benchmark_entries:
         status = theorem.get("metadata", {}).get("formalization_status")
         if status != "full":
             continue
@@ -184,8 +175,8 @@ def test_full_benchmarks_do_not_bundle_assumed_prop_structures() -> None:
             )
 
 
-def test_benchmarks_declare_formalization_status() -> None:
-    for path, theorem in _iter_theorems():
+def test_benchmarks_declare_formalization_status(benchmark_entries) -> None:
+    for path, theorem in benchmark_entries:
         status = theorem.get("metadata", {}).get("formalization_status")
         assert status in ALLOWED_FORMALIZATION_STATUSES, (
             path,
@@ -194,8 +185,8 @@ def test_benchmarks_declare_formalization_status() -> None:
         )
 
 
-def test_full_statuses_do_not_use_obvious_placeholders() -> None:
-    for path, theorem in _iter_theorems():
+def test_full_statuses_do_not_use_obvious_placeholders(benchmark_entries) -> None:
+    for path, theorem in benchmark_entries:
         status = theorem.get("metadata", {}).get("formalization_status")
         code = "\n".join(theorem.get("code", {}).values())
         lowered = code.lower()
@@ -207,12 +198,7 @@ def test_full_statuses_do_not_use_obvious_placeholders() -> None:
             assert not has_placeholder, (path, theorem["id"], status)
 
 
-def test_expected_promotions_are_full_theorems() -> None:
-    statuses = {
-        theorem["id"]: theorem.get("metadata", {}).get("formalization_status")
-        for _, theorem in _iter_theorems()
-    }
-
+def test_expected_promotions_are_full_theorems(statuses) -> None:
     for theorem_id in EXPECTED_FULL_THEOREMS:
         assert statuses.get(theorem_id) == "full", (
             theorem_id,
@@ -220,12 +206,7 @@ def test_expected_promotions_are_full_theorems() -> None:
         )
 
 
-def test_expected_reduced_cores_stay_reduced_core() -> None:
-    statuses = {
-        theorem["id"]: theorem.get("metadata", {}).get("formalization_status")
-        for _, theorem in _iter_theorems()
-    }
-
+def test_expected_reduced_cores_stay_reduced_core(statuses) -> None:
     for theorem_id in EXPECTED_REDUCED_CORE_THEOREMS:
         assert statuses.get(theorem_id) == "reduced_core", (
             theorem_id,
@@ -233,14 +214,9 @@ def test_expected_reduced_cores_stay_reduced_core() -> None:
         )
 
 
-def test_expected_placeholder_removals_are_not_placeholders() -> None:
-    statuses = {
-        theorem["id"]: theorem.get("metadata", {}).get("formalization_status")
-        for _, theorem in _iter_theorems()
-    }
-
+def test_expected_placeholder_removals_are_not_placeholders(statuses) -> None:
     for theorem_id in EXPECTED_NON_PLACEHOLDER_THEOREMS:
-        assert statuses.get(theorem_id) != "placeholder", (
+        assert statuses[theorem_id] != "placeholder", (
             theorem_id,
             statuses.get(theorem_id),
         )

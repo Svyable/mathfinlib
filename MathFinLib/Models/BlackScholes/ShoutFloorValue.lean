@@ -61,9 +61,9 @@ language writes it for each fixed date, but not for a date the holder chooses:
 
 ## References
 
-* [Dai, Kwok and Wu, *Optimal shouting policies of options with strike reset right*]
-  [DaiKwokWu2004], Theorem 3.1, for `r ≤ q`. The proof here is a martingale argument on the
-  library's market; it was written without access to the paper's own proof.
+* [Dai, Kwok and Wu, *Optimal Shouting Policies of Options with Strike Reset
+  Right*][DaiKwokWu2004], Theorem 3.1, for `r ≤ q`. The proof here is a martingale argument on the
+  library's market, written without access to the paper's own proof.
 
 ## Tags
 

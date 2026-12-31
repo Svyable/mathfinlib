@@ -816,8 +816,8 @@ is a finite sum (`IsBlockSchedule.permanentImpactCost_eq_sum`), and under linear
 manipulation (`not_noPermanentImpactManipulation_sqrt`).
 
 Not proved: the statement for absolutely continuous strategies, temporary impact, random schedules,
-and impact that depends on the position. The blueprint node `thm:permanent-impact-linear` stays on
-the frontier with this entry in its core list.
+and impact that depends on the position. Blueprint: `thm:permanent-impact-linear`, which was a
+frontier node.
 
 ### The Merton integro-differential equation (2026-12-31)
 
@@ -888,8 +888,8 @@ Cox–Ingersoll–Ross rate plus a deterministic shift, whose two levels depend 
 ### Mean-variance selection in continuous time (2026-12-31)
 
 One `full` entry, `mf-continuous-mean-variance`, in
-`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It proves the statement of the frontier
-node `thm:mean-variance-continuous`, whose `core` list now names it.
+`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. Blueprint:
+`thm:mean-variance-continuous`, which was a frontier node.
 
 In the Black-Scholes market with continuous Brownian paths, `S₀ ≠ 0`, `σ ≠ 0`, `θ = (m - r) / σ ≠ 0`
 and a horizon `T > 0`, among the self-financing strategies from `x` whose amount in the stock is
@@ -928,8 +928,8 @@ One `full` entry, `mf-ho-lee-futures-forward-convexity`, in
 [HoLeeFuturesForward.lean](../MathFinLib/Models/Rates/HoLeeFuturesForward.lean). In the Ho–Lee model
 `HJM.hoLee` the continuously compounded rate over `[T₁, T₂]` is, on every path, today's forward rate
 plus `½σ²T₁T₂ + σ(B_{T₁} − B_0)` (`hoLee_termRate_eq`), so its mean exceeds the forward rate by
-`½σ²T₁T₂` (`hoLee_integral_termRate_sub_forward`). The node `thm:futures-forward-convexity` is not
-tagged yet and stays on the frontier. `halfYearRate_convexity` in the application
+`½σ²T₁T₂` (`hoLee_integral_termRate_sub_forward`). Blueprint: `thm:futures-forward-convexity`, which
+was a frontier node. `halfYearRate_convexity` in the application
 `HJMBondFinancing.lean` evaluates the adjustment at 0.25 basis points for the continuously
 compounded six-month rate six months ahead at volatility `0.01`.
 

@@ -621,6 +621,17 @@ import MathFinLib.Risk.SystemicRiskSets
 import MathFinLib.Risk.LambdaValueAtRisk
 import MathFinLib.Probability.Brownian.BassMartingale
 import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability
+import MathFinLib.Markets.Execution.PermanentImpact
+import MathFinLib.Models.Jumps.MertonPIDE
+import MathFinLib.Models.BlackScholes.FloatingLookbackPrice
+import MathFinLib.Models.Rates.AffineShortRate
+import MathFinLib.Choice.Portfolio.ContinuousMeanVariance
+import MathFinLib.Models.Rates.HoLeeFuturesForward
+import MathFinLib.Insurance.ChainLadderError
+import MathFinLib.Models.BlackScholes.ShoutFloorValue
+import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging
+import MathFinLib.Probability.Martingales.Semimartingale.PathSignature
+import MathFinLib.Models.Rates.HJMShortRate
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -4318,7 +4329,8 @@ attribute [blueprint "thm:futures-basis-convergence"
   increasing exactly when $r > \delta$ (`fxForward_strictMono_iff`), and the spot-minus-forward
   basis $S - F(T)$ vanishes at $T = 0$ and tends to $0$ as $T \to 0^+$
   (`fxForward_basis_tendsto_zero`). The curve is the deterministic-rate forward; futures agree
-  with it only under deterministic rates (`thm:futures-forward-convexity` is the gap). -/)]
+  with it only under deterministic rates
+  (`thm:futures-forward-convexity` gives the gap in Ho–Lee). -/)]
   MathFinLib.fxForward_contango_iff
 
 attribute [blueprint "thm:key-rate-duration"
@@ -4548,8 +4560,8 @@ attribute [blueprint "thm:affine-bond-pde"
   $A' = -\kappa\theta B + \tfrac12\alpha B^2$ and $B' = 1 - \kappa B - \tfrac12\beta B^2$ at
   $\tau$, then $u(\tau, r) = \exp(A(\tau) - B(\tau)r)$ satisfies $-\partial_\tau u +
   \kappa(\theta - r)\partial_r u + \tfrac12(\alpha + \beta r)\partial_r^2 u - ru = 0$ at
-  $(\tau, r)$. That the Riccati system characterises the bond price (Duffie--Kan) is not
-  proved. -/)]
+  $(\tau, r)$. The bond price as a conditional
+  expectation is `thm:affine-term-structure`. -/)]
   MathFinLib.affineBondPrice_solves_pde
 
 attribute [blueprint "thm:cir-bond-loadings"
@@ -5462,8 +5474,8 @@ attribute [blueprint "thm:mack-chain-ladder"
   $N$, of the prediction $m\mapsto(\prod_{m\le k<N}f_k)\,C_m$ of the ultimate $C_N$; this
   prediction is $\mathbb E[C_N\mid\mathcal F_m]$, and the claims development result from $m$ to
   $m+1$ has conditional mean zero. The chain-ladder completion of a triangle is this prediction
-  with the selected factors $\hat f_j$ in place of $f_j$; their unbiasedness and the standard error
-  of the reserve are not covered. -/)]
+  with the selected factors $\hat f_j$ in place of $f_j$; their unbiasedness and the error of
+  the reserve are `thm:mack-reserve-error`. -/)]
   MathFinLib.IsMackRow.isEMM_chainPrediction
 
 attribute [blueprint "def:chain-ladder-prediction"
@@ -9976,3 +9988,122 @@ attribute [blueprint "thm:rough-heston-novikov-stock"
   variance makes the carry-adjusted stock a martingale on the horizon. This does not assert
   existence of the state or unconditional martingality. -/)]
   MathFinLib.Heston.IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
+
+attribute [blueprint "thm:permanent-impact-linear"
+  (title := "Without price manipulation permanent impact is linear (Huberman–Stanzl)")
+  (statement := /-- Let trading at the rate $v$ move the price permanently at the rate $f(v)$, so that a
+  schedule costs $\int_0^T v_t \int_0^t f(v_s)\,ds\,dt$ above the unaffected price. On a horizon
+  $T > 0$, no piecewise constant round trip ($\int_0^T v = 0$) has negative cost if and only if
+  $f(v) = \kappa v$ for some real $\kappa$, of either sign. No regularity of $f$ is assumed. A block
+  schedule under linear impact costs what its trades cost under the constant propagator
+  (`permanentImpactCost_linear_eq_impactCost`). There is no temporary impact. -/)]
+  MathFinLib.noPermanentImpactManipulation_iff
+
+attribute [blueprint "thm:merton-pide"
+  (title := "The Merton call price solves its integro-differential equation")
+  (statement := /-- Before maturity the Merton call price, for a Gaussian log-jump law $\nu$, jump rate
+  $\Lambda$ and $k = \int (e^y - 1)\,\nu(dy) > -1$, satisfies
+  $\partial_t V + \tfrac12\sigma^2 S^2 \partial_{SS} V + (r - \Lambda k) S\,\partial_S V - rV
+  + \Lambda \int (V(t, S e^y) - V(t, S))\,\nu(dy) = 0$ for $S, K, \sigma > 0$. The Poisson mixture
+  of Black–Scholes prices is differentiated term by term. The equation is not derived from the
+  martingale property of the discounted price, and uniqueness of its solution is not covered. -/)]
+  MathFinLib.mertonCallPrice_satisfies_pide
+
+attribute [blueprint "thm:barrier-lookback-closed-forms"
+  (title := "The floating-strike lookback call in closed form")
+  (statement := /-- In the Black–Scholes market with rate $r \ne 0$ and no dividend, the claim paying the
+  terminal price less the running minimum, continuously monitored, has the Goldman–Sosin–Gatto
+  closed form as its price under every pricing measure up to a horizon at or after the maturity
+  $T > 0$, when the lowest price so far is $0 < m \le S$ and $\sigma > 0$. The mean of the running
+  minimum comes from its law under drift. The version with a dividend yield $q \ne r$ is
+  `price_exDividend_floatingLookbackCall_of_isPricingMeasure`. Zero carry, the put and the
+  fixed-strike claims are not covered. -/)]
+  MathFinLib.Contracts.BlackScholes.price_floatingLookbackCall_of_isPricingMeasure
+
+attribute [blueprint "thm:affine-term-structure"
+  (title := "Affine term structure: bond prices as expectations")
+  (statement := /-- Let $dr = (b_0(t) + b_1 r)\,dt + \sum_j \sigma_j\,dW^j$ with
+  $\sum_j \sigma_j^2 = a_0(t) + a_1 r_t$ on $[0,T]$, for $b_0, a_0$ continuous, and let $A, B$ solve
+  $A' = b_0 B - \tfrac12 a_0 B^2$, $B' = -1 - b_1 B + \tfrac12 a_1 B^2$ with $A(T) = B(T) = 0$. If
+  an integrable variable dominates $\exp(A(t) - B(t) r_t - \int_0^t r)$ over $t \le T$, the
+  zero-coupon bond price $E[\exp(-\int_t^T r_s\,ds) \mid \mathcal F_t]$ is
+  $\exp(A(t) - B(t) r_t)$. A nonnegative rate with $B \ge 0$ needs no domination
+  (`condExp_discount_of_nonneg`), and without it the discounted exponential is still a local
+  martingale (`exists_isLocalMartingale`). The solutions of the rate equation and of the Riccati
+  system are given, not constructed. -/)]
+  MathFinLib.AffineShortRate.IsSolution.bondPrice_eq
+
+attribute [blueprint "thm:mean-variance-continuous"
+  (title := "Continuous-time mean-variance selection (Zhou–Li)")
+  (statement := /-- In the Black–Scholes market with $\theta = (m - r)/\sigma \ne 0$ and $T > 0$, among the
+  square-integrable self-financing strategies from $x$ whose expected terminal wealth is $z$, the
+  least variance is $(z - xe^{rT})^2/(e^{\theta^2 T} - 1)$. It is attained by holding the amount
+  $-(\theta/\sigma)(X_t - g e^{-r(T-t)})$ in the stock, with
+  $g = (z - xe^{(r-\theta^2)T})/(1 - e^{-\theta^2 T})$ (`exists_feedback_strategy`). Wealth may
+  become negative. -/)]
+  MathFinLib.ContinuousMeanVariance.isLeast_variance
+
+attribute [blueprint "thm:futures-forward-convexity"
+  (title := "Futures–forward convexity adjustment for a term rate")
+  (statement := /-- In the Ho–Lee model with volatility $\sigma$, the mean under the pricing measure of the
+  continuously compounded rate over $[T_1, T_2]$, fixed at $T_1$, exceeds today's forward rate for
+  the period by $\tfrac12\sigma^2 T_1 T_2$. Reading that mean as the futures rate is the textbook
+  identification; the futures contract and its daily margining are not modelled. -/)]
+  MathFinLib.HJM.hoLee_integral_termRate_sub_forward
+
+attribute [blueprint "thm:mack-reserve-error"
+  (title := "The error of the chain-ladder reserve (Mack)")
+  (statement := /-- For a triangle of independent accident years in Mack's model with
+  $\operatorname{Var}(C_{i,j+1} \mid C_{i0}, \dots, C_{ij}) = \alpha_j^2 C_{ij}$, the mean squared
+  error of the chain-ladder ultimates of a finite set $s$ of accident years, given the observed
+  triangle, is $\sum_{i \in s} \operatorname{Var}(C_{in} \mid \mathcal D)
+  + \big(\sum_{i \in s} C_{i,n-i} (\prod_j \hat f_j - \prod_j f_j)\big)^2$, products over
+  $n - i \le j < n$, with the process variances in closed form (`condVar_sum_ultimate`). The
+  estimated factors are unbiased (`condExp_chainFactor`), the estimator of $\alpha_j^2$ is unbiased
+  (`condExp_chainVarianceFactor`), and $\operatorname{Var}(\hat f_j \mid \mathcal B_j)
+  = \alpha_j^2 / S_j$ when $1/S_j$ is integrable (`condVar_chainFactor`). The second term is the
+  true squared estimation error, which depends on the unknown factors; nothing is claimed about
+  Mack's estimator of it. -/)]
+  MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq
+
+attribute [blueprint "thm:shout-floor-value"
+  (title := "The shout floor is the at-the-money put when $r \le q$")
+  (statement := /-- In the Black–Scholes market with dividend yield $q \ge r$, the American price of the
+  right to receive $S_\theta P(T - \theta)$ at a stopping time $\theta \le T$ of the holder's
+  choosing, with $P$ the at-the-money put per unit of spot, is $S\,P(T)$ under every pricing measure
+  up to $T$, and shouting at once attains it (`integral_exerciseValue_shoutFloor_zero`). At a fixed
+  date $t$ the amount $S_t P(T - t)$ is the market price of the put struck at $S_t$
+  (`priceAt_spotStruckPut`). The case $r > q$ is not covered. -/)]
+  MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise
+
+attribute [blueprint "thm:brownian-superreplication-duality"
+  (title := "One superhedging duality for the Brownian market")
+  (statement := /-- Let the market information be that of a continuous Brownian motion, let the deflated
+  price be a continuous version of $X_0 + \int \sigma\,dB$ with $\sigma$ square integrable and
+  nonzero almost everywhere, and let a claim, in units of the numéraire, be bounded and known at
+  $T$. Its superreplication price over square-integrable Itô integrands is the least capital from
+  which admissible limits of trades in the price cover it, and it is the mean of the claim under
+  every equivalent local martingale law. All these laws agree on the information at $T$
+  (`trim_eq_of_mem_localPricingLaws_of_pricePath`). -/)]
+  MathFinLib.Market.isLeast_superhedge_superReplicationPrice
+
+attribute [blueprint "def:path-signature"
+  (title := "The signature of an absolutely continuous path")
+  (statement := /-- The level $n$ of the signature of a path in $\mathbb R^\iota$ over $[a,b]$ is the sum over
+  words of length $n$ of its iterated integrals times the corresponding product in the tensor
+  algebra. For absolutely continuous paths it is multiplicative over adjacent intervals and over
+  concatenation of paths (Chen's identity, `signatureLevel_eq_sum_mul`,
+  `signatureLevel_pathConcat`), and the signature of a linear path is the tensor exponential of its
+  increment (`signatureLevel_linear`). Paths of bounded variation that are not absolutely continuous
+  are not covered. -/)]
+  MathFinLib.signatureLevel
+
+attribute [blueprint "thm:hjm-short-rate"
+  (title := "The short rate of an HJM model")
+  (statement := /-- In an HJM model over a Brownian motion with continuous paths, with the initial curve, the
+  drift and the volatility absolutely continuous in the maturity and their derivatives integrable, a
+  short rate $r_t = f(t,t)$ with almost surely continuous paths has the differential
+  $dr_t = (\partial_T f(t,t) + \alpha(t,t))\,dt + \sigma(t,t)\,dB_t$ on the horizon of the model.
+  Continuity of the short rate is a hypothesis, because the model fixes $f(t,T)$ only up to a null
+  set. Ho–Lee satisfies every hypothesis (`hoLee_hasItoDifferential_shortRate`). -/)]
+  MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate

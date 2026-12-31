@@ -573,8 +573,8 @@ theorem bondPrice_gaussRatePath (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 
     (htT : t ≤ T) :
     Contracts.bondPrice μ (natFiltration hBm) (Contracts.shortRateDiscount fun t ω ↦
         ∫ s in Ioc 0 t, gaussRatePath θ κ σ r₀ B s ω ∂timeMeasure) t T
-      =ᵐ[μ] fun ω ↦ HullWhite.bondFormula θ σ κ T t (gaussRatePath θ κ σ r₀ B t ω) := by
-  exact bondPrice_gaussRatePath_of_ne_zero (hB.isFilteredPreBrownian hBm) hBc hθ hκ.ne' σ r₀ htT
+      =ᵐ[μ] fun ω ↦ HullWhite.bondFormula θ σ κ T t (gaussRatePath θ κ σ r₀ B t ω) :=
+  bondPrice_gaussRatePath_of_ne_zero (hB.isFilteredPreBrownian hBm) hBc hθ hκ.ne' σ r₀ htT
 
 end Wiener
 

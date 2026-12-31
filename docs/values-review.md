@@ -5864,6 +5864,23 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
 2. Establish nonnegative weak square-root Volterra existence and identify the global complex
    transform before claiming a rough option price. [#1124]
 
+## 2026-12-31 — corpus 1691, modules 2093 — uniform moments for rough-variance cutoffs
+
+- **First principles and ingenuity.** Weight the convolution so its coefficient is at most
+  one half. The fixed-cutoff moment bound starts the comparison and disappears in the geometric
+  limit; the surviving constant comes from common linear growth. Pointwise finiteness of the
+  moments would not supply the hypothesis on a compact horizon.
+- **Coherence and economy.** Use the same Volterra kernel weight for this estimate and
+  uniqueness. The weighted drift and martingale estimate uses the existing BDG proof and the
+  actual diffusion witness. Time zero follows from the solution's initial-value theorem.
+- **Idiom and use.** The calibrated desk uses one Brownian driver for all positive cutoffs and
+  obtains one first-year fourth-moment bound. Its cutoff `1/16` still compares both errors to the
+  original Heston variance row on nonnegative states.
+- **Architecture and clarity.** The estimate is uniform over cutoffs and deterministic times,
+  not a moment of the path maximum. It does not give a time-increment bound or nonnegative paths.
+  For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
+  at `H = 1/4` by itself cannot establish that condition.
+
 ## 2026-12-31 — corpus 1691, modules 2093 — conditional product hedges and rough-variance cutoffs
 
 - **First principles and coherence.** The one-step dual uses a Borel representative relative to
@@ -5886,20 +5903,3 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   cutoff separately.
   Inward drift and zero current noise do not prove path positivity when past noise still
   contributes. Neither a weak limit nor an option price follows.
-
-## 2026-12-31 — corpus 1691, modules 2093 — uniform moments for rough-variance cutoffs
-
-- **First principles and ingenuity.** Weight the convolution so its coefficient is at most
-  one half. The fixed-cutoff moment bound starts the comparison and disappears in the geometric
-  limit; the surviving constant comes from common linear growth. Pointwise finiteness of the
-  moments would not supply the hypothesis on a compact horizon.
-- **Coherence and economy.** Use the same Volterra kernel weight for this estimate and
-  uniqueness. The weighted drift and martingale estimate uses the existing BDG proof and the
-  actual diffusion witness. Time zero follows from the solution's initial-value theorem.
-- **Idiom and use.** The calibrated desk uses one Brownian driver for all positive cutoffs and
-  obtains one first-year fourth-moment bound. Its cutoff `1/16` still compares both errors to the
-  original Heston variance row on nonnegative states.
-- **Architecture and clarity.** The estimate is uniform over cutoffs and deterministic times,
-  not a moment of the path maximum. It does not give a time-increment bound or nonnegative paths.
-  For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
-  at `H = 1/4` by itself cannot establish that condition.

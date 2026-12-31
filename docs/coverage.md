@@ -1025,6 +1025,27 @@ coupling, monotonicity), stability in the marginals for more than two dates, and
 The [worked example](../MathFinLibExamples/Applications/ForwardStartBounds.lean) bounds a
 forward-start call when only the calls of two dates are quoted.
 
+### The fractional kernel as a mixture of exponentials (2026-12-31)
+
+Two new `full` entries in benchmarks/stochastic_calculus.json, from
+[`VolterraExponentialMixture.lean`](../MathFinLib/Probability/Brownian/SDE/VolterraExponentialMixture.lean),
+for `0 < H < 1/2`, `K(t) = t^(H−1/2)/Γ(H+1/2)` and `X_t = ∫₀ᵗ K(t−s) dB_s`. The corpus goes from 1691
+to 1693 entries.
+
+- `sc-fractional-kernel-ou-mixture`: `K(t) = ∫ e^(−xt) μ(dx)` with
+  `μ(dx) = x^(−H−1/2) dx/(Γ(H+1/2)Γ(1/2−H))` (`integral_exp_mixingMeasure`), and at each time `X_t` is
+  the mixture of the Ornstein–Uhlenbeck factors `Y^x_t = ∫₀ᵗ e^(−x(t−s)) dB_s`, a Bochner integral in
+  `L²` (`integral_wienerIntegralLp_ouKernelLp`).
+- `sc-fractional-finite-ou-approximation`: the mean square error of a finite sum of factors is
+  `∫₀ᵗ (Σ cᵢ e^(−xᵢu) − K(u))² du` (`integral_sum_sub_sq`), and finite sums with positive rates and
+  nonnegative weights make it as small as desired, uniformly on `[0, T]` (`exists_sum_integral_sq_le`).
+
+The module also has the almost sure form of the mixture (`exists_ae_eq_integral_ouFactor`), the law of
+`X_t` (`hasLaw_wienerIntegralLp_fractionalKernelLp`) and the variance of a finite sum
+(`variance_sum_ouFactor`). Not proved: explicit rates and weights, a rate of
+convergence, a mixture that holds for all times on one almost sure set, and the convergence of a
+rough volatility model.
+
 ### Stochastic Volterra equations: the solution notion (2026-12-25)
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, from

@@ -33,7 +33,8 @@ It gives no rate of convergence and no explicit weights or rates.
 
 The process is given here at one time `t`, as a Wiener integral over `(0, t]`. As a solution with
 continuous paths of a stochastic Volterra equation it is in
-`Probability/Brownian/SDE/VolterraGaussian.lean`, with the kernel `t^(H - 1/2)`.
+`Probability/Brownian/SDE/VolterraGaussian.lean`, with the kernel `t^(H - 1/2)` and a constant
+volatility, here `1 / Γ(H + 1/2)`.
 
 ## Main definitions
 
@@ -138,7 +139,7 @@ theorem integral_exp_mixingMeasure {H t : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (h
 /-! ### The kernels as `L²` integrands -/
 
 /-- The integral over `(0, t]` of a function of `t - s`. -/
-private lemma setIntegral_comp_sub (t : ℝ≥0) (f : ℝ → ℝ) :
+lemma setIntegral_comp_sub (t : ℝ≥0) (f : ℝ → ℝ) :
     ∫ s in Ioc (0 : ℝ) t, f (t - s) = ∫ u in Ioc (0 : ℝ) t, f u := by
   rw [← intervalIntegral.integral_of_le t.coe_nonneg,
     ← intervalIntegral.integral_of_le t.coe_nonneg, intervalIntegral.integral_comp_sub_left]

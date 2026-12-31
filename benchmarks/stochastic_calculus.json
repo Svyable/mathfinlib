@@ -2009,6 +2009,56 @@
       }
     },
     {
+      "id": "sc-fractional-kernel-ou-mixture",
+      "name": "The Riemann-Liouville Process as a Mixture of Ornstein-Uhlenbeck Factors",
+      "description": "Let 0 < H < 1/2 and let μ be the measure x^(-H - 1/2) dx / (Γ(H + 1/2) Γ(1/2 - H)) on x > 0. The fractional kernel K(t) = t^(H - 1/2) / Γ(H + 1/2) is the mixture ∫ e^(-xt) μ(dx) for every t > 0. Let B be a Brownian motion. At each time t the Riemann-Liouville variable ∫₀ᵗ K(t - s) dB_s is the mixture ∫ Y^x_t μ(dx) of the Ornstein-Uhlenbeck factors Y^x_t = ∫₀ᵗ e^(-x(t - s)) dB_s, as a Bochner integral in L².",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FractionalKernel\nopen MathFinLib.WienerIntegralL2 (wienerIntegralLp)\nopen scoped NNReal\n\ntheorem fractional_kernel_ou_mixture {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)\n    (hH2 : H < 1 / 2) :\n    (∀ t : ℝ, 0 < t → t ^ (H - 1 / 2) / Real.Gamma (H + 1 / 2)\n      = ∫ x, Real.exp (-(x * t)) ∂mixingMeasure H) ∧\n    ∀ t : ℝ≥0, wienerIntegralLp B hB t (fractionalKernelLp hH t)\n      = ∫ x, wienerIntegralLp B hB t (ouKernelLp x t) ∂mixingMeasure H :=\n  ⟨fun _ ht ↦ (integral_exp_mixingMeasure hH hH2 ht).symm,\n    fun t ↦ (integral_wienerIntegralLp_ouKernelLp hB hH hH2 t).symm⟩\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber and El Euch, Multifactor approximation of rough volatility models, equation (1.3) and Section 3.1",
+        "citations": [
+          {
+            "key": "AbiJaberElEuch2019",
+            "locator": "equation (1.3) and Section 3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, from integral_exp_mixingMeasure and integral_wienerIntegralLp_ouKernelLp (MathFinLib/Probability/Brownian/SDE/VolterraExponentialMixture.lean). The measure μ is infinite; the stochastic Fubini theorem applies because the L² norms of the factors are integrable against it. The almost sure form, with jointly measurable versions of the factors, is exists_ae_eq_integral_ouFactor in the same module. LIMITS: one time t at a time; the processes are Wiener integrals with a deterministic kernel, not the solutions of the state-dependent equation that the source represents; H = 1/2 is excluded because Γ(1/2 - H) has a pole there.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-fractional-finite-ou-approximation",
+      "name": "Finitely Many Ornstein-Uhlenbeck Factors Approximate the Riemann-Liouville Process",
+      "description": "Let 0 < H < 1/2, K(t) = t^(H - 1/2) / Γ(H + 1/2), B a Brownian motion, X_t = ∫₀ᵗ K(t - s) dB_s and Y^x_t = ∫₀ᵗ e^(-x(t - s)) dB_s. For every finite set of rates x with real weights c_x, the mean square error E (Σ c_x Y^x_t - X_t)² is ∫₀ᵗ (Σ c_x e^(-xu) - K(u))² du. For every horizon T and every ε > 0 there are finitely many positive rates and nonnegative weights for which this error is at most ε at every time t ≤ T.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FractionalKernel\nopen MathFinLib.WienerIntegralL2 (wienerIntegralLp)\nopen scoped NNReal\n\ntheorem fractional_finite_ou_approximation {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)\n    (hH2 : H < 1 / 2) :\n    (∀ (s : Finset ℝ) (c : ℝ → ℝ) (t : ℝ≥0),\n      ∫ ω, (∑ x ∈ s, c x * wienerIntegralLp B hB t (ouKernelLp x t) ω\n          - wienerIntegralLp B hB t (fractionalKernelLp hH t) ω) ^ 2 ∂μ\n        = ∫ u in Set.Ioc (0 : ℝ) t, (∑ x ∈ s, c x * Real.exp (-(x * u))\n          - u ^ (H - 1 / 2) / Real.Gamma (H + 1 / 2)) ^ 2) ∧\n    ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε →\n      ∃ (s : Finset ℝ) (c : ℝ → ℝ), (∀ x ∈ s, 0 < x ∧ 0 ≤ c x) ∧ ∀ t ≤ T,\n        ∫ ω, (∑ x ∈ s, c x * wienerIntegralLp B hB t (ouKernelLp x t) ω\n          - wienerIntegralLp B hB t (fractionalKernelLp hH t) ω) ^ 2 ∂μ ≤ ε :=\n  ⟨fun s c t ↦ integral_sum_sub_sq hB hH s c (fun x ↦ x) t,\n    fun T _ hε ↦ exists_sum_integral_sq_le hB hH hH2 T hε⟩\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber and El Euch, Multifactor approximation of rough volatility models, Section 3.2 and Proposition 3.3",
+        "citations": [
+          {
+            "key": "AbiJaberElEuch2019",
+            "locator": "Section 3.2 and Proposition 3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, from integral_sum_sub_sq and exists_sum_integral_sq_le (MathFinLib/Probability/Brownian/SDE/VolterraExponentialMixture.lean). The approximation comes from simple functions that converge to a Bochner integral in L²((0, T]). LIMITS: the rates and weights are shown to exist and are not given; the source has explicit ones, with a rate of convergence, which are not proved here. The error is a mean square at each time, uniform in t ≤ T, not the mean square of the supremum of the path. The processes are Wiener integrals with a deterministic kernel; convergence of the rough volatility model itself is not proved.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-volterra-pathwise-lipschitz",
       "name": "A Volterra Equation with an Integrable Kernel and a Lipschitz Drift Driven by a Path",
       "description": "Let k be a measurable kernel on [0, ∞) integrable on every bounded interval, which may be singular at 0, let g(s, x) be continuous and, on each [0, R], Lipschitz in x uniformly in s ≤ R, and let p be an adapted process with continuous paths, for instance a noise added to the equation. Then x_t = p_t + ∫₀ᵗ k(t - s) g(s, x_s) ds has an adapted solution with continuous paths that solves it on every path, and on each path any continuous solution is equal to it.",

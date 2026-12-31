@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2955 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2560,6 +2560,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.ForwardSmile.tendsto_dupireRatio_sqrt_slope_nhdsGT_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ForwardSmile.tendsto_dupireRatio_sqrt_slope_nhdsGT_zero
+
+/-- info: 'MathFinLib.FractionalKernel.exists_sum_integral_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.exists_sum_integral_sq_le
+
+/-- info: 'MathFinLib.FractionalKernel.integral_exp_mixingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.integral_exp_mixingMeasure
+
+/-- info: 'MathFinLib.FractionalKernel.integral_sum_sub_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.integral_sum_sub_sq
+
+/-- info: 'MathFinLib.FractionalKernel.integral_wienerIntegralLp_ouKernelLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.integral_wienerIntegralLp_ouKernelLp
 
 /-- info: 'MathFinLib.Funding.tendsto_fundedUnitRoll' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
 
@@ -23,6 +25,9 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
   plus the conversion of a real integral of a nonnegative function into an `ENNReal`
   lintegral), with equality exactly when `Λ` is a.s. its own mean (`exp` is strictly convex).
 
+  `exp_jensen_lintegral` states the same for any measurable `Λ : α → ℝ≥0∞`, with no
+  integrability hypothesis: the exponential is `EReal.exp (-Λ)`, which is `0` at `Λ = ∞`.
+
 * **The running integral.** For a family `h : ℝ → α → ℝ` of nonnegative functions, the
   pathwise integral `ω ↦ ∫ s in (0)..T, h s ω` is nonnegative;
   for a jointly measurable family it is measurable (`runningIntegral_measurable`) and — under
@@ -32,7 +37,7 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
 
 ## Main definitions
 
-The module adds no definition; its four results are an inequality with its equality case and
+The module adds no definition; its results are inequalities with their equality cases and
 identifications.
 
 ## Main results
@@ -43,6 +48,8 @@ All declarations live in the namespace `MathFinLib.MixingJensen`.
   a measurable nonnegative random variable is integrable (bounded by 1).
 * `exp_jensen_of_nonneg`: the Jensen inequality for `exp ∘ (−·)` in `ENNReal` form, with its
   equality case (equality iff the random variable is a.s. its own mean).
+* `exp_jensen_lintegral`: the Jensen inequality for `EReal.exp ∘ (−·)` on `ℝ≥0∞`-valued
+  random variables, with its equality case; the mean may be infinite.
 * `runningIntegral_measurable`: the pathwise running integral of a jointly
   measurable family is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
   the outcome space at a horizon `T ≥ 0`, with interval-integrable paths and an integrable
@@ -117,6 +124,39 @@ theorem exp_jensen_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure
         = ∫⁻ ω, ENNReal.ofReal (rexp (-(∫ ω' : Ω, Λ ω' ∂μ))) ∂μ :=
       lintegral_congr_ae (hconst.mono fun ω hω ↦ by dsimp only; rw [hω])
     rw [hae, lintegral_const, IsProbabilityMeasure.measure_univ, mul_one]
+
+/-- **Jensen's inequality for the exponential of an extended nonnegative random variable**: under
+a probability measure, for a measurable `Λ : Ω → ℝ≥0∞`,
+`EReal.exp (-∫⁻ Λ) ≤ ∫⁻ EReal.exp (-Λ)`, with equality exactly when `Λ` is almost surely its own
+mean. `EReal.exp` is `0` at `-∞`: an infinite mean makes the left side `0`, and equality then says
+that `Λ = ∞` almost surely. -/
+theorem exp_jensen_lintegral {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {Λ : Ω → ℝ≥0∞} (hmeas : Measurable Λ) :
+    EReal.exp (-((∫⁻ ω, Λ ω ∂μ : ℝ≥0∞) : EReal)) ≤ ∫⁻ ω, EReal.exp (-(Λ ω : EReal)) ∂μ ∧
+      (EReal.exp (-((∫⁻ ω, Λ ω ∂μ : ℝ≥0∞) : EReal)) = ∫⁻ ω, EReal.exp (-(Λ ω : EReal)) ∂μ ↔
+        ∀ᵐ ω ∂μ, Λ ω = ∫⁻ ω', Λ ω' ∂μ) := by
+  by_cases htop : ∫⁻ ω, Λ ω ∂μ = ∞
+  · have hexp : Measurable fun ω ↦ EReal.exp (-(Λ ω : EReal)) :=
+      (ENNReal.continuous_exp.comp
+        (continuous_neg.comp continuous_coe_ennreal_ereal)).measurable.comp hmeas
+    simp only [htop, EReal.coe_ennreal_top, EReal.neg_top, EReal.exp_bot, zero_le, true_and]
+    rw [eq_comm, lintegral_eq_zero_iff hexp]
+    refine Filter.eventually_congr (ae_of_all _ fun ω ↦ ?_)
+    simp [EReal.neg_eq_bot_iff]
+  have hfin : ∀ᵐ ω ∂μ, Λ ω < ∞ := ae_lt_top hmeas htop
+  have hval : ∀ x : ℝ≥0∞, x ≠ ∞ →
+      EReal.exp (-(x : EReal)) = ENNReal.ofReal (rexp (-x.toReal)) := fun x hx ↦ by
+    rw [← EReal.coe_ennreal_toReal hx, ← EReal.coe_neg, EReal.exp_coe]
+  have hmean : ∫ ω, (Λ ω).toReal ∂μ = (∫⁻ ω, Λ ω ∂μ).toReal :=
+    integral_toReal hmeas.aemeasurable hfin
+  have hR : ∫⁻ ω, EReal.exp (-(Λ ω : EReal)) ∂μ
+      = ∫⁻ ω, ENNReal.ofReal (rexp (-(Λ ω).toReal)) ∂μ :=
+    lintegral_congr_ae (hfin.mono fun ω hω ↦ hval _ hω.ne)
+  rw [hval _ htop, hR, ← hmean]
+  obtain ⟨hle, hiff⟩ := exp_jensen_of_nonneg hmeas.ennreal_toReal
+    (fun _ ↦ ENNReal.toReal_nonneg) (integrable_toReal_of_lintegral_ne_top hmeas.aemeasurable htop)
+  refine ⟨hle, hiff.trans (Filter.eventually_congr (hfin.mono fun ω hω ↦ ?_))⟩
+  rw [hmean, ENNReal.toReal_eq_toReal_iff' hω.ne htop]
 
 /-! ### The running integral of a nonnegative family -/
 

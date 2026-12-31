@@ -5318,6 +5318,15 @@ The supporting lemmas are `integral_Ioi_mul_rpow_neg_two_le`
 `StripTail.tendsto_const_sub_log`. Not proved: that `1 + d₀` is the mass a terminal law holds at
 strike zero, and `c/2` half its density there, when `C` prices a law; White's eq. 17.
 
+### Mixed-survival Jensen with an integrated intensity in `[0, ∞]` (2026-12-31)
+
+The entry `mf-mixed-hazard-jensen` now states the integrated intensity as
+`∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)` and assumes no integrability
+(`cox_mixingSurvival_ge_expNeg_meanLIntegral`, `cox_mixingSurvival_gt_or_lintegralConst`,
+`cox_mixedSurvival_ge_expNeg_meanLIntegral`, on `MixingJensen.exp_jensen_lintegral`; Tonelli moves
+the mean inside the time integral). The three integrable statements below follow from these.
+Corpus counts are unchanged.
+
 ### Jensen's inequality for the mixed survival (2026-11-28)
 
 One `full` entry, `mf-mixed-hazard-jensen` (`MathFinLib/Models/Credit/MixedHazardJensen.lean`, with

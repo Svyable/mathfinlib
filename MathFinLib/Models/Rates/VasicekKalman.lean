@@ -65,14 +65,14 @@ open scoped NNReal
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **The Vasicek yield is affine in the short rate**, for `κ > 0`. The yield `-log P(τ, r) / τ` of
-the market price `P(τ, r)` of one unit paid after `τ ≥ 0`, when the short rate is `r`, is
+the market price `P(τ, r)` of one unit paid after `τ > 0`, when the short rate is `r`, is
 `-log A(τ) / τ` plus `r` times the loading `(1 - e^{-κτ})/(κτ)`. -/
 theorem neg_log_vasicekBondPrice_div {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {ν : Measure Ω'}
     [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ} (hW : IsPreBrownianReal W ν)
-    (hWm : ∀ s, Measurable (W s)) (θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {τ : ℝ} (hτ : 0 ≤ τ) (r : ℝ) :
+    (hWm : ∀ s, Measurable (W s)) (θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
     -Real.log (vasicekBondPrice hW hWm θ σ hκ τ r) / τ = -Real.log (vasicekBondA θ σ κ τ) / τ
       + (1 - Real.exp (-(κ * τ))) / (κ * τ) * r := by
-  rw [vasicekBondPrice_eq_formula hW hWm θ σ hκ hτ, vasicekBondFormula,
+  rw [vasicekBondPrice_eq_formula hW hWm θ σ hκ hτ.le, vasicekBondFormula,
     Real.log_mul (by rw [vasicekBondA]; positivity) (Real.exp_ne_zero _), Real.log_exp,
     vasicekBondB, ← div_div]
   ring
@@ -166,9 +166,9 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
     ReflectedOU.covariance_expWienerIntegral hB hBm hBc hκ, min_eq_left (by exact_mod_cast h1),
     min_eq_left (by exact_mod_cast h2), sub_self, mul_zero]
 
-/-- For `κ > 0` the noise of a step is normal, centred, with the variance of the short rate after a
-time `Δ`: by `gaussRatePath_succ_mul` it is what the law of the rate at `(k+1)Δ` has beyond that at
-`kΔ`. -/
+/-- For `κ > 0` and a Brownian motion `B` with continuous paths, the noise of a step is normal,
+centred, with the variance of the short rate after a time `Δ`: by `gaussRatePath_succ_mul` it is
+what the law of the rate at `(k+1)Δ` has beyond that at `kΔ`. -/
 theorem hasLaw_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ≥0) (k : ℕ) :
     HasLaw (vasicekStepNoise κ σ B Δ k) (gaussianReal 0 (vasicekSDEVariance σ κ Δ).toNNReal) μ := by
   have hG := isGaussianProcess_expWienerIntegral hB hBm hBc κ σ
@@ -267,7 +267,7 @@ theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → 
   · congr 1
     ext i
     simp [vasicekYieldModel, mulVec, dotProduct,
-      neg_log_vasicekBondPrice_div hW hWm θ' σ hκ (hτ i).le]
+      neg_log_vasicekBondPrice_div hW hWm θ' σ hκ (hτ i)]
   · have h := HasLaw.toLp_unique (ι := Unit) (μ := μ) (X := fun _ ↦ r₀) (m := r₀) (q := 0)
       ⟨by fun_prop, by simp⟩
     simp only [hr0]

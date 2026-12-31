@@ -25,7 +25,7 @@ market price of risk, `θ ≠ 0`. The answer (Zhou and Li) is
 
 `min Var X_T = (z - x e^{rT})² / (e^{θ² T} - 1)`,
 
-and it is attained by a strategy that holds the amount `-(θ / σ) (X_t - g e^{-r (T - t)})` in the stock,
+attained by a strategy that holds the amount `-(θ / σ) (X_t - g e^{-r (T - t)})` in the stock,
 where `g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`: the position is `(m - r) / σ²` times the
 amount by which the wealth is below the discounted target `g e^{-r (T - t)}`.
 

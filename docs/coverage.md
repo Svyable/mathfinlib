@@ -723,19 +723,22 @@ One new `full` entry, `sc-path-signature` (`benchmarks/stochastic_calculus.json`
 1692 entries, and from 1654 to 1655 `full` ones.
 
 `iteratedIntegral` is the coordinate of the signature at a word, and `signatureLevel` collects the
-words of length `n` in the tensor algebra. For paths with absolutely continuous coordinates, Chen's
-identity holds over adjacent intervals (`signatureLevel_eq_sum_mul`) and for the concatenation of two
-paths (`signatureLevel_pathConcat`), and also word by word (`iteratedIntegral_pathConcat`). The
-signature of a linear path is the tensor exponential of its increment, level by level
-(`signatureLevel_linear`). The coordinates of the signature, as functions of the end of the interval,
-have covariation zero along grids whose steps tend to `0` (`hasCovariationAlong_iteratedIntegral`).
-The covariation is what enters the term of second order in Föllmer's formula. A continuous function
-with an integrable derivative off a countable set is absolutely continuous
-(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`). Piecewise `C¹` paths are the standard
-case.
+words of length `n` in the tensor algebra. For paths with finitely many absolutely continuous
+coordinates, Chen's identity holds over adjacent intervals (`signatureLevel_eq_sum_mul`) and for the
+concatenation of two paths over `[a, b]` and `[b, c]`, `a ≤ b ≤ c` (`signatureLevel_pathConcat`),
+and also word by word (`iteratedIntegral_pathConcat`). The signature of a linear path is the tensor
+exponential of its increment, level by level (`signatureLevel_linear`). The coordinates of the
+signature, as functions of the end of the interval, have covariation zero along grids whose steps
+tend to `0` (`hasCovariationAlong_iteratedIntegral`). The covariation is what enters the term of
+second order in Föllmer's formula. A continuous function with an integrable derivative off a
+countable set is absolutely continuous
+(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`). Piecewise `C¹` paths are the
+standard case.
 
-Not proved: the signature of a path of bounded variation that is not absolutely continuous, the
-Stratonovich signature of Brownian motion, the shuffle product and the uniqueness of the signature.
+Not proved: the equality of `iteratedIntegral`, which iterates one-dimensional integrals, with the
+integral over the simplex; the signature of a path of bounded variation that is not absolutely
+continuous; the Stratonovich signature of Brownian motion; the shuffle product; and the uniqueness
+of the signature.
 
 Worked example: [LeadLagGain](../MathFinLibExamples/Applications/LeadLagGain.lean).
 

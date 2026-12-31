@@ -2372,6 +2372,34 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-040, whose pinned statement is Catedra/MF_OP_040/Challenge.lean. Lives in MathFinLib/Models/Jumps/RealizedVarianceOrder.lean, on the library's Poisson processes (IsPoissonProcess): X_t = a N_t − (e^a − 1) t / 2 with N of rate 1/2, a > 0 small depending on n, and f the call with strike n a² / 5. Each squared increment is at least a² / 5, so the call on realized variance is always exercised, while the call on a² N_n keeps the value of expiring worthless on N_n = 0. That X is a Lévy process is isCadlag_poissonLogPrice, indep_increment_poissonLogPrice and map_increment_poissonLogPrice. The quadratic variation is identified as the limit in probability along equal partitions (tendstoInMeasure_sum_sq_increment_poissonLogPrice). In the market with the price e^X the reference measure is a pricing measure (isPricingMeasure_poissonMarket). LIMITS: the jumps have one sign, the jump size shrinks as n grows, and the partition has periods of length one. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-merton-pide",
+      "name": "The Merton Call Price Solves Its Integro-Differential Equation",
+      "description": "In Merton's jump-diffusion with jump rate Λ ≥ 0, Gaussian log-jump law ν = N(log(1 + k) − δ²/2, δ²), k > −1, and volatility σ > 0, let V(t, S) be the price at t of the call with strike K > 0 and expiry T. Then k = ∫(e^y − 1)ν(dy), and at every t < T and S > 0 the price is differentiable in t and twice differentiable in S, the change V(t, Se^y) − V(t, S) is ν-integrable, and ∂_tV + ½σ²S²∂_SSV + (r − Λk)S∂_SV − rV + Λ∫(V(t, Se^y) − V(t, S))ν(dy) = 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.MertonPIDE\n\nopen MeasureTheory ProbabilityTheory MathFinLib Real\nopen scoped NNReal\n\ntheorem merton_pide_thm {S K r σ T k δ t : ℝ} {Λ : ℝ≥0} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hk : -1 < k) (ht : t < T) (V : ℝ → ℝ → ℝ)\n    (hV : V = fun u s ↦ mertonCallPrice s K r σ (T - u) k δ (Λ * (T - u).toNNReal)) :\n    ∫ y, (rexp y - 1) ∂mertonLogJumpLaw k δ = k ∧ ∃ Vt VS VSS : ℝ,\n      HasDerivAt (fun u ↦ V u S) Vt t ∧\n      HasDerivAt (V t) VS S ∧\n      HasDerivAt (deriv (V t)) VSS S ∧\n      Integrable (fun y ↦ V t (S * rexp y) - V t S) (mertonLogJumpLaw k δ) ∧\n      Vt + 1 / 2 * σ ^ 2 * S ^ 2 * VSS + (r - Λ * k) * S * VS - r * V t S\n        + Λ * ∫ y, (V t (S * rexp y) - V t S) ∂mertonLogJumpLaw k δ = 0 := by\n  subst hV\n  exact mertonCallPrice_satisfies_pide hS hK hσ hk ht\n"
+      },
+      "metadata": {
+        "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144; equation as given in Abedi (2026), equation (71), who attributes it to Merton",
+        "citations": [
+          {
+            "key": "Merton1976"
+          },
+          {
+            "key": "Abedi2026",
+            "locator": "equation (71)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The call with Gaussian log-jumps, before expiry. V(t, S) is the contract value in the one-date Merton market with maturity T − t and expected jump count Λ(T − t). The equation is proved from the Poisson series of Black–Scholes prices, differentiated term by term. Not proved: the equation for other payoffs or jump laws, its derivation from the martingale property of the discounted price, and uniqueness of the solution. Lives in MathFinLib/Models/Jumps/MertonPIDE.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

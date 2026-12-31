@@ -15403,6 +15403,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-merton-pide": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "build_hash": "f46b9ab7743772d6ea1acb19a0d1474d0cdfdd19e6781cca79fb7c089fe1e625",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "8877bde10bee96898345911b3ca9153e6d3203233d19a02467c76869ddc4cae7",
+      "date": "2026-12-31",
+      "dependencies": "2175b150d43637224683d7bc207669f82cdd39ec0b959aa8a0c86c29d5e043c2",
+      "elapsed_s": 6.579609705999985,
+      "id": "mf-merton-pide",
+      "input_hash": "536a3380ec938de8b5dcef488181225d314e1b1308b4002a11424e3770bafd9d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "8120916c70d2eab7e12d23ddb555f4332ac75728a8900888f241334841e41124",
+      "schema": 2,
+      "snippet": "98eb624e17d7cbf4d181b1e9a2c52f81831e4c95f23b1b2884cebcd785cf76bd",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "45b5fe42850364e6d10f274932533b6917a96c01",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-merton-spot-recombination": {
       "audit": {
         "anonymous": 0,

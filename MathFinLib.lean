@@ -1121,6 +1121,8 @@ public import MathFinLib.Models.Jumps.MertonGreeks
 -- Merton's strike derivatives: the digital series and the density series (Poisson mixtures of
 -- Black–Scholes digitals and of lognormal density formulas), and Merton's Breeden–Litzenberger
 public import MathFinLib.Models.Jumps.MertonStrikeGreeks
+-- The Merton call price solves its integro-differential equation, term by term
+public import MathFinLib.Models.Jumps.MertonPIDE
 -- Jump-diffusions with an arbitrary jump law: the mixing formula, the
 -- compound-Poisson compensator, and Merton's formula for a general jump law
 public import MathFinLib.Models.Jumps.JumpDiffusionMixing

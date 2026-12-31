@@ -822,6 +822,18 @@ Not proved: the statement for absolutely continuous strategies, temporary impact
 and impact that depends on the position. The blueprint node `thm:permanent-impact-linear` stays on
 the frontier with this entry in its core list.
 
+### The Merton integro-differential equation (2026-12-31)
+
+Entry `mf-merton-pide` (`benchmarks/jumps_and_variance_swaps.json`, status `full`), module
+`MathFinLib/Models/Jumps/MertonPIDE.lean`. The Merton call price solves the integro-differential
+equation at every date before expiry and every positive spot, for `K > 0`, `σ > 0` and `k > −1`
+(`mertonCallPrice_satisfies_pide`). The proof differentiates the Poisson series in the time to maturity
+(`hasDerivAt_mertonCallFormula_maturity`) and identifies the jump integral: the mean of the `n`-jump
+price over one more jump is the `(n + 1)`-jump price (`integral_mertonCallTerm_mul_exp`,
+`integral_mertonCallFormula_mul_exp`). Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the
+equation for other payoffs or jump laws, its derivation from the martingale property of the
+discounted price, and uniqueness of the solution.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in
@@ -1382,8 +1394,9 @@ a local martingale for every predictable, locally bounded volatility.
 
 Not proved: the formula for compensated small jumps, `∫ ∫ γ (dN − dt ν(dy))` with only `∫ γ² dν`
 finite, so that processes whose jumps have infinite variation are not covered; the formula for several
-such processes at once with their generator; and the pricing equation of a jump-diffusion
-([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+such processes at once with their generator; and the pricing equation of a jump-diffusion from its
+generator ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133); the Merton call has
+it from the Poisson series, `mertonCallPrice_satisfies_pide`).
 
 ### Local time (2026-12-25)
 

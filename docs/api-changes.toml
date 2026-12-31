@@ -100,3 +100,27 @@ name = "MathFinLib.isAB0_poissonMeasure"
 before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
 after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
 reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.JumpDiffusionProcess.variance_sum_comp_increment_equipartition"
+before = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "9772489644149170479", "umbrella"]
+after = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "12850134933350420453", "umbrella"]
+reason = "The equipartition is stated on the library's unifPart nodes. Rewrite with simp only [unifPart_eq_mul_div, Nat.cast_add_one] to recover the k * T / (n + 1) form."
+
+[[declaration]]
+name = "MathFinLib.expected_bsLogPrice_equipartition_sum"
+before = ["MathFinLib.Models.ModelFree.VarianceSwapEquivalence", "axiom", "13062773394101021314", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.VarianceSwapEquivalence", "axiom", "11744535714825923661", "umbrella"]
+reason = "The equipartition is stated on the library's unifPart nodes. Rewrite with simp only [unifPart_eq_mul_div, Nat.cast_add_one] to recover the k * T / (n + 1) form."
+
+[[declaration]]
+name = "MathFinLib.hasLaw_increment_equipartition"
+before = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "3027244637345373611", "umbrella"]
+after = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "7137101486303230496", "umbrella"]
+reason = "The equipartition is stated on the library's unifPart nodes. Rewrite with simp only [unifPart_eq_mul_div, Nat.cast_add_one] to recover the k * T / (n + 1) form."
+
+[[declaration]]
+name = "MathFinLib.integral_sum_comp_increment_equipartition"
+before = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "14350233213962855903", "umbrella"]
+after = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "11625687529209656021", "umbrella"]
+reason = "The equipartition is stated on the library's unifPart nodes. Rewrite with simp only [unifPart_eq_mul_div, Nat.cast_add_one] to recover the k * T / (n + 1) form."

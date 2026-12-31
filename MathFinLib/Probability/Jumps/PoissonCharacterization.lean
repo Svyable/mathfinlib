@@ -28,9 +28,10 @@ finite `r ≥ 0`. For `|z| ≤ 1` the condition on `P(N_h ≥ 2)` gives
 `E[z ^ N_h] = 1 + r h (z - 1) + o(h)`, and `E[z ^ N_t] = E[z ^ N_{t/n}] ^ n` tends to
 `e^{rt(z - 1)}`, the generating function of the Poisson law. The waiting times are not used.
 
-The condition on `P(N_h ≥ 2)` cannot be dropped: twice a Poisson process has stationary independent
-increments. That jumps have size one is not a hypothesis and is not concluded here; for a Poisson
-process it holds almost surely (`IsPoissonProcess.ae_le_leftLim_add_one`).
+The condition on `P(N_h ≥ 2)` cannot be dropped: twice a Poisson process of positive rate has
+stationary independent increments and is not a Poisson process. That jumps have size one is not a
+hypothesis and is not concluded here; for a Poisson process it holds almost surely
+(`IsPoissonProcess.ae_le_leftLim_add_one`).
 
 ## Main results
 

@@ -342,7 +342,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
 * `Applications.DefaultArrivals`: default as the first event of a counting process with stationary
-  independent increments, no two at once, gives the same fair spread at every maturity.
+  independent increments, no two at once, gives the same fair spread at every maturity when the
+  discount rate and the recovery are constant.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,

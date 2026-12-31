@@ -678,7 +678,7 @@ Each application states what the library supplies and what it does not.
   moves the probability of another on the next day from 2.5% to 6.46%.
 * `Applications.RegimeDriftCall`: the expected return of a stock drops from 8% to −10% if its driver
   is negative after a year. The two-year call keeps its Black–Scholes value, and every contract read
-  at fixed dates has the price a desk quotes that ignores the switch.
+  at fixed dates within the two years has the price a desk quotes that ignores the switch.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.

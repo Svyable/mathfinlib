@@ -44,7 +44,7 @@ not claimed.
   every horizon `T ≤ H`.
 * `BlackScholes.price_driftMarket_eq_market`: a fixed-dated contract observed in `[0, H]` has the
   price it has in the Black–Scholes market with any constant drift.
-* `BlackScholes.price_terminalClaim_driftMarket`: a claim `g(S_T)` is worth
+* `BlackScholes.price_terminalClaim_driftMarket`: a claim `g(S_T)` with `T ≤ H` is worth
   `e^{−rT} ∫ g(S₀ exp((r − σ²/2)T + σx)) dN(0, T)(x)`.
 * `BlackScholes.price_europeanCall_driftMarket`, `BlackScholes.price_europeanPut_driftMarket`: the
   call and the put have their Black–Scholes values.
@@ -75,7 +75,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {�
 
 /-- **The Black–Scholes market with a random drift**: the information `𝓕`, the asset
 `S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` for a predictable physical drift `m`, and the bank account
-`e^{rt}` as numéraire. -/
+`e^{rt}` as numéraire. The asset has its meaning where the paths of `m` are integrable
+(`driftAssets`); the results below assume that `m` is bounded. -/
 noncomputable def driftMarket (μ : Measure Ω) (hW : StronglyAdapted 𝓕 W)
     (hm : IsStronglyPredictable 𝓕 m) (S_0 r σ : ℝ) : Market Unit Ω where
   P := μ
@@ -223,7 +224,7 @@ private lemma value_pathAssets_eq_of_isPreBrownianReal {Ω' : Type*} {mΩ' : Mea
     c.value Q (fun t _ ↦ D t) (pathAssets S_0 r σ B)
       = c.value Q' (fun t _ ↦ D t) (pathAssets S_0 r σ B') := by
   have hobs := c.measurable_observation (D := fun t (_ : ℝ≥0 → ℝ) ↦ D t)
-    (fun _ ↦ measurable_const) 
+    (fun _ ↦ measurable_const)
       (measurable_pathAssets (B := fun t (x : ℝ≥0 → ℝ) ↦ x t) measurable_pi_apply S_0 r σ)
   refine c.value_eq_of_map_observation_eq hc (fun _ ↦ measurable_const)
     (measurable_pathAssets hBm S_0 r σ)

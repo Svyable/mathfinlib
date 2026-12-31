@@ -48,7 +48,8 @@ exhibits one such pair, so it is not a statement about an empty class.
   `{L > VaR_α(L)}` has mass `1 − α`, and ES is the mean of `L` over it.
 * `MathFinLib.hasLaw_portfolio_gaussianReal`: a linear combination of a Gaussian vector is Gaussian,
   with the Markowitz variance.
-* `MathFinLib.valueAtRisk_portfolio_add_le`: VaR is subadditive on those linear combinations.
+* `MathFinLib.valueAtRisk_portfolio_add_le`: VaR is subadditive on those linear combinations, at
+  levels `α ∈ [1/2, 1)`.
 * `MathFinLib.expectedShortfall_add_le`: ES is subadditive, for any integrable losses.
 * `MathFinLib.gaussianPair`, with `hasGaussianLaw_gaussianPair` and its moments:
   `(μ₀ + σ₀ X, μ₁ + σ₁ Y)` on the Cholesky pair is a Gaussian pair with any given means,
@@ -220,8 +221,8 @@ lemma covariance_gaussianPair_eq {ρ : ℝ} (hρ : ρ ∈ Icc (-1) 1) (μ σ : F
       covariance_comm (gaussianPair μ σ 1) (gaussianPair μ σ 0)]
 
 /-- **The book of two positions** with means `μ`, volatilities `σ` and correlation `ρ ∈ [−1, 1]`:
-the case `ι = Fin 2`, with covariance matrix `σᵢ²` on the diagonal and `ρσ₀σ₁` off it. The
-volatilities are read back by `vol_pair` when `σ ≥ 0`. -/
+the case `ι = Fin 2`, with covariance matrix `σᵢ²` on the diagonal and `ρσ₀σ₁` off it. Use
+it with `σ ≥ 0`: only then are `σ` the volatilities (`vol_pair`) and `ρ` the correlation. -/
 def pair (p : Provenance String) (μ σ : Fin 2 → ℝ) (ρ : ℝ) (hρ : ρ ∈ Icc (-1) 1) :
     Book (Fin 2) where
   toProvenance := p

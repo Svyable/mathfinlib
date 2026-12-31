@@ -441,7 +441,7 @@ Each application states what the library supplies and what it does not.
 * `Applications.GaussianExponentialHedge`: identifies the minimum-entropy martingale law of a
   Gaussian futures market and computes the entropy.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
-  two-position Gaussian book.
+  Gaussian book of any finite size, with a book of two positions computed.
 * `Applications.HJMBondFinancing`: buy a one-year bond with a bank loan in the Ho–Lee model, and
   find the standard deviation of the discounted position at each date.
 * `Applications.HeavyTailedClaims`: how many contracts an insurer with exponential utility writes on

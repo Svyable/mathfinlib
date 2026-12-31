@@ -430,8 +430,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
 * `Applications.HJMBondFinancing`: buy a one-year bond with a bank loan in the Ho–Lee model, and
-  find the standard deviation of the discounted position at each date and the futures–forward gap
-  of a six-month rate.
+  find the standard deviation of the discounted position at each date and the excess of the mean
+  continuously compounded six-month rate over the forward rate.
 * `Applications.HeavyTailedClaims`: how many contracts an insurer with exponential utility writes on
   three claims; its marginal utility prices an exponential claim and not two with heavier tails.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset

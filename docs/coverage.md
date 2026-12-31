@@ -725,7 +725,7 @@ is, on every path, today's forward rate plus `½σ²T₁T₂ + σ(B_{T₁} − B
 its mean exceeds the forward rate by `½σ²T₁T₂` (`hoLee_integral_termRate_sub_forward`). The node
 `thm:futures-forward-convexity` is not tagged yet and stays on the frontier.
 `halfYearRate_convexity` in the application `HJMBondFinancing.lean` evaluates the adjustment at
-0.25 basis points for the six-month rate six months ahead at volatility `0.01`.
+0.25 basis points for the continuously compounded six-month rate six months ahead at volatility `0.01`.
 
 Not proved: that the mean is the futures rate (daily margining is not modelled), and the adjustment
 for a simply compounded rate, which is different.

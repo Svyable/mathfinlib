@@ -23,8 +23,8 @@ face of the bond. The drift of the model is the one the drift condition asks for
 discounted bonds of all maturities up to a year are local martingales. The driver is the library's
 canonical Brownian motion and expectations are under the model's measure.
 
-The rate for the second half of the year, fixed at the half-year date, has a mean a quarter of a
-basis point above today's forward rate at the same volatility: the futures–forward convexity
+The continuously compounded rate for the second half of the year, fixed at the half-year date, has
+a mean a quarter of a basis point above today's forward rate at the same volatility: the futures–forward convexity
 adjustment, when the mean is read as the futures rate.
 
 ## Main results
@@ -32,7 +32,8 @@ adjustment, when the mean is read as the futures rate.
 * `bankAccount_one_year`, `oneYearBondLoan_repaid`: zero volatility.
 * `oneYearBondLoan_stochastic`: volatility `0.01`.
 * `discountedBonds_isLocalMartingale`: every maturity up to a year, by the drift condition.
-* `halfYearRate_convexity`: the mean of the six-month rate six months ahead.
+* `halfYearRate_convexity`: the mean of the continuously compounded six-month rate six
+  months ahead.
 
 ## References
 
@@ -182,8 +183,8 @@ theorem discountedBonds_isLocalMartingale :
     change (0.01 : ℝ) ^ 2 * ((u : ℝ) - s) = 0.01 * (0.01 * ((u : ℝ) - s))
     ring
 
-/-- **The six-month rate six months ahead has mean a quarter of a basis point above today's forward
-rate** at volatility `0.01`: `½ · 0.01² · ½ · 1 = 0.000025`. -/
+/-- **The continuously compounded six-month rate six months ahead has mean a quarter of a basis
+point above today's forward rate** at volatility `0.01`: `½ · 0.01² · ½ · 1 = 0.000025`. -/
 theorem halfYearRate_convexity (ω₀ : ℝ≥0 → ℝ) :
     let P := (model 0.01).bond
     ∫ ω, -Real.log (P (1 / 2) 1 ω) / ((1 : ℝ≥0) - (1 / 2 : ℝ≥0) : ℝ) ∂gaussianLimit

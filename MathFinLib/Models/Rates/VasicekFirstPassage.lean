@@ -291,8 +291,9 @@ private lemma coe_exitCap_le_hittingAfter (T : ℝ≥0) (Z : ℝ≥0 → Ω → 
     (hittingAfter_apply_anti Z 0 ω fun x (hx : x = 0) h ↦ h.1.ne' hx)
 
 omit mΩ in
-/-- If the exits of a continuous path from `(0, n)`, capped at `n`, stay bounded as `n` grows and the
-path starts at or above zero, it reaches zero, and they are the passage time from some `n` on. -/
+/-- If the exits of a continuous path from `(0, n)`, capped at `n`, stay bounded as `n` grows and
+the path starts at or above zero, it reaches zero, and they are the passage time from some `n`
+on. -/
 private lemma exists_hittingAfter_eq {Z : ℝ≥0 → Ω → ℝ} {ω : Ω} (hc : Continuous fun t ↦ Z t ω)
     (h0 : 0 ≤ Z 0 ω) (hb : ⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞) ≠ ∞) :
     ∃ t : ℝ≥0, hittingAfter Z {0} 0 ω = t ∧
@@ -445,25 +446,31 @@ private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ 
   refine le_of_tendsto hlim ?_
   filter_upwards [eventually_gt_atTop 0, eventually_ge_atTop z] with n h1 h2 using hlow h1 h2
 
-private lemma exists_standardization (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : ℝ) :
-    ∃ s : ℝ, s ≠ 0 ∧ σ ^ 2 = 2 * κ * s ^ 2 ∧ (r₀ - θ) / s = |r₀ - θ| / √(σ ^ 2 / (2 * κ)) := by
+private lemma hittingAfter_mean_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hσ : σ ≠ 0)
+    (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r) (fun _ _ _ ↦ σ) T
+      (fun _ ↦ r₀) X) :
+    (∀ᵐ ω ∂μ, hittingAfter X {θ} 0 ω ≠ ⊤) ∧
+      Integrable (fun ω ↦ ((hittingAfter X {θ} 0 ω).untopA : ℝ)) μ ∧
+      ∫ ω, ((hittingAfter X {θ} 0 ω).untopA : ℝ) ∂μ
+        = ouPassageMean (|r₀ - θ| / √(σ ^ 2 / (2 * κ))) / κ := by
   have h : 0 < √(σ ^ 2 / (2 * κ)) := by positivity
   have h1 : σ ^ 2 = 2 * κ * √(σ ^ 2 / (2 * κ)) ^ 2 := by
     rw [Real.sq_sqrt (by positivity)]
     field_simp
   rcases le_total 0 (r₀ - θ) with h0 | h0
-  · exact ⟨_, h.ne', h1, by rw [abs_of_nonneg h0]⟩
-  · exact ⟨-√(σ ^ 2 / (2 * κ)), neg_ne_zero.2 h.ne', by rw [neg_sq]; exact h1, by
-      rw [abs_of_nonpos h0, div_neg, neg_div]⟩
+  · rw [abs_of_nonneg h0]
+    exact hittingAfter_aux (hB := hB) hBc hκ h.ne' h1 (by positivity) hX
+  · rw [abs_of_nonpos h0, neg_div, ← div_neg]
+    exact hittingAfter_aux (hB := hB) hBc hκ (neg_ne_zero.2 h.ne') (by rwa [neg_sq])
+      (div_nonneg_of_nonpos h0 (neg_nonpos.2 h.le)) hX
 
 /-- **A mean-reverting rate reaches its mean**, almost surely. Here `X` solves
 `dX = (κθ − κX) dt + σ dB`, `X_0 = r₀`, on every horizon, with `κ > 0`, `σ ≠ 0` and continuous
 Brownian paths; the start `r₀` is any real number. -/
 theorem ae_hittingAfter_mean_ne_top (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ)
     (hσ : σ ≠ 0) (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r)
-      (fun _ _ _ ↦ σ) T (fun _ ↦ r₀) X) : ∀ᵐ ω ∂μ, hittingAfter X {θ} 0 ω ≠ ⊤ := by
-  obtain ⟨s, hs, h1, h2⟩ := exists_standardization hκ hσ r₀ θ
-  exact (hittingAfter_aux (hB := hB) hBc hκ hs h1 (h2 ▸ by positivity) hX).1
+      (fun _ _ _ ↦ σ) T (fun _ ↦ r₀) X) : ∀ᵐ ω ∂μ, hittingAfter X {θ} 0 ω ≠ ⊤ :=
+  (hittingAfter_mean_aux (hB := hB) hBc hκ hσ hX).1
 
 /-- **The mean first passage of the mean**: for a solution `X` of `dX = (κθ − κX) dt + σ dB`,
 `X_0 = r₀`, on every horizon, with `κ > 0`, `σ ≠ 0` and continuous Brownian paths, the first time
@@ -478,14 +485,13 @@ theorem integral_hittingAfter_mean (hBc : ∀ ω, Continuous fun t ↦ B t ω) (
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀) X) :
     Integrable (fun ω ↦ ((hittingAfter X {θ} 0 ω).untopA : ℝ)) μ ∧
       ∫ ω, ((hittingAfter X {θ} 0 ω).untopA : ℝ) ∂μ
-        = ouPassageMean (|r₀ - θ| / √(σ ^ 2 / (2 * κ))) / κ := by
-  obtain ⟨s, hs, h1, h2⟩ := exists_standardization hκ hσ r₀ θ
-  exact h2 ▸ (hittingAfter_aux (hB := hB) hBc hκ hs h1 (h2 ▸ by positivity) hX).2
+        = ouPassageMean (|r₀ - θ| / √(σ ^ 2 / (2 * κ))) / κ :=
+  (hittingAfter_mean_aux (hB := hB) hBc hκ hσ hX).2
 
 /-- **The mean first passage in half-lives.** For the Vasicek short rate, the explicit solution
 `gaussRatePath` with constant forcing `κθ`, on continuous Brownian paths with `κ > 0` and `σ ≠ 0`,
-the mean first passage of the mean is the half-life `log 2 / κ` times a number that depends only on
-the distance `z = |r₀ − θ| / √(σ² / (2κ))` in stationary standard deviations. -/
+the first passage of the mean is integrable, and its mean is the half-life `log 2 / κ` times a number
+that depends only on the distance `z = |r₀ − θ| / √(σ² / (2κ))` in stationary standard deviations. -/
 theorem integral_hittingAfter_gaussRatePath (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : ℝ) :
     Integrable (fun ω ↦

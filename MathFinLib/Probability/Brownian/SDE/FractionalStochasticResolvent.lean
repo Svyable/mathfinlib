@@ -145,8 +145,9 @@ theorem lintegral_sq_mul_loading_le {k : ℝ≥0 → ℝ} (hk : Measurable k)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M) :
     ∫⁻ z, ‖k z.1 * g z‖ₑ ^ 2 ∂trimMeasureT (μ := μ) T ℱ
       ≤ (M : ℝ≥0∞) * ∫⁻ s, ‖k s‖ₑ ^ 2 ∂timeMeasureT T := by
-  have hm : Measurable[ℱ.predictable] (fun z ↦ ‖k z.1 * g z‖ₑ ^ 2) :=
-    ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).eNorm.pow_const 2
+  have hm : Measurable[ℱ.predictable] (fun z ↦ ‖k z.1 * g z‖ₑ ^ 2) := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    exact ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).eNorm.pow_const 2
   rw [trimMeasureT, lintegral_trim ℱ.predictable_le_prod hm,
     lintegral_prod _ (hm.mono ℱ.predictable_le_prod le_rfl).aemeasurable,
     ← lintegral_const_mul _ (hk.eNorm.pow_const 2)]
@@ -155,13 +156,14 @@ theorem lintegral_sq_mul_loading_le {k : ℝ≥0 → ℝ} (hk : Measurable k)
     with s hs
   simp only [eNorm_mul, mul_pow]
   rw [lintegral_const_mul' _ _ (by finiteness)]
-  exact (mul_le_mul_left' (hM s hs) _).trans_eq (mul_comm _ _)
+  exact (mul_le_mul' le_rfl (hM s hs)).trans_eq (mul_comm _ _)
 
 private theorem memLp_mul_loading {k : ℝ≥0 → ℝ} (hk : Measurable k)
     (hg : Measurable[ℱ.predictable] g)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M)
     (hk₂ : ∫⁻ s, ‖k s‖ₑ ^ 2 ∂timeMeasureT T ≠ ∞) :
     MemLp (fun z ↦ k z.1 * g z) 2 (trimMeasureT (μ := μ) T ℱ) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hm : AEStronglyMeasurable (fun z ↦ k z.1 * g z) (trimMeasureT (μ := μ) T ℱ) :=
     ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).aestronglyMeasurable
   exact (memLp_two_iff_lintegral hm).2
@@ -213,19 +215,24 @@ private theorem lintegral_sq_kernel_sub_on_band_le (hK : IsVolterraKernel K γ)
         simp only [f, tsub_eq_zero_of_le (le_of_not_ge hr), h0]
     _ ≤ _ := lintegral_sq_kernel_sub_le hK.measurable hC hst ht
 
+private theorem lintegral_sq_backward_kernel_ne_top (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
+    {s : ℝ≥0} (hs : s ≤ T) :
+    (∫⁻ u, ‖K (s - u)‖ₑ ^ 2 ∂timeMeasureT T) ≠ ∞ := by
+  obtain ⟨C, hC⟩ := hK.bound T
+  have h := lintegral_sq_kernel_sub_on_band_le hK h0 hC (s := 0) (t := s) zero_le hs
+  simp only [zero_tsub, h0, sub_zero, tsub_zero] at h
+  have hc : (2 : ℝ≥0∞) * (C : ℝ≥0∞) ≠ ∞ := ENNReal.mul_ne_top ENNReal.ofNat_ne_top
+    ENNReal.coe_ne_top
+  exact ne_top_of_le_ne_top
+    (ENNReal.mul_ne_top hc (ENNReal.rpow_ne_top_of_nonneg hK.pos.le ENNReal.coe_ne_top)) h
+
 private theorem memLp_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     (hg : Measurable[ℱ.predictable] g)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M) (u : ℝ≥0) :
-    MemLp (fun z ↦ K (T - u - z.1) * g z) 2 (trimMeasureT (μ := μ) T ℱ) := by
-  have hk : Measurable fun s : ℝ≥0 ↦ K (T - u - s) :=
-    hK.measurable.comp (measurable_const.sub measurable_id)
-  refine memLp_mul_loading (μ := μ) (ℱ := ℱ) (T := T) (g := g) (M := M) hk hg hM ?_
-  obtain ⟨C, hC⟩ := hK.bound T
-  have h := lintegral_sq_kernel_sub_on_band_le hK h0 hC (s := 0) (t := T - u)
-    zero_le tsub_le_self
-  simp only [zero_tsub, h0, sub_zero, tsub_zero] at h
-  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (by finiteness)
-    (ENNReal.rpow_ne_top_of_nonneg hK.pos.le ENNReal.coe_ne_top)) h
+    MemLp (fun z ↦ K (T - u - z.1) * g z) 2 (trimMeasureT (μ := μ) T ℱ) :=
+  memLp_mul_loading (k := fun s ↦ K (T - u - s))
+    (hK.measurable.comp (measurable_const.sub measurable_id)) hg hM
+    (lintegral_sq_backward_kernel_ne_top hK h0 tsub_le_self)
 
 /-- The canonical predictable `L²` class of the loading weighted by the backward kernel
 with cutoff `T - u`. -/
@@ -253,7 +260,7 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
   let c : ℝ≥0∞ := (M : ℝ≥0∞) * (2 * (C : ℝ≥0∞))
   have hd (u v : ℝ≥0) (huv : T - v ≤ T - u) :
       edist (φ u) (φ v) ≤ (c * ((T - u - (T - v) : ℝ≥0) : ℝ≥0∞) ^ γ) ^ (1 / 2 : ℝ) := by
-    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     let k (s : ℝ≥0) := K (T - u - s) - K (T - v - s)
     have hk : Measurable k :=
       (hK.measurable.comp (measurable_const.sub measurable_id)).sub
@@ -269,10 +276,10 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     rw [Lp.edist_def, eLpNorm_congr_ae he,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm,
       show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num]
-    simp only [← ENNReal.rpow_natCast, Nat.cast_ofNat]
+    rw [ENNReal.rpow_two]
     refine ENNReal.rpow_le_rpow ((lintegral_sq_mul_loading_le hk hg hM).trans ?_) (by norm_num)
-    exact (mul_le_mul_left' (lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self)
-      (M : ℝ≥0∞)).trans_eq (by simp only [c, mul_assoc])
+    exact (mul_le_mul' le_rfl (lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self)).trans_eq
+      (by simp only [c, mul_assoc])
   let d (u v : ℝ≥0) := max (T - u) (T - v) - min (T - u) (T - v)
   have hdist (u v : ℝ≥0) : edist (φ u) (φ v) ≤ (c * (d u v : ℝ≥0∞) ^ γ) ^ (1 / 2 : ℝ) := by
     rcases le_total (T - v) (T - u) with huv | huv
@@ -290,8 +297,10 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     simpa [d] using hc.tendsto v
   have hp := (ENNReal.tendsto_const_mul_rpow_nhds_zero_of_pos (c := c)
     (by dsimp [c]; finiteness) hK.pos).comp hlim
-  simpa only [Function.comp_apply, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] using
-    (ENNReal.continuous_rpow_const (y := 1 / 2)).continuousAt.tendsto.comp hp
+  have he : Tendsto (fun a : ℝ≥0∞ ↦ a ^ (1 / 2 : ℝ)) (𝓝 0) (𝓝 0) := by
+    have h := (ENNReal.continuous_rpow_const (y := 1 / 2)).continuousAt (x := (0 : ℝ≥0∞))
+    simpa only [ContinuousAt, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] using h
+  exact he.comp hp
 
 /-- The normalized fractional kernel has increment exponent `2α - 1` for `1/2 < α ≤ 1`. -/
 theorem isVolterraKernel_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (hα₁ : α ≤ 1) :

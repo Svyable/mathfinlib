@@ -662,6 +662,7 @@ public import MathFinLib.Probability.Brownian.SDE.OUHermite
 public import MathFinLib.Probability.Brownian.SDE.OUHermiteBasis
 -- OU semigroup: the heat flow in moving coordinates
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
+public import MathFinLib.Probability.Gaussian.StationaryStep
 public import MathFinLib.Probability.Brownian.SDE.OUHermiteExpansion
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator

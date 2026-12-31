@@ -727,6 +727,9 @@ the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law
   with every exponential moment (`ae_eq_zero_of_forall_integral_pow_mul_eq_zero`).
 - [OUHermiteBasis.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteBasis.lean): the normalised
   Hermite polynomials `He_n(x/s)/√n!` are a Hilbert basis of `L²(π)` (`hermiteBasis`).
+- [StationaryStep.lean](../MathFinLib/Probability/Gaussian/StationaryStep.lean): for `X ~ N(0, s²)`
+  and an independent `W ~ N(0, s²(1 − a²))`, the pairs `(X, aX + W)` and `(aX + W, X)` have one law
+  (`map_gaussianStep_swap`).
 - [OUHermiteExpansion.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteExpansion.lean): for
   `t ≥ 0`, `P_t` is symmetric on `L²(π)` (`integral_ouSemigroup_mul_comm`), is the sum
   `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and contracts the variance by

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.SDE.OUHermiteBasis
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
+public import MathFinLib.Probability.Gaussian.StationaryStep
 
 /-!
 # The Hermite expansion of the Ornstein–Uhlenbeck semigroup in `L²` of the stationary law
@@ -19,8 +20,9 @@ diagonal in the Hermite basis `φ_n(x) = He_n(x/s)/√n!` of `OUHermiteBasis.lea
 
 Symmetry comes from the stationary pair. For `X ~ π` and an independent noise `W` with the terminal
 variance `s²(1 − e^{−2κt})`, the pairs `(X, e^{−κt}X + W)` and `(e^{−κt}X + W, X)` have one law,
-which is the reversibility of the process at two times. The coefficients of `P_t f` are then those
-of `f` multiplied by the eigenvalues, and the expansion is the basis expansion of `P_t f`.
+which is the reversibility of the process at two times (`map_gaussianStep_swap`). The coefficients
+of `P_t f` are then those of `f` multiplied by the eigenvalues, and the expansion is the basis
+expansion of `P_t f`.
 
 `ouSemigroup` acts on functions. `ouSemigroup_ae_congr` and `memLp_ouSemigroup` say that it acts
 on `L²(π)`.
@@ -64,117 +66,6 @@ namespace MathFinLib.OUSemigroup
 open MeasureTheory ProbabilityTheory Polynomial OUSpectral
 open scoped NNReal ENNReal Nat InnerProductSpace
 
-/-! ### The Gaussian step `(x, w) ↦ a x + w` -/
-
-section Step
-
-variable {s v : ℝ≥0} {a : ℝ} {f g : ℝ → ℝ}
-
-/-- The characteristic function of a pair of independent centred normals. -/
-private theorem integral_cexp_prod_gaussianReal (s v : ℝ≥0) (c d : ℝ) :
-    ∫ p : ℝ × ℝ, Complex.exp ((c * p.1 + d * p.2 : ℝ) * Complex.I)
-        ∂(gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)
-      = Complex.exp (-(s ^ 2 * c ^ 2 + v * d ^ 2) / 2) := by
-  have h (u : ℝ≥0) (c : ℝ) : ∫ x : ℝ, Complex.exp ((c * x : ℝ) * Complex.I) ∂gaussianReal 0 u
-      = Complex.exp (-(u * c ^ 2) / 2) := by
-    have := charFun_gaussianReal (μ := 0) (v := u) c
-    rw [charFun_apply_real] at this
-    simp only [Complex.ofReal_mul, this]
-    congr 1
-    simp
-    ring
-  simp only [Complex.ofReal_add, add_mul, Complex.exp_add]
-  rw [integral_prod_mul (fun x : ℝ ↦ Complex.exp ((c * x : ℝ) * Complex.I))
-    (fun x : ℝ ↦ Complex.exp ((d * x : ℝ) * Complex.I)), h, h, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-/-- **The stationary pair is exchangeable**: for `X ~ N(0, s²)` and an independent
-`W ~ N(0, s²(1 − a²))`, the pairs `(X, aX + W)` and `(aX + W, X)` have one law. -/
-private theorem map_step_swap (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)) :
-    ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)).map (fun p ↦ (p.1, a * p.1 + p.2))
-      = ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)).map
-          (fun p ↦ (a * p.1 + p.2, p.1)) := by
-  refine Measure.ext_of_charFunDual (funext fun L ↦ ?_)
-  have hL (x y : ℝ) : L (x, y) = L (1, 0) * x + L (0, 1) * y := by
-    have : ((x, y) : ℝ × ℝ) = x • (1, 0) + y • (0, 1) := by simp
-    rw [this, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-    ring
-  have hvC : (v : ℂ) = s ^ 2 * (1 - a ^ 2) := by exact_mod_cast congrArg Complex.ofReal hv
-  rw [charFunDual_apply, charFunDual_apply, integral_map (by fun_prop) (by fun_prop),
-    integral_map (by fun_prop) (by fun_prop)]
-  have h1 (p : ℝ × ℝ) : L (p.1, a * p.1 + p.2)
-      = (L (1, 0) + L (0, 1) * a) * p.1 + L (0, 1) * p.2 := by rw [hL]; ring
-  have h2 (p : ℝ × ℝ) : L (a * p.1 + p.2, p.1)
-      = (L (1, 0) * a + L (0, 1)) * p.1 + L (1, 0) * p.2 := by rw [hL]; ring
-  simp_rw [h1, h2]
-  rw [integral_cexp_prod_gaussianReal, integral_cexp_prod_gaussianReal, hvC]
-  congr 1
-  push_cast
-  ring
-
-/-- The step preserves the stationary law. -/
-private theorem measurePreserving_step (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)) :
-    MeasurePreserving (fun p : ℝ × ℝ ↦ a * p.1 + p.2)
-      ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)) (gaussianReal 0 (s ^ 2)) := by
-  refine ⟨by fun_prop, ?_⟩
-  have h := congrArg (Measure.map Prod.fst) (map_step_swap hv)
-  rw [Measure.map_map (by fun_prop) (by fun_prop), Measure.map_map (by fun_prop) (by fun_prop)] at h
-  exact h.symm.trans measurePreserving_fst.map_eq
-
-/-- Averaging over the noise is a contraction of `L²`, so it stays in `L²`. -/
-private theorem memLp_integral_step (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
-    (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
-    MemLp (fun x ↦ ∫ w, f (a * x + w) ∂gaussianReal 0 v) 2 (gaussianReal 0 (s ^ 2)) := by
-  have hF := hf.comp_measurePreserving (measurePreserving_step hv)
-  have hm := hF.aestronglyMeasurable.integral_prod_right'
-  refine (memLp_two_iff_integrable_sq hm).2
-    (hF.integrable_sq.integral_prod_left.mono' (hm.pow 2) ?_)
-  filter_upwards [hF.integrable_sq.prod_right_ae, hF.aestronglyMeasurable.prodMk_left]
-    with x hx hx'
-  have hL := (memLp_two_iff_integrable_sq hx').2 hx
-  rw [Real.norm_of_nonneg (sq_nonneg _)]
-  exact sub_nonneg.1 ((variance_eq_sub hL).symm ▸ variance_nonneg _ _)
-
-/-- Fubini for the step. -/
-private theorem integral_mul_integral_step (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
-    (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (hg : MemLp g 2 (gaussianReal 0 (s ^ 2))) :
-    ∫ x, g x * ∫ w, f (a * x + w) ∂gaussianReal 0 v ∂gaussianReal 0 (s ^ 2)
-      = ∫ p, g p.1 * f (a * p.1 + p.2)
-          ∂(gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v) := by
-  refine ((integral_prod _ ((hg.comp_measurePreserving measurePreserving_fst).integrable_mul
-    (hf.comp_measurePreserving (measurePreserving_step hv)))).trans ?_).symm
-  simp [integral_const_mul]
-
-/-- The averaging operator is symmetric, by exchangeability of the stationary pair. -/
-private theorem integral_mul_integral_step_comm (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
-    (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (hg : MemLp g 2 (gaussianReal 0 (s ^ 2))) :
-    ∫ x, g x * ∫ w, f (a * x + w) ∂gaussianReal 0 v ∂gaussianReal 0 (s ^ 2)
-      = ∫ x, f x * ∫ w, g (a * x + w) ∂gaussianReal 0 v ∂gaussianReal 0 (s ^ 2) := by
-  rw [integral_mul_integral_step hv hf hg, integral_mul_integral_step hv hg hf]
-  have hstep := measurePreserving_step hv
-  have hfst : MeasurePreserving Prod.fst
-      ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)) (gaussianReal 0 (s ^ 2)) :=
-    measurePreserving_fst
-  have hmeas : AEStronglyMeasurable (fun q : ℝ × ℝ ↦ g q.1 * f q.2)
-      (((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)).map
-        (fun p ↦ (p.1, a * p.1 + p.2))) := by
-    refine AEStronglyMeasurable.mul
-      (hg.aestronglyMeasurable.comp_quasiMeasurePreserving ⟨by fun_prop, ?_⟩)
-      (hf.aestronglyMeasurable.comp_quasiMeasurePreserving ⟨by fun_prop, ?_⟩)
-    · rw [Measure.map_map (by fun_prop) (by fun_prop)]
-      exact hfst.map_eq.absolutelyContinuous
-    · rw [Measure.map_map (by fun_prop) (by fun_prop)]
-      exact hstep.map_eq.absolutelyContinuous
-  have hmeas' := hmeas
-  rw [map_step_swap hv] at hmeas'
-  have h := congrArg (fun J ↦ ∫ q : ℝ × ℝ, g q.1 * f q.2 ∂J) (map_step_swap hv)
-  rw [integral_map (by fun_prop) hmeas, integral_map (by fun_prop) hmeas'] at h
-  simpa only [mul_comm (f _)] using h
-
-end Step
-
 /-! ### The semigroup on `L²` of the stationary law -/
 
 variable {κ σ t : ℝ} {s : ℝ≥0} {f g : ℝ → ℝ}
@@ -193,22 +84,19 @@ private theorem coe_ouVar_toNNReal (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) 
   nlinarith [sq_nonneg (s : ℝ)]
 
 /-- `P_t f(x) = ∫ f(e^{−κt}x + w) dN(0, ouVar)(w)` for every `f`, at every `t ≥ 0`. -/
-private theorem ouSemigroup_eq_integral_step (f : ℝ → ℝ) (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 ≤ t)
-    (x : ℝ) : ouSemigroup f σ κ t x
+private theorem ouSemigroup_eq_integral_step (f : ℝ → ℝ) (hκ : 0 < κ) (hs : s ≠ 0)
+    (h : 2 * κ * s ^ 2 = σ ^ 2) (ht : 0 ≤ t) (x : ℝ) : ouSemigroup f σ κ t x
       = ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂gaussianReal 0 (ouVar σ κ t).toNNReal := by
   rcases ht.eq_or_lt with rfl | ht
   · simp [ouSemigroup_zero, ouVar, ouHeatTime]
+  have hσ : σ ≠ 0 := by
+    have : (s : ℝ) ≠ 0 := by exact_mod_cast hs
+    exact pow_ne_zero_iff two_ne_zero |>.1 (h ▸ by positivity)
   have hv := ouVar_pos hσ hκ ht
   rw [← (measurableEmbedding_addLeft (Real.exp (-(κ * t)) * x)).integral_map,
     gaussianReal_map_const_add, zero_add, ouSemigroup_eq_integral (ht := ht),
     integral_gaussianReal_eq_integral_smul (Real.toNNReal_pos.2 hv).ne']
   simp_rw [FeynmanKacHeatEquation.heatKernel_shift_eq_gaussianPDFReal hv, smul_eq_mul, mul_comm]
-
-private theorem sigma_ne_zero (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) : σ ≠ 0 := by
-  rintro rfl
-  have : (0 : ℝ) < s := by exact_mod_cast pos_iff_ne_zero.2 hs
-  have : 0 < 2 * κ * (s : ℝ) ^ 2 := by positivity
-  simp [h] at this
 
 /-- `P_t` respects almost everywhere equality under the stationary law `π = N(0, s²)`: if `f = g`
 `π`-almost everywhere then `P_t f = P_t g` `π`-almost everywhere, for `κ > 0`, `s ≠ 0`, `2κs² = σ²`
@@ -216,10 +104,11 @@ and `t ≥ 0`. -/
 theorem ouSemigroup_ae_congr (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (ht : 0 ≤ t)
     (hfg : f =ᵐ[gaussianReal 0 (s ^ 2)] g) :
     ouSemigroup f σ κ t =ᵐ[gaussianReal 0 (s ^ 2)] ouSemigroup g σ κ t := by
-  have hp := (measurePreserving_step (coe_ouVar_toNNReal hκ h ht)).quasiMeasurePreserving.ae hfg
+  have hp := (measurePreserving_gaussianStep
+    (coe_ouVar_toNNReal hκ h ht)).quasiMeasurePreserving.ae hfg
   filter_upwards [Measure.ae_ae_of_ae_prod hp] with x hx
-  rw [ouSemigroup_eq_integral_step f (sigma_ne_zero hκ hs h) hκ ht,
-    ouSemigroup_eq_integral_step g (sigma_ne_zero hκ hs h) hκ ht]
+  rw [ouSemigroup_eq_integral_step f hκ hs h ht,
+    ouSemigroup_eq_integral_step g hκ hs h ht]
   exact integral_congr_ae hx
 
 /-- `P_t` maps `L²(π)` into itself, for the stationary law `π = N(0, s²)`,
@@ -227,8 +116,8 @@ for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. -/
 theorem memLp_ouSemigroup (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (ht : 0 ≤ t)
     (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     MemLp (ouSemigroup f σ κ t) 2 (gaussianReal 0 (s ^ 2)) := by
-  rw [funext (ouSemigroup_eq_integral_step f (sigma_ne_zero hκ hs h) hκ ht)]
-  exact memLp_integral_step (coe_ouVar_toNNReal hκ h ht) hf
+  rw [funext (ouSemigroup_eq_integral_step f hκ hs h ht)]
+  exact memLp_integral_gaussianStep (coe_ouVar_toNNReal hκ h ht) hf
 
 /-- **The semigroup is symmetric in `L²` of the stationary law**: `∫ (P_t f) g dπ = ∫ f (P_t g) dπ`
 for `f`, `g` in `L²(π)`, `π = N(0, s²)`, for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. -/
@@ -237,8 +126,8 @@ theorem integral_ouSemigroup_mul_comm (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ 
     (hg : MemLp g 2 (gaussianReal 0 (s ^ 2))) :
     ∫ x, ouSemigroup f σ κ t x * g x ∂gaussianReal 0 (s ^ 2)
       = ∫ x, f x * ouSemigroup g σ κ t x ∂gaussianReal 0 (s ^ 2) := by
-  simp_rw [ouSemigroup_eq_integral_step _ (sigma_ne_zero hκ hs h) hκ ht, mul_comm _ (g _)]
-  exact integral_mul_integral_step_comm (coe_ouVar_toNNReal hκ h ht) hf hg
+  simp_rw [ouSemigroup_eq_integral_step _ hκ hs h ht, mul_comm _ (g _)]
+  exact integral_mul_integral_gaussianStep_comm (coe_ouVar_toNNReal hκ h ht) hf hg
 
 /-- **The Hermite modes are eigenfunctions of the semigroup**: `P_t φ_n(x) = e^{−nκt} φ_n(x)` at
 every `x`, for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. -/
@@ -247,7 +136,7 @@ theorem ouSemigroup_hermiteMode (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 
     ouSemigroup (fun y ↦ (hermiteMode s n).eval y) σ κ t x
       = Real.exp (-(n * κ * t)) * (hermiteMode s n).eval x := by
   have hs' : (s : ℝ) ≠ 0 := by exact_mod_cast hs
-  rw [ouSemigroup_eq_integral_step _ (sigma_ne_zero hκ hs h) hκ ht]
+  rw [ouSemigroup_eq_integral_step _ hκ hs h ht]
   have harg (w : ℝ) : (Real.exp (-(κ * t)) * x + w) / s
       = Real.exp (-(κ * t)) * (x / s) + (s : ℝ)⁻¹ * w := by ring
   have he : Real.exp (-(n * κ * t)) = Real.exp (-(κ * t)) ^ n := by
@@ -313,9 +202,9 @@ theorem variance_ouSemigroup_id (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 
     Var[ouSemigroup id σ κ t; gaussianReal 0 (s ^ 2)]
       = Real.exp (-(2 * κ * t)) * Var[id; gaussianReal 0 (s ^ 2)] := by
   have hid : ouSemigroup id σ κ t = fun x ↦ Real.exp (-(κ * t)) * x := by
-    rcases ht.eq_or_lt with rfl | ht
-    · ext x; simp [ouSemigroup_zero]
-    · exact funext fun x ↦ ouSemigroup_id_eq (sigma_ne_zero hκ hs h) hκ ht
+    ext x
+    rw [ouSemigroup_eq_integral_step _ hκ hs h ht]
+    simpa using integral_add_div_gaussianReal (Real.exp (-(κ * t)) * x) 1 (ouVar σ κ t).toNNReal
   rw [hid, variance_const_mul, ← Real.exp_nat_mul]
   congr 2
   push_cast
@@ -332,7 +221,7 @@ theorem hasLaw_stationary_step (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) (ht 
     (hX : HasLaw X (gaussianReal 0 (s ^ 2)) μ)
     (hW : HasLaw W (gaussianReal 0 (ouVar σ κ t).toNNReal) μ) (hXW : IndepFun X W μ) :
     HasLaw (fun ω ↦ Real.exp (-(κ * t)) * X ω + W ω) (gaussianReal 0 (s ^ 2)) μ :=
-  (measurePreserving_step (coe_ouVar_toNNReal hκ h ht)).hasLaw.comp (hXW.hasLaw_prod hX hW)
+  (measurePreserving_gaussianStep (coe_ouVar_toNNReal hκ h ht)).hasLaw.comp (hXW.hasLaw_prod hX hW)
 
 /-- **The stationary covariance at two times**: if `X ~ π = N(0, s²)` and `W ~ N(0, ouVar σ κ t)`
 are independent, then `Cov(g(X), f(e^{−κt}X + W)) = ∑_{n ≥ 1} e^{−nκt} c_n(g) c_n(f)` for `f`, `g`
@@ -345,24 +234,23 @@ theorem hasSum_covariance_stationary (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ *
         * (hermiteCoeff s g (n + 1) * hermiteCoeff s f (n + 1)))
       cov[fun ω ↦ g (X ω), fun ω ↦ f (Real.exp (-(κ * t)) * X ω + W ω); μ] := by
   have hv := coe_ouVar_toNNReal hκ h ht
-  have hstep := measurePreserving_step hv
+  have hstep := measurePreserving_gaussianStep hv
   have hfst : MeasurePreserving Prod.fst ((gaussianReal 0 (s ^ 2)).prod
       (gaussianReal 0 (ouVar σ κ t).toNNReal)) (gaussianReal 0 (s ^ 2)) := measurePreserving_fst
   have hG := hg.comp_measurePreserving hfst
   have hF := hf.comp_measurePreserving hstep
   have hP := memLp_ouSemigroup hκ hs h ht hf
-  have hσ := sigma_ne_zero hκ hs h
   have hmean : ∫ x, ouSemigroup f σ κ t x ∂gaussianReal 0 (s ^ 2)
       = ∫ x, f x ∂gaussianReal 0 (s ^ 2) := by
-    simpa [ouSemigroup_eq_integral_step _ hσ hκ ht] using
+    simpa [ouSemigroup_eq_integral_step _ hκ hs h ht] using
       integral_ouSemigroup_mul_comm hκ hs h ht hf (memLp_const (1 : ℝ))
   convert hasSum_covariance_ouSemigroup hκ hs h ht hf hg using 1
   refine ((hXW.hasLaw_prod hX hW).covariance_comp hG.aestronglyMeasurable.aemeasurable
     hF.aestronglyMeasurable.aemeasurable).trans ?_
   rw [covariance_eq_sub hG hF, covariance_eq_sub hg hP, hmean]
   congr 1
-  · refine (integral_mul_integral_step hv hf hg).symm.trans ?_
-    simp [ouSemigroup_eq_integral_step _ hσ hκ ht]
+  · refine (integral_mul_integral_gaussianStep hv hf hg).symm.trans ?_
+    simp [ouSemigroup_eq_integral_step _ hκ hs h ht]
   · congr 1
     · exact hfst.hasLaw.integral_comp hg.aestronglyMeasurable
     · exact hstep.hasLaw.integral_comp hf.aestronglyMeasurable

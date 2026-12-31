@@ -96,16 +96,6 @@ theorem integral_hermiteReal_mul_hermiteReal (m n : ℕ) :
         integral_const_mul, ih, Nat.add_right_cancel_iff]
       split_ifs <;> simp [Nat.factorial_succ]
 
-/-- `∫ g dN(0, s²) = ∫ g(s z) dN(0, 1)(z)`. -/
-private theorem integral_gaussianReal_sq {s : ℝ≥0} (hs : s ≠ 0) (g : ℝ → ℝ) :
-    ∫ x, g x ∂gaussianReal 0 (s ^ 2) = ∫ z, g (s * z) ∂gaussianReal 0 1 := by
-  have hm : gaussianReal 0 (s ^ 2) = (gaussianReal 0 1).map ((s : ℝ) * ·) := by
-    rw [gaussianReal_map_const_mul]
-    congr 1
-    · simp
-    · ext; simp
-  rw [hm, (measurableEmbedding_mulLeft₀ (by exact_mod_cast hs)).integral_map]
-
 /-- The normalised Hermite polynomial `φ_n(x) = He_n(x/s)/√n!`. At `s = 0` it is the constant
 `He_n(0)/√n!`, since `x/0 = 0` in Lean; the orthonormality and the basis below assume `s ≠ 0`. -/
 noncomputable def hermiteMode (s : ℝ≥0) (n : ℕ) : Polynomial ℝ :=
@@ -116,7 +106,12 @@ theorem integral_hermiteMode_mul_hermiteMode {s : ℝ≥0} (hs : s ≠ 0) (m n :
     ∫ x, (hermiteMode s m).eval x * (hermiteMode s n).eval x ∂gaussianReal 0 (s ^ 2)
       = if m = n then 1 else 0 := by
   have hs' : (s : ℝ) ≠ 0 := by exact_mod_cast hs
-  rw [integral_gaussianReal_sq hs]
+  have hm : gaussianReal 0 (s ^ 2) = (gaussianReal 0 1).map ((s : ℝ) * ·) := by
+    rw [gaussianReal_map_const_mul]
+    congr 1
+    · simp
+    · ext; simp
+  rw [hm, (measurableEmbedding_mulLeft₀ hs').integral_map]
   simp only [hermiteMode, eval_smul, smul_eq_mul, scaledHermite_eval, mul_div_cancel_left₀ _ hs',
     mul_mul_mul_comm _ _ (√(n ! : ℝ))⁻¹, integral_const_mul,
     integral_hermiteReal_mul_hermiteReal]

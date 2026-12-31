@@ -18,8 +18,8 @@ The observations are in the new regime from the first one: the theorems are abou
 in that regime, not about the detection of a change at an unknown date.
 
 Let the returns `X₀, X₁, …` be independent. In the old regime `P₀` they are `N(0, v)`, and in the
-new regime `P₁` they are `N(0, r·v)`, with `r ≠ 1`. The test adds the logarithms of the density
-ratios and declares the new regime when the sum reaches `ln(1/α)`, for `0 < α < 1`:
+new regime `P₁` they are `N(0, r·v)`, with `v, r > 0` and `r ≠ 1`. The test adds the logarithms of
+the density ratios and declares the new regime when the sum reaches `ln(1/α)`, for `0 < α < 1`:
 
   `S_n = ∑_{k<n} ln (p₁(X k)/p₀(X k))`,  `τ_α = inf {n : S_n ≥ ln(1/α)}`.
 
@@ -69,7 +69,7 @@ all tests with the same false-alarm probability, the exact false-alarm probabili
 ## Tags
 
 sequential test, Wald's identity, likelihood ratio, detection delay, false alarm,
-Kullback–Leibler divergence, volatility regime, MSC 62L10, MSC 60G40, JEL C12
+Kullback–Leibler divergence, volatility regime, MSC 62L10, MSC 60G40, JEL C58
 -/
 
 @[expose] public section

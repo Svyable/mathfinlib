@@ -17,14 +17,14 @@ already doubled when the alarm is switched on, how many returns does it need on 
 The desk uses the sequential likelihood-ratio test. A doubled volatility is a variance ratio `r =
 4`, so one return carries `D = (3 - log 4)/2`, about `0.81`, of evidence. The test needs `log 1024 =
 10 log 2`, about `6.93`. The mean delay is at least the quotient, which is about `8.6`, hence more
-than eight returns. If the high volatility usually lasts a week of daily returns, the alarm is on
-average too late.
+than eight returns. As a rule of thumb, if the high volatility usually lasts a week of daily
+returns, this alarm is too slow.
 
 **Inputs.** Independent centred normal returns, with the usual variance `v` or with `4v`, both
 known. The two laws are put on the space of sequences, so the hypotheses of the test hold for them.
 
 **Limits.** The bound is for this test, not for every alarm with the same false-alarm probability.
-The volatility is high from the first return on.
+The volatility is high from the first return on and stays high.
 
 ## Main results
 

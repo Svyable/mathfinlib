@@ -83,9 +83,9 @@ section Wald
 
 variable {𝓕 : Filtration ℕ mΩ} {τ : Ω → WithTop ℕ}
 
-/-- The mean of `Y` over the event `{k < τ}` of `𝓕 k` is `P(k < τ) E[Y]` when `Y` is independent
-of `𝓕 k`. -/
-private lemma integral_indicator_lt [IsProbabilityMeasure P] {k : ℕ} {Y : Ω → ℝ}
+/-- For a stopping time `τ` of `𝓕`, the event `{k < τ}` is in `𝓕 k`. If the measurable integrable
+variable `Y` is independent of `𝓕 k`, its integral over that event is `P(k < τ) E[Y]`. -/
+lemma integral_indicator_lt_stoppingTime [IsProbabilityMeasure P] {k : ℕ} {Y : Ω → ℝ}
     (hY : Measurable Y) (hind : Indep (MeasurableSpace.comap Y inferInstance) (𝓕 k) P)
     (hint : Integrable Y P) (hτ : IsStoppingTime 𝓕 τ) :
     ∫ ω, {ω | (k : WithTop ℕ) < τ ω}.indicator Y ω ∂P
@@ -97,7 +97,7 @@ private lemma integral_indicator_lt [IsProbabilityMeasure P] {k : ℕ} {Y : Ω �
         hind).mono fun ω h _ ↦ h), setIntegral_const, smul_eq_mul]
 
 /-- At a finite time `τ ω`, the series of the terms with `k < τ ω` is the sum up to `τ ω`. -/
-private lemma tsum_indicator_lt {ω : Ω} (h : τ ω ≠ ⊤) (Y : ℕ → Ω → ℝ) :
+lemma tsum_indicator_lt_eq_sum_range {ω : Ω} (h : τ ω ≠ ⊤) (Y : ℕ → Ω → ℝ) :
     ∑' k : ℕ, {ω | (k : WithTop ℕ) < τ ω}.indicator (Y k) ω
       = ∑ k ∈ Finset.range (τ ω).untopA, Y k ω := by
   obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 h
@@ -109,8 +109,11 @@ private lemma tsum_indicator_lt {ω : Ω} (h : τ ω ≠ ⊤) (Y : ℕ → Ω �
   · refine indicator_of_notMem ?_ _
     simpa [← hn] using hk
 
-/-- Wald's identity as a series over the events `{k < τ}`, when their probabilities are summable. -/
-private lemma hasSum_integral_sum_range [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {c m : ℝ}
+/-- Wald's identity as a series. Let the stopping time `τ` of `𝓕` be finite almost surely with
+`∑ P(k < τ) < ∞`. Let the `Y k` be measurable and integrable, each independent of `𝓕 k`, with one
+mean `m` and one absolute mean `c`. Then `∑_{k<τ} Y k` is integrable, and its mean is the sum of
+`P(k < τ) m`. -/
+lemma hasSum_integral_sum_range_stoppingTime [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {c m : ℝ}
     (hτ : IsStoppingTime 𝓕 τ) (hfin : ∀ᵐ ω ∂P, τ ω ≠ ⊤)
     (hsum : Summable fun k : ℕ ↦ P.real {ω | (k : WithTop ℕ) < τ ω})
     (hY : ∀ k, Measurable (Y k))
@@ -125,14 +128,14 @@ private lemma hasSum_integral_sum_range [IsProbabilityMeasure P] {Y : ℕ → Ω
     (hYi k).indicator (𝓕.le k _ (hτ.measurableSet_gt k))
   have habs (k : ℕ) : ∫ ω, ‖(A k).indicator (Y k) ω‖ ∂P = P.real (A k) * c := by
     simp_rw [norm_indicator_eq_indicator_norm, Real.norm_eq_abs, ← hc k]
-    exact integral_indicator_lt (continuous_abs.measurable.comp (hY k))
+    exact integral_indicator_lt_stoppingTime (continuous_abs.measurable.comp (hY k))
       (indep_of_indep_of_le_left (hind k) (measurable_iff_comap_le.1
         (continuous_abs.measurable.comp (comap_measurable (Y k))))) (hYi k).abs hτ
   have hs : Summable fun k ↦ ∫ ω, ‖(A k).indicator (Y k) ω‖ ∂P :=
     (hsum.mul_right c).congr fun k ↦ (habs k).symm
   have hae : (fun ω ↦ ∑' k, (A k).indicator (Y k) ω)
       =ᵐ[P] fun ω ↦ ∑ k ∈ Finset.range (τ ω).untopA, Y k ω :=
-    hfin.mono fun ω hω ↦ tsum_indicator_lt hω Y
+    hfin.mono fun ω hω ↦ tsum_indicator_lt_eq_sum_range hω Y
   constructor
   · refine Integrable.congr ⟨?_, ?_⟩ hae
     · exact (AEMeasurable.tsum fun k ↦ (hYa k).aemeasurable).aestronglyMeasurable
@@ -144,16 +147,17 @@ private lemma hasSum_integral_sum_range [IsProbabilityMeasure P] {Y : ℕ → Ω
     rw [integral_congr_ae hae] at h
     refine h.congr_fun fun k ↦ ?_
     rw [← hm k]
-    exact (integral_indicator_lt (hY k) (hind k) (hYi k) hτ).symm
+    exact (integral_indicator_lt_stoppingTime (hY k) (hind k) (hYi k) hτ).symm
 
-/-- The series for `Y = 1`: the mean of a stopping time is `∑ P(k < τ)`. -/
-private lemma hasSum_integral_untopA [IsProbabilityMeasure P]
+/-- An almost surely finite stopping time with `∑ P(k < τ) < ∞` is integrable with mean
+`∑ P(k < τ)`. -/
+lemma hasSum_measureReal_lt_stoppingTime [IsProbabilityMeasure P]
     (hτ : IsStoppingTime 𝓕 τ) (hfin : ∀ᵐ ω ∂P, τ ω ≠ ⊤)
     (hsum : Summable fun k : ℕ ↦ P.real {ω | (k : WithTop ℕ) < τ ω}) :
     Integrable (fun ω ↦ ((τ ω).untopA : ℝ)) P ∧
       HasSum (fun k : ℕ ↦ P.real {ω | (k : WithTop ℕ) < τ ω}) (∫ ω, ((τ ω).untopA : ℝ) ∂P) := by
-  simpa using hasSum_integral_sum_range (Y := fun _ _ ↦ (1 : ℝ)) (c := 1) (m := 1) hτ hfin hsum
-    (fun _ ↦ measurable_const) (fun k ↦ by
+  simpa using hasSum_integral_sum_range_stoppingTime (Y := fun _ _ ↦ (1 : ℝ)) (c := 1) (m := 1) hτ hfin
+    hsum (fun _ ↦ measurable_const) (fun k ↦ by
       rw [MeasurableSpace.comap_const]; exact indep_bot_left _)
     (fun _ ↦ integrable_const _) (by simp) (by simp)
 
@@ -185,11 +189,11 @@ theorem integral_sum_range_stoppingTime [IsProbabilityMeasure P] (hX : ∀ k, Me
     rw [hu, Nat.cast_le]
     exact (Finset.card_le_card fun k hk ↦ Finset.mem_range.2 <| WithTop.coe_lt_coe.1 <|
       (Finset.mem_filter.1 hk).2.trans_eq hm.symm).trans_eq (Finset.card_range m)
-  obtain ⟨hi, hs⟩ := hasSum_integral_sum_range hτ hfin hsum hX hind
+  obtain ⟨hi, hs⟩ := hasSum_integral_sum_range_stoppingTime hτ hfin hsum hX hind
     (fun k ↦ (hident k).integrable_iff.2 hint)
     (fun k ↦ ((hident k).comp continuous_abs.measurable).integral_eq)
     fun k ↦ (hident k).integral_eq
-  exact ⟨hi, hs.unique ((hasSum_integral_untopA hτ hfin hsum).2.mul_right _)⟩
+  exact ⟨hi, hs.unique ((hasSum_measureReal_lt_stoppingTime hτ hfin hsum).2.mul_right _)⟩
 
 end Wald
 
@@ -301,7 +305,7 @@ theorem integral_firstPassageTime_le (hX : ∀ k, Measurable (X k)) (hindep : iI
           rw [integral_finsetSum _ fun k _ ↦ (hYi k).indicator (hA k)]
           refine Finset.sum_congr rfl fun k _ ↦ ?_
           rw [← hYm k]
-          exact (integral_indicator_lt (hmin.comp (hX k)) (hYind k) (hYi k) hτ).symm
+          exact (integral_indicator_lt_stoppingTime (hmin.comp (hX k)) (hYind k) (hYi k) hτ).symm
       _ ≤ ∫ _, (a + b) ∂P := integral_mono
           (integrable_finsetSum _ fun k _ ↦ (hYi k).indicator (hA k)) (integrable_const _) (hpath n)
       _ = a + b := by simp
@@ -312,11 +316,11 @@ theorem integral_firstPassageTime_le (hX : ∀ k, Measurable (X k)) (hindep : iI
       measureReal_mono fun ω (hω : τ ω = ⊤) ↦ by simp [hω]
     rw [ae_iff]
     simpa [measureReal_eq_zero_iff] using le_antisymm h0 measureReal_nonneg
-  obtain ⟨hi, hs⟩ := hasSum_integral_untopA hτ hfin hsum
+  obtain ⟨hi, hs⟩ := hasSum_measureReal_lt_stoppingTime hτ hfin hsum
   exact ⟨hfin, hi, hs.tsum_eq ▸ hsum.tsum_le_of_sum_range_le hpart⟩
 
-/-- The means of the variable cut at `b` tend to its mean as `b → ∞`. -/
-private lemma tendsto_integral_min (hint : Integrable (X 0) P) :
+/-- For an integrable variable, the means of the variable cut at `b` tend to its mean as `b → ∞`. -/
+lemma tendsto_integral_min_atTop (hint : Integrable (X 0) P) :
     Tendsto (fun b : ℝ ↦ ∫ ω, min (X 0 ω) b ∂P) atTop (𝓝 (∫ ω, X 0 ω ∂P)) := by
   refine tendsto_integral_filter_of_dominated_convergence (fun ω ↦ |X 0 ω|)
     (.of_forall fun b ↦ (hint.inf (integrable_const b)).aestronglyMeasurable) ?_ hint.abs
@@ -336,7 +340,7 @@ theorem integrable_firstPassageTime (hX : ∀ k, Measurable (X k)) (hindep : iIn
     (∀ᵐ ω ∂P, firstPassageTime X a ω ≠ ⊤) ∧
       Integrable (fun ω ↦ ((firstPassageTime X a ω).untopA : ℝ)) P := by
   obtain ⟨b, hb, hmb⟩ := ((eventually_ge_atTop (0 : ℝ)).and
-    ((tendsto_integral_min hint).eventually_const_lt hm)).exists
+    ((tendsto_integral_min_atTop hint).eventually_const_lt hm)).exists
   have h := integral_firstPassageTime_le hX hindep hident hint ha hb hmb
   exact ⟨h.1, h.2.1⟩
 
@@ -369,10 +373,10 @@ theorem tendsto_integral_firstPassageTime_mul_div (hX : ∀ k, Measurable (X k))
     exact hc.trans_le ((one_le_div ha).2
       (le_integral_firstPassageTime_mul hX hindep hident hint hm ha))
   · have hlim : Tendsto (fun b : ℝ ↦ m / ∫ ω, min (X 0 ω) b ∂P) atTop (𝓝 1) := by
-      have h := (tendsto_const_nhds (x := m)).div (tendsto_integral_min hint) hm.ne'
+      have h := (tendsto_const_nhds (x := m)).div (tendsto_integral_min_atTop hint) hm.ne'
       rwa [div_self hm.ne'] at h
     obtain ⟨b, hb, hmb, hcb⟩ := ((eventually_ge_atTop (0 : ℝ)).and
-      (((tendsto_integral_min hint).eventually_const_lt hm).and
+      (((tendsto_integral_min_atTop hint).eventually_const_lt hm).and
         (hlim.eventually_lt_const hc))).exists
     have h2 : Tendsto (fun a : ℝ ↦ (1 + b / a) * (m / ∫ ω, min (X 0 ω) b ∂P)) atTop
         (𝓝 ((1 + 0) * (m / ∫ ω, min (X 0 ω) b ∂P))) :=

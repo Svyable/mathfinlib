@@ -41,11 +41,11 @@ drift estimator `(X_T − X_0)/T` of `X_t = μt + σB_t` has law `N(μ, σ²/T)`
 
 ## Scope
 
-The sequential-test delay `ln(1/α)/D` is in `SequentialVarianceTest.lean`; only `D` is here. Not
-proved here: the identification of the stated `∫ llr` with Mathlib's `InformationTheory.klDiv` (it
-needs absolute continuity and integrability of `llr`, `InformationTheory.toReal_klDiv`); the
-large-`n` expansion `1 − 1/(4n)` of the square-root bias factor; and noise-robust estimators such as
-two-scale realised variance.
+The mean delay of the sequential test, at least `ln(1/α)/D` and equal to it to leading order as
+`α → 0`, is in `SequentialVarianceTest.lean`; only `D` is here. Not proved here: the identification
+of the stated `∫ llr` with Mathlib's `InformationTheory.klDiv` (it needs absolute continuity and
+integrability of `llr`, `InformationTheory.toReal_klDiv`); the large-`n` expansion `1 − 1/(4n)` of
+the square-root bias factor; and noise-robust estimators such as two-scale realised variance.
 The drift statements here take a single `B_T ∼ N(0, T)` and the endpoint estimator
 `(μT + σB_T)/T` as given, so `n` does not appear in them; that the `n`-sample estimator of a
 pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpoint form is

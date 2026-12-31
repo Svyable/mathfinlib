@@ -71,7 +71,7 @@ about the implied volatility of a terminal law is a statement about a market.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.10
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
 * [Gulisashvili, *Asymptotic equivalence in Lee's moment formulas for the implied volatility and
-  Piterbarg's conjecture*][Gulisashvili2010], Sections 1 and 4
+  Piterbarg's conjecture*][Gulisashvili2010], Section 1, formula (22) in Section 2 and Section 4
 * [Lee, *The moment formula for implied volatility at extreme strikes*][Lee2004]
 
 ## Tags

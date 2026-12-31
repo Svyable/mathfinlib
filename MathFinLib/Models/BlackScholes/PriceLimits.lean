@@ -278,7 +278,8 @@ theorem tendsto_bsCallFormula_tau_atTop {K σ : ℝ} (hK : 0 < K) {r : ℝ} (hr 
 /-- **The time value is at most the spot times the total volatility**: for `S, σ ≥ 0`,
 `bsCallFormula K r σ S τ − (S − K e^{−rτ})⁺ ≤ S σ √τ`. The price is
 `S (Φ(d₁) − Φ(d₂)) + (S − K e^{−rτ}) Φ(d₂)`; the second term is at most `(S − K e^{−rτ})⁺`, and
-`Φ(d₁) − Φ(d₂) ≤ d₁ − d₂ = σ√τ` (`Phi_sub_le`). -/
+`Φ(d₁) − Φ(d₂) ≤ d₁ − d₂ = σ√τ` (`Phi_sub_le`). When `σ√τ = 0` the closed form is not a price, and
+the inequality is only algebraic. -/
 theorem bsCallFormula_sub_intrinsic_le (K r : ℝ) {σ S : ℝ} (hS : 0 ≤ S) (hσ : 0 ≤ σ) (τ : ℝ) :
     bsCallFormula K r σ S τ - max (S - K * Real.exp (-(r * τ))) 0 ≤ S * (σ * √τ) := by
   have hd : bsd2 S K r σ τ ≤ bsd1 S K r σ τ := sub_le_self _ (by positivity)

@@ -213,7 +213,7 @@ theorem integrable_sq_mul_gaussianPDFReal_volume :
       (Real.sqrt (2 * Real.pi))⁻¹
   convert h using 1
   funext x
-  simp only [gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, Real.rpow_two]
+  simp only [gaussianPDFReal_zero_one_apply, Real.rpow_two]
   rw [show -(x ^ 2) / 2 = -((1 : ℝ) / 2) * x ^ 2 by ring]
   ring
 
@@ -228,7 +228,7 @@ theorem tendsto_id_mul_gaussianPDFReal_atTop :
   simp only [mul_zero] at hc
   convert hc using 1
   funext x
-  simp only [gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, Real.rpow_one]
+  simp only [gaussianPDFReal_zero_one_apply, Real.rpow_one]
   rw [show -(x ^ 2) / 2 = -((1 : ℝ) / 2) * x ^ 2 by ring]
   ring
 

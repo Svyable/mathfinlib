@@ -209,7 +209,7 @@ theorem cointossPhi_atm_prod {F σ : ℝ} (hF : 0 < F) (hσ : 0 < σ) :
       Real.exp (-(σ ^ 2 / 8)) := by
   unfold cointossPhi lognormalTerminalPDF
   rw [cointoss_bsd2_atm hF hσ, Real.sqrt_one]
-  simp only [gaussianPDFReal, sub_zero, NNReal.coe_one, mul_one]
+  simp only [gaussianPDFReal_zero_one_apply, mul_one]
   have hFs : (F * σ : ℝ) ≠ 0 := mul_ne_zero hF.ne' hσ.ne'
   have hS : Real.sqrt (2 * Real.pi) ≠ 0 := by positivity
   rw [div_mul_cancel₀ _ hFs, mul_comm (Real.sqrt (2 * Real.pi))⁻¹, inv_mul_cancel_right₀ hS]

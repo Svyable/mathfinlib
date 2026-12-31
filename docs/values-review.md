@@ -5767,9 +5767,7 @@ of the verified financing budget alone.
 
 ### Ranked backlog
 
-1. Connect the all-date financing budget to the bare-deflator utility value and demonstrate
-   genuine consumption beyond a finite prefix without a separating law. [#1166]
-2. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
+1. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
    feeds and multi-date obligations. [#1112]
 
 ## 2026-12-31 — corpus 1690, modules 2070 — continuous valuation, count laws and grid execution
@@ -5792,3 +5790,20 @@ objects, and worked clients.
   the triggered Novikov client computes a binary expected payoff under the tilt, not a
   replication price. The count client evaluates the PGF from the classified count at
   `1/2`; the execution client obtains the unique three-trade schedule from the grid theorem.
+
+## 2026-12-31 — corpus 1691, modules 2081 — whole-clock consumption and investment ([#1166])
+
+- **Coherence and ingenuity.** Derive a global deflator from finite-horizon NUPBR, then pass
+  the half-line financing budget to the shared optional utility optimizer. The finite-clock
+  result uses the same transfer and keeps its scope.
+- **First principles and economy.** Independent scope review asked for explicit domains.
+  The primal supremum is over actually financed optional rates. The scaled bipolar is the
+  closure in optional clock measure of optional rates each dominated by a single scaled
+  deflator. A Fenchel bound controls the negative part of the dual integrand.
+- **Idiom and API.** Horizon stitching uses existing stopped-process and càdlàg facts.
+  Finite optional decomposition keeps its existing implicit binder order. Bare deflators
+  give the dual infimum; the optimizer need only belong to the closed solid hull.
+- **Use and scope.** The independently reviewed strict-local example computes `2 log x`
+  with one position across two clock atoms. Both payments occur at or after the stock
+  freezes, so this is not an example of price risk between payments. Nonzero bounded
+  clock mass and one-sided finiteness remain hypotheses.

@@ -12,10 +12,11 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 /-!
 # The Black–Scholes price under a random physical drift
 
-The physical drift of the stock is a bounded predictable process `m` instead of a constant:
-`dS = m S dt + σ S dW`, with a constant volatility `σ ≠ 0` and a constant rate `r`. The stock
-`S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` solves this equation (`driftAssets`). The filtration `𝓕` is any one for which
-`W` is a Brownian motion, so the drift may depend on information other than the path of `W`.
+The physical drift of the stock is a bounded predictable process `m` instead of a constant: `dS = m
+S dt + σ S dW`, with a constant volatility `σ ≠ 0` and a constant rate `r`. The stock `S_t = S₀
+exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` solves this equation (`driftAssets`). The filtration `𝓕` is any one
+for which `W` is a Brownian motion, so the drift may depend on information other than the path of
+`W`.
 
 The market price of risk `θ_t = (m_t − r)/σ` is bounded and predictable. Under the measure `Q` with
 the Girsanov density of `θ` at a horizon `H`, the process `B^θ_t = W_t + ∫₀^{t∧H} θ ds` is a

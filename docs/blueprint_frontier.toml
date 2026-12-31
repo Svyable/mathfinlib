@@ -3312,6 +3312,7 @@ label = "def:fractional-brownian-motion"
 title = "Fractional Brownian motion"
 statement = "For H in (0,1), fractional Brownian motion B^H is the centred Gaussian process with continuous paths, B^H_0 = 0 and E[B^H_s B^H_t] = (s^{2H} + t^{2H} − |t − s|^{2H})/2."
 uses = ["def:brownian-motion"]
+core = ["mf-fbm-not-semimartingale"]
 area = "probability/brownian"
 
 [[node]]

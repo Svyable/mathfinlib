@@ -24,6 +24,20 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Fractional Brownian motion as a price (2026-12-31)
+
+- `mf-fbm-not-semimartingale`: fractional Brownian motion with Hurst parameter `0 < H < 1`,
+  `H ≠ 1/2`, is a semimartingale for no filtration
+  (`IsFractionalBrownianMotion.not_isSemimartingale`). The proof is a trading rule that follows or
+  opposes the last increment, and covers `H < 1/2` and `H > 1/2` together. A continuous market in
+  which it is a price has a free lunch with vanishing risk
+  (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`), and there is such a market
+  for each `H` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the squared
+  increments over `n` equal steps is `T^(2H) n^(1 - 2H)`.
+- Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
+  price `exp(B)`, and any statement with trading costs.
+- The corpus goes from 1691 to 1692 entries, and from 1654 to 1655 full proofs.
+
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 
 - `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional

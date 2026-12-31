@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -106,7 +106,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 𝓖 :
 
 /-- Bounded integrands known at the beginning of each interval give a simple process with the same
 bound. -/
-private lemma exists_simpleInt_eq_sum {t : ℕ → ℝ≥0} (ht : Monotone t) {W : ℕ → Ω → ℝ}
+lemma exists_simpleInt_eq_sum {t : ℕ → ℝ≥0} (ht : Monotone t) {W : ℕ → Ω → ℝ}
     (hW : ∀ i, Measurable[𝓕 (t i)] (W i)) (hWb : ∀ i ω, |W i ω| ≤ 1) (n : ℕ) {T : ℝ≥0}
     (hT : ∀ i, t i ≤ T) : ∃ V : SimpleProcess ℝ 𝓕, (∀ s ω, |V s ω| ≤ 1) ∧
       ∀ (Z : ℝ≥0 → Ω → ℝ) ω, simpleInt V Z T ω

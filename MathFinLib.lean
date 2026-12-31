@@ -2129,3 +2129,8 @@ public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
 public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
 public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
 public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP
+
+-- Fractional Brownian motion: no semimartingale for H ≠ 1/2, and a free lunch as a price
+public import MathFinLib.Probability.Gaussian.FractionalBrownianMotion
+public import MathFinLib.Probability.Martingales.Semimartingale.FractionalBrownianMotion
+public import MathFinLib.Pricing.FTAP.Continuous.FractionalPrice

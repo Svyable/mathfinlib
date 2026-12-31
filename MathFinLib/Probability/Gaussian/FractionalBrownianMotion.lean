@@ -26,9 +26,9 @@ for `H > 1/2` and opposite signs for `H < 1/2`. For `H = 1/2` the process is Bro
 extension theorem gives the Gaussian process, and his continuity criterion the continuous version.
 
 **Squared increments.** Over `n` equal steps of `[0, T]` the mean of the sum of the squared
-increments is `T²ᴴ n¹⁻²ᴴ`. It tends to `0` for `H > 1/2` and to `∞` for `H < 1/2`, and it is `T` for
-`H = 1/2`. These are statements about means. What they suggest, that the process is no
-semimartingale for `H ≠ 1/2`, is proved by another argument in
+increments is `T²ᴴ n¹⁻²ᴴ`, for `H > 0`. It tends to `0` for `H > 1/2`, it is `T` for `H = 1/2`, and
+for `0 < H < 1/2` and `T > 0` it tends to `∞`. These are statements about means. What they suggest,
+that the process is no semimartingale for `H ≠ 1/2`, is proved by another argument in
 `MathFinLib.Probability.Martingales.Semimartingale.FractionalBrownianMotion`.
 
 ## Main definitions
@@ -39,13 +39,17 @@ semimartingale for `H ≠ 1/2`, is proved by another argument in
 ## Main results
 
 * `exists_isFractionalBrownianMotion`: existence for `0 < H < 1`.
-* `posSemidef_fbmCov`: the covariance is positive semidefinite, by the integrals
-  `integral_one_sub_cos_mul_rpow`.
+* `posSemidef_fbmCov`: the covariance is positive semidefinite for `0 < H < 1`, by the integrals
+  `integrableOn_one_sub_cos_mul_rpow`, `integral_one_sub_cos_mul_rpow` and
+  `integral_one_sub_cos_mul_rpow_pos`.
 * `exists_isGaussianProcess_of_posSemidef`: a positive semidefinite kernel is the covariance of a
   centred Gaussian process.
 * `isFractionalBrownianMotion_half_iff`: the case `H = 1/2` is Brownian motion.
-* `IsFractionalBrownianMotion.hasLaw_sub`, `IsFractionalBrownianMotion.covariance_sub_sub`: the law
-  of an increment and the covariance of two adjacent ones.
+* `fbmCov_self`, `IsFractionalBrownianMotion.memLp_two`,
+  `IsFractionalBrownianMotion.ae_zero_eq_zero`: the variance, square-integrability and the start.
+* `IsFractionalBrownianMotion.hasLaw_sub`, `IsFractionalBrownianMotion.integral_sq_sub`,
+  `IsFractionalBrownianMotion.covariance_sub_sub`: the law and the mean square of an increment, and
+  the covariance of two adjacent ones.
 * `IsFractionalBrownianMotion.integral_sqSum`: the mean of the sum of the squared increments, with
   its limits `IsFractionalBrownianMotion.tendsto_integral_sqSum_zero`,
   `IsFractionalBrownianMotion.integral_sqSum_half` and
@@ -220,7 +224,7 @@ private noncomputable def kernelLaw {T : Type*} [DecidableEq T] (K : T → T →
   (multivariateGaussian 0 (Matrix.of fun i j : I ↦ K i j)).map WithLp.ofLp
 
 /-- **A positive semidefinite kernel is the covariance of a centred Gaussian process**, realised as
-the coordinates on the space of all real functions. The paths have no regularity. -/
+the coordinates on the space of all real functions. Nothing is said about the paths. -/
 theorem exists_isGaussianProcess_of_posSemidef {T : Type*} (K : T → T → ℝ)
     (hK : ∀ I : Finset T, (Matrix.of fun i j : I ↦ K i j).PosSemidef) :
     ∃ μ : Measure (T → ℝ), IsGaussianProcess (fun t ω ↦ ω t) μ ∧ (∀ t, ∫ ω, ω t ∂μ = 0) ∧

@@ -67,8 +67,8 @@ theorem not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion [IsProbabilit
     (M.stronglyAdapted_deflated i) hT (fun V ω ↦ ?_) hI
   rw [simpleInt_priceGain V le_rfl, simpleInt, simpleIntegral_apply]
 
-/-- **There is a market with a fractional Brownian price** for each `H ∈ (0, 1)`: one asset with
-continuous paths, a constant numéraire and the filtration of the price. -/
+/-- **There is a market with a fractional Brownian price** for each `H ∈ (0, 1)`: one asset, whose
+price in units of the numéraire is a fractional Brownian motion with every path continuous. -/
 theorem exists_isFractionalBrownianMotion (hH : 0 < H) (hH' : H < 1) :
     ∃ M : Market Unit (ℝ≥0 → ℝ), IsProbabilityMeasure M.P ∧
       IsFractionalBrownianMotion H (M.deflated ()) M.P ∧ ∀ ω, Continuous (M.deflated () · ω) := by

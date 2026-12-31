@@ -26,11 +26,14 @@ open scoped NNReal MathFinLib.Market
 
 namespace MathFinLib.Examples.FractionalPrice
 
-/-- There is a market with one continuous price, a fractional Brownian motion with Hurst parameter
-0.7. The covariance of its moves over two adjacent periods of the same length `d > 0` is positive.
-On every horizon `T > 0` it has a free lunch with vanishing risk and no local pricing law. -/
+/-- There is a market with one price, which in units of the numéraire is a fractional Brownian
+motion with Hurst parameter 0.7 and has continuous paths. The covariance of its moves over two
+adjacent periods of the same length `d > 0` is positive. On every horizon `T > 0` it has a free
+lunch with vanishing risk and no local pricing law. -/
 theorem trending_price_has_free_lunch :
     ∃ (M : Market Unit (ℝ≥0 → ℝ)) (_ : IsProbabilityMeasure M.P),
+      IsFractionalBrownianMotion (7 / 10) (M.deflated ()) M.P ∧
+      (∀ ω, Continuous (M.deflated () · ω)) ∧
       (∀ s d : ℝ≥0, 0 < d → 0 < cov[fun ω ↦ M.deflated () (s + d) ω - M.deflated () s ω,
         fun ω ↦ M.deflated () (s + d + d) ω - M.deflated () (s + d) ω; M.P]) ∧
       ∀ T : ℝ≥0, 0 < T →
@@ -40,7 +43,7 @@ theorem trending_price_has_free_lunch :
     (by norm_num) (by norm_num)
   have hcT (T : ℝ≥0) (i : Unit) (ω) : ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T) :=
     (hc ω).continuousOn
-  refine ⟨M, hP, fun s d hd ↦ ?_, fun T hT ↦ ?_⟩
+  refine ⟨M, hP, hB, hc, fun s d hd ↦ ?_, fun T hT ↦ ?_⟩
   · have hd' : (0 : ℝ) < d := hd
     rw [hB.covariance_sub_sub (by norm_num) hd'.le (by push_cast; ring) (by push_cast; ring)]
     exact mul_pos (sub_pos.2 (Real.one_lt_rpow one_lt_two (by norm_num))) (by positivity)

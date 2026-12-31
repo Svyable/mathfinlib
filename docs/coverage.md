@@ -713,8 +713,8 @@ nondecreasing right-continuous paths and stationary independent increments, and 
 `IsPoissonProcess.isLittleO_two_le` is the bound for a Poisson process, and
 `exists_isPoissonProcess_iff_indepIncrements` the equivalence. The proof goes through the generating
 function of `N_t`; the waiting times are not used. The application
-[`DefaultArrivals.lean`](../MathFinLibExamples/Applications/DefaultArrivals.lean) reads it as credit:
-if default is the first event of such a process, and the discount rate and the recovery are
+[`DefaultArrivals.lean`](../MathFinLibExamples/Applications/DefaultArrivals.lean) reads it as
+credit: if default is the first event of such a process, and the discount rate and the recovery are
 constant, the fair spread of a credit default swap is the same at every maturity.
 
 Not proved: a formula for the rate, the case without the condition on `P(N_h ≥ 2)` (compound

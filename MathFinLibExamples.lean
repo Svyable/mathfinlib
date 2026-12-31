@@ -243,6 +243,7 @@ public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.VolatilityDoublingDelay
 public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
@@ -700,6 +701,8 @@ Each application states what the library supplies and what it does not.
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
 * `Applications.ObizhaevaWangExecution`: two endpoint blocks and a smaller middle order save
   `5/36` against equal orders on a three-date grid with transient impact.
+* `Applications.VolatilityDoublingDelay`: the likelihood-ratio alarm for a doubled volatility,
+  with false-alarm probability at most 1/1024, needs more than eight returns on average.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
 * `Applications.VolatilityMisspecification`: the price is `σ₁ W` and the hedge uses `σ₂ W`; the

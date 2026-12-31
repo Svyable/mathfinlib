@@ -12737,4 +12737,41 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.concaveOn_ouPassageMean
 
+/-! ## Wald's identity and the delay of a sequential test -/
+
+/-- info: 'MathFinLib.integral_sum_range_stoppingTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sum_range_stoppingTime
+
+/-- info: 'MathFinLib.integral_firstPassageTime_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_firstPassageTime_le
+
+/-- info: 'MathFinLib.tendsto_integral_firstPassageTime_mul_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_integral_firstPassageTime_mul_div
+
+/-- info: 'MathFinLib.measure_varianceTestTime_ne_top_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_varianceTestTime_ne_top_le
+
+/-- info: 'MathFinLib.integrable_varianceTestTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integrable_varianceTestTime
+
+/-- info: 'MathFinLib.log_div_le_integral_varianceTestTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.log_div_le_integral_varianceTestTime
+
+/-- info: 'MathFinLib.tendsto_integral_varianceTestTime_mul_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_integral_varianceTestTime_mul_div
+
 end MathFinLib.AxiomAudit

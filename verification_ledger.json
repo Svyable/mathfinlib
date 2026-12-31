@@ -16838,6 +16838,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-sequential-variance-test-delay": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "quantitative_risk_management.json",
+      "build_hash": "720b7b31a93e0c19e2fcfdfc3d886497fd30ff318f9ac8c81c2b1a1c6f29ee05",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "94708cb4be1df6b0b4b66667613867cde04a87f70aae4e2dc256309192656efd",
+      "date": "2026-12-31",
+      "dependencies": "397c5513caf4c77e62efc10ffbc5612004301b8a85f7afa63ef2ab34edf956df",
+      "elapsed_s": 2.673165438999945,
+      "id": "mf-sequential-variance-test-delay",
+      "input_hash": "7bc77eb10f366ed429bc19b8f6adf2022bbbe0527eea7917fb7ff011647d05b1",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "3598dca8110fa558b21aaec0f7cf352f62c6f5d803272a1cc6bc8462dd667074",
+      "schema": 2,
+      "snippet": "fd3114ffd172d566cb0515c008f474ddc74a80d5692c879334e2eff991759da1",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "413ba6cdc8ffb83aa0292cd0918447c6c1cd45b0",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-shadow-price-finite": {
       "audit": {
         "anonymous": 0,

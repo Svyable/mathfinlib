@@ -221,8 +221,9 @@ lemma covariance_gaussianPair_eq {ρ : ℝ} (hρ : ρ ∈ Icc (-1) 1) (μ σ : F
       covariance_comm (gaussianPair μ σ 1) (gaussianPair μ σ 0)]
 
 /-- **The book of two positions** with means `μ`, volatilities `σ` and correlation `ρ ∈ [−1, 1]`:
-the case `ι = Fin 2`, with covariance matrix `σᵢ²` on the diagonal and `ρσ₀σ₁` off it. Use
-it with `σ ≥ 0`: only then are `σ` the volatilities (`vol_pair`) and `ρ` the correlation. -/
+the case `ι = Fin 2`, with covariance matrix `σᵢ²` on the diagonal and `ρσ₀σ₁` off it. The
+names are right for `σ ≥ 0` (`vol_pair`); a negative `σᵢ` has volatility `|σᵢ|`, and one negative
+sign flips the correlation. -/
 def pair (p : Provenance String) (μ σ : Fin 2 → ℝ) (ρ : ℝ) (hρ : ρ ∈ Icc (-1) 1) :
     Book (Fin 2) where
   toProvenance := p

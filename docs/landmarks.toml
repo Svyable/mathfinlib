@@ -421,8 +421,10 @@ of a unique square-integrable holding in the discounted stock, and that holding 
 Φ(d₁) almost everywhere for the stock's bracket measure. Every fixed-date contract observing and \
 paying by T with a square-integrable total discounted payoff has a unique such holding at its value."""
 scope = """Wealth is in discounted units. The identification with a formula is for the European \
-call, and by parity for the put (`europeanPut_hedge_in_stock_eq_delta`); for a general contract the holding exists and is unique but is not given by a formula \
-(Clark–Ocone). One stock with positive initial price and constant nonzero volatility. The call result assumes positive strike, maturity and volatility."""
+call, and by parity for the put (`europeanPut_hedge_in_stock_eq_delta`). For a general contract \
+the holding exists and is unique but is not given by a formula (Clark–Ocone). One stock with \
+positive initial price and constant nonzero volatility. The call and put results assume positive \
+strike, maturity and volatility."""
 also = [
   "MathFinLib.Contracts.BlackScholes.exists_unique_hedge_in_stock",
 ]

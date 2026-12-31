@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -46,7 +46,7 @@ of three trades (`impactCost_indicator_roundTrip`).
 * `noPriceManipulation_iff_posSemidef`: no manipulation iff every `Γ` is `Matrix.PosSemidef`.
 * `posSemidef_propagatorMatrix_exp`, `noPriceManipulation_exp`: the exponential kernel.
 * `noPriceManipulation_const_iff`: the constant kernel `G ≡ c` (permanent linear impact) admits
-  no manipulation iff `c ≥ 0`; its cost is `c/2 · (∑ xᵢ)²`.
+  no manipulation iff `c ≥ 0`; its cost is `c/2 · (∑ xᵢ)²` (`impactCost_const`).
 * `impactCost_memorylessKernel_eq_liquidationCost`: the memoryless kernel `2η/Δ · 1_{s = 0}` gives
   the temporary-impact part of the Almgren–Chriss `liquidationCost` (the case `c = 0`).
 * `not_noRoundTripManipulation_indicator`: a nonincreasing kernel admitting a round-trip
@@ -321,24 +321,27 @@ theorem noPriceManipulation_exp {ρ : ℝ} (hρ : 0 ≤ ρ) :
 
 /-! ### The constant kernel: permanent linear impact -/
 
+/-- A kernel that never decays charges half its level times the square of the net trade. -/
+theorem impactCost_const (c : ℝ) {t : Fin n → ℝ} (ht : Function.Injective t) (x : Fin n → ℝ) :
+    impactCost (fun _ ↦ c) t x = c / 2 * (∑ i, x i) ^ 2 := by
+  have : ∑ i, ∑ j, x i * x j * c = c * (∑ i, x i) ^ 2 := by
+    rw [sq, sum_mul_sum, mul_sum]
+    exact sum_congr rfl fun i _ ↦ by rw [mul_sum]; exact sum_congr rfl fun j _ ↦ by ring
+  rw [impactCost_eq_half_quadForm _ ht, quadForm_propagatorMatrix, this]
+  ring
+
 /-- **A permanent linear impact admits no price manipulation iff its coefficient is
 nonnegative**: for the constant kernel `G ≡ c`, a trade moves the price by `c` per unit at every
 later time, never decaying, and the impact cost of a schedule is `c/2 · (∑ xᵢ)²`. -/
 theorem noPriceManipulation_const_iff (c : ℝ) :
     NoPriceManipulation (fun _ ↦ c) ↔ 0 ≤ c := by
-  refine ⟨fun h ↦ ?_, fun hc ↦ (noPriceManipulation_iff_posSemidef _).2 fun n t _ ↦
-    (posSemidef_propagatorMatrix_iff _ _).2 fun x ↦ ?_⟩
-  · have h1 := (posSemidef_propagatorMatrix_iff _ _).1
-      ((noPriceManipulation_iff_posSemidef _).1 h 1 (fun _ ↦ 0)
-        fun a b _ ↦ Subsingleton.elim a b) (fun _ ↦ 1)
-    rw [quadForm_propagatorMatrix] at h1
-    simpa using h1
-  · rw [quadForm_propagatorMatrix]
-    have : ∑ i, ∑ j, x i * x j * c = c * (∑ i, x i) ^ 2 := by
-      rw [sq, sum_mul_sum, mul_sum]
-      exact sum_congr rfl fun i _ ↦ by rw [mul_sum]; exact sum_congr rfl fun j _ ↦ by ring
-    rw [this]
-    exact mul_nonneg hc (sq_nonneg _)
+  refine ⟨fun h ↦ ?_, fun hc n t ht x ↦ ?_⟩
+  · have h1 := h 1 (fun _ ↦ 0) (fun a b _ ↦ Subsingleton.elim a b) fun _ ↦ 1
+    rw [impactCost_const c fun a b _ ↦ Subsingleton.elim a b] at h1
+    norm_num at h1
+    linarith
+  · rw [impactCost_const c ht]
+    positivity
 
 /-! ### The Almgren–Chriss temporary impact is the memoryless propagator -/
 

@@ -364,7 +364,7 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
         refine ae_of_all _ fun b' ↦ ⟨d, ?_⟩
         have hpoint : (⟨κ b', inferInstance⟩ : ProbabilityMeasure State) =
             pointLaw (orderAtom d i) :=
-          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _ _)
+          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _)
         rw [hpoint]
         exact atom_mem_orderedPriors d i
       have hp := hall ⟨Measure.dirac b, inferInstance⟩ κ hκ

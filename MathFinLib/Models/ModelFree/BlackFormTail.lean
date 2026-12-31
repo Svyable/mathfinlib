@@ -26,7 +26,7 @@ The SVI tail condition (`SVI.tendsto_bsSmile_zero_iff`) is the instance at the r
 
 Two bounds at large strikes hold for a fixed `k` and `w`. They are the bounds of
 `LargeStrikeBounds.lean` on the call, per unit of forward. At a fixed `w` and to leading order in
-`k`, the upper one is `exp (−k² / (2w))` and the lower one `exp (−k² / (2 (1 − η)² w))`.
+the exponent, the upper one is `exp (−k² / (2w))` and the lower one `exp (−k² / (2 (1 − η)² w))`.
 
 ## Main results
 

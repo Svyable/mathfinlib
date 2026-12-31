@@ -151,7 +151,7 @@ lemma hasDerivAt_erf (x : ℝ) :
   have h2 : (0 : ℝ) < √2 := Real.sqrt_pos.2 two_pos
   have hπ : (0 : ℝ) < √Real.pi := Real.sqrt_pos.2 Real.pi_pos
   have hsq : (√2 * x) ^ 2 = 2 * x ^ 2 := by rw [mul_pow, Real.sq_sqrt two_pos.le]
-  simp only [gaussianPDFReal_zero_one_apply, mul_one, hsq, id, Function.comp]
+  simp only [gaussianPDFReal_zero_one_apply, mul_one, hsq]
   rw [Real.sqrt_mul two_pos.le]
   have : -(2 * x ^ 2) / 2 = -x ^ 2 := by ring
   rw [this]

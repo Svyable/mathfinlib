@@ -106,3 +106,15 @@ name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
 before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
 after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
 reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."
+
+[[declaration]]
+name = "MathFinLib.CubicSpline.hasDerivAt_interpSpline"
+before = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "10493369325693581160", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "8828343044659046569", "umbrella"]
+reason = "The statement is unchanged. The module's new imports lead instance search to another proof of the hidden `ContinuousSMul ℝ ℝ` argument of `HasDerivAt`. Callers need no change."
+
+[[declaration]]
+name = "MathFinLib.CubicSpline.hasDerivAt_deriv_interpSpline"
+before = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "999538724544842521", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "10683192126337141175", "umbrella"]
+reason = "The statement is unchanged. The module's new imports lead instance search to another proof of the hidden `ContinuousSMul ℝ ℝ` argument of `HasDerivAt`. Callers need no change."

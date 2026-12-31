@@ -157,7 +157,7 @@ theorem IsRebalancingValue.hasItoDifferential (h : IsRebalancingValue hB T V P R
 
 /-- **Loss-versus-holding less loss-versus-rebalancing** (Corollary 1 of §5.2 of the source,
 eq. (14), at the constant benchmark `x*(P₀)` of §8). The holding `V(P₀) + V'(P₀) (P_t − P₀)` keeps
-the initial position of the pool. Its shortfall `LVH_t` of the pool against it, less
+the initial position of the pool. The shortfall `LVH_t` of the pool against it, less
 `LVR_t = R_t − V(P_t)`, starts at zero and moves by `(V'(P₀) − V'(P)) dP`. No concavity or
 smoothness of `V` and no sign of the price is assumed: `V'(P)` is the holding of the pool where `V`
 is differentiable. -/

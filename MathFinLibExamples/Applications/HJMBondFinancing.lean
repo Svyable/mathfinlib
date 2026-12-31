@@ -24,8 +24,8 @@ discounted bonds of all maturities up to a year are local martingales. The drive
 canonical Brownian motion and expectations are under the model's measure.
 
 The continuously compounded rate for the second half of the year, fixed at the half-year date, has
-a mean a quarter of a basis point above today's forward rate at the same volatility: the futures–forward convexity
-adjustment, when the mean is read as the futures rate.
+a mean a quarter of a basis point above today's forward rate at the same volatility: the
+futures–forward convexity adjustment, when the mean is read as the futures rate.
 
 ## Main results
 

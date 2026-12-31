@@ -180,6 +180,8 @@ theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)}
     (directedOn_liftedPriors hT hdir₀) (noArbitrage_liftedPriors hT hNA₀)
     (fun a ↦ hne₁ a.1) (fun a ↦ hdir₁ a.1) (fun a ↦ hNA₁ a.1)
 
+omit [StandardBorelSpace Ω] [Nonempty Ω] [FiniteDimensional ℝ F] [FiniteDimensional ℝ G]
+  [BorelSpace F] [BorelSpace G] in
 /-- Embedding a native pricing product at a fixed exercise date preserves both conditional
 centering and domination by an admissible product. This allows different native laws at
 different exercise dates without imposing the same conditional law on their mixture. -/

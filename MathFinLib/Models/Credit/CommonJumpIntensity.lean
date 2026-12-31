@@ -44,8 +44,8 @@ fit also take finitely many names, `y₀, aᵢ ≥ 0`, and `Zⁱ ≥ 0` integrab
 `J` is given by its jumps: a Poisson random measure `N` on `ℝ × ℝ` of intensity `ℓ dt ⊗ Exp(1/m)` on
 `[0, ∞) × ℝ`, with a point `(s, x)` for a jump `x` at the time `s`, so that
 `J_t = ∫_{(0,t] × ℝ} x N(ds, dx)`. There is one for every `ℓ ≥ 0` and `m > 0`
-(`exists_isPoissonRandomMeasure`). `jumpFactor` is the solution of the equation written out, and
-`jumpFactor_eq_sub_driftPath_add` is the equation in its integral form.
+(`exists_isPoissonRandomMeasure`). `jumpFactor` is written out as a sum over the
+jumps, and `jumpFactor_eq_sub_driftPath_add` says that it satisfies the equation in integral form.
 
 ## Independence given the market
 
@@ -173,7 +173,8 @@ variable [IsFiniteMeasure P]
 /-- **Joint survival given the market**: for hazard processes `Λⁱ` on a finite measure space, with
 one independent unit exponential clock for each of finitely many names,
 `P(τᵢ > Tᵢ for all i ∈ I | market) = ∏_{i ∈ I} e^{−Λⁱ_{Tᵢ}}` almost surely. The market is all the
-information that does not see the clocks, at all dates. -/
+information that does not see the clocks, at all dates; `condExp_lt_defaultTime_prod` is about one
+name and the market up to a date. -/
 theorem condExp_forall_lt_jointDefaultTime (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
     (T : ι → ℝ≥0) :
     (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))⟦{p | ∀ i ∈ I,
@@ -239,7 +240,9 @@ section Factor
 
 /-- The **jump factor**: it starts at `y₀`, decays at the rate `κ`, and each point `(s, x)` of `N`
 adds a jump `x` at the time `s`,
-`Y_t = y₀ e^{−κt} + ∫_{(0,t] × ℝ} e^{−κ(t−s)} x N(ds, dx)`. -/
+`Y_t = y₀ e^{−κt} + ∫_{(0,t] × ℝ} e^{−κ(t−s)} x N(ds, dx)`. Where the jumps up to `t` are not
+integrable, the integral is `0` by convention; for the Poisson jumps of this file that has
+probability zero. -/
 noncomputable def jumpFactor {Ω : Type*} (κ y₀ : ℝ) (N : Ω → Measure (ℝ × ℝ)) (t : ℝ≥0) (ω : Ω) :
     ℝ :=
   y₀ * rexp (-(κ * t))
@@ -463,7 +466,8 @@ section Transform
 
 /-- The closed form `exp(−a y₀ B(T) + ℓ [ln((1 + c) e^{κT} − c) / (κ (1 + c)) − T])`, `c = m a / κ`,
 of the transform `𝔼[e^{−a ∫₀ᵀ Y}]` of the integrated jump factor. It is the transform for
-`κ, m > 0` and `a, T ≥ 0` (`integral_exp_neg_mul_driftPath_jumpFactor`). -/
+`κ, m > 0` and `a, T ≥ 0` (`integral_exp_neg_mul_driftPath_jumpFactor`). At `κ = 0` the formula
+divides by zero and its value has no meaning. -/
 noncomputable def jumpFactorTransform (κ ℓ m y₀ a T : ℝ) : ℝ :=
   rexp (-(a * y₀ * vasicekBondB κ T)
     + ℓ * (log ((1 + m * a / κ) * rexp (κ * T) - m * a / κ) / (κ * (1 + m * a / κ)) - T))
@@ -745,17 +749,15 @@ private theorem eq_of_forall_exp_neg_integral_eq {z z' : ℝ≥0 → ℝ} (hz : 
     (hz' : Continuous z') (h : ∀ T : ℝ≥0, rexp (-∫ s in Ioc 0 T, z s ∂timeMeasure)
       = rexp (-∫ s in Ioc 0 T, z' s ∂timeMeasure)) : z = z' := by
   ext t
-  have hd {w : ℝ≥0 → ℝ} (hw : Continuous w) :
-      HasDerivWithinAt (fun x ↦ ∫ s in (0 : ℝ)..x, w s.toNNReal) (w t) (Ici 0) t := by
-    simpa using ((hw.comp continuous_real_toNNReal).integral_hasStrictDerivAt 0
-      (t : ℝ)).hasDerivAt.hasDerivWithinAt
-  have hi (T : ℝ≥0) : ∫ s in (0 : ℝ)..T, z s.toNNReal = ∫ s in (0 : ℝ)..T, z' s.toNNReal := by
-    rw [← timeMeasure_Ioc_eq_interval, ← timeMeasure_Ioc_eq_interval]
-    exact neg_injective (exp_injective (h T))
-  refine (uniqueDiffOn_Ici (0 : ℝ) t t.coe_nonneg).eq_deriv _ (hd hz) ((hd hz').congr
-    (fun x hx ↦ ?_) ?_)
-  · exact hi ⟨x, hx⟩
-  · exact hi t
+  have hd {w : ℝ≥0 → ℝ} (hw : Continuous w) :=
+    (hasDerivAt_neg_log_survivalFromIntensity (hw.comp continuous_real_toNNReal)
+      t).hasDerivWithinAt (s := Ici 0)
+  have hi (T : ℝ≥0) : survivalFromIntensity (z ∘ Real.toNNReal) T
+      = survivalFromIntensity (z' ∘ Real.toNNReal) T := by
+    simpa only [survivalFromIntensity, cumulativeIntensity, timeMeasure_Ioc_eq_interval,
+      Function.comp_apply] using h T
+  simpa using (uniqueDiffOn_Ici (0 : ℝ) t t.coe_nonneg).eq_deriv _ (hd hz) ((hd hz').congr
+    (fun x hx ↦ congrArg (-log ·) (hi ⟨x, hx⟩)) (congrArg (-log ·) (hi t)))
 
 private theorem exists_exp_neg_integral_eq {H : ℝ → ℝ} (hH : ContDiffOn ℝ 1 H (Ici 0))
     (hpos : ∀ t, 0 ≤ t → 0 < H t) (h0 : H 0 = 1) (hanti : AntitoneOn H (Ici 0)) :
@@ -794,7 +796,8 @@ variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {N : Ω →
 be a Poisson random measure of intensity `ℓ dt ⊗ Exp(1/m)`, `m > 0`, and let `κ > 0` and
 `y₀, aᵢ ≥ 0`, with one independent unit exponential clock for each of finitely many names.
 Let each `Qᵢ` be continuously differentiable and positive on `[0, ∞)` with `Qᵢ(0) = 1`, and let
-`Qᵢ(t) / 𝔼[e^{−aᵢ ∫₀ᵗ Y}]` be nonincreasing there. Then there is exactly one family of continuous
+`Qᵢ(t) / 𝔼[e^{−aᵢ ∫₀ᵗ Y}]`, the mean in the closed form `jumpFactorTransform`, be nonincreasing
+there. Then there is exactly one family of continuous
 `Zⁱ ≥ 0` for which `P(τᵢ > T) = Qᵢ(T)` for every name `i` and every `T ≥ 0`. -/
 theorem existsUnique_commonJump_survival_eq [Fintype ι] (hκ : 0 < κ) (hm : 0 < m) (hy₀ : 0 ≤ y₀)
     (hN : IsPoissonRandomMeasure N (referenceIntensity (ℓ • expMeasure m⁻¹)) P)

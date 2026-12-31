@@ -52,15 +52,15 @@ theorem _root_.MeasureTheory.Measure.ae_compProd_iff_of_nullMeasurableSet
   refine ⟨Measure.ae_ae_of_ae_compProd, fun h ↦ ?_⟩
   let A := toMeasurable (P ⊗ₘ κ) s
   have he : A =ᵐ[P ⊗ₘ κ] s := hs.toMeasurable_ae_eq
-  have hA : ∀ᵐ a ∂P, ∀ᵐ ω ∂κ a, ((a, ω) ∈ A) = ((a, ω) ∈ s) :=
+  have hA : ∀ᵐ a ∂P, ∀ᵐ ω ∂κ a, (a, ω) ∈ A ↔ (a, ω) ∈ s :=
     Measure.ae_ae_of_ae_compProd he
   have hAe : ∀ᵐ p ∂(P ⊗ₘ κ), p ∈ A := by
     refine Measure.ae_compProd_of_ae_ae (measurableSet_toMeasurable _ _) ?_
     filter_upwards [hA, h] with a ha hpa
     filter_upwards [ha, hpa] with ω hω hpω
-    exact (iff_of_eq hω).2 hpω
+    exact hω.mpr hpω
   filter_upwards [he, hAe] with p hp hmp
-  exact (iff_of_eq hp).1 hmp
+  exact hp.mp hmp
 
 variable {X Ω F G : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [StandardBorelSpace Ω]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -99,9 +99,9 @@ theorem exists_twoStep_superhedge_with_slack
     (fun P _ ↦ hcu (P : Measure X) P.2)).2 hvalue₀
   have hlocal (a : X) :
       Superhedges {R | (a, R) ∈ 𝒟} (fun ω ↦ Y₁ (a, ω)) (fun ω ↦ f (a, ω)) (c a) := by
-    have hu : Measurable[universalCompletion Ω] (fun ω ↦ f (a, ω)) :=
-      (hf.comp_measurable (show Measurable (fun ω : Ω ↦ (a, ω)) from measurable_prodMk_left))
-        .measurable_universalCompletion
+    have hs : IsUpperSemianalytic (fun ω : Ω ↦ f (a, ω)) :=
+      hf.comp_measurable measurable_prodMk_left
+    have hu := hs.measurable_universalCompletion
     exact (superhedges_section_iff_upperExpectation_le_of_aemeasurable hY₁ a
       (fun R _ ↦ measurable_universalCompletion_iff.1 hu (R : Measure Ω) R.2)
       (hne₁ a) (hdir₁ a) (hNA₁ a)).2 (hvalue₁ a)
@@ -119,6 +119,7 @@ theorem exists_twoStep_superhedge_with_slack
       ((measurable_const.add hg₀).add hg₁)))).2 ?_
   filter_upwards [hH₀ P hP, hκ] with a h₀ ha
   filter_upwards [hH₁ a ⟨κ a, inferInstance⟩ ha] with ω h₁
+  change f (a, ω) ≤ x + ε + inner ℝ H₀ (Y₀ a) + inner ℝ (H₁ a) (Y₁ (a, ω))
   linarith only [h₀, h₁]
 
 end MathFinLib.Nondominated

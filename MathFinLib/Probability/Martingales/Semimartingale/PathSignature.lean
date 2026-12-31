@@ -61,8 +61,8 @@ of them and each pair. The covariation is what enters the term of second order i
 * `iteratedIntegral_eq_sum_take_mul_drop`, `signatureLevel_eq_sum_mul`: Chen's identity over
   adjacent intervals, for words and for levels.
 * `iteratedIntegral_pathConcat`, `signatureLevel_pathConcat`: Chen's identity for the concatenation.
-* `iteratedIntegral_pathConcat_left`, `iteratedIntegral_pathConcat_right`: before and after `b` the
-  concatenation has the integrals of its parts.
+* `iteratedIntegral_pathConcat_left`, `iteratedIntegral_pathConcat_right`: over `[a, b]` and over
+  `[b, c]` the concatenation has the integrals of its parts.
 * `signatureLevel_mem`, `signatureLevel_zero`, `signatureLevel_one`: the level `n` is homogeneous of
   degree `n`, the level `0` is `1`, and the level `1` is the increment of the path.
 * `iteratedIntegral_of_deriv_eq_const`, `signatureLevel_linear`: the signature of a linear path is
@@ -122,7 +122,8 @@ theorem absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
     ring
 
 /-- A continuous function with a derivative off a countable set is absolutely continuous if the
-derivative is integrable. Piecewise `C¹` functions satisfy the hypotheses. -/
+derivative is integrable. Piecewise `C¹` functions are the standard case; that they satisfy the
+hypotheses is not formalized here. -/
 theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
     (hs : s.Countable) (hf : ContinuousOn f [[a, b]])
     (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)
@@ -307,7 +308,7 @@ increments of `y`. -/
 noncomputable def pathConcat (x y : ℝ → ι → ℝ) (b : ℝ) (t : ℝ) : ι → ℝ :=
   if t ≤ b then x t else x b + (y t - y b)
 
-/-- Up to `b` the concatenation has the iterated integrals of the first path. -/
+/-- At `b` the concatenation has the iterated integrals of the first path. -/
 theorem iteratedIntegral_pathConcat_left (hab : a ≤ b) (w : List ι) :
     iteratedIntegral (pathConcat x y b) a w b = iteratedIntegral x a w b := by
   refine iteratedIntegral_congr (fun i ↦ ?_) w b right_mem_uIcc
@@ -380,8 +381,8 @@ theorem signatureLevel_pathConcat [Fintype ι] [DecidableEq ι] (hab : a ≤ b) 
 
 /-! ### Linear paths -/
 
-/-- A path with the constant velocity `v` has the integral `(t - a)ⁿ / n! · v_{i₁} ⋯ v_{iₙ}` along
-the word `i₁…iₙ`. -/
+/-- A path whose derivative is almost everywhere the constant `v` has the integral
+`(t - a)ⁿ / n! · v_{i₁} ⋯ v_{iₙ}` along the word `i₁…iₙ`. -/
 theorem iteratedIntegral_of_deriv_eq_const {v : ι → ℝ}
     (h : ∀ i, ∀ᵐ s, s ∈ Ι a b → deriv (x · i) s = v i) (w : List ι) :
     ∀ t ∈ [[a, b]], iteratedIntegral x a w t
@@ -457,8 +458,8 @@ theorem hasCovariationAlong_zero_of_boundedVariationOn {g : ℕ → ℕ → ℝ�
   simp only [cellProduct, min_assoc, min_eq_left hs]
 
 /-- **The coordinates of the signature have covariation zero** on `[0, T]`, as functions of the end
-of the interval, along all grids whose steps tend to `0`. The family `w` picks the words, finitely
-many of them or all. -/
+of the interval, along all grids whose steps tend to `0`. The family `w` picks any set of
+words. -/
 theorem hasCovariationAlong_iteratedIntegral {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
     (hg : IsGridSequence g n) {T : ℝ≥0}
     (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) {κ : Type*} (w : κ → List ι) :

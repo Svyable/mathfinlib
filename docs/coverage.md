@@ -731,7 +731,8 @@ signature of a linear path is the tensor exponential of its increment, level by 
 have covariation zero along grids whose steps tend to `0` (`hasCovariationAlong_iteratedIntegral`).
 The covariation is what enters the term of second order in Föllmer's formula. A continuous function
 with an integrable derivative off a countable set is absolutely continuous
-(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`), which covers piecewise `C¹` paths.
+(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`). Piecewise `C¹` paths are the standard
+case.
 
 Not proved: the signature of a path of bounded variation that is not absolutely continuous, the
 Stratonovich signature of Brownian motion, the shuffle product and the uniqueness of the signature.

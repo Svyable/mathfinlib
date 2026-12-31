@@ -31,7 +31,7 @@ finite `r ≥ 0`. For `|z| ≤ 1` the condition on `P(N_h ≥ 2)` gives
 The condition on `P(N_h ≥ 2)` cannot be dropped: twice a Poisson process of positive rate has
 stationary independent increments and is not a Poisson process. That jumps have size one is not a
 hypothesis and is not concluded here; for a Poisson process it holds almost surely
-(`IsPoissonProcess.ae_le_leftLim_add_one`).
+(`IsPoissonProcess.ae_le_leftLim_add_one` in `PoissonInterarrivalIID.lean`).
 
 ## Main results
 

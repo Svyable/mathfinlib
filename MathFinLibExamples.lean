@@ -52,7 +52,6 @@ public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
 public import MathFinLibExamples.Applications.DeFiSettlement
-public import MathFinLibExamples.Applications.DefaultArrivals
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
 public import MathFinLibExamples.Applications.DefaultableBondCIR
@@ -145,6 +144,7 @@ public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
 public import MathFinLibExamples.Applications.RuinCapital
+public import MathFinLibExamples.Applications.SecondEventCover
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SharedNoiseWeights
@@ -341,9 +341,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
-* `Applications.DefaultArrivals`: default as the first event of a counting process with stationary
-  independent increments, no two at once, gives the same fair spread at every maturity when the
-  discount rate and the recovery are constant.
+* `Applications.SecondEventCover`: for catastrophes with stationary independent increments, no two
+  at once, the probability of no event determines the probability of at most one.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,

@@ -380,6 +380,7 @@ label = "thm:shout-floor-value"
 title = "The shout floor is the at-the-money put when r ≤ q"
 statement = "In the Black–Scholes market with dividend yield q ≥ r, the shout floor, the value of the right to choose a stopping time and receive then the European put struck at the current spot, equals the at-the-money European put, so that shouting at once is optimal."
 uses = ["def:american-price", "thm:bs-call", "thm:put-call-parity"]
+core = ["mf-shout-floor-value"]
 area = "valuation/american"
 family = "diffusions"
 

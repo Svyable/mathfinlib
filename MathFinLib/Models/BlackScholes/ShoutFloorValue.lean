@@ -14,9 +14,62 @@ public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Martingales.OptionalStopping
 
 /-!
-# The shout floor
+# The value of the shout floor
 
-X
+The holder of a shout floor picks a stopping time `θ ≤ T`, shouts, and receives the European put
+struck at the spot `S_θ` and paid at `T`. In the Black–Scholes market with dividend yield `q` and
+rate `r ≤ q`, the right is worth the at-the-money put `S P(T)`, and shouting at once is optimal.
+Here `P(τ)` is `shoutFloorAtmPut`, the at-the-money put per unit of spot with time `τ` left.
+
+The value is `Market.americanPrice`, the library's price of an exercise right, for the reward
+`S_t P(T − t)`. The reward is justified date by date: at a fixed `t ≤ T` it is the market price
+of the put struck at `S_t`. The library does not price the put struck at `S_θ` for a random `θ`,
+so the step from fixed dates to the holder's date is a modelling choice, not a theorem.
+
+As elsewhere in the library the traded asset `A` reinvests its dividends, and the ex-dividend spot
+is `S_t = e^{−qt} A_t`.
+
+For `r > q` the value is not computed here. The bound uses that `e^{qτ} P(τ)` increases in `τ`,
+which is proved for `r ≤ q` only.
+
+## The strike reset right
+
+`strikeResetPut K q t T` is the put whose strike is reset at a fixed date `t`. The contract
+language writes it for each fixed date, but not for a date the holder chooses:
+
+* a `Contract` pays at fixed dates or at the first time the asset is at or below a level, and a
+  `Payoff` observes the asset at fixed dates, so neither can refer to `S_θ`;
+* a holder's choice enters through `Market.americanPrice`, whose reward at `t` is a `Payoff`. For
+  the floor the reward is linear in the spot. For the reset right it is the price at `t` of a put
+  struck at `max K S_t`, a function of the spot that contains the normal distribution function,
+  and `Payoff` has no constructor for that.
+
+## Main definitions
+
+* `spotStruckPut`: the put struck at the spot of a fixed date.
+* `strikeResetPut`: the put whose strike is reset at a fixed date.
+* `BlackScholes.shoutFloorExercise`: the exercise right of the shout floor.
+
+## Main results
+
+* `BlackScholes.priceAt_spotStruckPut`: the put struck at `S_t` is worth `S_t P(T − t)` at `t`,
+  under every pricing measure.
+* `BlackScholes.integral_exerciseValue_shoutFloor_le`: for `r ≤ q`, no stopping rule is worth
+  more than `S P(T)`.
+* `BlackScholes.integral_exerciseValue_shoutFloor_zero`: shouting at once is worth `S P(T)`.
+* `BlackScholes.americanPrice_shoutFloorExercise`: for `r ≤ q`, the shout floor is worth `S P(T)`.
+
+## References
+
+* [Dai, Kwok and Wu, *Optimal shouting policies of options with strike reset right*]
+  [DaiKwokWu2004], Theorem 3.1, for `r ≤ q`. The proof here is a martingale argument on the
+  library's market; it was written without access to the paper's own proof.
+
+## Tags
+
+shout option, shout floor, strike reset, American option, optimal stopping, at-the-money put
+
+MSC: 91G20, 60G40. JEL: G13.
 -/
 
 @[expose] public section
@@ -75,7 +128,8 @@ private theorem shoutFloorAtmPut_nonneg {r q σ τ : ℝ} (hσ : 0 < σ) (hτ : 
   · exact (shoutFloorAtmPut_zero r q σ).ge
   · exact mul_nonneg (Real.exp_pos _).le (bsPutFormula_nonneg_of_pos one_pos one_pos hσ h)
 
-/-- For `r ≤ q`, waiting for `t` costs at least the dividends: `e^{−qt} P(T − t) ≤ P(T)`. -/
+/-- For `r ≤ q`, `e^{−qt} P(T − t) ≤ P(T)`: this is the monotonicity of `e^{qτ} P(τ)`, extended to
+`τ = 0`. -/
 private theorem exp_mul_shoutFloorAtmPut_le {r q σ T t : ℝ} (hrq : r ≤ q) (hσ : 0 < σ)
     (ht : 0 ≤ t) (htT : t ≤ T) :
     Real.exp (-q * t) * shoutFloorAtmPut r q σ (T - t) ≤ shoutFloorAtmPut r q σ T := by
@@ -219,7 +273,7 @@ private theorem exerciseValue_shoutFloor (hWmeas : ∀ t, Measurable (W t)) (t :
   ring
 
 omit [IsProbabilityMeasure μ] in
-/-- The asset starts at `S` under every pricing measure, singular or not to `μ` beyond `T`. -/
+/-- The asset starts at `S` under every pricing measure up to `T`. -/
 private theorem deflated_zero (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
     (market μ hWmeas S m r σ).deflated () 0 =ᵐ[Q] fun _ ↦ S := by
@@ -233,7 +287,8 @@ private theorem deflated_zero (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Mea
   simp
 
 omit [IsProbabilityMeasure μ] in
-/-- No date of shouting is worth more than the at-the-money put with the whole life left. -/
+/-- For `r ≤ q`, shouting at any stopping rule bounded by `T` is worth at most `S P(T)`, the
+at-the-money put with the whole life left. -/
 theorem integral_exerciseValue_shoutFloor_le (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
     (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
@@ -292,7 +347,8 @@ theorem integral_exerciseValue_shoutFloor_zero (hW : IsPreBrownianReal W μ)
 
 omit [IsProbabilityMeasure μ] in
 /-- **The shout floor is the at-the-money put.** For `r ≤ q`, the American price of the right to
-receive, at a stopping time `θ ≤ T` of the holder's choosing, `S_θ P(T − θ)` is `S P(T)`. -/
+receive `S_θ P(T − θ)` at a stopping time `θ ≤ T` of the holder's choosing is `S P(T)`, under every
+pricing measure up to `T`. By `integral_exerciseValue_shoutFloor_zero`, `θ = 0` attains it. -/
 theorem americanPrice_shoutFloorExercise (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
     (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :

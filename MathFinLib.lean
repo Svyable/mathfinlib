@@ -2014,6 +2014,7 @@ public import MathFinLib.Markets.FxPremiumIncludedDelta
 public import MathFinLib.Models.ModelFree.SABRChainRuleGreeks
 public import MathFinLib.Models.BlackScholes.ContinuousLookbackPricing
 public import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity
+public import MathFinLib.Models.BlackScholes.ShoutFloorValue
 public import MathFinLib.Choice.Performance.MarchenkoPasturEdge
 public import MathFinLib.Markets.DeFi.ConcentratedLiquidityVaR
 public import MathFinLib.Models.ModelFree.BlackFormTail

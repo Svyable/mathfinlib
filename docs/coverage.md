@@ -716,6 +716,21 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The value of the shout floor (2027-01-01)
+
+Entry `mf-shout-floor-value` (`benchmarks/black_scholes.json`, status `full`), module
+`MathFinLib/Models/BlackScholes/ShoutFloorValue.lean`. For `r ≤ q`, the right to receive at a
+stopping time `θ ≤ T` the at-the-money put on the spot `S_θ` has the American price `S P(T)`, and
+shouting at once attains it (`americanPrice_shoutFloorExercise`,
+`integral_exerciseValue_shoutFloor_zero`). The reward `S_t P(T − t)` is the market price at each
+fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`).
+The bound joins the monotonicity of `e^{qτ} P(τ)` (`shoutFloor_g_strictMonoOn`) to optional stopping
+for the discounted asset. `strikeResetPut` writes the put whose strike is reset at a fixed date.
+Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the value for `r > q`; the price of the put
+struck at `S_θ` for a random `θ`; and the strike reset right at a date the holder chooses, which
+needs a contract that observes the asset at a stopping time or a payoff that contains the normal
+distribution function.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

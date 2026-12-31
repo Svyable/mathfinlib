@@ -35,9 +35,9 @@ of the repo's existing `bsDivPutFormula` (`DividendsGreeks.lean`):
 `shoutFloorAtmPut r q σ τ := bsDivPutFormula 1 r q σ 1 τ`.
 
 **Scope**: `shoutFloor_g_strictMonoOn` is exactly Lemma 2.1(i), not the paper's Theorem 3.1
-(the shout-floor pricing identity `R(S, τ) = S · P(τ)` for `r ≤ q`), which would need the
-shout-floor value as an optimal-stopping value with optional stopping for the unbounded
-discounted stock; the library's stopping substrate covers only the bounded vanilla put reward.
+(the shout-floor pricing identity `R(S, τ) = S · P(τ)` for `r ≤ q`). That identity is
+`Contracts.BlackScholes.americanPrice_shoutFloorExercise` in `ShoutFloorValue.lean`, which uses
+this lemma.
 
 ## Main definitions
 

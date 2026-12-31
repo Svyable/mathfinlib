@@ -72,7 +72,7 @@ open MeasureTheory Set
 /-- The cost, in excess of the unaffected price, of trading at the rate `v` on `[0, T]` when a
 rate `u` moves the price permanently at the rate `f u`: the shares traded at time `t` pay the
 impact `∫₀ᵗ f (v s) ds` accumulated so far. It is a cost only when the integrands are integrable, as
-they are for every `f` when `v` is a block schedule; a Bochner integral that fails to exist is `0`. -/
+they are for every `f` when `v` is a block schedule: Lean gives a missing integral the value `0`. -/
 noncomputable def permanentImpactCost (f v : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, v t * ∫ s in (0 : ℝ)..t, f (v s)
 

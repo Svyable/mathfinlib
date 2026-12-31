@@ -716,6 +716,30 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The delay of a sequential test for a new variance (2026-12-31)
+
+One `full` entry, `mf-sequential-variance-test-delay` (`benchmarks/quantitative_risk_management.json`),
+in `MathFinLib/Probability/Laws/SequentialVarianceTest.lean`. The corpus goes from 1691 to 1692
+results, and from 1654 to 1655 `full` ones.
+
+Independent returns have law `N(0, v)` in the old regime and `N(0, r·v)` in the new one, `r ≠ 1`. The
+test adds the logarithms of the density ratios and declares the new regime at `ln(1/α)`. In the old
+regime it ever does so with probability at most `α` (`measure_varianceTestTime_ne_top_le`). In the
+new regime it ends almost surely at a time of finite mean (`integrable_varianceTestTime`), the mean is
+at least `ln(1/α)/D` for `D = (r − 1 − ln r)/2` (`log_div_le_integral_varianceTestTime`), and the mean
+times `D/ln(1/α)` tends to `1` as `α → 0` (`tendsto_integral_varianceTestTime_mul_div`).
+
+The bounds hold for a general walk and are in `MathFinLib/Probability/Discrete/WaldIdentity.lean`:
+Wald's identity for a stopping time of finite mean (`integral_sum_range_stoppingTime`), the bound
+`E[τ_a] ≤ (a + b)/E[min(X₀, b)]` for the first passage time (`integral_firstPassageTime_le`), and
+`E[τ_a] E[X₀]/a → 1` (`tendsto_integral_firstPassageTime_mul_div`). The application
+[`VolatilityDoublingDelay.lean`](../MathFinLibExamples/Applications/VolatilityDoublingDelay.lean)
+shows that the alarm for a doubled volatility at `α = 1/1024` needs more than eight returns on
+average.
+
+Not proved: the detection of a change at an unknown date, the optimality of the test, the exact
+false-alarm probability, and the size of `E[τ_α] − ln(1/α)/D`.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

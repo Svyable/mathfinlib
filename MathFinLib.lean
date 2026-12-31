@@ -675,6 +675,9 @@ public import MathFinLib.Probability.Brownian.Reflected.ReflectedLipschitzSDE
 public import MathFinLib.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFinLib.Probability.Laws.Estimation
+-- Wald's identity, the mean first passage time of a walk, and the delay of a sequential test
+public import MathFinLib.Probability.Discrete.WaldIdentity
+public import MathFinLib.Probability.Laws.SequentialVarianceTest
 -- Phase 13 additions:
 -- Compound-Poisson aggregate-loss MGF: iid-sum MGF composed with the Poisson pgf
 public import MathFinLib.Probability.Jumps.CompoundSum

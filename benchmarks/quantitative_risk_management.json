@@ -2034,6 +2034,35 @@
       }
     },
     {
+      "id": "mf-sequential-variance-test-delay",
+      "name": "The Delay of a Sequential Test for a New Variance",
+      "description": "Let X₀, X₁, … be independent with law N(0, v) under P₀ and N(0, r·v) under P₁, with v, r ≠ 0 and r ≠ 1. Let τ_α be the first n at which the sum of the first n logarithms of density ratios of N(0, r·v) over N(0, v) is at least ln(1/α), and let D = (r − 1 − ln r)/2. For 0 < α < 1: P₀(τ_α < ∞) ≤ α; under P₁ the time τ_α is finite almost surely and integrable, and E₁[τ_α] ≥ ln(1/α)/D. As α decreases to 0, E₁[τ_α]·D/ln(1/α) → 1. The observations under P₁ have the new variance from the first one: this is a test that starts in the new regime, not the detection of a change at an unknown date.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.SequentialVarianceTest\n\nopen MeasureTheory ProbabilityTheory MathFinLib Filter Topology\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- **The delay of the sequential test for a new variance.** False alarms have probability at most\n`α`, the mean delay is finite and at least `ln(1/α)/D`, and it is `ln(1/α)/D` to leading order. -/\ntheorem sequential_variance_test (P₀ P₁ : Measure Ω) (X : ℕ → Ω → ℝ) {r v : ℝ≥0}\n    (hv : v ≠ 0) (hr : r ≠ 0) (hr1 : r ≠ 1) (hX : ∀ k, Measurable (X k))\n    (h₀ : iIndepFun X P₀) (hlaw₀ : ∀ k, HasLaw (X k) (gaussianReal 0 v) P₀)\n    (h₁ : iIndepFun X P₁) (hlaw₁ : ∀ k, HasLaw (X k) (gaussianReal 0 (r * v)) P₁) :\n    (∀ α : ℝ, 0 < α → α < 1 →\n      P₀ {ω | varianceTestTime r v X α ω ≠ ⊤} ≤ ENNReal.ofReal α ∧\n      (∀ᵐ ω ∂P₁, varianceTestTime r v X α ω ≠ ⊤) ∧\n      Integrable (fun ω ↦ ((varianceTestTime r v X α ω).untopA : ℝ)) P₁ ∧\n      Real.log (1 / α) / (((r : ℝ) - 1 - Real.log r) / 2)\n        ≤ ∫ ω, ((varianceTestTime r v X α ω).untopA : ℝ) ∂P₁) ∧\n    Tendsto (fun α : ℝ ↦ (∫ ω, ((varianceTestTime r v X α ω).untopA : ℝ) ∂P₁)\n      * (((r : ℝ) - 1 - Real.log r) / 2) / Real.log (1 / α)) (𝓝[>] 0) (𝓝 1) :=\n  ⟨fun _ hα hα1 ↦ ⟨measure_varianceTestTime_ne_top_le hv hr hX h₀ hlaw₀ hα,\n      (integrable_varianceTestTime hv hr hr1 hX h₁ hlaw₁ hα hα1).1,\n      (integrable_varianceTestTime hv hr hr1 hX h₁ hlaw₁ hα hα1).2,\n      log_div_le_integral_varianceTestTime hv hr hr1 hX h₁ hlaw₁ hα hα1⟩,\n    tendsto_integral_varianceTestTime_mul_div hv hr hr1 hX h₁ hlaw₁⟩"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "Wald, Sequential Analysis (1947); Bagaria, Notes on Fixed Income Derivative Pricing, §21.3, eq. (21.2)",
+        "citations": [
+          {
+            "key": "Wald1947"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "§21.3, eq. (21.2)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Probability/Laws/SequentialVarianceTest.lean on MathFinLib/Probability/Discrete/WaldIdentity.lean. The false-alarm bound is the maximal inequality for the likelihood-ratio martingale. The lower bound is Wald's identity E[∑_{k<τ} X_k] = E[τ]E[X₀], proved for a stopping time of finite mean. The upper bound behind the limit cuts the increments at a constant, because for r > 1 they are not bounded above. LIMITS: the second source states the delay as an approximation for the detection of a change; that problem, the optimality of the test, the exact false-alarm probability and the size of E₁[τ_α] − ln(1/α)/D are not proved. Both variances are known to the test. Wald's book was not opened: it is cited for the test and the identity, without a page. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "qrm-es-splitting-first-fall",
       "name": "Expected Shortfall Falls at the Split Where Value-at-Risk Jumps",
       "description": "At the 95% level, a fixed notional split into two independent half-bonds (each defaulting with probability 1/25) has expected shortfall 258/5 = 51.6 at the joint law - the quantile average MathFinLib.expectedShortfall - strictly below the single bond's 80, while the value-at-risk of the split position (50) exceeds the sum of the halves' (0 + 0): the subadditivity failure of value-at-risk and the fall of expected shortfall under diversification are the two sides of the same split.",

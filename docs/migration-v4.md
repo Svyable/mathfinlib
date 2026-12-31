@@ -949,7 +949,7 @@ namespaces are read with this change.
 | `bermudanPrice_snell_minimal` with node-average hypotheses, in `Models.Binomial.SnellEnvelope` | The same name in `Models.Binomial.PathMeasure`, for a Mathlib `Supermartingale` of `flipFiltration` under `coinFlipMeasure q` with `q = crrUpProb u d r` that dominates the discounted payoff almost surely at the exercise dates and at the horizon `N`. |
 | `bermudanPrice_le_of_supermartingale_dominating`, `bermudanPrice_is_snell_envelope` in `Models.Binomial.SnellEnvelope` | The same names and statements in `Models.Binomial.PathMeasure`. |
 | `binomialExerciseReward`, `binomialExerciseReward_pathAdaptedAt` in `Models.Binomial.AmericanMarket` | The same names and statements in `Models.Binomial.PathMeasure`, which `Models.Binomial.AmericanMarket` still exposes. |
-| `snellAux_supermartingale` | Private. `supermartingale_snell` for the envelope, `discounted_bermudanPrice_supermartingale` for the price. |
+| `snellAux_supermartingale` | Private. `supermartingale_snell` for the envelope of an adapted payoff under `coinFlipMeasure q` with `q ≤ 1`, `discounted_bermudanPrice_supermartingale` for the price. |
 | `integral_max_sub_max_eq` in `Probability.Martingales.LocalTime.ItoTanaka` | The same name in `Probability.Laws.CallTransform`. |
 | `changeOfMeasure_setIntegral_eq` | `changeOfMeasure_setIntegral_eq_of_ae_martingale`, or `martingale_min_withDensity_of_ae_martingale` for the martingale itself. |
 | `SABR.exists_absorbed_of_version`, `SABR.stateOfFwd`, `SABR.fwdOfState`, `SABR.singularDrift` | The same names in `PowerDiffusion`, for the CEV process too. |

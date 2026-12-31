@@ -36,8 +36,8 @@ steps to go lies in the exercise set `E`). This file proves payoff dominance
 (`snellAux_ge_payoff`), adaptedness for an adapted payoff (`pathAdaptedAt_snellAux`) and the
 one-step supermartingale property. **Minimality** needs a measure on paths and is in
 `Models/Binomial/PathMeasure.lean`: for `0 < q < 1` and an adapted payoff, the envelope lies, up
-to the horizon, below every Mathlib `Supermartingale` of the coin-flip filtration that dominates
-the payoff almost surely at the exercise times and at the horizon
+to the horizon, below every Mathlib `Supermartingale` of `flipFiltration` under `coinFlipMeasure q`
+that dominates the payoff almost surely at the exercise times and at the horizon
 (`snell_le_of_supermartingale`), an instance of the general `snellEnvelope_le_supermartingale`.
 
 The **identification theorem** (`snellAux_eq_discounted_bermudanPrice`)

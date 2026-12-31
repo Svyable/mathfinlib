@@ -20,8 +20,8 @@ covariance is at most `1/8` (`autocovariance_digital_le`).
 
 ## Scope
 
-The rate starts from its stationary law `N(θ, s²)`, `2κs² = σ²`, independently of the Brownian
-motion. The payoff is a function of the rate at one date, square integrable under that law. Nothing
+The rate starts from its stationary law `N(θ, s²)`, `2κs² = σ²`, independently of a
+Brownian motion with measurable coordinates. The payoff is a function of the rate at one date, square integrable under that law. Nothing
 is discounted and no price is computed.
 
 ## What the library supplies
@@ -47,8 +47,9 @@ open scoped NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {κ σ θ : ℝ} {s T : ℝ≥0} {r₀ : Ω → ℝ}
 
-/-- After the half-life `log 2 / κ` of the rate, the covariance of any square-integrable function of
-the stationary rate with its starting value is at most half of its variance. -/
+/-- For `T` at least the half-life `log 2 / κ` of the rate and `f` in `L²(N(0, s²))`, the covariance
+of `f(r₀ − θ)` with `f(r_T − θ)` is between `0` and half of the variance of `f(r₀ − θ)`. The start
+`r₀ ~ N(θ, s²)`, `2κs² = σ²`, is independent of the Brownian motion. -/
 theorem autocovariance_le_half_variance (hB : IsPreBrownianReal B μ)
     (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)

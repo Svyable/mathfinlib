@@ -29,8 +29,8 @@ the transition law directly. It does not identify the domain of the infinitesima
 
 When the starting rate is drawn from the stationary law `N(θ, s²)`, independently of the Brownian
 motion, the rate at `T` has that law again, and the Hermite expansion of
-`Probability/Brownian/SDE/OUHermiteExpansion.lean` gives the covariance of a square-integrable
-function of the rate with its own value at the start.
+`Probability/Brownian/SDE/OUHermiteExpansion.lean` gives the covariance of `f(r₀ − θ)` with
+`f(r_T − θ)` for a square-integrable `f`.
 
 ## Main results
 

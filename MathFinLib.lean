@@ -1651,6 +1651,8 @@ public import MathFinLib.Models.Rates.HJMDiscountedBond
 public import MathFinLib.Models.Rates.HJMExpVol
 -- Ho–Lee as an HJM model: expected discount, coupon bond and the short-rate seam
 public import MathFinLib.Models.Rates.HJMHoLee
+-- Ho–Lee: the mean of a term rate exceeds the forward rate by ½σ²T₁T₂
+public import MathFinLib.Models.Rates.HoLeeFuturesForward
 
 -- Risk
 public import MathFinLib.Risk.Gaussian

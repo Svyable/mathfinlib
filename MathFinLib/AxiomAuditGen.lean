@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2952 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2708,6 +2708,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.HJM.hoLee_integral_discount_eq_shortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.hoLee_integral_discount_eq_shortRate
+
+/-- info: 'MathFinLib.HJM.hoLee_integral_termRate_sub_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.hoLee_integral_termRate_sub_forward
 
 /-- info: 'MathFinLib.HJM.hoLee_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -939,6 +939,8 @@ name = "SOFR and Eurodollar futures"
 class = "rates"
 pays = "1 − the compounded rate, marked to market"
 status = ["U"]
+library = ["MathFinLib.HJM.hoLee_integral_termRate_sub_forward"]
+have = "`hoLee_integral_termRate_sub_forward`"
 targets = "futures rate ≥ forward rate in Gaussian short-rate models"
 nodes = ["frontier:thm:futures-forward-convexity"]
 

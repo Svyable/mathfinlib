@@ -1332,7 +1332,7 @@
       "id": "mf-hull-white-futures-forward-gap",
       "name": "Futures–Forward Gap of the Hull–White Short Rate",
       "domain": "mathematical_finance",
-      "description": "Hull–White short rate r_S with κ > 0 and any deterministic forcing θ. Its mean under the measure μ carrying the driver, minus its mean under the S-forward measure Q^S, equals σ²B(S)²/2 = (σ²/2κ²)(1 − e^{−κS})². Q^S is the numéraire measure of the S-bond against the bank account exp(∫₀ˢ r), normalised by the bond price. Under Q^S, r_S ~ N(α(S) − σ²B(S)²/2, var): the covariance Cov(r_S, ∫₀ˢ r) = σ²B(S)²/2 is the L² inner product of the two Wiener kernels. Reading E_μ[r_S] as the futures rate and E^{Q^S}[r_S] as the forward rate of the instantaneous short rate is the textbook identification. The statement is about the short rate at S, not about a futures contract on a term rate (e.g. Ho–Lee's ½σ²T₁T₂ for a forward period is not formalized). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); for a Brownian motion with continuous paths they are almost surely the solution of the short-rate equation and its time integral (mf-hull-white-rate-equation).",
+      "description": "Hull–White short rate r_S with κ > 0 and any deterministic forcing θ. Its mean under the measure μ carrying the driver, minus its mean under the S-forward measure Q^S, equals σ²B(S)²/2 = (σ²/2κ²)(1 − e^{−κS})². Q^S is the numéraire measure of the S-bond against the bank account exp(∫₀ˢ r), normalised by the bond price. Under Q^S, r_S ~ N(α(S) − σ²B(S)²/2, var): the covariance Cov(r_S, ∫₀ˢ r) = σ²B(S)²/2 is the L² inner product of the two Wiener kernels. Reading E_μ[r_S] as the futures rate and E^{Q^S}[r_S] as the forward rate of the instantaneous short rate is the textbook identification. The statement is about the short rate at S, not about a futures contract on a term rate (Ho–Lee's ½σ²T₁T₂ for a forward period is mf-ho-lee-futures-forward-convexity). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); for a Brownian motion with continuous paths they are almost surely the solution of the short-rate equation and its time integral (mf-hull-white-rate-equation).",
       "code": {
         "lean": "import MathFinLib.Models.Rates.TimingAdjustment\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\n/-- **The futures–forward gap of the Hull–White short rate**:\n`𝔼[r_S] − 𝔼^{Q^S}[r_S] = σ²B(S)²/2`. -/\ntheorem hull_white_futures_forward_gap\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :\n    ∫ ω, HullWhite.shortRate hB θ κ σ r₀ S ω ∂μ\n        - ∫ ω, HullWhite.shortRate hB θ κ σ r₀ S ω\n            ∂(forwardMeasure μ fun ω ↦ Real.exp (HullWhite.integratedRate hB θ κ σ r₀ hκ S ω))\n      = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 :=\n  HullWhite.integral_shortRate_sub_forwardMeasure hB θ κ σ r₀ hκ S\n"
       },
@@ -2863,6 +2863,35 @@
         "provenance": {
           "model": "ZCode/GLM-5.3-flash",
           "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
+        }
+      }
+    },
+    {
+      "id": "mf-ho-lee-futures-forward-convexity",
+      "name": "Futures–Forward Convexity Adjustment for a Term Rate in Ho–Lee",
+      "domain": "mathematical_finance",
+      "description": "In the Ho–Lee model in Heath–Jarrow–Morton form, with constant volatility σ, a continuous initial forward curve and a Brownian motion with continuous paths, let T₁ < T₂. The mean, under the measure of the model, of the continuously compounded rate R = −log P(T₁,T₂)/(T₂−T₁) minus the forward rate F = log(P(0,T₁)/P(0,T₂))/(T₂−T₁) of today's bonds equals ½σ²T₁T₂. Reading the mean of R as the futures rate is the textbook identification: the futures contract and its daily margining are not modelled. The rate is continuously compounded; the adjustment for a simply compounded rate is different and is not proved.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HoLeeFuturesForward\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.HJM\n\n/-- **The Ho–Lee futures–forward convexity adjustment**: `𝔼[R] - F = σ² T₁ T₂ / 2` for the\ncontinuously compounded rate `R` over `[T₁, T₂]` and today's forward rate `F`. -/\ntheorem ho_lee_futures_forward_convexity {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T₁ T₂ : ℝ≥0} (h : T₁ < T₂) (ω₀ : Ω) :\n    let P := (hoLee hB hBm hBc H σ f₀ hf₀).bond\n    ∫ ω, -Real.log (P T₁ T₂ ω) / ((T₂ : ℝ) - T₁) ∂μ\n        - Real.log (P 0 T₁ ω₀ / P 0 T₂ ω₀) / ((T₂ : ℝ) - T₁)\n      = σ ^ 2 * T₁ * T₂ / 2 :=\n  hoLee_integral_termRate_sub_forward hB hBm hBc H σ f₀ hf₀ h ω₀\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes, 2026), ch. 8, the remark after eq. 8.9; T. S. Y. Ho & S.-B. Lee, Term structure movements and pricing interest rate contingent claims, J. Finance 41 (1986) 1011–1029 (the model)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 8, the remark after eq. 8.9"
+          },
+          {
+            "key": "HoLee1986"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of MathFinLib.HJM.hoLee_integral_termRate_sub_forward (MathFinLib/Models/Rates/HoLeeFuturesForward.lean). The bond is the exponential of the integrated forward curve of HJM.hoLee, so R is F + ½σ²T₁T₂ + σ(B_{T₁} − B_0) on every path (hoLee_termRate_eq) and the mean of the Brownian term is zero. SCOPE: one factor with constant volatility. The model's measure is a pricing measure of the bond market for maturities up to the horizon H (hoLee_isPricingMeasure); the identity itself does not need T₂ ≤ H. F is computed from the time-0 bonds, which do not depend on the path ω₀. Futures margining, simply compounded rates and other volatility structures are not covered.",
+        "provenance": {
+          "source": "model-assisted",
+          "model": "Claude Opus 5.6"
         }
       }
     }

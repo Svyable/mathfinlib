@@ -123,7 +123,7 @@ reason = "The statement is unchanged. Its proof now uses the measure on coin-fli
 name = "MathFinLib.bermudanPrice_snell_minimal"
 before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "12339331968682622859", "umbrella"]
 after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "7864565369728302898", "umbrella"]
-reason = "The competitor is a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q that dominates the discounted payoff almost surely. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
+reason = "The competitor is a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q, with q = crrUpProb u d r, that dominates the discounted payoff almost surely. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
 
 [[declaration]]
 name = "MathFinLib.snellAux_le_of_supermartingale_of_ge"
@@ -136,3 +136,15 @@ name = "MathFinLib.snellAux_supermartingale"
 before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "3652349326777864041", "umbrella"]
 after = []
 reason = "Now private. Use supermartingale_snell for the envelope of an adapted payoff and discounted_bermudanPrice_supermartingale for the price."
+
+[[declaration]]
+name = "MathFinLib.binomialExerciseReward"
+before = ["MathFinLib.Models.Binomial.AmericanMarket", "def", "8474795418994037490", "umbrella"]
+after = ["MathFinLib.Models.Binomial.PathMeasure", "def", "8474795418994037490", "umbrella"]
+reason = "The reward moves next to the path measure, where the Snell results use it. Both `import MathFinLib` and `import MathFinLib.Models.Binomial.AmericanMarket` still expose it."
+
+[[declaration]]
+name = "MathFinLib.binomialExerciseReward_pathAdaptedAt"
+before = ["MathFinLib.Models.Binomial.AmericanMarket", "axiom", "3665919403683267425", "umbrella"]
+after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "3665919403683267425", "umbrella"]
+reason = "The reward moves next to the path measure, where the Snell results use it. Both `import MathFinLib` and `import MathFinLib.Models.Binomial.AmericanMarket` still expose it."

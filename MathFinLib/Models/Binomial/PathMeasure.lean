@@ -39,6 +39,7 @@ library's other probabilistic form of the price, `binomialPrice_eq_integral_conv
 * `coinFlipMeasure`: the law of i.i.d. `Bernoulli(q)` flips on `ℕ → Bool`, the infinite product of
   `coinMeasure`.
 * `flips`: the first `N` flips of a path.
+* `binomialExerciseReward`: the discounted exercise payoff along a binomial path.
 * `flipFiltration`: the natural filtration of the coin flips, `ℱₙ = σ(ω₀, …, ω_{n−1})`.
 
 ## Main results
@@ -75,8 +76,8 @@ library's other probabilistic form of the price, `binomialPrice_eq_integral_conv
   and at times `k ≤ N`, below every Mathlib `Supermartingale` for `flipFiltration` that dominates
   the payoff almost surely at the exercise times and at the horizon: an instance of
   `snellEnvelope_le_supermartingale`.
-* `bermudanPrice_snell_minimal` — the same for the discounted `bermudanPrice`, under
-  `BinomialNoArb`.
+* `bermudanPrice_snell_minimal` — the same for the discounted `bermudanPrice` and the discounted
+  payoff, under `BinomialNoArb` and `q = crrUpProb u d r`.
 * `bermudanPrice_le_of_supermartingale_dominating`, `bermudanPrice_is_snell_envelope` — under
   `BinomialNoArb`, `bermudanPrice E` is the smallest function of the steps to go and the spot that
   dominates the payoff at the exercise dates and at maturity and is a one-step supermartingale.
@@ -479,10 +480,15 @@ theorem snell_le_of_supermartingale (hq0 : 0 < q) (hq1 : q < 1)
       snellEnvelope_le_supermartingale hU (fun n ↦ (hZ n).integrable (coinFlipMeasure q hq1.le))
         (fun j hj h ↦ hdom j hj (h.symm.imp_left fun h ↦ by omega)) hk) ω
 
-/-- The discounted payoff `e^{−rn} g(Sₙ)` depends only on the first `n` flips. -/
-private lemma pathAdaptedAt_discountedPayoff (S₀ u d r : ℝ) (g : ℝ → ℝ) (n : ℕ) :
-    PathAdaptedAt n fun ω ↦ Real.exp (-r * n) * g (spotPath S₀ u d n ω) :=
-  fun ω ω' h ↦ by simp only [pathAdaptedAt_spotPath S₀ u d n ω ω' h]
+/-- The payoff from exercise at a tree date, in initial money-market units. -/
+noncomputable def binomialExerciseReward (S₀ u d r : ℝ) (g : ℝ → ℝ)
+    (n : ℕ) (ω : ℕ → Bool) : ℝ := Real.exp (-r * n) * g (spotPath S₀ u d n ω)
+
+/-- The discounted exercise reward at a tree date depends only on the observed flips. -/
+theorem binomialExerciseReward_pathAdaptedAt (S₀ u d r : ℝ) (g : ℝ → ℝ) (n : ℕ) :
+    PathAdaptedAt n (binomialExerciseReward S₀ u d r g n) := by
+  intro ω ω' h
+  simp only [binomialExerciseReward, pathAdaptedAt_spotPath S₀ u d n ω ω' h]
 
 /-- **The Bermudan price is the Snell envelope of the discounted payoff.** Under i.i.d.
 `Bernoulli(crrUpProb u d r)` flips, the Snell envelope (`snellEnvelope`) of the discounted
@@ -494,9 +500,10 @@ theorem snellEnvelope_discounted_bermudanPrice (u d r : ℝ) (g : ℝ → ℝ) (
         (fun n ω ↦ Real.exp (-r * n) * g (spotPath S₀ u d n ω)) N k
       =ᵐ[coinFlipMeasure q hq] fun ω ↦
         Real.exp (-r * k) * bermudanPrice E u d r g (N - k) (spotPath S₀ u d k ω) := by
-  refine (snell_ae_eq_snellEnvelope hq (E := E) (pathAdaptedAt_discountedPayoff S₀ u d r g)
+  refine (snell_ae_eq_snellEnvelope hq (E := E) (binomialExerciseReward_pathAdaptedAt S₀ u d r g)
     hk).symm.trans (ae_of_all _ fun ω ↦ ?_)
-  rw [snell, ← hqcrr, snellAux_eq_discounted_bermudanPrice]
+  rw [snell, ← hqcrr]
+  exact snellAux_eq_discounted_bermudanPrice E u d r g S₀ (N - k) k ω
 
 /-- **Snell minimality at the price.** Under `BinomialNoArb` and `q = crrUpProb u d r`, a Mathlib
 `Supermartingale` `U` for `flipFiltration` under `coinFlipMeasure q` that dominates the discounted
@@ -514,7 +521,7 @@ theorem bermudanPrice_snell_minimal (E : Set ℕ) (u d r : ℝ) (g : ℝ → ℝ
   obtain ⟨hq0, hq1⟩ := hqcrr ▸ crrUpProb_mem_Ioo hna
   rw [← snellAux_eq_discounted_bermudanPrice, hqcrr]
   exact snell_le_of_supermartingale (by exact_mod_cast hq0) (by exact_mod_cast hq1)
-    (pathAdaptedAt_discountedPayoff S₀ u d r g) hU hU_ge hk ω
+    (binomialExerciseReward_pathAdaptedAt S₀ u d r g) hU hU_ge hk ω
 
 /-- **Snell envelope upper bound (Markov form).** Under `BinomialNoArb`, any function
 `V : ℕ → ℝ → ℝ` that dominates the payoff at maturity and at the exercise dates (`hV_g`) and

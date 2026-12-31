@@ -9911,8 +9911,9 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `Models/Binomial/MartingaleRepresentation.lean`).
 > All new load-bearing theorems are AxiomAudit-pinned.
 > Changed 2026-12-31: for `0 < q < 1` and an adapted payoff, the minimality is stated for a Mathlib `Supermartingale` of the
-> coin-flip filtration under `coinFlipMeasure q` (`snell_le_of_supermartingale` and
-> `bermudanPrice_snell_minimal`, `Models/Binomial/PathMeasure.lean`). It is an instance of
+> coin-flip filtration under `coinFlipMeasure q` (`snell_le_of_supermartingale`,
+> `Models/Binomial/PathMeasure.lean`), and for the price under `BinomialNoArb` and
+> `q = crrUpProb u d r` (`bermudanPrice_snell_minimal`). It is an instance of
 > `snellEnvelope_le_supermartingale`. Corpus counts unchanged.
 
 > **Post-audit values sweep (2026-06-04, follow-up).** A second adversarial

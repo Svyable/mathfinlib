@@ -940,7 +940,7 @@ class = "rates"
 pays = "1 − the compounded rate, marked to market"
 status = ["U"]
 library = ["MathFinLib.HJM.hoLee_integral_termRate_sub_forward"]
-have = "`hoLee_integral_termRate_sub_forward`: in Ho–Lee, the mean of the continuously compounded term rate fixed at the start of the period, minus the forward rate; a rate compounded in arrears (SOFR), the futures contract and its margining are not covered"
+have = "`hoLee_integral_termRate_sub_forward`: in Ho–Lee, the mean of the continuously compounded term rate fixed at the start of the period, minus the forward rate, is ½σ²T₁T₂; a rate compounded in arrears (SOFR), the futures contract and its margining are not covered"
 targets = "futures rate ≥ forward rate in Gaussian short-rate models"
 nodes = ["frontier:thm:futures-forward-convexity"]
 

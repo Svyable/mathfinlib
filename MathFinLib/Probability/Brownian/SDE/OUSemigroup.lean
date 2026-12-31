@@ -169,8 +169,8 @@ theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {
 
 /-- **The canonical instance** of the expectation form: the integration is against the
 Gaussian measure itself, and `∫ w, f(e^{-κt}·x + w) ∂N(0, ouVar σ κ t) = P_t f(x)` — the
-identity the variable `X_t = e^{-κt}·x + W`, `W ~ N(0, ouVar σ κ t)`, makes concrete. That
-`X_t` has the OU terminal law under this measure is not recorded here. -/
+identity the variable `X_t = e^{-κt}·x + W`, `W ~ N(0, ouVar σ κ t)`, makes concrete: `X_t` has
+the OU terminal law, by Mathlib's `gaussianReal_map_const_add`. -/
 theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Continuous f)
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)
@@ -181,9 +181,8 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
 /-! ### The contraction -/
 
 /-- A measurable bounded payoff times the shifted heat kernel is integrable (`v > 0`).
-Public because both files of the semigroup need it: the contraction below, the slice
-integrability of the composition proof, and the derivative integrals of
-`OUSemigroupGenerator.lean`. -/
+Public because the contraction below, the derivative integrals of `OUSemigroupGenerator.lean`
+and `OUDynkin.lean` all need it. -/
 theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Measurable f) {C : ℝ}
     (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
     Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=

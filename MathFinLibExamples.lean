@@ -98,6 +98,8 @@ public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
+public import MathFinLibExamples.Applications.ConstrainedShortfallCapital
+public import MathFinLibExamples.Applications.PerformanceAttribution
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
@@ -198,6 +200,7 @@ public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.UnboundedExercise
 public import MathFinLibExamples.Applications.ExerciseInformationGap
+public import MathFinLibExamples.Applications.NondominatedExercise
 public import MathFinLibExamples.Applications.UnderfundedBinomialPut
 public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney

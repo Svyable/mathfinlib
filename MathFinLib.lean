@@ -234,6 +234,7 @@ public import MathFinLib.Probability.Laws.ExponentialMGF
 public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.ThirdMoment
 public import MathFinLib.Probability.Martingales.MartingaleTransport
 public import MathFinLib.Probability.Martingales.MartingaleTransportStability
 -- The drift of a process from its conditional rate, without Itô's formula
@@ -920,6 +921,7 @@ public import MathFinLib.Pricing.FTAP.Semistatic
 public import MathFinLib.Pricing.FTAP.QuotedGains
 public import MathFinLib.Pricing.FTAP.SemistaticFinite
 public import MathFinLib.Pricing.FTAP.SemistaticBounded
+public import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 -- Phase 20: first-principles core derivations
 public import MathFinLib.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim
@@ -1702,6 +1704,7 @@ public import MathFinLib.Risk.GaussianValueAtRisk
 public import MathFinLib.Risk.HedgedExpectedShortfall
 public import MathFinLib.Risk.FiniteDynamicRisk
 public import MathFinLib.Risk.HedgedRisk
+public import MathFinLib.Risk.ConstrainedHedgedRisk
 -- Variance-forecasting recursions (EWMA, GARCH(1,1), ARCH(m)): the deterministic recurrences, their
 -- weight-decay and long-run closed forms, the Gaussian value-at-risk at the recursion output, the
 -- GARCH(1,1) likelihood and the EWMA covariance matrix

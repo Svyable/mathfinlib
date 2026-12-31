@@ -2409,7 +2409,7 @@ Vasicek terminal law (`VasicekSDEGaussian.lean`): the SDE solution
 /-! ## The Hermite expansion of the Ornstein–Uhlenbeck semigroup
 
 Completeness of the polynomials, the Hilbert basis of `L²(N(0, s²))`, the symmetry and the expansion
-of the semigroup, the decay of the variance, and the autocovariance of a function of the stationary
+of the semigroup, the bound on its variance, and the autocovariance of a function of the stationary
 Vasicek rate. -/
 
 /-- info: 'MathFinLib.ae_eq_zero_of_forall_integral_pow_mul_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/

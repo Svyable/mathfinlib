@@ -43,11 +43,11 @@ This file proves the eigenidentities by induction on `Polynomial.hermite_succ`
   (only this direction is proved; the converse — that it fails off that scale — is not).
 * **Elsewhere:** completeness of the Hermite basis in `L²(π)` (`OUHermiteBasis.lean`); the
   symmetry of the semigroup in `L²(π)`, the eigenfunction expansion
-  `P_t f = Σ c_n e^{-λ_n t} φ_n` (eq. 14.17) and the decay of the variance at `2κ`
-  (`OUHermiteExpansion.lean`).
+  `P_t f = Σ c_n e^{-λ_n t} φ_n` (eq. 14.17) and the bound
+  `Var_π(P_t f) ≤ e^{-2κt} Var_π(f)` (`OUHermiteExpansion.lean`).
 * **Not here:** that `ouGen` is the OU process's infinitesimal generator (it is defined as the
   polynomial operator above; no process appears in this file); self-adjointness of the
-  generator against the stationary law (Calc 14.13's pairing, eq. 14.18),
+  generator against the stationary law (Calc 14.13's pairing, eq. 14.18) and its spectrum,
   the general-diffusion no-flux statement (only the Gaussian instance is proved), the
   swirl as a stochastic process, and the Laguerre/Jacobi rows of the Pearson table
   (no Laguerre or Jacobi polynomials are available in the library).

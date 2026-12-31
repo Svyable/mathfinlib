@@ -177,7 +177,8 @@ theorem hasSum_covariance_ouSemigroup (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ 
   simpa only [hermiteCoeff_ouSemigroup hκ hs h ht hf, Nat.cast_add, Nat.cast_one,
     mul_left_comm] using hasSum_covariance hs hg (memLp_ouSemigroup hκ hs h ht hf)
 
-/-- **The variance decays at twice the mean-reversion rate**: `Var_π(P_t f) ≤ e^{−2κt} Var_π(f)`
+/-- **The variance decays at least at twice the mean-reversion rate**:
+`Var_π(P_t f) ≤ e^{−2κt} Var_π(f)`
 for `f` in `L²(π)`, `π = N(0, s²)`, for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. The mean `n = 0`
 does not contribute, and every other mode decays at least as fast as `n = 1`. -/
 theorem variance_ouSemigroup_le (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)

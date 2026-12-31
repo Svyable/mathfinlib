@@ -139,22 +139,23 @@ theorem forwardStart_price_mem_Icc {Ω : Type*} [MeasurableSpace Ω] {M : Market
       (∫ x, max (x - K) 0 ∂(μ 1 : Measure ℝ) - ∫ x, max (x - K) 0 ∂(μ 0 : Measure ℝ))
       (∫ x, max (x - K) 0 ∂(μ 1 : Measure ℝ) + ∫ x, max (K - x) 0 ∂(μ 0 : Measure ℝ)) := by
   let X : Ω → ℝ := fun ω ↦ payoff (fun i ↦ M.asset () (τ i) ω)
-  have hm (i : Fin 2) : Integrable (M.asset () (τ i)) Q := by
-    simpa [Market.deflated, hN.numeraire_eq, min_eq_left (hτT i)] using
-      (hQ.martingale ()).integrable (τ i)
+  have hm (i : Fin 2) : Integrable (M.asset () (τ i)) Q :=
+    (hQ.mono (hτT i)).integrable_asset hN
   have hi : Integrable X Q := ((hm 1).sub (hm 0)).pos_part
   have hΦ : Measurable fun s ↦ (payoff s : EReal) :=
     (continuous_coe_real_ereal.comp continuous_payoff).measurable
   obtain ⟨hlow, hup⟩ := forwardStart_hedges (μ := μ) K
   obtain ⟨hlo, hhi⟩ := hQ.erealIntegral_mem_Icc_of_price_europeanCall hN hτ hτT hμ hcall hΦ
-  have hleft := le_iSup₂_of_le _ hlow hlo
-  have hright := iInf₂_le_of_le _ hup hhi
+  have hleft := (le_iSup₂ (f := fun p (_ : p ∈ subhedgePrices callPortfolios μ
+    (fun s ↦ (payoff s : EReal))) ↦ (p : EReal)) _ hlow).trans hlo
+  have hright := hhi.trans (iInf₂_le (f := fun p (_ : p ∈ superhedgePrices callPortfolios μ
+    (fun s ↦ (payoff s : EReal))) ↦ (p : EReal)) _ hup)
   change _ ≤ erealIntegral Q (fun ω ↦ (X ω : EReal)) at hleft
   change erealIntegral Q (fun ω ↦ (X ω : EReal)) ≤ _ at hright
   rw [erealIntegral_coe hi, EReal.coe_le_coe_iff] at hleft hright
   have he : M.price Q (Contracts.forwardStartCall 1 (τ 0) (τ 1)) = ∫ ω, X ω ∂Q := by
-    simp [Market.price_contract, Contracts.forwardStartCall, Contracts.Contract.value_pay,
-      Contracts.Payoff.eval, Contracts.scenarioAt, Market.deflator, hN.numeraire_eq, X, payoff]
+    rw [Contracts.forwardStartCall, Market.price_pay_of_numeraire_exp hN]
+    simp [Contracts.Payoff.eval, Contracts.scenarioAt, X, payoff]
   rw [he]
   exact ⟨hleft, hright⟩
 

@@ -2776,6 +2776,13 @@ attribute [blueprint "thm:finite-semistatic-superhedging"
   an admissible semistatic hedge. The minimum hedge capital is attained. -/)]
   MathFinLib.semistaticSuperhedging_isLeast
 
+attribute [blueprint "def:exercise-information"
+  (title := "The original filtration plus exercise notice")
+  (statement := /-- On states paired with an eligible exercise date, the information at
+  date $n$ is the original information at $n$ together with whether exercise was already
+  noticed, and its date if noticed. Future exercise dates cannot be distinguished. -/)]
+  MathFinLib.Exercise.filtration
+
 attribute [blueprint "thm:finite-semistatic-exercise-duality"
   (title := "American exercise with static quotes on the exercise-time product")
   (uses := ["thm:finite-semistatic-superhedging", "def:stopping-rule"])

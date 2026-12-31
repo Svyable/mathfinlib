@@ -348,10 +348,11 @@ private theorem remaining_eq_swap (spread : ℝ) :
 FX on each path, gives the same signed value as the foreign-law transport. -/
 theorem direct_settlement_price (spread : ℝ) :
     E.price domesticLaw (swap spread) = 1 / 20 + (7 / 8 : ℝ) * spread := by
+  have hasset (t : ℝ≥0) (ω : Bool) : E.asset () t ω = domestic.asset () t ω := rfl
   rw [Market.price_eq_integral_cashflowPV, ← remaining_eq_swap, integral_domestic]
   norm_num [Market.remainingPV, HasCashflows.remainingPV, HasCashflows.pathPV_contract,
     pathPV_payFlows, netAtSettlement, fx, foreignViaDomestic, domesticAmount, Payoff.eval,
-    scenarioAt, domestic_discount, collateral_factor_settlement, domestic, Market.revealed,
+    scenarioAt, domestic_discount, collateral_factor_settlement, hasset, domestic, Market.revealed,
     fxSettlement] <;> ring
 
 /-- The par calculation applies to an actual clean ex-dividend value process, not just a

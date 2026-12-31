@@ -85,8 +85,8 @@ theorem riskNeutral_optimal_offsets_skew {Ω : Type*} {mΩ : MeasurableSpace Ω}
     let θ := fun x ↦ -A t * x ^ 2
     let F := fun (bid : Bool) δ ↦
       Real.exp (-(k * δ)) * (δ - (θ q - θ (if bid then q + z else q - z)) / z)
-    let opt := fun (bid : Bool) ↦ if bid then mmQuoteBid Avar 0 z (quoteConstB k) t q
-      else mmQuoteAsk Avar 0 z (quoteConstB k) t q
+    let opt := fun (bid : Bool) ↦ if bid then mmQuoteBid Avar (fun _ ↦ 0) z (quoteConstB k) t q
+      else mmQuoteAsk Avar (fun _ ↦ 0) z (quoteConstB k) t q
     (∀ bid δ, δ ≠ opt bid → F bid δ < F bid (opt bid)) ∧
       (opt false - opt true) / 2 = -2 * Avar t * q := by
   intro g A v Avar θ F opt
@@ -94,8 +94,9 @@ theorem riskNeutral_optimal_offsets_skew {Ω : Type*} {mΩ : MeasurableSpace Ω}
   · intro bid δ hδ
     have hm := hC.objective_lt_at_mmQuote_fin_one hQ hT hd hγ hz hk
       (ξ := 0) (Or.inl rfl) (fun _ ↦ 0) (fun _ ↦ 0) t q bid
-    simpa only [g, A, v, Avar, θ, F, opt, if_pos rfl, Pi.zero_apply, zero_mul, sub_zero]
-      using hm δ hδ
+    have hs : ∀ δ, δ ≠ opt bid → F bid δ < F bid (opt bid) := by
+      simpa only [g, A, v, Avar, θ, F, opt, if_pos rfl, zero_mul, sub_zero] using hm
+    exact hs δ hδ
   · change (mmQuoteAsk Avar (fun _ ↦ 0) z (quoteConstB k) t q -
         mmQuoteBid Avar (fun _ ↦ 0) z (quoteConstB k) t q) / 2 = -2 * Avar t * q
     rw [mmSkew_linear]

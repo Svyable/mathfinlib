@@ -237,7 +237,7 @@ theorem no_short_capital : constrainedHedgedRisk risk noShort liability = 1 / 3 
   obtain ⟨hp, hlow⟩ := stress_lower_bound hq (by norm_num [q, Fin.sum_univ_three])
     (by intro i; fin_cases i <;> norm_num [q]) ((convex_Ici (0 : ℝ)).linear_image holding) h0 hs
   have hu : constrainedHedgedRisk risk noShort liability ≤ risk liability := by
-    simpa only [sub_zero] using constrainedHedgedRisk_le hp (X := liability) h0
+    simpa only [sub_zero, noShort] using constrainedHedgedRisk_le hp (X := liability) h0
   refine le_antisymm (hu.trans risk_liability_le) ?_
   rw [liability_integral hq] at hlow
   norm_num [q] at hlow

@@ -22,8 +22,8 @@ of the follower in the second. Let one asset rise by `10` and then the other by 
 moves first, the gain is `50`. If asset `1` moves first, it is `0`. The prices at time `2` are the
 same in both cases, so the gain is not a function of the total moves.
 
-The second level of the signature shows this for all pairs of assets at once. It is
-`u² / 2 + u v + v² / 2` in the tensor algebra, where `u v` and `v u` differ.
+The second level of the signature collects the four words in the two assets. It is
+`u² / 2 + u v + v² / 2` in the tensor algebra, where `u v` and `v u` can differ.
 
 The moves are illustrative numbers. The path is deterministic, and there are no costs of trading.
 

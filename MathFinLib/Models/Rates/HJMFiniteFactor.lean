@@ -330,7 +330,7 @@ square integrable variable if and only if `g x = e^{-κx}` for a real `κ`. -/
 theorem hasLinearState_one_iff_exp (h0 : g 0 = 1)
     (hσ : ∀ (s T : ℝ≥0) ω, s ≤ T → M.vol s T ω = g ((T : ℝ) - s)) :
     M.HasLinearState t 1 ↔ ∃ κ : ℝ, ∀ x ∈ Ici (0 : ℝ), g x = Real.exp (-(κ * x)) :=
-  (hasLinearState_iff_solvesLinearODE hg ht0 ht hσ 1).trans (solvesLinearODE_one_iff hg h0)
+  (hasLinearState_iff_solvesLinearODE hg ht0 ht hσ 1).trans (solvesLinearODE_one_iff h0)
 
 omit hg in
 /-- **A smooth decaying volatility with no finite state**: with `σ(u,T) = 1/(1 + T - u)` for `u ≤ T`

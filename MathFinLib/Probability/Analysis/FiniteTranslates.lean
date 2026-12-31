@@ -385,9 +385,9 @@ theorem exists_eq_sum_iff_solvesLinearODE (hg : ContinuousOn g (Ici 0)) {t : ℝ
     obtain ⟨e, c, -, hec⟩ := h.exists_eq_sum
     exact ⟨e, c, fun x b _ ↦ hec x b⟩
 
-/-- **Order one is the exponential**: a continuous `g` on `[0,∞)` with `g 0 = 1` solves a linear
+/-- **Order one is the exponential**: a function `g` on `[0,∞)` with `g 0 = 1` solves a linear
 equation of order one with constant coefficients exactly when `g x = e^{-κx}` for some real `κ`. -/
-theorem solvesLinearODE_one_iff (hg : ContinuousOn g (Ici 0)) (h0 : g 0 = 1) :
+theorem solvesLinearODE_one_iff (h0 : g 0 = 1) :
     SolvesLinearODE 1 g ↔ ∃ κ : ℝ, ∀ x ∈ Ici (0 : ℝ), g x = Real.exp (-(κ * x)) := by
   constructor
   · rintro ⟨hd, a, ha⟩
@@ -402,11 +402,13 @@ theorem solvesLinearODE_one_iff (hg : ContinuousOn g (Ici 0)) (h0 : g 0 = 1) :
         (-a 0 * Real.exp (-(a 0 * y))) y :=
       (((hasDerivAt_id' y).const_mul (a 0)).fun_neg.exp).congr_deriv (by ring)
     refine ODE_solution_unique (v := fun _ y ↦ -a 0 * y) (K := ‖-a 0‖₊) (a := 0) (b := x)
-      (fun _ ↦ lipschitzWith_smul (-a 0)) (hg.mono Icc_subset_Ici_self)
+      (fun _ ↦ lipschitzWith_smul (-a 0)) (hd.continuousOn.mono Icc_subset_Ici_self)
       (fun y hy ↦ (hg' y hy.1).mono (Ici_subset_Ici.2 hy.1))
       (fun y _ ↦ (he y).continuousAt.continuousWithinAt) (fun y _ ↦ (he y).hasDerivWithinAt)
       (by simp [h0]) (right_mem_Icc.2 hx)
   · rintro ⟨κ, h⟩
+    have hg : ContinuousOn g (Ici 0) :=
+      (by fun_prop : Continuous fun x ↦ Real.exp (-(κ * x))).continuousOn.congr h
     refine (exists_eq_sum_iff_solvesLinearODE hg one_pos 1).1
       ⟨fun _ x ↦ Real.exp (-(κ * x)), fun _ b ↦ Real.exp (-(κ * b)), fun x b _ ↦ ?_⟩
     rw [h (x + b) (add_nonneg x.coe_nonneg b.coe_nonneg), Fin.sum_univ_one, ← Real.exp_add]

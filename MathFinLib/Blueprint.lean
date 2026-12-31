@@ -5422,8 +5422,8 @@ attribute [blueprint "def:latent-mixture"
   (title := "Claims that are independent given a risk parameter")
   (statement := /-- The law $\pi(d\theta)\prod_i\kappa_\theta(dx_i)$ on $\Theta \times \Xi^n$, for a
   probability measure $\pi$ and a Markov kernel $\kappa$: the parameter $\Theta$ has the law $\pi$,
-  and given $\Theta = \theta$ the $n$ observations are independent with the law $\kappa_\theta$. Both
-  $\Theta$ and $\Xi$ are arbitrary measurable spaces. -/)]
+  and given $\Theta = \theta$ the $n$ observations are independent with the law $\kappa_\theta$.
+  Both $\Theta$ and $\Xi$ are arbitrary measurable spaces. -/)]
   MathFinLib.claimsLaw
 
 attribute [blueprint "def:split-loss"
@@ -5439,15 +5439,16 @@ attribute [blueprint "thm:split-loss-correlation"
   primary loss of one claim with the excess loss of another is in general monotone neither in the cap
   $C$ nor in the split point $K$. With two classes of risk and three sizes of a claim it is $9/11$ at
   $(K, C) = (1, 2)$, below $1/5$ at $(1, 10)$ and $0$ at $(2, 10)$. This refutes the monotonicity in
-  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)]
+  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)
+  (uses := ["def:latent-mixture"])]
   MathFinLib.exists_primaryExcessCorrelation_not_monotone
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
-  (statement := /-- Let the claims $X_1,\dots,X_n$, $n\ge1$, be independent given a parameter $\Theta$,
-  with a common conditional law and a finite second moment. Let the hypothetical mean $m(\Theta)$
+  (statement := /-- Let the claims $X_1,\dots,X_n$, $n\ge1$, be independent given a parameter
+  $\Theta$, with a common conditional law and a finite second moment. Let the hypothetical mean $m(\Theta)$
   have mean $\mu$ and variance $a\ne0$, let $s^2$ be the expected process variance, and let
-  $Z=n/(n+s^2/a)$, which is the regression coefficient
+  $Z=na/(na+s^2)=n/(n+s^2/a)$, which is the regression coefficient
   $\mathrm{Cov}(m(\Theta),\bar X)/\mathrm{Var}\,\bar X$. Then the credibility premium
   $\mu+Z(\bar X-\mu)$ has the least mean squared error, as a predictor of $m(\Theta)$, among all
   affine functions of the sample mean $\bar X$. The model is Sharpe's single-index model, with

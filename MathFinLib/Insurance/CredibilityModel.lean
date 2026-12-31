@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Choice.Portfolio.RegressionBeta
 public import MathFinLib.Choice.Portfolio.SingleIndexModel
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import MathFinLib.Probability.Analysis.CondExpAgree
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Integration
@@ -25,8 +25,8 @@ arbitrary measurable spaces, and a claim has a size `v Xᵢ` with a second momen
 Write `m(θ) = ∫ v dκ(θ)` for the hypothetical mean, `μ = E[m(Θ)]`, `a = Var m(Θ)` and
 `s² = E[Var(v X | Θ)]`. The claim sizes are `m(Θ) + εᵢ`, where the shocks `εᵢ` are uncorrelated with
 `m(Θ)` and with one another. This is Sharpe's single-index model with `m(Θ)` as the factor, so the
-sample mean has variance `a + s²/n`, and its regression coefficient for `m(Θ)` is
-`Z = n / (n + s²/a)`.
+sample mean has variance `a + s²/n`, and the regression coefficient of `m(Θ)` on it is
+`Z = n a / (n a + s²)`, which is `n / (n + s²/a)` when `a ≠ 0`.
 
 Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. It need not
 be affine in the sample mean `X̄`. The credibility premium `μ + Z (X̄ - μ)` is its `L²` projection
@@ -38,12 +38,17 @@ to the premium plus the distance between the two.
 * `iidClaims`: the kernel `θ ↦ Measure.pi fun _ : Fin n ↦ κ θ`.
 * `claimsLaw`: the joint law of the parameter and `n` claims.
 * `hypotheticalMean`, `sampleMean`: `m(θ)` and `X̄`.
+* `pastClaims`: the parameter and the first `n` of `n + 1` claims.
 * `credibilityWeight`, `credibilityPremium`: `Z` and `μ + Z (X̄ - μ)`.
 
 ## Main results
 
+* `integral_claim`, `integral_claim_mul_claim`: the means of one claim and of a product over two.
 * `covariance_claim_claim`: two claims covary through the parameter only.
-* `variance_sampleMean_claimsLaw`: `Var X̄ = a + s²/n`.
+* `covariance_hypotheticalMean_shock`, `covariance_claimShock_claimShock`, `variance_claimShock`:
+  the shocks are uncorrelated with `m(Θ)` and with one another, and have variance `s²`.
+* `variance_sampleMean_claimsLaw`, `covariance_hypotheticalMean_sampleMean`: `Var X̄ = a + s²/n`
+  and `Cov(m(Θ), X̄) = a`.
 * `beta_hypotheticalMean_sampleMean`: `Cov(m(Θ), X̄) / Var X̄ = Z`.
 * `credibilityPremium_mse_le`: the premium is the best affine predictor of `m(Θ)`.
 * `condExp_nextClaim_of_parameter`: given the parameter and the past claims, the next claim has
@@ -102,10 +107,17 @@ noncomputable def hypotheticalMean (κ : Kernel Θ Ξ) (v : Ξ → ℝ) (θ : Θ
 noncomputable def sampleMean (n : ℕ) (v : Ξ → ℝ) (ω : Θ × (Fin n → Ξ)) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, v (ω.2 i)
 
-/-- The credibility weight `Z = n / (n + s²/a)`, with `s² = E[Var(v X | Θ)]` and
-`a = Var m(Θ)`. -/
+/-- The credibility weight `Z = n a / (n a + s²)`, with `s² = E[Var(v X | Θ)]` and `a = Var m(Θ)`.
+When the hypothetical means do not vary, `a = 0` and the weight is `0`. -/
 noncomputable def credibilityWeight (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) (v : Ξ → ℝ) : ℝ :=
-  n / (n + (∫ θ, Var[v; κ θ] ∂π) / Var[hypotheticalMean κ v; π])
+  n * Var[hypotheticalMean κ v; π] / (n * Var[hypotheticalMean κ v; π] + ∫ θ, Var[v; κ θ] ∂π)
+
+/-- When the hypothetical means vary, the credibility weight is `n / (n + s²/a)`. -/
+lemma credibilityWeight_eq_div {π : Measure Θ} {κ : Kernel Θ Ξ} {v : Ξ → ℝ}
+    (ha : Var[hypotheticalMean κ v; π] ≠ 0) :
+    credibilityWeight n π κ v
+      = n / (n + (∫ θ, Var[v; κ θ] ∂π) / Var[hypotheticalMean κ v; π]) := by
+  rw [credibilityWeight, ← mul_div_mul_right (n : ℝ) _ ha, add_mul, div_mul_cancel₀ _ ha]
 
 /-- The credibility premium `μ + Z (X̄ - μ)`, with `μ = E[m(Θ)]`. -/
 noncomputable def credibilityPremium (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) (v : Ξ → ℝ)
@@ -462,18 +474,6 @@ theorem condExp_nextClaim (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
   exact (condExp_condExp_of_le hle measurable_pastClaims.comap_le).symm.trans
     (condExp_congr_ae (condExp_nextClaim_of_parameter hvm hv))
 
-/-- **Replacing `Y` by its conditional expectation does not change its covariance with a variable
-that the information determines**: `Cov(E[Y | m], X) = Cov(Y, X)` for `X` measurable for `m`. -/
-lemma covariance_condExp_left {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {X Y : Ω → ℝ} (hm : m ≤ mΩ) (hXm : StronglyMeasurable[m] X)
-    (hX : MemLp X 2 P) (hY : MemLp Y 2 P) : cov[P[Y | m], X; P] = cov[Y, X; P] := by
-  have hXY : Integrable (Y * X) P := hY.integrable_mul hX
-  rw [covariance_eq_sub (hY.condExp one_le_two) hX, covariance_eq_sub hY hX, integral_condExp hm,
-    ← integral_condExp hm (f := Y * X)]
-  congr 1
-  exact integral_congr_ae
-    (condExp_mul_of_stronglyMeasurable_right hXm hXY (hY.integrable one_le_two)).symm
-
 /-- **The credibility premium is the `L²` projection of the prediction of the next claim** onto the
 affine functions of the sample mean: the mean squared distance from `E[Xₙ₊₁ | X₁, …, Xₙ]` to
 `c + b X̄` is its distance to the premium plus the distance of the premium to `c + b X̄`. -/
@@ -512,8 +512,17 @@ theorem integral_sq_condExp_nextClaim_sub_affine (hvm : Measurable v) (hv : MemL
           fun ω ↦ sampleMean n v (pastClaims ω); P] := by
       rw [covariance, covariance, integral_congr_ae hnext]
       exact integral_congr_ae (hnext.mono fun ω h ↦ by simp only [next, P, h])
-    refine hcongr.trans ((covariance_condExp_left hle
-      (hSm.comp (comap_measurable _)).stronglyMeasurable hX hθ).trans ?_)
+    have hself := integral_mul_condExp_of_integrable hle (hθ.integrable one_le_two)
+      (hSm.comp (comap_measurable _)) (hX.integrable_mul hθ)
+    have hcond : cov[P[fun ω ↦ hypotheticalMean κ v ω.1 |
+          MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance],
+        fun ω ↦ sampleMean n v (pastClaims ω); P]
+        = cov[fun ω ↦ hypotheticalMean κ v ω.1, fun ω ↦ sampleMean n v (pastClaims ω); P] := by
+      rw [covariance_comm,
+        covariance_comm _ (fun ω : Θ × (Fin (n + 1) → Ξ) ↦ sampleMean n v (pastClaims ω)),
+        covariance_eq_sub hX (hθ.condExp one_le_two), covariance_eq_sub hX hθ, integral_condExp hle]
+      exact congrArg (· - _) hself
+    refine (hcongr.trans hcond).trans ?_
     rw [← hpast.map_eq, covariance_map_fun _ _ hpast.aemeasurable]
     · rfl
     · rw [hpast.map_eq]

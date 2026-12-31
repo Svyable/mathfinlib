@@ -232,6 +232,12 @@ theorem covariance_latentMean_sampleMean (hm : IsLatentModel p w) (hn : 0 < n) :
   rw [mixtureLaw_eq_claimsLaw hm]
   exact covariance_hypotheticalMean_sampleMean (measurable_of_finite v) .of_discrete hn
 
+omit [MeasurableSingletonClass Ξ] in
+private lemma credibilityWeight_latentKernel (ha : varianceHypotheticalMean p w v ≠ 0) :
+    credibilityWeight n (Measure.ofWeights Finset.univ p) (latentKernel w) v
+      = n / (n + credibilityConstant p w v) :=
+  credibilityWeight_eq_div (π := Measure.ofWeights Finset.univ p) (κ := latentKernel w) (v := v) ha
+
 /-- **The credibility factor is a regression coefficient**: the CAPM beta of the factor `m(Θ)`
 against the sample mean, `Cov(m, X̄)/Var X̄`, is `n/(n + κ)` with `κ = s²/a`. -/
 theorem beta_latentMean_sampleMean (hm : IsLatentModel p w) (hn : 0 < n)
@@ -241,6 +247,7 @@ theorem beta_latentMean_sampleMean (hm : IsLatentModel p w) (hn : 0 < n)
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
   rw [mixtureLaw_eq_claimsLaw hm]
+  rw [← credibilityWeight_latentKernel ha]
   exact beta_hypotheticalMean_sampleMean (measurable_of_finite v) .of_discrete hn ha
 
 /-- **Bühlmann's credibility premium is the best affine predictor**: among all affine functions
@@ -256,6 +263,7 @@ theorem buhlmann_mse_le (hm : IsLatentModel p w) (hn : 0 < n)
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
   rw [mixtureLaw_eq_claimsLaw hm]
+  rw [← credibilityWeight_latentKernel ha]
   exact credibilityPremium_mse_le (π := Measure.ofWeights Finset.univ p) (κ := latentKernel w)
     (measurable_of_finite v) .of_discrete hn ha c b
 

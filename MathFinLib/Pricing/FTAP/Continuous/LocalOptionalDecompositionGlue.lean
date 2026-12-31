@@ -41,7 +41,11 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal Topology
 
 variable {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-  {𝓕 : Filtration ℝ≥0 mΩ} {S : ι → ℝ≥0 → Ω → ℝ} {V : ℝ≥0 → Ω → ℝ}
+  {𝓕 : Filtration ℝ≥0 mΩ} {S : ι → ℝ≥0 → Ω → ℝ}
+
+section AllHorizons
+
+variable {V : ℝ≥0 → Ω → ℝ}
 
 /-- Localizing the comparison to `[0, U]` includes paths that reach `U` exactly in the good set. -/
 private theorem emerySup_le_measure_of_eq_zero_off {X : ℝ≥0 → Ω → ℝ} {U : ℝ≥0}
@@ -233,11 +237,15 @@ theorem exists_vectorIntegral_majorant_of_stoppedDecompositions_halfLine
       exact ⟨H, G, C, hG, hC, h.mono fun ω hw t _ ↦ hw t⟩)
   exact ⟨H, G, hG, h.mono fun ω hw t ↦ hw t le_top⟩
 
+end AllHorizons
+
+variable {T : ℝ≥0} {V : ℝ≥0 → Ω → ℝ}
+
 /-- Stopped optional decompositions along increasing stops that eventually reach `T` almost surely
 supply a single canonical integral dominating `V - V₀` on `[0, T]`. The stopped decompositions need
 not agree on their overlapping intervals. -/
 theorem exists_vectorIntegral_majorant_of_stoppedDecompositions
-    [IsProbabilityMeasure P] [𝓕.IsComplete P] {T : ℝ≥0} {τ : ℕ → Ω → WithTop ℝ≥0}
+    [IsProbabilityMeasure P] [𝓕.IsComplete P] {τ : ℕ → Ω → WithTop ℝ≥0}
     (hτ : ∀ n, IsStoppingTime 𝓕 (τ n)) (hbound : ∀ n ω, τ n ω ≤ T)
     (hmono : ∀ ω, Monotone (τ · ω)) (hevent : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, τ n ω = T)
     (hdec : ∀ n, ∃ H G C, IsVectorIntegral 𝓕 P S H G ∧ IsCadlagIncreasing 𝓕 C ∧

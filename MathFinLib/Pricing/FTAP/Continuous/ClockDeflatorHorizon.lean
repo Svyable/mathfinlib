@@ -50,23 +50,7 @@ namespace MathFinLib
 variable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 m}
   {P : Measure Ω} {S : ι → ℝ≥0 → Ω → ℝ} {M Z : ℝ≥0 → Ω → ℝ} {u v : ℝ≥0}
 
-private theorem adapted_horizon_min (hX : StronglyAdapted 𝓕 Z) (T : ℝ≥0) :
-    StronglyAdapted 𝓕 (fun t ↦ Z (min t T)) :=
-  fun t ↦ (hX _).mono (𝓕.mono (min_le_left t T))
-
-private theorem cadlag_horizon_min (hX : ∀ ω, IsCadlag (Z · ω)) (T : ℝ≥0) (ω : Ω) :
-    IsCadlag (fun t ↦ Z (min t T) ω) :=
-  (hX ω).comp_of_monotone_of_continuous (fun _ _ h ↦ min_le_min_right T h)
-    (continuous_id.min continuous_const)
-
 variable [IsFiniteMeasure P] [𝓕.IsComplete P]
-
-omit [𝓕.IsComplete P] in
-private theorem localMartingale_horizon_min (hX : IsLocalMartingale Z 𝓕 P)
-    (hX₀ : StronglyMeasurable[𝓕 0] (Z 0)) (T : ℝ≥0) :
-    IsLocalMartingale (fun t ↦ Z (min t T)) 𝓕 P := by
-  simpa only [stoppedProcess_coe_const] using
-    isLocalMartingale_stoppedProcess hX hX₀ (isStoppingTime_const 𝓕 T)
 
 /-- The same deflator works on a shorter deterministic horizon. Stop the gain at the shorter
 horizon so that its admissibility extends to the longer one, then stop the deflated wealth. -/
@@ -90,7 +74,8 @@ theorem IsClockDeflator.mono (hZ : IsClockDeflator 𝓕 P S v Z) (huv : u ≤ v)
     have ht : min t u ≤ v := (min_le_right t u).trans huv
     simp only [X, min_eq_left ht, min_eq_left (min_le_right t u)]
   rw [← he]
-  exact localMartingale_horizon_min hX hX₀ u
+  simpa only [stoppedProcess_coe_const] using
+    isLocalMartingale_stoppedProcess hX hX₀ (isStoppingTime_const 𝓕 u)
 
 private theorem localMartingale_horizon_splice
     (hM : IsLocalMartingale M 𝓕 P) (hM₀ : StronglyMeasurable[𝓕 0] (M 0))
@@ -98,10 +83,16 @@ private theorem localMartingale_horizon_splice
     {η : Ω → ℝ} (hη : StronglyMeasurable[𝓕 u] η) (hη₀ : ∀ ω, 0 ≤ η ω) :
     IsLocalMartingale (fun t ω ↦ M (min t u) ω +
       clockAtom (fun _ ↦ (u : WithTop ℝ≥0)) η t ω * (Z t ω - Z (min t u) ω)) 𝓕 P := by
-  refine isLocalMartingale_add (localMartingale_horizon_min hM hM₀ u) ?_
+  have hMu : IsLocalMartingale (fun t ↦ M (min t u)) 𝓕 P := by
+    simpa only [stoppedProcess_coe_const] using
+      isLocalMartingale_stoppedProcess hM hM₀ (isStoppingTime_const 𝓕 u)
+  refine isLocalMartingale_add hMu ?_
   by_cases hu : u = 0
   · subst u
-    have hD := isLocalMartingale_sub hZ (localMartingale_horizon_min hZ (hZa 0) 0)
+    have hZ₀ : IsLocalMartingale (fun t ↦ Z (min t 0)) 𝓕 P := by
+      simpa only [stoppedProcess_coe_const] using
+        isLocalMartingale_stoppedProcess hZ (hZa 0) (isStoppingTime_const 𝓕 (0 : ℝ≥0))
+    have hD := isLocalMartingale_sub hZ hZ₀
     simpa only [clockAtom, WithTop.coe_le_coe, zero_le, ite_true, Pi.sub_apply] using
       hD.mul_of_measurable_bot hη.measurable
   · have hσ := isStoppingTime_const 𝓕 u
@@ -141,12 +132,15 @@ theorem IsClockDeflator.exists_splice_horizon (hM : IsClockDeflator 𝓕 P S u M
     · have hC := isCadlagIncreasing_clockAtom hσ
         (fun _ ↦ WithTop.coe_lt_coe.2 (pos_iff_ne_zero.2 hu)) hησ hη₀
       exact ⟨hC.adapted, hC.cadlag⟩
-  have hVa : StronglyAdapted 𝓕 V :=
-    (adapted_horizon_min hM.adapted u).add
-      (hCa.mul (hZ.adapted.sub (adapted_horizon_min hZ.adapted u)))
-  have hVc (ω : Ω) : IsCadlag (V · ω) :=
-    (cadlag_horizon_min hM.cadlag u ω).add
-      ((hCc ω).mul ((hZ.cadlag ω).sub (cadlag_horizon_min hZ.cadlag u ω)))
+  have hVa : StronglyAdapted 𝓕 V := fun t ↦
+    let hle := 𝓕.mono (min_le_left t u)
+    ((hM.adapted (min t u)).mono hle).add
+      ((hCa t).mul ((hZ.adapted t).sub ((hZ.adapted (min t u)).mono hle)))
+  have hVc (ω : Ω) : IsCadlag (V · ω) := by
+    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ u
+    simpa only [V, τ, stoppedProcess_coe_const] using
+      ((hM.cadlag ω).stoppedProcess τ).add
+        ((hCc ω).mul ((hZ.cadlag ω).sub ((hZ.cadlag ω).stoppedProcess τ)))
   have hbefore (t : ℝ≥0) (ht : t ≤ u) (ω : Ω) : V t ω = M t ω := by
     simp only [V, min_eq_left ht, sub_self, mul_zero, add_zero]
   have hηeq : ∀ᵐ ω ∂P, η ω = M u ω / Z u ω := by
@@ -178,16 +172,22 @@ theorem IsClockDeflator.exists_splice_horizon (hM : IsClockDeflator 𝓕 P S u M
       convert ((stronglyMeasurable_const (b := x)).add (hH.adapted 0)).mul (hM.adapted 0) using 1
       funext ω
       simp only [A, zero_min, Pi.mul_apply, Pi.add_apply]
+    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ v
     have hWa : StronglyAdapted 𝓕 W := fun t ↦
-      stronglyMeasurable_const.add (adapted_horizon_min hH.adapted v t)
-    have hWc (ω : Ω) : IsCadlag (W · ω) := IsCadlag.const.add (cadlag_horizon_min hH.cadlag v ω)
+      stronglyMeasurable_const.add ((hH.adapted (min t v)).mono (𝓕.mono (min_le_left t v)))
+    have hWc (ω : Ω) : IsCadlag (W · ω) := by
+      simpa only [τ, stoppedProcess_coe_const] using
+        IsCadlag.const.add ((hH.cadlag ω).stoppedProcess τ)
     have hB : IsLocalMartingale B 𝓕 P := hZ.wealth x Y hY
-    have hBa : StronglyAdapted 𝓕 B := hWa.mul (adapted_horizon_min hZ.adapted v)
-    have hBc (ω : Ω) : IsCadlag (B · ω) := (hWc ω).mul (cadlag_horizon_min hZ.cadlag v ω)
+    have hBa : StronglyAdapted 𝓕 B := hWa.mul fun t ↦
+      (hZ.adapted (min t v)).mono (𝓕.mono (min_le_left t v))
+    have hBc (ω : Ω) : IsCadlag (B · ω) := by
+      simpa only [τ, stoppedProcess_coe_const] using (hWc ω).mul ((hZ.cadlag ω).stoppedProcess τ)
     refine isLocalMartingale_congr_ae
       (localMartingale_horizon_splice (hM.wealth x Y hYu) hA₀ hB hBa hBc hη hη₀)
-      (hWa.mul (adapted_horizon_min hVa v))
-      (fun ω ↦ (hWc ω).mul (cadlag_horizon_min hVc v ω)) ?_
+      (hWa.mul fun t ↦ (hVa (min t v)).mono (𝓕.mono (min_le_left t v)))
+      (fun ω ↦ by
+        simpa only [τ, stoppedProcess_coe_const] using (hWc ω).mul ((hVc ω).stoppedProcess τ)) ?_
     filter_upwards [hafter] with ω ha t
     change A (min t u) ω + C t ω * (B t ω - B (min t u) ω) = W t ω * V (min t v) ω
     rcases le_total t u with ht | ht
@@ -260,13 +260,18 @@ theorem IsClockDeflator.exists_global_extension (hM : IsClockDeflator 𝓕 P S u
   obtain ⟨n, hn⟩ := exists_nat_ge T
   obtain ⟨_, hH⟩ := hY.exists_integrand
   have hn' : T ≤ u + n := hn.trans (le_add_of_nonneg_left zero_le)
-  refine isLocalMartingale_congr_ae (((A n).2.mono hn').wealth x Y hY)
-    (fun t ↦ (stronglyMeasurable_const.add (adapted_horizon_min hH.adapted T t)).mul
-      (adapted_horizon_min hZa T t))
-    (fun ω ↦ (IsCadlag.const.add (cadlag_horizon_min hH.cadlag T ω)).mul
-      (cadlag_horizon_min hZc T ω)) (.of_forall fun ω t ↦ ?_)
-  change (x + Y (min t T) ω) * (A n).1 (min t T) ω = (x + Y (min t T) ω) * Z (min t T) ω
-  rw [hZeq n _ ((min_le_right t T).trans hn) ω]
+  refine isLocalMartingale_congr_ae (((A n).2.mono hn').wealth x Y hY) ?_ ?_
+    (.of_forall fun ω t ↦ ?_)
+  · intro t
+    have hle := 𝓕.mono (min_le_left t T)
+    exact (stronglyMeasurable_const.add ((hH.adapted (min t T)).mono hle)).mul
+      ((hZa (min t T)).mono hle)
+  · intro ω
+    let τ : Ω → WithTop ℝ≥0 := fun _ ↦ T
+    simpa only [τ, stoppedProcess_coe_const] using
+      (IsCadlag.const.add ((hH.cadlag ω).stoppedProcess τ)).mul ((hZc ω).stoppedProcess τ)
+  · change (x + Y (min t T) ω) * (A n).1 (min t T) ω = (x + Y (min t T) ω) * Z (min t T) ω
+    rw [hZeq n _ ((min_le_right t T).trans hn) ω]
 
 /-- Finite deflators need not initially be consistent. Deflators on the positive integer
 horizons give one normalized positive càdlàg deflator on the entire half-line. -/

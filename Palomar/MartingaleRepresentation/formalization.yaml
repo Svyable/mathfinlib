@@ -200,9 +200,9 @@ alignment:
       status: full 116 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 98 statements
+      lean: 99 statements
       module: benchmarks/jumps_and_variance_swaps.json
-      status: full 97 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 98 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 18 statements

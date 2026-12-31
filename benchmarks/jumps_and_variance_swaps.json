@@ -1329,6 +1329,30 @@
       }
     },
     {
+      "id": "mf-jump-diffusion-price-pdf",
+      "name": "The Price of a Jump Diffusion Has a Density",
+      "domain": "mathematical_finance",
+      "description": "Take a jump-diffusion log-price process X with drift b, volatility coefficient σ ≠ 0, jump rate Λ ≥ 0 and jump law ν, a date t > 0 and S > 0. Then the random variable S e^{X_t} has a probability density function, and almost everywhere it equals f(log(K/S))/K for K > 0 and 0 for K ≤ 0, where f is the density of the log-return over t (mf-jump-diffusion-density). The process is a hypothesis of the statement.",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionDensity\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\n/-- **The price of a jump diffusion has a density**, `f(log(K/S))/K` on `(0, ∞)`. -/\ntheorem jump_diffusion_price_pdf_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    [IsProbabilityMeasure ν] (h : MathFinLib.JumpDiffusionProcess P 𝓕 X b σ Λ ν) (hσ : σ ≠ 0)\n    {t : ℝ≥0} (ht : 0 < t) {S : ℝ} (hS : 0 < S) :\n    HasPDF (fun ω ↦ S * Real.exp (X t ω)) P volume ∧\n      pdf (fun ω ↦ S * Real.exp (X t ω)) P volume =ᵐ[volume] (Ioi 0).indicator fun K ↦\n        ENNReal.ofReal (MathFinLib.jumpDiffusionDensity b σ Λ ν t (Real.log (K / S)) / K) :=\n  ⟨h.hasPDF_mul_exp hσ ht hS, h.pdf_mul_exp hσ ht hS⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Cont & Tankov (2004), Financial Modelling with Jump Processes; Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
+        "citations": [
+          {
+            "key": "ContTankov2004"
+          },
+          {
+            "key": "Merton1976"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The law of X_t is the log-return law (JumpDiffusionProcess.hasLaw) and jumpDiffusionIncrementLaw_map_mul_exp gives the law of the price (JumpDiffusionProcess.hasPDF_mul_exp, JumpDiffusionProcess.pdf_mul_exp). The pdf is identified up to a Lebesgue null set. The existence of a process with jumps is proved elsewhere in the library (exists_jumpDiffusionProcess). Lives in MathFinLib/Models/Jumps/JumpDiffusionDensity.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-black-scholes-price-law",
       "name": "lognormalTerminalPDF Is the Density of the Black–Scholes Price and Integrates to One",
       "domain": "mathematical_finance",

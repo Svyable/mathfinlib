@@ -716,6 +716,16 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The price of a jump diffusion has a density (2026-12-31)
+
+`mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a
+jump-diffusion process with `σ ≠ 0`, a date `t > 0` and `S > 0`,
+`JumpDiffusionProcess.hasPDF_mul_exp` gives the price `S e^{X_t}` a probability density function,
+and `JumpDiffusionProcess.pdf_mul_exp` identifies it almost everywhere: `f(log(K/S))/K` on `(0, ∞)`
+and `0` elsewhere, with `f` the density of the log-return
+(`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). Corpus 1690 to 1691. The condition `σ ≠ 0`
+cannot be dropped: at `σ = 0` the law of the log-return has an atom, so the price has no density.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

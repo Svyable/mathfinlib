@@ -476,6 +476,21 @@ then holds exactly when the subjective deflated values are uniformly integrable.
 The [perpetuity example](../MathFinLibExamples/Applications/PerpetuityTransversality.lean)
 uses deterministic payments and two Poisson laws with an unbounded likelihood ratio.
 
+## Whole-clock consumption
+
+For finitely many semimartingale prices, the usual filtration conditions and trivial initial
+information, boundedness in probability of admissible terminal wealth on every finite horizon
+gives one positive global local martingale deflator. For a nonzero bounded càdlàg clock,
+[whole-clock utility duality](../MathFinLib/Choice/Utility/StochasticClockUtilityAllDates.lean)
+uses no equivalent pricing law in the original market or asymptotic elasticity assumption.
+The one-sided finiteness conditions are still required. The primal rate is financed by one
+strategy at all dates. The dual infimum is over the bare deflators, but its minimizer is in
+their closed solid hull on the optional clock measure, not necessarily a bare deflator.
+
+The [worked log example](../MathFinLibExamples/Applications/StrictLocalDeflatorMarket.lean)
+computes the value `2 log x` with two unit clock atoms: one holding finances payment `x` on
+both dates. It has no equivalent local pricing law even up to the first payment.
+
 ## Portfolio choice and equilibrium
 
 There are two routes to the covariance CAPM relation. For two assets, stationarity of
@@ -714,7 +729,7 @@ of the errors, the mean square error of the two-scale estimator about its mean i
 `96 (σ⁴T²K/n + 2σ²η²T/K + nM/K²)` (`integral_sq_twoScaleVariance_sub_le`), so it converges to `σ²T`
 in `L²` when `K/n → 0` and `n/K² → 0` (`tendsto_twoScaleVariance`), in particular for `K ~ c n^{2/3}`
 (`tendsto_twoScaleVariance_of_two_thirds`). The realised variance divided by `n` converges to `2η²`
-(`tendsto_realisedVariance_div`). The corpus moves from 1690 to 1692 results. Not proved: the
+(`tendsto_realisedVariance_div`). The corpus moves from 1691 to 1693 results. Not proved: the
 central limit theorem at rate `n^{-1/6}`, a random volatility or a drift
 (`thm:realised-variance-two-scales` stays on the frontier), and realised kernels.
 

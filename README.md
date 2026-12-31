@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1692 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1655 are proved in
+The [corpus](docs/glossary.md#corpus) records 1693 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1656 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -117,17 +117,18 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
-  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
-  general result from NUPBR alone remains open
-  ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
-  In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
+- **Scope of continuous-time trading.** The [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the
   optional decomposition hold for the same prices. The [finite-family Itô
   formula](docs/coverage.md#local-brownian-integrals) allows a random start and predictable
   coefficients without global bounds, and functions with one continuous time derivative and two
   continuous space derivatives on an open set of times and states.
+- **Scope of stochastic-clock utility.** For a nonzero bounded clock, the usual filtration
+  conditions with trivial initial information and no unbounded profit with bounded risk on each
+  finite horizon suffice for [whole-clock utility duality](docs/coverage.md#whole-clock-consumption).
+  An equivalent local pricing law in the original market is not assumed. The dual value is an
+  infimum over bare deflators; the optimizer lives in their closed solid hull.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.

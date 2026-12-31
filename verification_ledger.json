@@ -7752,6 +7752,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-brownian-superreplication-duality": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "no_arbitrage.json",
+      "build_hash": "6c5ece9e585db09aee4d8ee7e2e79ff92180cebe3ac5a65ea6d9e4f74e85a569",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "1ee7981155d30af0021762a99093be7ce597f5a1b62100c41561ca74b47b785c",
+      "date": "2026-12-31",
+      "dependencies": "ecf456f7e5987f967156852812d0986f8c6d277599e0637242fb06501b436074",
+      "elapsed_s": 5.527141795999995,
+      "id": "mf-brownian-superreplication-duality",
+      "input_hash": "31bfba353d8a398399d60139cf53b447f519f91d9d5790b19d636af5d78a21b9",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "1076e8f950e8d6bff4089d6801a26ec8f50f223920e170e4677585837be489ff",
+      "schema": 2,
+      "snippet": "68152f935ba5ed5c814eeb0e3c37e4161bbde13e55d1a42cef05bd7d77b92d65",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "b4f910cee1499a43007800d72fef8c397a5bbe63",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-brownian-unhedgeable-claim": {
       "audit": {
         "anonymous": 0,
@@ -7875,21 +7903,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "black_scholes.json",
-      "build_hash": "e3337b086946c820e8da6a2ec1a56e48a20cf0d0616af5dac7b95c28f99c5473",
+      "build_hash": "aac28b891dd9337d4daddde8a5ffb7832909946070acc11e557421567efa5c4f",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "25cd171964a15ecfcd42ac666588c750f1d0b629a32aa14847df888cd9b4eee0",
+      "compiled_hash": "142928052bf9adbb05fbf275e3bd0b872e49d2216230dc19f92288b7911dc4cf",
       "date": "2026-12-31",
-      "dependencies": "fe7664e1568c7adcda0e4a23b659847ac9fa297dcad566c6e8c60b952d40c177",
-      "elapsed_s": 2.870518929000127,
+      "dependencies": "0c605fa47e92f2f82624ac1c66161fc3d3fc266b2b7b1202f54db248e1b35400",
+      "elapsed_s": 3.6222434709999902,
       "id": "mf-bs-call-arbitrage-free-price",
-      "input_hash": "ef63e801120cbd853ffbcb4c2cd43940c13f0929da20320c85c4a44608b57f34",
+      "input_hash": "fefcfecfc7b09263b001777fe92150d4467257a2939d09906d6bafc87e0f8853",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "0b3a215e20c0fff12b2743bcbb35a6e376c2ed23ee82a3392a8bbe5ccd46f8f1",
+      "receipt_hash": "321a6b670d059183108c658a06664f371330c5efa1e19b3347322d49b9311f76",
       "schema": 2,
       "snippet": "dc35ccf60974243fe61a5075c55833641360daea7099c117aefcd11b59b6f30d",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "15228b82b40ffc2b8dac415d6929162920b416cb",
+      "verified_at_commit": "b4f910cee1499a43007800d72fef8c397a5bbe63",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-bs-call-contract-hedge": {

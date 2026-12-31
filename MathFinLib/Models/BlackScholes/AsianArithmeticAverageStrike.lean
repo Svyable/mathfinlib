@@ -632,6 +632,132 @@ end Brownian
 
 end Discharge
 
+/-! ### The conditional variance of the weighted lognormal basket -/
+
+section ConditionalVariance
+
+variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+
+/-- The affine Gaussian moment generating function, read along a variable of law `N(0,1)`:
+`E[exp(α + βZ)] = exp(α + β²/2)`. -/
+private lemma integral_exp_affine_of_gaussianLaw {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P)
+    (α β : ℝ) : ∫ ω, Real.exp (α + β * Z ω) ∂P = Real.exp (α + β ^ 2 / 2) := by
+  have hm : Measurable fun z ↦ Real.exp (α + β * z) :=
+    Real.measurable_exp.comp (measurable_const.add (measurable_const.mul measurable_id))
+  have hc := hZ.integral_comp hm.aestronglyMeasurable
+  simp only [Function.comp_def] at hc
+  rw [hc, integral_gaussianReal_eq_integral_smul (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
+  simp_rw [smul_eq_mul, mul_comm (gaussianPDFReal 0 1 _)]
+  exact integral_exp_affine_gaussianPDFReal_univ α β
+
+/-- The closed form of the conditional second moment of the lognormal factors at two dates:
+under the regression data of `brownian_regression` (`Z ~ N(0,1)` jointly Gaussian with each
+`Vₖ = σ W_{tₖ}` of variance `σ²tₖ`, `cₖ = cov[Vₖ, Z]`), this is the function of `z` whose
+integral over every `σ(Z)`-set equals that of `exp(κᵢ + κⱼ + Vᵢ + Vⱼ)`
+(`setIntegral_condSecondMoment_eq`). As a function it is everywhere positive and finite, with no
+junk value. -/
+noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → ℝ) (i j : Fin m) (z : ℝ) :
+    ℝ :=
+  S ^ 2 * Real.exp (r * (ts i + ts j) + σ ^ 2 * min (ts i) (ts j)
+    + (c i + c j) * z - (c i + c j) ^ 2 / 2)
+
+/-- **The conditional second moment, derived.** Under the regression data of
+`brownian_regression`, over every `σ(Z)`-measurable set the integral of `exp(Vᵢ + Vⱼ)`, the
+product of the lognormal factors at the dates `tᵢ`, `tⱼ`, equals the integral of
+`condSecondMoment … (Z ω)`. That is, `condSecondMoment … (Z ω)` carries the conditional mean of
+the lognormal product given the standardized contrast. -/
+theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
+    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) (i j : Fin m) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    ∀ s : Set Ω, MeasurableSet[MeasurableSpace.comap Z inferInstance] s →
+      ∫ ω in s,
+        Real.exp (Real.log S + (r - σ ^ 2 / 2) * ts i + Real.log S + (r - σ ^ 2 / 2) * ts j
+          + σ * W (ts i) ω + σ * W (ts j) ω) ∂P
+        = ∫ ω in s, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
+            (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
+  intro sd Z s hs
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨B, hB, rfl⟩ := hs
+  have hs0 : MeasurableSet (Z ⁻¹' B) := hZm hB
+  set u₂ : Fin m → ℝ := fun k ↦ (if k = i then 1 else 0) + (if k = j then 1 else 0) with hu₂
+  have hsum : ∀ ω, ∑ k, u₂ k * W (ts k) ω = W (ts i) ω + W (ts j) ω := fun ω ↦ by
+    simp only [hu₂, add_mul, Finset.sum_add_distrib, ite_mul, one_mul, zero_mul]
+    rw [Finset.sum_ite_eq' Finset.univ i (fun k ↦ W (ts k) ω),
+      Finset.sum_ite_eq' Finset.univ j (fun k ↦ W (ts k) ω)]
+    simp
+  have hVZ : HasGaussianLaw (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) P := by
+    have hp := brownian_pair_sum_gaussian hW ts u₂ u σ (σ / sd)
+    have hfun : (fun ω ↦ (σ * ∑ k, u₂ k * W (ts k) ω, σ / sd * ∑ k, u k * W (ts k) ω))
+        = (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) := by
+      funext ω
+      refine Prod.ext ?_ ?_
+      · rw [hsum ω]
+      · rfl
+    rw [hfun] at hp
+    exact hp
+  have hV1 : MemLp (fun ω ↦ σ * W (ts i) ω) 2 P := (hk i).1.fst.memLp_two
+  have hV2 : MemLp (fun ω ↦ σ * W (ts j) ω) 2 P := (hk j).1.fst.memLp_two
+  have hZ2 : MemLp Z 2 P := hlaw.hasGaussianLaw.memLp_two
+  have hsplit : (fun ω ↦ σ * W (ts i) ω + σ * W (ts j) ω)
+      = fun ω ↦ σ * (W (ts i) ω + W (ts j) ω) := by
+    funext ω
+    rw [mul_add]
+  have hcov : cov[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω), Z; P]
+      = condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j := by
+    rw [← hsplit, covariance_fun_add_left hV1 hV2 hZ2, (hk i).2.1, (hk j).2.1]
+  have hmean : P[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω)] = 0 := by
+    rw [← hsplit, integral_add (hV1.integrable one_le_two) (hV2.integrable one_le_two),
+      (hk i).2.2.1, (hk j).2.2.1, add_zero]
+  have hcv2 : cov[fun ω ↦ σ * W (ts i) ω, fun ω ↦ σ * W (ts j) ω; P]
+      = σ ^ 2 * min (ts i : ℝ) (ts j) := by
+    rw [covariance_const_mul_left, covariance_const_mul_right]
+    have heval := hW.covariance_eval (ts i) (ts j)
+    simp only [NNReal.coe_min] at heval ⊢
+    rw [heval]
+    ring
+  have hvarV : Var[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω); P]
+      = σ ^ 2 * ((ts i : ℝ) + (ts j : ℝ) + 2 * min (ts i : ℝ) (ts j)) := by
+    rw [← hsplit, variance_fun_add hV1 hV2, (hk i).2.2.2, (hk j).2.2.2, hcv2]
+    ring
+  have hpt : ∀ ω : Ω, Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ)
+        + Real.log S + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω)
+      = Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
+          + (r - σ ^ 2 / 2) * (ts j : ℝ))
+        * Real.exp (σ * (W (ts i) ω + W (ts j) ω)) := fun ω ↦ by
+    rw [show Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
+          + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω
+        = (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
+            + (r - σ ^ 2 / 2) * (ts j : ℝ)) + σ * (W (ts i) ω + W (ts j) ω) from by ring,
+      Real.exp_add]
+  have hfac : ∫ ω in Z ⁻¹' B, Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ)
+        + Real.log S + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω) ∂P
+      = Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
+          + (r - σ ^ 2 / 2) * (ts j : ℝ))
+        * ∫ ω in Z ⁻¹' B, Real.exp (σ * (W (ts i) ω + W (ts j) ω)) ∂P := by
+    rw [setIntegral_congr_ae hs0 (Filter.Eventually.of_forall fun ω _ ↦ hpt ω), integral_const_mul]
+  rw [hfac, setIntegral_exp_eq_of_gaussianPair
+    hVZ hlaw hZm ⟨B, hB, rfl⟩, hmean, hcov, hvarV]
+  refine Eq.trans (integral_const_mul _ _).symm ?_
+  refine setIntegral_congr_ae hs0 (Filter.Eventually.of_forall fun ω _ ↦ ?_)
+  have hS2 : S ^ 2 = Real.exp (Real.log S + Real.log S) := by
+    rw [Real.exp_add, Real.exp_log hS, sq]
+  rw [← Real.exp_add (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
+      + (r - σ ^ 2 / 2) * (ts j : ℝ))
+    (0 + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω
+      + (σ ^ 2 * ((ts i : ℝ) + (ts j : ℝ) + 2 * min (ts i : ℝ) (ts j))
+        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2) / 2)]
+  simp only [condSecondMoment]
+  rw [hS2, ← Real.exp_add (Real.log S + Real.log S)
+    (r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
+      + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω
+      - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)]
+  exact congrArg Real.exp (by ring)
+
+end ConditionalVariance
+
 /-- The weights of `S_T − A`: `−1/N` at each of the `N` fixings and `1` at the last date `T`. -/
 noncomputable def avgStrikeWeight (N : ℕ) (k : Fin (N + 1)) : ℝ :=
   if k = Fin.last N then 1 else -(1 / (N : ℝ))

@@ -16,6 +16,8 @@ its coordinates is Gaussian, jointly with any single coordinate, and its covaria
 ## Main results
 
 * `brownian_pair_gaussian`: `(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian.
+* `brownian_pair_sum_gaussian`: a pair of scaled finite linear combinations
+  `(β ∑ⱼ uⱼ W_{tⱼ}, γ ∑ⱼ vⱼ W_{tⱼ})` is jointly Gaussian.
 * `brownian_cov_sum`: `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`.
 * `brownian_var_sum`: `Var[∑ⱼ uⱼ W_{tⱼ}] = ∑ᵢ ∑ⱼ uᵢ uⱼ min(tᵢ, tⱼ)`.
 
@@ -45,6 +47,23 @@ lemma brownian_pair_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianRea
   let L : (I → ℝ) →L[ℝ] ℝ × ℝ :=
     (α • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts k, hmem k⟩).prod
       (β • ∑ j, u j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts j, hmem j⟩)
+  have := (hW.isGaussianProcess.hasGaussianLaw I).map_fun L
+  convert this using 2 with ω
+  simp [L, I]
+
+/-- **Two Brownian linear functionals are jointly Gaussian.** For a pre-Brownian `W`, the pair
+`(β ∑ⱼ uⱼ W_{tⱼ}, γ ∑ⱼ vⱼ W_{tⱼ})` of scaled finite linear combinations is jointly Gaussian,
+being a linear image of finitely many coordinates of a Gaussian process. `brownian_pair_gaussian`
+is the case of one coordinate against one combination. -/
+lemma brownian_pair_sum_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) {m : ℕ}
+    (ts : Fin m → ℝ≥0) (u v : Fin m → ℝ) (β γ : ℝ) :
+    HasGaussianLaw (fun ω ↦ (β * ∑ j, u j * W (ts j) ω, γ * ∑ j, v j * W (ts j) ω)) P := by
+  classical
+  let I : Finset ℝ≥0 := Finset.univ.image ts
+  have hmem : ∀ j, ts j ∈ I := fun j ↦ Finset.mem_image_of_mem _ (Finset.mem_univ j)
+  let L : (I → ℝ) →L[ℝ] ℝ × ℝ :=
+    (β • ∑ j, u j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts j, hmem j⟩).prod
+      (γ • ∑ j, v j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts j, hmem j⟩)
   have := (hW.isGaussianProcess.hasGaussianLaw I).map_fun L
   convert this using 2 with ω
   simp [L, I]

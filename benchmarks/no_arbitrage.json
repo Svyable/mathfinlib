@@ -1834,7 +1834,11 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One asset with continuous deflated paths on [0, T] that is at each date a version of X₀ + ∫σ dB. B is a continuous Brownian motion under a probability μ equivalent to the market's reference probability, and the information is the natural filtration of B. The volatility σ is in L²(dt ⊗ μ); a price that is only a local martingale under μ is not covered. The claim is essentially bounded and measurable at T. Admissible coverage uses limits of elementary trades in the localized price with a common lower bound on wealth. The local martingale laws are equivalent on the ambient σ-algebra and are compared only on the information at T."
+        "formalization_scope": "One asset with continuous deflated paths on [0, T] that is at each date a version of X₀ + ∫σ dB. B is a continuous Brownian motion under a probability μ equivalent to the market's reference probability, and the information is the natural filtration of B. The volatility σ is in L²(dt ⊗ μ); a price that is only a local martingale under μ is not covered. The claim is essentially bounded and measurable at T. Admissible coverage uses limits of elementary trades in the localized price with a common lower bound on wealth. The local martingale laws are equivalent on the ambient σ-algebra and are compared only on the information at T.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Statement and proof drafted with the model; the proof composes existing library theorems."
+        }
       }
     },
     {

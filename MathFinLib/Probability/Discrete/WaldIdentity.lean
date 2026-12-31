@@ -156,8 +156,8 @@ lemma hasSum_measureReal_lt_stoppingTime [IsProbabilityMeasure P]
     (hsum : Summable fun k : ℕ ↦ P.real {ω | (k : WithTop ℕ) < τ ω}) :
     Integrable (fun ω ↦ ((τ ω).untopA : ℝ)) P ∧
       HasSum (fun k : ℕ ↦ P.real {ω | (k : WithTop ℕ) < τ ω}) (∫ ω, ((τ ω).untopA : ℝ) ∂P) := by
-  simpa using hasSum_integral_sum_range_stoppingTime (Y := fun _ _ ↦ (1 : ℝ)) (c := 1) (m := 1) hτ hfin
-    hsum (fun _ ↦ measurable_const) (fun k ↦ by
+  simpa using hasSum_integral_sum_range_stoppingTime (Y := fun _ _ ↦ (1 : ℝ)) (c := 1) (m := 1) hτ
+    hfin hsum (fun _ ↦ measurable_const) (fun k ↦ by
       rw [MeasurableSpace.comap_const]; exact indep_bot_left _)
     (fun _ ↦ integrable_const _) (by simp) (by simp)
 

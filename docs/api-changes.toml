@@ -106,3 +106,33 @@ name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
 before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
 after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
 reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."
+
+[[declaration]]
+name = "MathFinLib.bermudanPrice_is_snell_envelope"
+before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "18227378245927271346", "umbrella"]
+after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "18227378245927271346", "umbrella"]
+reason = "The statement is unchanged. It moves with the minimality it packages. Import MathFinLib.Models.Binomial.PathMeasure."
+
+[[declaration]]
+name = "MathFinLib.bermudanPrice_le_of_supermartingale_dominating"
+before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "3170826969516535831", "umbrella"]
+after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "3170826969516535831", "umbrella"]
+reason = "The statement is unchanged. Its proof now uses the measure on coin-flip paths. Import MathFinLib.Models.Binomial.PathMeasure."
+
+[[declaration]]
+name = "MathFinLib.bermudanPrice_snell_minimal"
+before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "12339331968682622859", "umbrella"]
+after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "7864565369728302898", "umbrella"]
+reason = "The competitor is a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q that dominates the discounted payoff almost surely. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
+
+[[declaration]]
+name = "MathFinLib.snellAux_le_of_supermartingale_of_ge"
+before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "8573848118239750007", "umbrella"]
+after = []
+reason = "Use snell_le_of_supermartingale, for an adapted payoff, a Mathlib Supermartingale and 0 < q < 1. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
+
+[[declaration]]
+name = "MathFinLib.snellAux_supermartingale"
+before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "3652349326777864041", "umbrella"]
+after = []
+reason = "Now private. Use supermartingale_snell for the envelope of an adapted payoff and discounted_bermudanPrice_supermartingale for the price."

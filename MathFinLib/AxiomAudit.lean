@@ -832,9 +832,9 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.newtonSeq_tendsto_root
 
-/-- info: 'MathFinLib.snellAux_le_of_supermartingale_of_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.snell_le_of_supermartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.snellAux_le_of_supermartingale_of_ge
+#print axioms MathFinLib.snell_le_of_supermartingale
 
 /-- info: 'MathFinLib.snellAux_eq_discounted_bermudanPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

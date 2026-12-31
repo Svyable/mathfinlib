@@ -1452,6 +1452,23 @@
       }
     },
     {
+      "id": "mf-m-stable-time-consistency",
+      "name": "m-Stability and Time Consistency of Scenario Risk",
+      "domain": "mathematical_finance",
+      "description": "On any probability space, take a convex, L¹-closed family of probability densities containing at least one strictly positive density. At each date, conditional risk of a bounded loss is the essential supremum of conditional expectations over its strictly positive densities. With trivial initial information, eventwise pasting stability is equivalent to time consistency at date zero and to the tower at every pair of dates up to the horizon.",
+      "code": {
+        "lean": "import MathFinLib.Risk.DynamicRiskPasting\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal Topology\n\ntheorem m_stable_time_consistency {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {P : Measure Ω} [IsProbabilityMeasure P] {D : ScenarioDensities P}\n    {F : Filtration ℕ mΩ} {T : ℕ} (h₀ : F 0 = ⊥) (hc : Convex ℝ D.carrier)\n    (hclosed : IsClosed D.carrier) :\n    (D.IsMStable F T ↔ D.IsInitiallyConsistent F T) ∧\n      (D.IsMStable F T ↔ ∀ s t : ℕ, s ≤ t → t ≤ T → ∀ (f : Ω → ℝ) (hf : MemLp f ∞ P),\n        D.conditionalRisk (F.le s) (D.memLp_conditionalRisk (F.le t) hf) =ᵐ[P]\n          D.conditionalRisk (F.le s) hf) :=\n  ⟨ScenarioDensities.mStable_iff_initialConsistency h₀ hc hclosed,\n    ScenarioDensities.mStable_iff_tower h₀ hc hclosed⟩\n"
+      },
+      "metadata": {
+        "reference": "F. Delbaen, The Structure of m-Stable Sets and in Particular of the Set of Risk Neutral Measures (2006)",
+        "citations": [{"key": "Delbaen2006"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite discrete horizon on an arbitrary probability space, with no atom or support finiteness assumption. The first law in a paste may have a vanishing density; the continuation law must be equivalent to P.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
       "id": "mf-finite-state-optional-decomposition",
       "name": "Optional Decomposition on a Finite State Space",
       "domain": "mathematical_finance",

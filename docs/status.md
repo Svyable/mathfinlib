@@ -36,8 +36,8 @@ results are proved with, and the seams between them, are in
 Three rules keep it one library, each enforced by a test:
 
 * **Every module connects** (`tests/test_architecture.py`). It imports a library module or is
-  imported by one, and is imported by another module or cited by a corpus entry. Imports follow
-  the layers of [`architecture.md`](architecture.md).
+  imported by one. The [consumer check](architecture.md#module-consumers) distinguishes
+  cross-module use, worked proofs and benchmark citations.
 * **Every claim is checked.** No `sorry`, and every cited constant
   [axiom-pinned](glossary.md#axiom-pin). Prose may not outrun the statement
   (`tests/test_values.py`). The [ledger](glossary.md#ledger) re-checks exactly the entries whose

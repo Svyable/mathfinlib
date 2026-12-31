@@ -34,7 +34,11 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.RefractionStopping
 public import MathFinLib.Probability.Martingales.ContinuousSnell
+public import MathFinLib.Probability.Martingales.SnellLpLimits
+public import MathFinLib.Probability.Martingales.SnellLp
+public import MathFinLib.Probability.Martingales.SnellLpCompensator
 public import MathFinLib.Probability.Discrete.WalkStopping
 public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
@@ -159,6 +163,10 @@ public import MathFinLib.Probability.Jumps.MarkedPointMeasure
 public import MathFinLib.Probability.Jumps.ItoLevyFormula
 public import MathFinLib.Probability.Jumps.ItoLevyGenerator
 public import MathFinLib.Probability.Jumps.PoissonItoLevy
+public import MathFinLib.Probability.Jumps.CompensatedItoLevyTruncation
+public import MathFinLib.Probability.Jumps.CompensatedItoLevyDeterministic
+public import MathFinLib.Probability.Jumps.CompensatedItoLevyLimit
+public import MathFinLib.Probability.Jumps.CompensatedItoLevy
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 public import MathFinLib.Probability.Gaussian.GaussianMoments
@@ -191,6 +199,8 @@ public import MathFinLib.Probability.Martingales.Coordinates
 public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.CondExpConvergence
 public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
+public import MathFinLib.Probability.Martingales.ClockLevelStopping
+public import MathFinLib.Probability.Martingales.BoundedBracketDensity
 public import MathFinLib.Probability.Martingales.ConditionalSpan
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
@@ -532,6 +542,7 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovHorizon
 -- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
@@ -615,6 +626,9 @@ public import MathFinLib.Probability.Martingales.Semimartingale.Special
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.StoppedBracketInterval
+public import MathFinLib.Probability.Martingales.Semimartingale.StoppedL2
+public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralWindow
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
 public import MathFinLib.Probability.Martingales.Semimartingale.KunitaWatanabe
 -- supermartingales under many laws, and the right-continuous version of a filtration
@@ -627,8 +641,10 @@ public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
+public import MathFinLib.Probability.Martingales.Semimartingale.FrozenDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
+public import MathFinLib.Probability.Martingales.Semimartingale.ExponentialBracketChange
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 -- stochastic differential equations driven by semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleGronwall
@@ -684,6 +700,7 @@ public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 public import MathFinLib.Probability.Gaussian.IsonormalProcess
 public import MathFinLib.Probability.Gaussian.MalliavinDerivative
 public import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
+public import MathFinLib.Probability.Brownian.Malliavin.ClarkOcone
 -- Stochastic Fubini for a continuous linear L²-integral, and its Itô and Wiener instances
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
@@ -708,12 +725,26 @@ public import MathFinLib.Contracts.Core
 public import MathFinLib.Contracts.Adapted
 public import MathFinLib.Contracts.Instruments.Options
 public import MathFinLib.Contracts.Instruments.StructuredNotes
+public import MathFinLib.Contracts.Instruments.GridEquity
+public import MathFinLib.Contracts.Instruments.PhysicalOfftake
+public import MathFinLib.Contracts.Instruments.ResetOptions
+public import MathFinLib.Contracts.Instruments.DelayedSettlement
 public import MathFinLib.Contracts.StaticHedge
 public import MathFinLib.Contracts.Instruments.FixedIncome
+public import MathFinLib.Contracts.Instruments.FloatingDebt
+public import MathFinLib.Contracts.Instruments.OvernightAccrual
+public import MathFinLib.Contracts.Instruments.OvernightObservationRules
+public import MathFinLib.Contracts.Instruments.CashflowPurchase
 public import MathFinLib.Contracts.Instruments.Rates
+public import MathFinLib.Contracts.Instruments.ForwardRateAgreements
+public import MathFinLib.Contracts.Instruments.InflationCashflows
 public import MathFinLib.Contracts.Instruments.Autocall
+public import MathFinLib.Contracts.Instruments.CouponMemory
+public import MathFinLib.Contracts.Instruments.TargetRedemption
 public import MathFinLib.Contracts.Instruments.ContinuousBarrier
 public import MathFinLib.Contracts.Instruments.Credit
+public import MathFinLib.Contracts.Instruments.CreditLinkedDebt
+public import MathFinLib.Contracts.Instruments.CreditBasket
 public import MathFinLib.Risk.Credit.TrancheLeg
 
 -- Pricing
@@ -749,8 +780,18 @@ public import MathFinLib.Pricing.ContractHedge
 public import MathFinLib.Pricing.DiffusionMarket
 public import MathFinLib.Pricing.MarkovMarket
 public import MathFinLib.Pricing.DynamicValue
+public import MathFinLib.Pricing.OvernightCashflows
+public import MathFinLib.Pricing.OvernightObservationRules
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
+public import MathFinLib.Pricing.CurrencyCashflows
+public import MathFinLib.Pricing.ExerciseCashflows
+public import MathFinLib.Pricing.SampledExerciseRule
+public import MathFinLib.Pricing.BermudanCashflows
+public import MathFinLib.Pricing.CancellableCashflows
+public import MathFinLib.Pricing.CancellableCashflowsWithLag
+public import MathFinLib.Pricing.RefractionCashflows
+public import MathFinLib.Pricing.PhysicalCashflowOption
 public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFinLib.Pricing.PricePathDrift
@@ -763,6 +804,25 @@ public import MathFinLib.Pricing.PricingKernel
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
 public import MathFinLib.Pricing.FTAP.FTAPDiscrete
 public import MathFinLib.Pricing.FTAP.FiniteFollmerSchweizer
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizer
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerDensity
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBracket
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerContraction
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerWindow
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerBoundedEnergy
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerPricingLaw
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerUniqueness
+public import MathFinLib.Pricing.FTAP.Continuous.FollmerSchweizerValuation
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflatorMixture
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDensityTransport
+public import MathFinLib.Pricing.FTAP.Continuous.ClockFinancingDeflators
+public import MathFinLib.Pricing.FTAP.Continuous.LocalOptionalDecompositionGlue
+public import MathFinLib.Pricing.FTAP.Continuous.ClockBudgetLocalDeflators
+public import MathFinLib.Pricing.FTAP.Continuous.ClockBudgetAllDates
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflatorNUPBR
+public import MathFinLib.Pricing.FTAP.Continuous.TightWealthDeflator
+public import MathFinLib.Probability.Martingales.PositiveLocalMartingaleSum
+public import MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import MathFinLib.Pricing.VarianceOptimalHedge
@@ -846,7 +906,11 @@ public import MathFinLib.Pricing.FTAP.Continuous.PaymentRisk
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
+public import MathFinLib.Pricing.FTAP.Continuous.ClockFinancing
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflator
+public import MathFinLib.Pricing.FTAP.Continuous.ClockStieltjesBudget
 public import MathFinLib.Pricing.ContinuousExerciseHedge
+public import MathFinLib.Pricing.ContinuousExerciseLp
 public import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
 public import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
 public import MathFinLib.Probability.Analysis.BipolarL0
@@ -907,9 +971,21 @@ public import MathFinLib.Pricing.RevealedMarket
 public import MathFinLib.Pricing.RevealedMarketNotIntegrable
 public import MathFinLib.Pricing.RevealedMarketGains
 public import MathFinLib.Pricing.Parity
+public import MathFinLib.Pricing.StructuredNotes
+public import MathFinLib.Pricing.GridEquity
+public import MathFinLib.Pricing.PhysicalOfftake
+public import MathFinLib.Pricing.CashSettlement
+public import MathFinLib.Pricing.FloatingDebt
+public import MathFinLib.Pricing.ForwardRateAgreements
+public import MathFinLib.Pricing.InflationCashflows
+public import MathFinLib.Pricing.ResetOptions
+public import MathFinLib.Pricing.CreditLinkedDebt
+public import MathFinLib.Pricing.CreditBasket
+public import MathFinLib.Pricing.TargetRedemption
 public import MathFinLib.Pricing.ParityBounds
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue
+public import MathFinLib.Pricing.CouponMemory
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Pricing.FundedHedge
 public import MathFinLib.Pricing.VectorMarketCompleteness
@@ -1343,6 +1419,7 @@ public import MathFinLib.Models.Rates.ForwardMeasure
 -- Inflation is FX: the zero-coupon inflation swap and the YoY convexity
 public import MathFinLib.Models.Rates.Inflation
 public import MathFinLib.Models.Rates.OvernightCompounding
+public import MathFinLib.Models.Rates.OvernightCouponPricing
 public import MathFinLib.Models.Rates.JarrowYildirim
 -- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
 public import MathFinLib.Models.Rates.JarrowYildirimDynamics
@@ -1612,6 +1689,7 @@ public import MathFinLib.Risk.ScenarioGradient
 public import MathFinLib.Risk.Superhedging
 public import MathFinLib.Risk.SuperhedgingForGains
 public import MathFinLib.Risk.DynamicSuperhedging
+public import MathFinLib.Risk.DynamicRiskPasting
 public import MathFinLib.Risk.OptionalDecomposition
 public import MathFinLib.Risk.SuperhedgingOnGrid
 -- Phase 1 (convex-duality unification): worst-case loss — the most conservative coherent risk
@@ -1667,6 +1745,7 @@ public import MathFinLib.Risk.DiscreteExponentialHedging
 public import MathFinLib.Risk.DiscreteDeltaHedge
 public import MathFinLib.Risk.ExponentialIndifference
 public import MathFinLib.Risk.SemistaticSuperhedging
+public import MathFinLib.Risk.SemistaticExercise
 public import MathFinLib.Risk.SemistaticExponentialHedging
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
@@ -1714,6 +1793,9 @@ public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Choice.Portfolio.FunctionalGeneration
 public import MathFinLib.Choice.Portfolio.MultiplicativeGeneration
 public import MathFinLib.Choice.Portfolio.EntropyGeneration
+public import MathFinLib.Probability.Laws.UniformSimplex
+public import MathFinLib.Choice.Portfolio.UniversalPortfolio
+public import MathFinLib.Choice.Portfolio.RelativeArbitrage
 public import MathFinLib.Choice.Portfolio.CAPM
 public import MathFinLib.Choice.Portfolio.TwoFundSeparation
 public import MathFinLib.Choice.Portfolio.RiskParity
@@ -1778,8 +1860,23 @@ public import MathFinLib.Choice.Utility.MarketMarginalUtility
 public import MathFinLib.Choice.Utility.InadaUtility
 public import MathFinLib.Choice.Utility.UtilityDuality
 public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
+public import MathFinLib.Choice.Utility.RandomInadaUtility
+public import MathFinLib.Choice.Utility.RandomUtilityBounds
+public import MathFinLib.Choice.Utility.RandomUtilityOptimisers
+public import MathFinLib.Choice.Utility.RandomUtilityPrimalOptimisers
+public import MathFinLib.Choice.Utility.RandomUtilityValueGeometry
+public import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.FiniteConsumptionDuality
+public import MathFinLib.Choice.Utility.StochasticClock
+public import MathFinLib.Choice.Utility.StochasticClockPolar
+public import MathFinLib.Choice.Utility.StochasticClockOptimisers
+public import MathFinLib.Choice.Utility.StochasticClockRandomBounds
+public import MathFinLib.Choice.Utility.StochasticClockLocalDeflators
+public import MathFinLib.Choice.Utility.StochasticClockDeflatorInfimum
+public import MathFinLib.Choice.Utility.StochasticClockUtilityAllDates
+public import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
+public import MathFinLib.Choice.Utility.TerminalDeflatorLog
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
@@ -1809,8 +1906,11 @@ public import MathFinLib.Insurance.SurvivalRelations
 public import MathFinLib.Insurance.LifeExpectancy
 public import MathFinLib.Insurance.SurvivalForce
 public import MathFinLib.Insurance.PolicyReserve
+-- The Sundt–Jewell theorem: the laws of the (a, b, 0) class of claim counts
+public import MathFinLib.Probability.Laws.SundtJewell
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
+public import MathFinLib.Insurance.Deductible
 public import MathFinLib.Insurance.DistortionReinsurance
 public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.BuhlmannCredibility
@@ -1845,6 +1945,7 @@ public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
+public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
@@ -1964,6 +2065,8 @@ public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.CompletedFiltration
+public import MathFinLib.Probability.Martingales.PositiveLocalization
+public import MathFinLib.Probability.Brownian.UsualInitial
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Analysis.CadlagStieltjes
@@ -1999,6 +2102,12 @@ public import MathFinLib.Pricing.Calibration.Problem
 public import MathFinLib.Pricing.Calibration.CalibratedLaws
 public import MathFinLib.Pricing.Calibration.Potentials
 public import MathFinLib.Models.ModelFree.SpxVix.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
+public import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
+public import MathFinLib.Probability.Analysis.RationalLogBounds
+public import MathFinLib.Models.ModelFree.SpxVix.QuoteFromVanillas
+public import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
+public import MathFinLib.Models.ModelFree.LogContractSettlement
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 
@@ -2014,3 +2123,9 @@ public import MathFinLib.Pricing.ProportionalCosts
 -- Bid-ask matrices and solvency cones; integrable claims need not split into integrable trades, part
 -- of MF-OP-075
 public import MathFinLib.Pricing.BidAskDecomposition
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousTCF
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousGains
+public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
+public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
+public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
+public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP

@@ -11,6 +11,7 @@ public import MathFinLib.Pricing.Market
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
+public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.SDE.VolterraPath
 
@@ -72,8 +73,7 @@ open ItoIntegralL2 (timeMeasure setIntegral_timeMeasure_Ioc_eq_intervalIntegral
 open scoped NNReal ENNReal Topology
 
 /-- The normalized fractional kernel for variance, with order `H + 1/2`. -/
-def roughVarianceKernel (H : ℝ) (t : ℝ≥0) : ℝ :=
-  (t : ℝ) ^ (H - 1 / 2) / Real.Gamma (H + 1 / 2)
+def roughVarianceKernel (H : ℝ) : ℝ≥0 → ℝ := fractionalKernel (H + 1 / 2)
 
 /-- The log-spot uses the constant kernel, and the variance uses the fractional kernel. -/
 def roughHestonKernel (H : ℝ) (t : ℝ≥0) : Fin 2 → ℝ := ![1, roughVarianceKernel H t]
@@ -84,7 +84,7 @@ theorem roughHestonKernel_one_half (t : ℝ≥0) : roughHestonKernel (1 / 2) t =
   fin_cases i <;> norm_num [roughHestonKernel, roughVarianceKernel]
 
 private theorem measurable_roughVarianceKernel (H : ℝ) : Measurable (roughVarianceKernel H) :=
-  (measurable_coe_nnreal_real.pow_const _).div_const _
+  measurable_fractionalKernel (H + 1 / 2)
 
 /-- The two rows of the Heston kernel are measurable. -/
 theorem measurable_roughHestonKernel (H : ℝ) : Measurable (roughHestonKernel H) :=
@@ -98,7 +98,8 @@ theorem isVolterraKernel_roughVarianceKernel {H : ℝ} (hH : 0 < H) (hH₂ : H �
   let a := (Real.Gamma (H + 1 / 2))⁻¹
   have hK : IsVolterraKernel f (2 * H) := isVolterraKernel_rpow hH hH₂
   have hscale (t : ℝ≥0) : roughVarianceKernel H t = a * f t := by
-    simp only [roughVarianceKernel, a, f, inv_mul_eq_div]
+    simp only [roughVarianceKernel, fractionalKernel, a, f, inv_mul_eq_div,
+      show H + 1 / 2 - 1 = H - 1 / 2 by ring]
   have hi (r : ℝ≥0) (g : ℝ≥0 → ℝ) :
       (∫⁻ s in Ioc 0 r, ‖a * g s‖ₑ ^ 2 ∂timeMeasure) =
         ‖a‖ₑ ^ 2 * ∫⁻ s in Ioc 0 r, ‖g s‖ₑ ^ 2 ∂timeMeasure := by
@@ -113,8 +114,21 @@ theorem isVolterraKernel_roughVarianceKernel {H : ℝ} (hH : 0 < H) (hH₂ : H �
 /-- The normalized fractional kernel is locally square integrable for `H > 0`. -/
 theorem roughVarianceKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
     IntegrableOn (fun s ↦ roughVarianceKernel H s ^ 2) (Ioc 0 t) timeMeasure := by
-  simpa only [roughVarianceKernel, inv_mul_eq_div] using
+  simpa only [roughVarianceKernel, fractionalKernel, inv_mul_eq_div,
+    show H + 1 / 2 - 1 = H - 1 / 2 by ring] using
     integrableOn_sq_rpow_kernel hH (Real.Gamma (H + 1 / 2))⁻¹ t
+
+/-- In the rough regime the kernel of order `1/2 - H` gives a first-kind resolvent density
+for the variance kernel. These identities concern the deterministic kernel, not the existence
+of a stochastic variance process. -/
+theorem roughVarianceKernel_resolvent {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2)
+    {t : ℝ≥0} (ht : 0 < t) :
+    (∫ s in Ioc 0 t, roughVarianceKernel H (t - s) *
+      fractionalKernel (1 / 2 - H) s ∂timeMeasure) = 1 ∧
+    (∫ s in Ioc 0 t, fractionalKernel (1 / 2 - H) (t - s) *
+      roughVarianceKernel H s ∂timeMeasure) = 1 := by
+  simpa only [roughVarianceKernel, show 1 - (H + 1 / 2) = 1 / 2 - H by ring] using
+    integral_fractionalKernel_complement (α := H + 1 / 2) (by linarith) (by linarith) ht
 
 /-- Both rows of the Heston kernel are locally square integrable. -/
 theorem roughHestonKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
@@ -259,15 +273,8 @@ theorem IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
     rw [condExp_of_stronglyMeasurable (ℱ.le s) ((ha T).mono (ℱ.mono hTs)) hi]
 
 private theorem roughVarianceKernel_integrableOn {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
-    IntegrableOn (roughVarianceKernel H) (Ioc 0 t) timeMeasure := by
-  change Integrable (roughVarianceKernel H) (timeMeasureT t)
-  have hi : Integrable (fun s ↦ roughVarianceKernel H s ^ 2) (timeMeasureT t) :=
-    roughVarianceKernel_integrableOn_sq hH t
-  refine ((integrable_const (1 : ℝ)).add hi).mono'
-    (measurable_roughVarianceKernel H).aestronglyMeasurable (ae_of_all _ fun s ↦ ?_)
-  change ‖roughVarianceKernel H s‖ ≤ 1 + roughVarianceKernel H s ^ 2
-  rw [Real.norm_eq_abs]
-  nlinarith [sq_abs (roughVarianceKernel H s), sq_nonneg (|roughVarianceKernel H s| - 1)]
+    IntegrableOn (roughVarianceKernel H) (Ioc 0 t) timeMeasure :=
+  integrableOn_fractionalKernel (α := H + 1 / 2) (by linarith) t
 
 /-- Taking expectations in the fractional variance equation eliminates its square-root noise.
 A uniform first absolute moment on `[0,T]` is enough: the noise has finite mean energy because

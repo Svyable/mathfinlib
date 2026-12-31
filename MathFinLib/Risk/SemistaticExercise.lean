@@ -307,4 +307,137 @@ theorem isLeast_superhedgingCapital (hP : ∀ z, 0 < P {z})
 
 end Hedging
 
+section StoppingGraph
+
+variable {𝓖 : Filtration ℕ mΩ} {τ : Ω → Fin T}
+
+private theorem measurable_notice_graph
+    (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) (n : ℕ) :
+    Measurable[𝓖 n] (fun ω ↦ notice n (τ ω)) := by
+  apply measurable_to_countable'
+  intro d
+  let A (k : ℕ) : Set Ω := {ω | exerciseTime (ω, τ ω) ≤ (k : WithTop ℕ)}
+  have hA (k : ℕ) (hk : k ≤ n) : MeasurableSet[𝓖 n] (A k) :=
+    𝓖.mono hk _ (hτ k)
+  by_cases hd : d.val < n
+  · have he : (fun ω ↦ notice n (τ ω)) ⁻¹' {d} = A (d.val + 1) \ A d.val := by
+      ext ω
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, Fin.ext_iff, Set.mem_diff]
+      change min (τ ω).val n = d.val ↔
+        exerciseTime (ω, τ ω) ≤ ((d.val + 1 : ℕ) : WithTop ℕ) ∧
+          ¬ exerciseTime (ω, τ ω) ≤ (d.val : WithTop ℕ)
+      rw [exerciseTime_le, exerciseTime_le]
+      by_cases ht : (τ ω).val ≤ n
+      · rw [min_eq_left ht]
+        omega
+      · rw [min_eq_right (by omega)]
+        omega
+    rw [he]
+    exact (hA _ (by omega)).diff (hA _ hd.le)
+  · by_cases heq : d.val = n
+    · have he : (fun ω ↦ notice n (τ ω)) ⁻¹' {d} = (A n)ᶜ := by
+        ext ω
+        simp only [Set.mem_preimage, Set.mem_singleton_iff, Fin.ext_iff, Set.mem_compl_iff]
+        change min (τ ω).val n = d.val ↔ ¬ exerciseTime (ω, τ ω) ≤ (n : WithTop ℕ)
+        rw [exerciseTime_le, heq]
+        by_cases ht : (τ ω).val ≤ n
+        · rw [min_eq_left ht]
+          omega
+        · rw [min_eq_right (by omega)]
+          omega
+      rw [he]
+      exact (hA n le_rfl).compl
+    · have he : (fun ω ↦ notice n (τ ω)) ⁻¹' {d} = ∅ := by
+        ext ω
+        simp only [Set.mem_preimage, Set.mem_singleton_iff, Fin.ext_iff, Set.mem_empty_iff_false]
+        change min (τ ω).val n = d.val ↔ False
+        have hm := min_le_right (τ ω).val n
+        omega
+      rw [he]
+      exact MeasurableSet.empty
+
+/-- The exercise graph pulls the native information and the truncated notice at `n` back
+to information in the richer filtration at `n`. -/
+theorem measurable_stoppingGraph_filtration (h : 𝓕 ≤ 𝓖)
+    (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) :
+    Measurable[𝓖 n, filtration T 𝓕 n] (fun ω ↦ (ω, τ ω)) := by
+  change Measurable[𝓖 n, MeasurableSpace.comap (observation n) ((𝓕 n).prod inferInstance)] _
+  apply measurable_comap_iff.mpr
+  change Measurable[𝓖 n, (𝓕 n).prod inferInstance] (fun ω ↦ (ω, notice n (τ ω)))
+  exact (measurable_id.mono le_rfl (h n)).prodMk (measurable_notice_graph hτ n)
+
+/-- A finite-valued stopping rule gives a measurable embedding into the full state-date
+space. Its graph over a measurable state event is itself measurable. -/
+theorem measurableEmbedding_stoppingGraph
+    (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) :
+    MeasurableEmbedding (fun ω ↦ (ω, τ ω)) := by
+  have hnotice : (fun ω ↦ notice T (τ ω)) = τ :=
+    funext fun ω ↦ Fin.ext (min_eq_left (τ ω).isLt.le)
+  have hm : Measurable τ := hnotice ▸ (measurable_notice_graph hτ T).mono (𝓖.le T) le_rfl
+  refine ⟨fun _ _ he ↦ congrArg Prod.fst he, measurable_id.prodMk hm, ?_⟩
+  intro A hA
+  have he : (fun ω ↦ (ω, τ ω)) '' A = Prod.fst ⁻¹' A ∩ {z | τ z.1 = z.2} := by
+    ext z
+    constructor
+    · rintro ⟨ω, hω, rfl⟩
+      exact ⟨hω, rfl⟩
+    · rintro ⟨hz, hdate⟩
+      exact ⟨z.1, hz, Prod.ext rfl hdate⟩
+  rw [he]
+  exact (measurable_fst hA).inter (measurableSet_eq_fun (hm.comp measurable_fst) measurable_snd)
+
+/-- Pushing a prior through a stopping graph changes only its exercise coordinate. -/
+theorem map_stoppingGraph_mem_liftedPriors {priors : Set (ProbabilityMeasure Ω)}
+    {Q : ProbabilityMeasure Ω} (hQ : Q ∈ priors)
+    (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) :
+    Q.map (fun ω ↦ (ω, τ ω)) ∈ liftedPriors T priors := by
+  have hm : (Q.map (fun ω ↦ (ω, τ ω))).map Prod.fst = Q := by
+    apply Subtype.ext
+    change Measure.map Prod.fst (Measure.map (fun ω ↦ (ω, τ ω)) (Q : Measure Ω)) =
+      (Q : Measure Ω)
+    rw [Measure.map_map measurable_fst (measurableEmbedding_stoppingGraph hτ).measurable]
+    exact Measure.map_id
+  change (Q.map (fun ω ↦ (ω, τ ω))).map Prod.fst ∈ priors
+  rwa [hm]
+
+variable {F κ : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
+  {S : ℕ → Ω → F} {H : κ → Ω → ℝ} {p : κ → ℝ}
+
+/-- A stopping graph from a richer filtration that preserves the martingale and static
+quotes is a calibrated law for the canonical exercise market. Equivalence here is with
+the graph law itself, not with an independently chosen prior on the state-date product. -/
+theorem map_stoppingGraph_quoteCalibrated (h : 𝓕 ≤ 𝓖) {Q : ProbabilityMeasure Ω}
+    {P : Measure Ω} (hQ : (Q : Measure Ω) ∈ quoteCalibratedMartingaleMeasures 𝓖 P S T H p)
+    (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) :
+    let R := Q.map (fun ω ↦ (ω, τ ω))
+    (R : Measure (Ω × Fin T)) ∈ quoteCalibratedMartingaleMeasures (filtration T 𝓕)
+      (R : Measure (Ω × Fin T)) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p := by
+  let γ : Ω → Ω × Fin T := fun ω ↦ (ω, τ ω)
+  let R := Q.map γ
+  change (R : Measure (Ω × Fin T)) ∈ quoteCalibratedMartingaleMeasures (filtration T 𝓕)
+    (R : Measure (Ω × Fin T)) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p
+  have hγ : MeasurableEmbedding γ := measurableEmbedding_stoppingGraph hτ
+  have hS (t : ℕ) (ht : t ≤ T) :
+      StronglyMeasurable[filtration T 𝓕 t] (lift (S t)) :=
+    stronglyMeasurable_lift ((hQ.1.adapted ht).mono (h t))
+  refine ⟨⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩,
+    ?_⟩, ?_⟩
+  · apply martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable hS
+    · intro t ht
+      exact hγ.integrable_map_iff.mpr (hQ.1.integrable ht)
+    · rintro _ ⟨ψ, hψ, ⟨K, hK⟩, rfl⟩
+      rw [show (R : Measure (Ω × Fin T)) = Measure.map γ (Q : Measure Ω) from rfl,
+        hγ.integral_map]
+      exact hQ.1.integral_martingaleTransform
+        (φ := fun t ω ↦ ψ t (γ ω))
+        (fun t ht ↦ (hψ t ht).comp_measurable (measurable_stoppingGraph_filtration h hτ))
+        ⟨K, fun t ht ω ↦ hK t ht (γ ω)⟩
+  · intro k
+    refine ⟨hγ.integrable_map_iff.mpr (hQ.2 k).1, ?_⟩
+    rw [show (R : Measure (Ω × Fin T)) = Measure.map γ (Q : Measure Ω) from rfl,
+      hγ.integral_map]
+    exact (hQ.2 k).2
+
+end StoppingGraph
+
 end MathFinLib.Exercise

@@ -63,6 +63,7 @@ namespace MathFinLib.Examples.RoughHestonLimit
 
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal
 
 /-- The parameters of the test. -/
@@ -96,6 +97,19 @@ theorem pathIntegrableCoeff_rough (hH : 0 < H) {t T : ℝ≥0} (ht : t ≤ T) :
     (measurable_roughHestonKernel H) (roughHestonKernel_integrableOn_sq hH T)
     ((continuous_hestonDrift params).measurable.comp measurable_snd)
     ((continuous_hestonDiffusion params).measurable.comp measurable_snd) hbd ht
+
+/-- The variance response to a signed impulse `v` is `v * K_H`. At any positive observation
+date, convolution with the complementary kernel recovers `v`, even though the response
+itself changes with the observation date. No stochastic variance process is assumed. -/
+theorem variance_impulse_size_from_deconvolution (hH : 0 < H) (hH₂ : H < 1 / 2)
+    {t : ℝ≥0} (ht : 0 < t) (v : ℝ) :
+    (∫ s in Set.Ioc 0 t, fractionalKernel (1 / 2 - H) (t - s) *
+      (v * roughVarianceKernel H s) ∂timeMeasure) = v := by
+  calc
+    _ = v * ∫ s in Set.Ioc 0 t, fractionalKernel (1 / 2 - H) (t - s) *
+        roughVarianceKernel H s ∂timeMeasure := by
+      simp only [← integral_const_mul, mul_left_comm]
+    _ = v := by rw [(roughVarianceKernel_resolvent hH hH₂ ht).2, mul_one]
 
 end Kernel
 

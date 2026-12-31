@@ -23,6 +23,7 @@ it satisfies the polar inequality for long positions but would not price all hol
 
 * `unrestricted_capital`: with unrestricted asset holdings the capital is zero.
 * `no_short_capital`: with only nonnegative asset holdings the capital is `1/3`.
+* `capped_holding_penalty`: capping the asset position at one half adds `5/6` to a stress penalty.
 
 ## References
 
@@ -40,13 +41,16 @@ namespace MathFinLib.Examples.ConstrainedShortfallCapital
 open MeasureTheory Set
 open scoped ENNReal
 
-private noncomputable def law (q : Fin 3 → ℝ) : Measure (Fin 3) := Measure.ofWeights Finset.univ q
+/-- The law induced by weights on the three states. -/
+noncomputable def law (q : Fin 3 → ℝ) : Measure (Fin 3) := Measure.ofWeights Finset.univ q
 
 /-- The three states are equally likely. -/
 noncomputable def P : Measure (Fin 3) := law (fun _ ↦ 1 / 3)
 
-instance : IsProbabilityMeasure P :=
-  Measure.isProbabilityMeasure_ofWeights (fun _ _ ↦ by norm_num) (by norm_num [Fin.sum_univ_three])
+instance : IsProbabilityMeasure P := by
+  unfold P law
+  exact Measure.isProbabilityMeasure_ofWeights (s := Finset.univ) (p := fun _ : Fin 3 ↦ 1 / 3)
+    (fun _ _ ↦ by norm_num) (by norm_num [Fin.sum_univ_three])
 
 /-- The change in the discounted asset price in each state. -/
 def move : Fin 3 → ℝ := ![2, 1, -1]
@@ -57,7 +61,8 @@ noncomputable def liability : Lp ℝ ∞ P := finiteStateLossLp P (-move)
 /-- The underlying risk is expected shortfall at level one half. -/
 noncomputable def risk (X : Lp ℝ ∞ P) : ℝ := expectedShortfall X P (1 / 2)
 
-private noncomputable def holding : ℝ →ₗ[ℝ] Lp ℝ ∞ P :=
+/-- The discounted gain from a holding of `a` units of the asset. -/
+noncomputable def holding : ℝ →ₗ[ℝ] Lp ℝ ∞ P :=
   LinearMap.id.smulRight (finiteStateLossLp P move)
 
 /-- With no shorting, only nonnegative numbers of units may be held. -/
@@ -73,14 +78,17 @@ private theorem coherent : IsCoherentRiskMeasure P
   expectedShortfall_isCoherentRiskMeasure level
 
 private theorem physical_mass (i : Fin 3) : P.real {i} = 1 / 3 := by
-  rw [measureReal_def, P, law, Measure.ofWeights_singleton, ENNReal.toReal_ofReal (by norm_num)]
+  rw [measureReal_def, P, law, Measure.ofWeights_singleton]
+  exact ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 3)
 
 private theorem half_cap (i : Fin 3) : (1 - (1 / 2 : ℝ))⁻¹ * P.real {i} = 2 / 3 := by
   rw [physical_mass]
   norm_num
 
-private theorem law_ac (q : Fin 3 → ℝ) : law q ≪ P :=
-  Measure.ofWeights_absolutelyContinuous_of_pos (fun _ ↦ by norm_num)
+private theorem law_ac (q : Fin 3 → ℝ) : law q ≪ P := by
+  unfold P law
+  exact Measure.ofWeights_absolutelyContinuous_of_pos (p := fun _ : Fin 3 ↦ 1 / 3) (q := q)
+    (fun _ ↦ by norm_num)
 
 private theorem vec_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) (X : Fin 3 → ℝ) :
     (∫ i, X i ∂law q) = ∑ i, q i * X i :=
@@ -94,12 +102,14 @@ private theorem holding_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) (a 
     (∫ i, holding a i ∂law q) = a * (2 * q 0 + q 1 - q 2) := by
   change (∫ i, (a • finiteStateLossLp P move : Lp ℝ ∞ P) i ∂law q) = _
   rw [← (finiteStateLossLp P).map_smul, lp_integral hq, Fin.sum_univ_three]
-  simp [move, Pi.smul_apply, smul_eq_mul] <;> ring
+  simp [move, Pi.smul_apply, smul_eq_mul]
+  ring
 
 private theorem liability_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) :
     (∫ i, liability i ∂law q) = -(2 * q 0 + q 1 - q 2) := by
   rw [liability, lp_integral hq, Fin.sum_univ_three]
-  simp [move] <;> ring
+  simp [move]
+  ring
 
 private theorem risk_zero : risk 0 = 0 :=
   (coherent.toIsConvexRiskMeasure.congr_ae .of_finite .of_finite
@@ -189,7 +199,7 @@ private theorem unrestricted_adjusted :
     hq (by norm_num [q, Fin.sum_univ_three]) (by intro i; fin_cases i <;> norm_num [q])
     (gains.map (finiteStateLossLp P)).convex (gains.map (finiteStateLossLp P)).zero_mem hs
   refine le_antisymm ?_ ?_
-  · simpa only [sub_self, risk_zero] using constrainedHedgedRisk_le hp hg
+  · simpa only [sub_self, risk_zero] using constrainedHedgedRisk_le hp (X := liability) hg
   · rw [liability_integral hq] at hlow
     norm_num [q] at hlow
     exact hlow
@@ -198,7 +208,8 @@ private theorem unrestricted_adjusted :
 theorem unrestricted_capital :
     hedgedRisk (fun X ↦ expectedShortfall X P (1 / 2)) gains (-move) = 0 := by
   have hr : risk ∘ finiteStateLossLp P = fun X ↦ expectedShortfall X P (1 / 2) :=
-    funext fun X ↦ coherent.toIsConvexRiskMeasure.congr_ae .of_finite .of_finite (finiteStateLossLp_ae X)
+    funext fun X ↦
+      coherent.toIsConvexRiskMeasure.congr_ae .of_finite .of_finite (finiteStateLossLp_ae X)
   simpa only [liability, constrainedHedgedRisk_map_eq_hedgedRisk, hr] using unrestricted_adjusted
 
 private theorem risk_liability_le : risk liability ≤ 1 / 3 := by
@@ -226,7 +237,7 @@ theorem no_short_capital : constrainedHedgedRisk risk noShort liability = 1 / 3 
   obtain ⟨hp, hlow⟩ := stress_lower_bound hq (by norm_num [q, Fin.sum_univ_three])
     (by intro i; fin_cases i <;> norm_num [q]) ((convex_Ici (0 : ℝ)).linear_image holding) h0 hs
   have hu : constrainedHedgedRisk risk noShort liability ≤ risk liability := by
-    simpa only [sub_zero] using constrainedHedgedRisk_le hp h0
+    simpa only [sub_zero] using constrainedHedgedRisk_le hp (X := liability) h0
   refine le_antisymm (hu.trans risk_liability_le) ?_
   rw [liability_integral hq] at hlow
   norm_num [q] at hlow

@@ -184,8 +184,10 @@ private theorem domestic_discount (t : ℝ≥0) (ω : Bool) :
 
 private theorem foreign_discount (t : ℝ≥0) (ω : Bool) :
     EF.deflator t ω = collateralFactor fundingYield t ω := by
-  rw [EF, Market.deflator_withCashCollateral]
-  simp [Market.deflator, foreign, Market.revealed]
+  calc
+    _ = collateralFactor fundingYield t ω * foreign.deflator t ω :=
+      Market.deflator_withCashCollateral (M := foreign) fundingYield fundingYield_progressive t ω
+    _ = _ := by simp [Market.deflator, foreign, Market.revealed]
 
 /-- When the payment currency is itself the collateral currency, only cash remuneration
 remains in the effective rate. -/
@@ -201,7 +203,8 @@ theorem same_currency_collateral (t : ℝ≥0) (ω : Bool) :
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le t.coe_nonneg,
       show (fun u : ℝ ↦ -fundingYield u.toNNReal ω) = A.indicator (fun _ ↦ Real.log 2) by
         funext u
-        by_cases h : u ∈ A <;> simp_all [A, fundingYield, Set.indicator]]
+        simp only [A, fundingYield, Set.indicator, Set.mem_inter_iff, Set.mem_setOf_eq,
+          neg_ite, neg_neg, neg_zero]]
     exact (integrable_const _).indicator hm
   simpa only [E, zero_sub, neg_neg] using
     Market.deflator_withCashCollateral_same_currency (M := domestic)

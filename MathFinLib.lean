@@ -444,6 +444,7 @@ public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 -- Stochastic Volterra equations
+public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 public import MathFinLib.Probability.Brownian.SDE.VolterraGaussian

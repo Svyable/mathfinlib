@@ -31,6 +31,7 @@ no trade at the first date and are in general not the best ones.
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib MathFinLib.MartingaleTransport
+open scoped NNReal
 
 namespace MathFinLib.Examples.ForwardStartBounds
 

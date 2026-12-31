@@ -19,7 +19,8 @@ on the state space.
 With a zero price increment before the exercise decision, early exercise paying `1/2` and late
 exercise paying the digital both have calibrated value `1/2` on the native filtration. A signal
 revealing whether the stock will be zero gives value `3/4` without breaking the stock martingale.
-The same `3/4` is the least capital to hedge all exercise dates with one initial static portfolio.
+Its stopping graph attains the greatest calibrated value on the state/date space. The same `3/4`
+is the least capital to hedge all exercise dates with one initial static portfolio.
 
 ## Main definitions
 
@@ -31,8 +32,10 @@ The same `3/4` is the least capital to hedge all exercise dates with one initial
 * `no_dominating_probability`, `calibrated_family_covers_priors`: genuine nondomination and the FTAP.
 * `calibrated_digital_value`, `digital_replication`, `least_digital_capital`,
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
-* `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`,
-  `least_exercise_capital`, `least_augmented_exercise_capital`: exercise information gap.
+* `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
+  the exercise information gap.
+* `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
+  the attained value and least hedge capital in this augmented market.
 
 ## References
 
@@ -81,7 +84,7 @@ private theorem measurable_bookedReturns : Measurable bookedReturns :=
     (move (s, 0), digital (s, 0) - 1 / 2))).comp measurable_fst
 
 private theorem gain_eq (θ : WithLp 2 (ℝ × ℝ)) (ω : State) :
-    inner ℝ θ (bookedReturns ω) = θ.ofLp.1 * move ω + θ.ofLp.2 * (digital ω - 1 / 2) := by
+    inner ℝ θ (bookedReturns ω) = θ.fst * move ω + θ.snd * (digital ω - 1 / 2) := by
   simp [bookedReturns, WithLp.ofLp_toLp, Real.inner_apply, mul_comm]
 
 private noncomputable def pointLaw (ω : State) : ProbabilityMeasure State :=
@@ -114,8 +117,11 @@ theorem no_dominating_probability (R : ProbabilityMeasure State) :
     change Measure.dirac ((1 : Fin 3), u) {((1 : Fin 3), u)} = 0 at hw
     rw [Measure.dirac_apply_of_mem (mem_singleton _)] at hw
     exact one_ne_zero hw
-  have hc : (Set.Icc (0 : ℝ) 1).Countable := (hA.image (fun ω ↦ (ω.2 : ℝ))).mono
-    (fun u hu ↦ ⟨(1, ⟨u, hu⟩), hall ⟨u, hu⟩, rfl⟩)
+  have hc : (Set.Icc (0 : ℝ) 1).Countable := by
+    apply (hA.image (fun ω : State ↦ (ω.2 : ℝ))).mono
+    intro u hu
+    let v : unitInterval := ⟨u, hu⟩
+    exact ⟨(1, v), hall v, rfl⟩
   rw [← Cardinal.le_aleph0_iff_set_countable, Cardinal.mk_Icc_real zero_lt_one] at hc
   exact Cardinal.aleph0_lt_continuum.not_ge hc
 
@@ -127,9 +133,9 @@ private theorem noArbitrage_booked : Nondominated.NoArbitrage priors bookedRetur
   have h1 := hp (2, 0)
   simp only [gain_eq] at hn h0 h1
   norm_num [move, digital] at hn h0 h1
-  have hb : θ.ofLp.2 = 0 := by linarith
-  have ha : θ.ofLp.1 = 0 := by linarith
-  exact qs_iff_forall.2 fun ω ↦ by simp [gain_eq, ha, hb]
+  have hb : θ.snd = 0 := by linarith only [hn, h0, h1]
+  have ha : θ.fst = 0 := by linarith only [hn, h1, hb]
+  exact qs_iff_forall.2 fun ω ↦ by rw [gain_eq, ha, hb, zero_mul, zero_mul, add_zero]
 
 /-- Every prior is covered by a stock martingale law which prices the digital at `1/2`. -/
 theorem calibrated_family_covers_priors :
@@ -146,8 +152,9 @@ private theorem integrable_digital (Q : ProbabilityMeasure State) :
 theorem calibrated_digital_value {Q : ProbabilityMeasure State}
     (hQ : Q ∈ Nondominated.pricingMeasures priors bookedReturns) :
     (∫ ω, digital ω ∂(Q : Measure State)) = 1 / 2 := by
-  have hz := integral_inner hQ.1 (WithLp.toLp 2 ((0 : ℝ), (1 : ℝ)))
-  simp only [hQ.2.1, inner_zero_right, gain_eq, WithLp.ofLp_toLp, zero_mul, one_mul, zero_add] at hz
+  have hz := integral_inner (𝕜 := ℝ) hQ.1 (WithLp.toLp 2 ((0 : ℝ), (1 : ℝ)))
+  simp only [hQ.2.1, inner_zero_right, gain_eq, WithLp.toLp_fst, WithLp.toLp_snd,
+    Prod.fst, Prod.snd, zero_mul, one_mul, zero_add] at hz
   rw [integral_sub (integrable_digital Q) (integrable_const _), integral_const, probReal_univ,
     one_smul] at hz
   exact sub_eq_zero.mp hz
@@ -155,7 +162,9 @@ theorem calibrated_digital_value {Q : ProbabilityMeasure State}
 /-- Cash equal to the quote and one booked digital position replicate the digital on every path. -/
 theorem digital_replication (ω : State) :
     (1 / 2 : ℝ) + inner ℝ (WithLp.toLp 2 ((0 : ℝ), (1 : ℝ))) (bookedReturns ω) = digital ω := by
-  simp [gain_eq, WithLp.ofLp_toLp] <;> ring
+  rw [gain_eq]
+  change 1 / 2 + (0 * move ω + 1 * (digital ω - 1 / 2)) = digital ω
+  ring
 
 /-- The calibrated supremum is a maximum, and its level is the least quasi-sure semistatic
 superhedging capital. Buying the one digital attains the hedge. -/
@@ -183,9 +192,11 @@ theorem least_dynamic_digital_capital :
 
 section Exercise
 
-private def information (M : MeasurableSpace State) (hM : M ≤ inferInstance) :
+/-- The intermediate information is revealed at date one, and the full state at date two. -/
+def information (M : MeasurableSpace State)
+    (hM : M ≤ (inferInstance : MeasurableSpace State)) :
     Filtration ℕ (inferInstance : MeasurableSpace State) where
-  seq n := if n = 0 then ⊥ else if n = 1 then M else inferInstance
+  seq n := if n = 0 then ⊥ else if n = 1 then M else (inferInstance : MeasurableSpace State)
   mono' i j hij := by
     by_cases hi : i = 0
     · simp [hi]
@@ -199,7 +210,8 @@ private def information (M : MeasurableSpace State) (hM : M ≤ inferInstance) :
 /-- There is no native information before the terminal stock move. -/
 def nativeInformation : Filtration ℕ (inferInstance : MeasurableSpace State) := information ⊥ bot_le
 
-private def flat (ω : State) : Bool := decide (ω.1 = 1)
+/-- Whether the state lies on the zero stock-increment branch. -/
+def flat (ω : State) : Bool := decide (ω.1 = 1)
 
 private theorem measurable_flat : Measurable flat :=
   (measurable_of_finite (fun s : Fin 3 ↦ decide (s = 1))).comp measurable_fst
@@ -229,24 +241,31 @@ theorem signal_market_calibrated {Q : ProbabilityMeasure State}
     (Q : Measure State) ∈ quoteCalibratedMartingaleMeasures signalInformation (Q : Measure State)
       stock 2 (fun _ : Unit ↦ digital) (fun _ ↦ 1 / 2) := by
   have hmove : ∫ ω, move ω ∂(Q : Measure State) = 0 := by
-    have hz := integral_inner hQ.1 (WithLp.toLp 2 ((1 : ℝ), (0 : ℝ)))
-    simpa only [hQ.2.1, inner_zero_right, gain_eq, WithLp.ofLp_toLp, zero_mul, one_mul, add_zero]
-      using hz
+    have hz := integral_inner (𝕜 := ℝ) hQ.1 (WithLp.toLp 2 ((1 : ℝ), (0 : ℝ)))
+    simpa only [hQ.2.1, inner_zero_right, gain_eq, WithLp.toLp_fst, WithLp.toLp_snd,
+      Prod.fst, Prod.snd, zero_mul, one_mul, add_zero] using hz
+  have hzero (n : ℕ) (hn : n < 2) : stock n = 0 := funext fun ω ↦ by
+    simp [stock, hn]
+  have hterminal (n : ℕ) (hn : ¬ n < 2) : stock n = move := funext fun ω ↦ by
+    simp [stock, hn]
   refine ⟨⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩, ?_⟩,
     fun _ ↦ ⟨integrable_digital Q, calibrated_digital_value hQ⟩⟩
   apply martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable
+    (𝓕 := signalInformation) (S := stock) (T := 2) (Q := (Q : Measure State))
   · intro n _
     by_cases hn : n < 2
-    · simpa [stock, hn] using (stronglyMeasurable_const (b := (0 : ℝ)) :
-        StronglyMeasurable[signalInformation n] (fun _ : State ↦ (0 : ℝ)))
+    · rw [hzero n hn]
+      exact stronglyMeasurable_zero
     · have h0 : n ≠ 0 := by omega
       have h1 : n ≠ 1 := by omega
-      simpa [signalInformation, information, stock, h0, h1, hn] using
-        measurable_move.stronglyMeasurable
+      rw [hterminal n hn]
+      simpa [signalInformation, information, h0, h1] using measurable_move.stronglyMeasurable
   · intro n _
     by_cases hn : n < 2
-    · simpa [stock, hn] using (integrable_const (μ := (Q : Measure State)) (0 : ℝ))
-    · simpa [stock, hn] using integrable_move Q
+    · rw [hzero n hn]
+      exact integrable_const 0
+    · rw [hterminal n hn]
+      exact integrable_move Q
   · rintro g ⟨φ, hφ, -, rfl⟩
     let b : State := (0, 0)
     have hsec := (hφ 1 (by omega)).measurable
@@ -272,6 +291,7 @@ theorem signal_market_calibrated {Q : ProbabilityMeasure State}
 private theorem early_iff (ω : State) (d : Fin 2) :
     Exercise.exerciseTime (ω, d) ≤ ((1 : ℕ) : WithTop ℕ) ↔ d = 0 := by
   rw [Exercise.exerciseTime_le]
+  change d.val + 1 ≤ 1 ↔ d = 0
   fin_cases d <;> decide
 
 /-- Every native stopping rule has calibrated exercise value `1/2`: its date-one exercise event
@@ -311,8 +331,11 @@ private theorem signalRule_stopping :
     have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (0 : WithTop ℕ)} = ∅ := by
       ext ω
       change Exercise.exerciseTime (ω, signalRule ω) ≤ ((0 : ℕ) : WithTop ℕ) ↔ False
-      exact (Exercise.exerciseTime_le (ω, signalRule ω) 0).trans (by omega)
-    exact he.symm ▸ MeasurableSet.empty
+      rw [Exercise.exerciseTime_le]
+      change (signalRule ω).val + 1 ≤ 0 ↔ False
+      omega
+    rw [he]
+    exact @MeasurableSet.empty State (signalInformation 0)
   · by_cases h1 : n = 1
     · subst n
       change MeasurableSet[MeasurableSpace.comap flat inferInstance] _
@@ -324,10 +347,12 @@ private theorem signalRule_stopping :
       cases hf : flat ω <;> simp [signalRule, hf]
     · have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (n : WithTop ℕ)} = univ := by
         ext ω
-        rw [mem_setOf_eq, mem_univ, iff_true, Exercise.exerciseTime_le]
+        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, Exercise.exerciseTime_le]
+        change (signalRule ω).val + 1 ≤ n
         have hd := (signalRule ω).isLt
         omega
-      exact he.symm ▸ MeasurableSet.univ
+      rw [he]
+      exact @MeasurableSet.univ State (signalInformation n)
 
 private theorem signal_payoff (ω : State) :
     Exercise.terminalPayoff reward (ω, signalRule ω) = 1 / 2 + (1 / 2 : ℝ) * digital ω := by
@@ -346,6 +371,11 @@ theorem signal_exercise_value {Q : ProbabilityMeasure State}
     calibrated_digital_value hQ, integral_const, probReal_univ, one_smul]
   norm_num
 
+private theorem reward_le_envelope (z : State × Fin 2) :
+    Exercise.terminalPayoff reward z ≤ 1 / 2 + (1 / 2 : ℝ) * Exercise.lift digital z := by
+  by_cases he : z.2.val + 1 = 1 <;> by_cases hf : z.1.1 = 1 <;>
+    norm_num [Exercise.terminalPayoff, Exercise.lift, reward, digital, he, hf]
+
 /-- A single static position of one half of a digital superhedges every exercise date from `3/4`.
 No lower capital can cover all dates: the middle branch requires the late reward, and the
 opposite stock moves force the average cash-side cost of early exercise. -/
@@ -354,10 +384,15 @@ theorem least_exercise_capital :
       (fun _ ↦ 1 / 2) reward x} (3 / 4) := by
   classical
   refine ⟨⟨0, Finsupp.single () (1 / 2), fun _ _ _ ↦ stronglyMeasurable_const,
-    fun _ _ _ _ _ _ ↦ rfl, ⟨0, fun _ _ _ _ ↦ by simp⟩, ?_⟩, ?_⟩
+    fun _ _ _ _ _ _ _ ↦ rfl, ⟨0, fun _ _ _ _ ↦ by simp⟩, ?_⟩, ?_⟩
   · intro d ω
-    fin_cases d <;> by_cases h : ω.1 = 1 <;>
-      norm_num [stock_transform, reward, digital, h, Finsupp.support_single]
+    rw [stock_transform, Finsupp.support_single () (by norm_num : (1 / 2 : ℝ) ≠ 0),
+      Finset.sum_singleton, Finsupp.single_eq_same]
+    change reward (d.val + 1) ω ≤ (3 / 4 : ℝ) +
+      (0 * move ω + (1 / 2) * (digital ω - 1 / 2))
+    have h := reward_le_envelope (ω, d)
+    change reward (d.val + 1) ω ≤ 1 / 2 + (1 / 2 : ℝ) * digital ω at h
+    linarith only [h]
   · rintro x ⟨φ, θ, hφ, -, -, hpay⟩
     have hmeas := hφ (0 : Fin 2) 1 (by omega)
     change StronglyMeasurable[⊥] (φ 0 (1 + 1)) at hmeas
@@ -410,6 +445,71 @@ theorem least_quasiSure_augmented_exercise_capital :
       fun h P _ d ↦ ae_of_all (P : Measure State) (fun ω ↦ h (ω, d))⟩
   simp_rw [he]
   exact least_augmented_exercise_capital
+
+private theorem nativeInformation_le_signalInformation : nativeInformation ≤ signalInformation := by
+  intro n
+  by_cases h0 : n = 0 <;> by_cases h1 : n = 1 <;>
+    simp [nativeInformation, signalInformation, information, h0, h1]
+
+/-- Pushing a calibrated state law through the signal stopping rule attains `3/4` in the
+canonical augmented market. The pushforward belongs to the lifted family and really prices
+the stock and the digital at the augmented filtration. -/
+theorem exists_calibrated_graph_attaining {Q : ProbabilityMeasure State}
+    (hQ : Q ∈ Nondominated.pricingMeasures priors bookedReturns) :
+    ∃ τ : State → Fin 2,
+      IsStoppingTime signalInformation (fun ω ↦ Exercise.exerciseTime (ω, τ ω)) ∧
+      let R := Q.map (fun ω ↦ (ω, τ ω))
+      R ∈ Exercise.liftedPriors 2 priors ∧
+        (R : Measure (State × Fin 2)) ∈ quoteCalibratedMartingaleMeasures
+          (Exercise.filtration 2 nativeInformation) (R : Measure (State × Fin 2))
+          (fun n ↦ Exercise.lift (stock n)) 2 (fun _ : Unit ↦ Exercise.lift digital) (fun _ ↦ 1 / 2) ∧
+        (∫ z, Exercise.terminalPayoff reward z ∂(R : Measure (State × Fin 2))) = 3 / 4 := by
+  refine ⟨signalRule, signalRule_stopping, Exercise.map_stoppingGraph_mem_liftedPriors
+    (mem_univ Q) signalRule_stopping, Exercise.map_stoppingGraph_quoteCalibrated
+    nativeInformation_le_signalInformation (signal_market_calibrated hQ) signalRule_stopping, ?_⟩
+  change (∫ z, Exercise.terminalPayoff reward z
+      ∂Measure.map (fun ω ↦ (ω, signalRule ω)) (Q : Measure State)) = 3 / 4
+  rw [(Exercise.measurableEmbedding_stoppingGraph signalRule_stopping).integral_map]
+  simp_rw [signal_payoff]
+  rw [integral_add (integrable_const _) ((integrable_digital Q).const_mul _), integral_const_mul,
+    calibrated_digital_value hQ, integral_const, probReal_univ, one_smul]
+  norm_num
+
+/-- Among the lifted priors that keep the stock a martingale in the augmented filtration and
+price the digital at its quote, the greatest exercise value is `3/4`. Each candidate is
+compared with itself for equivalence; no common dominating prior is required. -/
+theorem greatest_calibrated_augmented_exercise_value :
+    IsGreatest ((fun R : ProbabilityMeasure (State × Fin 2) ↦
+      ∫ z, Exercise.terminalPayoff reward z ∂(R : Measure (State × Fin 2))) ''
+      {R ∈ Exercise.liftedPriors 2 priors |
+        (R : Measure (State × Fin 2)) ∈ quoteCalibratedMartingaleMeasures
+          (Exercise.filtration 2 nativeInformation) (R : Measure (State × Fin 2))
+          (fun n ↦ Exercise.lift (stock n)) 2 (fun _ : Unit ↦ Exercise.lift digital)
+          (fun _ ↦ 1 / 2)}) (3 / 4) := by
+  obtain ⟨Q, hQ, -⟩ := calibrated_family_covers_priors (pointLaw (1, 0)) (mem_univ _)
+  obtain ⟨τ, -, hRprior, hRcal, hprice⟩ := exists_calibrated_graph_attaining hQ
+  refine ⟨⟨Q.map (fun ω ↦ (ω, τ ω)), ⟨hRprior, hRcal⟩, hprice⟩, ?_⟩
+  rintro _ ⟨R, ⟨-, hR⟩, rfl⟩
+  have hd := hR.2 ()
+  have hm : Measurable (Exercise.terminalPayoff reward : State × Fin 2 → ℝ) := by
+    change Measurable (fun z : State × Fin 2 ↦
+      if z.2.val + 1 = 1 then (1 / 2 : ℝ) else digital z.1)
+    have hdate := (measurable_of_finite (fun d : Fin 2 ↦ d.val + 1)).comp
+      (measurable_snd : Measurable (Prod.snd : State × Fin 2 → Fin 2))
+    exact Measurable.ite (hdate (measurableSet_singleton 1)) measurable_const
+      (measurable_digital.comp measurable_fst)
+  have hi : Integrable (Exercise.terminalPayoff reward) (R : Measure (State × Fin 2)) :=
+    .of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun z ↦ by
+      by_cases he : z.2.val + 1 = 1 <;> by_cases hf : z.1.1 = 1 <;>
+        norm_num [Exercise.terminalPayoff, reward, digital, he, hf])
+  calc
+    _ ≤ ∫ z, (1 / 2 : ℝ) + (1 / 2 : ℝ) * Exercise.lift digital z
+        ∂(R : Measure (State × Fin 2)) :=
+      integral_mono hi ((integrable_const _).add (hd.1.const_mul _)) reward_le_envelope
+    _ = 3 / 4 := by
+      rw [integral_add (integrable_const _) (hd.1.const_mul _), integral_const_mul,
+        hd.2, integral_const, probReal_univ, one_smul]
+      norm_num
 
 end Exercise
 

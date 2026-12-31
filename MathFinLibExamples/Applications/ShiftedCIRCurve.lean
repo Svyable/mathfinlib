@@ -27,8 +27,8 @@ maturity `T` up to which `V` solves its equation.
 
 The inputs are a Brownian motion with continuous paths, the parameters with `κθ ≥ 0` and `ξ ≠ 0`,
 and a shift with a continuous derivative. The measure is the pricing measure. The rate may be
-negative where the shift is, so the price theorem for nonnegative rates does not apply; the
-discounted price is bounded because `V ≥ 0`.
+negative where the shift is. It is bounded below on `[0, T]`, because `V ≥ 0` and the shift is
+continuous, so the price theorem for rates bounded below applies.
 
 ## References
 
@@ -119,33 +119,15 @@ theorem bondPrice_eq (ht : t ≤ T) :
   have hl := isBondLoading (κ := κ) (θ := θ) hξ hφ T
   have h0 := hV.ae_forall_nonneg (fun _ ↦ hBc) hκθ (ae_of_all _ fun _ ↦ hv₀)
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
-    (f := fun t ↦ cirBondA κ θ ξ (T - t)) fun (t : ℝ) _ ↦
-      ((hasDerivAt_cirBond_riccati κ θ hξ (T - t)).2.comp_const_sub (T : ℝ) t).continuousAt
-        |>.continuousWithinAt
-  have hsplit (s : ℝ≥0) : (∫ u in (0 : ℝ)..s, φ u) + ∫ u in (s : ℝ)..T, φ u
-      = ∫ u in (0 : ℝ)..T, φ u :=
-    intervalIntegral.integral_add_adjacent_intervals (hφc.intervalIntegrable _ _)
-      (hφc.intervalIntegrable _ _)
-  have hdrift (s : ℝ≥0) (ω : Ω) : driftPath (fun t ω ↦ V t ω + φ t) s ω
-      = driftPath V s ω + ∫ u in (0 : ℝ)..s, φ u := by
-    have hi {f : ℝ≥0 → ℝ} (hf : Continuous f) : Integrable f (timeMeasure.restrict (Ioc 0 s)) :=
-      (hf.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-    rw [driftPath, integral_add (hi (hV.continuous ω))
-        (g := fun u : ℝ≥0 ↦ φ u) (hi (hφc.comp NNReal.continuous_coe)),
-      setIntegral_timeMeasure_Ioc_eq_intervalIntegral zero_le φ, NNReal.coe_zero, driftPath]
-  refine (AffineShortRate.IsSolution.bondPrice_eq (fun _ ↦ hBc) hsol hl
-    (by simp only [model]; fun_prop) (by simp only [model]; fun_prop)
-    (integrable_const (Real.exp (C - ∫ u in (0 : ℝ)..T, φ u))) ?_ ht).trans
-    (ae_of_all _ fun ω ↦ ?_)
-  · filter_upwards [h0] with ω h s hs
-    have hs' : (s : ℝ) ∈ Icc 0 (T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs⟩
-    have h1 : 0 ≤ driftPath V s ω :=
-      setIntegral_nonneg measurableSet_Ioc fun u hu ↦ h u (hu.2.trans hs)
-    have h2 := mul_nonneg (cirBondB_nonneg κ ξ (sub_nonneg.2 hs'.2)) (h s hs)
-    rw [← Real.exp_add, hdrift]
-    exact Real.exp_le_exp.2 (by linarith [(Real.le_norm_self _).trans (hC s hs'), hsplit s])
-  · simp only [cirBondFormula, ← Real.exp_add]
-    exact congrArg Real.exp (by ring)
+    hφc.continuousOn
+  have hlow : ∀ᵐ ω ∂μ, ∀ s ≤ T, -C ≤ V s ω + φ s := h0.mono fun ω h s hs ↦ by
+    have h1 := (abs_le.1 (hC s ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs⟩)).1
+    linarith [h s hs]
+  refine (AffineShortRate.IsSolution.bondPrice_eq_of_le (fun _ ↦ hBc) hsol hl
+    (by simp only [model]; fun_prop) (by simp only [model]; fun_prop) hlow
+    (fun s hs ↦ cirBondB_nonneg κ ξ (sub_nonneg.2 hs.2)) ht).trans (ae_of_all _ fun ω ↦ ?_)
+  simp only [cirBondFormula, ← Real.exp_add]
+  exact congrArg Real.exp (by ring)
 
 include hξ in
 /-- **The shift that fits today's curve.** Under the conditions of `bondPrice_eq`, let `f` be a

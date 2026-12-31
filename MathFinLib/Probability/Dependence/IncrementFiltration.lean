@@ -28,6 +28,8 @@ read their information this way.
 * `MathFinLib.adapted_sum_incrementFiltration`: the partial sums are adapted.
 * `MathFinLib.indep_sum_sub_incrementFiltration`: for independent `Yₖ` the later increments of the
   partial sums are independent of the past.
+* `MathFinLib.indep_incrementFiltration`: for independent `Yₖ` the next increment `Y_k` is
+  independent of the past.
 
 ## Tags
 
@@ -75,5 +77,11 @@ theorem indep_sum_sub_incrementFiltration (hind : iIndepFun Y P) {s t : ℕ} (h 
   simp only [← Finset.sum_Ico_eq_sub _ h]
   exact Measurable.comap_le (Finset.measurable_sum _ fun k hk ↦
     Measurable.of_comap_le (le_iSup₂_of_le k (mem_Ico.1 hk).1 le_rfl))
+
+/-- For independent increments, `Y_k` is independent of `𝓕_k`. -/
+theorem indep_incrementFiltration (hind : iIndepFun Y P) (k : ℕ) :
+    Indep (MeasurableSpace.comap (Y k) inferInstance) (incrementFiltration Y hY k) P := by
+  simpa only [sum_range_succ, add_sub_cancel_left]
+    using indep_sum_sub_incrementFiltration hY hind k.le_succ
 
 end MathFinLib

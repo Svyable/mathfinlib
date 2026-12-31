@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3069 MathFinLib constants, 30 upstream). Citations
+corpus (3070 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1585,6 +1585,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime
 
+/-- info: 'MathFinLib.Cox.IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime
+
 /-- info: 'MathFinLib.Cox.IsIntensity.isHazardProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.IsIntensity.isHazardProcess
@@ -1596,10 +1600,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Cox.cir_survival_prod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cir_survival_prod
-
-/-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral
 
 /-- info: 'MathFinLib.Cox.cox_mixingSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2388,6 +2388,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.exists_unique_isScalarSDESolution_of_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_unique_isScalarSDESolution_of_abs_le
+
+/-- info: 'MathFinLib.FilteredIto.fractionalKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.fractionalKernel
 
 /-- info: 'MathFinLib.FilteredIto.hasMatrixBracket_iff_exists_brownianFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5325,10 +5329,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.bondPortfolioValue_eq_price
 
-/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.bondPrice_gaussRatePath
-
 /-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath_hoLee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.bondPrice_gaussRatePath_hoLee
@@ -5481,17 +5481,21 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq
 
-/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_exp
+
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_gbmValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_gbmValue
 
 /-- info: 'MathFinLib.SABR.exists_isAbsorbedSABR' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.exists_isAbsorbedSABR
 
-/-- info: 'MathFinLib.SABR.isAbsorbedSABR_bsForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SABR.exists_isAbsorbedSABR_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SABR.isAbsorbedSABR_bsForward
+#print axioms MathFinLib.SABR.exists_isAbsorbedSABR_one_zero
 
 /-- info: 'MathFinLib.SABR.sabr_right_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

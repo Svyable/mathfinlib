@@ -5,48 +5,46 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Models.Credit.Cox
+public import MathFinLib.Models.Credit.CoxConstruction
 public import MathFinLib.Probability.Analysis.MixingJensen
-import MathFinLib.Probability.Laws.ExponentialClock
 
 /-!
 # Jensen's inequality for the mixed survival
 
 Bagaria ch. 16, Calculation 16.10: under a random intensity the survival curve (16.7),
 `Q(0, T) = E[exp(−∫₀ᵀ λₛ ds)]`, is a convex function of the integrated intensity, so
-`E[e⁻ˣ] ≥ e⁻ᴱ[ˣ]`, strictly unless `x` is almost surely constant: "a random intensity survives
-better than its own average".
+`E[e⁻ˣ] ≥ e⁻ᴱ[ˣ]`, strictly unless `x` is almost surely constant.
 
-Here the mixing law is a probability measure `μ₁`, the random intensity is a hazard rate `h`
-jointly measurable in `(s, ω)`, and the integrated intensity is the lintegral
-`Λ(ω) = ∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, so negative values of `h` count as zero.
-`Λ` may be infinite, and the survival `EReal.exp (-Λ)` is then `0`. No integrability is assumed:
-Tonelli writes the mean of `Λ` as `∫⁻ s in Ioc 0 T, ∫⁻ ω, ENNReal.ofReal (h s ω) ∂μ₁`, and
+The mixing law is a probability measure `μ₁`. In the statements about the mixing integral the random
+intensity is a hazard rate `h` jointly measurable in `(s, ω)`, and the integrated intensity is the
+lintegral `Λ(ω) = ∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, so negative values of `h` count as
+zero. `Λ` may be infinite, and the survival `EReal.exp (-Λ)` is then `0`. No integrability is
+assumed: Tonelli writes the mean of `Λ` as `∫⁻ s in Ioc 0 T, ∫⁻ ω, ENNReal.ofReal (h s ω) ∂μ₁`, and
 `MixingJensen.exp_jensen_lintegral` gives the inequality with its equality case.
 
 For a nonnegative `h` with `0 ≤ T`, paths interval-integrable on `[0, T]` almost surely and an
-integrable integrated intensity, the same statements read with the real integrals: the mixed
-survival is the Cox mixing integral of `Models/Credit/Cox.lean`, and the bound is
-`survivalFromIntensity (fun s ↦ ∫ ω, h s ω ∂μ₁) T` (`Models/Credit/HazardCurve.lean`).
+integrable integrated intensity, the same statements read with the real integrals, and the bound is
+`survivalFromIntensity (fun s ↦ ∫ ω, h s ω ∂μ₁) T`.
 
-Scope: the inequality at a single horizon `T`. The dichotomy's first branch (the integrated
-intensity equals its mean almost surely) is the degenerate case; Bagaria's strict reading is the
-other branch, and a lower bound on the strictness gap is not derived.
+For the default time `Cox.defaultTime` of a hazard process `Λ`, on the product of the market with a
+unit exponential clock, `P(τ > t) = E[e^{−Λ_t}]`, so the same inequality bounds it below by
+`EReal.exp` of minus `E[Λ_t]`, with equality exactly when `Λ_t` is almost surely its mean.
+
+Every statement is at a single date. A lower bound on the gap in the strict case is not derived.
 
 ## Main definitions
 
-The module adds no definition; its results are inequalities for Cox mixing objects.
+The module adds no definition.
 
 ## Main results
 
 * `cox_mixingSurvival_ge_expNeg_meanLIntegral`, `cox_mixingSurvival_gt_or_lintegralConst`: the
   mixed survival is at least the survival at the mean integrated intensity, strictly unless the
   integrated intensity is almost surely its mean.
-* `cox_mixedSurvival_ge_expNeg_meanLIntegral`: the same lower bound for the survival probability
-  of a Cox default time on the product of the path space with the unit-exponential clock.
-* `cox_mixingSurvival_ge_meanIntensitySurvival`, `cox_mixingSurvival_gt_or_intensityConst`,
-  `cox_mixedSurvival_ge_meanIntensitySurvival`: the three statements against the survival curve of
-  the mean-intensity hazard, for interval-integrable paths and an integrable integrated intensity.
+* `cox_mixingSurvival_ge_meanIntensitySurvival`, `cox_mixingSurvival_gt_or_intensityConst`: the two
+  statements against the survival curve of the mean-intensity hazard.
+* `IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime`: the bound and its equality case for the
+  default time of a hazard process. An intensity gives one by `IsIntensity.isHazardProcess`.
 
 ## References
 
@@ -65,10 +63,11 @@ convexity, default probability, MSC 91G40, MSC 60G55, JEL G12
 namespace MathFinLib.Cox
 
 open MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.MixingJensen
+open MathFinLib.AdaptedDrift (driftPath)
 open scoped NNReal ENNReal
 
-/-- **Jensen's inequality for the mixed survival, with no integrability hypothesis** — Bagaria
-ch. 16, eq. 16.7 and Calc. 16.10: under a probability mixing law `μ₁`, for a hazard rate `h`
+/-- **Jensen's inequality for the mixed survival, with no integrability hypothesis** (Bagaria
+ch. 16, eq. 16.7 and Calc. 16.10): under a probability mixing law `μ₁`, for a hazard rate `h`
 jointly measurable in `(s, ω)`, the mean of `EReal.exp (-Λ)`, with
 `Λ(ω) = ∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, is at least `EReal.exp` of minus the integral
 over `(0, T]` of the mean intensity. `EReal.exp` is `0` at `-∞`. -/
@@ -101,39 +100,6 @@ theorem cox_mixingSurvival_gt_or_lintegralConst
     exp_jensen_lintegral (μ := μ₁) (hmeas.ennreal_ofReal.lintegral_prod_right'
       (ν := volume.restrict (Set.Ioc 0 T)))
   exact hle.eq_or_lt.imp_left hiff.1
-
-/-- **The survival probability of a Cox default time, with no integrability hypothesis**: a
-default time on the product of the path space with the unit-exponential clock, which survives `T`
-exactly when the clock beats the integrated intensity
-`∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, survives `T` with probability at least `EReal.exp` of
-minus the integral over `(0, T]` of the mean intensity. -/
-theorem cox_mixedSurvival_ge_expNeg_meanLIntegral
-    {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
-    {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1)
-    {τ : Ω₁ × ℝ → ℝ}
-    (hτ : ∀ p : Ω₁ × ℝ,
-      T < τ p ↔ (∫⁻ s in Set.Ioc 0 T, ENNReal.ofReal (h s p.1)) < ENNReal.ofReal p.2) :
-    EReal.exp (-((∫⁻ s in Set.Ioc 0 T, ∫⁻ ω, ENNReal.ofReal (h s ω) ∂μ₁ : ℝ≥0∞) : EReal))
-      ≤ (μ₁.prod (expMeasure 1)) {p : Ω₁ × ℝ | T < τ p} := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  have hΛ : Measurable fun ω ↦ ∫⁻ s in Set.Ioc 0 T, ENNReal.ofReal (h s ω) :=
-    hmeas.ennreal_ofReal.lintegral_prod_right'
-  have hs : MeasurableSet
-      {p : Ω₁ × ℝ | (∫⁻ s in Set.Ioc 0 T, ENNReal.ofReal (h s p.1)) < ENNReal.ofReal p.2} :=
-    measurableSet_lt (hΛ.comp measurable_fst) measurable_snd.ennreal_ofReal
-  refine (cox_mixingSurvival_ge_expNeg_meanLIntegral hmeas).trans_eq ?_
-  rw [show {p : Ω₁ × ℝ | T < τ p} = {p : Ω₁ × ℝ |
-      (∫⁻ s in Set.Ioc 0 T, ENNReal.ofReal (h s p.1)) < ENNReal.ofReal p.2} from Set.ext hτ,
-    Measure.prod_apply hs]
-  refine lintegral_congr fun ω ↦ ?_
-  simp only [Set.preimage_ofPred_eq]
-  generalize hx : ∫⁻ s in Set.Ioc 0 T, ENNReal.ofReal (h s ω) = x
-  rcases eq_or_ne x ∞ with rfl | hfin
-  · simp
-  have hset : {ξ : ℝ | x < ENNReal.ofReal ξ} = Set.Ioi x.toReal :=
-    Set.ext fun ξ ↦ ENNReal.lt_ofReal_iff_toReal_lt hfin
-  rw [hset, expClock_Ioi ENNReal.toReal_nonneg, ← EReal.coe_ennreal_toReal hfin,
-    ← EReal.coe_neg, EReal.exp_coe]
 
 /-- The two sides of the integrable forms, as the sides of the `lintegral` forms: the mean
 integrated intensity is the integral of the mean intensity (`runningIntegral_mean_eq`), and the
@@ -178,7 +144,7 @@ private theorem lintegral_forms_of_integrable
   · dsimp only
     rw [hω, hexp _ (hΛnn ω)]
 
-/-- **Jensen's inequality for the mixed survival** — Bagaria ch. 16, eq. 16.7 and Calc. 16.10:
+/-- **Jensen's inequality for the mixed survival** (Bagaria ch. 16, eq. 16.7 and Calc. 16.10):
 under a probability mixing law `μ₁` at a horizon `T ≥ 0`, for a random hazard rate `h` with
 nonnegative sections, jointly measurable in `(s, ω)`, whose paths are interval-integrable on
 `[0, T]` almost surely and whose integrated intensity is integrable in the mean, the mixed
@@ -197,7 +163,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
   rw [hL, hR]
   exact cox_mixingSurvival_ge_expNeg_meanLIntegral hmeas
 
-/-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
+/-- **The strict dichotomy of Calculation 16.10**: under the hypotheses of
 `cox_mixingSurvival_ge_meanIntensitySurvival`, either the integrated intensity equals its own
 mean almost surely, or the mixed survival integral is strictly greater than the survival curve
 of the mean-intensity hazard: an intensity whose integrated value is not almost surely constant
@@ -221,25 +187,24 @@ theorem cox_mixingSurvival_gt_or_intensityConst
     (intervalIntegral.integral_nonneg_of_forall hT fun s ↦
       integral_nonneg fun ω' ↦ hnn s ω')] at hω
 
-/-- **The survival probability of a Cox default time against the mean-intensity hazard** —
-under the hypotheses of `cox_mixingSurvival_ge_meanIntensitySurvival`, through
-`cox_mixing_survival`: a default time on the product of the path space with the unit-exponential
-clock whose survival event is the clock beating the integrated intensity has survival
-probability at least `survivalFromIntensity` of the mean-intensity hazard. -/
-theorem cox_mixedSurvival_ge_meanIntensitySurvival
+/-- **A random hazard survives at least as well as its mean.** For a hazard process `Λ` under a
+probability mixing law `μ₁`, the default time on the product with a unit exponential clock survives
+`t` with probability at least `EReal.exp (-E[Λ_t])`, with equality exactly when `Λ_t` is almost
+surely its mean. `EReal.exp` is `0` at `-∞`. -/
+theorem IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
-    {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
-    (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1)
-    (hnn : ∀ s ω, 0 ≤ h s ω)
-    (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)
-    (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁)
-    {τ : Ω₁ × ℝ → ℝ}
-    (hτ : ∀ p : Ω₁ × ℝ, T < τ p ↔ (∫ s in (0)..T, h s p.1) < p.2) :
-    (μ₁.prod (expMeasure 1)) {p : Ω₁ × ℝ | T < τ p}
-      ≥ ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) := by
-  rw [show {p : Ω₁ × ℝ | T < τ p} = {p | (∫ s in (0)..T, h s p.1) < p.2} from Set.ext hτ,
-    cox_mixing_survival (runningIntegral_measurable hmeas hT)
-      (ae_of_all _ fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω)]
-  exact cox_mixingSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint
+    {𝓕₁ : Filtration ℝ≥0 m₁} {Λ : ℝ≥0 → Ω₁ → ℝ} (hΛ : IsHazardProcess μ₁ 𝓕₁ Λ) (t : ℝ≥0) :
+    EReal.exp (-((∫⁻ ω, ENNReal.ofReal (Λ t ω) ∂μ₁ : ℝ≥0∞) : EReal))
+        ≤ (μ₁.prod (expMeasure 1))
+          {p | (t : WithTop ℝ≥0) < defaultTime (fun s p ↦ Λ s p.1) Prod.snd p} ∧
+      (EReal.exp (-((∫⁻ ω, ENNReal.ofReal (Λ t ω) ∂μ₁ : ℝ≥0∞) : EReal))
+          = (μ₁.prod (expMeasure 1))
+            {p | (t : WithTop ℝ≥0) < defaultTime (fun s p ↦ Λ s p.1) Prod.snd p} ↔
+        ∀ᵐ ω ∂μ₁, ENNReal.ofReal (Λ t ω) = ∫⁻ ω', ENNReal.ofReal (Λ t ω') ∂μ₁) := by
+  have hexp : ∀ᵐ ω ∂μ₁, EReal.exp (-(ENNReal.ofReal (Λ t ω) : EReal))
+      = ENNReal.ofReal (rexp (-Λ t ω)) := hΛ.nonneg.mono fun ω h0 ↦ by
+    rw [EReal.coe_ennreal_ofReal, max_eq_left (h0 t), ← EReal.coe_neg, EReal.exp_coe]
+  rw [measure_lt_defaultTime_prod hΛ t, ← lintegral_congr_ae hexp]
+  exact exp_jensen_lintegral ((hΛ.adapted t).mono (𝓕₁.le t)).measurable.ennreal_ofReal
 
 end MathFinLib.Cox

@@ -214,6 +214,9 @@ public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
 public import MathFinLibExamples.Applications.PowerLawSkewSurface
+public import MathFinLibExamples.Applications.MeanVarianceHorizon
+public import MathFinLibExamples.Applications.PowerLawPermanentImpact
+public import MathFinLibExamples.Applications.HedgedCallBetweenJumps
 public import MathFinLibExamples.Applications.VannaVolgaWings
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
@@ -640,6 +643,13 @@ Each application states what the library supplies and what it does not.
 * `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
   stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
   `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.
+* `Applications.MeanVarianceHorizon`: an investor with a target mean over several years who
+  rebalances reaches it with less variance than the square-root-of-time rule for the one-year Sharpe
+  ratio allows; at `θ² T = 1`, with less than `3/5` of it.
+* `Applications.PowerLawPermanentImpact`: of the power laws for permanent price impact, only the
+  linear one leaves no round trip that makes money.
+* `Applications.HedgedCallBetweenJumps`: a delta-hedged call in the Merton model never loses at a
+  jump, and its drift between jumps is minus the jump rate times the mean gain.
 * `Applications.PowerLawSkewSurface`: the exponents `γ` for which calls on the SSVI surface with
   skew-scale `ηθ^(−γ)` and at-the-money variance `vt` rise with maturity.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,

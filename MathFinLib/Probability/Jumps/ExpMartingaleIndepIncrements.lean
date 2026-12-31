@@ -1,11 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, axknxla
+Authors: Raphael Coelho, axknxla, Yang Ye
 -/
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Dependence.IncrementFiltration
+public import Mathlib.Probability.Moments.Basic
+import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Martingale.Basic
@@ -39,6 +42,9 @@ martingale of Brownian motion is the case `αX`, `ψ(t) = α²t/2`, and is deriv
 * `supermartingale_exp_of_indep_increments`: `t ↦ e^{X_t}` is an `𝓕`-supermartingale when each
   increment is independent of the past with `𝔼[e^{X_t − X_s}] ≤ 1` and each `e^{X_t}` is
   integrable.
+* `martingale_exp_mul_sum_range_of_iid`, `supermartingale_exp_mul_sum_range_of_iid`: for i.i.d.
+  `Y_k`, `n ↦ e^{θ(Y₀+⋯+Y_{n−1})}` is a martingale when `𝔼[e^{θY₀}] = 1`, and a supermartingale
+  when it is integrable with `𝔼[e^{θY₀}] ≤ 1`.
 
 ## References
 
@@ -206,5 +212,63 @@ theorem martingale_sub_of_indep_increments {ψ : ι → ℝ} (hX : StronglyAdapt
   rw [h2, h1, hC, hK, h3, hmean s t hst]
   simp only
   ring
+
+/-! ### The exponential of a random walk -/
+
+section RandomWalk
+
+variable [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {θ : ℝ}
+
+/-- For i.i.d. `Y_k` with `e^{θY₀}` integrable, the walk `Zₙ = θ(Y₀+⋯+Y_{n−1})` is adapted to the
+filtration of the increments, `e^{Zₙ}` is integrable, and each increment `Zₜ − Zₛ`, `s ≤ t`, is
+independent of `𝓕ₛ` with exponential mean `𝔼[e^{θY₀}]^{t−s}`. -/
+private theorem expWalk_increments (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
+    (hint : Integrable (fun ω ↦ Real.exp (θ * Y 0 ω)) P) :
+    StronglyAdapted (incrementFiltration Y hY) (fun n ω ↦ θ * ∑ k ∈ Finset.range n, Y k ω) ∧
+      (∀ n, Integrable (fun ω ↦ Real.exp (θ * ∑ k ∈ Finset.range n, Y k ω)) P) ∧
+      ∀ s t, s ≤ t →
+        Indep (MeasurableSpace.comap
+          (fun ω ↦ θ * ∑ k ∈ Finset.range t, Y k ω - θ * ∑ k ∈ Finset.range s, Y k ω)
+          inferInstance) (incrementFiltration Y hY s) P ∧
+        ∫ ω, Real.exp (θ * ∑ k ∈ Finset.range t, Y k ω - θ * ∑ k ∈ Finset.range s, Y k ω) ∂P
+          = mgf (Y 0) P θ ^ (t - s) := by
+  refine ⟨fun n ↦ ((adapted_sum_incrementFiltration hY n).const_mul θ).stronglyMeasurable,
+    integrable_exp_mul_sum_range_of_iid θ Y hindep hident hint, fun s t hst ↦ ?_⟩
+  simp_rw [← mul_sub]
+  constructor
+  · exact indep_of_indep_of_le_left (indep_sum_sub_incrementFiltration hY hindep hst)
+      ((comap_measurable _).const_mul θ).comap_le
+  · simp_rw [← Finset.sum_Ico_eq_sub _ hst]
+    rw [← Nat.card_Ico]
+    exact mgf_finset_sum_of_iid θ Y hindep hident (Finset.Ico s t)
+
+/-- **The exponential martingale of a random walk.** If the `Y_k` are i.i.d. and
+`𝔼[e^{θY₀}] = 1`, then `n ↦ e^{θ(Y₀+⋯+Y_{n−1})}` is a martingale for the filtration of the
+increments. -/
+theorem martingale_exp_mul_sum_range_of_iid (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hmgf : mgf (Y 0) P θ = 1) :
+    Martingale (fun n ω ↦ Real.exp (θ * ∑ k ∈ Finset.range n, Y k ω))
+      (incrementFiltration Y hY) P := by
+  have hint : Integrable (fun ω ↦ Real.exp (θ * Y 0 ω)) P :=
+    Integrable.of_integral_ne_zero (by change mgf (Y 0) P θ ≠ 0; simp [hmgf])
+  obtain ⟨hX, hexp, hinc⟩ := expWalk_increments hY hindep hident hint
+  simpa only [sub_zero] using martingale_exp_sub_of_indep_increments (ψ := fun _ ↦ (0 : ℝ)) hX
+    (fun s t hst ↦ (hinc s t hst).1) hexp fun s t hst ↦ by
+      rw [(hinc s t hst).2, hmgf, one_pow, sub_self, Real.exp_zero]
+
+/-- **The exponential supermartingale of a random walk.** If the `Y_k` are i.i.d., `e^{θY₀}` is
+integrable and `𝔼[e^{θY₀}] ≤ 1`, then `n ↦ e^{θ(Y₀+⋯+Y_{n−1})}` is a supermartingale for the
+filtration of the increments. -/
+theorem supermartingale_exp_mul_sum_range_of_iid (hY : ∀ k, Measurable (Y k))
+    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
+    (hint : Integrable (fun ω ↦ Real.exp (θ * Y 0 ω)) P) (hle : mgf (Y 0) P θ ≤ 1) :
+    Supermartingale (fun n ω ↦ Real.exp (θ * ∑ k ∈ Finset.range n, Y k ω))
+      (incrementFiltration Y hY) P := by
+  obtain ⟨hX, hexp, hinc⟩ := expWalk_increments hY hindep hident hint
+  exact supermartingale_exp_of_indep_increments hX (fun s t hst ↦ (hinc s t hst).1) hexp
+    fun s t hst ↦ (hinc s t hst).2.trans_le (pow_le_one₀ mgf_nonneg hle)
+
+end RandomWalk
 
 end MathFinLib

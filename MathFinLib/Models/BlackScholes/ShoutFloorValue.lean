@@ -11,7 +11,6 @@ public import MathFinLib.Models.BlackScholes.PriceProcess
 public import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity
 public import MathFinLib.Models.ModelFree.PriceBounds
 public import MathFinLib.Probability.Analysis.IndepFreezing
-public import MathFinLib.Probability.Martingales.OptionalStopping
 
 /-!
 # The value of the shout floor
@@ -153,12 +152,6 @@ private theorem exp_mul_shoutFloorAtmPut_le {r q σ T t : ℝ} (hrq : r ≤ q) (
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ Q : Measure Ω}
   [IsProbabilityMeasure μ] {S m r q σ : ℝ} {t T : ℝ≥0}
 
-omit [IsProbabilityMeasure μ] in
-private theorem deflated_eq (hWmeas : ∀ t, Measurable (W t)) (t : ℝ≥0) (ω : Ω) :
-    (market μ hWmeas S m r σ).deflated () t ω =
-      Real.exp (-r * t) * (market μ hWmeas S m r σ).asset () t ω := by
-  simp [Market.deflated, market, Real.exp_neg, div_eq_inv_mul]
-
 private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hS : 0 < S) (hσ : 0 < σ) (ht : t < T) :
     (market μ hWmeas S m r σ).priceAt (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) t
@@ -205,7 +198,8 @@ private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianRe
     simp only [spotStruckPut, spotStruckPutPayoff, Contract.pathPV_pay, Payoff.eval, scenarioAt,
       X, Y]
     rw [show M.deflator T ω = _ from deflator_market μ hWmeas S m r σ T ω,
-      show M.deflated () t ω = _ from deflated_eq hWmeas t ω, h3,
+      show M.deflated () t ω = _ from
+        Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ) () t ω, h3,
       show Real.exp (-q * t) * M.asset () t ω -
           Real.exp (-q * T) * (M.asset () t ω * bsTerminal 1 r σ τ (Z ω)) =
         (Real.exp (-q * t) * M.asset () t ω) * (1 - bsTerminal 1 (r - q) σ τ (Z ω)) by
@@ -244,7 +238,8 @@ private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianRe
   rw [h, hYE, show M.deflator t ω = _ from deflator_market μ hWmeas S m r σ t ω,
     div_eq_iff (Real.exp_pos _).ne']
   simp only [X]
-  rw [show M.deflated () t ω = _ from deflated_eq hWmeas t ω]
+  rw [show M.deflated () t ω = _ from
+    Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ) () t ω]
   ring
 
 /-- **What a shout pays is a market price.** At a fixed date `t ≤ T` the put struck at the spot
@@ -272,7 +267,8 @@ private theorem exerciseValue_shoutFloor (hWmeas : ∀ t, Measurable (W t)) (t :
     (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω =
       Real.exp (-q * t) * shoutFloorAtmPut r q σ (T - t) *
         (market μ hWmeas S m r σ).deflated () t ω := by
-  rw [Market.exerciseValue, deflator_market, deflated_eq]
+  rw [Market.exerciseValue, deflator_market,
+    Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ)]
   simp only [shoutFloorExercise, Payoff.eval, scenarioAt]
   ring
 
@@ -287,7 +283,7 @@ private theorem deflated_zero (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Mea
       ((M.asset_adapted () 0).mono (M.𝓕.mono zero_le)).measurable measurable_const
       (ae_asset_zero_eq hW hWmeas .rfl)))
   filter_upwards [h] with ω hω
-  rw [deflated_eq, hω]
+  rw [Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ), hω]
   simp
 
 omit [IsProbabilityMeasure μ] in
@@ -298,26 +294,17 @@ private theorem integrable_deflated_time (hW : IsPreBrownianReal W μ)
     (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
     Integrable (fun ω ↦ (market μ hWmeas S m r σ).deflated () (θ.time ω) ω) Q ∧
       ∫ ω, (market μ hWmeas S m r σ).deflated () (θ.time ω) ω ∂Q = S := by
-  let M := market μ hWmeas S m r σ
-  have := hQ.isProb
-  let N (t : ℝ≥0) := M.deflated () (min t T)
-  have hN : Martingale N M.𝓕 Q := hQ.martingale ()
-  have hNc (ω : Ω) : IsRightContinuous (N · ω) := fun a ↦ by
-    have h : Continuous fun t ↦ N t ω := by
+  have hc (ω : Ω) : IsRightContinuous fun t ↦
+      (market μ hWmeas S m r σ).deflated () (min t T) ω := fun a ↦ by
+    have h : Continuous fun t ↦ (market μ hWmeas S m r σ).deflated () (min t T) ω := by
       have := hWcont ω
-      simp only [N, M, deflated_market]
+      simp only [deflated_market]
       fun_prop
     exact h.continuousAt.continuousWithinAt
-  have hstop : MeasureTheory.stoppedProcess N (fun ω ↦ (θ.time ω : WithTop ℝ≥0)) T =
-      fun ω ↦ M.deflated () (θ.time ω) ω := by
-    funext ω
-    rw [stoppedProcess_coe, min_eq_right (θ.le_horizon ω)]
-    simp only [N, min_eq_left (θ.le_horizon ω)]
-  have hi := (hN.stoppedProcess hNc θ.stopping).integrable T
-  have hm := hN.integral_stoppedProcess hNc θ.stopping T
-  rw [hstop] at hi hm
+  obtain ⟨hi, hm⟩ := hQ.integrable_deflated_stoppingRule () hc θ
   refine ⟨hi, hm.trans ?_⟩
-  rw [integral_congr_ae (g := fun _ ↦ S) (by simpa [N] using deflated_zero hW hWmeas hQ)]
+  have := hQ.isProb
+  rw [integral_congr_ae (deflated_zero hW hWmeas hQ)]
   simp
 
 omit [IsProbabilityMeasure μ] in

@@ -25,8 +25,8 @@ positive semidefinite covariance matrix, which may be singular. This file
    law of the total loss is that of the portfolio with unit weights
    (`Book.IsRealization.hasLaw_sum`);
 3. proves the diversification benefit for every such book: the total VaR at every level
-   `α ∈ [1/2, 1)` is at most the sum of the standalone ones, because VaR is subadditive on the
-   portfolios of a Gaussian vector (`Book.IsRealization.valueAtRisk_add_le`); the total ES is, at
+   `α ∈ [1/2, 1)` is at most the sum of the standalone ones, because VaR is subadditive on jointly
+   Gaussian losses (`Book.IsRealization.valueAtRisk_add_le`); the total ES is, at
    every level, because ES is subadditive for any integrable losses
    (`Book.IsRealization.expectedShortfall_add_le`);
 4. builds the book of two positions from their volatilities and a correlation in `[−1, 1]`, as the
@@ -48,9 +48,12 @@ exhibits one such pair, so it is not a statement about an empty class.
   `{L > VaR_α(L)}` has mass `1 − α`, and ES is the mean of `L` over it.
 * `MathFinLib.hasLaw_portfolio_gaussianReal`: a linear combination of a Gaussian vector is Gaussian,
   with the Markowitz variance.
-* `MathFinLib.valueAtRisk_portfolio_add_le`: VaR is subadditive on those linear combinations, at
-  levels `α ∈ [1/2, 1)`.
-* `MathFinLib.expectedShortfall_add_le`: ES is subadditive, for any integrable losses.
+* `MathFinLib.valueAtRisk_sum_le_of_hasGaussianLaw`: VaR is subadditive on a finite sum of jointly
+  Gaussian losses, at levels `α ∈ [1/2, 1)`.
+* `MathFinLib.expectedShortfall_sum_le`: ES is subadditive on a finite sum, for any integrable
+  losses.
+* `MathFinLib.hasLaw_multivariateGaussian_of_hasGaussianLaw`: a Gaussian vector with given means and
+  covariance matrix has the multivariate Gaussian law with those moments.
 * `MathFinLib.gaussianPair`, with `hasGaussianLaw_gaussianPair` and its moments:
   `(μ₀ + σ₀ X, μ₁ + σ₁ Y)` on the Cholesky pair is a Gaussian pair with any given means,
   volatilities and correlation.
@@ -101,35 +104,43 @@ variable [Fintype ι]
 /-- The volatility of the total loss, `√(∑ᵢ ∑ⱼ Σᵢⱼ)`. -/
 noncomputable def jointVol (b : Book ι) : ℝ := √(∑ i, ∑ j, b.cov i j)
 
-/-- **A realization of the book**: losses `X i` that are jointly Gaussian with the book's means and
-covariance matrix. -/
-structure IsRealization (b : Book ι) (P : Measure Ω) (X : ι → Ω → ℝ) : Prop where
-  gaussian : HasGaussianLaw (fun ω ↦ (X · ω)) P
-  mean (i : ι) : P[X i] = b.mean i
-  cov (i j : ι) : cov[X i, X j; P] = b.cov i j
+variable [DecidableEq ι]
+
+/-- **A realization of the book**: losses `X i` whose vector has the multivariate Gaussian law with
+the book's mean vector and covariance matrix. -/
+def IsRealization (b : Book ι) (P : Measure Ω) (X : ι → Ω → ℝ) : Prop :=
+  HasLaw (fun ω ↦ WithLp.toLp 2 (X · ω))
+    (multivariateGaussian (WithLp.toLp 2 b.mean) b.cov) P
 
 /-- **Every book has a realization**: the coordinates under Mathlib's Gaussian measure with the
 book's mean vector and covariance matrix. So the report is not about an empty class of models. -/
-theorem isRealization_multivariateGaussian [DecidableEq ι] (b : Book ι) :
-    b.IsRealization (multivariateGaussian (WithLp.toLp 2 b.mean) b.cov) fun i x ↦ x i where
-  gaussian := IsGaussian.hasGaussianLaw_id.map_fun
-    (EuclideanSpace.equiv ι ℝ).toContinuousLinearMap
-  mean i := by
-    simpa using (EuclideanSpace.proj (𝕜 := ℝ) i).integral_comp_id_comm
-      (IsGaussian.integrable_id (μ := multivariateGaussian (WithLp.toLp 2 b.mean) b.cov))
-  cov := covariance_eval_multivariateGaussian b.posSemidef
+theorem isRealization_multivariateGaussian (b : Book ι) :
+    b.IsRealization (multivariateGaussian (WithLp.toLp 2 b.mean) b.cov) fun i x ↦ x i :=
+  HasLaw.id
 
 namespace IsRealization
 
 variable {b : Book ι} {X : ι → Ω → ℝ} {α : ℝ}
 
-omit [Fintype ι] in
+/-- The losses are jointly Gaussian. -/
+lemma gaussian (h : b.IsRealization P X) : HasGaussianLaw (fun ω ↦ (X · ω)) P :=
+  h.hasGaussianLaw.map_fun (EuclideanSpace.equiv ι ℝ).toContinuousLinearMap
+
 /-- Each position's loss is `N(mean, vol²)`. -/
 lemma hasLaw (h : b.IsRealization P X) (i : ι) :
-    HasLaw (X i) (gaussianReal (b.mean i) (b.vol i ^ 2).toNNReal) P :=
-  ⟨(h.gaussian.eval i).aemeasurable, by
-    rw [(h.gaussian.eval i).map_eq_gaussianReal, h.mean,
-      ← covariance_self (h.gaussian.eval i).aemeasurable, h.cov, sq_vol]⟩
+    HasLaw (X i) (gaussianReal (b.mean i) (b.vol i ^ 2).toNNReal) P := by
+  rw [sq_vol]
+  exact (measurePreserving_eval_multivariateGaussian b.posSemidef).fun_comp_hasLaw h
+
+/-- The mean loss of each position is the book's. -/
+lemma mean (h : b.IsRealization P X) (i : ι) : P[X i] = b.mean i := by
+  rw [(h.hasLaw i).integral_eq, integral_id_gaussianReal]
+
+/-- The covariances of the losses are the book's. -/
+lemma cov (h : b.IsRealization P X) (i j : ι) : cov[X i, X j; P] = b.cov i j := by
+  rw [← covariance_eval_multivariateGaussian (μ := WithLp.toLp 2 b.mean) b.posSemidef i j]
+  exact HasLaw.covariance_fun_comp h (f := fun x ↦ x i) (g := fun x ↦ x j) (by fun_prop)
+    (by fun_prop)
 
 /-- **The total loss is `N(∑ᵢ μᵢ, ∑ᵢ ∑ⱼ Σᵢⱼ)`**, the portfolio of the Gaussian vector with unit
 weights (`hasLaw_portfolio_gaussianReal`). -/
@@ -140,7 +151,7 @@ lemma hasLaw_sum (h : b.IsRealization P X) :
   simp only [dotProduct, mulVec, of_apply, one_mul, mul_one, h.mean, h.cov] at hw hv
   rwa [jointVol, Real.sq_sqrt hv]
 
-omit [Fintype ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- The closed forms of VaR and ES for `L ~ N(m, s²)`, with `s = 0` allowed. -/
 private lemma closedForms_of_hasLaw {L : Ω → ℝ} {m s : ℝ}
     (hL : HasLaw L (gaussianReal m (s ^ 2).toNNReal) P) (hs : 0 ≤ s) (hα : α ∈ Ioo 0 1) :
@@ -178,33 +189,21 @@ theorem riskReport (h : b.IsRealization P X) (hα : α ∈ Ioo 0 1) :
     fun hσ ↦ (riskReport_of_hasLaw_gaussianReal h.hasLaw_sum hσ hα).2.2⟩
 
 /-- **VaR diversifies on the book**: in every realization, at every level `α ∈ [1/2, 1)`, the VaR
-of the total loss is at most the sum of the standalone ones, because VaR is subadditive in the
-weights of a Gaussian portfolio (`valueAtRisk_portfolio_add_le`). VaR is not subadditive for every
-law (`Risk/VaRSuperadditivity.lean`): the Gaussian law and the level `α ≥ 1/2` are what make it so
+of the total loss is at most the sum of the standalone ones, because VaR is subadditive on jointly
+Gaussian losses (`valueAtRisk_sum_le_of_hasGaussianLaw`). VaR is not subadditive for every law
+(`Risk/VaRSuperadditivity.lean`): the Gaussian law and the level `α ≥ 1/2` are what make it so
 here. -/
 theorem valueAtRisk_add_le (h : b.IsRealization P X) (hα : α ∈ Ico (1 / 2) 1) :
     valueAtRisk (fun ω ↦ ∑ i, X i ω) P α ≤ ∑ i, valueAtRisk (X i) P α := by
-  classical
   have := h.gaussian.isProbabilityMeasure
-  have key := Finset.le_sum_of_subadditive
-    (fun w : ι → ℝ ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α)
-    (by simp [valueAtRisk_const (P := P) 0 ⟨by linarith [hα.1], hα.2⟩])
-    (fun w w' ↦ by
-      simpa [add_mul, Finset.sum_add_distrib] using
-        valueAtRisk_portfolio_add_le h.gaussian hα w w')
-    Finset.univ fun i ↦ Pi.single i 1
-  simpa [Finset.univ_sum_single, Pi.single_apply] using key
+  exact valueAtRisk_sum_le_of_hasGaussianLaw h.gaussian hα
 
 /-- **ES diversifies on the book, at every level**: ES is subadditive for any integrable losses
-(`expectedShortfall_add_le`), Gaussian or not. -/
+(`expectedShortfall_sum_le`), Gaussian or not. -/
 theorem expectedShortfall_add_le (h : b.IsRealization P X) (hα : α ∈ Ioo 0 1) :
     expectedShortfall (fun ω ↦ ∑ i, X i ω) P α ≤ ∑ i, expectedShortfall (X i) P α := by
   have := h.gaussian.isProbabilityMeasure
-  simpa [Finset.sum_fn] using Finset.le_sum_of_subadditive_on_pred
-    (fun L ↦ expectedShortfall L P α) (Integrable · P) (expectedShortfall_const 0 hα).le
-    (fun _ _ hL hL' ↦ MathFinLib.expectedShortfall_add_le hL hL' hα)
-    (fun _ _ hL hL' ↦ hL.add hL') X
-    (s := Finset.univ) fun i _ ↦ (h.gaussian.eval i).integrable
+  exact expectedShortfall_sum_le _ (fun i _ ↦ (h.gaussian.eval i).integrable) hα
 
 end IsRealization
 
@@ -248,10 +247,9 @@ lemma jointVol_pair :
 /-- The Cholesky pair `bivariateNormalLaw ρ`, position `i` losing `μᵢ + σᵢ Zᵢ` (`gaussianPair`),
 also realizes the book of two positions. -/
 theorem isRealization_gaussianPair :
-    (pair p μ σ ρ hρ).IsRealization (bivariateNormalLaw ρ) (gaussianPair μ σ) where
-  gaussian := hasGaussianLaw_gaussianPair _ _ _
-  mean := integral_gaussianPair _ _ _
-  cov := covariance_gaussianPair_eq hρ μ σ
+    (pair p μ σ ρ hρ).IsRealization (bivariateNormalLaw ρ) (gaussianPair μ σ) :=
+  hasLaw_multivariateGaussian_of_hasGaussianLaw (hasGaussianLaw_gaussianPair _ _ _)
+    (integral_gaussianPair _ _ _) (covariance_gaussianPair_eq hρ μ σ) (pair p μ σ ρ hρ).posSemidef
 
 end Book
 

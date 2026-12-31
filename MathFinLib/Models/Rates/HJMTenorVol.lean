@@ -6,8 +6,8 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Models.Rates.HJMDriftCondition
-public import MathFinLib.Models.Rates.HJMTrading
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 
 /-!
 # HJM models whose volatility depends on the time to maturity
@@ -17,7 +17,11 @@ forward volatility `σ(s,u) = g(u - s)` and the drift `g(u - s) ∫₀^{u-s} g` 
 over a Brownian motion with continuous paths and from a continuous deterministic initial curve. The
 stochastic term `∫₀ᵗ g(u - s) dB_s` is integrated by parts, so that it is defined path by path. The
 measure under which `B` is a Brownian motion is the one given; no change of measure is made.
-`HJM.expVol` is the exponential case and `HJM.hoLee` the constant one, each written in closed form.
+
+`HJM.hoLee` (constant `g`) and `HJM.expVol` (exponential `g`) are this model with the forward curve
+and the drift written in closed form (`HJM.hoLee_eq_tenorVol`, `HJM.expVol_eq_tenorVol`). The
+model is regular (`HJM.tenorVol_isRegular`) and the given measure prices its bond markets
+(`HJM.tenorVol_isPricingMeasure`).
 
 ## Main definitions
 
@@ -26,6 +30,7 @@ measure under which `B` is a Brownian motion is the one given; no change of meas
 ## Main results
 
 * `continuous_tenorVolFwd`: the forward curve is continuous in date and maturity together.
+* `tenorVol_starVol`: `σ*(s,T) = ∫₀^{T-s} g`.
 * `tenorVol_starDrift_eq`: `α*(s,T) = ½σ*(s,T)²`.
 
 ## References
@@ -49,10 +54,10 @@ open scoped NNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 WienerByParts AdaptedDrift WienerIntegralL2
+open ItoIntegralL2 WienerByParts WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
+  {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)
   (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0)
 
 /-- **The forward curve with volatility `g(u - s)`**: the initial curve, the HJM drift integrated
@@ -107,7 +112,7 @@ theorem continuous_tenorVolFwd {g g' : ℝ → ℝ} (hg : Continuous g) (hg' : C
 Brownian motion with continuous paths, for a `C¹` function `g` with derivative `g'` and a
 continuous initial curve `f₀`. -/
 noncomputable def tenorVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
-    {f₀ : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) : HJMModel μ hB hBm H :=
+    {f₀ : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) : HJMModel μ hB H :=
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (hg x).continuousAt
   have hG : Continuous fun y : ℝ ↦ ∫ x in (0 : ℝ)..y, g x :=
     intervalIntegral.continuous_primitive (fun _ _ ↦ hgc.intervalIntegrable _ _) 0
@@ -118,18 +123,18 @@ noncomputable def tenorVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x)
   { fwd := tenorVolFwd g g' f₀ B
     drift := fun s u _ ↦ g ((u : ℝ) - s) * ∫ x in (0 : ℝ)..((u : ℝ) - s), g x
     vol := fun s u _ ↦ g ((u : ℝ) - s)
-    volLp := fun u ↦ WienerIntegralIto.detEmbed (μ := μ) H hBm (kernelLp (hk u) H)
+    volLp := fun u ↦ WienerIntegralIto.detEmbed (μ := μ) H hB.measurable (kernelLp (hk u) H)
     volLp_ae := fun u ↦
-      WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBm (memLp_kernel (hk u) H).coeFn_toLp
+      WienerIntegralIto.coeFn_detEmbed (μ := μ) H hB.measurable (memLp_kernel (hk u) H).coeFn_toLp
     fwd_ito := fun u t _ htH ↦ by
-      have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t
-          (WienerIntegralIto.detEmbed (μ := μ) H hBm (kernelLp (hk u) H))
-          = wienerIntegralLp B hB t (kernelLp (hk u) t) := by
-        refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ htH _ _ _
+      have hI : itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t
+          (WienerIntegralIto.detEmbed (μ := μ) H hB.measurable (kernelLp (hk u) H))
+          = wienerIntegralLp B hB.toIsPreBrownianReal t (kernelLp (hk u) t) := by
+        refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB htH _ _ _
           (memLp_kernel (hk u) t).coeFn_toLp ?_
-        filter_upwards [WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBm
+        filter_upwards [WienerIntegralIto.coeFn_detEmbed (μ := μ) H hB.measurable
           (memLp_kernel (hk u) H).coeFn_toLp] with p hp _ using hp
-      filter_upwards [wienerIntegralLp_kernelLp_ae_eq ⟨hB, hBm⟩ hBc (hk u)
+      filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBc (hk u)
           (g' := fun s ↦ -g' ((u : ℝ) - s))
           (fun s ↦ ((hg ((u : ℝ) - s)).comp s ((hasDerivAt_id' s).const_sub (u : ℝ))).congr_deriv
             (by ring)) (by fun_prop) t, hB.eval_zero_ae_eq_zero] with ω h1 h0
@@ -139,11 +144,11 @@ noncomputable def tenorVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x)
         sub_neg_eq_add]
     fwd_adapted := fun t u ↦ by
       have hBt (s : ℝ≥0) (hs : s ≤ t) :
-          StronglyMeasurable[(natFiltration hBm t : MeasurableSpace Ω)] (B s) :=
-        (stronglyAdapted_natFiltration hBm s).mono ((natFiltration hBm).mono hs)
-      have hint : StronglyMeasurable[(natFiltration hBm t : MeasurableSpace Ω)] fun ω ↦
+          StronglyMeasurable[(natFiltration hB.measurable t : MeasurableSpace Ω)] (B s) :=
+        (stronglyAdapted_natFiltration hB.measurable s).mono ((natFiltration hB.measurable).mono hs)
+      have hint : StronglyMeasurable[(natFiltration hB.measurable t : MeasurableSpace Ω)] fun ω ↦
           ∫ s in (0 : ℝ)..(t : ℝ), g' ((u : ℝ) - s) * (B s.toNNReal ω - B 0 ω) := by
-        let : MeasurableSpace Ω := natFiltration hBm t
+        let : MeasurableSpace Ω := natFiltration hB.measurable t
         have hm : StronglyMeasurable (Function.uncurry fun (s : ℝ) (ω : Ω) ↦
             g' ((u : ℝ) - s) * (B (min s.toNNReal t) ω - B 0 ω)) := by
           refine stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
@@ -174,14 +179,22 @@ noncomputable def tenorVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x)
       ((continuous_tenorVolFwd hgc hg' hf₀ (hBc ω)).comp
         (continuous_id.prodMk continuous_id)).continuousOn }
 
+/-- The integrated volatility of the model with volatility `g(u - s)`: `σ*(s,T) = ∫₀^{T-s} g`. -/
+theorem tenorVol_starVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    {f₀ : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) {s T : ℝ≥0} (hsT : s ≤ T) (ω : Ω) :
+    (tenorVol hB hBc H hg hg' hf₀).starVol s T ω = ∫ x in (0 : ℝ)..((T : ℝ) - s), g x := by
+  change ∫ v in Ioc s T, g ((v : ℝ) - s) ∂timeMeasure = _
+  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral hsT (fun v ↦ g (v - s)),
+    intervalIntegral.integral_comp_sub_right (fun v ↦ g v), sub_self]
+
 /-- **The drift condition of the model with volatility `g(u - s)`**: `α*(s,T) = ½σ*(s,T)²` for
 every date, maturity and path, for the model `tenorVol` of a `C¹` function `g`, a continuous
 initial curve and a Brownian motion with continuous paths. -/
 theorem tenorVol_starDrift_eq {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x)
     (hg' : Continuous g') {f₀ : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) (s T : ℝ≥0) (ω : Ω) :
-    (tenorVol hB hBm hBc H hg hg' hf₀).starDrift s T ω
-      = (tenorVol hB hBm hBc H hg hg' hf₀).starVol s T ω ^ 2 / 2 := by
-  set M := tenorVol hB hBm hBc H hg hg' hf₀ with hM
+    (tenorVol hB hBc H hg hg' hf₀).starDrift s T ω
+      = (tenorVol hB hBc H hg hg' hf₀).starVol s T ω ^ 2 / 2 := by
+  set M := tenorVol hB hBc H hg hg' hf₀ with hM
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (hg x).continuousAt
   have hG : Continuous fun y : ℝ ↦ ∫ x in (0 : ℝ)..y, g x :=
     intervalIntegral.continuous_primitive (fun _ _ ↦ hgc.intervalIntegrable _ _) 0
@@ -194,9 +207,8 @@ theorem tenorVol_starDrift_eq {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g'
       g ((u : ℝ) - s) * ∫ x in (0 : ℝ)..((u : ℝ) - s), g x from
       (by fun_prop : Continuous fun u : ℝ≥0 ↦ g ((u : ℝ) - s)).mul (hG.comp (by fun_prop)))
   · exact Continuous.continuousOn (show Continuous fun u : ℝ≥0 ↦ g ((u : ℝ) - s) by fun_prop)
-  · change g ((u : ℝ) - s) * _ = g ((u : ℝ) - s) * ∫ v in Ioc s u, g ((v : ℝ) - s) ∂timeMeasure
-    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral hu (fun v ↦ g (v - s)),
-      intervalIntegral.integral_comp_sub_right (fun v ↦ g v), sub_self]
+  · rw [tenorVol_starVol hB hBc H hg hg' hf₀ hu]
+    rfl
 
 end HJM
 end MathFinLib

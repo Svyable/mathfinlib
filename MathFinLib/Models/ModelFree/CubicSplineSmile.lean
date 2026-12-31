@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.SVI.Parametrisation.Reduction
-public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Probability.Analysis.GluedFunctions
 
 /-!
 # The natural cubic spline over pillars: the moment system and its unique solution
@@ -52,7 +52,7 @@ functional form.
 * `interpSpline` — the standard piecewise-cubic formula built from the pillars, the data
   and a candidate moment sequence.
 * `gluedSpline` — one function on the line: the cubics between the nodes, and the tangent lines
-  at the two end nodes beyond them (`splinePiece` lists the pieces, `glue` joins them).
+  at the two end nodes beyond them, joined by `glue`.
 
 ## Main results
 
@@ -508,59 +508,9 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤
 
 /-! ## One function: the glued natural spline -/
 
-/-- The functions `P 0, …, P k` joined at the nodes `x 0, …, x (k-1)`: `P 0` up to `x 0`, then
-`P (j+1)` between `x j` and `x (j+1)`, and `P k` beyond `x (k-1)`. -/
-noncomputable def glue (x : ℕ → ℝ) (P : ℕ → ℝ → ℝ) : ℕ → ℝ → ℝ
-  | 0, t => P 0 t
-  | k + 1, t => if t ≤ x k then glue x P k t else P (k + 1) t
-
-private theorem glue_succ_of_le {x : ℕ → ℝ} {P : ℕ → ℝ → ℝ} {k : ℕ} {t : ℝ} (ht : t ≤ x k) :
-    glue x P (k + 1) t = glue x P k t :=
-  ite_eq_left ht
-
-private theorem glue_node {x : ℕ → ℝ} {P : ℕ → ℝ → ℝ} {k : ℕ}
-    (hx : ∀ j < k, x j < x (j + 1)) : glue x P k (x k) = P k (x k) := by
-  cases k with
-  | zero => rfl
-  | succ k => exact ite_eq_right (not_le.2 (hx k k.lt_succ_self))
-
-private theorem glue_succ_of_ge {x : ℕ → ℝ} {P : ℕ → ℝ → ℝ} {k : ℕ} {t : ℝ}
-    (hx : ∀ j < k, x j < x (j + 1)) (hP : P k (x k) = P (k + 1) (x k)) (ht : x k ≤ t) :
-    glue x P (k + 1) t = P (k + 1) t := by
-  rcases ht.eq_or_lt with rfl | ht
-  · rw [glue_succ_of_le le_rfl, glue_node hx, hP]
-  · exact ite_eq_right (not_le.2 ht)
-
-private theorem continuous_glue {x : ℕ → ℝ} {P : ℕ → ℝ → ℝ} (hc : ∀ j, Continuous (P j)) :
-    ∀ {k : ℕ}, (∀ j, j + 1 < k → x j < x (j + 1)) →
-      (∀ j < k, P j (x j) = P (j + 1) (x j)) → Continuous (glue x P k)
-  | 0, _, _ => hc 0
-  | k + 1, hx, hP => by
-    refine Continuous.if_le (continuous_glue hc (fun j hj ↦ hx j (by omega))
-      fun j hj ↦ hP j (by omega)) (hc (k + 1)) continuous_id continuous_const ?_
-    rintro t rfl
-    rw [glue_node fun j hj ↦ hx j (by omega), hP k k.lt_succ_self]
-
-private theorem hasDerivAt_glue {x : ℕ → ℝ} {P : ℕ → ℝ → ℝ} (hd : ∀ j, Differentiable ℝ (P j))
-    (t : ℝ) : ∀ {k : ℕ}, (∀ j, j + 1 < k → x j < x (j + 1)) →
-      (∀ j < k, P j (x j) = P (j + 1) (x j)) →
-      (∀ j < k, deriv (P j) (x j) = deriv (P (j + 1)) (x j)) →
-      HasDerivAt (glue x P k) (glue x (fun j ↦ deriv (P j)) k t) t
-  | 0, _, _, _ => (hd 0 t).hasDerivAt
-  | k + 1, hx, hP, hP' => by
-    have hx' : ∀ j < k, x j < x (j + 1) := fun j hj ↦ hx j (by omega)
-    refine hasDerivAt_of_halfLines (L := x k) (f₁ := P (k + 1)) (f₂ := glue x P k)
-      (fun z hz ↦ glue_succ_of_ge hx' (hP k k.lt_succ_self) hz)
-      (fun z hz ↦ glue_succ_of_le hz) (fun h ↦ ?_) fun h ↦ ?_
-    · rw [glue_succ_of_ge hx' (hP' k k.lt_succ_self) h]
-      exact (hd (k + 1) t).hasDerivAt
-    · rw [glue_succ_of_le h]
-      exact hasDerivAt_glue hd t (fun j hj ↦ hx j (by omega)) (fun j hj ↦ hP j (by omega))
-        fun j hj ↦ hP' j (by omega)
-
 /-- The pieces of the natural spline on `n + 1` nodes: the tangent line at the first node, the `n`
 cubics `interpSpline`, and the tangent line at the last node. -/
-noncomputable def splinePiece (x y M : ℕ → ℝ) (n : ℕ) : ℕ → ℝ → ℝ
+private noncomputable def splinePiece (x y M : ℕ → ℝ) (n : ℕ) : ℕ → ℝ → ℝ
   | 0, t => y 0 + deriv (interpSpline x y M 0) (x 0) * (t - x 0)
   | k + 1, t =>
     if k < n then interpSpline x y M k t
@@ -571,6 +521,7 @@ between the nodes `i` and `i + 1`, continued beyond the first and the last node 
 lines there. The continuation is a convention; its second derivative is `0`, so natural ends
 (`M 0 = M n = 0`) keep the second derivative continuous at the end nodes. For `n = 0` there is no
 cubic and the slope is junk. -/
+@[no_expose]
 noncomputable def gluedSpline {n : ℕ} (q : Knots n) (M : ℕ → ℝ) : ℝ → ℝ :=
   glue q.node (splinePiece q.node q.value M n) (n + 1)
 

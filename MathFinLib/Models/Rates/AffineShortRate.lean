@@ -30,8 +30,8 @@ the null sets at time zero, and that `u(t, r_t)` is the bond price
   `𝔼[exp(−∫₀ᵀ r ds) | ℱ_t] / exp(−∫₀ᵗ r ds) = exp(A(t) − B(t) r_t)`
 
 when the discounted process is dominated on `[0, T]` by an integrable variable. The domination is a
-hypothesis: a local martingale need not be a martingale. It holds when `r` and `B` are
-nonnegative (`IsSolution.condExp_discount_of_nonneg`).
+hypothesis: a local martingale need not be a martingale. It holds when `r` is bounded below by a
+constant and `B` is nonnegative (`IsSolution.condExp_discount_of_le`).
 
 Time is calendar time `t`, not the time to maturity `T − t`, because `b₀` and `a₀` depend on `t`.
 The variance of a solution is stated as `∑ⱼ σⱼ² = a₀(t) + a₁ r_t`, for any finite number of
@@ -58,7 +58,9 @@ The instances are in the modules of the models: Hull–White, Vasicek and Ho–L
   martingale.
 * `AffineShortRate.IsSolution.condExp_discount`, `AffineShortRate.IsSolution.bondPrice_eq`: the bond
   price, under domination.
-* `AffineShortRate.IsSolution.condExp_discount_of_nonneg`: domination for a nonnegative rate.
+* `AffineShortRate.IsSolution.condExp_discount_of_le`,
+  `AffineShortRate.IsSolution.bondPrice_eq_of_le`: the bond price for a rate bounded below, with no
+  domination hypothesis.
 
 ## References
 
@@ -277,25 +279,54 @@ theorem bondPrice_eq {G : Ω → ℝ} (hG : Integrable G μ)
     change (μ[fun ω ↦ Real.exp (-driftPath r T ω) | ℱ t]) ω / Real.exp (-driftPath r t ω) = _
     rw [h, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
-/-- **A nonnegative rate needs no domination hypothesis.** Let `r` be a short rate of the model on
-`[0, T]`, for Brownian motions with continuous paths, with `r_t ≥ 0` for all `t ≤ T` almost surely,
-let `b₀` and `a₀` be continuous on `[0, T]`, and let `A`, `B` be the bond loadings of maturity `T`
-with `B ≥ 0` on `[0, T]`. Then for `t ≤ T`, almost surely, `𝔼[exp(−∫₀ᵀ r ds) | ℱ_t] = exp(−∫₀ᵗ r ds)
-exp(A(t) − B(t) r_t)`: the discounted exponential is at most the maximum of `exp A`. -/
-theorem condExp_discount_of_nonneg (hr0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ r t ω)
+omit hWc hb ha in
+private theorem exists_discounted_le {c : ℝ} (hrc : ∀ᵐ ω ∂μ, ∀ t ≤ T, c ≤ r t ω)
+    (hB0 : ∀ t ∈ Icc 0 (T : ℝ), 0 ≤ B t) :
+    ∃ C, ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      Real.exp (-driftPath r t ω) * Real.exp (A t - B t * r t ω) ≤ Real.exp C := by
+  have hAc : ContinuousOn A (Icc 0 T) := fun t ht ↦ (hl.level t ht).continuousWithinAt
+  have hBc : ContinuousOn B (Icc 0 T) := fun t ht ↦ (hl.slope t ht).continuousWithinAt
+  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
+    (f := fun t ↦ A t - B t * c) (hAc.sub (hBc.mul continuousOn_const))
+  refine ⟨|c| * T + C, hrc.mono fun ω h s hs ↦ ?_⟩
+  have hs' : (s : ℝ) ∈ Icc 0 (T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs⟩
+  have h1 : c * s ≤ driftPath r s ω := by
+    rw [driftPath, ItoIntegralL2.timeMeasure_Ioc_eq_interval (g := fun u ↦ r u ω)]
+    simpa [mul_comm] using intervalIntegral.integral_mono_on (μ := volume) s.coe_nonneg
+      (intervalIntegrable_const (c := c))
+      (((hr.continuous ω).comp continuous_real_toNNReal).intervalIntegrable _ _)
+      fun x hx ↦ h _ ((Real.toNNReal_le_iff_le_coe.2 hx.2).trans hs)
+  have h2 : -driftPath r s ω ≤ |c| * T := by
+    refine (neg_le_neg h1).trans ?_
+    rw [← neg_mul]
+    exact mul_le_mul (neg_le_abs c) hs'.2 s.coe_nonneg (abs_nonneg c)
+  have h3 : A s - B s * r s ω ≤ C :=
+    (sub_le_sub_left (mul_le_mul_of_nonneg_left (h s hs) (hB0 s hs')) _).trans
+      ((Real.le_norm_self _).trans (hC s hs'))
+  rw [← Real.exp_add]
+  exact Real.exp_le_exp.2 (add_le_add h2 h3)
+
+/-- **A rate bounded below needs no domination hypothesis.** Let `r` be a short rate of the model on
+`[0, T]`, for Brownian motions with continuous paths, with `c ≤ r_t` for all `t ≤ T` almost surely
+and a constant `c`, let `b₀` and `a₀` be continuous on `[0, T]`, and let `A`, `B` be the bond
+loadings of maturity `T` with `B ≥ 0` on `[0, T]`. Then for `t ≤ T`, almost surely,
+`𝔼[exp(−∫₀ᵀ r ds) | ℱ_t] = exp(−∫₀ᵗ r ds) exp(A(t) − B(t) r_t)`: the discounted exponential is
+bounded by a constant. -/
+theorem condExp_discount_of_le {c : ℝ} (hrc : ∀ᵐ ω ∂μ, ∀ t ≤ T, c ≤ r t ω)
     (hB0 : ∀ t ∈ Icc 0 (T : ℝ), 0 ≤ B t) {t : ℝ≥0} (ht : t ≤ T) :
     μ[fun ω ↦ Real.exp (-driftPath r T ω) | ℱ t]
-      =ᵐ[μ] fun ω ↦ Real.exp (-driftPath r t ω) * Real.exp (A t - B t * r t ω) := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
-    fun t ht ↦ (hl.level t ht).continuousWithinAt
-  refine hr.condExp_discount hWc hl hb ha (integrable_const (Real.exp C))
-    (hr0.mono fun ω h s hs ↦ ?_) ht
-  have hs' : (s : ℝ) ∈ Icc 0 (T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs⟩
-  have h1 : 0 ≤ driftPath r s ω :=
-    setIntegral_nonneg measurableSet_Ioc fun u hu ↦ h u (hu.2.trans hs)
-  rw [← Real.exp_add]
-  exact Real.exp_le_exp.2 (by
-    linarith [(Real.le_norm_self _).trans (hC s hs'), mul_nonneg (hB0 s hs') (h s hs)])
+      =ᵐ[μ] fun ω ↦ Real.exp (-driftPath r t ω) * Real.exp (A t - B t * r t ω) :=
+  have ⟨C, hC⟩ := hr.exists_discounted_le hl hrc hB0
+  hr.condExp_discount hWc hl hb ha (integrable_const (Real.exp C)) hC ht
+
+/-- **The bond price of a rate bounded below**: under the conditions of `condExp_discount_of_le`,
+the zero-coupon bond price is `exp(A(t) − B(t) r_t)` for `t ≤ T`, almost surely. -/
+theorem bondPrice_eq_of_le {c : ℝ} (hrc : ∀ᵐ ω ∂μ, ∀ t ≤ T, c ≤ r t ω)
+    (hB0 : ∀ t ∈ Icc 0 (T : ℝ), 0 ≤ B t) {t : ℝ≥0} (ht : t ≤ T) :
+    Contracts.bondPrice μ ℱ (Contracts.shortRateDiscount (driftPath r)) t T
+      =ᵐ[μ] fun ω ↦ Real.exp (A t - B t * r t ω) :=
+  have ⟨_, hC⟩ := hr.exists_discounted_le hl hrc hB0
+  hr.bondPrice_eq hWc hl hb ha (integrable_const _) hC ht
 
 end IsSolution
 

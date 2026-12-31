@@ -134,7 +134,7 @@ theorem cirBondPrice_condExp {y : Ω → ℝ} (hV : IsSquareRootDiffusion hB κ 
     μ[fun ω ↦ Real.exp (-driftPath V T ω) | ℱ t] =ᵐ[μ] fun ω ↦
       Real.exp (-driftPath V t ω) * cirBondFormula κ θ ξ (V t ω) (T - t : ℝ≥0) := by
   have h0 := hV.ae_forall_nonneg hBc hκθ hy
-  have h := (isSolution_cir hBc hβ hV h0).condExp_discount_of_nonneg hBc
+  have h := (isSolution_cir hBc hβ hV h0).condExp_discount_of_le (c := 0) hBc
     (isBondLoading_cir κ θ hξ T) continuousOn_const continuousOn_const h0
     (fun s hs ↦ cirBondB_nonneg _ _ (sub_nonneg.2 hs.2)) ht
   simpa only [cirBondFormula, NNReal.coe_sub ht] using h

@@ -58,8 +58,8 @@ the asymptotic variance of the two-scale estimator are not here. The constant `9
   `tendsto_twoScaleVariance_of_two_thirds`: convergence in `L²` of the estimator, of its unbiased
   version, and of the estimator at the scale `K ~ c n^{2/3}`.
 * `tendsto_realisedVariance_div`: `[Y,Y]⁽¹⁾/n → 2η²` in `L²`.
-* `memLp_two_sq_of_memLp_four`, `memLp_noisyObs`, `integrable_laggedSqSum`, `memLp_laggedSqSum`,
-  `memLp_twoScaleVariance`: the integrability of the observations and of the estimators.
+* `memLp_two_sq_of_memLp_four`: the square of a variable with a fourth moment is
+  square-integrable.
 
 ## References
 
@@ -171,11 +171,6 @@ lemma memLp_two_sq_of_memLp_four {f : Ω → ℝ} (hf : MemLp f 4 P) :
 
 /-! ## The increments of the path and the errors -/
 
-private lemma unifPart_add_sub (T : ℝ≥0) (n k i : ℕ) :
-    (unifPart T n (i + k) : ℝ) - unifPart T n i = k * T / n := by
-  push_cast [unifPart]
-  ring
-
 private lemma unifPart_le_add (T : ℝ≥0) (n k i : ℕ) : unifPart T n i ≤ unifPart T n (i + k) :=
   unifPart_mono T n (Nat.le_add_right i k)
 
@@ -190,15 +185,6 @@ private lemma memLp_pathIncr (hB : IsPreBrownianReal B P) (T : ℝ≥0) (n k i :
 private lemma aesm_pathIncr (hB : IsPreBrownianReal B P) (T : ℝ≥0) (n k i : ℕ) :
     AEStronglyMeasurable (pathIncr B T n k i) P :=
   (memLp_pathIncr hB T n k i).aestronglyMeasurable
-
-private lemma integral_sq_pathIncr (hB : IsPreBrownianReal B P) (T : ℝ≥0) (n k i : ℕ) :
-    ∫ ω, pathIncr B T n k i ω ^ 2 ∂P = k * T / n := by
-  have : IsProbabilityMeasure P := hB.isGaussianProcess.isProbabilityMeasure
-  have h : ∫ ω, (pathIncr B T n k i ω ^ 2 - _) ∂P = 0 :=
-    integral_increment_centered_mean hB (unifPart_le_add T n k i)
-  rw [integral_sub (memLp_pathIncr hB T n k i).integrable_sq (integrable_const _),
-    integral_const, probReal_univ, one_smul, unifPart_add_sub] at h
-  exact sub_eq_zero.1 h
 
 private lemma integral_sq_pathIncr_centred_mul (hB : IsPreBrownianReal B P) (T : ℝ≥0)
     (n : ℕ) {k i j : ℕ} (hij : i + k ≤ j) :
@@ -246,7 +232,8 @@ private lemma integral_sq_pathIncr_mul (h : IsObservationNoise ε B η P)
     (hB : IsPreBrownianReal B P) (T : ℝ≥0) (n k i j : ℕ) :
     ∫ ω, (pathIncr B T n k i ω * ε j ω) ^ 2 ∂P = k * T / n * η ^ 2 := by
   simp_rw [mul_pow]
-  rw [← integral_sq_pathIncr hB T n k i, ← h.integral_sq j]
+  rw [← unifPart_add_sub T n k i,
+    ← ItoIsometryAdapted.integral_increment_sq hB (unifPart_le_add T n k i), ← h.integral_sq j]
   exact ((h.indepFun_pathIncr T n k i j).comp (φ := (· ^ 2)) (ψ := (· ^ 2)) (by fun_prop)
     (by fun_prop)).integral_fun_mul_eq_mul_integral ((aesm_pathIncr hB T n k i).pow 2)
     ((h.aesm j).pow 2)
@@ -366,8 +353,8 @@ private lemma noisyObs_sub (σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (ε : ℕ →
   ring
 
 /-- The observations are square-integrable. -/
-lemma memLp_noisyObs (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P) (T : ℝ≥0)
-    (n i : ℕ) : MemLp (noisyObs σ B ε T n i) 2 P :=
+private lemma memLp_noisyObs (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)
+    (T : ℝ≥0) (n i : ℕ) : MemLp (noisyObs σ B ε T n i) 2 P :=
   (((hB.hasLaw_eval _).memLp (memLp_id_gaussianReal 2)).const_mul σ).add (hε.memLp i)
 
 /-- The squared observed return over `k ≥ 1` cells has mean `σ² kT/n + 2η²`: the two errors count
@@ -386,7 +373,8 @@ theorem integral_sq_noisyObs_sub (hB : IsPreBrownianReal B P) (hε : IsObservati
     (fun j _ ↦ (hε.memLp _).integrable one_le_two) (fun _ _ ↦ hD.integrable_mul hD)
     (fun j _ ↦ (hε.memLp _).integrable_mul (hε.memLp _))
     (fun _ _ ↦ by
-      rw [← integral_sq_pathIncr hB T n k i, ← integral_const_mul]
+      rw [← unifPart_add_sub T n k i, ← ItoIsometryAdapted.integral_increment_sq hB
+        (unifPart_le_add T n k i), ← integral_const_mul]
       exact integral_congr_ae (ae_of_all _ fun ω ↦ by ring))
     (fun j _ ↦ by simp_rw [← sq]; exact hε.integral_sq _) (fun j _ ↦ hε.integral_eq_zero _)
     (fun j _ ↦ hε.iIndepFun.indepFun (by nlinarith))
@@ -402,7 +390,7 @@ private lemma integrable_sq_noisyObs_sub (hB : IsPreBrownianReal B P)
   ((memLp_noisyObs hB hε T n j).sub (memLp_noisyObs hB hε T n i)).integrable_sq
 
 /-- The observed sum of squares is integrable. -/
-lemma integrable_laggedSqSum (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)
+private lemma integrable_laggedSqSum (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)
     (T : ℝ≥0) (n k : ℕ) :
     Integrable (fun ω ↦ laggedSqSum (noisyObs σ B ε T n · ω) n k) P :=
   integrable_finsetSum _ fun i _ ↦ integrable_sq_noisyObs_sub hB hε T n i (i + k)
@@ -598,7 +586,7 @@ theorem integral_sq_laggedSqSum_sub_le (hB : IsPreBrownianReal B P)
         ring
 
 /-- With fourth moments of the errors, the sum of squared returns is square-integrable. -/
-lemma memLp_laggedSqSum (hB : IsPreBrownianReal B P) (h4 : ∀ i, MemLp (ε i) 4 P) (T : ℝ≥0)
+private lemma memLp_laggedSqSum (hB : IsPreBrownianReal B P) (h4 : ∀ i, MemLp (ε i) 4 P) (T : ℝ≥0)
     (n k : ℕ) : MemLp (fun ω ↦ laggedSqSum (noisyObs σ B ε T n · ω) n k) 2 P := by
   have hY : ∀ i, MemLp (noisyObs σ B ε T n i) 4 P := fun i ↦
     (((hB.hasLaw_eval _).memLp (memLp_id_gaussianReal 4)).const_mul σ).add (h4 i)
@@ -606,7 +594,7 @@ lemma memLp_laggedSqSum (hB : IsPreBrownianReal B P) (h4 : ∀ i, MemLp (ε i) 4
 
 /-- With fourth moments of the errors, the two-scale estimator is square-integrable, so the
 integrals of its squared error below are finite. -/
-lemma memLp_twoScaleVariance (hB : IsPreBrownianReal B P) (h4 : ∀ i, MemLp (ε i) 4 P)
+private lemma memLp_twoScaleVariance (hB : IsPreBrownianReal B P) (h4 : ∀ i, MemLp (ε i) 4 P)
     (T : ℝ≥0) (n K : ℕ) : MemLp (fun ω ↦ twoScaleVariance (noisyObs σ B ε T n · ω) n K) 2 P := by
   have h := ((memLp_laggedSqSum (σ := σ) hB h4 T n K).const_mul (K : ℝ)⁻¹).sub
     ((memLp_laggedSqSum (σ := σ) hB h4 T n 1).const_mul (((n : ℝ) - K + 1) / K / n))

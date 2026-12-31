@@ -403,6 +403,9 @@ public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Analysis.FiniteSpanning
 public import MathFinLib.Probability.Analysis.FiniteRank
 public import MathFinLib.Probability.Analysis.FiniteTranslates
+public import MathFinLib.Probability.Analysis.AbsoluteContinuity
+public import MathFinLib.Probability.Analysis.ExponentialEquation
+public import MathFinLib.Probability.Analysis.GluedFunctions
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.SeparatingMoments
 public import MathFinLib.Probability.Analysis.PositiveL1
@@ -457,6 +460,9 @@ public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 public import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture
+-- geometric Brownian motion as the solution of its equation, and its drift as an L² integrand
+public import MathFinLib.Probability.Brownian.SDE.GeometricBrownianMotion
+public import MathFinLib.Probability.Martingales.SquareIntegrableDriftPath
 public import MathFinLib.Probability.Brownian.SDE.VolterraGaussian
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 
@@ -675,6 +681,7 @@ public import MathFinLib.Probability.Brownian.SDE.OUHermiteBasis
 -- OU semigroup: the heat flow in moving coordinates
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 public import MathFinLib.Probability.Gaussian.StationaryStep
+public import MathFinLib.Probability.Gaussian.TiltedNormalSequence
 public import MathFinLib.Probability.Brownian.SDE.OUHermiteExpansion
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
@@ -1108,12 +1115,9 @@ public import MathFinLib.Models.StochVol.SABRImpliedVol
 -- Le Floc'h-Kennedy SABR building blocks: y(k) -> -log(F/k) as beta -> 1,
 -- Dint -> -y/alpha as nu -> 0 (the removable singularities of the closed forms)
 public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
--- the SABR model absorbed at zero: existence and pathwise uniqueness for beta in [0, 1), and the
--- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
+-- the SABR model absorbed at zero: existence and pathwise uniqueness for beta in [0, 1], the
+-- Black-Scholes forward at nu = 0 and beta = 1, and the expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
--- the degenerate SABR parameters: at nu = 0 and beta = 1 the absorbed forward is the driftless
--- Black-Scholes forward driven by the correlated noise, and it is the only one
-public import MathFinLib.Models.StochVol.SABR.BlackScholesCase
 public import MathFinLib.Models.StochVol.SABR.RightTail
 -- the CEV model absorbed at zero: existence, the law of the price and the European call through
 -- the noncentral chi-squared law
@@ -1410,6 +1414,7 @@ public import MathFinLib.Models.Credit.LiModel
 public import MathFinLib.Models.Credit.CIRIntensity
 -- Default times whose intensities share a factor that jumps and decays
 public import MathFinLib.Models.Credit.CommonJumpIntensity
+public import MathFinLib.Models.Credit.CoxJoint
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFinLib.Models.Credit.DefaultDensity
 -- Recovery is not identifiable from the CDS spread; the piecewise-constant hazard bootstrap

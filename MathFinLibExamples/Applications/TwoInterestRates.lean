@@ -378,34 +378,6 @@ theorem IsHedge.le_value {hW : IsPreBrownianReal W μ} {hWm : ∀ t, Measurable 
 
 /-! ### The price with one rate -/
 
-omit [IsProbabilityMeasure μ] in
-/-- Second moments of a geometric Brownian motion are bounded up to `T`. -/
-private lemma lintegral_sq_pathAssets_le (hW : IsPreBrownianReal W μ) (a b : ℝ) {s : ℝ≥0}
-    (hs : s ≤ T) : ∫⁻ ω, ‖pathAssets 1 a b W () s ω‖ₑ ^ 2 ∂μ
-      ≤ ENNReal.ofReal (Real.exp (|2 * a + b ^ 2| * T)) := by
-  have hlaw := hW.hasLaw_eval s
-  have hint : Integrable (fun ω ↦ Real.exp ((2 * b) * W s ω)) μ := by
-    refine Integrable.comp_aemeasurable (g := fun x ↦ Real.exp ((2 * b) * x)) ?_ hlaw.aemeasurable
-    rw [hlaw.map_eq]
-    exact integrable_exp_mul_gaussianReal _
-  have hmgf : ∫ ω, Real.exp ((2 * b) * W s ω) ∂μ
-      = Real.exp (0 * (2 * b) + (s : ℝ) * (2 * b) ^ 2 / 2) := mgf_gaussianReal hlaw (2 * b)
-  have h1 (ω : Ω) : ‖pathAssets 1 a b W () s ω‖ₑ ^ 2
-      = ENNReal.ofReal (Real.exp ((2 * a - b ^ 2) * s) * Real.exp ((2 * b) * W s ω)) := by
-    have h2 := pathAssets_nonneg W zero_le_one a b s ω
-    rw [Real.eNorm_of_nonneg h2, ← ENNReal.ofReal_pow h2]
-    simp only [pathAssets, one_mul]
-    rw [sq, ← Real.exp_add, ← Real.exp_add]
-    congr 2
-    ring
-  simp only [h1]
-  rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul _)
-    (ae_of_all _ fun _ ↦ by positivity), integral_const_mul, hmgf, ← Real.exp_add]
-  refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
-  calc (2 * a - b ^ 2) * s + (0 * (2 * b) + s * (2 * b) ^ 2 / 2)
-    _ = (2 * a + b ^ 2) * s := by ring
-    _ ≤ |2 * a + b ^ 2| * T := mul_le_mul (le_abs_self _) hs s.coe_nonneg (abs_nonneg _)
-
 /-- The maximum of a state-price density has a second moment. -/
 theorem lintegral_iSup_stateDensity_sq_ne_top (hW : IsPreBrownianReal W μ)
     (hWm : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (T : ℝ≥0) (m σ ρ : ℝ) :
@@ -413,24 +385,20 @@ theorem lintegral_iSup_stateDensity_sq_ne_top (hW : IsPreBrownianReal W μ)
   let θ := -((m - ρ) / σ)
   let H := stateDensity m σ ρ W
   have hH := hasItoDifferential_prices hW hWm hWc T 1 (-ρ) θ 0 0 0
-  have hHm : Measurable fun q : ℝ≥0 × Ω ↦ ‖H q.1 q.2‖ₑ :=
-    ((isStronglyPredictable_pathAssets (hW.isFilteredPreBrownian hWm).stronglyAdapted hWc 1 (-ρ)
-      θ).mono (natFiltration hWm).predictable_le_prod).measurable.eNorm
+  have hB := hW.isFilteredPreBrownian hWm
   have hE : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖H s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
-    rw [lintegral_lintegral_swap
-      (by exact ((hHm.pow_const 2).comp measurable_swap).aemeasurable)]
-    refine ne_top_of_le_ne_top (b := ∫⁻ _ in Ioc 0 T,
-      ENNReal.ofReal (Real.exp (|2 * -ρ + θ ^ 2| * T)) ∂timeMeasure) ?_
-      (setLIntegral_mono' measurableSet_Ioc fun s hs ↦ lintegral_sq_pathAssets_le hW _ _ hs.2)
-    rw [setLIntegral_const, timeMeasure_Ioc]
-    finiteness
+    have h := memLp_trimMeasureT_gbmValue hB hWc T 1 (-ρ) θ
+    have h2 := (memLp_two_iff_lintegral h.aestronglyMeasurable).1 h
+    rwa [lintegral_trimMeasureT ((isStronglyPredictable_gbmValue hB.stronglyAdapted hWc 1 (-ρ)
+      θ).eNorm.pow_const 2)] at h2
   have hcE (a : ℝ) : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖a * H s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
     simp only [eNorm_mul, mul_pow, lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top)]
     exact ENNReal.mul_ne_top (by finiteness) hE
   refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top (ENNReal.add_ne_top.2
     ⟨ENNReal.add_ne_top.2 ⟨?_, ?_⟩, ENNReal.sum_ne_top.2 fun j _ ↦ ?_⟩))
     (hH.lintegral_runningSup_sq_le fun _ ↦ hWc)
-  · exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (lintegral_sq_pathAssets_le hW _ _ le_rfl)
+  · have h := memLp_two_gbmValue hW 1 (-ρ) θ T
+    exact (memLp_two_iff_lintegral h.aestronglyMeasurable).1 h
   · refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.coe_ne_top (r := T)) (hcE (-ρ))) ?_
     rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     exact lintegral_mono fun ω ↦ sq_setLIntegral_timeMeasure_le

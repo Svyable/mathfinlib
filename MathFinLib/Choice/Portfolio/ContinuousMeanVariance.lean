@@ -5,15 +5,12 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Choice.Portfolio.StochasticDiscountFactor
 public import MathFinLib.Pricing.ContinuousSelfFinancing
-public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Analysis.LpMulIsometry
-public import MathFinLib.Probability.Brownian.BrownianExpMoment
-public import MathFinLib.Probability.Brownian.BrownianMartingale
-public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
-public import MathFinLib.Probability.Brownian.SDE.LinearEquation
+public import MathFinLib.Probability.Brownian.SDE.GeometricBrownianMotion
+public import MathFinLib.Probability.Martingales.SquareIntegrableDriftPath
 
 /-!
 # Mean-variance portfolio selection in continuous time
@@ -34,13 +31,16 @@ amount in the stock is square integrable over `Ω × (0, T]`. The wealth may bec
 control may depend on the whole past.
 
 The lower bound uses no control theory. The density `Z_T = exp(-θ B_T - θ² T / 2)` prices every such
-wealth, `E[Z_T X_T] = x e^{rT}`, so `x e^{rT} - E X_T` is the covariance of `Z_T` and `X_T`, and the
-Cauchy-Schwarz inequality with `Var Z_T = e^{θ² T} - 1` gives the bound. For the feedback strategy
-the distance `X_t - g e^{-r (T - t)}` is a geometric Brownian motion from `x - g e^{-rT}` with drift
-`r - θ²` and volatility `-θ`, which gives its mean and its variance.
+wealth, `E[Z_T X_T] = x e^{rT}`, so it prices the excess wealth `X_T - x e^{rT}` at zero. The bound
+is then the Hansen–Jagannathan inequality of the one-period theory
+(`Choice/Portfolio/StochasticDiscountFactor.lean`) for this discount factor, with
+`Var Z_T = e^{θ² T} - 1`. For the feedback strategy the distance `X_t - g e^{-r (T - t)}` is a
+geometric Brownian motion from `x - g e^{-rT}` with drift `r - θ²` and volatility `-θ`, which gives
+its mean and its variance.
 
 The target mean `z` is any real number. Chiu and Zhou ask for `z ≥ x e^{rT}`, the efficient part;
-the formula for the least variance does not need it.
+the formula for the least variance does not need it. The statement follows their Theorem 3.1; the
+article of Zhou and Li is cited for the result, and its text was not consulted.
 
 ## Main definitions
 
@@ -103,126 +103,7 @@ structure IsSquareIntegrableStrategy (hB : IsFilteredPreBrownian B ℱ μ) (S₀
   lintegral_sq_lt_top : ∫⁻ ω, ∫⁻ s in Ioc 0 T,
     ENNReal.ofReal ((Δ s ω * gbmValue S₀ m σ s (B s ω)) ^ 2) ∂timeMeasure ∂μ < ∞
 
-/-! ### Geometric Brownian motion -/
-
-private theorem hasItoDifferential_gbm (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (S₀ m σ : ℝ) (T : ℝ≥0) :
-    HasItoDifferential (.singleton hB) T (fun t ω ↦ gbmValue S₀ m σ t (B t ω))
-      (fun s ω ↦ m * gbmValue S₀ m σ s (B s ω)) fun _ s ω ↦ σ * gbmValue S₀ m σ s (B s ω) := by
-  have h := (isScalarSDESolution_geometric (.singleton hB) (fun _ ↦ hBc)
-    (measurable_const (a := S₀)) m (fun _ ↦ σ) T).hasItoDifferential (fun _ ↦ hBc)
-    (measurable_snd.const_mul m)
-  have e (t : ℝ≥0) (ω : Ω) : S₀ * Real.exp ((m - 1 / 2 * ∑ _j : Unit, σ ^ 2) * t
-      + ∑ _j : Unit, σ * B t ω) = gbmValue S₀ m σ t (B t ω) := by
-    rw [gbmValue, Fintype.sum_unique, Fintype.sum_unique, one_div, inv_mul_eq_div]
-  simpa only [e] using h
-
-omit [IsProbabilityMeasure μ] in
-private theorem isStronglyPredictable_gbm (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (S₀ m σ : ℝ) :
-    IsStronglyPredictable ℱ fun t ω ↦ gbmValue S₀ m σ t (B t ω) := by
-  refine isStronglyPredictable_comp (f := fun s x ↦ gbmValue S₀ m σ s x) ?_ hB.stronglyAdapted hBc
-  unfold gbmValue
-  fun_prop
-
-/-- The value at a fixed time of a geometric Brownian motion, driven by a Brownian motion of the
-filtration, is square integrable, with this mean, second moment and variance. -/
-private theorem moments_gbm (hB : IsFilteredPreBrownian B ℱ μ) (S₀ m σ : ℝ) (t : ℝ≥0) :
-    MemLp (fun ω ↦ gbmValue S₀ m σ t (B t ω)) 2 μ ∧
-      ∫ ω, gbmValue S₀ m σ t (B t ω) ∂μ = S₀ * Real.exp (m * t) ∧
-      ∫ ω, gbmValue S₀ m σ t (B t ω) ^ 2 ∂μ = S₀ ^ 2 * Real.exp ((2 * m + σ ^ 2) * t) ∧
-      Var[fun ω ↦ gbmValue S₀ m σ t (B t ω); μ]
-        = S₀ ^ 2 * Real.exp (2 * m * t) * (Real.exp (σ ^ 2 * t) - 1) := by
-  have hB' := hB.toIsPreBrownianReal
-  have h1 (ω : Ω) : gbmValue S₀ m σ t (B t ω)
-      = S₀ * Real.exp ((m - σ ^ 2 / 2) * t) * Real.exp (σ * B t ω) := by
-    rw [gbmValue, Real.exp_add, mul_assoc]
-  have h2 (ω : Ω) : gbmValue S₀ m σ t (B t ω) ^ 2
-      = S₀ ^ 2 * Real.exp ((2 * m - σ ^ 2) * t) * Real.exp (2 * σ * B t ω) := by
-    rw [gbmValue, mul_pow, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add]
-    congr 2
-    push_cast
-    ring
-  have hL : MemLp (fun ω ↦ gbmValue S₀ m σ t (B t ω)) 2 μ := by
-    refine (memLp_two_iff_integrable_sq ?_).2 ?_
-    · simp only [h1]
-      exact ((integrable_exp_mul_eval hB' t σ).const_mul _).aestronglyMeasurable
-    · simp only [h2]
-      exact (integrable_exp_mul_eval hB' t (2 * σ)).const_mul _
-  have hm : ∫ ω, gbmValue S₀ m σ t (B t ω) ∂μ = S₀ * Real.exp (m * t) := by
-    simp only [h1]
-    rw [integral_const_mul, integral_exp_mul_eval hB', mul_assoc, ← Real.exp_add]
-    congr 2
-    ring
-  have hs : ∫ ω, gbmValue S₀ m σ t (B t ω) ^ 2 ∂μ
-      = S₀ ^ 2 * Real.exp ((2 * m + σ ^ 2) * t) := by
-    simp only [h2]
-    rw [integral_const_mul, integral_exp_mul_eval hB', mul_assoc, ← Real.exp_add]
-    congr 2
-    ring
-  refine ⟨hL, hm, hs, ?_⟩
-  rw [variance_eq_sub hL]
-  simp only [Pi.pow_apply]
-  rw [hs, hm, mul_pow, ← Real.exp_nat_mul, mul_assoc, mul_sub, ← Real.exp_add]
-  push_cast
-  ring_nf
-
-/-- For a Brownian motion with continuous paths, geometric Brownian motion is square integrable over
-`(0, T] × Ω`. -/
-private theorem memLp_gbm (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (S₀ m σ : ℝ) (T : ℝ≥0) :
-    MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ gbmValue S₀ m σ s (B s ω)) 2
-      (trimMeasureT (μ := μ) T ℱ) := by
-  refine memLp_trimMeasureT_of_integral_sq_le (isStronglyPredictable_gbm hB hBc S₀ m σ)
-    (C := S₀ ^ 2 * Real.exp (|2 * m + σ ^ 2| * T)) fun s hs ↦
-      ⟨(moments_gbm hB S₀ m σ s).1.integrable_sq, ?_⟩
-  rw [(moments_gbm hB S₀ m σ s).2.2.1]
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (sq_nonneg _)
-  exact (mul_le_mul_of_nonneg_right (le_abs_self _) s.2).trans
-    (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs.2) (abs_nonneg _))
-
 /-! ### The price of a terminal wealth -/
-
-/-- The integral over `(0, T]` of a predictable process that is square integrable over
-`(0, T] × Ω` is square integrable. -/
-private theorem memLp_driftPath {f : ℝ≥0 → Ω → ℝ} (hf : IsStronglyPredictable ℱ f)
-    (hf2 : MemLp (Function.uncurry f) 2 ((timeMeasureT T).prod μ)) :
-    MemLp (driftPath f T) 2 μ := by
-  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 T)) :=
-    inferInstanceAs (IsFiniteMeasure (timeMeasureT T))
-  have hm : StronglyMeasurable (Function.uncurry f) := hf.mono ℱ.predictable_le_prod
-  have hP : AEStronglyMeasurable (driftPath f T) μ :=
-    (hm.comp_measurable measurable_swap).integral_prod_right'.aestronglyMeasurable
-  refine (memLp_two_iff_integrable_sq hP).2 (Integrable.mono'
-    (hf2.integrable_sq.integral_prod_right.const_mul (timeMeasureT T univ).toReal) (hP.pow 2) ?_)
-  filter_upwards [hf2.integrable_sq.prod_left_ae] with ω h
-  rw [Real.norm_of_nonneg (sq_nonneg _)]
-  exact sq_integral_le_measureReal_mul ((memLp_two_iff_integrable_sq
-    (hm.comp_measurable measurable_prodMk_right).aestronglyMeasurable).2 h)
-
-/-- For a martingale `Z` with `Z_T` square integrable and a predictable process `f` that is square
-integrable over `(0, T] × Ω`, with `Z f` integrable there, `E[Z_T ∫₀ᵀ f dt] = E ∫₀ᵀ Z f dt`. -/
-private theorem integral_terminal_mul_eq {Z f : ℝ≥0 → Ω → ℝ} (hZ : Martingale Z ℱ μ)
-    (hZ2 : MemLp (Z T) 2 μ) (hf : IsStronglyPredictable ℱ f)
-    (hf2 : MemLp (Function.uncurry f) 2 ((timeMeasureT T).prod μ))
-    (hZf : Integrable (fun p : ℝ≥0 × Ω ↦ Z p.1 p.2 * f p.1 p.2) ((timeMeasureT T).prod μ)) :
-    ∫ ω, Z T ω * driftPath f T ω ∂μ
-      = ∫ p, Z p.1 p.2 * f p.1 p.2 ∂((timeMeasureT T).prod μ) := by
-  have hi : Integrable (fun p : ℝ≥0 × Ω ↦ Z T p.2 * f p.1 p.2) ((timeMeasureT T).prod μ) :=
-    (hZ2.comp_snd (timeMeasureT T)).integrable_mul hf2
-  have h1 : ∫ ω, Z T ω * driftPath f T ω ∂μ
-      = ∫ p, Z T p.2 * f p.1 p.2 ∂((timeMeasureT T).prod μ) := by
-    rw [integral_prod_symm _ hi]
-    exact integral_congr_ae (ae_of_all _ fun ω ↦ (integral_const_mul _ _).symm)
-  rw [h1, integral_prod _ hi, integral_prod _ hZf]
-  refine integral_congr_ae ?_
-  filter_upwards [hi.prod_right_ae, ae_restrict_mem measurableSet_Ioc] with s h2 hs
-  have hfs : StronglyMeasurable[ℱ s] (f s) := hf.isStronglyProgressive.stronglyAdapted s
-  rw [← integral_condExp (ℱ.le s)]
-  refine integral_congr_ae ?_
-  filter_upwards [condExp_mul_of_stronglyMeasurable_right hfs h2 (hZ.integrable T),
-    hZ.condExp_ae_eq hs.2] with ω h3 h4
-  exact h3.trans (by rw [Pi.mul_apply, h4])
 
 /-- **The price of a terminal wealth.** Let the Brownian motion have continuous paths, let `a` be
 predictable, and let `dX = (r X + a (m - r)) dt + σ a dB`, `X_0 = x`, with
@@ -263,12 +144,13 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
     exact hφν.eLpNorm_lt_top
   -- the density `Z`, `dZ = -θ Z dB`
   let Z (t : ℝ≥0) (ω : Ω) : ℝ := gbmValue 1 0 (-θ) t (B t ω)
-  have hZp : IsStronglyPredictable ℱ Z := isStronglyPredictable_gbm hB hBc 1 0 (-θ)
+  have hZp : IsStronglyPredictable ℱ Z :=
+    isStronglyPredictable_gbmValue hB.stronglyAdapted hBc 1 0 (-θ)
   have hZt : MemLp (Function.uncurry fun s ω ↦ -θ * Z s ω) 2 (trimMeasureT (μ := μ) T ℱ) :=
-    (memLp_gbm hB hBc 1 0 (-θ) T).const_mul (-θ)
+    (memLp_trimMeasureT_gbmValue hB hBc T 1 0 (-θ)).const_mul (-θ)
   have hZν : MemLp (fun p : ℝ≥0 × Ω ↦ -θ * Z p.1 p.2) 2 ν :=
     memLp_of_memLp_trim ℱ.predictable_le_prod hZt
-  have hZ2 : MemLp (Z T) 2 μ := (moments_gbm hB 1 0 (-θ) T).1
+  have hZ2 : MemLp (Z T) 2 μ := memLp_two_gbmValue hB.toIsPreBrownianReal 1 0 (-θ) T
   have hZm : Martingale Z ℱ μ := by
     have h := hB.waldExponential_isMartingale (-θ)
     have e : (fun (t : ℝ≥0) ω ↦ Real.exp (-θ * B t ω - (-θ) ^ 2 * t / 2)) = Z := by
@@ -281,7 +163,7 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
     filter_upwards [hB.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h
     simp [Z, gbmValue, h]
   have hZI : Z T =ᵐ[μ] fun ω ↦ 1 + itoIntegralCLM hB T (hZt.toLp _) ω := by
-    have hd := (hasItoDifferential_gbm hB hBc 1 0 (-θ) T).nullAugmentation hBc'
+    have hd := (hasItoDifferential_gbmValue hB hBc T 1 0 (-θ)).nullAugmentation hBc'
     simp only [zero_mul] at hd
     have h := hd.ae_eq_add_itoProcessCLM hB hBc
       (((hZp.isStronglyProgressive.stronglyAdapted 0)).measurable) hZt le_rfl
@@ -335,7 +217,7 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
   set IZ := itoIntegralCLM hB T (hZt.toLp _) with hIZ
   set Iφ := itoIntegralCLM hB T (hφt.toLp _) with hIφ
   let P : Ω → ℝ := driftPath (fun s ω ↦ θ * φ s ω) T
-  have hP : MemLp P 2 μ := memLp_driftPath (hφ.const_mul θ) (hφν.const_mul θ)
+  have hP : MemLp P 2 μ := memLp_two_driftPath (hφ.const_mul θ) (hφν.const_mul θ)
   have hD2 : MemLp (D T) 2 μ :=
     (((memLp_const x).add (Lp.memLp Iφ)).add hP).ae_eq hDI.symm
   have hcross : ∫ ω, IZ ω * Iφ ω ∂μ = ∫ p, -θ * Z p.1 p.2 * φ p.1 p.2 ∂ν := by
@@ -368,7 +250,7 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
       exact integral_congr_ae (ae_of_all _ fun p ↦ by ring)
     rw [e1, integral_add j3 i2, integral_add j2 i1, integral_add j1 (i3.const_mul x),
       integral_add (integrable_const x) i4, integral_const_mul, hcross,
-      integral_terminal_mul_eq (f := fun s ω ↦ θ * φ s ω) hZm hZ2 (hφ.const_mul θ)
+      hZm.integral_mul_driftPath (f := fun s ω ↦ θ * φ s ω) hZ2 (hφ.const_mul θ)
         (hφν.const_mul θ) ?_, hZφ, hIZ, hIφ,
       integral_itoIntegralCLM, integral_itoIntegralCLM]
     · simp
@@ -403,7 +285,7 @@ private theorem isSelfFinancingPortfolio_iff_wealth (hB : IsFilteredPreBrownian 
     (b := ![fun s ω ↦ m * gbmValue S₀ m σ s (B s ω), fun s _ ↦ r * Real.exp (r * s)])
     (σ := ![fun _ s ω ↦ σ * gbmValue S₀ m σ s (B s ω), fun _ _ _ ↦ 0]) fun i ↦ by
       fin_cases i
-      exacts [hasItoDifferential_gbm hB hBc S₀ m σ T,
+      exacts [hasItoDifferential_gbmValue hB hBc T S₀ m σ,
         HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBc) T r]]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero]
   have e1 (s : ℝ≥0) (ω : Ω) : Δ s ω * (m * gbmValue S₀ m σ s (B s ω))
@@ -427,7 +309,8 @@ theorem IsSquareIntegrableStrategy.integral_density_mul_wealth
         = x * Real.exp (r * T) :=
   integral_density_mul hB hBc (mul_div_cancel₀ _ hσ)
     ((isSelfFinancingPortfolio_iff_wealth hB hBc).1 h.selfFinancing).2 h.initial
-    ((h.selfFinancing.predictable 0).mul (isStronglyPredictable_gbm hB hBc S₀ m σ))
+    ((h.selfFinancing.predictable 0).mul
+      (isStronglyPredictable_gbmValue hB.stronglyAdapted hBc S₀ m σ))
     h.lintegral_sq_lt_top
 
 /-- **The lower bound for the variance.** Let the Brownian motion have continuous paths and
@@ -440,11 +323,19 @@ theorem IsSquareIntegrableStrategy.sq_sub_le_mul_variance
     (∫ ω, wealth S₀ m r σ B Δ ψ T ω ∂μ - x * Real.exp (r * T)) ^ 2
       ≤ (Real.exp (((m - r) / σ) ^ 2 * T) - 1) * Var[wealth S₀ m r σ B Δ ψ T; μ] := by
   obtain ⟨hX, hZX⟩ := h.integral_density_mul_wealth hBc hσ
-  obtain ⟨hZ, hZ1, -, hZv⟩ := moments_gbm hB 1 0 (-((m - r) / σ)) T
-  have hcs := covariance_sq_le_variance_mul hZ hX
-  rw [covariance_eq_sub hZ hX, hZv, hZ1] at hcs
-  simp only [Pi.mul_apply, hZX, mul_zero, zero_mul, Real.exp_zero, one_pow, one_mul, neg_sq] at hcs
-  rwa [sub_sq_comm] at hcs
+  have hB' := hB.toIsPreBrownianReal
+  have hZ := memLp_two_gbmValue hB' 1 0 (-((m - r) / σ)) T
+  have hZ1 : ∫ ω, gbmValue 1 0 (-((m - r) / σ)) T (B T ω) ∂μ = 1 := by
+    simp [integral_gbmValue hB']
+  have hprice : ∫ ω, gbmValue 1 0 (-((m - r) / σ)) T (B T ω)
+      * (wealth S₀ m r σ B Δ ψ T ω - x * Real.exp (r * T)) ∂μ = 0 := by
+    simp only [mul_sub]
+    rw [integral_sub (hZ.integrable_mul hX) ((hZ.integrable one_le_two).mul_const _), hZX,
+      integral_mul_const, hZ1, one_mul, sub_self]
+  have h := hansenJagannathan_sq hZ (hX.sub (memLp_const (x * Real.exp (r * T)))) hprice
+  rw [hZ1, one_mul, integral_sub (hX.integrable one_le_two) (integrable_const _),
+    variance_sub_const hX.aestronglyMeasurable, variance_gbmValue hB'] at h
+  simpa using h
 
 /-- **The feedback strategy of Zhou and Li.** Let `θ = (m - r) / σ ≠ 0` and
 `g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`, with `S₀ ≠ 0`, `σ ≠ 0` and `T > 0`, and let the
@@ -484,16 +375,20 @@ theorem exists_feedback_strategy (hB : IsFilteredPreBrownian B ℱ μ)
     change Δ t ω * S t ω + _ = _
     rw [hΔ, hψ]
     ring
-  have hYp : IsStronglyPredictable ℱ Y := isStronglyPredictable_gbm hB hBc _ _ _
-  have hSp : IsStronglyPredictable ℱ S := isStronglyPredictable_gbm hB hBc _ _ _
-  have hYd := hasItoDifferential_gbm hB hBc (x - c) (r - θ ^ 2) (-θ) T
+  have hYp : IsStronglyPredictable ℱ Y :=
+    isStronglyPredictable_gbmValue hB.stronglyAdapted hBc _ _ _
+  have hSp : IsStronglyPredictable ℱ S :=
+    isStronglyPredictable_gbmValue hB.stronglyAdapted hBc _ _ _
+  have hYd := hasItoDifferential_gbmValue hB hBc T (x - c) (r - θ ^ 2) (-θ)
   have hNd := HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBc) T r
   have hWT : wealth S₀ m r σ B Δ ψ T = fun ω ↦ Y T ω + g := by
     funext ω
     rw [hW, mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one]
   have hE : 0 < Real.exp (θ ^ 2 * T) - 1 :=
     sub_pos.2 (Real.one_lt_exp_iff.2 (mul_pos (sq_pos_of_ne_zero hθ) hT))
-  obtain ⟨hY2, hYm, -, hYv⟩ := moments_gbm hB (x - c) (r - θ ^ 2) (-θ) T
+  have hY2 := memLp_two_gbmValue hB.toIsPreBrownianReal (x - c) (r - θ ^ 2) (-θ) T
+  have hYm := integral_gbmValue hB.toIsPreBrownianReal (x - c) (r - θ ^ 2) (-θ) T
+  have hYv := variance_gbmValue hB.toIsPreBrownianReal (x - c) (r - θ ^ 2) (-θ) T
   refine ⟨Δ, ψ, ⟨?_, ?_, ?_⟩, fun t ω ↦ ?_, ?_, ?_⟩
   · refine (isSelfFinancingPortfolio_iff_wealth hB hBc).2 ⟨fun i ↦ ?_, ?_⟩
     · fin_cases i
@@ -516,7 +411,7 @@ theorem exists_feedback_strategy (hB : IsFilteredPreBrownian B ℱ μ)
   · filter_upwards [hB.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h
     rw [hW]
     simp [Y, gbmValue, h]
-  · have h1 := (memLp_gbm hB hBc (x - c) (r - θ ^ 2) (-θ) T).const_mul (-(θ / σ))
+  · have h1 := (memLp_trimMeasureT_gbmValue hB hBc T (x - c) (r - θ ^ 2) (-θ)).const_mul (-(θ / σ))
     have h2 := ((memLp_two_iff_integrable_sq h1.aestronglyMeasurable).1 h1).lintegral_lt_top
     rw [lintegral_trimMeasureT ((hYp.const_mul _).measurable.pow_const 2).ennreal_ofReal] at h2
     change ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal ((Δ s ω * S s ω) ^ 2) ∂timeMeasure ∂μ < ∞

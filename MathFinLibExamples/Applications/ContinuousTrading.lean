@@ -164,10 +164,11 @@ theorem twoCalls_stockHolding :
           + itoIntegralAgainstCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 v η ω) →
       ⇑η =ᵐ[β] fun z ↦ 2 * callShares z.1 z.2 := by
   intro v β η hη
-  obtain ⟨δ, ⟨hgain, hdelta⟩, _⟩ := europeanCall_hedge_in_stock_eq_delta
+  obtain ⟨⟨δ, hgain, _⟩, hall⟩ := europeanCall_hedge_in_stock_eq_delta
     (T := 1) (S_0 := 100) (K := 100) (r := 0.05) (σ := 0.2)
     ⟨hBrownian, measurable_brownian⟩ continuous_brownian
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hdelta := hall δ hgain
   let I := itoIntegralAgainstCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 v
   have hI : I η = I ((2 : ℝ) • δ) := by
     rw [map_smul]

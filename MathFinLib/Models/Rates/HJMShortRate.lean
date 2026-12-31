@@ -60,7 +60,8 @@ One Brownian motion with continuous paths drives the curve, and the measure is t
   `hoLee_integratedRate_ae_eq_bondRate`: the HJM model and the short-rate model of Ho and Lee.
 * `hoLee_hasMaturityDeriv`, `hoLee_hasItoDifferential_shortRate`: the Ho–Lee coefficients, and the
   Ho–Lee short rate for any continuous initial curve that is absolutely continuous on `[0,H]`.
-* `expVol_exists_hasMaturityDeriv`: the volatility `σ e^{-κ(u-s)}`.
+* `tenorVol_exists_hasMaturityDeriv`, `expVol_exists_hasMaturityDeriv`: the volatilities `g(u-s)`
+  and `σ e^{-κ(u-s)}`.
 
 ## References
 
@@ -92,8 +93,8 @@ open ItoIntegralL2 StochasticFubini
 namespace HJMModel
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}
-  (M : HJMModel μ hB hBm H)
+  {B : ℝ≥0 → Ω → ℝ} {hB : IsMeasurablePathPreBrownian B μ} {H : ℝ≥0}
+  (M : HJMModel μ hB H)
 
 /-- **The initial curve, the drift and the volatility are differentiable in the maturity, with
 integrable derivatives** `f₀' = ∂_T f(0,·)`, `α' = ∂_T α`, `σ' = ∂_T σ`. Differentiability is used
@@ -101,7 +102,7 @@ in its integrated form, so the coefficients are absolutely continuous in the mat
 derivative of the volatility enters through the classes `φ u` of `s ↦ 𝟙_{s < u} σ'(s,u)` in
 `L²(dt ⊗ μ)`, whose norms are integrable over the maturities `u ∈ (0,H]`. -/
 structure HasMaturityDeriv (f₀' : ℝ≥0 → Ω → ℝ) (α' σ' : ℝ≥0 → ℝ≥0 → Ω → ℝ)
-    (φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))) : Prop where
+    (φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hB.measurable))) : Prop where
   measurable_initial : Measurable fun q : ℝ≥0 × Ω ↦ f₀' q.1 q.2
   measurable_drift : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ α' q.1 q.2.1 q.2.2
   /-- `f(0,T) = f(0,0) + ∫₀ᵀ f₀'(u) du`. -/
@@ -114,14 +115,15 @@ structure HasMaturityDeriv (f₀' : ℝ≥0 → Ω → ℝ) (α' σ' : ℝ≥0 �
   integrable_drift : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ α' p.1 p.2 ω)
     (Ioc 0 H ×ˢ Ioc 0 H) (timeMeasure.prod timeMeasure)
   /-- `σ(s,T) = σ(s,s) + ∫_s^T σ'(s,u) du`. -/
-  vol_eq : ∀ T ≤ H, ∀ᵐ p ∂trimMeasureT (μ := μ) H (natFiltration hBm), p.1 ≤ T →
+  vol_eq : ∀ T ≤ H, ∀ᵐ p ∂trimMeasureT (μ := μ) H (natFiltration hB.measurable), p.1 ≤ T →
     M.vol p.1 T p.2 = M.vol p.1 p.1 p.2 + ∫ u in Ioc p.1 T, σ' p.1 u p.2 ∂timeMeasure
   /-- `φ u` is the class of `s ↦ 𝟙_{s < u} σ'(s,u)`. -/
-  volDeriv_ae : ∀ᵐ u ∂timeMeasureT H, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBm)]
+  volDeriv_ae : ∀ᵐ u ∂timeMeasureT H, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) H (natFiltration
+      hB.measurable)]
     fun p ↦ (Ioi p.1).indicator (fun w ↦ σ' p.1 w p.2) u
   jointIntegrable_volDeriv : JointIntegrable
     (fun u (p : ℝ≥0 × Ω) ↦ (Ioi p.1).indicator (fun w ↦ σ' p.1 w p.2) u) (timeMeasureT H)
-    (trimMeasureT (μ := μ) H (natFiltration hBm))
+    (trimMeasureT (μ := μ) H (natFiltration hB.measurable))
   integrable_volDeriv : Integrable φ (timeMeasureT H)
 
 /-- **`D u` is the maturity derivative `∂_T f(τ u, T)` at `T = u`**, for almost every maturity
@@ -133,12 +135,12 @@ in a version that is jointly measurable in `(u,ω)`. With `τ u = min u t` it is
 curve at time `t`, for maturities `u ≥ t` (`fwd_eq_add_integral`), and with `τ u = u` it is the
 derivative on the diagonal, `∂_T f(u,u)`. This reading supposes that `f₀'`, `α'` and `φ` are the
 derivatives of the coefficients of the model (`HasMaturityDeriv`). -/
-def IsFwdDeriv (_M : HJMModel μ hB hBm H) (f₀' : ℝ≥0 → Ω → ℝ) (α' : ℝ≥0 → ℝ≥0 → Ω → ℝ)
-    (φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))) (τ : ℝ≥0 → ℝ≥0)
+def IsFwdDeriv (_M : HJMModel μ hB H) (f₀' : ℝ≥0 → Ω → ℝ) (α' : ℝ≥0 → ℝ≥0 → Ω → ℝ)
+    (φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hB.measurable))) (τ : ℝ≥0 → ℝ≥0)
     (D : ℝ≥0 → Ω → ℝ) : Prop :=
   (Measurable fun q : ℝ≥0 × Ω ↦ D q.1 q.2) ∧ ∀ᵐ u ∂timeMeasureT H, D u =ᵐ[μ] fun ω ↦
     f₀' u ω + ∫ s in Ioc 0 (τ u), α' s u ω ∂timeMeasure
-      + itoProcessCLM (hB.isFilteredPreBrownian hBm) H (τ u) (φ u) ω
+      + itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H (τ u) (φ u) ω
 
 /-- The integral over `(0,T]` of a function switched on after `s` is the integral over `(s,T]`. -/
 private lemma integral_indicator_Ioi (g : ℝ≥0 → ℝ) (s T : ℝ≥0) :
@@ -163,18 +165,18 @@ private lemma measurable_driftIntegral {α' : ℝ≥0 → ℝ≥0 → Ω → ℝ
 namespace HasMaturityDeriv
 
 variable {M} {f₀' : ℝ≥0 → Ω → ℝ} {α' σ' : ℝ≥0 → ℝ≥0 → Ω → ℝ}
-  {φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBm))} {D : ℝ≥0 → Ω → ℝ}
+  {φ : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hB.measurable))} {D : ℝ≥0 → Ω → ℝ}
   (h : M.HasMaturityDeriv f₀' α' σ' φ)
 include h
 
 /-- The class `φ u` vanishes after `u`, so its Itô integral stops there. -/
 private lemma itoProcessCLM_min {t : ℝ≥0} (ht : t ≤ H) :
-    ∀ᵐ u ∂timeMeasureT H, itoProcessCLM (hB.isFilteredPreBrownian hBm) H (min u t) (φ u)
-      = itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (φ u) := by
+    ∀ᵐ u ∂timeMeasureT H, itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H (min u t) (φ u)
+      = itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (φ u) := by
   filter_upwards [h.volDeriv_ae] with u hu
   rcases le_total t u with htu | hut
   · rw [min_eq_right htu]
-  have h0 : ∀ᵐ p ∂trimMeasureT (μ := μ) H (natFiltration hBm), u < p.1 → φ u p = 0 := by
+  have h0 : ∀ᵐ p ∂trimMeasureT (μ := μ) H (natFiltration hB.measurable), u < p.1 → φ u p = 0 := by
     filter_upwards [hu] with p hp hup
     rw [hp, indicator_of_notMem (notMem_Ioi.2 hup.le)]
   rw [min_eq_left hut,
@@ -193,11 +195,11 @@ theorem integrableOn_drift_diag :
 
 /-- The volatility on the diagonal is square integrable. -/
 theorem memLp_vol_diag : MemLp (Function.uncurry fun s ω ↦ M.vol s s ω) 2
-    (trimMeasureT (μ := μ) H (natFiltration hBm)) := by
+    (trimMeasureT (μ := μ) H (natFiltration hB.measurable)) := by
   refine (Lp.memLp (M.volLp H - ∫ u, φ u ∂timeMeasureT H)).ae_eq ?_
   filter_upwards [Lp.coeFn_sub (M.volLp H) (∫ u, φ u ∂timeMeasureT H), M.volLp_ae H,
     coeFn_integral_ae_eq φ h.integrable_volDeriv _ h.jointIntegrable_volDeriv h.volDeriv_ae,
-    h.vol_eq H le_rfl, ae_fst_mem_Ioc_trimMeasureT (μ := μ) H (natFiltration hBm)]
+    h.vol_eq H le_rfl, ae_fst_mem_Ioc_trimMeasureT (μ := μ) H (natFiltration hB.measurable)]
     with p h1 h2 h3 h4 h5
   rw [h1, Pi.sub_apply, h2, h3, h4 h5.2, timeMeasureT, integral_indicator_Ioi,
     add_sub_cancel_right]
@@ -206,16 +208,17 @@ theorem memLp_vol_diag : MemLp (Function.uncurry fun s ω ↦ M.vol s s ω) 2
 /-- The Itô integral up to `t` of the volatility of maturity `T ≥ t` is that of the volatility on
 the diagonal and the integral over the maturities of those of `σ'`. -/
 private lemma itoProcessCLM_volLp {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) :
-    itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (M.volLp T)
-      = itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (h.memLp_vol_diag.toLp _)
-        + ∫ u in Ioc 0 T, itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (φ u) ∂timeMeasure := by
+    itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (M.volLp T)
+      = itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (h.memLp_vol_diag.toLp _)
+        + ∫ u in Ioc 0 T, itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (φ u)
+            ∂timeMeasure := by
   have hle : timeMeasure.restrict (Ioc 0 T) ≤ timeMeasureT H :=
     Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hT)
   have hφ : Integrable φ (timeMeasure.restrict (Ioc 0 T)) := h.integrable_volDeriv.mono_measure hle
   have hj : JointIntegrable
       (fun u (p : ℝ≥0 × Ω) ↦ (Ioi p.1).indicator (fun w ↦ σ' p.1 w p.2) u)
-      (timeMeasure.restrict (Ioc 0 T)) (trimMeasureT (μ := μ) H (natFiltration hBm)) := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+      (timeMeasure.restrict (Ioc 0 T)) (trimMeasureT (μ := μ) H (natFiltration hB.measurable)) := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
     exact Integrable.mono_measure h.jointIntegrable_volDeriv (Measure.prod_mono hle le_rfl)
   rw [ContinuousLinearMap.integral_comp_comm _ hφ, ← map_add, ← sub_eq_zero, ← map_sub]
   refine itoProcessCLM_eq_zero_of_vanishes_before _ H t (ht.trans hT) _ ?_
@@ -238,12 +241,12 @@ private lemma fwd_eq_of_deriv {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H)
     (hDm : Measurable fun q : ℝ≥0 × Ω ↦ D q.1 q.2)
     (hD : ∀ᵐ u ∂timeMeasure.restrict (Ioc 0 T), D u =ᵐ[μ] fun ω ↦
       f₀' u ω + ∫ s in Ioc 0 (min u t), α' s u ω ∂timeMeasure
-        + itoProcessCLM (hB.isFilteredPreBrownian hBm) H (min u t) (φ u) ω) :
+        + itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H (min u t) (φ u) ω) :
     ∀ᵐ ω ∂μ, IntegrableOn (fun u ↦ D u ω) (Ioc 0 T) timeMeasure ∧
       M.fwd t T ω = M.fwd 0 0 ω + ∫ s in Ioc 0 t, M.drift s s ω ∂timeMeasure
-        + itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (h.memLp_vol_diag.toLp _) ω
+        + itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (h.memLp_vol_diag.toLp _) ω
         + ∫ u in Ioc 0 T, D u ω ∂timeMeasure := by
-  set I := itoProcessCLM (hB.isFilteredPreBrownian hBm) H t with hI
+  set I := itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t with hI
   have hle : timeMeasure.restrict (Ioc 0 T) ≤ timeMeasureT H :=
     Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hT)
   have hφ : Integrable φ (timeMeasure.restrict (Ioc 0 T)) := h.integrable_volDeriv.mono_measure hle
@@ -290,8 +293,8 @@ for `t ≤ H`. -/
 theorem exists_isFwdDeriv_min {t : ℝ≥0} (ht : t ≤ H) :
     ∃ D, M.IsFwdDeriv f₀' α' φ (fun u ↦ min u t) D := by
   obtain ⟨f, hf, hfe⟩ := Lp.exists_jointVersion_ae (μ := μ) (ν := timeMeasureT H)
-    (F := fun u ↦ itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (φ u))
-    ((itoProcessCLM (hB.isFilteredPreBrownian hBm) H t).integrable_comp
+    (F := fun u ↦ itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (φ u))
+    ((itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t).integrable_comp
       h.integrable_volDeriv).aestronglyMeasurable
   refine ⟨fun u ω ↦ f₀' u ω + ∫ s in Ioc 0 (min u t), α' s u ω ∂timeMeasure + f (u, ω),
     (h.measurable_initial.add (measurable_driftIntegral h.measurable_drift t)).add hf.measurable,
@@ -332,13 +335,14 @@ paths are continuous. The path of the short rate is assumed continuous, since th
 theorem hasItoDifferential_shortRate (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H)) :
-    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H M.shortRate
+    HasItoDifferential (isBrownianFamily_natFiltration hB).nullAugmentation H M.shortRate
       (fun t ω ↦ D t ω + M.drift t t ω) fun _ t ω ↦ M.vol t t ω := by
   have hkey {t : ℝ≥0} (ht : t ≤ H) := h.fwd_eq_of_deriv (D := D) le_rfl ht hD.1 (by
     filter_upwards [ae_mono (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)) hD.2,
       ae_restrict_mem measurableSet_Ioc] with u h1 h2
     simpa only [min_eq_left h2.2] using h1)
-  refine .of_forall_ae_eq (hB.isFilteredPreBrownian hBm) hBc (fun t ↦ M.fwd_adapted t t) ?_
+  refine .of_forall_ae_eq (hB.isFilteredPreBrownian hB.measurable) hBc (fun t ↦ M.fwd_adapted t t)
+      ?_
     h.memLp_vol_diag hr fun t ht ↦ ?_
   · filter_upwards [hkey le_rfl, h.integrableOn_drift_diag] with ω h1 h2 using h1.1.add h2
   · filter_upwards [hkey ht, h.integrableOn_drift_diag] with ω h1 h2
@@ -354,7 +358,7 @@ theorem hasItoDifferential_shortRate_of_drift_eq (hD : M.IsFwdDeriv f₀' α' φ
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H))
     (hα : ∀ᵐ ω ∂μ, ∀ s u, s < H → s ≤ u → u ≤ H →
       M.drift s u ω = M.vol s u ω * M.starVol s u ω) :
-    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H M.shortRate D
+    HasItoDifferential (isBrownianFamily_natFiltration hB).nullAugmentation H M.shortRate D
       fun _ t ω ↦ M.vol t t ω := by
   refine (h.hasItoDifferential_shortRate hD hBc hr).congr (ae_of_all _ fun _ _ _ ↦ rfl) ?_
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
@@ -400,13 +404,14 @@ theorem exists_hasMaturityDeriv_of_det {f₀ f₀' : ℝ≥0 → ℝ} {α α' σ
     filter_upwards [(hk u).coeFn_toLp, ae_restrict_mem measurableSet_Ioc] with s h1 h2
     rw [h1]
     exact hkb u (hC (s, u) ⟨⟨zero_le, h2.2⟩, ⟨zero_le, hu.2⟩⟩)
-  let E := WienerIntegralIto.timeEmbed (μ := μ) H (natFiltration hBm)
-  have hE (u : ℝ≥0) : ⇑(E ((hk u).toLp (k u))) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBm)]
+  let E := WienerIntegralIto.timeEmbed (μ := μ) H (natFiltration hB.measurable)
+  have hE (u : ℝ≥0) : ⇑(E ((hk u).toLp (k u))) =ᵐ[trimMeasureT (μ := μ) H (natFiltration
+      hB.measurable)]
       fun p ↦ k u p.1 := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
-    exact (WienerIntegralIto.coeFn_timeEmbed (μ := μ) (𝓕 := natFiltration hBm) _).trans
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
+    exact (WienerIntegralIto.coeFn_timeEmbed (μ := μ) (𝓕 := natFiltration hB.measurable) _).trans
       ((WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H
-        (natFiltration hBm)).quasiMeasurePreserving.ae_eq_comp (hk u).coeFn_toLp)
+        (natFiltration hB.measurable)).quasiMeasurePreserving.ae_eq_comp (hk u).coeFn_toLp)
   have hφ : Integrable (fun u ↦ E ((hk u).toLp (k u))) (timeMeasureT H) :=
     E.toContinuousLinearMap.integrable_comp hK
   refine ⟨fun u ↦ E ((hk u).toLp (k u)), {
@@ -423,9 +428,9 @@ theorem exists_hasMaturityDeriv_of_det {f₀ f₀' : ℝ≥0 → ℝ} {α α' σ
     volDeriv_ae := ae_of_all _ hE
     jointIntegrable_volDeriv := ?_
     integrable_volDeriv := hφ }⟩
-  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
   exact jointIntegrable_of_integrable_lp _ hφ _ (hkm.comp (measurable_fst.prodMk
-    ((WienerIntegralIto.measurable_fst_predictable (natFiltration hBm)).comp
+    ((WienerIntegralIto.measurable_fst_predictable (natFiltration hB.measurable)).comp
       measurable_snd))).aestronglyMeasurable (ae_of_all _ hE)
 
 end HJMModel
@@ -435,7 +440,7 @@ section Instances
 open Rates
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
+  {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)
   (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0)
 
 /-! ### The Ho–Lee model -/
@@ -448,7 +453,7 @@ variable {θ : ℝ → ℝ} (hθ : Continuous θ) (σ r₀ : ℝ)
 and at every time: on the initial curve `hoLeeCurve θ σ r₀`, `f(t,t)` is the path `gaussRatePath` at
 mean reversion `κ = 0`. Here `θ` and the Brownian paths are continuous. -/
 theorem hoLee_shortRate_eq_gaussRatePath (t : ℝ≥0) (ω : Ω) :
-    (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate t ω
+    (hoLee hB hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate t ω
       = gaussRatePath θ 0 σ r₀ B t ω := by
   rw [gaussRatePath_eq_add_integral hθ 0 σ r₀ (hBc ω)]
   simp only [zero_mul, sub_zero]
@@ -460,25 +465,27 @@ theorem hoLee_shortRate_eq_gaussRatePath (t : ℝ≥0) (ω : Ω) :
 /-- **The short rate of the Ho–Lee HJM model solves the Ho–Lee equation** `dr = θ(t) dt + σ dB`,
 `r₀ = f(0,0)`, on any horizon, for `θ` and Brownian paths that are continuous. -/
 theorem hoLee_isScalarSDESolution_shortRate (T : ℝ≥0) :
-    IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hBm)) (fun t _ ↦ θ t)
+    IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hB.measurable)) (fun t _ ↦ θ t)
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀)
-      (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate := by
-  have h := isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hBm) hBc hθ 0 σ r₀ T
+      (hoLee hB hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate := by
+  have h := isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hB.measurable) hBc hθ 0 σ
+      r₀ T
   simp only [zero_mul, sub_zero] at h
   convert h using 1
-  exact funext₂ fun t ω ↦ hoLee_shortRate_eq_gaussRatePath hB hBm hBc H hθ σ r₀ t ω
+  exact funext₂ fun t ω ↦ hoLee_shortRate_eq_gaussRatePath hB hBc H hθ σ r₀ t ω
 
 /-- **`HoLee.bondRate` is the integral of the short rate of the HJM model**:
 `∫₀ᵀ f(s,s) ds = bondRate T` almost surely. So the discount factors of the two models agree almost
 surely, and not only their expectations (`hoLee_integral_discount_eq_shortRate`). Here `θ` and the
 Brownian paths are continuous. -/
 theorem hoLee_integratedRate_ae_eq_bondRate (T : ℝ≥0) :
-    (hoLee hB hBm hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).integratedRate T
-      =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T := by
-  filter_upwards [setIntegral_gaussRatePath_ae_eq_bondRate hB hBm hBc hθ σ r₀ T] with ω h
+    (hoLee hB hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).integratedRate T
+      =ᵐ[μ] HoLee.bondRate hB.toIsPreBrownianReal θ σ r₀ T := by
+  filter_upwards [setIntegral_gaussRatePath_ae_eq_bondRate hB.toIsPreBrownianReal hB.measurable hBc
+      hθ σ r₀ T] with ω h
   rw [← h]
   exact integral_congr_ae (ae_of_all _ fun s ↦
-    hoLee_shortRate_eq_gaussRatePath hB hBm hBc H hθ σ r₀ s ω)
+    hoLee_shortRate_eq_gaussRatePath hB hBc H hθ σ r₀ s ω)
 
 end HoLee
 
@@ -491,27 +498,27 @@ variable {H} (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ} (hf₀ : Continuous f₀)
 include hf₀' hint hfd in
 /-- The Ho–Lee coefficients are differentiable in the maturity, with `α' = σ²` and `σ' = 0`, for an
 absolutely continuous initial curve with derivative `f₀'`. -/
-theorem hoLee_hasMaturityDeriv : (hoLee hB hBm hBc H σ f₀ hf₀).HasMaturityDeriv
+theorem hoLee_hasMaturityDeriv : (hoLee hB hBc H σ f₀ hf₀).HasMaturityDeriv
     (fun u _ ↦ f₀' u) (fun _ _ _ ↦ σ ^ 2) (fun _ _ _ ↦ 0) fun _ ↦ 0 where
   measurable_initial := hf₀'.comp measurable_fst
   measurable_drift := measurable_const
   initial_eq T hT := ae_of_all _ fun ω ↦ by
-    simpa [hoLee, hoLeeFwd] using hfd T hT
+    simpa [hoLee, HJMModel.copy, hoLeeFwd] using hfd T hT
   integrable_initial := ae_of_all _ fun _ ↦ hint
   drift_eq := ae_of_all _ fun ω s T hsT _ ↦ by
     rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral hsT fun _ ↦ σ ^ 2,
       intervalIntegral.integral_const]
-    simp only [hoLee, smul_eq_mul]
+    simp only [hoLee, HJMModel.copy, smul_eq_mul]
     ring
   integrable_drift := ae_of_all _ fun _ ↦
     (continuousOn_const.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
-  vol_eq _ _ := ae_of_all _ fun _ _ ↦ by simp [hoLee]
+  vol_eq _ _ := ae_of_all _ fun _ _ ↦ by simp [hoLee, HJMModel.copy, tenorVol]
   volDeriv_ae := ae_of_all _ fun _ ↦ by
     simp only [indicator_zero]
     exact Lp.coeFn_zero ℝ 2 _
   jointIntegrable_volDeriv := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
     simp only [indicator_zero]
     exact integrable_zero _ _ _
   integrable_volDeriv := integrable_zero _ _ _
@@ -522,15 +529,15 @@ paths, with a continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) d
 `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)` of the forward
 curve at the short end. -/
 theorem hoLee_hasItoDifferential_shortRate :
-    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H
-      (hoLee hB hBm hBc H σ f₀ hf₀).shortRate (fun t _ ↦ f₀' t + σ ^ 2 * t)
+    HasItoDifferential (isBrownianFamily_natFiltration hB).nullAugmentation H
+      (hoLee hB hBc H σ f₀ hf₀).shortRate (fun t _ ↦ f₀' t + σ ^ 2 * t)
       fun _ _ _ ↦ σ := by
-  have h := hoLee_hasMaturityDeriv hB hBm hBc σ hf₀ hf₀' hint hfd
+  have h := hoLee_hasMaturityDeriv hB hBc σ hf₀ hf₀' hint hfd
   refine h.hasItoDifferential_shortRate_of_drift_eq
     ⟨by fun_prop, ae_of_all _ fun u ↦ ?_⟩ hBc
     (ae_of_all _ fun ω ↦
-      ((hoLee_isRegular hB hBm hBc H σ f₀ hf₀).continuous_shortRate ω).continuousOn)
-    (ae_of_all _ fun ω _ _ _ hsu _ ↦ hoLee_drift_condition hB hBm hBc H σ f₀ hf₀ hsu ω)
+      ((hoLee_isRegular hB hBc H σ f₀ hf₀).continuous_shortRate ω).continuousOn)
+    (ae_of_all _ fun ω _ _ _ hsu _ ↦ hoLee_drift_condition hB hBc H σ f₀ hf₀ hsu ω)
   filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω h
   rw [map_zero, h, Pi.zero_apply, add_zero,
     setIntegral_timeMeasure_Ioc_eq_intervalIntegral zero_le fun _ ↦ σ ^ 2,
@@ -547,6 +554,36 @@ private lemma eq_add_integral {g g' : ℝ → ℝ} (hd : ∀ x, HasDerivAt g (g'
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x) (hc.intervalIntegrable _ _)]
   ring
 
+/-- **The model with volatility `g(u - s)` has differentiable coefficients** when `g` is `C¹`, with
+`σ'(s,u) = g'(u - s)` and `α'(s,u) = g'(u - s) ∫₀^{u-s} g + g(u - s)²`, for an initial curve with
+continuous derivative, over continuous Brownian paths. -/
+theorem tenorVol_exists_hasMaturityDeriv {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x)
+    (hg' : Continuous g') {f₀ f₀' : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) (hf₀' : Continuous f₀')
+    (hfd : ∀ T, f₀ T = f₀ 0 + ∫ u in Ioc 0 T, f₀' u ∂timeMeasure) :
+    ∃ φ, (tenorVol hB hBc H hg hg' hf₀).HasMaturityDeriv (fun u _ ↦ f₀' u)
+      (fun s u _ ↦ g' ((u : ℝ) - s) * (∫ x in (0 : ℝ)..((u : ℝ) - s), g x) + g ((u : ℝ) - s) ^ 2)
+      (fun s u _ ↦ g' ((u : ℝ) - s)) φ := by
+  have hgc : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (hg x).continuousAt
+  have hG : Continuous fun y : ℝ ↦ ∫ x in (0 : ℝ)..y, g x :=
+    intervalIntegral.continuous_primitive (fun _ _ ↦ hgc.intervalIntegrable _ _) 0
+  have hτ : Continuous fun p : ℝ≥0 × ℝ≥0 ↦ (p.2 : ℝ) - p.1 := by fun_prop
+  refine HJMModel.exists_hasMaturityDeriv_of_det _ (f₀ := f₀)
+    (α := fun s u ↦ g ((u : ℝ) - s) * ∫ x in (0 : ℝ)..((u : ℝ) - s), g x)
+    (σ := fun s u ↦ g ((u : ℝ) - s)) hf₀'
+    (((hg'.comp hτ).mul (hG.comp hτ)).add ((hgc.comp hτ).pow 2)) (hg'.comp hτ)
+    (fun u ω ↦ ?_) (fun _ _ _ ↦ rfl) (fun _ _ _ ↦ rfl) hfd (fun s T hsT ↦ ?_) fun s T hsT ↦ ?_
+  · change tenorVolFwd g g' f₀ B 0 u ω = f₀ u
+    simp [tenorVolFwd]
+  · refine eq_add_integral (g := fun x ↦ g (x - s) * ∫ y in (0 : ℝ)..(x - s), g y)
+      (g' := fun x ↦ g' (x - s) * (∫ y in (0 : ℝ)..(x - s), g y) + g (x - s) ^ 2) (fun x ↦ ?_)
+      (((hg'.comp (by fun_prop)).mul (hG.comp (by fun_prop))).add
+        ((hgc.comp (by fun_prop)).pow 2)) hsT
+    refine ((HasDerivAt.comp_sub_const x (s : ℝ) (hg _)).mul (HasDerivAt.comp_sub_const x (s : ℝ)
+      (hgc.integral_hasStrictDerivAt 0 _).hasDerivAt)).congr_deriv ?_
+    ring
+  · exact eq_add_integral (g := fun x ↦ g (x - s)) (g' := fun x ↦ g' (x - s))
+      (fun x ↦ HasDerivAt.comp_sub_const x (s : ℝ) (hg _)) (hg'.comp (by fun_prop)) hsT
+
 /-- **The model with volatility `σ e^{-κ(u-s)}`, `κ ≠ 0`, has differentiable coefficients**, with
 `σ'(s,u) = -κ σ e^{-κ(u-s)}` and `α'(s,u) = σ² (2 e^{-2κ(u-s)} - e^{-κ(u-s)})`, for an initial curve
 with continuous derivative, over continuous Brownian paths. For `σ ≠ 0` the derivative of the
@@ -554,29 +591,24 @@ volatility is not zero. -/
 theorem expVol_exists_hasMaturityDeriv {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) {f₀ f₀' : ℝ≥0 → ℝ}
     (hf₀ : Continuous f₀) (hf₀' : Continuous f₀')
     (hfd : ∀ T, f₀ T = f₀ 0 + ∫ u in Ioc 0 T, f₀' u ∂timeMeasure) :
-    ∃ φ, (expVol hB hBm hBc H hκ σ f₀ hf₀).HasMaturityDeriv (fun u _ ↦ f₀' u)
+    ∃ φ, (expVol hB hBc H hκ σ f₀ hf₀).HasMaturityDeriv (fun u _ ↦ f₀' u)
       (fun s u _ ↦ σ ^ 2 * (2 * Real.exp (-(κ * ((u : ℝ) - s))) ^ 2
         - Real.exp (-(κ * ((u : ℝ) - s)))))
       (fun s u _ ↦ -(κ * (σ * Real.exp (-(κ * ((u : ℝ) - s)))))) φ := by
-  have he (s x : ℝ) : HasDerivAt (fun x ↦ Real.exp (-(κ * (x - s))))
-      (Real.exp (-(κ * (x - s))) * -(κ * 1)) x :=
-    (((hasDerivAt_id' x).sub_const s).const_mul κ).fun_neg.exp
-  refine HJMModel.exists_hasMaturityDeriv_of_det _ (f₀ := f₀)
-    (α := fun s u ↦ σ ^ 2 / κ * Real.exp (-(κ * ((u : ℝ) - s)))
-      * (1 - Real.exp (-(κ * ((u : ℝ) - s)))))
-    (σ := fun s u ↦ σ * Real.exp (-(κ * ((u : ℝ) - s)))) hf₀' (by fun_prop) (by fun_prop)
-    (fun u ω ↦ ?_) (fun _ _ _ ↦ rfl) (fun _ _ _ ↦ rfl) hfd (fun s T hsT ↦ ?_) fun s T hsT ↦ ?_
-  · simp [expVol, expVolFwd]
-  · refine eq_add_integral (g := fun x ↦ σ ^ 2 / κ * Real.exp (-(κ * (x - s)))
-      * (1 - Real.exp (-(κ * (x - s))))) (g' := fun x ↦ σ ^ 2 *
-        (2 * Real.exp (-(κ * (x - s))) ^ 2 - Real.exp (-(κ * (x - s))))) (fun x ↦ ?_)
-      (by fun_prop) hsT
-    refine (((he s x).const_mul _).mul ((he s x).const_sub 1)).congr_deriv ?_
+  obtain ⟨φ, h⟩ := tenorVol_exists_hasMaturityDeriv hB hBc H (hasDerivAt_expVolKernel κ σ)
+    (by fun_prop) hf₀ hf₀' hfd
+  have e : (fun (s u : ℝ≥0) (_ : Ω) ↦ σ ^ 2 * (2 * Real.exp (-(κ * ((u : ℝ) - s))) ^ 2
+        - Real.exp (-(κ * ((u : ℝ) - s)))))
+      = fun (s u : ℝ≥0) (_ : Ω) ↦ -(κ * (σ * Real.exp (-(κ * ((u : ℝ) - s)))))
+          * (∫ x in (0 : ℝ)..((u : ℝ) - s), σ * Real.exp (-(κ * x)))
+        + (σ * Real.exp (-(κ * ((u : ℝ) - s)))) ^ 2 := by
+    funext s u _
+    rw [integral_expVolKernel hκ, vasicekBondB]
     field_simp
     ring
-  · exact eq_add_integral (g := fun x ↦ σ * Real.exp (-(κ * (x - s))))
-      (g' := fun x ↦ -(κ * (σ * Real.exp (-(κ * (x - s)))))) (fun x ↦
-        ((he s x).const_mul σ).congr_deriv (by ring)) (by fun_prop) hsT
+  refine ⟨φ, ?_⟩
+  rw [expVol_eq_tenorVol, e]
+  exact h
 
 end Instances
 

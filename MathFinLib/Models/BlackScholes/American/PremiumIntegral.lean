@@ -703,21 +703,6 @@ theorem exerciseCarry_nonneg (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : �
         mul_brownianUsualExerciseBoundary_le (q := q) hK hr hσ hτ]
   · exact le_rfl
 
-omit [IsProbabilityMeasure P] in
-/-- The mean of the stock. -/
-private theorem integral_gbmValue (hW : IsPreBrownianReal W P) (m : ℝ) {u : ℝ} (hu : 0 ≤ u) :
-    Integrable (fun ω ↦ gbmValue S m σ u (W u.toNNReal ω)) P ∧
-      ∫ ω, gbmValue S m σ u (W u.toNNReal ω) ∂P = Real.exp (m * u) * S := by
-  have h (ω : Ω) : gbmValue S m σ u (W u.toNNReal ω) =
-      S * Real.exp ((m - σ ^ 2 / 2) * u) * Real.exp (σ * W u.toNNReal ω) := by
-    rw [gbmValue, Real.exp_add, mul_assoc]
-  simp only [h]
-  refine ⟨(integrable_exp_mul_eval hW u.toNNReal σ).const_mul _, ?_⟩
-  rw [integral_const_mul, integral_exp_mul_eval hW, Real.coe_toNNReal _ hu, mul_assoc,
-    ← Real.exp_add, mul_comm S]
-  congr 2
-  ring
-
 /-- Were the boundary zero at the time to maturity `τ`, then at the horizon `τ + 1` nothing would be
 earned from exercise before time `1`. For `q ≤ 0` the premium formula then bounds the exercise value
 of a put with a small spot. -/
@@ -758,9 +743,10 @@ private theorem carry_le_of_boundary_eq_zero (hK : 0 < K) (hr : 0 ≤ r) (hσ : 
         (r * K * Real.exp (-r * u) - q * S * Real.exp (-q * u)) := by
     refine intervalIntegral.integral_mono_on h1T hI2
       (Continuous.intervalIntegrable (by fun_prop) _ _) fun u hu ↦ ?_
-    have hu0 : 0 ≤ u := zero_le_one.trans hu.1
-    obtain ⟨hgi, hgm⟩ := integral_gbmValue (S := S) (σ := σ)
-      isBrownianReal_brownian.toIsPreBrownianReal (r - q) hu0
+    have hW := isBrownianReal_brownian.toIsPreBrownianReal
+    have hgi := integrable_gbmValue hW S (r - q) σ u.toNNReal
+    have hgm := integral_gbmValue hW S (r - q) σ u.toNNReal
+    rw [Real.coe_toNNReal u (zero_le_one.trans hu.1)] at hgi hgm
     have hle : ∫ ω, exerciseCarry K r q σ (τ + 1 - u.toNNReal)
         (gbmValue S (r - q) σ u (brownian u.toNNReal ω)) ∂gaussianLimit ≤
         ∫ ω, (r * K - q * gbmValue S (r - q) σ u (brownian u.toNNReal ω)) ∂gaussianLimit := by
@@ -889,8 +875,13 @@ private theorem lower_digitals (hW : IsPreBrownianReal W P) (hS : 0 < S) (hσ : 
   have hXm : AEMeasurable X P := by
     have : Measurable fun w ↦ gbmValue S m σ u w := by unfold gbmValue; fun_prop
     exact this.comp_aemeasurable hB'.aemeasurable
-  obtain ⟨hXi, hmean⟩ : Integrable X P ∧ ∫ ω, X ω ∂P = Real.exp (m * u) * S :=
-    integral_gbmValue hW m hu.le
+  have hu' : (u.toNNReal : ℝ) = u := Real.coe_toNNReal u hu.le
+  have hXi : Integrable X P := by
+    have h := integrable_gbmValue hW S m σ u.toNNReal
+    rwa [hu'] at h
+  have hmean : ∫ ω, X ω ∂P = S * Real.exp (m * u) := by
+    have h := integral_gbmValue hW S m σ u.toNNReal
+    rwa [hu'] at h
   have hi1 : Integrable (fun ω ↦ (Ioi B).indicator (fun _ ↦ (1 : ℝ)) (X ω)) P :=
     (integrable_const (1 : ℝ)).mono' ((measurable_const.indicator
       measurableSet_Ioi).comp_aemeasurable hXm).aestronglyMeasurable (ae_of_all _ fun ω ↦ by

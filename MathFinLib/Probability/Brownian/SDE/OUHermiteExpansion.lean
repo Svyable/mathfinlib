@@ -93,11 +93,8 @@ private theorem ouSemigroup_eq_integral_step (f : ℝ → ℝ) (hκ : 0 < κ) (h
   have hσ : σ ≠ 0 := by
     have : (s : ℝ) ≠ 0 := by exact_mod_cast hs
     exact pow_ne_zero_iff two_ne_zero |>.1 (h ▸ by positivity)
-  have hv := ouVar_pos hσ hκ ht
   rw [← (measurableEmbedding_addLeft (Real.exp (-(κ * t)) * x)).integral_map,
-    gaussianReal_map_const_add, zero_add, ouSemigroup_eq_integral (ht := ht),
-    integral_gaussianReal_eq_integral_smul (Real.toNNReal_pos.2 hv).ne']
-  simp_rw [FeynmanKacHeatEquation.heatKernel_shift_eq_gaussianPDFReal hv, smul_eq_mul, mul_comm]
+    gaussianReal_map_const_add, zero_add, ouSemigroup_eq_integral_gaussianReal f x hσ hκ ht]
 
 /-- `P_t` respects almost everywhere equality under the stationary law `π = N(0, s²)`: if `f = g`
 `π`-almost everywhere then `P_t f = P_t g` `π`-almost everywhere, for `κ > 0`, `s ≠ 0`, `2κs² = σ²`

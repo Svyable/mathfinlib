@@ -41,8 +41,9 @@ gives the delta hedge as an Itô differential on `[0, T]`. This file joins the t
   plus the `L²` Itô integral of `Δ σ S̃` up to that date.
 * `BlackScholes.europeanCall_payoff_eq_value_add_itoIntegral`: the same at the maturity, for the
   discounted payoff of the contract.
-* `BlackScholes.europeanCall_hedge_in_stock_eq_delta`: the replicating holding in the stock exists,
-  is unique, and is the delta `Φ(d₁(S_t, T − t))` almost everywhere for the bracket measure.
+* `BlackScholes.europeanCall_hedge_in_stock_eq_delta`: the holding that replicates the call in the
+  stock exists and is unique, and every replicating holding is `Φ(d₁(S_t, T − t))` almost
+  everywhere for the bracket measure.
 * `BlackScholes.europeanPut_hedge_in_stock_eq_delta`: the holding that replicates the put in the
   stock exists and is unique, and every replicating holding is `Φ(d₁(S_t, T − t)) − 1` almost
   everywhere for the bracket measure.
@@ -210,29 +211,34 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsMeasurablePathPreBrownian B μ)
   exact h3.filter_mono hac.ae_le
 
 /-- **In Black–Scholes the call is replicated by the delta, held in the stock.** Let `B` be a
-Brownian motion with continuous paths, `T > 0`, and `S₀, K, σ > 0`. There is a unique holding `ψ`
-in the price `S₀ + (stockVol●B)` — the discounted stock — such that the discounted payoff of
-`europeanCall K T` is `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ dS̃` almost surely, and it is the delta:
-`ψ_t = Φ(d₁(S_t, T − t))` for the bracket measure of the stock, that is almost everywhere on
-`(0, T] × Ω` for the predictable measure weighted by `(σ S̃)²`.
+Brownian motion with continuous paths, `T > 0`, and `S₀, K, σ > 0`. Then
+
+* there is a unique holding `ψ` in the price `S₀ + (stockVol●B)` — the discounted stock — such that
+  the discounted payoff of `europeanCall K T` is `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ dS̃` almost surely;
+* every such holding is the delta: `ψ_t = Φ(d₁(S_t, T − t))` for the bracket measure of the stock,
+  that is almost everywhere on `(0, T] × Ω` for the predictable measure weighted by `(σ S̃)²`.
 
 The `L²` class `ψ` is only defined up to that measure, and so is the identification: it is not a
 pathwise statement about the delta at each `(t, ω)`. -/
 theorem europeanCall_hedge_in_stock_eq_delta (hB : IsMeasurablePathPreBrownian B μ)
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0} (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ}
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)),
+    (∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)),
+      (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
+          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
+        fun ω ↦ bsCallPrice K r σ S_0 T
+          + (itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T
+            (stockVol hB hBcont T S_0 σ) ψ : Ω → ℝ) ω) ∧
+    ∀ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         (fun ω ↦ bsCallPrice K r σ S_0 T
           + (itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T
-            (stockVol hB hBcont T S_0 σ) ψ :
-              Ω → ℝ) ω) ∧
+            (stockVol hB hBcont T S_0 σ) ψ : Ω → ℝ) ω) →
       ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)]
-        fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by
-  obtain ⟨-, ψ, hψ, huniq⟩ := europeanCall_hedge_in_stock hB hBcont hT hS₀ hK hσ
-  exact ⟨ψ, ⟨hψ, ae_eq_hedgeDelta_of_replicates hB hBcont hT hS₀ hK hσ ψ hψ⟩,
-    fun ψ' h ↦ huniq ψ' h.1⟩
+        fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 :=
+  ⟨(europeanCall_hedge_in_stock hB hBcont hT hS₀ hK hσ).2,
+    ae_eq_hedgeDelta_of_replicates hB hBcont hT hS₀ hK hσ⟩
 
 /-! ### The put, by parity -/
 

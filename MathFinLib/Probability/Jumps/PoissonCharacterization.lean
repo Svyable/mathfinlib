@@ -5,7 +5,9 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Analysis.ExponentialEquation
 public import MathFinLib.Probability.Jumps.PoissonArrivals
+public import MathFinLib.Probability.Jumps.PoissonPgf
 public import Mathlib.Analysis.Asymptotics.Defs
 
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
@@ -39,10 +41,6 @@ hypothesis and is not concluded here; for a Poisson process it holds almost sure
   independent increments and `P(N_h ≥ 2) = o(h)` is a Poisson process of some rate `r ≥ 0`.
 * `MathFinLib.IsPoissonProcess.isLittleO_two_le`: a Poisson process has `P(N_h ≥ 2) = o(h)`.
 * `MathFinLib.exists_isPoissonProcess_iff_indepIncrements`: the equivalence.
-* `MathFinLib.exists_eq_exp_neg_mul_of_antitone`: a nonincreasing solution of Cauchy's exponential
-  equation which tends to `1` at `0` is `e^{-rt}`.
-* `MathFinLib.measure_nat_ext_of_integral_pow`: the generating function on the unit circle
-  determines a law on `ℕ`.
 * `MathFinLib.integral_pow_add_of_indepIncrements`: for a counting process with stationary
   independent increments `E[z ^ N_t]` is multiplicative in `t`.
 * `MathFinLib.norm_integral_pow_sub_le_two_mul`: the first-order expansion of a generating function,
@@ -64,83 +62,6 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Asymptotics
 open scoped NNReal
-
-/-- **Cauchy's exponential equation.** A nonincreasing `p` on `[0, ∞)` with
-`p (s + t) = p s * p t` and `p t → 1` as `t ↓ 0` is `t ↦ exp (-r t)` for some `r ≥ 0`. -/
-theorem exists_eq_exp_neg_mul_of_antitone {p : ℝ≥0 → ℝ} (hadd : ∀ s t, p (s + t) = p s * p t)
-    (hanti : Antitone p) (h1 : Tendsto p (𝓝[>] 0) (𝓝 1)) :
-    ∃ r : ℝ≥0, ∀ t, p t = Real.exp (-(r * t)) := by
-  have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ≥0), 0 < p h := h1.eventually (lt_mem_nhds one_pos)
-  obtain ⟨h₀, hh₀⟩ := hev.exists
-  have h0 : p 0 = 1 := by
-    have h := hadd h₀ 0
-    rw [add_zero] at h
-    exact (mul_eq_left₀ hh₀.ne').1 h.symm
-  have hpow (n : ℕ) (t : ℝ≥0) : p (n * t) = p t ^ n := by
-    induction n with
-    | zero => simp [h0]
-    | succ n ih => rw [Nat.cast_succ, add_one_mul, hadd, ih, pow_succ]
-  have hpos (t : ℝ≥0) : 0 < p t := by
-    obtain ⟨u, hu, hsub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset' one_pos).1 hev
-    obtain ⟨n, hn⟩ := exists_nat_gt (t / u)
-    have hn0 : (0 : ℝ≥0) < n := (zero_le).trans_lt hn
-    rcases eq_zero_or_pos t with rfl | ht
-    · rw [h0]; exact one_pos
-    · have h2 : 0 < p (t / n) :=
-        hsub ⟨div_pos ht hn0, (div_lt_comm₀ hn0 hu).2 hn⟩
-      rw [← mul_div_cancel₀ t hn0.ne', hpow]
-      exact pow_pos h2 n
-  set L : ℝ≥0 → ℝ := fun t ↦ -Real.log (p t) with hL
-  have hmono : Monotone L := fun s t hst ↦
-    neg_le_neg (Real.log_le_log (hpos t) (hanti hst))
-  have hmul (n : ℕ) (t : ℝ≥0) : L (n * t) = n * L t := by
-    simp only [hL, hpow, Real.log_pow, mul_neg]
-  have hL1 : 0 ≤ L 1 := by
-    have h := hmono (zero_le (a := (1 : ℝ≥0)))
-    rwa [show L 0 = 0 by simp [hL, h0]] at h
-  refine ⟨⟨L 1, hL1⟩, fun t ↦ ?_⟩
-  have hbound (n : ℕ) : n * |L t - L 1 * t| ≤ L 1 := by
-    have hlo := hmono (Nat.floor_le (zero_le (a := (n : ℝ≥0) * t)))
-    have hhi := hmono (Nat.lt_floor_add_one ((n : ℝ≥0) * t)).le
-    have hlo' : ((⌊(n : ℝ≥0) * t⌋₊ : ℕ) : ℝ) ≤ n * t := mod_cast Nat.floor_le (zero_le)
-    have hhi' : (n * t : ℝ) ≤ (⌊(n : ℝ≥0) * t⌋₊ : ℕ) + 1 :=
-      mod_cast (Nat.lt_floor_add_one ((n : ℝ≥0) * t)).le
-    have e1 := hmul ⌊(n : ℝ≥0) * t⌋₊ 1
-    have e2 := hmul (⌊(n : ℝ≥0) * t⌋₊ + 1) 1
-    rw [mul_one] at e1 e2
-    push_cast at e2
-    rw [e1, hmul] at hlo
-    rw [e2, hmul] at hhi
-    rw [← Nat.abs_cast n, ← abs_mul, abs_le]
-    constructor <;> nlinarith
-  have hzero : L t = L 1 * t := by
-    by_contra hne
-    obtain ⟨n, hn⟩ := exists_nat_gt (L 1 / |L t - L 1 * t|)
-    exact ((div_lt_iff₀ (abs_pos.2 (sub_ne_zero.2 hne))).1 hn).not_ge (hbound n)
-  change p t = Real.exp (-(L 1 * t))
-  rw [← hzero, hL, neg_neg, Real.exp_log (hpos t)]
-
-/-- Two probability laws on `ℕ` with the same generating function on the unit circle are equal. -/
-theorem measure_nat_ext_of_integral_pow {μ ν : Measure ℕ} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (h : ∀ z : ℂ, ‖z‖ = 1 → ∫ n, z ^ n ∂μ = ∫ n, z ^ n ∂ν) : μ = ν := by
-  have hm : Measurable (Nat.cast : ℕ → ℝ) := measurable_from_nat
-  have := (Measure.isProbabilityMeasure_map_iff (μ := μ) hm.aemeasurable).2 ‹_›
-  have := (Measure.isProbabilityMeasure_map_iff (μ := ν) hm.aemeasurable).2 ‹_›
-  have hchar (ρ : Measure ℕ) (t : ℝ) :
-      charFun (ρ.map (Nat.cast : ℕ → ℝ)) t = ∫ n, Complex.exp (t * Complex.I) ^ n ∂ρ := by
-    rw [charFun_apply_real, integral_map hm.aemeasurable (by fun_prop)]
-    refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
-    simp only [← Complex.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
-  have hmap : μ.map (Nat.cast : ℕ → ℝ) = ν.map (Nat.cast : ℕ → ℝ) :=
-    Measure.ext_of_charFun <| funext fun t ↦ by
-      rw [hchar, hchar, h _ (Complex.norm_exp_ofReal_mul_I t)]
-  refine Measure.ext_iff_singleton.2 fun n ↦ ?_
-  have hn : (Nat.cast : ℕ → ℝ) ⁻¹' {(n : ℝ)} = {n} := by ext; simp
-  rw [← hn, ← Measure.map_apply hm (measurableSet_singleton _), hmap,
-    Measure.map_apply hm (measurableSet_singleton _)]
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : ℝ≥0 → Ω → ℕ}
 

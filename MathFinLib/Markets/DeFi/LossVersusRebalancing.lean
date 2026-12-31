@@ -174,15 +174,10 @@ theorem IsRebalancingValue.hasItoDifferential_holding_sub (h0 : nullsAlg mΩ μ 
   have hR := h.hasItoDifferential hBc hP
   obtain ⟨P', hP'a, -, hP'⟩ := hP.exists_version hBc h0
   obtain ⟨R', hR'a, -, hR'⟩ := hR.exists_version hBc h0
-  -- a variable known at date zero is a process with no drift and no noise
-  have hconst {z : Ω → ℝ} (hz : Measurable[ℱ 0] z) :
-      HasItoDifferential hB T (fun _ ↦ z) (fun _ _ ↦ 0) fun _ _ _ ↦ 0 :=
-    HasItoDifferential.of_driftPath hB hBc hz (PredictableMemLp.const 0)
-      (ae_of_all _ fun _ _ _ ↦ by simp [AdaptedDrift.driftPath])
   have hd : Measurable[ℱ 0] fun ω ↦ deriv V (P' 0 ω) :=
     (measurable_deriv V).comp (hP'a 0).measurable
-  have hH := ((hconst hd).mul hBc h0 hP).add (hconst
-    ((hR'a 0).measurable.sub (hd.mul (hP'a 0).measurable))) hBc
+  have hH := ((HasItoDifferential.of_measurable_zero hB hBc T hd).mul hBc h0 hP).add
+    (.of_measurable_zero hB hBc T ((hR'a 0).measurable.sub (hd.mul (hP'a 0).measurable))) hBc
   have h00 : ∀ᵐ ω ∂μ, P' 0 ω = P 0 ω := hP'.mono fun ω h1 ↦ h1 0 zero_le
   refine (hH.sub hR hBc).congr ?_ ?_ fun j ↦ ?_
   · filter_upwards [hR', h.initial, h00] with ω h2 h3 h4 t ht

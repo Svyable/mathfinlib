@@ -372,8 +372,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
   have hdelta : HasSum _ (mertonDelta S K r σ T k δ (Λ * T.toNNReal)) :=
     (summable_mertonDelta_terms hk S).hasSum
   have hgamma : HasSum _ (mertonGamma S K r σ T k δ (Λ * T.toNNReal)) :=
-    (by_contra fun h ↦ (mertonGamma_pos (K := K) (r := r) (δ := δ) (Λ := Λ * T.toNNReal)
-      hσ hT hk hS).ne' (tsum_eq_zero_of_not_summable h) : Summable _).hasSum
+    (summable_mertonGamma_terms hσ hT hk hS).hasSum
   rw [hmean hT] at hdelta hgamma
   rw [integral_sub (integrable_mertonCallFormula_mul_exp hS hK hσ hT hk) (integrable_const _),
     integral_const, probReal_univ, one_smul]

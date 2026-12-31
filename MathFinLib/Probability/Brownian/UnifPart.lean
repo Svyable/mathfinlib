@@ -33,6 +33,7 @@ facts about it are proved here once: monotone, `≤ T`, endpoints, cell length, 
 * `unifPart_mono`, `unifPart_le_T`, `unifPart_zero`, `unifPart_self` — monotone, bounded by
   `T`, and the endpoints `0` and `T`.
 * `unifPart_eq_mul_div`: the node as the single quotient `k·T/n`.
+* `unifPart_add_sub`: the distance between two nodes `k` cells apart is `kT/n`.
 * `unifPart_succ_sub`, `unifPart_succ_tsub`, `unifPart_mesh_sum`: every cell has length `T/n`
   (as a difference in `ℝ` and in `ℝ≥0`), and the lengths telescope to `T`.
 * `tendsto_inv_sqrt_nat_add`, `one_div_sqrt_le_two` — the `1/√n` mesh rate of the `O(√mesh)`
@@ -74,11 +75,16 @@ lemma unifPart_le_T {T : ℝ≥0} {n j : ℕ} (hj : j ≤ n) : unifPart T n j �
   · obtain rfl := Nat.le_zero.1 hj; simp
   · exact (unifPart_mono T n hj).trans_eq (unifPart_self T hn)
 
+/-- Two nodes that are `k` cells apart differ by `kT/n`. -/
+lemma unifPart_add_sub (T : ℝ≥0) (n k i : ℕ) :
+    (unifPart T n (i + k) : ℝ) - unifPart T n i = k * T / n := by
+  push_cast [unifPart]
+  ring
+
 /-- The cells of the uniform partition have length `T/n`. -/
 lemma unifPart_succ_sub (T : ℝ≥0) (n k : ℕ) :
     ((unifPart T n (k + 1) : ℝ) - unifPart T n k) = (T : ℝ) / n := by
-  push_cast [unifPart]
-  ring
+  simpa using unifPart_add_sub T n 1 k
 
 /-- The cells of the uniform partition have length `T/n`, as a difference in `ℝ≥0`. -/
 lemma unifPart_succ_tsub (T : ℝ≥0) (n k : ℕ) :

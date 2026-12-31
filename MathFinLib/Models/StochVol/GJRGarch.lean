@@ -8,10 +8,8 @@ module
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Brownian.BrownianMartingale
-public import MathFinLib.Probability.Dependence.IncrementFiltration
-public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
-public import MathFinLib.Probability.Jumps.EsscherIncrements
+public import MathFinLib.Probability.Gaussian.TiltedNormalSequence
 public import Mathlib.Analysis.SpecificLimits.ArithmeticGeometric
 
 /-!
@@ -47,8 +45,8 @@ of `φ` at `λ = 0`, which is `β₁ + β₂ + β₃ / 2`.
 is its `h_{t+1}`, and `price` keeps its index. The information at date `t` is that of the first `t`
 shocks (`incrementFiltration`), so the variance of the next return is known.
 
-`Q` is `P` tilted by `exp (−λ (ε₁ + ⋯ + ε_n))`, the Esscher transform of a process with independent
-increments (`Probability/Jumps/EsscherIncrements.lean`) applied to the partial sums of the shocks.
+`Q` is `P` tilted by `exp (−λ (ε₁ + ⋯ + ε_n))`, the change of measure of
+`Probability/Gaussian/TiltedNormalSequence.lean`.
 The martingale property is the freezing lemma (`condExp_comp_prodMk_of_indep`) with the known
 variance held fixed.
 
@@ -240,71 +238,26 @@ variable [IsProbabilityMeasure P] (hε : ∀ t, Measurable (ε t)) (hind : iInde
   (hlaw : ∀ t, HasLaw (ε t) (gaussianReal 0 1) P)
 include hε hind hlaw
 
-/-- For measurable shocks that are independent and standard normal under the probability measure
-`P`, `exp (−λ (ε₀ + ⋯ + ε_{n−1}))` is integrable for every `λ` and `n`. -/
-theorem integrable_exp_neg_mul_sum_gaussian (n : ℕ) :
-    Integrable (fun ω ↦ Real.exp (-lam * ∑ i ∈ range n, ε i ω)) P := by
-  have := hind.integrable_exp_mul_sum (t := -lam) hε (s := range n) fun i _ ↦ by
-    have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) (-lam)
-    rw [← (hlaw i).map_eq] at h
-    exact h.comp_measurable (hε i)
-  simpa only [Finset.sum_apply] using this
-
 /-- **The locally risk-neutral measure is equivalent to `P`**, for measurable shocks that are
 independent and standard normal under the probability measure `P`, on each finite horizon `n`. -/
 theorem isEquivProbMeasure_pricingMeasure (n : ℕ) :
     IsEquivProbMeasure P (pricingMeasure P ε lam n) :=
-  isEquivProbMeasure_tilted (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
-
-private theorem indep_shock (n t : ℕ) :
-    Indep (MeasurableSpace.comap (ε t) inferInstance) (incrementFiltration ε hε t)
-      (pricingMeasure P ε lam n) := by
-  have hint := integrable_exp_neg_mul_sum_gaussian (lam := lam) hε hind hlaw n
-  have h1 : ∀ s : ℕ, (fun ω ↦ ∑ i ∈ range (s + 1), ε i ω - ∑ i ∈ range s, ε i ω) = ε s :=
-    fun s ↦ funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
-  rcases lt_or_ge t n with h | h
-  · have := indep_increment_tilted (L := AddMonoidHom.mulLeft (-lam))
-      (adapted_sum_incrementFiltration hε)
-      (measurable_const_mul _) t.le_succ (indep_sum_sub_incrementFiltration hε hind t.le_succ)
-      (indep_sum_sub_incrementFiltration hε hind h) hint
-    simp only [h1] at this
-    exact this
-  · have := indep_tilted_add (μ := P) (D := ε t) (f := fun _ ↦ 0) ((incrementFiltration ε hε).le t)
-      (((adapted_sum_incrementFiltration hε n).mono
-        ((incrementFiltration ε hε).mono h) le_rfl).const_mul (-lam)) (hε t) measurable_const
-      (by simpa only [h1] using indep_sum_sub_incrementFiltration hε hind t.le_succ)
-      (by simpa only [add_zero] using hint)
-    simp only [add_zero] at this
-    exact this
+  isEquivProbMeasure_tilted_sum_gaussian hε hind hlaw n
 
 /-- **The shifted shocks are independent under the pricing measure.** Let the measurable shocks
 `ε t` be independent and standard normal under the probability measure `P`. Then the `ε t + λ`, for
 all `t`, are independent under the locally risk-neutral measure of every horizon. -/
 theorem iIndepFun_pricingMeasure (n : ℕ) :
-    iIndepFun (fun t ω ↦ ε t ω + lam) (pricingMeasure P ε lam n) := by
-  have := (isEquivProbMeasure_pricingMeasure (lam := lam) hε hind hlaw n).isProb
-  exact (iIndepFun_of_indep_past (𝒢 := incrementFiltration ε hε) (incrementFiltration ε hε).mono'
-    (fun t ↦ measurable_incrementFiltration hε t.lt_succ_self) (indep_shock hε hind hlaw n)).comp
-    (fun _ x ↦ x + lam) fun _ ↦ by fun_prop
+    iIndepFun (fun t ω ↦ ε t ω + lam) (pricingMeasure P ε lam n) :=
+  iIndepFun_add_tilted_sum_gaussian hε hind hlaw n
 
 /-- **The shifted shocks are standard normal under the pricing measure up to the horizon.** Let the
 measurable shocks `ε t` be independent and standard normal under the probability measure `P`. For
 `t < n` the shock `ε t + λ` is standard normal under the locally risk-neutral measure of the
 horizon `n`. -/
 theorem hasLaw_pricingMeasure {n t : ℕ} (h : t < n) :
-    HasLaw (fun ω ↦ ε t ω + lam) (gaussianReal 0 1) (pricingMeasure P ε lam n) := by
-  have hmap := map_increment_tilted (L := AddMonoidHom.mulLeft (-lam))
-    (adapted_sum_incrementFiltration hε)
-    (measurable_const_mul _) t.le_succ (indep_sum_sub_incrementFiltration hε hind t.le_succ)
-    (indep_sum_sub_incrementFiltration hε hind h)
-    (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
-  have h1 : (fun ω ↦ ∑ i ∈ range (t + 1), ε i ω - ∑ i ∈ range t, ε i ω) = ε t :=
-    funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
-  rw [h1, (hlaw t).map_eq] at hmap
-  have h2 : HasLaw (ε t) (gaussianReal (-lam) 1) (pricingMeasure P ε lam n) :=
-    ⟨(hε t).aemeasurable, hmap.trans
-      ((gaussianReal_tilted_const_mul 0 1 (-lam)).trans (by simp))⟩
-  simpa using gaussianReal_add_const h2 lam
+    HasLaw (fun ω ↦ ε t ω + lam) (gaussianReal 0 1) (pricingMeasure P ε lam n) :=
+  hasLaw_add_tilted_sum_gaussian hε hind hlaw h
 
 end Measure
 
@@ -356,7 +309,7 @@ private theorem discountedPrice_step {μ : Measure Ω} [IsProbabilityMeasure μ]
   have hone (s : ℝ) : ∫ y, Real.exp (s * y - s ^ 2 / 2) ∂gaussianReal 0 1 = 1 :=
     integral_exp_mul_sub_sq_div_two_stdNormal HasLaw.id s
   have hexp (s : ℝ) : Integrable (fun y ↦ Real.exp (s * y - s ^ 2 / 2)) (gaussianReal 0 1) :=
-    not_imp_comm.1 integral_undef (by rw [hone]; exact one_ne_zero)
+    .of_integral_ne_zero (by rw [hone]; exact one_ne_zero)
   have hgi : Integrable (fun ω ↦ g (X ω, ε t ω + lam)) μ := by
     rw [integrable_comp_prodMk_iff_of_indepFun
       ((IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_right hYi hX.comap_le).symm)
@@ -391,14 +344,15 @@ theorem isEMM_pricingMeasure (n : ℕ) :
     intro t
     induction t with
     | zero => exact fun _ ↦ integrable_const (Real.exp (-r * (0 : ℕ)) * S₀)
-    | succ t ih => exact fun h ↦ (m.discountedPrice_step hε (indep_shock hε hind hlaw n t)
+    | succ t ih =>
+      exact fun h ↦ (m.discountedPrice_step hε (indep_tilted_sum_gaussian hε hind hlaw n t)
         (hasLaw_pricingMeasure hε hind hlaw h) (ih (Nat.le_of_succ_le h))).1
   refine ⟨hQ, martingale_nat (fun t ↦ (m.stronglyMeasurable_discountedPrice hε _).mono
     ((incrementFiltration ε hε).mono (min_le_left t n))) (fun t ↦ hint _ (min_le_right t n))
       fun t ↦ ?_⟩
   rcases lt_or_ge t n with h | h
   · rw [min_eq_left h.le, min_eq_left (Nat.succ_le_of_lt h)]
-    exact (m.discountedPrice_step hε (indep_shock hε hind hlaw n t)
+    exact (m.discountedPrice_step hε (indep_tilted_sum_gaussian hε hind hlaw n t)
       (hasLaw_pricingMeasure hε hind hlaw h) (hint t h.le)).2
   · rw [min_eq_right h, min_eq_right (h.trans t.le_succ),
       condExp_of_stronglyMeasurable ((incrementFiltration ε hε).le t)
@@ -525,7 +479,7 @@ theorem integrable_condVariance_and_integral {n t : ℕ} (h : t ≤ n) :
     have hI : IndepFun (fun ω ↦ m.condVariance (ε · ω) t) (fun ω ↦ m.varianceFactor (ε t ω))
         (pricingMeasure P ε lam n) :=
       (IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_left
-        (indep_of_indep_of_le_right (indep_shock hε hind hlaw n t)
+        (indep_of_indep_of_le_right (indep_tilted_sum_gaussian hε hind hlaw n t)
           (m.measurable_condVariance hε t).comap_le)
         (hvf.comp (comap_measurable (ε t))).comap_le).symm
     have hp := hI.integrable_mul hi hfi

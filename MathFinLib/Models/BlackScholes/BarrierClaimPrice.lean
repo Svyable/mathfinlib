@@ -461,7 +461,7 @@ theorem integrable_digitalPayoff_gbm (hB : IsPreBrownianReal W Q) (hW : ∀ t, M
     Integrable (fun ω ↦ digitalPayoff isCall n K (gbmValue S b σ T (W T ω))) Q := by
   have hX := measurable_gbmValue_comp hW S b σ T
   rw [digitalPayoff_eq_indicator]
-  exact (integrable_gbm_pow hB S b σ n T).indicator
+  exact (integrable_pow_gbmValue hB S b σ n T).indicator
     (hX ((exerciseSide isCall).isClosed_beyond K).measurableSet.compl)
 
 /-- The integral of the digital payoff without a barrier. -/

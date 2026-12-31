@@ -14,16 +14,15 @@ public import BrownianMotion.Gaussian.BrownianMotion
 The Itô integral on the natural filtration of a driver `B` needs two facts: the
 finite-dimensional laws, `IsPreBrownianReal B μ`, and the measurability of each coordinate,
 `∀ t, Measurable (B t)`, without which the natural filtration is not defined. This file
-packages the pair as one class. The bridge from the Wiener to the Itô integral, martingale
-representation, the quadratic variation, the simple Markov property and Brownian market
-completeness take it. A statement that uses only one of the two facts keeps that hypothesis
-alone, and a statement on `IsBrownianReal` keeps it with its own measurability hypothesis.
+packages the pair as one structure. The bridge from the Wiener to the Itô integral, martingale
+representation, the quadratic variation, the simple Markov property, Brownian market
+completeness and the Heath–Jarrow–Morton model take it. Many statements elsewhere in the
+library still take the two hypotheses separately.
 
 ## Main definitions
 
 * `ProbabilityTheory.IsMeasurablePathPreBrownian`: a pre-Brownian driver with measurable
-  paths — `IsPreBrownianReal` plus `∀ t, Measurable (X t)`, the bundle the API's
-  pair-hypotheses collapse into.
+  paths, `IsPreBrownianReal` plus `∀ t, Measurable (X t)`.
 
 ## Main results
 
@@ -38,7 +37,7 @@ alone, and a statement on `IsBrownianReal` keeps it with its own measurability h
 ## References
 
 * [van Winden, *BrownianMotion*][BrownianMotionLean]: the `IsFilteredPreBrownian`
-  bundle this class mirrors for measurability.
+  bundle this structure mirrors for measurability.
 
 ## Tags
 
@@ -55,12 +54,11 @@ open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : ℝ≥0 → Ω → ℝ}
 
-/-- **The measurable-path bundle on a pre-Brownian driver.** The driver has the
-pre-Brownian finite-dimensional laws and measurable paths. The Wiener API's repeated
-pair `IsPreBrownianReal B μ` + `∀ t, Measurable (B t)` is this one hypothesis: the laws
-enter the Gaussian-law statements, the measurability enters the pathwise constructions
-(natural filtration, Itô integral of adapted coefficients). -/
-class IsMeasurablePathPreBrownian (X : ℝ≥0 → Ω → ℝ) (P : Measure Ω := by volume_tac) :
+/-- **The measurable-path bundle on a pre-Brownian driver**: the pre-Brownian finite-dimensional
+laws of `IsPreBrownianReal X P` together with `∀ t, Measurable (X t)`. The laws give the
+Gaussian-law statements; the measurability gives the natural filtration and the Itô integral
+of adapted coefficients. -/
+structure IsMeasurablePathPreBrownian (X : ℝ≥0 → Ω → ℝ) (P : Measure Ω := by volume_tac) :
     Prop extends IsPreBrownianReal X P where
   measurable : ∀ t : ℝ≥0, Measurable (X t)
 

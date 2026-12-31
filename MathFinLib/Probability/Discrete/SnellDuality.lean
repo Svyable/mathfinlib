@@ -33,7 +33,7 @@ the value of stopping with perfect foresight.
   expected maximum of `Z k - M k` over martingales `M` with `M 0 = 0`; the proof attains it at the
   recentred Doob martingale of the Snell envelope.
 * `stoppingValue_le_integral_sup`: the perfect-foresight bound (`M ≡ 0`).
-* `integrable_sup_sub_martingale`: the maximum of `Z k - M k` over `k ≤ N` is integrable.
+* `integrable_sup_sub`: the maximum of `Z k - M k` over `k ≤ N` is integrable.
 
 ## References
 
@@ -66,27 +66,23 @@ theorem stoppedValue_natCast (u : ℕ → Ω → ℝ) (τ : Ω → ℕ) :
   funext ω
   simp [stoppedValue]
 
--- `ha` is part of the published statement; integrability of each `Z k` already suffices.
-set_option linter.unusedVariables false in
 omit [IsProbabilityMeasure P] in
 /-- The maximum of `Z k - M k` over `k ≤ N` is integrable, as a finite maximum of integrable
 functions. -/
-@[nolint unusedArguments]
-theorem integrable_sup_sub_martingale (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
-    (hM : Martingale M 𝓕 P) :
+theorem integrable_sup_sub (hZ : ∀ i, Integrable (Z i) P) (hM : ∀ i, Integrable (M i) P) :
     Integrable (fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
       fun k ↦ Z k ω - M k ω) P := by
   refine (Finset.sup'_induction (nonempty_range_add_one (n := N)) (fun k ↦ Z k - M k)
     (p := (Integrable · P)) (fun _ hf _ hg ↦ hf.sup hg)
-    fun k _ ↦ (hi k).sub (hM.integrable k)).congr (.of_forall fun ω ↦ ?_)
+    fun k _ ↦ (hZ k).sub (hM k)).congr (.of_forall fun ω ↦ ?_)
   simp only [Finset.sup'_apply, Pi.sub_apply]
 
 end Aux
 
 /-- **Weak duality** (eq. 19.4 of the cited source): for any martingale `M` adapted to the same
-filtration with `M 0 = 0`, the stopping value of an adapted integrable reward `Z` with horizon
-`N` is at most the expected maximum of `Z k - M k` over `k ≤ N`. -/
-theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
+filtration with `M 0 = 0`, the stopping value of an integrable reward `Z` with horizon `N` is at
+most the expected maximum of `Z k - M k` over `k ≤ N`. The reward need not be adapted. -/
+theorem stoppingValue_le_integral_sup_sub (hi : ∀ i, Integrable (Z i) P)
     (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0) (N : ℕ) :
     stoppingValue P 𝓕 Z N ≤
       ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
@@ -103,7 +99,7 @@ theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Int
   have hsplit := integral_sub hintZ hintM
   rw [hM.integral_stoppedValue_eq_zero hM0 θ.stopping θ.le_horizon, sub_zero] at hsplit
   rw [← hsplit]
-  refine integral_mono (hintZ.sub hintM) (integrable_sup_sub_martingale ha hi hM) fun ω ↦ ?_
+  refine integral_mono (hintZ.sub hintM) (integrable_sup_sub hi hM.integrable) fun ω ↦ ?_
   exact Finset.le_sup' (f := fun k ↦ Z k ω - M k ω)
     (Finset.mem_range.2 (Nat.lt_succ_of_le (θ.le_horizon ω)))
 
@@ -128,11 +124,11 @@ theorem isLeast_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (
       funext ω
       simp
     have hval := stoppingValue_eq_integral_snellEnvelope ha hi N
-    have hlow := stoppingValue_le_integral_sup_sub ha hi hMr hMr0 N
+    have hlow := stoppingValue_le_integral_sup_sub hi hMr hMr0 N
     have hup : ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
         (fun k ↦ Z k ω - (Mp k ω - Mp 0 ω)) ∂P ≤ stoppingValue P 𝓕 Z N := by
       rw [hval]
-      refine integral_mono_ae (integrable_sup_sub_martingale ha hi hMr)
+      refine integral_mono_ae (integrable_sup_sub hi hMr.integrable)
         (snellEnvelope_integrable hi N 0) ?_
       filter_upwards [hAnti] with ω hanti
       change (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
@@ -154,15 +150,14 @@ theorem isLeast_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (
       linarith
     exact ⟨_, hMr, hMr0, (le_antisymm hlow hup)⟩
   · rintro x ⟨M, hM, hM0, rfl⟩
-    exact stoppingValue_le_integral_sup_sub ha hi hM hM0 N
+    exact stoppingValue_le_integral_sup_sub hi hM hM0 N
 
 /-- The perfect-foresight bound: the stopping value is at most the expected running maximum of
 the reward, the weak-duality bound at the zero martingale. -/
-theorem stoppingValue_le_integral_sup (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
-    (N : ℕ) :
+theorem stoppingValue_le_integral_sup (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :
     stoppingValue P 𝓕 Z N ≤
       ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N)) (fun k ↦ Z k ω) ∂P := by
-  have h := stoppingValue_le_integral_sup_sub ha hi (martingale_const 𝓕 P 0) rfl N
+  have h := stoppingValue_le_integral_sup_sub hi (martingale_const 𝓕 P 0) rfl N
   simpa using h
 
 end MathFinLib

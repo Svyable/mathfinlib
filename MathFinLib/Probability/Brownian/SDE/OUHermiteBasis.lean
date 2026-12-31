@@ -133,12 +133,11 @@ noncomputable def hermiteCoeff (s : ℝ≥0) (f : ℝ → ℝ) (n : ℕ) : ℝ :
 /-- `⟪φ_n, f⟫` in `L²(N(0, s²))` is `hermiteCoeff s f n`. -/
 theorem inner_hermiteLp (s : ℝ≥0) {f : ℝ → ℝ} (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (n : ℕ) :
     ⟪hermiteLp s n, hf.toLp f⟫_ℝ = hermiteCoeff s f n := by
-  rw [L2.inner_def, hermiteCoeff]
+  rw [inner_eq_integral_mul, hermiteCoeff]
   refine integral_congr_ae ?_
   filter_upwards [hf.coeFn_toLp,
     (memLp_eval_gaussianReal (hermiteMode s n) 0 (s ^ 2)).coeFn_toLp] with x hx hx'
   rw [hx, hermiteLp, hx']
-  simp [mul_comm]
 
 /-- The classes of the `φ_n` are orthonormal in `L²(N(0, s²))`, for `s ≠ 0`. -/
 theorem orthonormal_hermiteLp {s : ℝ≥0} (hs : s ≠ 0) : Orthonormal ℝ (hermiteLp s) :=
@@ -223,10 +222,10 @@ theorem hasSum_covariance {s : ℝ≥0} (hs : s ≠ 0) {f g : ℝ → ℝ}
   have h0 (f : ℝ → ℝ) : hermiteCoeff s f 0 = ∫ x, f x ∂gaussianReal 0 (s ^ 2) := by
     simp [hermiteCoeff, hermiteMode, scaledHermite_eval, hermiteReal_zero]
   have hi : ⟪hf.toLp f, hg.toLp g⟫_ℝ = ∫ x, f x * g x ∂gaussianReal 0 (s ^ 2) := by
-    rw [L2.inner_def]
+    rw [inner_eq_integral_mul]
     refine integral_congr_ae ?_
     filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x hx hx'
-    simp [hx, hx', mul_comm]
+    rw [hx, hx']
   rw [← hasSum_nat_add_iff' 1] at h
   rw [covariance_eq_sub hf hg]
   simpa [h0, hi] using h

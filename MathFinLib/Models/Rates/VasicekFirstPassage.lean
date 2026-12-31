@@ -289,42 +289,6 @@ private lemma integral_exitCap_eq (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h
 
 /-! ### The first passage -/
 
-omit mΩ in
-/-- The exit from `(0, n)`, capped at `T`, is not later than the first passage of zero. -/
-private lemma coe_exitCap_le_hittingAfter (T : ℝ≥0) (Z : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) :
-    (exitCap T Z (Ioo 0 n) ω : WithTop ℝ≥0) ≤ hittingAfter Z {0} 0 ω := by
-  rw [coe_exitCap]
-  exact (min_le_right _ _).trans
-    (hittingAfter_apply_anti Z 0 ω fun x (hx : x = 0) h ↦ h.1.ne' hx)
-
-omit mΩ in
-/-- If the exits of a continuous path from `(0, n)`, capped at `n`, stay bounded as `n` grows and
-the path starts at or above zero, it reaches zero, and they are the passage time from some `n`
-on. -/
-private lemma exists_hittingAfter_eq {Z : ℝ≥0 → Ω → ℝ} {ω : Ω} (hc : Continuous fun t ↦ Z t ω)
-    (h0 : 0 ≤ Z 0 ω) (hb : ⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞) ≠ ∞) :
-    ∃ t : ℝ≥0, hittingAfter Z {0} 0 ω = t ∧
-      ∀ᶠ n : ℕ in atTop, exitCap n Z (Ioo 0 (n : ℝ)) ω = t := by
-  set M := (⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞)).toNNReal
-  have hM (n : ℕ) : exitCap n Z (Ioo 0 (n : ℝ)) ω ≤ M := by
-    rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hb]
-    exact le_iSup (fun n : ℕ ↦ (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞)) n
-  obtain ⟨R, hR⟩ := (isCompact_Icc (a := 0) (b := M)).exists_bound_of_continuousOn hc.continuousOn
-  have hev : ∀ᶠ n : ℕ in atTop, (exitCap n Z (Ioo 0 (n : ℝ)) ω : WithTop ℝ≥0)
-      = hittingAfter Z {0} 0 ω := by
-    filter_upwards [tendsto_natCast_atTop_atTop.eventually_gt_atTop M,
-      tendsto_natCast_atTop_atTop.eventually_gt_atTop R] with n h1 h2
-    have h3 : 0 ≤ Z (exitCap n Z (Ioo 0 (n : ℝ)) ω) ω :=
-      mem_of_le_exitCap (K := Ici 0) hc isClosed_Ici (fun x (hx : x ∈ Ioo _ _) ↦ hx.1.le) h0 le_rfl
-    have h4 : Z (exitCap n Z (Ioo 0 (n : ℝ)) ω) ω = 0 := by
-      rcases exitCap_cases (T := (n : ℝ≥0)) (V := Ioo 0 (n : ℝ)) isOpen_Ioo hc with h | h
-      · exact absurd (h.1 ▸ hM n) h1.not_ge
-      · exact (h3.eq_or_lt.resolve_right fun h5 ↦
-          h ⟨h5, ((le_abs_self _).trans (hR _ ⟨zero_le, hM n⟩)).trans_lt h2⟩).symm
-    exact (coe_exitCap_le_hittingAfter n Z n ω).antisymm (hittingAfter_le_of_mem zero_le h4)
-  obtain ⟨N, hN⟩ := hev.exists
-  exact ⟨_, hN.symm, hev.mono fun n hn ↦ WithTop.coe_injective (hn.trans hN.symm)⟩
-
 /-- The first passage of the mean, for a standardization by `s` with `σ² = 2κs²`, of either sign,
 for which the start is not negative. -/
 private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hs : s ≠ 0)

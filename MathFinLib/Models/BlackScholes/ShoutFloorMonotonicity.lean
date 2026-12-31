@@ -50,9 +50,8 @@ this lemma.
 * `shoutFloor_g_eq_bsPutFormula` — Dai–Kwok–Wu's own first reduction, Appendix A (p. 397):
   `e^{qτ} P(τ; r, q) = P(τ; r - q, 0)`, i.e. `g(τ)` is literally the ordinary
   (no-dividend) ATM put `bsPutFormula 1 (r - q) σ 1 τ` at the shifted rate `r - q`.
-* `shoutFloorAtmPut_eq_marketPut` — the trunk-grounded form: the market's own price of the
-  ATM European put (spot `1`, drift and rate `r - q`) is `g(τ) = e^{qτ} · P(τ)`, so the
-  function whose monotonicity is proved here is literally a market price.
+* `shoutFloorAtmPut_eq_marketPut` — the market price of the ATM European put (spot `1`, drift and
+  rate `r - q`) is `g(τ) = e^{qτ} · P(τ)`, so the increasing function is a market price.
 * `hasDerivAt_shoutFloor_g` — `g`'s `τ`-derivative follows immediately via
   `shoutFloor_g_eq_bsPutFormula` from the library's own `hasDerivAt_bsPutFormula_tau` (at
   `K = S = 1`, rate `r - q`) — no new differentiation needed, matching the
@@ -105,13 +104,10 @@ theorem shoutFloor_g_eq_bsPutFormula (r q σ τ : ℝ) :
   rw [← mul_assoc, ← Real.exp_add]
   simp
 
-/-- **The trunk-grounded form of the ATM put**: the Black–Scholes market's own price of the
-European put struck at the spot (spot `1`, drift and rate both `r - q`) under the
-zero-price-of-risk measure is exactly `g(τ) = e^{qτ} · P(τ)` — by the market's put pricing
-(`price_europeanPut_constGirsanovMeasure`), the reduction `shoutFloor_g_eq_bsPutFormula`, and the
-closed-form parity `bsPutFormula_eq_bsCallFormula` with `bsCallFormula` unfolded. So the
-monotonicity below holds
-at the level of the pricing functional, not only at the closed-form level. -/
+/-- **The scaled put is a market price**: in the Black–Scholes market with spot `1` and drift and
+rate both `r - q`, the price of the European put struck at the spot, under the measure with zero
+price of risk, is `g(τ) = e^{qτ} · P(τ)`. It combines the price of the put in that market
+(`price_europeanPut_constGirsanovMeasure`) with `shoutFloor_g_eq_bsPutFormula`. -/
 theorem shoutFloorAtmPut_eq_marketPut {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
     {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) {r q σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)

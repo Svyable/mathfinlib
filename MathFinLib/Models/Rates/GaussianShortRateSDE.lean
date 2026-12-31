@@ -67,8 +67,6 @@ at the current short rate, the price is
   rate, and its bond price is the exponential of the loadings, for every `κ`.
 * `bondPrice_gaussRatePath_of_ne_zero`, `bondPrice_gaussRatePath_vasicek`,
   `bondPrice_gaussRatePath_hoLee`: the closed forms on any Brownian filtration.
-* `bondPrice_gaussRatePath`: the bond price with the discount factor of the solution is
-  `HullWhite.bondFormula` at the current short rate, for `κ > 0` and the filtration of `B`.
 * `hasItoDifferential_bondFormula`, `hasItoDifferential_vasicekBondFormula`: the stochastic
   differential of the bond price, for `κ ≠ 0`.
 
@@ -96,7 +94,7 @@ namespace MathFinLib.Rates
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto
-open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure
+open MathFinLib.ItoIntegralL2 (timeMeasure
   setIntegral_timeMeasure_Ioc_eq_intervalIntegral)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.WienerByParts
@@ -562,19 +560,6 @@ theorem setIntegral_gaussRatePath_ae_eq_bondRate (hθ : Continuous θ) (σ r₀ 
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd (sub_self _)] with ω h
   rw [setIntegral_gaussRatePath hθ 0 σ r₀ (hBc ω), h, integratedMean_zero]
   rfl
-
-include hB in
-/-- **The bond price of the short-rate model.** With the discount factor `exp(−∫₀ᵗ r_s ds)` of the
-solution `r` of `dr = (θ(t) − κ r) dt + σ dB`, `κ > 0`, the price at `t` of one unit paid at `T` is
-almost surely `A_t(T − t) exp(−B(T − t) r_t)`, the function `HullWhite.bondFormula` of the current
-short rate. The information is that of the Brownian motion, and `μ` is read as the pricing
-measure. -/
-theorem bondPrice_gaussRatePath (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0}
-    (htT : t ≤ T) :
-    Contracts.bondPrice μ (natFiltration hBm) (Contracts.shortRateDiscount fun t ω ↦
-        ∫ s in Ioc 0 t, gaussRatePath θ κ σ r₀ B s ω ∂timeMeasure) t T
-      =ᵐ[μ] fun ω ↦ HullWhite.bondFormula θ σ κ T t (gaussRatePath θ κ σ r₀ B t ω) :=
-  bondPrice_gaussRatePath_of_ne_zero (hB.isFilteredPreBrownian hBm) hBc hθ hκ.ne' σ r₀ htT
 
 end Wiener
 

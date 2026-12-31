@@ -79,8 +79,8 @@ namespace MathFinLib.HJM.HJMModel
 open ItoIntegralL2 WienerIntegralL2 FilteredIto FiniteTranslates
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ s, Measurable (B s)}
-  {H : ℝ≥0} (M : HJMModel μ hB hBm H)
+  {B : ℝ≥0 → Ω → ℝ} {hB : IsMeasurablePathPreBrownian B μ}
+  {H : ℝ≥0} (M : HJMModel μ hB H)
 
 /-- **The curve at the date `t` is driven linearly by `n` variables**: there are `n` square
 integrable random variables `Xᵢ` and deterministic loadings `ψᵢ(T)` with
@@ -95,7 +95,7 @@ def HasLinearState (t : ℝ≥0) (n : ℕ) : Prop :=
 /-- **The random part of the forward rate** `f(t,T)`: the Itô integral `∫₀ᵗ σ(u,T) dB_u`, for
 `t ≤ T` and `t ≤ H`. Past the horizon `H` the integrand is extended by zero. -/
 noncomputable def noise (t T : ℝ≥0) : Lp ℝ 2 μ :=
-  itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (M.volLp T)
+  itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (M.volLp T)
 
 section Deterministic
 
@@ -112,8 +112,9 @@ lemma memLp_section (T : Ici t) :
   let F : ℝ≥0 → ℝ := (Iic t).indicator fun s ↦ M.vol s T ω₀
   have hF : Measurable F :=
     ((M.vol_meas ω₀).comp (measurable_id.prodMk measurable_const)).indicator measurableSet_Iic
-  have h1 : MemLp (fun p : ℝ≥0 × Ω ↦ F p.1) 2 (trimMeasureT (μ := μ) H (natFiltration hBm)) := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+  have h1 : MemLp (fun p : ℝ≥0 × Ω ↦ F p.1) 2 (trimMeasureT (μ := μ) H (natFiltration
+      hB.measurable)) := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
     refine ((Lp.memLp (M.volLp T)).indicator (s := Prod.fst ⁻¹' Iic t)
       (WienerIntegralIto.measurable_fst_predictable _
         measurableSet_Iic).nullMeasurableSet).ae_eq ?_
@@ -121,9 +122,10 @@ lemma memLp_section (T : Ici t) :
     by_cases hpt : p.1 ≤ t
     · simp only [F, indicator, mem_preimage, mem_Iic, hpt, ite_true, hp, hσ _ _ _ (hpt.trans T.2)]
     · simp only [F, indicator, mem_preimage, mem_Iic, hpt, ite_false]
-  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H (natFiltration hBm)
+  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H (natFiltration
+      hB.measurable)
   have h2 : MemLp F 2 (timeMeasureT H) := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hB.measurable).predictable
     rw [← hfst.map_eq]
     exact (memLp_map_measure_iff hF.aestronglyMeasurable hfst.aemeasurable).2 h1
   have hcoe := WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon H
@@ -146,8 +148,8 @@ noncomputable def volSection (T : Ici t) : Lp ℝ 2 (volume.restrict (Ioc (0 : �
 /-- For a deterministic volatility and `t ≤ H`, `t ≤ T`, the random part of `f(t,T)` is the Wiener
 integral of the section `u ↦ σ(u,T)`. -/
 lemma noise_eq (T : Ici t) :
-    M.noise t T = wienerIntegralLp B hB t (volSection hσ ht T) := by
-  refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ ht (M.volLp T) _
+    M.noise t T = wienerIntegralLp B hB.toIsPreBrownianReal t (volSection hσ ht T) := by
+  refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB ht (M.volLp T) _
     (fun x ↦ σ x.toNNReal T) (memLp_section hσ ht T).coeFn_toLp ?_
   filter_upwards [M.volLp_ae T] with p hp hpt
   rw [hp, hσ _ _ _ (hpt.trans T.2), Real.toNNReal_coe]
@@ -155,7 +157,8 @@ lemma noise_eq (T : Ici t) :
 /-- The span of the random parts is the isometric image of the span of the sections. -/
 private lemma span_noise :
     Submodule.span ℝ (range fun T : Ici t ↦ M.noise t T) =
-      (Submodule.span ℝ (range (volSection hσ ht))).map (wienerIntegralLp B hB t).toLinearMap := by
+      (Submodule.span ℝ (range (volSection hσ ht))).map (wienerIntegralLp B hB.toIsPreBrownianReal
+        t).toLinearMap := by
   rw [Submodule.map_span, ← range_comp]
   exact congrArg _ (congrArg _ (funext fun T ↦ noise_eq hσ ht T))
 
@@ -174,7 +177,8 @@ theorem finrank_span_noise :
     Module.finrank ℝ (Submodule.span ℝ (range fun T : Ici t ↦ M.noise t T)) =
       Module.finrank ℝ (Submodule.span ℝ (range (volSection hσ ht))) := by
   rw [span_noise hσ ht]
-  exact (Submodule.equivMapOfInjective _ (injective_wienerIntegralLp hB t) _).finrank_eq.symm
+  exact (Submodule.equivMapOfInjective _ (injective_wienerIntegralLp hB.toIsPreBrownianReal t)
+      _).finrank_eq.symm
 
 /-- **A finite state is a finite rank is a sum of products.** Let the volatility be deterministic
 and `t ≤ H`. These are equivalent, for each `n`:
@@ -209,7 +213,7 @@ theorem hasLinearState_tfae (n : ℕ) : List.TFAE [
       obtain ⟨X, ψ, -, hX⟩ := Module.exists_mem_span_eq_sum_of_rank_le h
       exact ⟨X, ψ, fun T ↦ (key X ψ T).1 (hX T)⟩
   tfae_have 2 ↔ 3 := by
-    have e := Submodule.equivMapOfInjective _ (injective_wienerIntegralLp hB t)
+    have e := Submodule.equivMapOfInjective _ (injective_wienerIntegralLp hB.toIsPreBrownianReal t)
       (Submodule.span ℝ (range (volSection hσ ht)))
     rw [span_noise hσ ht, ← Cardinal.lift_le_nat_iff, ← e.lift_rank_eq, Cardinal.lift_le_nat_iff]
   tfae_have 3 ↔ 4 := by
@@ -246,10 +250,10 @@ theorem fwd_eq_of_sum_products {n : ℕ} {φ : Fin n → Lp ℝ 2 (volume.restri
     (h : ∀ T : Ici t, (fun x : ℝ ↦ σ x.toNNReal T) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]
       fun x ↦ ∑ i, ψ i T * φ i x) (T : Ici t) :
     M.fwd t T =ᵐ[μ] fun ω ↦ M.fwd 0 T ω + ∫ s in Ioc 0 t, M.drift s T ω ∂timeMeasure +
-      ∑ i, ψ i T * wienerIntegralLp B hB t (φ i) ω := by
+      ∑ i, ψ i T * wienerIntegralLp B hB.toIsPreBrownianReal t (φ i) ω := by
   have h1 : volSection hσ ht T = ∑ i, ψ i T • φ i :=
     (Lp.eq_sum_smul_iff _ _ _).2 ((memLp_section hσ ht T).coeFn_toLp.trans (h T))
-  have h2 : M.noise t T = ∑ i, ψ i T • wienerIntegralLp B hB t (φ i) := by
+  have h2 : M.noise t T = ∑ i, ψ i T • wienerIntegralLp B hB.toIsPreBrownianReal t (φ i) := by
     rw [noise_eq hσ ht, h1, map_sum]
     simp_rw [map_smul]
   filter_upwards [M.fwd_ito T t T.2 ht, (Lp.eq_sum_smul_iff _ _ _).1 h2] with ω h3 h4
@@ -362,9 +366,9 @@ end TimeToMaturity
 Brownian motion with continuous paths there is an HJM model with volatility `σ(u,T) = 1/(1 + T - u)`
 for `u ≤ T` and `α*(s,T) = ½σ*(s,T)²`, whose curve at no date `0 < t ≤ H` is driven linearly by
 finitely many square integrable variables. -/
-theorem exists_forall_not_hasLinearState (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+theorem exists_forall_not_hasLinearState (hB : IsMeasurablePathPreBrownian B μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) :
-    ∃ M : HJMModel μ hB hBm H,
+    ∃ M : HJMModel μ hB H,
       (∀ (s T : ℝ≥0) ω, s ≤ T → M.vol s T ω = (1 + ((T : ℝ) - s))⁻¹) ∧
       (∀ s T ω, M.starDrift s T ω = M.starVol s T ω ^ 2 / 2) ∧
       ∀ t, 0 < t → t ≤ H → ∀ n, ¬ M.HasLinearState t n := by
@@ -387,10 +391,10 @@ theorem exists_forall_not_hasLinearState (hB : IsPreBrownianReal B μ) (hBm : �
       simp only [g', max_eq_left hy0, neg_div, one_div]
     simp only [g, h1]
     ring
-  let M := tenorVol hB hBm hBc H hg hg' (continuous_const (y := (0 : ℝ)))
+  let M := tenorVol hB hBc H hg hg' (continuous_const (y := (0 : ℝ)))
   have hv (s T : ℝ≥0) (ω) (hsT : s ≤ T) : M.vol s T ω = (1 + ((T : ℝ) - s))⁻¹ :=
     hval _ (sub_nonneg.2 (NNReal.coe_le_coe.2 hsT))
-  exact ⟨M, hv, tenorVol_starDrift_eq hB hBm hBc H hg hg' _,
+  exact ⟨M, hv, tenorVol_starDrift_eq hB hBc H hg hg' _,
     fun t ht0 ht ↦ not_hasLinearState_inv_one_add ht0 ht hv⟩
 
 end MathFinLib.HJM.HJMModel

@@ -5,9 +5,11 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Models.Credit.CoxConstruction
+public import MathFinLib.Models.Credit.CoxJoint
 public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasureLaplace
 public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Laws.ExponentialMGF
@@ -49,25 +51,17 @@ jumps, and `jumpFactor_eq_sub_driftPath_add` says that it satisfies the equation
 
 ## Independence given the market
 
-The first part of the file is about any finite family of hazard processes, on the product of the
-market with one unit exponential clock for each name. `condExp_forall_lt_jointDefaultTime` gives
-the conditional probability that the names of a group survive, each to its own date, and
-`condExp_forall_lt_jointDefaultTime_eq_prod` says that it is the product of the conditional survival
-probabilities. The conditioning is on all the information of the market, at all dates.
+The names default independently given the market, as for any family of hazard processes with one
+clock each (`Models/Credit/CoxJoint.lean`).
 
 ## Main definitions
 
-* `jointDefaultTime`: the default time of each name, with a clock for each.
 * `jumpFactor`: the common factor `Y`.
 * `jumpFactorTransform`: the closed form of `𝔼[e^{−a ∫₀ᵀ Y}]`.
 * `commonJumpIntensity`: the intensities `aᵢ Y + Zⁱ`.
 
 ## Main results
 
-* `measure_forall_lt_jointDefaultTime`: `P(τᵢ > Tᵢ for all i ∈ I) = 𝔼[exp(−∑ Λⁱ_{Tᵢ})]` for hazard
-  processes.
-* `condExp_forall_lt_jointDefaultTime`, `condExp_forall_lt_jointDefaultTime_eq_prod`: the names are
-  independent given the market.
 * `driftPath_jumpFactor`, `jumpFactor_eq_sub_driftPath_add`: the integrated factor and the equation
   of the factor.
 * `integral_exp_neg_mul_driftPath_jumpFactor`: the transform of the integrated factor.
@@ -96,144 +90,6 @@ open MeasureTheory ProbabilityTheory Real Set Filter Topology
 open MathFinLib.AdaptedDrift MathFinLib.ItoIntegralL2
 open scoped NNReal ENNReal
 
-/-! ### Several names, one clock each -/
-
-section Joint
-
-variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
-  {Λ Λ' : ι → ℝ≥0 → Ω → ℝ}
-
-/-- The default time of name `i` on the product of the market with one clock for each name: the
-first time the hazard `Λ i` reaches the `i`-th clock. -/
-noncomputable def jointDefaultTime (Λ : ι → ℝ≥0 → Ω → ℝ) (i : ι) : Ω × (ι → ℝ) → WithTop ℝ≥0 :=
-  defaultTime (fun t p ↦ Λ i t p.1) fun p ↦ p.2 i
-
-variable [Fintype ι]
-
-/-- On the product, joint survival is almost surely the event that each clock is beyond its
-hazard. -/
-private theorem jointSurvival_ae_eq (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
-    (T : ι → ℝ≥0) :
-    ({p | ∀ i ∈ I, (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p} : Set (Ω × (ι → ℝ)))
-      =ᵐ[P.prod (Measure.pi fun _ ↦ expMeasure 1)] {p | ∀ i ∈ I, Λ i (T i) p.1 < p.2 i} := by
-  filter_upwards [ae_all_iff.2 fun i ↦ Measure.quasiMeasurePreserving_fst.ae (hΛ i).mono,
-    ae_all_iff.2 fun i ↦ Measure.quasiMeasurePreserving_fst.ae (hΛ i).rightCont] with p h1 h2
-  exact forall₂_congr fun i _ ↦ lt_defaultTime_iff
-    (Λ := fun t (p : Ω × (ι → ℝ)) ↦ Λ i t p.1) (ξ := fun p ↦ p.2 i) (h1 i) (h2 i) (T i)
-
-omit [Fintype ι] in
-private theorem measurable_hazard (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (i : ι) (t : ℝ≥0) :
-    Measurable (Λ i t) :=
-  (((hΛ i).adapted t).mono (𝓕.le t)).measurable
-
-omit [Fintype ι] in
-private theorem measurableSet_forall_lt_clock (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
-    (T : ι → ℝ≥0) : MeasurableSet {p : Ω × (ι → ℝ) | ∀ i ∈ I, Λ i (T i) p.1 < p.2 i} := by
-  simp only [ofPred_forall]
-  exact I.measurableSet_biInter fun i _ ↦ measurableSet_lt
-    ((measurable_hazard hΛ i (T i)).comp measurable_fst)
-    ((measurable_pi_apply i).comp measurable_snd)
-
-private theorem measure_jointSurvival_inter (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
-    (T : ι → ℝ≥0) {A : Set Ω} (hA : MeasurableSet A) :
-    (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))
-        ({p | ∀ i ∈ I, (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p} ∩ Prod.fst ⁻¹' A)
-      = ∫⁻ ω in A, ENNReal.ofReal (rexp (-∑ i ∈ I, Λ i (T i) ω)) ∂P := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  rw [measure_congr ((jointSurvival_ae_eq hΛ I T).inter .rfl), Measure.prod_apply
-    ((measurableSet_forall_lt_clock hΛ I T).inter (measurable_fst hA)), ← lintegral_indicator hA]
-  refine lintegral_congr_ae ?_
-  filter_upwards [ae_all_iff.2 fun i ↦ (hΛ i).nonneg] with ω h0
-  by_cases hω : ω ∈ A
-  · have h2 : (Prod.mk ω ⁻¹' ({p | ∀ i ∈ I, Λ i (T i) p.1 < p.2 i} ∩ Prod.fst ⁻¹' A) : Set (ι → ℝ))
-        = (I : Set ι).pi fun i ↦ Ioi (Λ i (T i) ω) := by
-      ext x
-      simp [hω, Set.mem_pi]
-    rw [h2, indicator_of_mem hω, Measure.pi_pi_finset,
-      Finset.prod_congr rfl fun i _ ↦ expClock_Ioi (h0 i (T i)),
-      ← ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (exp_pos _).le, ← exp_sum, Finset.sum_neg_distrib]
-  · have h2 : (Prod.mk ω ⁻¹' ({p | ∀ i ∈ I, Λ i (T i) p.1 < p.2 i} ∩ Prod.fst ⁻¹' A) : Set (ι → ℝ))
-        = ∅ := by
-      ext x
-      simp [hω]
-    rw [h2, measure_empty, indicator_of_notMem hω]
-
-/-- **Joint survival is the mean of the exponential of the added hazards**: for hazard processes
-`Λⁱ`, with one independent unit exponential clock for each of finitely many names,
-`P(τᵢ > Tᵢ for all i ∈ I) = 𝔼[exp(−∑_{i ∈ I} Λⁱ_{Tᵢ})]`. -/
-theorem measure_forall_lt_jointDefaultTime (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
-    (T : ι → ℝ≥0) :
-    (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))
-        {p | ∀ i ∈ I, (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p}
-      = ∫⁻ ω, ENNReal.ofReal (rexp (-∑ i ∈ I, Λ i (T i) ω)) ∂P := by
-  simpa using measure_jointSurvival_inter hΛ I T .univ
-
-variable [IsFiniteMeasure P]
-
-/-- **Joint survival given the market**: for hazard processes `Λⁱ` on a finite measure space, with
-one independent unit exponential clock for each of finitely many names,
-`P(τᵢ > Tᵢ for all i ∈ I | market) = ∏_{i ∈ I} e^{−Λⁱ_{Tᵢ}}` almost surely. The market is all the
-information that does not see the clocks, at all dates; `condExp_lt_defaultTime_prod` is about one
-name and the market up to a date. -/
-theorem condExp_forall_lt_jointDefaultTime (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
-    (T : ι → ℝ≥0) :
-    (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))⟦{p | ∀ i ∈ I,
-        (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p} | mΩ.comap Prod.fst⟧
-      =ᵐ[P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)]
-        fun p ↦ ∏ i ∈ I, rexp (-Λ i (T i) p.1) := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  set Q := P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)
-  set S := {p : Ω × (ι → ℝ) | ∀ i ∈ I, (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p}
-  have hm (i : ι) := measurable_hazard hΛ i (T i)
-  have hg : Measurable fun ω ↦ rexp (-∑ i ∈ I, Λ i (T i) ω) := by fun_prop
-  have hle : mΩ.comap Prod.fst ≤ mΩ.prod (inferInstance : MeasurableSpace (ι → ℝ)) :=
-    measurable_fst.comap_le
-  have hS : NullMeasurableSet S Q :=
-    (measurableSet_forall_lt_clock hΛ I T).nullMeasurableSet.congr (jointSurvival_ae_eq hΛ I T).symm
-  have hint : Integrable (fun p : Ω × (ι → ℝ) ↦ rexp (-∑ i ∈ I, Λ i (T i) p.1)) Q := by
-    refine .of_bound (C := 1) (hg.comp measurable_fst).aestronglyMeasurable ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_all_iff.2 fun i ↦ (hΛ i).nonneg)]
-      with p hp
-    rw [Real.norm_of_nonneg (exp_pos _).le]
-    exact exp_le_one_iff.2 (neg_nonpos.2 (Finset.sum_nonneg fun i _ ↦ hp i (T i)))
-  simp only [← exp_sum, Finset.sum_neg_distrib]
-  refine (ae_eq_condExp_of_forall_setIntegral_eq hle
-    ((integrable_const (1 : ℝ)).indicator₀ hS) (fun _ _ _ ↦ hint.integrableOn) ?_
-    (hg.comp (comap_measurable Prod.fst)).stronglyMeasurable.aestronglyMeasurable).symm
-  rintro _ ⟨A, hA, rfl⟩ -
-  have hA' : MeasurableSet (Prod.fst ⁻¹' A : Set (Ω × (ι → ℝ))) := measurable_fst hA
-  have h1 := measure_jointSurvival_inter hΛ I T hA
-  rw [integral_indicator₀ (hS.mono_ac Measure.absolutelyContinuous_restrict), setIntegral_const,
-    smul_eq_mul, mul_one, measureReal_def, Measure.restrict_apply' hA', h1,
-    integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ (exp_pos _).le)
-      (hg.comp measurable_fst).aestronglyMeasurable]
-  have h2 : Q.restrict (Prod.fst ⁻¹' A)
-      = (P.restrict A).prod (Measure.pi fun _ ↦ expMeasure 1) := by
-    have h := Measure.prod_restrict (μ := P) (ν := Measure.pi fun _ : ι ↦ expMeasure 1) A univ
-    rw [Measure.restrict_univ, prod_univ] at h
-    exact h.symm
-  rw [h2, lintegral_prod _ (by fun_prop)]
-  simp
-
-/-- **The names are independent given the market**: for hazard processes on a finite measure space,
-with one independent unit exponential clock for each of finitely many names, the conditional
-probability that all the names of `I` survive, each to its own date, is the product of their
-conditional survival probabilities. -/
-theorem condExp_forall_lt_jointDefaultTime_eq_prod (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i))
-    (I : Finset ι) (T : ι → ℝ≥0) :
-    (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))⟦{p | ∀ i ∈ I,
-        (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p} | mΩ.comap Prod.fst⟧
-      =ᵐ[P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)]
-        fun p ↦ ∏ i ∈ I, ((P.prod (Measure.pi fun _ : ι ↦ expMeasure 1))⟦{p |
-          (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p} | mΩ.comap Prod.fst⟧) p := by
-  have h (i : ι) := condExp_forall_lt_jointDefaultTime hΛ {i} T
-  simp only [Finset.mem_singleton, forall_eq, Finset.prod_singleton] at h
-  filter_upwards [condExp_forall_lt_jointDefaultTime hΛ I T, ae_all_iff.2 h] with p h1 h2
-  rw [h1]
-  exact Finset.prod_congr rfl fun i _ ↦ (h2 i).symm
-
-end Joint
-
 /-! ### The path of a factor that jumps and decays -/
 
 section Factor
@@ -257,15 +113,9 @@ private structure GoodJumps (n : Measure (ℝ × ℝ)) : Prop where
 
 private theorem integrableOn_timeMeasure_coe {g : ℝ → ℝ} {t : ℝ≥0}
     (hg : IntegrableOn g (Ioc 0 (t : ℝ))) :
-    IntegrableOn (fun s : ℝ≥0 ↦ g s) (Ioc 0 t) timeMeasure := by
-  have he := measurableEmbedding_nnrealCoe
-  have h2 : IntegrableOn g (Ioc 0 (t : ℝ)) (Measure.map ((↑) : ℝ≥0 → ℝ) timeMeasure) := by
-    rw [timeMeasure, he.map_comap]
-    exact hg.mono_measure Measure.restrict_le_self
-  have hp : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (0 : ℝ) t = Ioc 0 t := by
-    ext x
-    simp
-  exact hp ▸ he.integrableOn_map_iff.1 h2
+    IntegrableOn (fun s : ℝ≥0 ↦ g s) (Ioc 0 t) timeMeasure :=
+  ((WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon t).integrable_comp_emb
+    measurableEmbedding_nnrealCoe).2 hg
 
 private theorem integral_decay_Ioc {κ : ℝ} (hκ : κ ≠ 0) {s t : ℝ} (hs : s ∈ Ioc 0 t) (x : ℝ) :
     ∫ u in Ioc 0 t, (Ici s).indicator (fun u ↦ rexp (-(κ * (u - s))) * x) u
@@ -429,15 +279,6 @@ theorem jumpFactor_eq_sub_driftPath_add (y₀ : ℝ) :
   rw [hn.driftPath_jumpFactor hκ y₀ t, jumpFactor]
   linear_combination h1 + y₀ * h2
 
-omit hκ hm hN in
-private theorem measurable_vasicekBondB (κ : ℝ) : Measurable (vasicekBondB κ) := by
-  unfold vasicekBondB
-  fun_prop
-
-omit hm hN in
-private theorem vasicekBondB_nonneg {τ : ℝ} (hτ : 0 ≤ τ) : 0 ≤ vasicekBondB κ τ :=
-  div_nonneg (sub_nonneg.2 (exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hκ.le hτ)))) hκ.le
-
 /-- The jump part of the integrated factor, measurable in `ω` also where `N ω` is a measure with no
 integral. -/
 private noncomputable def hazardJumps (κ : ℝ) (N : Ω → Measure (ℝ × ℝ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
@@ -456,7 +297,7 @@ private theorem GoodJumps.hazardJumps_eq {ω : Ω} (hn : GoodJumps (N ω)) (t : 
   refine (integral_eq_lintegral_of_nonneg_ae ?_ (by fun_prop)).symm
   filter_upwards [ae_restrict_mem (measurableSet_Ioc.prod .univ), ae_restrict_of_ae hn.nonneg]
     with z h1 h2
-  exact mul_nonneg (vasicekBondB_nonneg hκ (sub_nonneg.2 h1.1.2)) h2
+  exact mul_nonneg (vasicekBondB_nonneg hκ.le (sub_nonneg.2 h1.1.2)) h2
 
 end Factor
 
@@ -537,7 +378,7 @@ private theorem lintegral_exp_neg_jumps (T : ℝ≥0) :
   let g (z : ℝ × ℝ) : ℝ := a * vasicekBondB κ (T - z.1) * z.2
   have hg : Measurable g := by fun_prop
   have hB (s : ℝ) (hs : s ∈ Ioc 0 (T : ℝ)) : 0 ≤ a * vasicekBondB κ (T - s) :=
-    mul_nonneg ha (vasicekBondB_nonneg hκ (sub_nonneg.2 hs.2))
+    mul_nonneg ha (vasicekBondB_nonneg hκ.le (sub_nonneg.2 hs.2))
   have h1 : ∀ᵐ ω ∂P, ENNReal.ofReal (rexp (-(a * ∫ z in Ioc 0 (T : ℝ) ×ˢ univ,
         vasicekBondB κ (T - z.1) * z.2 ∂N ω)))
       = EReal.exp (-(∫⁻ z in Ioc 0 (T : ℝ) ×ˢ univ, ENNReal.ofReal (g z) ∂N ω : ℝ≥0∞)) := by
@@ -667,13 +508,6 @@ private theorem exists_isHazardProcess_commonJump :
   · filter_upwards [hΛ, hi] with ω h hi t
     simpa only [h] using (continuous_driftPath_of_integrableOn (hi i)).continuousWithinAt
 
-omit [Fintype ι] hκ hm hy₀ hN ha hZ hZi in
-private theorem jointDefaultTime_congr {Λ Λ' : ι → ℝ≥0 → Ω → ℝ} {i : ι} {p : Ω × (ι → ℝ)}
-    (h : ∀ t, Λ i t p.1 = Λ' i t p.1) : jointDefaultTime Λ i p = jointDefaultTime Λ' i p := by
-  change defaultTime (fun t (_ : Unit) ↦ Λ i t p.1) (fun _ ↦ p.2 i) ()
-    = defaultTime (fun t (_ : Unit) ↦ Λ' i t p.1) (fun _ ↦ p.2 i) ()
-  simp only [h]
-
 /-- **Joint survival with a common jump factor.** Let `N` be a Poisson random measure of
 intensity `ℓ dt ⊗ Exp(1/m)`, `m > 0`, let `κ > 0` and `y₀, aᵢ ≥ 0`, and let each `Zⁱ ≥ 0` be
 integrable on `(0, t]` for every `t`. With one independent unit exponential clock for each of
@@ -745,42 +579,6 @@ end Names
 
 section Calibration
 
-private theorem eq_of_forall_exp_neg_integral_eq {z z' : ℝ≥0 → ℝ} (hz : Continuous z)
-    (hz' : Continuous z') (h : ∀ T : ℝ≥0, rexp (-∫ s in Ioc 0 T, z s ∂timeMeasure)
-      = rexp (-∫ s in Ioc 0 T, z' s ∂timeMeasure)) : z = z' := by
-  ext t
-  have hd {w : ℝ≥0 → ℝ} (hw : Continuous w) :=
-    (hasDerivAt_neg_log_survivalFromIntensity (hw.comp continuous_real_toNNReal)
-      t).hasDerivWithinAt (s := Ici 0)
-  have hi (T : ℝ≥0) : survivalFromIntensity (z ∘ Real.toNNReal) T
-      = survivalFromIntensity (z' ∘ Real.toNNReal) T := by
-    simpa only [survivalFromIntensity, cumulativeIntensity, timeMeasure_Ioc_eq_interval,
-      Function.comp_apply] using h T
-  simpa using (uniqueDiffOn_Ici (0 : ℝ) t t.coe_nonneg).eq_deriv _ (hd hz) ((hd hz').congr
-    (fun x hx ↦ congrArg (-log ·) (hi ⟨x, hx⟩)) (congrArg (-log ·) (hi t)))
-
-private theorem exists_exp_neg_integral_eq {H : ℝ → ℝ} (hH : ContDiffOn ℝ 1 H (Ici 0))
-    (hpos : ∀ t, 0 ≤ t → 0 < H t) (h0 : H 0 = 1) (hanti : AntitoneOn H (Ici 0)) :
-    ∃ z : ℝ≥0 → ℝ, Continuous z ∧ (∀ t, 0 ≤ z t) ∧
-      ∀ T : ℝ≥0, rexp (-∫ s in Ioc 0 T, z s ∂timeMeasure) = H T := by
-  have hL : ContDiffOn ℝ 1 (fun t ↦ log (H t)) (Ici 0) := hH.log fun t ht ↦ (hpos t ht).ne'
-  have hLa : AntitoneOn (fun t ↦ log (H t)) (Ici 0) := fun x hx y hy hxy ↦
-    log_le_log (hpos y hy) (hanti hx hy hxy)
-  have hc := hL.continuousOn_derivWithin (uniqueDiffOn_Ici 0) le_rfl
-  refine ⟨fun t ↦ -derivWithin (fun t ↦ log (H t)) (Ici 0) t,
-    (hc.comp_continuous NNReal.continuous_coe fun t ↦ t.coe_nonneg).neg,
-    fun t ↦ neg_nonneg.2 hLa.derivWithin_nonpos, fun T ↦ ?_⟩
-  have h1 := setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
-    fun t ↦ -derivWithin (fun t ↦ log (H t)) (Ici 0) t
-  have hsub : Icc 0 (T : ℝ) ⊆ Ici 0 := Icc_subset_Ici_self
-  have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le T.coe_nonneg
-    (hL.continuousOn.mono hsub) (fun x hx ↦
-      ((hL.differentiableOn one_ne_zero x hx.1.le).hasDerivWithinAt.hasDerivAt
-        (Ici_mem_nhds hx.1)))
-    ((hc.mono (uIcc_of_le T.coe_nonneg ▸ hsub)).intervalIntegrable)
-  rw [h1, NNReal.coe_zero, intervalIntegral.integral_neg, h2, h0, log_one, sub_zero, neg_neg,
-    exp_log (hpos T T.coe_nonneg)]
-
 private theorem contDiffOn_jumpFactorTransform {κ m a : ℝ} (hκ : 0 < κ) (hma : 0 ≤ m * a)
     (ℓ y₀ : ℝ) : ContDiffOn ℝ 1 (jumpFactorTransform κ ℓ m y₀ a) (Ici 0) := by
   unfold jumpFactorTransform vasicekBondB
@@ -818,17 +616,33 @@ theorem existsUnique_commonJump_survival_eq [Fintype ι] (hκ : 0 < κ) (hm : 0 
       (fun i t ↦ integrableOn_Ioc_of_continuousOn (hZ i).1.continuousOn) {i} T
   have h0 (i : ι) : jumpFactorTransform κ ℓ m y₀ (a i) 0 = 1 := by
     simp [jumpFactorTransform, vasicekBondB]
-  choose Z hZc hZ0 hZ using fun i ↦ exists_exp_neg_integral_eq
+  have hS (w : ℝ≥0 → ℝ) (T : ℝ≥0) : rexp (-∫ s in Ioc 0 T, w s ∂timeMeasure)
+      = survivalFromIntensity (w ∘ Real.toNNReal) T := by
+    rw [timeMeasure_Ioc_eq_interval (g := w)]
+    rfl
+  choose z hzc hz0 hz using fun i ↦ exists_survivalFromIntensity_eq
     ((hQ i).div (contDiffOn_jumpFactorTransform hκ (mul_nonneg hm.le (ha i)) ℓ y₀)
       fun t _ ↦ (hG i t).ne')
     (fun t ht ↦ div_pos (hQpos i t ht) (hG i t)) (by simp [hQ0, h0]) (hanti i)
-  refine ⟨Z, ⟨fun i ↦ ⟨hZc i, hZ0 i⟩, fun i T ↦ ?_⟩, fun Z' ⟨hZ', h'⟩ ↦ funext fun i ↦
-    eq_of_forall_exp_neg_integral_eq (hZ' i).1 (hZc i) fun T ↦ ?_⟩
-  · rw [hs (fun i ↦ ⟨hZc i, hZ0 i⟩), hZ, Pi.div_apply, mul_div_cancel₀ _ (hG i T).ne']
-  · have h1 := h' i T
-    rw [hs hZ', ENNReal.ofReal_eq_ofReal_iff (mul_pos (hG i T) (exp_pos _)).le
-      (hQpos i T T.coe_nonneg).le] at h1
-    rw [hZ, Pi.div_apply, ← h1, mul_div_cancel_left₀ _ (hG i T).ne']
+  have hZ (i : ι) (T : ℝ≥0) : rexp (-∫ s in Ioc 0 T, z i s ∂timeMeasure)
+      = Q i T / jumpFactorTransform κ ℓ m y₀ (a i) T := by
+    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral zero_le (z i)]
+    exact hz i T T.coe_nonneg
+  have hzc' (i : ι) : Continuous fun t : ℝ≥0 ↦ z i t := (hzc i).comp NNReal.continuous_coe
+  refine ⟨fun i t ↦ z i t, ⟨fun i ↦ ⟨hzc' i, fun t ↦ hz0 i t⟩, fun i T ↦ ?_⟩,
+    fun Z' ⟨hZ', h'⟩ ↦ funext fun i ↦ funext fun t ↦ ?_⟩
+  · rw [hs (fun i ↦ ⟨hzc' i, fun t ↦ hz0 i t⟩), hZ, mul_div_cancel₀ _ (hG i T).ne']
+  · have h2 : EqOn (Z' i ∘ Real.toNNReal) (z i) (Ici 0) := by
+      refine eqOn_of_survivalFromIntensity_eq ((hZ' i).1.comp continuous_real_toNNReal) (hzc i)
+        fun T hT ↦ ?_
+      lift T to ℝ≥0 using hT
+      have h1 := h' i T
+      rw [hs hZ', ENNReal.ofReal_eq_ofReal_iff (mul_pos (hG i T) (exp_pos _)).le
+        (hQpos i T T.coe_nonneg).le] at h1
+      rw [← hS]
+      refine Eq.trans ?_ (hz i T T.coe_nonneg).symm
+      exact (eq_div_iff (hG i T).ne').2 (by rw [mul_comm]; exact h1)
+    simpa using h2 t.coe_nonneg
 
 end Calibration
 

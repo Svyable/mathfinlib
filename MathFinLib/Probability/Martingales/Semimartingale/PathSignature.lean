@@ -5,12 +5,12 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Analysis.AbsoluteContinuity
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 /-!
 # The signature of an absolutely continuous path
@@ -70,11 +70,6 @@ of them and each pair. The covariation is what enters the term of second order i
 * `absolutelyContinuousOnInterval_iteratedIntegral`, `absolutelyContinuousOnInterval_pathConcat`:
   the iterated integrals and the concatenations of absolutely continuous paths are absolutely
   continuous.
-* `absolutelyContinuousOnInterval_trans`,
-  `absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`: absolute continuity over adjacent
-  intervals, and from an integrable derivative off a countable set.
-* `hasCovariationAlong_zero_of_boundedVariationOn`: a continuous path of bounded variation has
-  covariation zero.
 * `hasCovariationAlong_iteratedIntegral`: the coordinates of the signature have covariation zero.
 
 ## References
@@ -100,44 +95,6 @@ open scoped NNReal ENNReal Topology Interval
 namespace MathFinLib
 
 variable {ι : Type*} {x y : ℝ → ι → ℝ} {a b c t : ℝ} {w : List ι}
-
-/-! ### Absolutely continuous paths -/
-
-/-- A function that is absolutely continuous between `a` and `b` and between `b` and `c` is so
-between `a` and `c`. -/
-theorem absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
-    (hab : AbsolutelyContinuousOnInterval f a b) (hbc : AbsolutelyContinuousOnInterval f b c) :
-    AbsolutelyContinuousOnInterval f a c := by
-  have h1 := hab.intervalIntegrable_deriv
-  have h2 := hbc.intervalIntegrable_deriv
-  refine ((LipschitzWith.const (f a)).lipschitzOnWith.absolutelyContinuousOnInterval.add
-    ((h1.trans h2).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)).congr
-    fun t ht ↦ ?_
-  rw [Pi.add_apply]
-  rcases uIcc_subset_uIcc_union_uIcc (b := b) ht with h | h
-  · rw [(hab.mono (uIcc_subset_uIcc_left h)).integral_deriv_eq_sub]
-    ring
-  · rw [← integral_add_adjacent_intervals h1 (h2.mono_set (uIcc_subset_uIcc_left h)),
-      hab.integral_deriv_eq_sub, (hbc.mono (uIcc_subset_uIcc_left h)).integral_deriv_eq_sub]
-    ring
-
-/-- A continuous function with a derivative off a countable set is absolutely continuous if the
-derivative is integrable. Piecewise `C¹` functions are the standard case; that they satisfy the
-hypotheses is not formalized here. -/
-theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
-    (hs : s.Countable) (hf : ContinuousOn f [[a, b]])
-    (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)
-    (hi : IntervalIntegrable f' volume a b) : AbsolutelyContinuousOnInterval f a b := by
-  have h := (LipschitzWith.const (f a)).lipschitzOnWith.absolutelyContinuousOnInterval.add
-    (hi.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
-  refine h.congr fun t ht ↦ ?_
-  have hsub := uIcc_subset_uIcc_left ht
-  rw [Pi.add_apply]
-  rw [integral_eq_of_hasDerivAt_off_countable f f' hs (hf.mono hsub)
-    (fun r hr ↦ hd r ⟨Ioo_subset_Ioo ?_ ?_ hr.1, hr.2⟩) (hi.mono_set hsub)]
-  · ring
-  · exact le_min (min_le_left _ _) ht.1
-  · exact max_le (le_max_left _ _) ht.2
 
 /-! ### Iterated integrals along words -/
 
@@ -437,25 +394,6 @@ theorem signatureLevel_linear [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
   ring
 
 /-! ### Covariation -/
-
-/-- A path whose coordinates are continuous and of bounded variation on `[0, T]` has covariation
-zero along all grids whose steps tend to `0`. -/
-theorem hasCovariationAlong_zero_of_boundedVariationOn {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
-    (hg : IsGridSequence g n) {T : ℝ≥0} {z : ℝ≥0 → ι → ℝ} (hz : ∀ i, ContinuousOn (z · i) (Icc 0 T))
-    (hv : ∀ i, BoundedVariationOn (z · i) (Icc 0 T)) : HasCovariationAlong g n T z 0 := by
-  -- the paths stopped at `T` have no jumps
-  have hm : MapsTo (fun r : ℝ≥0 ↦ min r T) univ (Icc 0 T) := fun _ _ ↦ ⟨zero_le, min_le_right _ _⟩
-  have hc (i : ι) : Continuous fun r ↦ z (min r T) i := continuousOn_univ.1
-    ((hz i).comp (by fun_prop) hm)
-  have hb (i : ι) : LocallyBoundedVariationOn (fun r ↦ z (min r T) i) univ :=
-    BoundedVariationOn.locallyBoundedVariationOn (ne_top_of_le_ne_top (hv i)
-      (eVariationOn.comp_le_of_monotoneOn (z · i) _ (fun _ _ _ _ h ↦ min_le_min_right _ h) hm))
-  refine ⟨fun i j s hs ↦ ?_, fun i t _ ↦ continuousWithinAt_const⟩
-  have h := (tendsto_pathProductSum_of_boundedVariation (hc j).isCadlag (hb i)
-    (hc i).isCadlag.isRightContinuous hg s).2
-  simp only [(hc _).continuousWithinAt.leftLim_eq, sub_self, mul_zero, tsum_zero] at h
-  refine h.congr fun m ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-  simp only [cellProduct, min_assoc, min_eq_left hs]
 
 /-- **The coordinates of the signature have covariation zero** on `[0, T]`, as functions of the end
 of the interval, along all grids whose steps tend to `0`. The family `w` picks any set of

@@ -119,7 +119,7 @@ lemma bondA_shift (θ : ℝ → ℝ) (σ κ t T : ℝ) :
 /-- **The Hull–White bond price as a function of time and of the short rate**: at time `t`, when the
 short rate is `r`, the bond that pays one unit at `T` is worth `A_t(T − t) exp(−B(T − t) r)`, with
 `A_t = bondA (θ(t + ·))` the coefficient of the forcing seen from `t`. It is the price of the bond
-in `Rates.bondPrice_gaussRatePath`. -/
+in `Rates.bondPrice_gaussRatePath_of_ne_zero`. -/
 noncomputable def bondFormula (θ : ℝ → ℝ) (σ κ T t r : ℝ) : ℝ :=
   bondA (fun s ↦ θ (t + s)) σ κ (T - t) * Real.exp (-(vasicekBondB κ (T - t) * r))
 

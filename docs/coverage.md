@@ -1232,25 +1232,18 @@ are `22/3` and `8`. What is not proved: the price
 functional is modeled by the equal-expected-payment hypothesis, not derived from a premium
 principle; the layer-optimality of the upstream issue's item 2 is not touched.
 
-### The degenerate SABR parameters are Black-Scholes (2026-12-29)
+### The absorbed SABR forward up to `β = 1` (2026-12-31)
 
-Corpus entry `mf-sabr-black-scholes-case`, module
-`MathFinLib/Models/StochVol/SABR/BlackScholesCase.lean`, benchmark
-`benchmarks/volatility_smile.json`. Delivers the missing endpoint of issue #544: at `ν = 0`, `β = 1`
-the volatility `sabrVol α 0 Z` is the constant `α`, the absorbed-SABR equation is the driftless
-linear equation `dF = αF dW` driven by `W = ρZ + √(1-ρ²)Z'`, the driftless Black-Scholes forward
-`bsForward ρ α f₀ Z Z'` has the property `IsAbsorbedSABR` at these parameters
-(`isAbsorbedSABR_bsForward`; it never reaches zero, so the absorption clause is empty), and it is
-the only one — every absorbed SABR forward at `ν = 0`, `β = 1` equals it almost surely at all times
-of `[0, T]` (`IsAbsorbedSABR.ae_eq_bsForward`). Uniqueness stops the forward at its exit from
-`(0, ∞)` — a stopping time (`isStop_exitCap`); after the first zero the integrand `αF` vanishes, so
-the stopped integrand is α times the stopped forward, and the uniqueness of the driftless linear
-equation (`HasItoDifferential.ae_forall_eq_geometric`, no moments assumed) forces the exit time to
-be the whole horizon because the Black-Scholes path never reaches zero. Consumes the existing SABR
-model, the linear equation and the exit-time machinery; no new probabilistic infrastructure. Not
-proved: any statement past `T`, the martingale property, prices, implied volatility, and the `β < 1`
-case (the companion entry `mf-sabr-absorbed-exists-unique`, unchanged). Axioms standard-three on
-both headline theorems.
+`mf-sabr-absorbed-exists-unique` now covers `0 ≤ β ≤ 1`: existence once the σ-algebra at time zero
+holds the null sets, and pathwise uniqueness, for every vol-of-vol `ν`
+(`MathFinLib/Models/StochVol/SABR/WellPosedness.lean`). The new entry `mf-sabr-black-scholes-case`
+describes `β = 1`. There the forward is `f₀ exp(∫ σ dW - ½ ∫ σ² ds)` almost surely at all times in
+`[0, T]` (`IsAbsorbedSABR.ae_eq_exp`), and at `ν = 0` it is the driftless geometric Brownian motion
+of Black and Scholes (`IsAbsorbedSABR.ae_eq_gbmValue`), which exists without the null sets
+(`exists_isAbsorbedSABR_one_zero`). Not proved: any statement past `T`, and the martingale property
+at `β = 1` with `ν ≠ 0`. That a market whose asset at `T` is the forward at `ν = 0`, `β = 1` gives
+the call its Black-Scholes price is `IsAbsorbedSABR.price_europeanCall_eq_bsCallFormula`; it is not
+part of the entry.
 
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
@@ -5838,9 +5831,10 @@ strike zero, and `c/2` half its density there, when `C` prices a law; White's eq
 The entry `mf-mixed-hazard-jensen` now states the integrated intensity as
 `∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, and its three general statements assume no
 integrability (`cox_mixingSurvival_ge_expNeg_meanLIntegral`,
-`cox_mixingSurvival_gt_or_lintegralConst`, `cox_mixedSurvival_ge_expNeg_meanLIntegral`, on
-`MixingJensen.exp_jensen_lintegral`; Tonelli moves the mean inside the time integral). The three
-integrable statements below follow from these. A fourth statement in the entry keeps the
+`cox_mixingSurvival_gt_or_lintegralConst`, on `MixingJensen.exp_jensen_lintegral`, and
+`Cox.IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime`). The third is about the default time
+`Cox.defaultTime` of a hazard process, with the equality case; before, the default time was any
+variable with the assumed survival probability. A fourth statement in the entry keeps the
 hazard-curve bound under the integrability hypotheses. Corpus counts are unchanged.
 
 ### Jensen's inequality for the mixed survival (2026-11-28)
@@ -5855,8 +5849,8 @@ hazard (Jensen for `Real.exp` through `ConvexOn.map_integral_le`, with Fubini mo
 inside the time integral). `cox_mixingSurvival_gt_or_intensityConst` proves Bagaria's strict
 reading (Calc. 16.10) as a dichotomy: the integrated intensity is almost surely its own mean, or
 the inequality is strict (`StrictConvexOn.ae_eq_const_or_map_average_lt`).
-`cox_mixedSurvival_ge_meanIntensitySurvival` carries the bound to the survival probability of a
-Cox default time. Not proved: an unconditional strict inequality, and any bound on the gap.
+A fourth theorem carried the bound to the survival probability of a Cox default time; it was
+replaced on 2026-12-31 (above). Not proved: an unconditional strict inequality, and any bound on the gap.
 
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)
 

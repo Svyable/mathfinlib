@@ -260,6 +260,7 @@ import MathFinLib.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
 import MathFinLib.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
 import MathFinLib.Models.ModelFree.SVI.Market.TailCondition
 import MathFinLib.Models.ModelFree.SVI.Market.SSVI
+import MathFinLib.Models.ModelFree.SVI.Market.SSVICalendar
 import MathFinLib.Models.BlackScholes.American.Stopping.Value.AmericanValue
 import MathFinLib.Models.BlackScholes.American.Stopping.Value.SpotShape
 import MathFinLib.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
@@ -4443,8 +4444,9 @@ attribute [blueprint "thm:vasicek-integrated-rate"
   $\int_0^T r_s\,ds = \int_0^T \alpha(s)\,ds + \sigma\int_0^T \frac{1 -
   e^{-\kappa(T-u)}}{\kappa}\,dB_u$, with $\alpha$ the solution of $\alpha' = \theta -
   \kappa\alpha$, $\alpha(0) = r_0$. So the bond price, the conditional expectation of the discount
-  factor of the solution, is the affine formula (`Rates.bondPrice_gaussRatePath`). The Ho–Lee
-  rate, $\kappa = 0$, is `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/)]
+  factor of the solution, is the affine formula
+  (`Rates.bondPrice_gaussRatePath_of_ne_zero`). The Ho–Lee rate, $\kappa = 0$, is
+  `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/)]
   MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate
 
 attribute [blueprint "thm:vasicek-bond-pde"
@@ -5267,8 +5269,19 @@ attribute [blueprint "thm:ssvi-slice-is-raw-svi"
   $m = -\rho/\varphi$, $\sigma = \sqrt{1-\rho^2}/\varphi$ (`ssviVariance_eq_variance`), so every
   result for raw SVI slices applies to it. This is one slice at a time. The calendar-spread
   conditions of the surface, with $\varphi$ a function of $\theta$, are
-  `SVI.ssvi_calendar_free_iff`. -/)]
+  `thm:ssvi-calendar-free`. -/)]
   MathFinLib.SVI.ssviVariance_eq_variance
+
+attribute [blueprint "thm:ssvi-calendar-free"
+  (title := "When an SSVI surface has no calendar arbitrage (Gatheral–Jacquier)")
+  (statement := /-- Let $\varphi$ be positive and differentiable on $(0,\infty)$, let $|\rho| < 1$, and
+  let the at-the-money total variance $t \mapsto \theta_t$ map $(0,\infty)$ onto itself. The
+  SSVI-smiled Black–Scholes calls (zero rates, forward one) are nondecreasing in maturity at every
+  strike if and only if $\theta$ is nondecreasing and $\varphi$ satisfies the two-sided bound of
+  Theorem 4.1 of Gatheral and Jacquier (`ssviCalendarCondition`). In total variance the same holds
+  for $|\rho| \le 1$ (`ssvi_calendar_free_iff`), and in the derivative form of the paper for
+  differentiable $\theta$ (`ssvi_calendar_free_iff_deriv`). Butterfly arbitrage is not covered. -/)]
+  MathFinLib.SVI.bsSmile_ssvi_calendar_free_iff
 
 attribute [blueprint "thm:implied-vol-large-strike"
   (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")
@@ -7215,18 +7228,19 @@ attribute [blueprint "def:sabr-model"
 attribute [blueprint "thm:sabr-absorbed-existence"
   (title := "Existence of the absorbed SABR process")
   (uses := ["def:sabr-model", "thm:ito-formula-family-local-energy"])
-  (statement := /-- Let $0 \le \beta < 1$, $|\rho| \le 1$ and $f_0 > 0$. For two independent
+  (statement := /-- Let $0 \le \beta \le 1$, $|\rho| \le 1$ and $f_0 > 0$. For two independent
   Brownian motions with continuous paths on a filtration, the absorbed SABR process exists on every
-  horizon once the null sets are added to the filtration. The coordinate $X = F^{1-\beta}/(1-\beta)$
-  solves $dX = \sigma\,dW - b\sigma^2/X\,dt$ with $b = \beta/(2(1-\beta))$, whose noise does not
-  depend on $X$, and this equation is solved on each path. Some probability space carries the
-  process (`exists_space_isAbsorbedSABR`). -/)]
+  horizon once the null sets are added to the filtration. For $\beta < 1$ the coordinate
+  $X = F^{1-\beta}/(1-\beta)$ solves $dX = \sigma\,dW - b\sigma^2/X\,dt$ with $b = \beta/(2(1-\beta))$, whose noise does not
+  depend on $X$, and this equation is solved on each path. For $\beta = 1$ the process is the
+  exponential $f_0\exp(\int\sigma\,dW - \tfrac12\int\sigma^2\,ds)$. Some probability space carries
+  the process (`exists_space_isAbsorbedSABR`). -/)]
   MathFinLib.SABR.exists_isAbsorbedSABR_nullAugmentation
 
 attribute [blueprint "thm:sabr-absorbed-uniqueness"
   (title := "Pathwise uniqueness of the absorbed SABR process")
   (uses := ["def:sabr-model", "thm:ito-formula-family-local-energy"])
-  (statement := /-- For $0 \le \beta < 1$, $|\rho| \le 1$ and $f_0 > 0$, two absorbed SABR processes
+  (statement := /-- For $0 \le \beta \le 1$, $|\rho| \le 1$ and $f_0 > 0$, two absorbed SABR processes
   with the same parameters and the same Brownian motions, both with continuous paths, agree almost
   surely at all times in $[0,T]$. That solutions on different spaces have the same law is not
   stated. -/)]
@@ -10015,7 +10029,8 @@ attribute [blueprint "thm:barrier-lookback-closed-forms"
   terminal price less the running minimum, continuously monitored, has the Goldman–Sosin–Gatto
   closed form as its price under every pricing measure up to a horizon at or after the maturity
   $T > 0$, when the lowest price so far is $0 < m \le S$ and $\sigma > 0$. The mean of the running
-  minimum comes from its law under drift. The version with a dividend yield $q \ne r$ is
+  minimum is integrated from the probability of reaching a level, the first-passage formula of
+  Black and Cox. The version with a dividend yield $q \ne r$ is
   `price_exDividend_floatingLookbackCall_of_isPricingMeasure`. Zero carry, the put and the
   fixed-strike claims are not covered. -/)]
   MathFinLib.Contracts.BlackScholes.price_floatingLookbackCall_of_isPricingMeasure
@@ -10027,10 +10042,10 @@ attribute [blueprint "thm:affine-term-structure"
   $A' = b_0 B - \tfrac12 a_0 B^2$, $B' = -1 - b_1 B + \tfrac12 a_1 B^2$ with $A(T) = B(T) = 0$. If
   an integrable variable dominates $\exp(A(t) - B(t) r_t - \int_0^t r)$ over $t \le T$, the
   zero-coupon bond price $E[\exp(-\int_t^T r_s\,ds) \mid \mathcal F_t]$ is
-  $\exp(A(t) - B(t) r_t)$. A nonnegative rate with $B \ge 0$ needs no domination
-  (`condExp_discount_of_nonneg`), and without it the discounted exponential is still a local
-  martingale (`exists_isLocalMartingale`). The solutions of the rate equation and of the Riccati
-  system are given, not constructed. -/)]
+  $\exp(A(t) - B(t) r_t)$. A rate bounded below with $B \ge 0$ needs no
+  domination (`condExp_discount_of_le`), and without it the discounted exponential is still a local
+  martingale (`exists_isLocalMartingale`), when the filtration holds the null sets at time zero. The
+  solutions of the rate equation and of the Riccati system are given, not constructed. -/)]
   MathFinLib.AffineShortRate.IsSolution.bondPrice_eq
 
 attribute [blueprint "thm:mean-variance-continuous"
@@ -10044,7 +10059,7 @@ attribute [blueprint "thm:mean-variance-continuous"
   MathFinLib.ContinuousMeanVariance.isLeast_variance
 
 attribute [blueprint "thm:futures-forward-convexity"
-  (title := "Futures–forward convexity adjustment for a term rate")
+  (title := "The mean of a term rate exceeds its forward (Ho–Lee convexity adjustment)")
   (statement := /-- In the Ho–Lee model with volatility $\sigma$, the mean under the pricing measure of the
   continuously compounded rate over $[T_1, T_2]$, fixed at $T_1$, exceeds today's forward rate for
   the period by $\tfrac12\sigma^2 T_1 T_2$. Reading that mean as the futures rate is the textbook
@@ -10068,12 +10083,12 @@ attribute [blueprint "thm:mack-reserve-error"
 
 attribute [blueprint "thm:shout-floor-value"
   (title := "The shout floor is the at-the-money put when $r \le q$")
-  (statement := /-- In the Black–Scholes market with dividend yield $q \ge r$, the American price of the
-  right to receive $S_\theta P(T - \theta)$ at a stopping time $\theta \le T$ of the holder's
-  choosing, with $P$ the at-the-money put per unit of spot, is $S\,P(T)$ under every pricing measure
-  up to $T$, and shouting at once attains it (`integral_exerciseValue_shoutFloor_zero`). At a fixed
-  date $t$ the amount $S_t P(T - t)$ is the market price of the put struck at $S_t$
-  (`priceAt_spotStruckPut`). The case $r > q$ is not covered. -/)]
+  (statement := /-- In the Black–Scholes market with dividend yield $q \ge r$, consider the American claim that
+  pays $S_\theta P(T - \theta)$ at a stopping time $\theta \le T$ of the holder's choosing, with $P$
+  the at-the-money put per unit of spot. Its price is $S\,P(T)$ under every pricing measure up to
+  $T$, and shouting at once attains it (`integral_exerciseValue_shoutFloor_zero`). The reward is
+  what a shout delivers: at a fixed date $t$ the amount $S_t P(T - t)$ is the market price of the
+  put struck at $S_t$ (`priceAt_spotStruckPut`). The same is not proved at a random shout. The case $r > q$ is not covered. -/)]
   MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise
 
 attribute [blueprint "thm:brownian-superreplication-duality"
@@ -10102,7 +10117,8 @@ attribute [blueprint "thm:hjm-short-rate"
   (title := "The short rate of an HJM model")
   (statement := /-- In an HJM model over a Brownian motion with continuous paths, with the initial curve, the
   drift and the volatility absolutely continuous in the maturity and their derivatives integrable, a
-  short rate $r_t = f(t,t)$ with almost surely continuous paths has the differential
+  short rate $r_t = f(t,t)$ with almost surely continuous paths has, on the filtration of the
+  Brownian motion completed by the null sets, the differential
   $dr_t = (\partial_T f(t,t) + \alpha(t,t))\,dt + \sigma(t,t)\,dB_t$ on the horizon of the model.
   Continuity of the short rate is a hypothesis, because the model fixes $f(t,T)$ only up to a null
   set. Ho–Lee satisfies every hypothesis (`hoLee_hasItoDifferential_shortRate`). -/)]

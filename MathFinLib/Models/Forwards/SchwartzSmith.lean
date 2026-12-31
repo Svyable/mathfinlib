@@ -93,8 +93,8 @@ Wiener integrals against independent motions are independent
 * `schwartzSmithFuturesPrice_eq_spotMean` — the zero-rate market corollary: the futures
   price (defined as the `Market.price` of the spot delivered at `T`) is the spot mean closed
   form, under a pricing measure.
-* `norm_ouKernelLp_sq`, `ouKernelLp_integral_sq` (in `VasicekMarketPriceOfRisk`) —
-  the Vasicek kernel's $L^2$ norm square, public.
+* `norm_ouKernelLp_sq` (in `OUKernel`), `ouKernelLp_integral_sq` (in `VasicekSDEGaussian`) —
+  the Vasicek kernel's $L^2$ norm square.
 
 ## References
 
@@ -180,7 +180,7 @@ private lemma kernelQuad_nonneg (κ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) (A B :
     (stepIndicatorLp t (StepIndex.whole t))
   rw [norm_ouKernelLp_sq hκ t, inner_kernel_stepIndicator κ hκ t,
     norm_stepIndicatorLp_whole_sq t] at h
-  rw [← h]
+  rw [vasicekSDEVariance, one_pow, one_mul, ← h]
   positivity
 
 /-- The variance quadratic form of `a·χ_t + b·ξ_t` splits along the two motions: the `B¹`-leg
@@ -233,7 +233,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
   set C : ℝ := b * Real.sqrt (1 - ρ ^ 2) * σ₂
   set c₀ : ℝ := a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ))
   have hk2 : ‖k‖ ^ 2 = vasicekSDEVariance 1 κ (t : ℝ) := by
-    rw [hkeq]; exact norm_ouKernelLp_sq hκ t
+    rw [hkeq, vasicekSDEVariance, one_pow, one_mul]; exact norm_ouKernelLp_sq hκ t
   have hkw : ⟪k, w⟫_ℝ = vasicekBondB κ (t : ℝ) := by
     rw [hkeq, hweq]; exact inner_kernel_stepIndicator κ hκ t
   have hw2 : ‖w‖ ^ 2 = (t : ℝ) := by rw [hweq]; exact norm_stepIndicatorLp_whole_sq t

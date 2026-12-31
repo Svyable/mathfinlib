@@ -52,7 +52,7 @@ open scoped NNReal
 namespace MathFinLib.HJM
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
+  {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)
   (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ) (f₀ : ℝ≥0 → ℝ)
   (hf₀ : Continuous f₀) {T₁ T₂ : ℝ≥0}
 
@@ -60,7 +60,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 today's forward rate plus `½ σ² T₁ T₂ + σ (B_{T₁} - B_0)`. The bonds at time `0` do not depend on
 the path `ω₀`. -/
 theorem hoLee_termRate_eq (h : T₁ < T₂) (ω ω₀ : Ω) :
-    let P := (hoLee hB hBm hBc H σ f₀ hf₀).bond;
+    let P := (hoLee hB hBc H σ f₀ hf₀).bond;
     -Real.log (P T₁ T₂ ω) / ((T₂ : ℝ) - T₁)
       = Real.log (P 0 T₁ ω₀ / P 0 T₂ ω₀) / ((T₂ : ℝ) - T₁) + σ ^ 2 * T₁ * T₂ / 2
         + σ * (B T₁ ω - B 0 ω) := by
@@ -73,7 +73,7 @@ theorem hoLee_termRate_eq (h : T₁ < T₂) (ω ω₀ : Ω) :
     rw [← Ioc_union_Ioc_eq_Ioc (zero_le (a := T₁)) h.le]
     exact setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc (hint _ _) (hint _ _)
   simp only [P]
-  rw [hoLee_bond_eq hB hBm hBc H σ f₀ hf₀ h.le, hoLee_bond_zero, hoLee_bond_zero,
+  rw [hoLee_bond_eq hB hBc H σ f₀ hf₀ h.le, hoLee_bond_zero, hoLee_bond_zero,
     ← Real.exp_sub, Real.log_exp, Real.log_exp, hsplit]
   field_simp
   ring
@@ -82,7 +82,7 @@ theorem hoLee_termRate_eq (h : T₁ < T₂) (ω ω₀ : Ω) :
 rate over `[T₁, T₂]` exceeds today's forward rate by `½ σ² T₁ T₂`. Reading the mean as the futures
 rate is the textbook identification. -/
 theorem hoLee_integral_termRate_sub_forward (h : T₁ < T₂) (ω₀ : Ω) :
-    let P := (hoLee hB hBm hBc H σ f₀ hf₀).bond
+    let P := (hoLee hB hBc H σ f₀ hf₀).bond
     ∫ ω, -Real.log (P T₁ T₂ ω) / ((T₂ : ℝ) - T₁) ∂μ
         - Real.log (P 0 T₁ ω₀ / P 0 T₂ ω₀) / ((T₂ : ℝ) - T₁)
       = σ ^ 2 * T₁ * T₂ / 2 := by
@@ -92,7 +92,7 @@ theorem hoLee_integral_termRate_sub_forward (h : T₁ < T₂) (ω₀ : Ω) :
   have hm : ∫ ω, σ * (B T₁ ω - B 0 ω) ∂μ = 0 := by
     rw [integral_const_mul, integral_sub (hi T₁) (hi 0), hB.integral_eval, hB.integral_eval,
       sub_self, mul_zero]
-  simp only [P, hoLee_termRate_eq hB hBm hBc H σ f₀ hf₀ h _ ω₀]
+  simp only [P, hoLee_termRate_eq hB hBc H σ f₀ hf₀ h _ ω₀]
   rw [integral_add (integrable_const _) hd, hm, integral_const, probReal_univ,
     one_smul, add_zero, add_sub_cancel_left]
 

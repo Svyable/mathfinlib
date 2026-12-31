@@ -30,10 +30,10 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
 
 * **The running integral.** For a family `h : ℝ → α → ℝ` of nonnegative functions, the
   pathwise integral `ω ↦ ∫ s in (0)..T, h s ω` is nonnegative;
-  for a jointly measurable family it is measurable (`runningIntegral_measurable`) and — under
-  a σ-finite measure on the outcome space, interval-integrable paths, and an integrable running
-  integral at `T` — its mean is the running integral of the means (`runningIntegral_mean_eq`,
-  Fubini–Tonelli on the product with the restricted Lebesgue measure).
+  for a jointly measurable family, under a σ-finite measure on the outcome space, with
+  interval-integrable paths and an integrable running integral at `T`, its mean is the running
+  integral of the means (`runningIntegral_mean_eq`, Fubini–Tonelli on the product with the
+  restricted Lebesgue measure).
 
 ## Main definitions
 
@@ -50,8 +50,7 @@ All declarations live in the namespace `MathFinLib.MixingJensen`.
   equality case (equality iff the random variable is a.s. its own mean).
 * `exp_jensen_lintegral`: the Jensen inequality for `EReal.exp ∘ (−·)` on `ℝ≥0∞`-valued
   random variables, with its equality case; the mean may be infinite.
-* `runningIntegral_measurable`: the pathwise running integral of a jointly
-  measurable family is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
+* `runningIntegral_mean_eq`: under a σ-finite measure on
   the outcome space at a horizon `T ≥ 0`, with interval-integrable paths and an integrable
   running integral, its mean is the running integral of the means.
 
@@ -159,20 +158,6 @@ theorem exp_jensen_lintegral {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure
   rw [hmean, ENNReal.toReal_eq_toReal_iff' hω.ne htop]
 
 /-! ### The running integral of a nonnegative family -/
-
-/-- **The pathwise running integral is measurable**: for a jointly measurable family
-`h : ℝ → Ω → ℝ`, the map `ω ↦ ∫ s in (0)..T, h s ω` is measurable for `T ≥ 0`. -/
-theorem runningIntegral_measurable {Ω : Type*} {m : MeasurableSpace Ω}
-    {h : ℝ → Ω → ℝ} (hmeas : Measurable fun p : Ω × ℝ ↦ h p.2 p.1) {T : ℝ} (hT : 0 ≤ T) :
-    Measurable fun ω : Ω ↦ ∫ s in (0)..T, h s ω := by
-  have hsm : StronglyMeasurable fun ω : Ω ↦
-      ∫ s, h s ω ∂(volume.restrict (Set.Ioc 0 T)) :=
-    StronglyMeasurable.integral_prod_right' hmeas.stronglyMeasurable
-  have hfunc : (fun ω : Ω ↦ ∫ s, h s ω ∂(volume.restrict (Set.Ioc 0 T)))
-      = fun ω : Ω ↦ ∫ s in (0)..T, h s ω :=
-    funext fun ω ↦ (intervalIntegral.integral_of_le hT).symm
-  rw [← hfunc]
-  exact hsm.measurable
 
 /-- **The mean of the running integral is the running integral of the means** (Fubini–Tonelli):
 for a σ-finite measure `μ` at a horizon `T ≥ 0`, a jointly measurable nonnegative family `h`

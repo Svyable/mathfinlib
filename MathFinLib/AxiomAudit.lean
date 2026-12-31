@@ -4781,10 +4781,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cox_mixingSurvival_gt_or_intensityConst
 
-/-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival
-
 /-- info: 'MathFinLib.sum_componentVaR_eq_valueAtRisk_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.sum_componentVaR_eq_valueAtRisk_sub
@@ -6543,10 +6539,6 @@ Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate
-
-/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.bondPrice_gaussRatePath
 
 /-- info: 'MathFinLib.Rates.hasItoDifferential_bondFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9936,6 +9928,10 @@ depends on axioms:
 
 /-! ### The signature of an absolutely continuous path (2027-01-01) -/
 
+/-- info: 'MathFinLib.signatureLevel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.signatureLevel
+
 /-- info: 'MathFinLib.iteratedIntegral_pathConcat' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -12754,9 +12750,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFinLib.Cox.cox_mixingSurvival_gt_or_lintegralConst
 
-/-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral
+/-- info: 'MathFinLib.Cox.IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.exp_neg_mean_le_measure_lt_defaultTime
 
 /-- info: 'MathFinLib.MixingJensen.exp_jensen_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -12798,9 +12794,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.AffineShortRate.IsSolution.bondPrice_eq
 
-/-- info: 'MathFinLib.AffineShortRate.IsSolution.condExp_discount_of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.AffineShortRate.IsSolution.condExp_discount_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.AffineShortRate.IsSolution.condExp_discount_of_nonneg
+#print axioms MathFinLib.AffineShortRate.IsSolution.condExp_discount_of_le
 
 /-- info: 'MathFinLib.Rates.hullWhite_bondFormula_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -13033,24 +13029,28 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsMackTriangle.condExp_sum_chainComplete_sub_sq
 
-/-! ### SABR: the degenerate parameters are Black-Scholes (2026-12-29)
+/-! ### SABR at `β = 1` (2026-12-31)
 
-At `ν = 0`, `β = 1` the volatility of the absorbed SABR model is the constant `α`, and the
-absorbed forward is the driftless Black-Scholes forward driven by the correlated noise, started
-at `f₀` on every path (`isAbsorbedSABR_bsForward`). It is the only one: every absorbed SABR
-forward at these parameters equals it almost surely at all times of `[0, T]`
-(`IsAbsorbedSABR.ae_eq_bsForward`), proved by stopping at the exit from `(0, ∞)` and running
-the driftless linear equation on the stopped process. -/
+At `β = 1` the absorbed forward is the exponential `f₀ exp(∫ σ dW - ½ ∫ σ² ds)` of its noise,
+almost surely at all times in `[0, T]`, so it never reaches zero. At `ν = 0` it is the driftless
+geometric Brownian motion of Black and Scholes, and there it exists without the null sets in the
+σ-algebra at time zero. -/
 
-/-- info: 'MathFinLib.SABR.isAbsorbedSABR_bsForward' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SABR.isAbsorbedSABR_bsForward
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_exp
 
-/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq_gbmValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_bsForward
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq_gbmValue
+
+/-- info: 'MathFinLib.SABR.exists_isAbsorbedSABR_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.exists_isAbsorbedSABR_one_zero
+
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.price_europeanCall_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.price_europeanCall_eq_bsCallFormula
 
 /-! ### One superhedging duality for the Brownian market (2027-01-01) -/
 

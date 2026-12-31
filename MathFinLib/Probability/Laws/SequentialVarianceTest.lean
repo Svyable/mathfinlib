@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Probability.Discrete.WaldIdentity
 public import MathFinLib.Probability.Laws.Estimation
-import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 
@@ -86,28 +85,16 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ℕ → �
 /-- **The exponential bound for a walk of mean-one factors.** If the increments are independent, of
 one law, and `E[e^{X 0}] = 1`, the walk `∑_{k<n} X k` is ever at or above `a` with probability at
 most `e^{−a}`. The process `exp (∑_{k<n} X k)` is a martingale of mean one
-(`martingale_exp_sub_of_indep_increments`), and `Supermartingale.measure_exists_le_le` bounds the
+(`martingale_exp_mul_sum_range_of_iid`), and `Supermartingale.measure_exists_le_le` bounds the
 probability that it reaches `e^a`. For the surplus of an insurer this is Lundberg's inequality
 (`Insurance/Lundberg.lean`). -/
 theorem measure_firstPassageTime_ne_top_le (hX : ∀ k, Measurable (X k)) (hindep : iIndepFun X P)
     (hident : ∀ k, IdentDistrib (X k) (X 0) P P) (hmean : ∫ ω, Real.exp (X 0 ω) ∂P = 1) (a : ℝ) :
     P {ω | firstPassageTime X a ω ≠ ⊤} ≤ ENNReal.ofReal (Real.exp (-a)) := by
   have := hindep.isProbabilityMeasure
-  have hint : Integrable (fun ω ↦ Real.exp (1 * X 0 ω)) P :=
-    Integrable.of_integral_ne_zero (by simp [hmean])
-  have hdiff {s t : ℕ} (hst : s ≤ t) :
-      (fun ω ↦ ∑ k ∈ Finset.range t, X k ω - ∑ k ∈ Finset.range s, X k ω)
-        = fun ω ↦ ∑ k ∈ Finset.Ico s t, X k ω :=
-    funext fun ω ↦ (Finset.sum_Ico_eq_sub _ hst).symm
-  have hM := martingale_exp_sub_of_indep_increments (ψ := fun _ : ℕ ↦ (0 : ℝ)) (P := P)
-    (Filtration.stronglyAdapted_natural (stronglyMeasurable_sum_range hX))
-    (fun s t hst ↦ by rw [hdiff hst]; exact indep_sum_Ico_natural hX hindep s t)
-    (fun n ↦ by simpa using integrable_exp_mul_sum_range_of_iid 1 X hindep hident hint n)
-    fun s t hst ↦ by
-      have h := mgf_finset_sum_of_iid 1 X hindep hident (Finset.Ico s t)
-      simp only [mgf, one_mul, hmean, one_pow] at h
-      simp_rw [congrFun (hdiff hst), h, sub_self, Real.exp_zero]
-  simp only [sub_zero] at hM
+  have hM := martingale_exp_mul_sum_range_of_iid (θ := 1) hX hindep hident
+    (by simpa only [mgf, one_mul] using hmean)
+  simp only [one_mul] at hM
   have h := hM.supermartingale.measure_exists_le_le
     (fun _ ↦ ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
     (ae_of_all _ fun _ ↦ continuous_of_discreteTopology.isRightContinuous) (Real.exp_pos a)

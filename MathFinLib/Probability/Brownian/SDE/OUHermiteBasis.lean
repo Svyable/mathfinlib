@@ -146,7 +146,8 @@ theorem orthonormal_hermiteLp {s : ℝ≥0} (hs : s ≠ 0) : Orthonormal ℝ (he
     (inner_hermiteLp s _ m).trans (integral_hermiteMode_mul_hermiteMode hs m n)
 
 /-- For `s ≠ 0`, a function in `L²(N(0, s²))` orthogonal to every mode is orthogonal to every power
-times a mode: the recurrence `y He_n(y) = He_{n+1}(y) + He_n'(y)` trades a power of `x` for a change of mode. -/
+times a mode: the recurrence `y He_n(y) = He_{n+1}(y) + He_n'(y)` trades a power of `x`
+for a change of mode. -/
 private theorem integral_pow_mul_scaledHermite_mul_eq_zero {s : ℝ≥0} (hs : s ≠ 0) {f : ℝ → ℝ}
     (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (h : ∀ n, hermiteCoeff s f n = 0) (k n : ℕ) :
     ∫ x, x ^ k * ((scaledHermite s n).eval x * f x) ∂gaussianReal 0 (s ^ 2) = 0 := by

@@ -65,7 +65,6 @@ open scoped NNReal ENNReal Nat InnerProductSpace
 theorem integral_hermiteReal_mul_hermiteReal (m n : ℕ) :
     ∫ x, (hermiteReal m).eval x * (hermiteReal n).eval x ∂gaussianReal 0 1
       = if m = n then (n ! : ℝ) else 0 := by
-  -- integration by parts lowers both degrees by one
   have hstep (m n : ℕ) :
       ∫ x, (hermiteReal (m + 1)).eval x * (hermiteReal n).eval x ∂gaussianReal 0 1
         = ∫ x, (hermiteReal m).eval x * (hermiteReal n).derivative.eval x

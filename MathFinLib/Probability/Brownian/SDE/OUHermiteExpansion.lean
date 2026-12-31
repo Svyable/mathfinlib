@@ -45,7 +45,7 @@ on `L²(π)`.
 
 The statements are about the transition operators `P_t`. The generator as an unbounded self-adjoint
 operator on `L²(π)`, its domain and its spectrum are not treated. Neither is the symmetry for a
-general one-dimensional diffusion, which needs boundary conditions.
+general one-dimensional diffusion, whose integration by parts has boundary terms to control.
 
 ## References
 

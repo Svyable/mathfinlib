@@ -489,6 +489,7 @@ graph TD
   markowitzKktNecessity["Markowitz first-order conditions are necessary"]:::proved
   markowitzLagrangian["Markowitz mean–variance optimality"]:::proved
   marshallOlkin["Marshall–Olkin first-to-default"]:::proved
+  marshallOlkinDefaultIndicatorCovariance["Common-shock default covariance at two horizons"]:::proved
   martingaleTransportDuality["Duality of martingale optimal transport"]:::proved
   meanDeviationKktOptimality["A mean–variance KKT point minimizes the matching mean plus deviation risk"]:::proved
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
@@ -2344,6 +2345,8 @@ graph TD
   hazardSurvival --> marshallOlkin
   survivalFunction --> marshallOlkin
   marshallOlkinFirstDefaultSurvival --> marshallOlkin
+  covariance --> marshallOlkinDefaultIndicatorCovariance
+  defaultEventIndicatorCovariance --> marshallOlkinDefaultIndicatorCovariance
   callTransform --> martingaleTransportDuality
   convexOrder --> martingaleTransportDuality
   martingale --> martingaleTransportDuality
@@ -8409,6 +8412,7 @@ graph TD
 | `thm:markowitz-kkt-necessity` Markowitz first-order conditions are necessary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-kkt-necessity%22%20in%3Abody) |
 | `thm:markowitz-lagrangian` Markowitz mean–variance optimality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-lagrangian%22%20in%3Abody) |
 | `thm:marshall-olkin` Marshall–Olkin first-to-default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarshall-olkin%22%20in%3Abody) |
+| `thm:marshall-olkin-default-indicator-covariance` Common-shock default covariance at two horizons | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarshall-olkin-default-indicator-covariance%22%20in%3Abody) |
 | `thm:martingale-transport-duality` Duality of martingale optimal transport | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-duality%22%20in%3Abody) |
 | `thm:mean-deviation-kkt-optimality` A mean–variance KKT point minimizes the matching mean plus deviation risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-deviation-kkt-optimality%22%20in%3Abody) |
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |

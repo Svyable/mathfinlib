@@ -15,10 +15,13 @@ An abstract pair of normalized utility domains identifies two optimizers. With a
 trading budget, optional representatives yield a genuinely financeable primal optimizer,
 with dual support and uniqueness on the optional measure.
 
+## Main definitions
+
+* `HasOptionalUtilityOptimum`: an attained financed utility optimum and its matched
+  positive optional dual rate, unique on the clock measure, with a saturated budget.
+
 ## Main results
 
-* `HasOptionalUtilityOptimum`: finite values, a positive optional dual rate and an attained
-  financed utility optimum with a saturated budget.
 * `hasOptionalUtilityOptimum_of_budget`: identify the optimal rates without choosing a horizon.
 
 ## References

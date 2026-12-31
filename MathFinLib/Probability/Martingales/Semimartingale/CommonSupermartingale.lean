@@ -413,7 +413,8 @@ variable {D : Set ℝ≥0} {U : ℕ → ℝ≥0 → Ω → ℝ} {c : ℝ}
 /-- Uniformly bounded means of integrable, nonnegative slices over countably many dates
 suffice for a single sequence of forward convex combinations converging simultaneously at
 all the dates. The dates need not have a finite upper bound. -/
-theorem exists_convexHull_tendsto_on_countable_times {P : Measure Ω} [IsFiniteMeasure P] {D : Set ℝ≥0}
+theorem exists_convexHull_tendsto_on_countable_times
+    {P : Measure Ω} [IsFiniteMeasure P] {D : Set ℝ≥0}
     {U : ℕ → ℝ≥0 → Ω → ℝ} {C : ℝ} (hD : D.Countable)
     (hmU : ∀ n (d : D), Measurable (U n d)) (hi : ∀ n (d : D), Integrable (U n d) P)
     (h0 : ∀ n (d : D), 0 ≤ᵐ[P] U n d) (hC : ∀ n (d : D), ∫ ω, U n d ω ∂P ≤ C) :

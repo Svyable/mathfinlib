@@ -13,6 +13,11 @@ Glue finite optional clock measures on disjoint unit intervals. Restriction to e
 time prefix recovers its finite clock measure, including jumps at the endpoint. A common
 almost-sure bound on the accumulated clock mass makes the whole optional measure finite.
 
+## Main definitions
+
+* `IsCadlagIncreasing.optionalClockMeasureHalfLine`: the optional measure formed by summing
+  the restrictions of finite clock measures to disjoint unit intervals.
+
 ## Main results
 
 * `IsCadlagIncreasing.optionalClockMeasureHalfLine_restrict`: exact restriction to a prefix.

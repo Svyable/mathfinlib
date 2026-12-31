@@ -18,6 +18,12 @@ finite prefix. The whole-clock budget identifies when one strategy finances this
 payment stream. Finite deflators extend to the half-line, so applying the budget to a global
 deflator does not lose a constraint from any prefix.
 
+## Main definitions
+
+* `clockDeflatorRatesAllDates`: optional rates obtained from market deflators on all horizons.
+* `IsCadlagIncreasing.FinancesRateAllDates`: one strategy covers the cumulative payments
+  on every finite prefix with the same initial capital.
+
 ## Main results
 
 * `IsCadlagIncreasing.financesRateAllDates_iff_localDeflators`: exact whole-clock budget.

@@ -5755,7 +5755,7 @@ of the verified financing budget alone.
 1. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
    feeds and multi-date obligations. [#1112]
 
-### Whole-clock consumption and investment ([#1166])
+## 2026-12-31 — corpus 1687, modules 2072 — whole-clock consumption and investment ([#1166])
 
 - **Coherence and ingenuity.** First derive a global deflator from finite-horizon NUPBR, then
   pass the half-line financing budget to the shared abstract utility optimizer. The finite-clock

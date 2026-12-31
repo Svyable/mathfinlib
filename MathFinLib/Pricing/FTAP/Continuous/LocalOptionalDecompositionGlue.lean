@@ -80,7 +80,8 @@ private theorem emerySup_le_measure_of_eq_zero_off {X : ℝ≥0 → Ω → ℝ} 
 
 /-- Increasing finite stops bounded by `T` that almost surely reach each finite `U ≤ T` supply
 one canonical integral majorizing `V - V₀` at all finite times through `T`, almost surely. The
-stopped decompositions need not agree where they overlap. Taking `T = ⊤` gives the half-line case. -/
+stopped decompositions need not agree where they overlap. Taking `T = ⊤` gives the half-line
+case. -/
 theorem exists_vectorIntegral_majorant_of_stoppedDecompositionsOn
     [IsProbabilityMeasure P] [𝓕.IsComplete P] {T : WithTop ℝ≥0} {τ : ℕ → Ω → WithTop ℝ≥0}
     (hτ : ∀ n, IsStoppingTime 𝓕 (τ n)) (hfinite : ∀ n ω, τ n ω ≠ ⊤)

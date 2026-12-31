@@ -123,7 +123,8 @@ theorem IsClockDeflator.exists_splice_horizon (hM : IsClockDeflator 𝓕 P S u M
       ∀ᵐ ω ∂P, ∀ t ≥ u, V t ω = (M u ω / Z u ω) * Z t ω := by
   let η (ω : Ω) : ℝ := max 0 (M u ω / Z u ω)
   have hη : StronglyMeasurable[𝓕 u] η :=
-    (measurable_const.max ((hM.adapted u).measurable.div (hZ.adapted u).measurable)).stronglyMeasurable
+    (measurable_const.max
+      ((hM.adapted u).measurable.div (hZ.adapted u).measurable)).stronglyMeasurable
   have hη₀ (ω : Ω) : 0 ≤ η ω := le_max_left _ _
   let C := clockAtom (fun _ ↦ (u : WithTop ℝ≥0)) η
   let V : ℝ≥0 → Ω → ℝ := fun t ω ↦ M (min t u) ω + C t ω * (Z t ω - Z (min t u) ω)
@@ -222,7 +223,8 @@ theorem IsClockDeflator.exists_global_extension (hM : IsClockDeflator 𝓕 P S u
     induction j, hij using Nat.le_induction with
     | base => rfl
     | succ j hij ih =>
-      exact ((step j (A j)).choose_spec t (ht.trans (add_le_add_right (Nat.cast_le.2 hij) u)) ω).trans ih
+      exact ((step j (A j)).choose_spec t
+        (ht.trans (add_le_add_right (Nat.cast_le.2 hij) u)) ω).trans ih
   let Z : ℝ≥0 → Ω → ℝ := fun t ↦ (A ⌈t⌉₊).1 t
   have hZeq (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) (ω : Ω) : Z t ω = (A n).1 t ω :=
     (hagree (Nat.ceil_le.2 ht) t ((Nat.le_ceil t).trans (le_add_of_nonneg_left zero_le)) ω).symm

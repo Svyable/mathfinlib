@@ -33,8 +33,8 @@ facts about it are proved here once: monotone, `≤ T`, endpoints, cell length, 
 * `unifPart_mono`, `unifPart_le_T`, `unifPart_zero`, `unifPart_self` — monotone, bounded by
   `T`, and the endpoints `0` and `T`.
 * `unifPart_eq_mul_div`: the node as the single quotient `k·T/n`.
-* `unifPart_succ_sub`, `unifPart_mesh_sum` — every cell has length `T/n`, and the lengths
-  telescope to `T`.
+* `unifPart_succ_sub`, `unifPart_succ_tsub`, `unifPart_mesh_sum`: every cell has length `T/n`
+  (as a difference in `ℝ` and in `ℝ≥0`), and the lengths telescope to `T`.
 * `tendsto_inv_sqrt_nat_add`, `one_div_sqrt_le_two` — the `1/√n` mesh rate of the `O(√mesh)`
   bounds: a null sequence, and the shift comparison `1/√n ≤ 2/√(n+1)`.
 
@@ -79,6 +79,12 @@ lemma unifPart_succ_sub (T : ℝ≥0) (n k : ℕ) :
     ((unifPart T n (k + 1) : ℝ) - unifPart T n k) = (T : ℝ) / n := by
   push_cast [unifPart]
   ring
+
+/-- The cells of the uniform partition have length `T/n`, as a difference in `ℝ≥0`. -/
+lemma unifPart_succ_tsub (T : ℝ≥0) (n k : ℕ) :
+    unifPart T n (k + 1) - unifPart T n k = T / n := by
+  rw [unifPart, unifPart, Nat.cast_add_one, add_div, add_mul, add_tsub_cancel_left,
+    one_div_mul_eq_div]
 
 /-- The uniform-partition mesh telescopes: `∑_{k<n} (t_{k+1} − t_k) = T` for `n ≠ 0`. -/
 lemma unifPart_mesh_sum (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :

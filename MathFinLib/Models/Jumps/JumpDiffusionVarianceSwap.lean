@@ -374,14 +374,8 @@ lemma hasLaw_increment_equipartition {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (hX : ∀ s t, s ≤ t → HasLaw (fun ω ↦ X t ω - X s ω) (μ (t - s)) P) (T : ℝ≥0) (n k : ℕ) :
     HasLaw (fun ω ↦ X (unifPart T (n + 1) (k + 1)) ω - X (unifPart T (n + 1) k) ω)
       (μ (T / (n + 1))) P := by
-  have hle : unifPart T (n + 1) k ≤ unifPart T (n + 1) (k + 1) := unifPart_mono _ _ k.le_succ
-  have hlen : unifPart T (n + 1) (k + 1) - unifPart T (n + 1) k = T / (n + 1) := by
-    apply NNReal.coe_injective
-    rw [NNReal.coe_sub hle, unifPart_succ_sub]
-    push_cast
-    rfl
-  rw [← hlen]
-  exact hX _ _ hle
+  rw [← Nat.cast_add_one, ← unifPart_succ_tsub T (n + 1) k]
+  exact hX _ _ (unifPart_mono _ _ k.le_succ)
 
 /-- **The expected sum of a function of the increments along an equipartition.** If each increment
 `X_t − X_s` (`s ≤ t`) has a law `μ (t − s)` that depends only on `t − s`, then along `n + 1` equal

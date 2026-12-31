@@ -701,6 +701,17 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The delta hedge of the Black–Scholes put (2026-12-31)
+
+Entry `mf-bs-european-put-hedge-is-delta` (`benchmarks/black_scholes.json`, status `full`), module
+`MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean`. `europeanPut_hedge_in_stock_eq_delta`:
+under the hypotheses of the call theorem there is a unique holding in the discounted stock that
+replicates the put from `bsPutPrice`, and it is `Φ(d₁(S_t, T − t)) − 1` almost everywhere for the
+bracket measure of the stock. It comes from the call and put–call parity: one share held to `T`
+gains the increment of the discounted stock. The corpus goes from 1690 to 1691 entries, 1654 of
+them `full`. Not proved: an identification at every `(t, ω)`, or a formula for the holding of a
+general contract.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

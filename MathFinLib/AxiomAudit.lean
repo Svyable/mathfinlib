@@ -4455,6 +4455,10 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_europeanPut_eq_bsPutPrice_of_isPricingMeasure
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.europeanPut_hedge_in_stock_eq_delta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.europeanPut_hedge_in_stock_eq_delta
+
 /-- info: 'MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment

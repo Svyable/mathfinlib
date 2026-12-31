@@ -217,9 +217,8 @@ lemma mem_centeredBrownianL2 (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (F
 /-- The `[0,T]` Itô integral corestricted to its true target, the centered
 `𝓕ᴮ_T`-measurable subspace: `ItoIntegralCovariation.itoIsometry` with a sharper codomain. -/
 noncomputable def itoIsometryCentered (hB : IsMeasurablePathPreBrownian B μ) (T : ℝ≥0) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable)) →ₗᵢ[ℝ] centeredBrownianL2
-      (μ := μ) T
-        hB.measurable where
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable)) →ₗᵢ[ℝ]
+      centeredBrownianL2 (μ := μ) T hB.measurable where
   toLinearMap := LinearMap.codRestrict (centeredBrownianL2 (μ := μ) T hB.measurable)
     (itoIntegralCLM hB.isFilteredPreBrownian_natural T).toLinearMap fun φ ↦
       (mem_centeredBrownianL2 T hB.measurable _).mpr

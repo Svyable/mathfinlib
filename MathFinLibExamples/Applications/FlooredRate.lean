@@ -100,8 +100,7 @@ so the statements are not vacuous. -/
 theorem exists_rate_canonical (κ θ v : ℝ) (hr₀ : 0 ≤ r₀) (T : ℝ≥0) :
     ∃ r L, IsFlooredRate (isBrownianFamily_natFiltration
       ⟨isBrownianReal_brownian.toIsPreBrownianReal, measurable_brownian⟩).nullAugmentation κ θ v r₀
-        T
-        r L :=
+        T r L :=
   have ⟨r, L, h, _⟩ := exists_unique_rate _ continuous_brownian le_sup_right κ θ v hr₀ T
   ⟨r, L, h⟩
 

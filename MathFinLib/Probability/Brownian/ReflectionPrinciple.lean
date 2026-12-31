@@ -376,9 +376,8 @@ theorem measure_lt_add_le (hX : IsMeasurablePathPreBrownian X P)
     MeasurableSet[Filtration.natural X (fun u ↦ (hX.measurable u).stronglyMeasurable)
       ((k : ℝ≥0) * τ)] (W k) := fun k ↦
     (measurableSet_natural_firstHit hX.measurable τ a k).inter
-      (((Filtration.stronglyAdapted_natural (fun u ↦ (hX.measurable u).stronglyMeasurable)
-        _).measurable)
-        measurableSet_Iic)
+      (((Filtration.stronglyAdapted_natural
+        (fun u ↦ (hX.measurable u).stronglyMeasurable) _).measurable) measurableSet_Iic)
   have hW : ∀ k, MeasurableSet (W k) := fun k ↦
     ((Filtration.natural X (fun u ↦ (hX.measurable u).stronglyMeasurable)).le _) _ (hWn k)
   have hWE : ∀ k, W k ⊆ firstHit X τ a k := fun k ↦ Set.inter_subset_left

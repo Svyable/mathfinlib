@@ -259,8 +259,8 @@ Brownian Itô gain at zero. Domination transfers the endpoint identities for
 the chosen integral representatives. -/
 theorem pricesGainsAtZero_of_trim_eq (T : ℝ≥0) {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q ≪ μ)
-    (he : Q.trim ((natFiltration hB.measurable).le T) = μ.trim
-      ((natFiltration hB.measurable).le T)) :
+    (he : Q.trim ((natFiltration hB.measurable).le T) =
+      μ.trim ((natFiltration hB.measurable).le T)) :
     PricesGainsAtZero hB T Q := by
   refine pricesGainsAtZero_of_gains_martingale hB T
     (V := fun φ t ↦ itoProcess hB.isFilteredPreBrownian_natural T φ (min t T)) ?_ ?_ ?_

@@ -159,8 +159,8 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsMeasurablePathPreBrownian B μ)
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)))
     (hψ : (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
       (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T +
-        (itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T (stockVol hB hBcont T S_0 σ) ψ : Ω
-          → ℝ) ω) :
+        (itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T
+          (stockVol hB hBcont T S_0 σ) ψ : Ω → ℝ) ω) :
     ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBcont T S_0 σ)]
       fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by
   have hφm : Measurable[(natFiltration hB.measurable).predictable] ⇑(stockVol hB hBcont T S_0 σ) :=

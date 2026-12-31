@@ -97,8 +97,7 @@ theorem digital_stock_hedge :
         =ᵐ[gaussianLimit] itoIntegralCLM ((hW).isFilteredPreBrownian measurable_brownian) 1 σ ∧
       ∃ θ : Lp ℝ 2 (bracketMeasure 1 σ),
         digitalPayoff =ᵐ[gaussianLimit] fun ω ↦
-          1 / 2 + itoIntegralAgainstCLM ((hW).isFilteredPreBrownian measurable_brownian) 1 σ θ
-            ω := by
+          1 / 2 + itoIntegralAgainstCLM ((hW).isFilteredPreBrownian measurable_brownian) 1 σ θ ω := by
   have hfiltered : IsFilteredPreBrownian brownian (natFiltration measurable_brownian)
       gaussianLimit := IsPreBrownianReal.isFilteredPreBrownian hW measurable_brownian
   have hstock (j : Unit) : Martingale (digitalMarket.deflated j)

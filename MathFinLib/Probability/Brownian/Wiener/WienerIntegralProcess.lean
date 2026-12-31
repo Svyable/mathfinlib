@@ -50,8 +50,8 @@ theorem itoProcessCLM_eq_wiener_of_det (hB : IsMeasurablePathPreBrownian B μ)
     (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) t))) (F : ℝ → ℝ)
     (hf : ⇑f =ᵐ[volume.restrict (Ioc (0 : ℝ) t)] F)
     (hg : ∀ᵐ p ∂(trimMeasureT (μ := μ) H (natFiltration hB.measurable)), p.1 ≤ t → g p = F p.1) :
-    itoProcessCLM hB.isFilteredPreBrownian_natural H t g = wienerIntegralLp B hB.toIsPreBrownianReal
-      t f := by
+    itoProcessCLM hB.isFilteredPreBrownian_natural H t g =
+      wienerIntegralLp B hB.toIsPreBrownianReal t f := by
   have e : detEmbed (μ := μ) t hB.measurable f = restrictKernel ht g := by
     refine Lp.ext ?_
     filter_upwards [coeFn_detEmbed (μ := μ) t hB.measurable hf, coeFn_restrictKernel ht g,

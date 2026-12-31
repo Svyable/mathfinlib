@@ -212,8 +212,8 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsMeasurablePathPreBrownian B μ)
   let θ (s : ℝ≥0) (_ : Ω) : ℝ := g (min (s : ℝ) t)
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hgc.continuousOn : ContinuousOn g (Icc (0 : ℝ) t))
-  have hadap (s : ℝ≥0) : StronglyMeasurable[(natFiltration hB.measurable s : MeasurableSpace Ω)]
-    (θ s) :=
+  have hadap (s : ℝ≥0) :
+      StronglyMeasurable[(natFiltration hB.measurable s : MeasurableSpace Ω)] (θ s) :=
     stronglyMeasurable_const
   have hcont (ω : Ω) : Continuous (fun s : ℝ≥0 ↦ θ s ω) :=
     hgc.comp (NNReal.continuous_coe.min continuous_const)
@@ -222,8 +222,8 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsMeasurablePathPreBrownian B μ)
     simpa only [Real.norm_eq_abs] using this
   have hemb : detEmbed (μ := μ) t hB.measurable (kernelLp hgc t) =
       processToLp (μ := μ) t hadap hcont hbdd := by
-    refine Lp.ext ((coeFn_detEmbed (μ := μ) t hB.measurable (memLp_kernel hgc t).coeFn_toLp).trans
-      ?_)
+    refine Lp.ext
+      ((coeFn_detEmbed (μ := μ) t hB.measurable (memLp_kernel hgc t).coeFn_toLp).trans ?_)
     filter_upwards [processToLp_coeFn (μ := μ) t hadap hcont hbdd,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hB.measurable)] with z hz hzt
     rw [hz]

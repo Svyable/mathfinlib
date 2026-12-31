@@ -72,12 +72,12 @@ lemma stronglyMeasurable_processSigma (B : ℝ≥0 → Ω → ℝ)
 
 lemma aestronglyMeasurable_wienerIntegral_processSigma (hB : IsMeasurablePathPreBrownian B μ)
     (T : ℝ≥0) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
-    AEStronglyMeasurable[processSigma B] (fun ω ↦ (wienerIntegralLp B hB.toIsPreBrownianReal T f) ω)
-      μ := by
+    AEStronglyMeasurable[processSigma B]
+      (fun ω ↦ (wienerIntegralLp B hB.toIsPreBrownianReal T f) ω) μ := by
   have hΦ : (wienerIntegralLp B hB.toIsPreBrownianReal T f) ∈ lpMeas ℝ ℝ (processSigma B) 2 μ := by
     have hm : processSigma B ≤ mΩ := (measurable_pi_iff.2 hB.measurable).comap_le
-    refine mem_lpMeas_of_stepIndicator hm (wienerIntegralLp B hB.toIsPreBrownianReal T) (fun i ↦ ?_)
-      f
+    refine mem_lpMeas_of_stepIndicator hm (wienerIntegralLp B hB.toIsPreBrownianReal T)
+      (fun i ↦ ?_) f
     rw [wienerIntegralLp_stepIndicator]
     exact wienerIncrementLp_mem_lpMeas hB.toIsPreBrownianReal i
       (stronglyMeasurable_processSigma B hB.measurable i.1.1)

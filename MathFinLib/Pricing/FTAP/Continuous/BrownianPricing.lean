@@ -90,8 +90,7 @@ theorem trim_eq_of_martingales_of_orthogonal_eq_zero
     .singleton hB.isFilteredPreBrownian_natural
   refine trim_eq_of_vectorMartingales_of_orthogonal_eq_zero (hBmeas := fun _ ↦ hB.measurable) h T
     (jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hB.measurable).symm (fun _ ↦ hBc)
-      hx
-    (fun j _ ↦ σ j) (fun j ↦ ?_) (fun φ hφ ↦ ?_) hQ hm
+    hx (fun j _ ↦ σ j) (fun j ↦ ?_) (fun φ hφ ↦ ?_) hQ hm
   · rw [Fintype.sum_unique]
     exact hs j
   · funext u

@@ -230,8 +230,8 @@ theorem expWienerIntegral_ae_eq_kernelCut (hB : IsMeasurablePathPreBrownian B μ
     expWienerIntegral κ σ B t =ᵐ[μ]
       wienerIntegralLp B hB.toIsPreBrownianReal T
         (kernelCut t (kernelLp (continuous_expKernel κ σ) T)) := by
-  rw [wienerIntegralLp_kernelCut hB.toIsPreBrownianReal htT, kernelRestrict_kernelLp
-    (continuous_expKernel κ σ) htT]
+  rw [wienerIntegralLp_kernelCut hB.toIsPreBrownianReal htT,
+    kernelRestrict_kernelLp (continuous_expKernel κ σ) htT]
   exact expWienerIntegral_ae_eq_wienerIntegralLp hB hBc κ σ t
 
 /-- **`X` is a Gaussian process.** Finitely many of its values are Wiener integrals over the common
@@ -266,8 +266,8 @@ surely `σ ∫₀ᵗ e^{-κ(t-s)} dB_s`. -/
 theorem exp_neg_mul_expWienerIntegral_ae_eq (hB : IsMeasurablePathPreBrownian B μ)
     (hBc : ∀ ω, Continuous fun s ↦ B s ω) (κ σ : ℝ) (t : ℝ≥0) :
     (fun ω ↦ Real.exp (-(κ * t)) * expWienerIntegral κ σ B t ω) =ᵐ[μ] fun ω ↦
-      σ * wienerIntegralLp B hB.toIsPreBrownianReal t (kernelLp (continuous_exp_neg_mul_sub κ t) t)
-        ω := by
+      σ * wienerIntegralLp B hB.toIsPreBrownianReal t
+        (kernelLp (continuous_exp_neg_mul_sub κ t) t) ω := by
   have hd (x : ℝ) : HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * (t - s))))
       (κ * Real.exp (-(κ * (t - x)))) x :=
     (((hasDerivAt_id x).const_sub (t : ℝ)).const_mul κ).neg.exp.congr_deriv (by simp [mul_comm])

@@ -233,6 +233,7 @@ public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.RegimeDriftCall
 public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
@@ -675,6 +676,9 @@ Each application states what the library supplies and what it does not.
   probability of a large loss.
 * `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
   moves the probability of another on the next day from 2.5% to 6.46%.
+* `Applications.RegimeDriftCall`: the expected return of a stock drops from 8% to −10% if its driver
+  is negative after a year. The two-year call keeps its Black–Scholes value, and every contract read
+  at fixed dates has the price a desk quotes that ignores the switch.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.

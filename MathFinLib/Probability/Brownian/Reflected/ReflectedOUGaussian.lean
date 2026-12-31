@@ -93,8 +93,7 @@ theorem kernelCut_kernelLp_coeFn {g : ℝ → ℝ} (hgc : Continuous g) (t : ℝ
 theorem inner_kernelCut {ν : ℝ} (hν : 0 < ν) (G : ℝ) {s t T : ℝ≥0} (hs : s ≤ T) :
     ⟪kernelCut s (kernelLp (continuous_expKernel ν G) T),
       kernelCut t (kernelLp (continuous_expKernel ν G) T)⟫_ℝ = clock ν G (min s t) := by
-  rw [L2.inner_def]
-  simp only [RCLike.inner_apply, conj_trivial]
+  rw [inner_eq_integral_mul]
   calc
     _ = ∫ r in Ioc (0 : ℝ) (T : ℝ), (Ioc (0 : ℝ) ((min s t : ℝ≥0) : ℝ)).indicator
           (fun r ↦ (G * Real.exp (ν * r)) ^ 2) r := by

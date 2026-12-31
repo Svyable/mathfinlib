@@ -256,10 +256,10 @@ theorem jyMix_inner
     intervalIntegral.integral_of_le T.coe_nonneg, integral_const_mul]
   have he : ⟪hf.toLp f, hg.toLp g⟫_ℝ =
       ∫ s in Set.Ioc (0 : ℝ) T, f s * g s := by
-    rw [L2.inner_def]
+    rw [inner_eq_integral_mul]
     apply integral_congr_ae
     filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x hx hy
-    rw [hx, hy, Real.inner_apply, mul_comm]
+    rw [hx, hy]
   rw [← he, Matrix.mul_apply, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro k _

@@ -358,7 +358,7 @@ theorem integral_eq (h : IsItoMartingaleBetween hW μ ν M₀ φ) (hμ : MemLp i
   have hinner : ⟪I φ, I one⟫_ℝ = ⟪φ, one⟫_ℝ :=
     (LinearIsometry.mk I.toLinearMap (itoIntegralCLM_norm hW 1)).inner_map_map φ one
   have h1 : ∫ p, φ p ∂trimMeasureT (μ := P) 1 ℱ = ∫ ω, I φ ω * W 1 ω ∂P := by
-    rw [L2.inner_def, L2.inner_def] at hinner
+    rw [inner_eq_integral_mul, inner_eq_integral_mul] at hinner
     refine (integral_congr_ae ?_).trans (hinner.symm.trans (integral_congr_ae ?_))
     · filter_upwards [FilteredIto.coeFn_oneKernel (μ := P) (ℱ := ℱ) 1] with p hp
       simp [one, hp]

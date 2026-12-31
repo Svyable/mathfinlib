@@ -10082,7 +10082,7 @@ attribute [blueprint "thm:mack-reserve-error"
   MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq
 
 attribute [blueprint "thm:shout-floor-value"
-  (title := "The shout floor is the at-the-money put when $r \le q$")
+  (title := "The shout floor is the at-the-money put when $r \\le q$")
   (statement := /-- In the Black–Scholes market with dividend yield $q \ge r$, consider the American claim that
   pays $S_\theta P(T - \theta)$ at a stopping time $\theta \le T$ of the holder's choosing, with $P$
   the at-the-money put per unit of spot. Its price is $S\,P(T)$ under every pricing measure up to

@@ -681,6 +681,16 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The calibrated log-price drift is unique (2026-12-31)
+
+The `full` entry `mf-calibrated-drift-unique` in `benchmarks/commodities.json` adds
+`eqOn_levelTheta_of_expectedSpot_eq` to
+`MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve `L` and
+positive mean-reversion speed, a continuous drift whose log spot, started at `L 0`, has expected
+spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpus moves from 1686 to
+1687 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
+or about identifying the speed and volatility from the curve.
+
 ### Arrow's deductible optimal in convex order (2026-12-29)
 
 Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module

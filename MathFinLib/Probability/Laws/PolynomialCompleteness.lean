@@ -53,7 +53,6 @@ theorem ae_eq_zero_of_forall_integral_pow_mul_eq_zero {μ : Measure ℝ} [IsFini
     intro x
     simp only [← Real.exp_nat_mul]
     ring_nf
-  -- a density `g ∈ L²(μ)` gives a finite measure with every exponential moment
   have hofReal {g : ℝ → ℝ} (hg : MemLp g 2 μ) : AEMeasurable (fun x ↦ ENNReal.ofReal (g x)) μ :=
     hg.aestronglyMeasurable.aemeasurable.ennreal_ofReal
   have hfin {g : ℝ → ℝ} (hg : MemLp g 2 μ) :

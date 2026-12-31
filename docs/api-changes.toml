@@ -100,3 +100,15 @@ name = "MathFinLib.isAB0_poissonMeasure"
 before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
 after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
 reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MeasureTheory.Martingale.integral_stoppedValue_eq"
+before = ["MathFinLib.Probability.Discrete.SnellDuality", "axiom", "2905855811517619836", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.OptionalStopping", "axiom", "2905855811517619836", "umbrella"]
+reason = "Discrete optional stopping is a general martingale fact. The old module imports the new one publicly, so existing imports still expose it."
+
+[[declaration]]
+name = "MeasureTheory.Martingale.integral_stoppedValue_eq_zero"
+before = ["MathFinLib.Probability.Discrete.SnellDuality", "axiom", "2781526219500977453", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.OptionalStopping", "axiom", "2781526219500977453", "umbrella"]
+reason = "Discrete optional stopping is a general martingale fact. The old module imports the new one publicly, so existing imports still expose it."

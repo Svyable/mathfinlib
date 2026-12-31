@@ -722,15 +722,17 @@ One `full` entry, `mf-random-physical-drift`, in
 `MathFinLib/Models/BlackScholes/RandomDrift.lean`. The corpus goes from 1691 to 1692 entries.
 
 The physical drift `m` is a bounded process, predictable for a filtration in which `W` is a Brownian
-motion. The asset `driftAssets` solves `dS = m S dt + σ S dW` (`hasItoDifferential_driftAssets`).
-For `σ ≠ 0` the Girsanov measure of `(m − r)/σ` at a horizon `H` prices the market up to `H`
-(`isPricingMeasure_driftGirsanovMeasure`). Under it a fixed-dated contract read in `[0, H]` has the
-price of the Black–Scholes market with any constant drift (`price_driftMarket_eq_market`), and a
-claim on `S_T` with `T ≤ H` is an explicit Gaussian integral (`price_terminalClaim_driftMarket`).
-The call and the put are `price_europeanCall_driftMarket` and `price_europeanPut_driftMarket`.
+motion. The asset `driftAssets` solves `dS = m S dt + σ S dW` for continuous paths of `W`
+(`hasItoDifferential_driftAssets`). For `σ ≠ 0` the Girsanov measure of `(m − r)/σ` at a horizon `H`
+prices the market up to `H` (`isPricingMeasure_driftGirsanovMeasure`). Under it a fixed-dated
+contract read in `[0, H]` has the price of the Black–Scholes market with any constant drift
+(`price_driftMarket_eq_market`), and a claim on `S_T` with `T ≤ H` is an explicit Gaussian integral
+(`price_terminalClaim_driftMarket`). The call and the put are `price_europeanCall_driftMarket` and
+`price_europeanPut_driftMarket`.
 
 `value_physical_eq_riskNeutral` keeps its statement and is now proved as the constant case of
-`value_driftAssets_eq_riskNeutral`.
+`value_driftAssets_eq_riskNeutral`. `isPricingMeasure_constGirsanovMeasure` and the random-drift
+version are both instances of `isPricingMeasure_of_isFilteredPreBrownian`.
 
 Not proved: uniqueness of the pricing measure. The filtration may carry information besides the path
 of `W`. Drifts that are not bounded are not covered.

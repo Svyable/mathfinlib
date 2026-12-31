@@ -14,9 +14,9 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 
 The physical drift of the stock is a bounded predictable process `m` instead of a constant:
 `dS = m S dt + σ S dW`, with a constant volatility `σ ≠ 0` and a constant rate `r`. The stock
-`S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` solves this equation (`driftAssets`). The filtration `𝓕` is
-any one for which `W` is a Brownian motion, so the drift may depend on information other than the
-path of `W`.
+`S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` solves this equation when the paths of `W` are
+continuous (`driftAssets`). The filtration `𝓕` is any one for which `W` is a Brownian motion, so the
+drift may depend on information other than the path of `W`.
 
 The market price of risk `θ_t = (m_t − r)/σ` is bounded and predictable. Under the measure `Q` with
 the Girsanov density of `θ` at a horizon `H`, the process `B^θ_t = W_t + ∫₀^{t∧H} θ ds` is a
@@ -36,7 +36,8 @@ not claimed.
 
 ## Main results
 
-* `BlackScholes.hasItoDifferential_driftAssets`: the asset solves `dS = m S dt + σ S dW`.
+* `BlackScholes.hasItoDifferential_driftAssets`: the asset solves `dS = m S dt + σ S dW`, for
+  continuous paths of `W` and the filtration `𝓕` with the null sets added.
 * `BlackScholes.driftMarket_const`, `BlackScholes.driftGirsanovMeasure_const`: with a constant drift
   and the filtration of `W` these are `market` and `constGirsanovMeasure`.
 * `BlackScholes.isMoneyMarket_driftMarket`: the numéraire is the bank account `e^{rt}`.
@@ -196,22 +197,11 @@ constant drift is `isPricingMeasure_constGirsanovMeasure`. -/
 theorem isPricingMeasure_driftGirsanovMeasure {S_0 r σ : ℝ} (hσ : σ ≠ 0) {T H : ℝ≥0}
     (hTH : T ≤ H) :
     (driftMarket μ hW.stronglyAdapted hm S_0 r σ).IsPricingMeasure T
-      (driftGirsanovMeasure hW hm hC r σ H) := by
-  have hQ := isEquivProbMeasure_driftGirsanovMeasure hW hm hC r σ H
-  have := hQ.isProb
-  have hB := isFilteredPreBrownian_driftDriver hW hm hC r σ H
-  refine .of_isEquivProbMeasure hQ fun _ ↦ Martingale.congr (martingale_min_of_martingale
-    ((hB.waldExponential_isMartingale σ).smul S_0) T)
-    (fun t ↦ ((driftMarket μ hW.stronglyAdapted hm S_0 r σ).stronglyAdapted_deflated ()
-      (min t T)).mono (𝓕.mono (min_le_left t T))) fun t ↦ ?_
-  filter_upwards with ω
-  simp only [Pi.smul_apply, smul_eq_mul, Market.deflated, driftMarket]
-  rw [driftAssets_eq_pathAssets (r := r) hσ ((min_le_right t T).trans hTH)
-    (integrableOn_drift hm hC _ ω)]
-  simp only [pathAssets]
-  rw [mul_div_assoc S_0, ← Real.exp_sub]
-  congr 2
-  ring
+      (driftGirsanovMeasure hW hm hC r σ H) :=
+  isPricingMeasure_of_isFilteredPreBrownian (isEquivProbMeasure_driftGirsanovMeasure hW hm hC r σ H)
+    (isFilteredPreBrownian_driftDriver hW hm hC r σ H)
+    (isMoneyMarket_driftMarket hW.stronglyAdapted hm S_0 r σ) fun _ ht ω ↦
+    driftAssets_eq_pathAssets hσ (ht.trans hTH) (integrableOn_drift hm hC _ ω)
 
 /-- The Black–Scholes asset of a measurable driver is measurable at each date. -/
 private lemma measurable_pathAssets {B : ℝ≥0 → Ω → ℝ} (hB : ∀ t, Measurable (B t)) (S_0 r σ : ℝ)

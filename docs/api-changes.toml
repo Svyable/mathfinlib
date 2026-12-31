@@ -123,13 +123,13 @@ reason = "The statement is unchanged. Its proof now uses the measure on coin-fli
 name = "MathFinLib.bermudanPrice_snell_minimal"
 before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "12339331968682622859", "umbrella"]
 after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "7864565369728302898", "umbrella"]
-reason = "The competitor is a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q, with q = crrUpProb u d r, that dominates the discounted payoff almost surely at the exercise dates and at the horizon. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
+reason = "The competitor is a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q, with q = crrUpProb u d r, that dominates the discounted payoff almost surely at the exercise dates and at the horizon. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep makes the process frozen at the horizon a supermartingale."
 
 [[declaration]]
 name = "MathFinLib.snellAux_le_of_supermartingale_of_ge"
 before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "8573848118239750007", "umbrella"]
 after = []
-reason = "Use snell_le_of_supermartingale, for an adapted payoff, 0 < q < 1 and a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q that dominates the payoff almost surely at the exercise dates and at the horizon. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep provides the supermartingale."
+reason = "Use snell_le_of_supermartingale, for an adapted payoff, 0 < q < 1 and a Mathlib Supermartingale of flipFiltration under coinFlipMeasure q that dominates the payoff almost surely at the exercise dates and at the horizon. For an adapted process given by node averages up to the horizon, supermartingale_of_oneStep makes the process frozen at the horizon a supermartingale."
 
 [[declaration]]
 name = "MathFinLib.snellAux_supermartingale"

@@ -102,6 +102,8 @@ public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 public import MathFinLib.Probability.Jumps.PoissonMarks
 public import MathFinLib.Probability.Jumps.PoissonWaitingTimes
+-- the converse direction: stationary independent increments and P(N_h ≥ 2) = o(h) force the law
+public import MathFinLib.Probability.Jumps.PoissonCharacterization
 -- Poisson probability generating function E[x^N] = e^{r(x−1)} (absent from
 -- Mathlib); the engine behind Merton-mixture compensation identities
 public import MathFinLib.Probability.Jumps.PoissonPgf

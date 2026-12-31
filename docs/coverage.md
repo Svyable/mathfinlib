@@ -701,6 +701,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Poisson processes from their increments (2026-12-31)
+
+One `full` entry, `mf-poisson-from-independent-increments` (`benchmarks/poisson_processes.json`), in
+`MathFinLib/Probability/Jumps/PoissonCharacterization.lean`. The corpus goes from 1690 to 1691
+results, and from 1653 to 1654 `full` ones.
+
+`exists_isPoissonProcess_of_indepIncrements`: a counting process that starts at `0`, has
+nondecreasing right-continuous paths and stationary independent increments, and has
+`P(N_h ≥ 2) = o(h)` as `h ↓ 0` is a Poisson process of some rate `r ≥ 0`.
+`IsPoissonProcess.isLittleO_two_le` is the bound for a Poisson process, and
+`exists_isPoissonProcess_iff_indepIncrements` the equivalence. The proof goes through the generating
+function of `N_t`; the waiting times are not used. The application
+[`DefaultArrivals.lean`](../MathFinLibExamples/Applications/DefaultArrivals.lean) reads it as credit:
+if default is the first event of such a process, the fair spread of a credit default swap is the
+same at every maturity.
+
+Not proved: a formula for the rate, the case without the condition on `P(N_h ≥ 2)` (compound
+Poisson counts), and the Lévy–Itô decomposition that the source builds on the theorem.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

@@ -11254,6 +11254,21 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isArrivalCount_iff
 
+/-- info: 'MathFinLib.exists_isPoissonProcess_of_indepIncrements' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isPoissonProcess_of_indepIncrements
+
+/-- info: 'MathFinLib.IsPoissonProcess.isLittleO_two_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.isLittleO_two_le
+
+/-- info: 'MathFinLib.exists_isPoissonProcess_iff_indepIncrements' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isPoissonProcess_iff_indepIncrements
+
 /-- info: 'MathFinLib.IsArrivalCount.exists_isPoissonProcess' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

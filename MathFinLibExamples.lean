@@ -52,6 +52,7 @@ public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
 public import MathFinLibExamples.Applications.DeFiSettlement
+public import MathFinLibExamples.Applications.DefaultArrivals
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
 public import MathFinLibExamples.Applications.DefaultableBondCIR
@@ -340,6 +341,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DefaultArrivals`: default as the first event of a counting process with stationary
+  independent increments, no two at once, gives the same fair spread at every maturity.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,

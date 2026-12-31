@@ -466,7 +466,7 @@ section Transform
 
 /-- The closed form `exp(−a y₀ B(T) + ℓ [ln((1 + c) e^{κT} − c) / (κ (1 + c)) − T])`, `c = m a / κ`,
 of the transform `𝔼[e^{−a ∫₀ᵀ Y}]` of the integrated jump factor. It is the transform for
-`κ, m > 0` and `a, T ≥ 0` (`integral_exp_neg_mul_driftPath_jumpFactor`). At `κ = 0` the formula
+`κ, m > 0` and `ℓ, a, T ≥ 0` (`integral_exp_neg_mul_driftPath_jumpFactor`). At `κ = 0` the formula
 divides by zero and its value has no meaning. -/
 noncomputable def jumpFactorTransform (κ ℓ m y₀ a T : ℝ) : ℝ :=
   rexp (-(a * y₀ * vasicekBondB κ T)

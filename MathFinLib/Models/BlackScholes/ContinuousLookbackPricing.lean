@@ -42,17 +42,17 @@ running extremum per option type (`A(η) + C(η)` when the strike is on the extr
 `B(η)` otherwise, QuantLib's `calculate()`) rather than the single formula transcribed here — and
 the partial-time variants need the bivariate normal CDF's
 correlated-window machinery (as in `PartialTimeBarrierOption.lean`). Neither is built in this
-file. The floating-strike formula is a transcription. For a floating call the
-expected payoff can be obtained from the spot mean and the law of the running minimum.
-`RunningMinimumDrift.lean` provides the strict tail probability
-`measure_exists_drift_lt`. Integrating that tail and identifying the result with
-`lookbackFloatingFormula` is open. The payoff dominance theorem in `Lookback.lean`
-uses only an almost surely dominating variable.
+file. The floating-strike formula is a transcription here. `FloatingLookbackPrice.lean` proves that
+for `η = 1`, a nonzero carry, `σ, T > 0` and `0 < m ≤ S` it is the value of the lookback call, from
+the law of the running minimum, and for continuous paths its market price under every pricing
+measure up to a horizon at or after `T`. The put is not proved to be a price. The payoff dominance
+theorem in `Models/BlackScholes/Lookback.lean` uses only an almost surely dominating variable.
 
 ## Main definitions
 
 * `lookbackFloatingFormula`: the transcribed closed form (`η = 1` call, `η = -1` put),
-  cost-of-carry parametrization; a definition, not a proved price.
+  cost-of-carry parametrization. `value_floatingLookbackCall` proves the call to be a value for
+  `b ≠ 0`, `σ, T > 0` and `0 < m ≤ S`.
 * `lookbackTiltGap k d`: the one term of the closed form with a removable singularity at
   zero carry, written in the standardized pair `k = 2b√T/σ`, `d` the price's own `a₁`
   (`bsd1 S m b σ T`, the cost-of-carry `d1`), as
@@ -75,7 +75,8 @@ r`), a
   removable singularity at zero carry — and showing it always has the same sign as `r`, via a
   Mills-ratio monotonicity argument reusing `neg_mul_Phi_le_gaussianPDFReal`
   (`Probability/Gaussian/NormalTail.lean`) in a new role: there it bounds a normal tail, here it
-  supplies a derivative sign. **Not a counterpart of `Lookback.lean`'s
+  supplies a derivative sign. **Not a counterpart of
+  `Models/BlackScholes/Lookback.lean`'s
   `lookback_payoff_ge_vanilla`**: that lemma is a same-strike fixed-strike statement (`max(S−K,0)
   ≤ max(M−K,0)` given `S ≤ M`, the running *maximum*); this theorem is a floating-strike statement
   about the running *minimum*, with no `max(·,0)` on either side, proved independently. The two

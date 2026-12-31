@@ -747,6 +747,7 @@ public import MathFinLib.Contracts.Instruments.Autocall
 public import MathFinLib.Contracts.Instruments.CouponMemory
 public import MathFinLib.Contracts.Instruments.TargetRedemption
 public import MathFinLib.Contracts.Instruments.ContinuousBarrier
+public import MathFinLib.Contracts.Instruments.Lookback
 public import MathFinLib.Contracts.Instruments.Credit
 public import MathFinLib.Contracts.Instruments.CreditLinkedDebt
 public import MathFinLib.Contracts.Instruments.CreditBasket
@@ -2033,6 +2034,7 @@ public import MathFinLib.Markets.FxVannaVolga
 public import MathFinLib.Markets.FxPremiumIncludedDelta
 public import MathFinLib.Models.ModelFree.SABRChainRuleGreeks
 public import MathFinLib.Models.BlackScholes.ContinuousLookbackPricing
+public import MathFinLib.Models.BlackScholes.FloatingLookbackPrice
 public import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity
 public import MathFinLib.Choice.Performance.MarchenkoPasturEdge
 public import MathFinLib.Markets.DeFi.ConcentratedLiquidityVaR

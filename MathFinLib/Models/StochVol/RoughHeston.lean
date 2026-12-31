@@ -15,6 +15,8 @@ public import MathFinLib.Probability.Brownian.SDE.FractionalResolventMeasure
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.SDE.VolterraPath
 
+import MathFinLib.Probability.Brownian.SDE.FractionalStochasticResolvent
+
 /-!
 # The fractional Heston equation: mean variance and stock martingality
 
@@ -98,22 +100,8 @@ theorem measurable_roughHestonKernel (H : ℝ) : Measurable (roughHestonKernel H
 exponent `2H`. -/
 theorem isVolterraKernel_roughVarianceKernel {H : ℝ} (hH : 0 < H) (hH₂ : H ≤ 1 / 2) :
     IsVolterraKernel (roughVarianceKernel H) (2 * H) := by
-  let f (t : ℝ≥0) := (t : ℝ) ^ (H - 1 / 2)
-  let a := (Real.Gamma (H + 1 / 2))⁻¹
-  have hK : IsVolterraKernel f (2 * H) := isVolterraKernel_rpow hH hH₂
-  have hscale (t : ℝ≥0) : roughVarianceKernel H t = a * f t := by
-    simp only [roughVarianceKernel, fractionalKernel, a, f, inv_mul_eq_div,
-      show H + 1 / 2 - 1 = H - 1 / 2 by ring]
-  have hi (r : ℝ≥0) (g : ℝ≥0 → ℝ) :
-      (∫⁻ s in Ioc 0 r, ‖a * g s‖ₑ ^ 2 ∂timeMeasure) =
-        ‖a‖ₑ ^ 2 * ∫⁻ s in Ioc 0 r, ‖g s‖ₑ ^ 2 ∂timeMeasure := by
-    simp only [eNorm_mul, mul_pow]
-    exact lintegral_const_mul' _ _ (by finiteness)
-  refine ⟨measurable_roughVarianceKernel H, hK.pos, fun T ↦ ?_⟩
-  obtain ⟨C, hC⟩ := hK.bound T
-  refine ⟨‖a‖₊ ^ 2 * C, fun h hh ↦ ?_⟩
-  simp only [hscale, ← mul_sub, hi, ENNReal.coe_mul, ENNReal.coe_pow, ← eNorm_eq_nnNorm, mul_assoc]
-  exact ⟨mul_le_mul' le_rfl (hC h hh).1, mul_le_mul' le_rfl (hC h hh).2⟩
+  simpa only [roughVarianceKernel, show 2 * (H + 1 / 2) - 1 = 2 * H by ring] using
+    isVolterraKernel_fractionalKernel (α := H + 1 / 2) (by linarith) (by linarith)
 
 /-- The normalized fractional kernel is locally square integrable for `H > 0`. -/
 theorem roughVarianceKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :

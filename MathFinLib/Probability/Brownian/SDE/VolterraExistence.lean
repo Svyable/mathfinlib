@@ -761,49 +761,6 @@ private lemma localItoMod_extend {W φ : ℝ≥0 → Ω → ℝ} (hW : IsFiltere
   filter_upwards [h1, h2, h3] with ω h1 h2 h3
   rw [h3 t le_rfl, min_eq_right hst, ← h2 s le_rfl, h1 s le_rfl]
 
-/-- The mean square distance of the kernel read backwards from two times. -/
-private lemma lintegral_sq_kernel_sub_le (hKm : Measurable K) {C : ℝ≥0∞} {γ : ℝ} {N s t : ℝ≥0}
-    (hC : ∀ h ≤ N, ∫⁻ r in Ioc 0 h, ‖K r‖ₑ ^ 2 ∂timeMeasure ≤ C * (h : ℝ≥0∞) ^ γ ∧
-      ∫⁻ r in Ioc 0 N, ‖K (r + h) - K r‖ₑ ^ 2 ∂timeMeasure ≤ C * (h : ℝ≥0∞) ^ γ)
-    (hst : s ≤ t) (ht : t ≤ N) :
-    ∫⁻ u in Ioc 0 t, ‖K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u‖ₑ ^ 2 ∂timeMeasure
-      ≤ 2 * C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := by
-  have hh : t - s ≤ N := tsub_le_self.trans ht
-  have hF : Measurable fun r ↦ ‖K r‖ₑ ^ 2 := hKm.eNorm.pow_const 2
-  have h1 : ∫⁻ u in Ioc 0 s, ‖K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u‖ₑ ^ 2
-      ∂timeMeasure ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := by
-    have hm : Measurable fun r ↦ ‖K (r + (t - s)) - K r‖ₑ ^ 2 :=
-      ((hKm.comp (measurable_add_const _)).sub hKm).eNorm.pow_const 2
-    have h : ∫⁻ u in Ioc 0 s, ‖K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u‖ₑ ^ 2
-        ∂timeMeasure = ∫⁻ u in Ioc 0 s, ‖K ((s - u) + (t - s)) - K (s - u)‖ₑ ^ 2 ∂timeMeasure :=
-      setLIntegral_congr_fun measurableSet_Ioc fun u hu ↦ by
-        rw [indicator_of_mem (mem_Iic.2 hu.2), add_comm, tsub_add_tsub_cancel hst hu.2]
-    rw [h, (measurePreserving_sub_left_timeMeasure s).lintegral_comp hm]
-    exact (lintegral_mono_set (Ioc_subset_Ioc_right (hst.trans ht))).trans (hC _ hh).2
-  have h2 : ∫⁻ u in Ioc s t, ‖K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u‖ₑ ^ 2
-      ∂timeMeasure ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := by
-    set F : ℝ≥0 → ℝ≥0∞ := (Iio (t - s)).indicator fun r ↦ ‖K r‖ₑ ^ 2 with hFdef
-    have hFm : Measurable F := hF.indicator measurableSet_Iio
-    calc _ ≤ ∫⁻ u in Ioc s t, F (t - u) ∂timeMeasure := by
-          refine setLIntegral_mono' measurableSet_Ioc fun u hu ↦ ?_
-          have h3 : t - u < t - s := tsub_lt_tsub_left_of_le hu.2 hu.1
-          rw [indicator_of_notMem (notMem_Iic.2 hu.1), sub_zero, hFdef,
-            indicator_of_mem (mem_Iio.2 h3)]
-      _ ≤ ∫⁻ u in Ioc 0 t, F (t - u) ∂timeMeasure :=
-          lintegral_mono_set (Ioc_subset_Ioc_left zero_le)
-      _ = ∫⁻ r in Ioc 0 t, F r ∂timeMeasure :=
-          (measurePreserving_sub_left_timeMeasure t).lintegral_comp hFm
-      _ ≤ ∫⁻ r in Ioc 0 (t - s), ‖K r‖ₑ ^ 2 ∂timeMeasure := by
-          rw [hFdef, lintegral_indicator measurableSet_Iio,
-            Measure.restrict_restrict measurableSet_Iio]
-          exact lintegral_mono_set fun r hr ↦ ⟨hr.2.1, le_of_lt hr.1⟩
-      _ ≤ _ := (hC _ hh).1
-  calc _ ≤ _ := lintegral_mono_set (show Ioc 0 t ⊆ Ioc 0 s ∪ Ioc s t from fun u hu ↦
-        (le_or_gt u s).imp (fun h ↦ ⟨hu.1, h⟩) fun h ↦ ⟨h, hu.2⟩)
-    _ ≤ _ := lintegral_union_le _ _ _
-    _ ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ + C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := add_le_add h1 h2
-    _ = _ := by ring
-
 /-- **The increments of the integral part** under common linear growth and moment bounds. -/
 private lemma exists_lintegral_volterraPart_increment_le
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {γ : ℝ} (hK : IsVolterraKernel K γ)

@@ -17,10 +17,10 @@ public import MathFinLib.Probability.Jumps.EsscherIncrements
 
 In the GARCH model of Glosten, Jagannathan and Runkle (GJR-GARCH) a negative shock can raise the
 next variance more than a positive one of the same size. Under the physical measure `P` the shocks
-`ε₁, ε₂, …` are independent standard normal variables and, for `t = 0, 1, …`,
+`ε₁, ε₂, …` are independent standard normal variables and
 
-  `ln (S_{t+1} / S_t) = r + λ √h_{t+1} − h_{t+1} / 2 + √h_{t+1} ε_{t+1}`,
-  `h_{t+1} = β₀ + h_t [β₁ + β₂ ε_t² + β₃ max(0, −ε_t)²]`,
+  `ln (S_{t+1} / S_t) = r + λ √h_{t+1} − h_{t+1} / 2 + √h_{t+1} ε_{t+1}` for `t ≥ 0`,
+  `h_{t+1} = β₀ + h_t [β₁ + β₂ ε_t² + β₃ max(0, −ε_t)²]` for `t ≥ 1`,
 
 with a rate `r` per period, a unit risk premium `λ` and an initial variance `h₁`. For a horizon of
 `n` periods this file constructs a probability measure `Q`, equivalent to `P`, under which the
@@ -34,10 +34,11 @@ The discounted price is a `Q`-martingale up to `n`, so `Q` is a pricing measure 
 is Duan's locally risk-neutral measure for the model. `Q` depends on the horizon, and equivalence is
 claimed on a finite horizon only.
 
-Under `Q` the mean variance follows `𝔼[h_{t+1}] = β₀ + φ 𝔼[h_t]` with
+Under `Q` the mean variance follows `𝔼[h_{t+1}] = β₀ + φ 𝔼[h_t]` for `1 ≤ t ≤ n`, with
 `φ = β₁ + (β₂ + β₃ N(λ)) (1 + λ²) + β₃ λ n(λ)`, where `N` and `n` are the standard normal
-distribution function and density. When `φ < 1` it converges to `β₀ / (1 − φ)`. Under `P` the factor
-is the value of `φ` at `λ = 0`, which is `β₁ + β₂ + β₃ / 2`.
+distribution function and density. When `φ < 1` the mean of `h_{n+1}` under the measure of the
+horizon `n` converges to `β₀ / (1 − φ)` as `n → ∞`. Under `P` the factor is the value
+of `φ` at `λ = 0`, which is `β₁ + β₂ + β₃ / 2`.
 
 **Indexing.** Sequences start at `0`. The shock `ε t` is the source's `ε_{t+1}`, `condVariance e t`
 is its `h_{t+1}`, and `price` keeps its index. The information at date `t` is that of the first `t`
@@ -51,6 +52,7 @@ variance held fixed.
 ## Main definitions
 
 * `GJRGarch`: the parameters `β₀, β₁, β₂, β₃` and `h₁`, all nonnegative.
+* `GJRGarch.varianceFactor`: the factor by which a shock multiplies the variance.
 * `GJRGarch.condVariance`, `GJRGarch.price`: the variance and the price along a sequence of shocks.
 * `GJRGarch.discountedPrice`: the price in units of the bank account.
 * `GJRGarch.shockFiltration`: the information of the shocks observed so far.
@@ -67,6 +69,8 @@ variance held fixed.
 * `GJRGarch.isEMM_pricingMeasure`, `GJRGarch.isPricingMeasure_pricingMeasure`: the discounted price
   is a `Q`-martingale up to the horizon, and `Q` is a pricing measure of the market.
 * `GJRGarch.integral_varianceFactor`: the mean of the factor that multiplies `h_t` is `φ`.
+* `GJRGarch.integrable_condVariance_and_integral`: up to the horizon the variance is `Q`-integrable,
+  with its mean in closed form.
 * `GJRGarch.integral_condVariance_succ`, `GJRGarch.tendsto_integral_condVariance`: the recursion of
   the mean variance under `Q`, and its limit when `φ < 1`.
 * `GJRGarch.tendsto_integral_condVariance_physical`: the limit under `P`.

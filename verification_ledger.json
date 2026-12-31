@@ -26162,6 +26162,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-kalman-filter-vasicek-yields": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "924057cd941001c640a934b85d28fd0a30af17fddc3d8d590020a59672d8328a",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "e197b39db9985f415c983ff95704811418953baf67e4d2383abe38728c423dbd",
+      "date": "2026-12-31",
+      "dependencies": "c74a957e33ebd4e42d102797fbadd37c7c60903f243899770febb4f0b842b6c8",
+      "elapsed_s": 4.374192572999988,
+      "id": "mf-kalman-filter-vasicek-yields",
+      "input_hash": "3190afd921adcb1473c4158ad8cb9b456b1d7978e5ae2ec40e4f08eb0df599a6",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "20e009ba34c4eb6cb1b3b3ac91c1e11e6e39ebc0075ffda960f37f733f5b66a6",
+      "schema": 2,
+      "snippet": "039b247ec5b856af17091212fec36562d3dffa4e3a11e043dcad5d5429d3da09",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "762bbe778892686c3473aa69aaf298113e67330f",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-kantorovich-duality": {
       "audit": {
         "anonymous": 0,

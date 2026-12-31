@@ -723,13 +723,13 @@ One `full` entry, `mf-sequential-variance-test-delay`
 `MathFinLib/Probability/Laws/SequentialVarianceTest.lean`. The corpus goes from 1691 to 1692
 results, and from 1654 to 1655 `full` ones.
 
-Independent returns have law `N(0, v)` in the old regime and `N(0, r·v)` in the new one, with `v, r
-≠ 0` and `r ≠ 1`. The test adds the logarithms of the density ratios and declares the new regime
-when the sum is at least `ln(1/α)`, `0 < α < 1`. In the old regime it ever does so with probability
-at most `α` (`measure_varianceTestTime_ne_top_le`). In the new regime it ends almost surely at a
-time of finite mean (`integrable_varianceTestTime`), the mean is at least `ln(1/α)/D` for `D = (r −
-1 − ln r)/2` (`log_div_le_integral_varianceTestTime`), and the mean times `D/ln(1/α)` tends to `1`
-as `α → 0` (`tendsto_integral_varianceTestTime_mul_div`).
+Independent returns have law `N(0, v)` in the old regime and `N(0, r·v)` in the new one, with
+`v, r ≠ 0` and `r ≠ 1`. The test adds the logarithms of the density ratios and declares the new
+regime when the sum is at least `ln(1/α)`, `0 < α < 1`. In the old regime it ever does so with
+probability at most `α` (`measure_varianceTestTime_ne_top_le`). In the new regime it ends almost
+surely at a time of finite mean (`integrable_varianceTestTime`), the mean is at least `ln(1/α)/D`
+for `D = (r − 1 − ln r)/2` (`log_div_le_integral_varianceTestTime`), and the mean times `D/ln(1/α)`
+tends to `1` as `α → 0` (`tendsto_integral_varianceTestTime_mul_div`).
 
 The delay bounds hold for any walk with independent integrable increments of one law and positive
 mean, and are in `MathFinLib/Probability/Discrete/WaldIdentity.lean`: Wald's identity for a stopping

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2958 MathFinLib constants, 30 upstream). Citations
+corpus (2962 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2133,10 +2133,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsScalarBSDESolution.ae_le_of_quadratic
 
-/-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.IsScalarSDESolution
-
 /-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq
@@ -2612,6 +2608,26 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_vasicek_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.HasExponentialVol.bond_eq_vasicek_value
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.exists_isFwdDeriv_diag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.exists_isFwdDeriv_diag
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.exists_isFwdDeriv_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.exists_isFwdDeriv_min
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.fwd_eq_add_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.fwd_eq_add_integral
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate
+
+/-- info: 'MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate_of_drift_eq
 
 /-- info: 'MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

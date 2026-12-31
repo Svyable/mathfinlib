@@ -112,6 +112,7 @@ label = "thm:hjm-short-rate"
 title = "HJM induces a short-rate model"
 statement = "In the HJM model with the initial curve and the coefficients differentiable in the maturity with integrable derivatives, the short rate r(t) = f(t,t) solves dr = (∂_Tf(t,t) + α(t,t))dt + σ(t,t)dW. The exponential-volatility case is proved."
 uses = ["def:hjm-model", "thm:stochastic-fubini-process"]
+core = ["mf-hjm-short-rate-sde"]
 area = "valuation/term"
 family = "term"
 

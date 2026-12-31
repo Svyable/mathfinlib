@@ -63,7 +63,7 @@ private theorem localItoMod_ae_eq_ito_volterraLoading (hB : IsFilteredPreBrownia
   have hφ : ⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ] F := coeFn_volterraLoading hK h₀ hg hM u
   have hψ : ⇑ψ =ᵐ[trimMeasureT (μ := μ) s ℱ] F :=
     (coeFn_restrictKernel hs φ).trans (hφ.filter_mono (ae_mono (trimMeasureT_mono hs)))
-  have hF : MemLp F 2 (trimMeasureT (μ := μ) s ℱ) := (Lp.memLp ψ).congr hψ
+  have hF : MemLp F 2 (trimMeasureT (μ := μ) s ℱ) := (memLp_congr_ae hψ).1 (Lp.memLp ψ)
   have hto : hF.toLp F = ψ := Lp.ext (hF.coeFn_toLp.trans hψ.symm)
   have hExt : extendKernel hs ψ = φ := by
     apply Lp.ext
@@ -78,6 +78,7 @@ private theorem localItoMod_ae_eq_ito_volterraLoading (hB : IsFilteredPreBrownia
       change 0 = fractionalKernel α (s - z.1) * g z
       rw [tsub_eq_zero_of_le (le_of_not_ge hu), h₀, zero_mul]
   have hlocal := localItoMod_ae_eq_itoProcessCLM hB hBc hP hF le_rfl
+  change localItoMod hB hP s =ᵐ[μ] itoProcessCLM hB s s (hF.toLp F) at hlocal
   rw [itoProcessCLM_terminal_eq, hto, itoIntegralCLM_extend hB hs ψ,
     extendCLM_apply, hExt] at hlocal
   exact hlocal

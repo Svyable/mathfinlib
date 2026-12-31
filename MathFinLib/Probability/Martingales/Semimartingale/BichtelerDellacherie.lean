@@ -56,6 +56,7 @@ treated here.
 * `isSemimartingale_of_locally`: to be a semimartingale is a local property.
 * `isSemimartingale_of_isRealQuasimartingale`: Rao's theorem.
 * `isSemimartingale_of_submartingale`, `isSemimartingale_of_supermartingale`.
+* `exists_simpleInt_eq_sum`: a simple process that holds a given bounded amount over each interval.
 
 ## Implementation notes
 
@@ -104,8 +105,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 𝓖 :
 
 /-! ### Killing a process -/
 
-/-- Bounded integrands known at the beginning of each interval give a simple process with the same
-bound. -/
+/-- Let `t` be a monotone sequence of times up to `T`, and let `W i` be known at `t i` with
+`|W i| ≤ 1`. There is a simple `V` with `|V| ≤ 1` whose elementary integral over `[0, T]` against
+any process `Z` is `∑ i < n, W i (Z (t (i + 1)) - Z (t i))`. -/
 lemma exists_simpleInt_eq_sum {t : ℕ → ℝ≥0} (ht : Monotone t) {W : ℕ → Ω → ℝ}
     (hW : ∀ i, Measurable[𝓕 (t i)] (W i)) (hWb : ∀ i ω, |W i ω| ≤ 1) (n : ℕ) {T : ℝ≥0}
     (hT : ∀ i, t i ≤ T) : ∃ V : SimpleProcess ℝ 𝓕, (∀ s ω, |V s ω| ≤ 1) ∧

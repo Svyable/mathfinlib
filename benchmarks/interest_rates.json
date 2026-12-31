@@ -2865,6 +2865,36 @@
           "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
         }
       }
+    },
+    {
+      "id": "mf-ou-first-passage-mean",
+      "name": "The Mean Time for a Vasicek Rate to Reach Its Mean",
+      "domain": "mathematical_finance",
+      "description": "Let X solve dX = (kappa theta - kappa X) dt + sigma dB, X_0 = r_0, on every horizon, with kappa > 0, sigma nonzero, r_0 a constant and continuous Brownian paths, and let tau be the first time t >= 0 at which X_t = theta. Then tau is finite almost surely and integrable, with E[tau] = (1/kappa) integral_0^z (1 - Phi(y))/phi(y) dy, where z = |r_0 - theta| / sqrt(sigma^2/(2 kappa)) is the distance of the start from the mean in stationary standard deviations. The integral is zero at z = 0, strictly increasing and concave in z. For the explicit solution of the equation, E[tau] is the half-life log 2 / kappa times a number that depends on z alone.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.VasicekFirstPassage\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Rates MathFinLib.FilteredIto\nopen scoped NNReal\n\n-- the mean first passage of the mean, for every solution of the Vasicek equation\ntheorem vasicek_first_passage_of_the_mean {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 m} {B X : ℝ≥0 → Ω → ℝ}\n    {hB : IsFilteredPreBrownian B ℱ μ} (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {κ θ σ r₀ : ℝ} (hκ : 0 < κ) (hσ : σ ≠ 0)\n    (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r) (fun _ _ _ ↦ σ) T\n      (fun _ ↦ r₀) X) :\n    (∀ᵐ ω ∂μ, hittingAfter X {θ} 0 ω ≠ ⊤) ∧\n      Integrable (fun ω ↦ ((hittingAfter X {θ} 0 ω).untopA : ℝ)) μ ∧\n      ∫ ω, ((hittingAfter X {θ} 0 ω).untopA : ℝ) ∂μ\n        = (∫ y in (0 : ℝ)..|r₀ - θ| / √(σ ^ 2 / (2 * κ)),\n            (1 - Phi y) / gaussianPDFReal 0 1 y) / κ :=\n  ⟨ae_hittingAfter_mean_ne_top (hB := hB) hBc hκ hσ hX,\n    integral_hittingAfter_mean (hB := hB) hBc hκ hσ hX⟩\n\n-- the explicit solution: a multiple of the half-life that depends on the distance alone\ntheorem vasicek_first_passage_in_half_lives {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 m} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {κ σ : ℝ} (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : ℝ) :\n    ∫ ω, ((hittingAfter (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B) {θ} 0 ω).untopA : ℝ) ∂μ\n      = ouPassageMean (|r₀ - θ| / √(σ ^ 2 / (2 * κ))) / Real.log 2 * meanReversionHalfLife κ :=\n  (integral_hittingAfter_gaussRatePath hB hBc hκ hσ r₀ θ).2\n\n-- longer from farther away, at a decreasing rate\ntheorem mean_first_passage_shape :\n    ouPassageMean 0 = 0 ∧ StrictMono ouPassageMean ∧ ConcaveOn ℝ Set.univ ouPassageMean :=\n  ⟨ouPassageMean_zero, strictMono_ouPassageMean, concaveOn_ouPassageMean⟩\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "R. J. Martin, M. J. Kearney and R. V. Craster, Long- and short-time asymptotics of the first-passage time of the Ornstein-Uhlenbeck and other mean-reverting processes, Journal of Physics A 52 (2019), 134001, §1.6 (the mean for a general boundary); S. Bagaria, Notes on Fixed Income Derivative Pricing, ch. 22, §22.3 (the first passage as the holding time of a relative-value trade)",
+        "citations": [
+          {
+            "key": "MartinKearneyCraster2019",
+            "locator": "§1.6, Theorem 2 and eq. (28), at boundary 0 and start -z"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 22, §22.3, eq. (22.1)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Rates/VasicekFirstPassage.lean), by Dynkin's formula at the exit from a bounded interval. The boundary is the mean theta; the cited paper gives the mean first passage to any boundary, and its variance and higher cumulants, which are not proved here. The equation numbers of the paper are those of arXiv:1810.13010v1. The second source states the question for theta = 0 and reports a simulated mean, not a formula.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

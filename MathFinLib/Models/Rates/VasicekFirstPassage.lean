@@ -11,7 +11,55 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ExitDynkin
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 public import MathFinLib.Probability.Gaussian.NormalTail
 
-/-! placeholder -/
+/-!
+# The mean time for a Vasicek rate to reach its mean
+
+The half-life `log 2 / κ` of the Ornstein–Uhlenbeck process `dX = (κθ − κX) dt + σ dB` is the time
+in which the mean of `X` covers half the distance to `θ`. The time after which a path itself first
+touches `θ` is another quantity: the first passage `τ = inf {t ≥ 0 : X_t = θ}`. This module proves
+that `τ` is finite almost surely and integrable, with
+
+  `E[τ] = (1 / κ) ∫₀ᶻ (1 − Φ(y)) / φ(y) dy`,  `z = |r₀ − θ| / √(σ² / (2κ))`,
+
+where `z` is the distance of the start from the mean in standard deviations of the stationary law.
+The integral `ouPassageMean z` is strictly increasing and concave in `z`. At a fixed `z` the mean
+first passage is inversely proportional to `κ`, so it is a multiple of the half-life that depends on
+`z` alone.
+
+The proof is Dynkin's formula for the standardized process `Z = (X − θ) / s`, `s² = σ² / (2κ)`, with
+the sign of `s` such that `Z_0 = z ≥ 0`. A solution `w` of `w'' − y w' = −1`, `w(0) = 0` gives
+`κ E[τₙ ∧ T] = w(z) − E[w(Z)]` at the exit `τₙ` from `(0, n)`, capped at `T`. The solution
+`ouPassageMean` is nonnegative, which bounds `E[τ]` from above. The solution that also vanishes at
+`n` bounds it from below, and tends to `ouPassageMean` as `n → ∞`.
+
+## Main definitions
+
+* `ouPassageMean z`: `∫₀ᶻ (1 − Φ(y)) / φ(y) dy`, the mean first passage in units of `1 / κ`.
+
+## Main results
+
+* `ae_hittingAfter_mean_ne_top`: the rate reaches its mean almost surely.
+* `integral_hittingAfter_mean`: the first passage is integrable, with mean
+  `ouPassageMean (|r₀ − θ| / √(σ² / (2κ))) / κ`, for every solution of the equation.
+* `integral_hittingAfter_gaussRatePath`: for the explicit solution, the same mean as a multiple of
+  `meanReversionHalfLife κ`.
+* `strictMono_ouPassageMean`, `concaveOn_ouPassageMean`: the dependence on the distance.
+
+## References
+
+* [R. J. Martin, M. J. Kearney and R. V. Craster, *Long- and short-time asymptotics of the
+  first-passage time of the Ornstein–Uhlenbeck and other mean-reverting
+  processes*][MartinKearneyCraster2019], §1.6, Theorem 2 and eq. (28): in the time `κt` and with a
+  start `y` below the boundary `y₊`, the mean is `∫_y^{y₊} Φ(u) / φ(u) du`. Here `y₊ = 0` and
+  `y = −z`. Equation numbers are those of arXiv:1810.13010v1.
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 22, §22.3, eq. (22.1):
+  the first passage of a mean-reverting spread as the holding time of a relative-value trade
+
+## Tags
+
+Vasicek model, Ornstein–Uhlenbeck, first-passage time, hitting time, mean reversion, half-life,
+Dynkin formula, relative value, MSC 91G30, MSC 60J60, MSC 60G40, JEL E43
+-/
 
 @[expose] public section
 
@@ -26,31 +74,25 @@ open scoped NNReal ENNReal
 
 /-! ### The mean first passage in units of the relaxation time -/
 
-/-- The mean first passage time to zero of `dZ = −Z dt + √2 dW` from `z ≥ 0`:
-`√(2π) ∫₀ᶻ e^{y²/2} (1 − Φ(y)) dy`. -/
-def ouPassageMean (z : ℝ) : ℝ :=
-  √(2 * Real.pi) * ∫ y in (0 : ℝ)..z, Real.exp (y ^ 2 / 2) * (1 - Phi y)
+/-- `∫₀ᶻ (1 − Φ(y)) / φ(y) dy = √(2π) ∫₀ᶻ e^{y²/2} (1 − Φ(y)) dy`. By `integral_hittingAfter_mean`
+with `κ = 1`, `σ = √2` and `θ = 0`, it is for `z ≥ 0` the mean first passage from `z` to zero of
+`dZ = −Z dt + √2 dB`, whose stationary law is standard normal. -/
+def ouPassageMean (z : ℝ) : ℝ := ∫ y in (0 : ℝ)..z, (1 - Phi y) / gaussianPDFReal 0 1 y
 
-/-- The derivative of the solution of `w'' − z w' = −1`, `w(0) = 0` with `w'(0) = √(2π)/2 − c`. -/
-private def passageSlope (c y : ℝ) : ℝ := Real.exp (y ^ 2 / 2) * (√(2 * Real.pi) * (1 - Phi y) - c)
+/-- The derivative of the solution of `w'' − z w' = −1`, `w(0) = 0` with
+`w'(0) = (1 / 2 − c) / φ(0)`. -/
+private def passageSlope (c y : ℝ) : ℝ := (1 - Phi y - c) / gaussianPDFReal 0 1 y
 
 private def passageSol (c z : ℝ) : ℝ := ∫ y in (0 : ℝ)..z, passageSlope c y
 
 private lemma hasDerivAt_passageSlope (c y : ℝ) :
     HasDerivAt (passageSlope c) (y * passageSlope c y - 1) y := by
-  have h1 : HasDerivAt (fun y : ℝ ↦ Real.exp (y ^ 2 / 2)) (Real.exp (y ^ 2 / 2) * y) y := by
-    convert ((hasDerivAt_pow 2 y).div_const 2).exp using 1
-    ring
-  have h2 := (((hasDerivAt_Phi y).const_sub 1).const_mul √(2 * Real.pi)).sub_const c
-  refine (h1.mul h2).congr_deriv ?_
-  have h3 : Real.exp (y ^ 2 / 2) * (√(2 * Real.pi) * gaussianPDFReal 0 1 y) = 1 := by
-    have : √(2 * Real.pi) ≠ 0 := by positivity
-    rw [gaussianPDFReal_def]
-    simp only [NNReal.coe_one, mul_one, sub_zero]
-    rw [mul_inv_cancel_left₀ this, ← Real.exp_add]
-    simp [neg_div]
+  have h : gaussianPDFReal 0 1 y ≠ 0 := (gaussianPDFReal_pos 0 1 y one_ne_zero).ne'
+  refine ((((hasDerivAt_Phi y).const_sub 1).sub_const c).div
+    (hasDerivAt_gaussianPDFReal_zero_one y) h).congr_deriv ?_
   simp only [passageSlope]
-  linear_combination -h3
+  field_simp
+  ring
 
 private lemma continuous_passageSlope (c : ℝ) : Continuous (passageSlope c) :=
   continuous_iff_continuousAt.2 fun y ↦ (hasDerivAt_passageSlope c y).continuousAt
@@ -59,24 +101,35 @@ private lemma hasDerivAt_passageSol (c z : ℝ) :
     HasDerivAt (passageSol c) (passageSlope c z) z :=
   intervalIntegral.integral_hasDerivAt_right
     ((continuous_passageSlope c).intervalIntegrable _ _)
-    ((continuous_passageSlope c).stronglyMeasurableAtFilter _ _) (continuous_passageSlope c).continuousAt
-
-private lemma passageSol_eq (c z : ℝ) :
-    passageSol c z = ouPassageMean z - c * ∫ y in (0 : ℝ)..z, Real.exp (y ^ 2 / 2) := by
-  have h1 : Continuous fun y : ℝ ↦ Real.exp (y ^ 2 / 2) := by fun_prop
-  have h2 : Continuous fun y : ℝ ↦ Real.exp (y ^ 2 / 2) * (1 - Phi y) :=
-    h1.mul (continuous_const.sub continuous_Phi)
-  rw [ouPassageMean, passageSol, ← intervalIntegral.integral_const_mul,
-    ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
-      ((h2.const_mul _).intervalIntegrable _ _) ((h1.const_mul _).intervalIntegrable _ _)]
-  exact intervalIntegral.integral_congr fun y _ ↦ by simp only [passageSlope]; ring
+    ((continuous_passageSlope c).stronglyMeasurableAtFilter _ _)
+    (continuous_passageSlope c).continuousAt
 
 private lemma passageSol_zero_left (z : ℝ) : passageSol 0 z = ouPassageMean z := by
-  rw [passageSol_eq, zero_mul, sub_zero]
+  simp only [passageSol, passageSlope, ouPassageMean, sub_zero]
+
+/-- The solution of the homogeneous equation `w'' = z w'`, `w(0) = 0`: the scale function. -/
+private def passageScale (z : ℝ) : ℝ := ∫ y in (0 : ℝ)..z, 1 / gaussianPDFReal 0 1 y
+
+private lemma passageSol_eq (c z : ℝ) :
+    passageSol c z = ouPassageMean z - c * passageScale z := by
+  have h : Continuous fun y ↦ 1 / gaussianPDFReal 0 1 y :=
+    continuous_const.div (continuous_gaussianPDFReal 0 1) fun y ↦
+      (gaussianPDFReal_pos 0 1 y one_ne_zero).ne'
+  rw [← passageSol_zero_left, passageSol, passageSol, passageScale,
+    ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
+      ((continuous_passageSlope 0).intervalIntegrable _ _) ((h.const_mul c).intervalIntegrable _ _)]
+  exact intervalIntegral.integral_congr fun y _ ↦ by simp only [passageSlope]; ring
 
 private lemma passageSlope_zero_pos (y : ℝ) : 0 < passageSlope 0 y := by
   rw [passageSlope, sub_zero, ← Phi_neg]
-  exact mul_pos (Real.exp_pos _) (mul_pos (by positivity) (Phi_pos _))
+  exact div_pos (Phi_pos _) (gaussianPDFReal_pos 0 1 y one_ne_zero)
+
+private lemma antitone_passageSlope_zero : Antitone (passageSlope 0) := by
+  refine antitone_of_hasDerivAt_nonpos (hasDerivAt_passageSlope 0) fun y ↦ ?_
+  have h := neg_mul_Phi_le_gaussianPDFReal (-y)
+  rw [neg_neg, gaussianPDFReal_zero_one_neg, Phi_neg] at h
+  rw [Pi.zero_apply, passageSlope, sub_zero, ← mul_div_assoc, sub_nonpos]
+  exact div_le_one_of_le₀ h (gaussianPDFReal_nonneg 0 1 y)
 
 /-- The mean first passage is zero at the target. -/
 @[simp] lemma ouPassageMean_zero : ouPassageMean 0 = 0 := by simp [ouPassageMean]
@@ -88,74 +141,61 @@ private lemma hasDerivAt_ouPassageMean (z : ℝ) : HasDerivAt ouPassageMean (pas
 theorem strictMono_ouPassageMean : StrictMono ouPassageMean :=
   strictMono_of_hasDerivAt_pos hasDerivAt_ouPassageMean passageSlope_zero_pos
 
-/-- **Each further unit of distance adds less time than the one before**: the mean first passage is
-concave in the distance. The Mills bound `y (1 − Φ(y)) ≤ φ(y)` is the sign of the second
+/-- **Each further unit of distance adds no more time than the one before**: the mean first passage
+is concave in the distance. The Mills bound `y (1 − Φ(y)) ≤ φ(y)` is the sign of the second
 derivative. -/
 theorem concaveOn_ouPassageMean : ConcaveOn ℝ univ ouPassageMean := by
   have hd := hasDerivAt_ouPassageMean
-  have hderiv : deriv ouPassageMean = passageSlope 0 := funext fun z ↦ (hd z).deriv
   refine AntitoneOn.concaveOn_of_deriv convex_univ
     (fun z _ ↦ (hd z).continuousAt.continuousWithinAt)
     (fun z _ ↦ (hd z).differentiableAt.differentiableWithinAt) ?_
-  rw [hderiv]
-  refine (antitone_of_hasDerivAt_nonpos (hasDerivAt_passageSlope 0) fun y ↦ ?_).antitoneOn _
-  have h := neg_mul_Phi_le_gaussianPDFReal (-y)
-  rw [neg_neg, gaussianPDFReal_zero_one_neg, Phi_neg, gaussianPDFReal_def] at h
-  simp only [NNReal.coe_one, mul_one, sub_zero] at h
-  have hpi : 0 < √(2 * Real.pi) := by positivity
-  have h1 := mul_le_mul_of_nonneg_left h (mul_pos (Real.exp_pos (y ^ 2 / 2)) hpi).le
-  have h2 : Real.exp (y ^ 2 / 2) * √(2 * Real.pi) * ((√(2 * Real.pi))⁻¹ * Real.exp (-y ^ 2 / 2))
-      = 1 := by
-    rw [mul_assoc, mul_inv_cancel_left₀ hpi.ne', ← Real.exp_add]
-    simp [neg_div]
-  rw [h2] at h1
-  simp only [passageSlope, Pi.zero_apply, sub_zero]
-  linarith
+  rw [funext fun z ↦ (hd z).deriv]
+  exact antitone_passageSlope_zero.antitoneOn _
 
-/-- `u(z) ≤ √(2π) z`, from `1 − Φ(y) ≤ e^{−y²/2}`. -/
-private lemma ouPassageMean_le {z : ℝ} (hz : 0 ≤ z) : ouPassageMean z ≤ √(2 * Real.pi) * z := by
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have h2 : Continuous fun y : ℝ ↦ Real.exp (y ^ 2 / 2) * (1 - Phi y) :=
-    (by fun_prop : Continuous fun y : ℝ ↦ Real.exp (y ^ 2 / 2)).mul
-      (continuous_const.sub continuous_Phi)
-  refine (intervalIntegral.integral_mono_on (g := fun _ ↦ 1) hz (h2.intervalIntegrable _ _)
-    (continuous_const.intervalIntegrable _ _) fun y hy ↦ ?_).trans_eq (by simp)
-  rw [← Phi_neg]
-  refine (mul_le_mul_of_nonneg_left (Phi_neg_le_exp hy.1) (Real.exp_pos _).le).trans_eq ?_
-  rw [← Real.exp_add]
-  simp [neg_div]
+private lemma ouPassageMean_le {z : ℝ} (hz : 0 ≤ z) :
+    ouPassageMean z ≤ passageSlope 0 0 * z := by
+  rw [← passageSol_zero_left]
+  refine (intervalIntegral.integral_mono_on (g := fun _ ↦ passageSlope 0 0) hz
+    ((continuous_passageSlope 0).intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable _ _)
+    fun y hy ↦ antitone_passageSlope_zero hy.1).trans_eq ?_
+  simp [mul_comm]
 
-private lemma cube_le_integral_exp {z : ℝ} (hz : 0 ≤ z) :
-    z ^ 3 / 6 ≤ ∫ y in (0 : ℝ)..z, Real.exp (y ^ 2 / 2) := by
+private lemma cube_le_passageScale {z : ℝ} (hz : 0 ≤ z) : z ^ 3 / 6 ≤ passageScale z := by
   have h : ∫ y in (0 : ℝ)..z, y ^ 2 / 2 = z ^ 3 / 6 := by
     rw [intervalIntegral.integral_div, integral_pow]
     norm_num
     ring
   rw [← h]
-  exact intervalIntegral.integral_mono_on hz
+  refine intervalIntegral.integral_mono_on hz
     ((by fun_prop : Continuous fun y : ℝ ↦ y ^ 2 / 2).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun y : ℝ ↦ Real.exp (y ^ 2 / 2)).intervalIntegrable _ _)
-    fun y _ ↦ (by linarith : y ^ 2 / 2 ≤ y ^ 2 / 2 + 1).trans (Real.add_one_le_exp _)
+    ((continuous_const.div (continuous_gaussianPDFReal 0 1) fun y ↦
+      (gaussianPDFReal_pos 0 1 y one_ne_zero).ne').intervalIntegrable _ _) fun y _ ↦ ?_
+  have h1 : 1 ≤ √(2 * Real.pi) := Real.one_le_sqrt.2 (by linarith [Real.pi_gt_three])
+  have h2 : 1 / gaussianPDFReal 0 1 y = √(2 * Real.pi) * Real.exp (y ^ 2 / 2) := by
+    simp [gaussianPDFReal_def, neg_div, Real.exp_neg, mul_comm]
+  rw [h2]
+  nlinarith [Real.add_one_le_exp (y ^ 2 / 2), Real.exp_pos (y ^ 2 / 2)]
 
-/-- The slope at which the solution vanishes at `n` as well as at zero. -/
-private def exitSlope (n : ℝ) : ℝ :=
-  ouPassageMean n / ∫ y in (0 : ℝ)..n, Real.exp (y ^ 2 / 2)
+/-- The constant for which the solution vanishes at `n` as well as at zero. -/
+private def exitSlope (n : ℝ) : ℝ := ouPassageMean n / passageScale n
 
 private lemma passageSol_exitSlope {n : ℝ} (hn : 0 < n) : passageSol (exitSlope n) n = 0 := by
-  have h : 0 < ∫ y in (0 : ℝ)..n, Real.exp (y ^ 2 / 2) :=
-    (by positivity : 0 < n ^ 3 / 6).trans_le (cube_le_integral_exp hn.le)
+  have h : 0 < passageScale n :=
+    (by positivity : 0 < n ^ 3 / 6).trans_le (cube_le_passageScale hn.le)
   rw [passageSol_eq, exitSlope, div_mul_cancel₀ _ h.ne', sub_self]
 
 private lemma tendsto_exitSlope : Tendsto exitSlope atTop (𝓝 0) := by
-  have h1 : Tendsto (fun n : ℝ ↦ 6 * √(2 * Real.pi) * (n⁻¹) ^ 2) atTop (𝓝 0) := by
-    simpa using (tendsto_inv_atTop_zero.pow 2).const_mul (6 * √(2 * Real.pi))
+  have h1 : Tendsto (fun n : ℝ ↦ 6 * passageSlope 0 0 * (n⁻¹) ^ 2) atTop (𝓝 0) := by
+    simpa using (tendsto_inv_atTop_zero.pow 2).const_mul (6 * passageSlope 0 0)
+  have h2 := (passageSlope_zero_pos 0).le
   refine squeeze_zero' ?_ ?_ h1
   · filter_upwards [eventually_gt_atTop 0] with n hn
     exact div_nonneg (ouPassageMean_zero ▸ strictMono_ouPassageMean.monotone hn.le)
-      ((by positivity : 0 ≤ n ^ 3 / 6).trans (cube_le_integral_exp hn.le))
+      ((by positivity : 0 ≤ n ^ 3 / 6).trans (cube_le_passageScale hn.le))
   · filter_upwards [eventually_gt_atTop 0] with n hn
     refine (div_le_div₀ (by positivity) (ouPassageMean_le hn.le) (by positivity)
-      (cube_le_integral_exp hn.le)).trans_eq ?_
+      (cube_le_passageScale hn.le)).trans_eq ?_
     field_simp
 
 /-! ### Dynkin's formula up to the exit from a bounded interval -/
@@ -166,8 +206,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {B X : ℝ≥0 → Ω → ℝ} {hB : IsFilteredPreBrownian B ℱ μ}
   {κ θ σ r₀ s n c : ℝ} {T : ℝ≥0}
 
-/-- Dynkin's formula for the solution `w` of `w'' − z w' = −1`, `w(0) = 0`, at the exit of the
-standardized process from `(0, n)`, capped at `T`. -/
+/-- Dynkin's formula for the solution `w = passageSol c` of `w'' − z w' = −1`, `w(0) = 0`, at the
+exit of the standardized process from `(0, n)`, capped at `T`, from a start in `[0, n]`. -/
 private lemma integral_exitCap_eq (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hs : s ≠ 0)
     (hσ : σ ^ 2 = 2 * κ * s ^ 2) (hz : (r₀ - θ) / s ∈ Icc 0 n)
     (hX : IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r) (fun _ _ _ ↦ σ) T
@@ -179,7 +219,8 @@ private lemma integral_exitCap_eq (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h
   set τ := exitCap T Z (Ioo 0 n)
   have hZa : StronglyAdapted ℱ Z := fun t ↦
     ((hX.adapted t).measurable.sub_const θ |>.div_const s).stronglyMeasurable
-  have hZc (ω : Ω) : Continuous fun t ↦ Z t ω := ((hX.continuous ω).sub continuous_const).div_const s
+  have hZc (ω : Ω) : Continuous fun t ↦ Z t ω :=
+    ((hX.continuous ω).sub continuous_const).div_const s
   have hslope := continuous_passageSlope c
   have hsol : Continuous (passageSol c) :=
     continuous_iff_continuousAt.2 fun z ↦ (hasDerivAt_passageSol c z).continuousAt
@@ -242,7 +283,7 @@ private lemma integral_exitCap_eq (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h
 /-! ### The first passage -/
 
 omit mΩ in
-/-- An exit from `(0, n)`, capped or not, is not later than the first passage of zero. -/
+/-- The exit from `(0, n)`, capped at `T`, is not later than the first passage of zero. -/
 private lemma coe_exitCap_le_hittingAfter (T : ℝ≥0) (Z : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) :
     (exitCap T Z (Ioo 0 n) ω : WithTop ℝ≥0) ≤ hittingAfter Z {0} 0 ω := by
   rw [coe_exitCap]
@@ -250,11 +291,12 @@ private lemma coe_exitCap_le_hittingAfter (T : ℝ≥0) (Z : ℝ≥0 → Ω → 
     (hittingAfter_apply_anti Z 0 ω fun x (hx : x = 0) h ↦ h.1.ne' hx)
 
 omit mΩ in
-/-- The exits from `(0, n)`, capped at `n`, are at most the first passage of zero. If they stay
-bounded as `n` grows, the path reaches zero, and they are the passage time from some `n` on. -/
+/-- If the exits of a continuous path from `(0, n)`, capped at `n`, stay bounded as `n` grows and the
+path starts at or above zero, it reaches zero, and they are the passage time from some `n` on. -/
 private lemma exists_hittingAfter_eq {Z : ℝ≥0 → Ω → ℝ} {ω : Ω} (hc : Continuous fun t ↦ Z t ω)
     (h0 : 0 ≤ Z 0 ω) (hb : ⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞) ≠ ∞) :
-    ∃ t : ℝ≥0, hittingAfter Z {0} 0 ω = t ∧ ∀ᶠ n : ℕ in atTop, exitCap n Z (Ioo 0 (n : ℝ)) ω = t := by
+    ∃ t : ℝ≥0, hittingAfter Z {0} 0 ω = t ∧
+      ∀ᶠ n : ℕ in atTop, exitCap n Z (Ioo 0 (n : ℝ)) ω = t := by
   set M := (⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞)).toNNReal
   have hM (n : ℕ) : exitCap n Z (Ioo 0 (n : ℝ)) ω ≤ M := by
     rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hb]
@@ -275,8 +317,8 @@ private lemma exists_hittingAfter_eq {Z : ℝ≥0 → Ω → ℝ} {ω : Ω} (hc 
   obtain ⟨N, hN⟩ := hev.exists
   exact ⟨_, hN.symm, hev.mono fun n hn ↦ WithTop.coe_injective (hn.trans hN.symm)⟩
 
-/-- The first passage of the mean for a standardization by `s`, of either sign, for which the start
-is not negative. -/
+/-- The first passage of the mean, for a standardization by `s` with `σ² = 2κs²`, of either sign,
+for which the start is not negative. -/
 private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hs : s ≠ 0)
     (hσ : σ ^ 2 = 2 * κ * s ^ 2) (hz : 0 ≤ (r₀ - θ) / s)
     (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r) (fun _ _ _ ↦ σ) T
@@ -396,7 +438,8 @@ private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ 
     simp only [h1]
     exact NNReal.coe_le_coe.2 (WithTop.coe_le_coe.1
       ((coe_exitCap_le_hittingAfter m Z n ω).trans h1.le))
-  have hlim : Tendsto (fun n ↦ passageSol (exitSlope n) z / κ) atTop (𝓝 (ouPassageMean z / κ)) := by
+  have hlim : Tendsto (fun n ↦ passageSol (exitSlope n) z / κ) atTop
+      (𝓝 (ouPassageMean z / κ)) := by
     simp only [passageSol_eq]
     simpa using ((tendsto_exitSlope.mul_const _).const_sub (ouPassageMean z)).div_const κ
   refine le_of_tendsto hlim ?_
@@ -413,13 +456,23 @@ private lemma exists_standardization (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : 
   · exact ⟨-√(σ ^ 2 / (2 * κ)), neg_ne_zero.2 h.ne', by rw [neg_sq]; exact h1, by
       rw [abs_of_nonpos h0, div_neg, neg_div]⟩
 
-/-- **A mean-reverting rate reaches its mean**, almost surely, from every start. -/
+/-- **A mean-reverting rate reaches its mean**, almost surely. Here `X` solves
+`dX = (κθ − κX) dt + σ dB`, `X_0 = r₀`, on every horizon, with `κ > 0`, `σ ≠ 0` and continuous
+Brownian paths; the start `r₀` is any real number. -/
 theorem ae_hittingAfter_mean_ne_top (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ)
     (hσ : σ ≠ 0) (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r)
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀) X) : ∀ᵐ ω ∂μ, hittingAfter X {θ} 0 ω ≠ ⊤ := by
   obtain ⟨s, hs, h1, h2⟩ := exists_standardization hκ hσ r₀ θ
   exact (hittingAfter_aux (hB := hB) hBc hκ hs h1 (h2 ▸ by positivity) hX).1
 
+/-- **The mean first passage of the mean**: for a solution `X` of `dX = (κθ − κX) dt + σ dB`,
+`X_0 = r₀`, on every horizon, with `κ > 0`, `σ ≠ 0` and continuous Brownian paths, the first time
+`τ` at which `X = θ` is integrable, and
+
+  `E[τ] = (1 / κ) ∫₀ᶻ (1 − Φ(y)) / φ(y) dy`,  `z = |r₀ − θ| / √(σ² / (2κ))`.
+
+`τ` is the hitting time read as a real number; it is finite almost surely by
+`ae_hittingAfter_mean_ne_top`. -/
 theorem integral_hittingAfter_mean (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ)
     (hσ : σ ≠ 0) (hX : ∀ T, IsScalarSDESolution (.singleton hB) (fun _ r ↦ κ * θ - κ * r)
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀) X) :
@@ -429,6 +482,10 @@ theorem integral_hittingAfter_mean (hBc : ∀ ω, Continuous fun t ↦ B t ω) (
   obtain ⟨s, hs, h1, h2⟩ := exists_standardization hκ hσ r₀ θ
   exact h2 ▸ (hittingAfter_aux (hB := hB) hBc hκ hs h1 (h2 ▸ by positivity) hX).2
 
+/-- **The mean first passage in half-lives.** For the Vasicek short rate, the explicit solution
+`gaussRatePath` with constant forcing `κθ`, on continuous Brownian paths with `κ > 0` and `σ ≠ 0`,
+the mean first passage of the mean is the half-life `log 2 / κ` times a number that depends only on
+the distance `z = |r₀ − θ| / √(σ² / (2κ))` in stationary standard deviations. -/
 theorem integral_hittingAfter_gaussRatePath (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : ℝ) :
     Integrable (fun ω ↦

@@ -729,7 +729,7 @@ integrals `∫₀ᵗ σ(u,T) dB_u`, `T ≥ t`, span at most `n` dimensions, exac
 `0 < t ≤ H`, this holds exactly when `g` solves a linear differential equation of order `n` with
 constant coefficients; `hasLinearState_one_iff_exp` is the exponential for `n = 1` and `g(0) = 1`.
 `exists_forall_not_hasLinearState` builds a model under the drift condition with volatility
-`1/(1 + T - u)`, which has no such state at any date for any `n`. The corpus goes from 1691 to 1692
+`1/(1 + T - u)`, which has no such state at a date `0 < t ≤ H`, for any `n`. The corpus goes from 1691 to 1692
 entries, 1655 of them `full`. Not proved: random volatilities, several Brownian motions, the Markov
 property or the dynamics of the state variables, and the general solution of the differential
 equation as exponentials times polynomials and trigonometric functions.

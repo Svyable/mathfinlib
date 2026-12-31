@@ -44,7 +44,7 @@ not considered.
   at one date `0 < t ≤ H` is a linear differential equation of order `n` for `g`.
 * `HJMModel.hasLinearState_one_iff_exp`: one variable is the exponential volatility.
 * `HJMModel.exists_forall_not_hasLinearState`: a model under the drift condition with volatility
-  `1/(1 + T - u)`, with no finite state at any date.
+  `1/(1 + T - u)`, with no finite state at a date `0 < t ≤ H`.
 * `HJMModel.hasLinearState_one_of_maturity`: a volatility `ψ(T)` has one state variable.
 
 ## References
@@ -73,13 +73,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **The curve at the date `t` is driven linearly by `n` variables**: there are `n` square
 integrable random variables `Xᵢ` and deterministic loadings `ψᵢ(T)` with
-`f(t,T) = f(0,T) + ∫₀ᵗ α(u,T) du + ∑ᵢ ψᵢ(T) Xᵢ` almost surely, for every maturity `T ≥ t`. -/
+`f(t,T) = f(0,T) + ∫₀ᵗ α(u,T) du + ∑ᵢ ψᵢ(T) Xᵢ` almost surely, for every maturity `T ≥ t`.
+The forward curve of the model is constrained only up to its horizon, so `t ≤ H` is meant. -/
 def HasLinearState (t : ℝ≥0) (n : ℕ) : Prop :=
   ∃ (X : Fin n → Lp ℝ 2 μ) (ψ : Fin n → Ici t → ℝ), ∀ T : Ici t,
     M.fwd t T =ᵐ[μ] fun ω ↦ M.fwd 0 T ω + ∫ s in Ioc 0 t, M.drift s T ω ∂timeMeasure +
       ∑ i, ψ i T * X i ω
 
-/-- **The random part of the forward rate** `f(t,T)`: the Itô integral `∫₀ᵗ σ(u,T) dB_u`. -/
+/-- **The random part of the forward rate** `f(t,T)`: the Itô integral `∫₀ᵗ σ(u,T) dB_u`, for
+`t ≤ T` and `t ≤ H`. Past the horizon `H` the integrand is extended by zero. -/
 noncomputable def noise (t T : ℝ≥0) : Lp ℝ 2 μ :=
   itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (M.volLp T)
 
@@ -342,10 +344,10 @@ theorem hasLinearState_one_of_maturity {ψ : ℝ≥0 → ℝ}
 
 end TimeToMaturity
 
-/-- **An HJM model under the drift condition with no finite state at any date.** Over a Brownian
-motion with continuous paths there is an HJM model with volatility `σ(u,T) = 1/(1 + T - u)` for
-`u ≤ T` and `α*(s,T) = ½σ*(s,T)²`, whose curve at no date `0 < t ≤ H` is driven linearly by finitely
-many square integrable variables. -/
+/-- **An HJM model under the drift condition with no finite state at a positive date.** Over a
+Brownian motion with continuous paths there is an HJM model with volatility `σ(u,T) = 1/(1 + T - u)`
+for `u ≤ T` and `α*(s,T) = ½σ*(s,T)²`, whose curve at no date `0 < t ≤ H` is driven linearly by
+finitely many square integrable variables. -/
 theorem exists_forall_not_hasLinearState (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) :
     ∃ M : HJMModel μ hB hBm H,

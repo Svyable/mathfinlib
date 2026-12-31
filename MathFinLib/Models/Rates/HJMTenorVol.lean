@@ -17,7 +17,7 @@ forward volatility `σ(s,u) = g(u - s)` and the drift `g(u - s) ∫₀^{u-s} g` 
 over a Brownian motion with continuous paths and from a continuous deterministic initial curve. The
 stochastic term `∫₀ᵗ g(u - s) dB_s` is integrated by parts, so that it is defined path by path. The
 measure under which `B` is a Brownian motion is the one given; no change of measure is made.
-`HJM.expVol` is the exponential case, written in closed form.
+`HJM.expVol` is the exponential case and `HJM.hoLee` the constant one, each written in closed form.
 
 ## Main definitions
 

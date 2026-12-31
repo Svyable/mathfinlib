@@ -81,11 +81,11 @@ def SolvesLinearODE (n : ℕ) (g : ℝ → ℝ) : Prop :=
     iteratedDerivWithin n g (Ici 0) x + ∑ i, a i * iteratedDerivWithin i g (Ici 0) x = 0
 
 /-- The shift by `b`, as a linear map on functions on `[0,∞)`. -/
-def shift (b : ℝ≥0) : (ℝ≥0 → ℝ) →ₗ[ℝ] (ℝ≥0 → ℝ) := LinearMap.funLeft ℝ ℝ (· + b)
+private def shift (b : ℝ≥0) : (ℝ≥0 → ℝ) →ₗ[ℝ] (ℝ≥0 → ℝ) := LinearMap.funLeft ℝ ℝ (· + b)
 
-@[simp] lemma shift_apply (b : ℝ≥0) (h : ℝ≥0 → ℝ) (x : ℝ≥0) : shift b h x = h (x + b) := rfl
+@[simp] private lemma shift_apply (b : ℝ≥0) (h : ℝ≥0 → ℝ) (x : ℝ≥0) : shift b h x = h (x + b) := rfl
 
-lemma shift_translate (g : ℝ → ℝ) (b c : ℝ≥0) :
+private lemma shift_translate (g : ℝ → ℝ) (b c : ℝ≥0) :
     shift b (translate g c) = translate g (c + b) := by
   ext x
   simp only [shift_apply, translate, NNReal.coe_add]
@@ -93,7 +93,7 @@ lemma shift_translate (g : ℝ → ℝ) (b c : ℝ≥0) :
 
 variable {g : ℝ → ℝ}
 
-lemma translateSpan_mono {s t : ℝ≥0} (h : s ≤ t) : translateSpan g s ≤ translateSpan g t :=
+private lemma translateSpan_mono {s t : ℝ≥0} (h : s ≤ t) : translateSpan g s ≤ translateSpan g t :=
   Submodule.span_mono (image_mono (Iic_subset_Iic.2 h))
 
 /-- **Finitely many dimensions of short translates contain all translates.** If the translates by
@@ -142,7 +142,7 @@ variable {t : ℝ≥0} (ht : 0 < t) [FiniteDimensional ℝ (translateSpan g t)]
 include ht in
 /-- If the translates by `b ∈ [0,t]`, `t > 0`, span finitely many dimensions, their span is
 invariant under every shift. -/
-lemma shift_mem {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g t) (b : ℝ≥0) :
+private lemma shift_mem {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g t) (b : ℝ≥0) :
     shift b h ∈ translateSpan g t := by
   refine Submodule.span_induction (p := fun h _ ↦ shift b h ∈ translateSpan g t)
     ?_ (by simp) (fun _ _ _ _ h1 h2 ↦ by rw [map_add]; exact add_mem h1 h2)
@@ -153,7 +153,7 @@ lemma shift_mem {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g t) (b : ℝ≥
 
 omit [FiniteDimensional ℝ (translateSpan g t)] in
 /-- If `g` is continuous on `[0,∞)`, every member of the span of its translates is continuous. -/
-lemma continuous_of_mem (hg : ContinuousOn g (Ici 0)) {h : ℝ≥0 → ℝ}
+private lemma continuous_of_mem (hg : ContinuousOn g (Ici 0)) {h : ℝ≥0 → ℝ}
     (hh : h ∈ translateSpan g t) : Continuous h := by
   refine Submodule.span_induction (p := fun h _ ↦ Continuous h) ?_ continuous_const
     (fun _ _ _ _ h1 h2 ↦ h1.add h2) (fun c _ _ h1 ↦ h1.const_smul c) hh
@@ -165,7 +165,7 @@ include ht
 /-- For `g` continuous on `[0,∞)` whose translates by `b ∈ [0,t]`, `t > 0`, span finitely many
 dimensions, every linear functional of the shift `S_b h` of a member `h` of the span is continuous
 in `b`. -/
-lemma continuous_dual_shift (hg : ContinuousOn g (Ici 0)) (h : translateSpan g t)
+private lemma continuous_dual_shift (hg : ContinuousOn g (Ici 0)) (h : translateSpan g t)
     (φ : translateSpan g t →ₗ[ℝ] ℝ) :
     Continuous fun b ↦ φ ⟨shift b h, shift_mem ht h.2 b⟩ := by
   refine φ.continuous_of_finiteDimensional.comp (Continuous.subtype_mk ?_ _)
@@ -191,7 +191,7 @@ private lemma exists_average (hg : ContinuousOn g (Ici 0)) (h : translateSpan g 
 /-- **The span of the translates is closed under differentiation**, for `g` continuous on `[0,∞)`
 whose translates by `b ∈ [0,t]`, `t > 0`, span finitely many dimensions. Derivatives at `0` are
 one-sided. -/
-lemma exists_hasDerivWithinAt (hg : ContinuousOn g (Ici 0)) (h : translateSpan g t) :
+private lemma exists_hasDerivWithinAt (hg : ContinuousOn g (Ici 0)) (h : translateSpan g t) :
     ∃ h' : translateSpan g t, ∀ x : ℝ≥0,
       HasDerivWithinAt (fun y : ℝ ↦ h.1 y.toNNReal) (h'.1 x) (Ici 0) x := by
   let W : Submodule ℝ (translateSpan g t) :=

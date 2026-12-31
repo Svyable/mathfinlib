@@ -1111,12 +1111,13 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.martingale_iff
 
+-- 2026-12-31: the price of a jump-diffusion process has a density.
 /-- info: 'MathFinLib.JumpDiffusionProcess.hasPDF_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.hasPDF_mul_exp
 
 /-- info: 'MathFinLib.JumpDiffusionProcess.pdf_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.pdf_mul_exp
 
 -- Prices at every date (2026-10-08): given 𝓕_t a payoff at T is the payoff averaged

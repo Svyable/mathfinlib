@@ -727,13 +727,14 @@ factors, independent accident years, positive claims. `IsMackVarianceRow` adds t
 assumption and square integrability to a row. Given the columns up to `j < n`, the chain-ladder
 factor has conditional mean `f_j` (`condExp_chainFactor`). Under the variance assumption its
 conditional mean squared error is `α_j² / S_j` (`condLExp_chainFactor_sub_sq`), and for `j + 1 < n`
-the estimator of `α_j²` is unbiased (`condExp_chainVarianceFactor`). The mean of a product of factors of distinct columns is the product
-of the model's factors (`integral_prod_chainFactor`), and the completed ultimate has the mean of the
-ultimate (`integral_chainComplete`). The conditional variance of an ultimate given its own accident
-year has Mack's closed form (`IsMackVarianceRow.condVar_eq`). Given the observed triangle, these
-variances add up over accident years (`condVar_sum_ultimate`), and the mean squared error of the
-completed ultimates of a set of accident years is this process variance plus the squared estimation
-error (`condLExp_sum_chainComplete_sub_sq`). One accident year and the total reserve are cases.
+the estimator of `α_j²` is unbiased (`condExp_chainVarianceFactor`). The mean of a product of
+factors of distinct columns is the product of the model's factors (`integral_prod_chainFactor`), and
+the completed ultimate has the mean of the ultimate (`integral_chainComplete`). The conditional
+variance of an ultimate given its own accident year has Mack's closed form
+(`IsMackVarianceRow.condVar_eq`). Given the observed triangle, these variances add up over accident
+years (`condVar_sum_ultimate`), and the mean squared error of the completed ultimates of a set of
+accident years is this process variance plus the squared estimation error
+(`condLExp_sum_chainComplete_sub_sq`). One accident year and the total reserve are cases.
 
 `Probability/Analysis/CondExpPullOut.lean` holds the general steps: a known factor leaves the
 conditional expectation of a nonnegative variable (`condLExp_mul_left`), the conditional

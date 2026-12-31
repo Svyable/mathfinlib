@@ -1608,6 +1608,56 @@
       }
     },
     {
+      "id": "mf-common-jump-factor-joint-survival",
+      "name": "Joint Survival of Names That Share a Jumping Intensity Factor",
+      "description": "Let Y start at y₀ ≥ 0, decay at the rate κ > 0 and jump at the times of a Poisson process of rate ℓ ≥ 0 by independent exponential amounts of mean m > 0; the jumps are given as a Poisson random measure. Finitely many names have the default intensities aᵢ Y + Zⁱ with aᵢ ≥ 0 and Zⁱ ≥ 0 deterministic, and each defaults when its integrated intensity reaches its own independent unit exponential clock. The Zⁱ are integrable on every (0, t]. Then for every group I of names and every T ≥ 0, P(τᵢ > T for all i ∈ I) = exp(−A y₀ B(T) + ℓ [ln((1 + c) e^{κT} − c) / (κ(1 + c)) − T]) ∏ exp(−∫₀ᵀ Zⁱ), with A = ∑ aᵢ, c = mA/κ, B(T) = (1 − e^{−κT})/κ, and the sum and the product over i ∈ I.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.CommonJumpIntensity\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Cox MathFinLib.AdaptedDrift\nopen MathFinLib.ItoIntegralL2\nopen scoped NNReal\n\n/-- **Joint survival with a common jump factor.** The intensities are `aᵢ Y + Zⁱ` with\n`aᵢ, Zⁱ ≥ 0` and `Zⁱ` integrable on every `(0, t]`. The factor `Y` starts at `y₀ ≥ 0`, decays at the\nrate `κ > 0` and jumps at the rate `ℓ` by exponential amounts of mean `m > 0`, and each of finitely\nmany names has its own independent unit exponential clock. With `A = ∑ aᵢ`, `c = m A / κ` and\n`B(T) = (1 − e^{−κT})/κ`, the probability `P(τᵢ > T for all i ∈ I)` is\n`exp(−A y₀ B(T) + ℓ [ln((1 + c) e^{κT} − c) / (κ (1 + c)) − T]) ∏ e^{−∫₀ᵀ Zⁱ}`.\nRe-exports `MathFinLib.Cox.measure_forall_lt_commonJump`. -/\ntheorem common_jump_factor_joint_survival {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]\n    {P : Measure Ω} {N : Ω → Measure (ℝ × ℝ)} {κ m y₀ : ℝ} {ℓ : ℝ≥0} {a : ι → ℝ}\n    {Z : ι → ℝ≥0 → ℝ} (hκ : 0 < κ) (hm : 0 < m) (hy₀ : 0 ≤ y₀)\n    (hN : IsPoissonRandomMeasure N (referenceIntensity (ℓ • expMeasure m⁻¹)) P)\n    (ha : ∀ i, 0 ≤ a i) (hZ : ∀ i t, 0 ≤ Z i t)\n    (hZi : ∀ i t, IntegrableOn (Z i) (Set.Ioc 0 t) timeMeasure) (I : Finset ι) (T : ℝ≥0) :\n    (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)) {p | ∀ i ∈ I, (T : WithTop ℝ≥0)\n        < jointDefaultTime (fun i ↦ driftPath (commonJumpIntensity κ y₀ N a Z i)) i p}\n      = ENNReal.ofReal (jumpFactorTransform κ ℓ m y₀ (∑ i ∈ I, a i) T\n        * ∏ i ∈ I, Real.exp (-∫ s in Set.Ioc 0 T, Z i s ∂timeMeasure)) :=\n  measure_forall_lt_commonJump hκ hm hy₀ hN ha hZ hZi I T\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes, 2026), ch. 18, §18.4.3",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, (18.7), Calculation 18.5 and (18.8)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Credit/CommonJumpIntensity.lean): the integrated factor is a sum over the jumps by Fubini on almost every path, its transform is the Laplace functional of the Poisson random measure and an elementary integral, and the clocks are integrated out on the product space. The source prints the transform (18.8) and the conditional independence; the joint formula puts them together. A Poisson random measure with this intensity exists for every ℓ ≥ 0 and m > 0 (exists_isPoissonRandomMeasure). In the library and not in the snippet: the integral form of dY = −κY dt + dJ (jumpFactor_eq_sub_driftPath_add), the transform E[exp(−a ∫₀ᵀ Y)] for a ≥ 0 and y₀ of any sign (integral_exp_neg_mul_driftPath_jumpFactor), and joint survival given the market with a date for each name (condExp_forall_lt_commonJump). NOT COVERED: κ = 0; a closed form for different dates; tranche prices; contagion between names. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-common-jump-factor-curve-fit",
+      "name": "Exactly One Family of Deterministic Intensities Fits the Survival Curves under a Common Jump Factor",
+      "description": "Let Y start at y₀ ≥ 0, decay at the rate κ > 0 and jump at the times of a Poisson process of rate ℓ ≥ 0 by independent exponential amounts of mean m > 0; the jumps are given as a Poisson random measure. Finitely many names have the default intensities aᵢ Y + Zⁱ with aᵢ ≥ 0 and Zⁱ ≥ 0 deterministic, and each defaults when its integrated intensity reaches its own independent unit exponential clock. For each name let Qᵢ be positive and continuously differentiable on [0, ∞) with Qᵢ(0) = 1, and let Qᵢ(t) divided by the closed form of E[exp(−aᵢ ∫₀ᵗ Y)] be nonincreasing. Then there is exactly one family of continuous Zⁱ ≥ 0 for which P(τᵢ > T) = Qᵢ(T) for every name and every T ≥ 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.CommonJumpIntensity\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Cox MathFinLib.AdaptedDrift\nopen scoped NNReal\n\n/-- **One choice of the deterministic parts fits every survival curve.** Finitely many names\nhave the intensities `aᵢ Y + Zⁱ`, `aᵢ ≥ 0`, and independent unit exponential clocks. `Y` starts at\n`y₀ ≥ 0`, decays at the rate `κ > 0` and jumps at the rate `ℓ` by exponential amounts of mean\n`m > 0`. Let each curve `Qᵢ` be positive and continuously differentiable on `[0, ∞)` with\n`Qᵢ(0) = 1`, and nonincreasing after division by the transform of `aᵢ ∫ Y`.\nThen exactly one family of continuous `Zⁱ ≥ 0` gives `P(τᵢ > T) = Qᵢ(T)` for all `i` and `T`.\nRe-exports `MathFinLib.Cox.existsUnique_commonJump_survival_eq`. -/\ntheorem common_jump_factor_curve_fit {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]\n    {P : Measure Ω} {N : Ω → Measure (ℝ × ℝ)} {κ m y₀ : ℝ} {ℓ : ℝ≥0} {a : ι → ℝ}\n    {Q : ι → ℝ → ℝ} (hκ : 0 < κ) (hm : 0 < m) (hy₀ : 0 ≤ y₀)\n    (hN : IsPoissonRandomMeasure N (referenceIntensity (ℓ • expMeasure m⁻¹)) P)\n    (ha : ∀ i, 0 ≤ a i) (hQ : ∀ i, ContDiffOn ℝ 1 (Q i) (Set.Ici 0)) (hQ0 : ∀ i, Q i 0 = 1)\n    (hQpos : ∀ i t, 0 ≤ t → 0 < Q i t) (hanti : ∀ i,\n      AntitoneOn (fun t ↦ Q i t / jumpFactorTransform κ ℓ m y₀ (a i) t) (Set.Ici 0)) :\n    ∃! Z : ι → ℝ≥0 → ℝ, (∀ i, Continuous (Z i) ∧ ∀ t, 0 ≤ Z i t) ∧ ∀ i (T : ℝ≥0),\n      (P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)) {p | (T : WithTop ℝ≥0)\n        < jointDefaultTime (fun i ↦ driftPath (commonJumpIntensity κ y₀ N a Z i)) i p}\n      = ENNReal.ofReal (Q i T) :=\n  existsUnique_commonJump_survival_eq hκ hm hy₀ hN ha hQ hQ0 hQpos hanti\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes, 2026), ch. 18, §18.4.3",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, (18.7) and Calculation 18.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Credit/CommonJumpIntensity.lean): Zⁱ is minus the derivative of the logarithm of Qᵢ over the transform, and a continuous function is determined by its integrals over (0, T]. The source fits the curve maturity by maturity and states the fit for any values of the parameters; here the curve is given at all dates, and the monotonicity, which makes Zⁱ ≥ 0, is a hypothesis. A curve given by finitely many quotes need not have such an extension, need not have only one, and none is chosen here. NOT COVERED: κ = 0; curves that are not continuously differentiable, such as those of piecewise-constant hazard rates; fitting the parameters of the factor to tranche quotes. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-migration-loss-horizon-quantile",
       "name": "Quantile of the Horizon Migration Loss",
       "description": "In the one-factor Gaussian model read at a horizon H of loans with remaining life T, the large-pool market-value loss of rating migrations is a*p(F), with p the conditional migration-probability profile Phi((Phi^-1(pi) - sqrt(rho*H/T) F)/sqrt(1 - rho*H/T)) and a the market-value loss given migration discounted to the horizon. For a standard normal horizon factor F, rho*H/T < 1, 0 <= a and alpha in (0, 1), the alpha-quantile of the loss is a*asrfQuantile pi (rho*H/T) alpha, the Vasicek IRB quantile at the horizon-scaled correlation. The loss law is the Vasicek family at the scaled level: P[a*p(F) <= x] = Phi((sqrt(1-rho*H/T) Phi^-1(x/a) - Phi^-1(pi)) / sqrt(rho*H/T)) for x in (0, a) and rho*H/T in (0, 1).",

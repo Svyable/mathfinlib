@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1690 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1653 are proved in
+The [corpus](docs/glossary.md#corpus) records 1691 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1654 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 18 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -117,11 +117,7 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
-  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
-  general result from NUPBR alone remains open
-  ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
-  In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
+- **Scope of continuous-time trading.** The [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the
   optional decomposition hold for the same prices. The [finite-family Itô

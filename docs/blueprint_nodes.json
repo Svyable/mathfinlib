@@ -14743,6 +14743,22 @@
   "label": "thm:dcf-continuous-wacc",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean"},
+ {"uses":
+  ["thm:random-inada-utility-duality",
+   "thm:bipolar-l0",
+   "thm:optional-decomposition-jumps",
+   "thm:change-of-numeraire"],
+  "title": "Utility duality for consumption with a stochastic clock",
+  "text":
+  "For finitely many semimartingale prices under the usual conditions and\n  trivial initial information, boundedness in probability of unit-capital terminal wealth\n  at every finite horizon suffices. Take a nonzero bounded stochastic clock and optional\n  random Inada utility, with primal values above $-\\infty$ and dual values below $+\\infty$\n  at all positive arguments. The values are finite and conjugate with Inada regularity.\n  One strategy finances the optimal consumption across all dates; both rate optimizers are\n  unique on the clock measure and exhaust the budget at the marginal price. The dual infimum\n  uses the bare global deflators, although attainment is only asserted in their bipolar,\n  the closure in clock measure of optional rates dominated by scaled deflators.",
+  "name": "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure",
+  "module": "MathFinLib.Choice.Utility.StochasticClockUtilityAllDates",
+  "line": 180,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:consumption-investment-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/StochasticClockUtilityAllDates.lean"},
  {"uses": [], "title": "The (a, b, 0) class of claim counts", "text": "A mass function $p$ on $\\mathbb N$ is in the $(a,b,0)$ class if\n  $p_n = (a + b/n)\\,p_{n-1}$ for $n \\ge 1$. The definition is the relation alone; that $p$ is\n  nonnegative and sums to one is a separate hypothesis where it is needed.", "name": "MathFinLib.IsAB0", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 86, "leanOk": true, "latexEnv": "definition", "label": "def:ab0-class", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
  {"uses": [], "title": "The negative binomial mass function", "text": "For shape $r > 0$ and $0 < a < 1$, the mass at $n$ is\n  $\\frac{r(r+1)\\cdots(r+n-1)}{n!}(1-a)^r a^n$, with the empty product equal to one.", "name": "MathFinLib.negBinomialMass", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 92, "leanOk": true, "latexEnv": "definition", "label": "def:negative-binomial-mass", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},
  {"uses": ["def:negative-binomial-mass"], "title": "The Poisson–Gamma mixture has the negative binomial generating function", "text": "For shape $r > 0$ and scale $\\beta > 0$, set $a = \\beta/(1+\\beta)$.\n  For real $z$ with $|az| < 1$, the series $\\sum_{n=0}^\\infty p_n z^n$ for the negative binomial\n  mass function equals the generating function obtained by mixing Poisson rates against the\n  Gamma law of shape $r$ and scale $\\beta$.", "name": "MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture", "module": "MathFinLib.Probability.Laws.SundtJewell", "line": 222, "leanOk": true, "latexEnv": "theorem", "label": "thm:negative-binomial-poisson-gamma-pgf", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/SundtJewell.lean"},

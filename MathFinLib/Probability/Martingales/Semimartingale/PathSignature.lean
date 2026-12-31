@@ -41,8 +41,8 @@ tensor exponential of its increment.
 
 **No covariation.** Seen as functions of the end of the interval, the coordinates of the signature
 are absolutely continuous too. Along grids whose steps tend to `0` they have covariation zero, each
-of them and each pair. So the term of second order in Föllmer's formula
-(`HasCovariationAlong.ito_formula`) vanishes for them.
+of them and each pair. The covariation is what enters the term of second order in Föllmer's formula
+(`HasCovariationAlong.ito_formula`).
 
 ## Main definitions
 
@@ -69,7 +69,7 @@ of them and each pair. So the term of second order in Föllmer's formula
   formula*][Chen1957]
 * [I. Chevyrev and A. Kormilitzin, *A primer on the signature method in machine
   learning*][ChevyrevKormilitzin2025], Definitions 1.4 and 1.21, Theorems 1.17 and 1.22,
-  Example 1.20
+  Example 1.20, in the numbering of arXiv:1603.03788v2
 * [H. Föllmer, *Calcul d'Itô sans probabilités*][Follmer1981]
 
 ## Tags
@@ -128,7 +128,10 @@ theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ �
 
 /-- The **iterated integral** of the path `x` along the word `w = i₁…iₙ`, from `a` to `t`:
 `∫_{a < s₁ < … < sₙ < t} x'_{i₁}(s₁) ⋯ x'_{iₙ}(sₙ) ds₁ ⋯ dsₙ`. It is built letter by letter from the
-left, starting from the constant `1` for the empty word. -/
+left, starting from the constant `1` for the empty word, and for `t < a` the integrals are oriented.
+It is the integral against the path itself if the coordinates are absolutely continuous between `a`
+and `t`. Otherwise it can miss a part of the path: `deriv` is `0` where a coordinate has no
+derivative. -/
 noncomputable def iteratedIntegral (x : ℝ → ι → ℝ) (a : ℝ) (w : List ι) : ℝ → ℝ :=
   w.foldl (fun F i t ↦ ∫ s in a..t, F s * deriv (x · i) s) fun _ ↦ 1
 
@@ -216,7 +219,8 @@ section Level
 variable [Fintype ι] [DecidableEq ι]
 
 /-- The **level `n` of the signature** of `x` over `[a, b]`: the sum over the words `i₁…iₙ` of the
-iterated integral times `e_{i₁} ⊗ ⋯ ⊗ e_{iₙ}`, in the tensor algebra. -/
+iterated integral times `e_{i₁} ⊗ ⋯ ⊗ e_{iₙ}`, in the tensor algebra. As for `iteratedIntegral`, the
+name is meant for coordinates that are absolutely continuous between `a` and `b`. -/
 noncomputable def signatureLevel (x : ℝ → ι → ℝ) (a b : ℝ) (n : ℕ) : TensorAlgebra ℝ (ι → ℝ) :=
   ∑ w : Fin n → ι, iteratedIntegral x a (List.ofFn w) b •
     TensorAlgebra.tprod ℝ (ι → ℝ) n fun k ↦ Pi.single (w k) 1
@@ -459,17 +463,18 @@ theorem hasCovariationAlong_zero {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
       nlinarith
 
 /-- **The coordinates of the signature have covariation zero** on `[0, T]`, as functions of the end
-of the interval, along all grids whose steps tend to `0`. -/
+of the interval, along all grids whose steps tend to `0`. The family `w` picks the words, finitely
+many of them or all. -/
 theorem hasCovariationAlong_iteratedIntegral {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
     (hg : IsGridSequence g n) {T : ℝ≥0}
-    (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) :
-    HasCovariationAlong g n T (fun s w ↦ iteratedIntegral x 0 w s) 0 := by
+    (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) {κ : Type*} (w : κ → List ι) :
+    HasCovariationAlong g n T (fun s k ↦ iteratedIntegral x 0 (w k) s) 0 := by
   have h (w : List ι) := absolutelyContinuousOnInterval_iteratedIntegral hx w
   have hm : MapsTo ((↑) : ℝ≥0 → ℝ) (Icc 0 T) [[(0 : ℝ), T]] := fun s hs ↦ by
     rw [uIcc_of_le T.coe_nonneg]
     exact ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs.2⟩
-  refine hasCovariationAlong_zero hg (fun w ↦ (h w).continuousOn.comp
-    NNReal.continuous_coe.continuousOn hm) fun w ↦ ne_top_of_le_ne_top (h w).boundedVariationOn
+  refine hasCovariationAlong_zero hg (fun k ↦ (h (w k)).continuousOn.comp
+    NNReal.continuous_coe.continuousOn hm) fun k ↦ ne_top_of_le_ne_top (h (w k)).boundedVariationOn
       (eVariationOn.comp_le_of_monotoneOn _ _ (NNReal.coe_mono.monotoneOn _) hm)
 
 end MathFinLib

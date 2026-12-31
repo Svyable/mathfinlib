@@ -32,6 +32,7 @@ facts about it are proved here once: monotone, `≤ T`, endpoints, cell length, 
 
 * `unifPart_mono`, `unifPart_le_T`, `unifPart_zero`, `unifPart_self` — monotone, bounded by
   `T`, and the endpoints `0` and `T`.
+* `unifPart_eq_mul_div`: the node as the single quotient `k·T/n`.
 * `unifPart_succ_sub`, `unifPart_mesh_sum` — every cell has length `T/n`, and the lengths
   telescope to `T`.
 * `tendsto_inv_sqrt_nat_add`, `one_div_sqrt_le_two` — the `1/√n` mesh rate of the `O(√mesh)`

@@ -13,15 +13,15 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 /-!
 # The HJM volatilities that leave a finite state
 
-In a Heath–Jarrow–Morton model with a deterministic volatility `σ(u,T)`, take the curve at the date
-`t` less the initial curve and the drift integral `∫₀ᵗ α(u,T) du`. It is a linear function of
-finitely many square integrable random variables exactly when the volatility is, for each maturity
-`T ≥ t` and almost every `u ∈ (0,t]`, a finite sum of products `∑ᵢ ψᵢ(T) φᵢ(u)`. The variables are
-then the Wiener integrals `∫₀ᵗ φᵢ dB`. The Wiener integral is an isometry, so it keeps the dimension
-of a span.
+In a Heath–Jarrow–Morton model with a deterministic volatility `σ(u,T)`, take the curve at a date
+`t` up to the horizon `H`, less the initial curve and the drift integral `∫₀ᵗ α(u,T) du`. It is a
+linear function of finitely many square integrable random variables exactly when the volatility is,
+for each maturity `T ≥ t` and almost every `u ∈ (0,t]`, a finite sum of products `∑ᵢ ψᵢ(T) φᵢ(u)`.
+The variables are then the Wiener integrals `∫₀ᵗ φᵢ dB`. The Wiener integral is an isometry, so it
+keeps the dimension of a span.
 
 Let the volatility depend on the time to maturity only, `σ(u,T) = g(T - u)`, with `g` continuous on
-`[0,∞)`, and let `t > 0`. This leaves the solutions `g` of linear differential equations with
+`[0,∞)`, and let `0 < t ≤ H`. This leaves the solutions `g` of linear differential equations with
 constant coefficients. For one variable and `g 0 = 1` they are the exponentials, the Hull–White
 volatility. That the solutions of higher order are exponentials times polynomials and trigonometric
 functions is not proved here. The volatility `1/(1 + T - u)` has no finite state.
@@ -40,20 +40,23 @@ not considered.
 
 * `HJMModel.memLp_section`, `HJMModel.noise_eq`: for `t ≤ H` the sections of a deterministic
   volatility are square integrable, and the random part is the Wiener integral of the section.
-* `HJMModel.hasLinearState_tfae`: a finite state, a finite rank of the random parts, a finite rank
-  of the volatility and a sum of products are equivalent; `HJMModel.finrank_span_noise` is the
-  equality of the two dimensions, and `HJMModel.hasLinearState_iff_sum_products` the product form.
-* `HJMModel.fwd_eq_of_sum_products`: the curve from the state variables `∫₀ᵗ φᵢ dB`.
+* `HJMModel.hasLinearState_tfae`: for a deterministic volatility and `t ≤ H`, a finite state, a
+  finite rank of the random parts, a finite rank of the volatility and a sum of products are
+  equivalent; `HJMModel.finrank_span_noise` is the equality of the two dimensions, and
+  `HJMModel.hasLinearState_iff_sum_products` the product form.
+* `HJMModel.fwd_eq_of_sum_products`: for such a volatility, the curve at a date `t ≤ H` from the
+  state variables `∫₀ᵗ φᵢ dB`.
 * `HJMModel.hasLinearState_iff_solvesLinearODE`: for `σ(u,T) = g(T - u)` with `g` continuous on
   `[0,∞)`, a state of `n` variables at one date `0 < t ≤ H` is a linear differential equation of
   order `n` for `g`.
-* `HJMModel.hasLinearState_one_iff_exp`: for such a `g` with `g 0 = 1`, one variable is the
-  exponential volatility.
+* `HJMModel.hasLinearState_one_iff_exp`: for such a `g` with `g 0 = 1` and `0 < t ≤ H`, one variable
+  is the exponential volatility.
 * `HJMModel.not_hasLinearState_inv_one_add`: the volatility `1/(1 + T - u)` has no finite state at a
   date `0 < t ≤ H`.
-* `HJMModel.exists_forall_not_hasLinearState`: a model under the drift condition with volatility
-  `1/(1 + T - u)`, so the previous result applies.
-* `HJMModel.hasLinearState_one_of_maturity`: a volatility `ψ(T)` has one state variable.
+* `HJMModel.exists_forall_not_hasLinearState`: over a Brownian motion with continuous paths, a model
+  under the drift condition with volatility `1/(1 + T - u)`, so the previous result applies.
+* `HJMModel.hasLinearState_one_of_maturity`: for a volatility `ψ(T)`, one state variable at each
+  date `t ≤ H`.
 
 ## References
 

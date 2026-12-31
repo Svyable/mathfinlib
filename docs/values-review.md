@@ -5863,3 +5863,24 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
    and keep static quotes at inception while augmenting the exercise information. [#1245] [#1544]
 2. Establish nonnegative weak square-root Volterra existence and identify the global complex
    transform before claiming a rough option price. [#1124]
+
+## 2026-12-31 — corpus 1691, modules 2093 — conditional product hedges and rough-variance cutoffs
+
+- **First principles and coherence.** The one-step dual uses a Borel representative relative to
+  each reference law; equality then transfers only to pricing laws absolutely continuous with
+  respect to that reference. The product-law section test takes a representative under the
+  actual product law. The predictable holding depends on the first observation, not the last.
+- **Economy and idiom.** Use Mathlib's maximum estimate and product-measure transfer, and reuse
+  the library's Lipschitz Volterra solver and normalized rough kernel. The resolvent and the
+  stochastic construction are not duplicates: one is a property of the kernel, the other an
+  existence result on a given Brownian filtration.
+- **Ingenuity and use.** Project analytic violations at rational thresholds before comparing
+  them with universally measurable cash. The product example checks that pooling the fibres
+  defeats even a history-dependent hedge with both gains retained. The variance client
+  constructs an actual cutoff solution and checks both coefficient errors against the
+  positive-part coefficients.
+- **Architecture and clarity.** The two-step result gives a primal hedge with slack when
+  supplied a cash majorant; it does not form a dual calibrated product law. The variance result
+  gives bounded moments on deterministic times for each cutoff separately. Inward drift and
+  zero current noise do not prove path positivity when past noise still contributes. Neither
+  a weak limit nor an option price follows.

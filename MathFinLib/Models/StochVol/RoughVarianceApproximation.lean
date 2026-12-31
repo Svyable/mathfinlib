@@ -64,17 +64,12 @@ theorem roughVarianceApprox_boundary {κ θ ξ δ v : ℝ} (hv : v ≤ δ) :
   simp [roughVarianceDriftApprox, roughVarianceDiffusionApprox,
     max_eq_right (sub_nonpos.mpr hv), max_eq_left hv]
 
-private theorem abs_max_zero_sub_max_zero_le (v w : ℝ) :
-    |max v 0 - max w 0| ≤ |v - w| := by
-  have h : LipschitzWith 1 (fun x : ℝ ↦ max x 0) := LipschitzWith.id.max_const 0
-  simpa only [Real.dist_eq, NNReal.coe_one, one_mul] using h.dist_le_mul v w
-
 /-- The drift differs from the positive-part Heston drift by at most `|κ| δ`. -/
 theorem roughVarianceDriftApprox_error (κ θ v : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) :
     |roughVarianceDriftApprox κ θ δ v - κ * (θ - max v 0)| ≤ |κ| * δ := by
   rw [roughVarianceDriftApprox, show κ * (θ - max (v - δ) 0) - κ * (θ - max v 0) =
     κ * (max v 0 - max (v - δ) 0) by ring, abs_mul]
-  have h := abs_max_zero_sub_max_zero_le v (v - δ)
+  have h := abs_max_sub_max_le_abs v (v - δ) (0 : ℝ)
   rw [show v - (v - δ) = δ by ring, abs_of_nonneg hδ] at h
   exact mul_le_mul_of_nonneg_left h (abs_nonneg κ)
 
@@ -97,7 +92,7 @@ theorem lipschitzWith_roughVarianceDriftApprox (κ θ δ : ℝ) :
   simp only [Real.dist_eq, coe_nnNorm, Real.norm_eq_abs, roughVarianceDriftApprox]
   rw [show κ * (θ - max (v - δ) 0) - κ * (θ - max (w - δ) 0) =
     κ * (max (w - δ) 0 - max (v - δ) 0) by ring, abs_mul, abs_sub_comm v w]
-  have h := abs_max_zero_sub_max_zero_le (w - δ) (v - δ)
+  have h := abs_max_sub_max_le_abs (w - δ) (v - δ) (0 : ℝ)
   rw [show w - δ - (v - δ) = w - v by ring] at h
   exact mul_le_mul_of_nonneg_left h (abs_nonneg κ)
 
@@ -109,7 +104,6 @@ private theorem abs_sqrt_max_sub_sqrt_max_le {δ : ℝ} (hδ : 0 < δ) (v w : �
     rw [two_mul]
     exact add_le_add (Real.sqrt_le_sqrt (le_max_left δ v))
       (Real.sqrt_le_sqrt (le_max_left δ w))
-  have hmax : LipschitzWith 1 (fun x : ℝ ↦ max δ x) := LipschitzWith.id.const_max δ
   apply (le_div_iff₀ hd).2
   calc
     _ ≤ |Real.sqrt (max δ v) - Real.sqrt (max δ w)| *
@@ -124,7 +118,7 @@ private theorem abs_sqrt_max_sub_sqrt_max_le {δ : ℝ} (hδ : 0 < δ) (v w : �
         Real.sq_sqrt (hδ.le.trans (le_max_left δ v)),
         Real.sq_sqrt (hδ.le.trans (le_max_left δ w))]
     _ ≤ |v - w| := by
-      simpa only [Real.dist_eq, NNReal.coe_one, one_mul] using hmax.dist_le_mul v w
+      simpa only [max_comm δ v, max_comm δ w] using abs_max_sub_max_le_abs v w δ
 
 /-- The diffusion approximation is globally Lipschitz with constant `|ξ| / (2 √δ)`. -/
 theorem lipschitzWith_roughVarianceDiffusionApprox (ξ : ℝ) {δ : ℝ} (hδ : 0 < δ) :

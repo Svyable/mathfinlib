@@ -328,10 +328,11 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
     refine iSup_le fun Q ↦ iSup_le fun hQ ↦ ?_
     obtain ⟨hint, hfair, R, hR, hQR⟩ := (show Q ∈ Nondominated.pricingMeasures
       {R | (b, R) ∈ orderedPriors} move from hQ)
+    have hq : ∀ᵐ ω ∂(Q : Measure State), noiseOrder ω = forwardSize b := hQR.ae_le hR
     have he : (fun ω ↦ orderedForward (b, ω)) =ᵐ[(Q : Measure State)]
-        (fun ω ↦ forwardSize b + forwardSize b * move ω) :=
-      (hQR.ae_le (show ∀ᵐ ω ∂(R : Measure State), noiseOrder ω = forwardSize b from hR)).mono
-        fun ω hω ↦ by rw [orderedForward, hω]
+        (fun ω ↦ forwardSize b + forwardSize b * move ω) := by
+      filter_upwards [hq] with ω hω
+      rw [orderedForward, hω]
     have hmul := hint.const_mul (forwardSize b)
     have hsum := (integrable_const (μ := (Q : Measure State)) (forwardSize b)).add hmul
     rw [erealIntegral_coe ((integrable_congr he).2 hsum), integral_congr_ae he,
@@ -357,11 +358,15 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
         orderedForward (b, orderAtom d i) ≤
           ε + inner ℝ a (forwardSize b) + inner ℝ (H b) (move (orderAtom d i)) := by
       let κ := Kernel.const Bool (Measure.dirac (orderAtom d i))
-      letI : IsMarkovKernel κ := by dsimp only [κ]; infer_instance
+      let : IsMarkovKernel κ := by dsimp only [κ]; infer_instance
       have hκ : ∀ᵐ b' ∂Measure.dirac b, ∃ e,
-          (e, (⟨κ b', inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors :=
-        ae_of_all _ fun _ ↦ ⟨d, by
-          simpa only [κ, Kernel.const_apply, pointLaw] using atom_mem_orderedPriors d i⟩
+          (e, (⟨κ b', inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors := by
+        refine ae_of_all _ fun b' ↦ ⟨d, ?_⟩
+        have hpoint : (⟨κ b', inferInstance⟩ : ProbabilityMeasure State) =
+            pointLaw (orderAtom d i) :=
+          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _ _)
+        rw [hpoint]
+        exact atom_mem_orderedPriors d i
       have hp := hall ⟨Measure.dirac b, inferInstance⟩ κ hκ
       have hμ : (Measure.dirac b) ⊗ₘ κ = Measure.dirac (b, orderAtom d i) := by
         dsimp only [κ]

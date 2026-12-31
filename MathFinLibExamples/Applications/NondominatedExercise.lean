@@ -319,7 +319,10 @@ theorem native_exercise_value {Q : ProbabilityMeasure State}
   have hset : MeasurableSet[⊥] {ω : State | τ ω = 0} := by
     have h := hτ 1
     rw [nativeInformation_one] at h
-    simpa only [early_iff] using h
+    have he : {ω : State | Exercise.exerciseTime (ω, τ ω) ≤ ((1 : ℕ) : WithTop ℕ)} =
+        {ω : State | τ ω = 0} :=
+      Set.ext fun ω ↦ early_iff ω (τ ω)
+    exact he ▸ h
   rw [MeasurableSpace.measurableSet_bot_iff] at hset
   rcases hset with h | h
   · have ht (ω : State) : τ ω = 1 := by

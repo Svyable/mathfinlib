@@ -95,7 +95,7 @@ theorem riskNeutral_optimal_offsets_skew {Ω : Type*} {mΩ : MeasurableSpace Ω}
     have hm := hC.objective_lt_at_mmQuote_fin_one hQ hT hd hγ hz hk
       (ξ := 0) (Or.inl rfl) (fun _ ↦ 0) (fun _ ↦ 0) t q bid
     have hs : ∀ δ, δ ≠ opt bid → F bid δ < F bid (opt bid) := by
-      simpa only [g, A, v, Avar, θ, F, opt, if_pos rfl, zero_mul, sub_zero] using hm
+      simpa only [g, A, v, Avar, θ, F, opt, if_pos rfl, if_true, zero_mul, sub_zero] using hm
     exact hs δ hδ
   · change (mmQuoteAsk Avar (fun _ ↦ 0) z (quoteConstB k) t q -
         mmQuoteBid Avar (fun _ ↦ 0) z (quoteConstB k) t q) / 2 = -2 * Avar t * q

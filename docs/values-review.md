@@ -5921,3 +5921,20 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   the pricing product. Finite fibre integrals do not ensure this. The next link is equality
   between the iterated value and the supremum over calibrated products for bounded claims.
   Inception static quotes and the general exercise-information dual remain open.
+
+## 2026-12-31 — corpus 1691, modules 2094 — bounded two-step pricing duality
+
+- **First principles and economy.** The analytic local pricing graph makes the bounded
+  conditional upper value universally measurable. For each initial pricing law, choose
+  conditional laws within any positive tolerance under that law. The existing version and
+  domination construction then supplies one product law with both trading dates centered.
+- **Ingenuity and idiom.** Remove the law approximation error in the initial expectation
+  before choosing the hedge. Both one-step hedges therefore hold at the requested exact cash
+  level. Boundedness is used for the claim and conditional value, not for the second holding
+  or for whole-product integrability of its gain.
+- **Worked use and coherence.** The ordered forward has a calibrated upper value of zero and
+  the pooling control still needs one unit of cash. The forward replicates under the matching
+  fibres, so it would not detect a dual incorrectly restricted to flat conditional laws.
+- **Architecture and clarity.** The theorem is for bounded terminal claims over two trading
+  dates under local directedness and no arbitrage. It neither requires nor constructs a law
+  attaining the upper value. Static quotes and exercise information are not part of this result.

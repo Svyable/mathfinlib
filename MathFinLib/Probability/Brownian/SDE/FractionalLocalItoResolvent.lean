@@ -78,7 +78,8 @@ private theorem localItoMod_ae_eq_ito_volterraLoading (hB : IsFilteredPreBrownia
       change 0 = fractionalKernel α (s - z.1) * g z
       rw [tsub_eq_zero_of_le (le_of_not_ge hu), h₀, zero_mul]
   have hlocal := localItoMod_ae_eq_itoProcessCLM hB hBc hP hF le_rfl
-  rw [itoProcessCLM_terminal_eq, hto, itoIntegralCLM_extend hB hs ψ, extendCLM_apply, hExt] at hlocal
+  rw [itoProcessCLM_terminal_eq, hto, itoIntegralCLM_extend hB hs ψ,
+    extendCLM_apply, hExt] at hlocal
   exact hlocal
 
 /-- At time `T`, the path integral of a jointly measurable fractional stochastic convolution
@@ -93,7 +94,8 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
     (hP : ∀ t ≤ T, PathwiseSquareIntegrable ℱ t fun s ω ↦ fractionalKernel α (t - s) * g (s, ω))
     (hX : ∀ t (ht : t ≤ T), X t =ᵐ[μ] localItoMod hB (hP t ht) t) :
     (fun ω ↦ ∫ u in Ioc 0 T, X (T - u) ω ∂fractionalResolventMeasure α) =ᵐ[μ]
-      ItoIntegralCovariation.itoIsometry hB T ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
+      ItoIntegralCovariation.itoIsometry hB T
+        ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 T)
   letI : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
@@ -103,8 +105,8 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
     (fractionalKernel_zero_of_lt_one hα₁) hg hM
   let χ (u : ℝ≥0) := I (φ u)
   let F (u : ℝ≥0) (ω : Ω) := X (T - u) ω
-  have hχ : Integrable χ ν := I.integrable_comp (integrableOn_volterraLoading_fractionalKernel hα hα₁
-    hg hM)
+  have hχ : Integrable χ ν :=
+    I.integrable_comp (integrableOn_volterraLoading_fractionalKernel hα hα₁ hg hM)
   have hFm : Measurable (Function.uncurry F) :=
     hXm.comp ((measurable_const.sub measurable_fst).prodMk measurable_snd)
   have hrep : ∀ᵐ u ∂ν, ⇑(χ u) =ᵐ[μ] F u := ae_of_all _ fun u ↦

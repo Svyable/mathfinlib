@@ -374,7 +374,11 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The price is S (Phi(d1) - Phi(d2)) + (S - K e^{-rT}) Phi(d2). The first term is at most S sigma sqrt(T), because Phi is 1-Lipschitz and d1 - d2 = sigma sqrt(T); the second is at most the intrinsic value (bsCallFormula_sub_intrinsic_le). With the lower no-arbitrage bound this squeezes the price as sigma sqrt(tau) -> 0 (tendsto_bsCallFormula_totalVol_zero), and the limit at a vanishing volatility is the case of a fixed maturity. The first statement is the market-level form (tendsto_marketCallPrice_sigma_zero); the formula-level limit is tendsto_bsCallFormula_sigma_zero. Lives in MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean and PriceLimits.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The price is S (Phi(d1) - Phi(d2)) + (S - K e^{-rT}) Phi(d2). The first term is at most S sigma sqrt(T), because Phi is 1-Lipschitz and d1 - d2 = sigma sqrt(T); the second is at most the intrinsic value (bsCallFormula_sub_intrinsic_le). With the lower no-arbitrage bound this squeezes the price as sigma sqrt(tau) -> 0 (tendsto_bsCallFormula_totalVol_zero), and the limit at a vanishing volatility is the case of a fixed maturity. The first statement is the market-level form (tendsto_marketCallPrice_sigma_zero); the formula-level limit is tendsto_bsCallFormula_sigma_zero. Lives in MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean and PriceLimits.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6, ZCode/GLM-5.3-flash",
+          "note": "The bound on the time value and the proof through it were drafted with ZCode/GLM-5.3-flash and revised with Claude Opus 5.6 under the contributor's direction."
+        }
       }
     },
     {

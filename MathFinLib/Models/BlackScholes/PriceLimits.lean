@@ -29,8 +29,8 @@ bound by `eᵏ φ(d₋) = φ(d₊)`.
 
 * `bsCallFormula_sub_intrinsic_le` — the time value is at most the spot times the total volatility,
   `bsCallFormula K r σ S τ − (S − K e^{−rτ})⁺ ≤ S σ √τ`.
-* `tendsto_bsCallFormula_totalVol_zero` — when `σ√τ → 0`, `S → S'` and `K e^{−rτ} → D`, the call
-  tends to `(S' − D)⁺`. The limits at a vanishing volatility (`tendsto_bsCallFormula_sigma_zero`)
+* `tendsto_bsCallFormula_totalVol_zero` — when `S, K, σ, τ > 0` and `σ√τ → 0`, `S → S'` and
+  `K e^{−rτ} → D`, the call tends to `(S' − D)⁺`. The limits at a vanishing volatility (`tendsto_bsCallFormula_sigma_zero`)
   and at the maturity (`tendsto_bsCallFormula_payoff`) are instances.
 * `tendsto_bsCallFormula_S_atTop` — `bsCallFormula K r σ S τ − (S − K e^{−rτ}) → 0` as `S → ∞`.
 * `tendsto_bsCallFormula_S_zero` — `bsCallFormula K r σ S τ → 0` as `S → 0⁺`.
@@ -291,8 +291,9 @@ theorem bsCallFormula_sub_intrinsic_le (K r : ℝ) {σ S : ℝ} (hS : 0 ≤ S) (
   unfold bsCallFormula
   linarith
 
-/-- **The call at a vanishing total volatility is worth its intrinsic value.** Along a filter with
-`σ√τ → 0`, spots `S → S'` and discounted strikes `K e^{−rτ} → D`, the price tends to `(S' − D)⁺`.
+/-- **The call at a vanishing total volatility is worth its intrinsic value.** Let `K > 0`, and let
+`S, σ, τ` be eventually positive along a filter. If `σ√τ → 0`, the spots `S → S'` and the
+discounted strikes `K e^{−rτ} → D`, then the price tends to `(S' − D)⁺`.
 It lies between `(S − K e^{−rτ})⁺` and `(S − K e^{−rτ})⁺ + S σ √τ`
 (`bsCallFormula_sub_intrinsic_le`). -/
 theorem tendsto_bsCallFormula_totalVol_zero {α : Type*} {l : Filter α} {K r S' D : ℝ}

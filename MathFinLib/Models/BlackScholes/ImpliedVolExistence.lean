@@ -53,8 +53,8 @@ theorem does not give.
 * `bsCallFormula_lt_S`: the price sits strictly below the spot, for `K, S > 0` and any `σ, r, T`.
 * `exists_impliedVol_of_lt`: every price in the no-arbitrage range has a unique
   positive implied volatility.
-* `existsUnique_bsCallFormula_eq`: the same statement as `∃!`, for a price strictly between the
-  discounted intrinsic value and the spot.
+* `existsUnique_bsCallFormula_eq`: the same statement as `∃!`, for `K, T > 0` and a price strictly
+  between the discounted intrinsic value and the spot.
 * `impliedVol_defining_eq`: the defining equation of `impliedVol`.
 * `impliedVol_eq_zero_iff`: `impliedVol` vanishes exactly when no positive
   volatility both prices to `C` and is the only one.
@@ -154,9 +154,9 @@ theorem exists_impliedVol_of_lt {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS 
       (hball (show δ / 2 ∈ Ioo (0 : ℝ) δ by constructor <;> linarith)) hhi
   exact ⟨σ₀, lt_of_lt_of_le (by linarith : (0 : ℝ) < δ / 2) (le_of_lt hσ₀big), hσ₀C, huniq⟩
 
-/-- **Exactly one volatility in the bracket**: a price strictly between the discounted intrinsic
-value `(S − K·e^{−rT})⁺` and the spot `S` is the Black–Scholes price at exactly one positive
-volatility. -/
+/-- **Exactly one volatility in the bracket**: for `K, T > 0`, a price strictly between the
+discounted intrinsic value `(S − K·e^{−rT})⁺` and the spot `S` is the Black–Scholes price at
+exactly one positive volatility. -/
 theorem existsUnique_bsCallFormula_eq {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T)
     (hlo : max (S - K * Real.exp (-(r * T))) 0 < C) (hhi : C < S) :
     ∃! σ, 0 < σ ∧ bsCallFormula K r σ S T = C := by

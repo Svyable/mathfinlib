@@ -337,7 +337,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full proof in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_contDiff_gluedSpline). The pieces are joined at the nodes; values, slopes and second derivatives agree there, so the two one-sided derivatives give a two-sided one at each order and the second derivative is continuous (contDiff_gluedSpline). The module also proves that the moment system holds exactly when the glued function is C^2 (momentMatrix_mulVec_eq_iff_contDiff). The straight-line continuation beyond the end nodes is a convention of the definition; the source defines the spline on [x_0, x_n] only. Not proved: that every C^2 piecewise-cubic interpolant with natural ends is the glued spline of some moments, and any no-arbitrage property of the curve.",
+        "formalization_scope": "Full proof in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_contDiff_gluedSpline). The pieces are joined at the nodes; values, slopes and second derivatives agree there, so the two one-sided derivatives give a two-sided one at each order and the second derivative is continuous (contDiff_gluedSpline). The module also proves that, for moments with natural ends, the moment system holds exactly when the glued function is C^2 (momentMatrix_mulVec_eq_iff_contDiff). The straight-line continuation beyond the end nodes is a convention of the definition; the source defines the spline on [x_0, x_n] only. Not proved: that every C^2 piecewise-cubic interpolant with natural ends is the glued spline of some moments, and any no-arbitrage property of the curve.",
         "provenance": {
           "source": "mathfinlib",
           "model": "Claude Opus 5.6",

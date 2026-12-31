@@ -68,7 +68,8 @@ private lemma ae_tendsto_average_past_of_integrable {T : ℝ≥0} {g : ℝ≥0 �
     exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦
       (indicator_of_mem (⟨hs.1, hs.2.trans ht⟩ : s ∈ Ioc 0 T) g).symm
   filter_upwards [ae_restrict_of_ae (ae_timeMeasure_of_ae_volume
-    (LocallyIntegrable.ae_hasDerivAt_integral hG.locallyIntegrable)), ae_restrict_mem measurableSet_Ioc] with t ht htT
+      (LocallyIntegrable.ae_hasDerivAt_integral hG.locallyIntegrable)),
+    ae_restrict_mem measurableSet_Ioc] with t ht htT
   have h2 : Tendsto (fun n : ℕ ↦ (t : ℝ) - 1 / ((n : ℝ) + 1)) atTop (𝓝[≠] (t : ℝ)) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n ↦ ?_⟩
     · simpa using (tendsto_const_nhds (x := (t : ℝ))).sub tendsto_one_div_add_atTop_nhds_zero_nat
@@ -177,7 +178,8 @@ theorem HasItoDifferential.of_forall_ae_eq [IsProbabilityMeasure μ] {W X σ : �
     (hX t).mono le_sup_left
   have haP : PredictableMemLp (ItoLocalMartingale.nullAugmentation ℱ μ) μ T 1 a := by
     refine .of_driftPath h0 (D := fun t ω ↦ X t ω - X 0 ω - Z t ω)
-      (fun t ↦ ((hX' t).sub ((hX' 0).mono ((ItoLocalMartingale.nullAugmentation ℱ μ).mono zero_le))).sub (hZ t)) ha ?_
+      (fun t ↦ ((hX' t).sub ((hX' 0).mono
+        ((ItoLocalMartingale.nullAugmentation ℱ μ).mono zero_le))).sub (hZ t)) ha ?_
     filter_upwards [he, hZe] with ω h1 h2 t ht
     rw [h1 t ht, h2 t ht]
     ring

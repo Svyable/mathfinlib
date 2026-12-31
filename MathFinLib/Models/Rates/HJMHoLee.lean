@@ -39,8 +39,8 @@ of `integral_discount_eq` are satisfiable together:
 For this induced curve, `hoLee_bond_affine` gives the bond at any `t ≤ T` on every path.
 Restarting the drift at `t` makes the forward curve over the remaining maturity a Ho–Lee
 curve with initial rate `f(t,t)`. The result concerns the bond defined by integrating that
-curve. It does not identify the bond with a conditional expectation or establish the
-short-rate SDE for an arbitrary initial curve.
+curve. It does not identify the bond with a conditional expectation. The equation of the short
+rate `f(t,t)` is in `MathFinLib.Models.Rates.HJMShortRate`.
 
 ## Main definitions
 
@@ -347,8 +347,8 @@ theorem hoLee_bond_affine {t T : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
 the short-rate model `dr = θ dt + σ dB` induces, the expected HJM discount factor of the Ho–Lee
 HJM model is the short-rate bond price `𝔼[exp(−bondRate)]` of `HoLee.bondPrice_eq`
 (`exp(−M(T) + σ² T³/6)`), where `HoLee.bondRate` is the Wiener representation of `∫₀ᵀ r`. The two
-bond prices at time `0` agree; that the HJM short rate `f(t,t)` is the Ho–Lee short rate is not
-proved. -/
+bond prices at time `0` agree. The short rates themselves agree on every path
+(`hoLee_shortRate_eq_gaussRatePath`). -/
 theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
     ∫ ω, (hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).discount
         T ω ∂μ

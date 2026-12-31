@@ -12139,4 +12139,26 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ### The GJR-GARCH model under its locally risk-neutral measure (2026-12-31) -/
+
+/-- info: 'MathFinLib.GJRGarch.isEquivProbMeasure_pricingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GJRGarch.isEquivProbMeasure_pricingMeasure
+
+/-- info: 'MathFinLib.GJRGarch.isPricingMeasure_pricingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GJRGarch.isPricingMeasure_pricingMeasure
+
+/-- info: 'MathFinLib.GJRGarch.integral_varianceFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GJRGarch.integral_varianceFactor
+
+/-- info: 'MathFinLib.GJRGarch.tendsto_integral_variance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GJRGarch.tendsto_integral_variance
+
 end MathFinLib.AxiomAudit

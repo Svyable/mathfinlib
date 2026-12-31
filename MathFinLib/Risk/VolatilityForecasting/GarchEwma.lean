@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Models.StochVol.GJRGarch
 public import MathFinLib.Risk.GaussianValueAtRisk
 public import Mathlib.Analysis.Matrix.PosDef
 
@@ -41,6 +42,7 @@ deterministic function of its supplied inputs.
   `ω/(1 − α − β)`, for `α, β ≥ 0` with `α + β < 1`.
 * `archVar_valueAtRisk`: the value-at-risk one day ahead under ARCH(m);
   `archVar_one_eq_garchVar`: ARCH(1) is GARCH(1,1) at `β = 0`.
+* `variance_eq_garchVar`: the GJR-GARCH variance without its leverage term is GARCH(1,1).
 * `exp_garchLogLik`: the exponential of the log-likelihood is the product of the conditional
   Gaussian densities, when the variances on the window are positive.
 * `dotProduct_ewmaCov_mulVec`: the portfolio variance under the EWMA covariance matrix is the
@@ -108,6 +110,17 @@ not the long-run variance, though the two coincide when the returns already sit 
 noncomputable def garchVar (r2 : ℕ → ℝ) (om al be v0 : ℝ) : ℕ → ℝ
   | 0 => v0
   | t + 1 => om + al * r2 t + be * garchVar r2 om al be v0 t
+
+/-- **GJR-GARCH without the leverage term is GARCH(1,1).** When `β₃ = 0` the variance of
+`GJRGarch.variance` is the GARCH(1,1) recursion with `ω = β₀`, `α = β₂` and `β = β₁`, read on the
+squared innovations `h_t e_t²`. -/
+theorem variance_eq_garchVar (m : GJRGarch) (h : m.β₃ = 0) (e : ℕ → ℝ) (t : ℕ) :
+    m.variance e t = garchVar (fun s ↦ m.variance e s * e s ^ 2) m.β₀ m.β₂ m.β₁ m.h₁ t := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    rw [garchVar, ← ih, GJRGarch.variance, GJRGarch.varianceFactor, h]
+    ring
 
 /-- The GARCH(1,1) multi-step variance forecast from the current variance `v`: the one-step
 recursion with the unknown future squared return replaced by the forecast itself,

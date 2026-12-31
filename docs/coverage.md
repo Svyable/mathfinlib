@@ -726,6 +726,16 @@ and `0` elsewhere, with `f` the density of the log-return
 (`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). Corpus 1690 to 1691. The condition `σ ≠ 0`
 cannot be dropped: at `σ = 0` the law of the log-return has an atom, so the price has no density.
 
+### The calibrated log-price drift is unique (2026-12-31)
+
+The `full` entry `mf-calibrated-drift-unique` in `benchmarks/commodities.json` adds
+`eqOn_levelTheta_of_expectedSpot_eq` to
+`MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve `L` and
+positive mean-reversion speed, a continuous drift whose log spot, started at `L 0`, has expected
+spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpus moves from 1690 to
+1691 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
+or about identifying the speed and volatility from the curve.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

@@ -7901,6 +7901,11 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedSpot_eq_futures
 
+/-- info: 'MathFinLib.eqOn_levelTheta_of_expectedSpot_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eqOn_levelTheta_of_expectedSpot_eq
+
 /-- info: 'MathFinLib.futures_repriced_by_forwardMeasure' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

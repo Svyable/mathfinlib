@@ -235,6 +235,32 @@
           "note": "Drafted with Claude Code under the contributor's direction: the statements, proofs and corpus entry."
         }
       }
+    },
+    {
+      "id": "mf-calibrated-drift-unique",
+      "name": "The Drift Calibrated to a Futures Curve Is Unique",
+      "description": "In the one-factor log-price model with positive mean-reversion speed and a C¹ log futures curve L, a continuous drift q whose log spot, started at L(0), has expected spot exp(L(T)) for every T ≥ 0 equals the calibrated drift levelTheta on [0, ∞).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Forwards.LogPriceFuturesCalibration\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\n/-- A continuous drift under which the expected spot is the futures curve is the\ncalibrated drift on [0, ∞). -/\ntheorem calibrated_drift_unique (hB : IsPreBrownianReal B μ) {L q : ℝ → ℝ}\n    (hL : ContDiff ℝ 1 L) (hq : Continuous q) (a s : ℝ) (ha : 0 < a)\n    (h : ∀ 𝕋 : ℝ≥0, ∫ ω, Real.exp (HullWhite.shortRate hB q a s (L 0) 𝕋 ω) ∂μ\n      = Real.exp (L 𝕋)) :\n    Set.EqOn q (levelTheta L a s) (Set.Ici 0) :=\n  eqOn_levelTheta_of_expectedSpot_eq hB hL hq a s ha h\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "J. C. Hull, 'Options, Futures, and Other Derivatives' (11th ed., Pearson, 2021), ch. 35 (calibration of the mean-reverting log-price process to the futures curve)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 35"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib.eqOn_levelTheta_of_expectedSpot_eq. The log spot is the specified Gaussian Wiener representation HullWhite.shortRate started at L(0) under a pre-Brownian probability measure. Uniqueness is among continuous drifts and on [0, ∞) only, with mean-reversion speed a > 0. The volatility and speed are given, not calibrated.",
+        "provenance": {
+          "model": "Claude Sonnet 5.6",
+          "note": "Drafted with Claude Code under the contributor's direction: the proof and the corpus entry."
+        }
+      }
     }
   ]
 }

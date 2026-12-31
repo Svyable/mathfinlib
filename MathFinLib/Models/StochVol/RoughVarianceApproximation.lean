@@ -25,7 +25,10 @@ or a limiting weak solution.
 ## Main results
 
 * `roughVarianceApprox_boundary`: the values of both coefficients below the cutoff.
-* `roughVarianceDriftApprox_error`, `roughVarianceDiffusionApprox_error`: uniform errors.
+* `roughVarianceDriftApprox_error`, `roughVarianceDiffusionApprox_error`: uniform errors against
+  the positive-part coefficients.
+* `roughVarianceApprox_error_heston`: the same bounds for the actual Heston variance row on
+  nonnegative states.
 * `lipschitzWith_roughVarianceDriftApprox`, `lipschitzWith_roughVarianceDiffusionApprox`:
   global Lipschitz bounds.
 * `exists_roughVarianceApprox`: a solution for the normalized variance kernel on the given
@@ -85,6 +88,19 @@ theorem roughVarianceDiffusionApprox_error (ξ v : ℝ) {δ : ℝ} (hδ : 0 ≤ 
       show ξ * (Real.sqrt v - Real.sqrt δ) - ξ * Real.sqrt v = -(ξ * Real.sqrt δ) by ring,
       abs_neg, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
 
+/-- On a nonnegative variance state, the scalar cutoff approximates the actual Heston variance
+drift and its loading on the first Brownian motion. The second loading is zero in Heston. -/
+theorem roughVarianceApprox_error_heston (p : Parameters) (z : Fin 2 → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) (hz : 0 ≤ z 1) :
+    |roughVarianceDriftApprox p.kappa p.theta δ (z 1) - hestonDrift p z 1| ≤ |p.kappa| * δ ∧
+    |roughVarianceDiffusionApprox p.xi δ (z 1) - hestonDiffusion p z 1 0| ≤
+      |p.xi| * Real.sqrt δ := by
+  constructor
+  · simpa [hestonDrift, max_eq_left hz] using
+      roughVarianceDriftApprox_error p.kappa p.theta (z 1) hδ
+  · simpa [hestonDiffusion, hestonLoading, max_eq_left hz] using
+      roughVarianceDiffusionApprox_error p.xi (z 1) hδ
+
 /-- The drift approximation is globally Lipschitz with constant `|κ|`. -/
 theorem lipschitzWith_roughVarianceDriftApprox (κ θ δ : ℝ) :
     LipschitzWith ‖κ‖₊ (roughVarianceDriftApprox κ θ δ) := by
@@ -96,30 +112,6 @@ theorem lipschitzWith_roughVarianceDriftApprox (κ θ δ : ℝ) :
   rw [show w - δ - (v - δ) = w - v by ring] at h
   exact mul_le_mul_of_nonneg_left h (abs_nonneg κ)
 
-private theorem abs_sqrt_max_sub_sqrt_max_le {δ : ℝ} (hδ : 0 < δ) (v w : ℝ) :
-    |Real.sqrt (max δ v) - Real.sqrt (max δ w)| ≤ |v - w| / (2 * Real.sqrt δ) := by
-  have hpos := Real.sqrt_pos.2 hδ
-  have hd : 0 < 2 * Real.sqrt δ := by positivity
-  have hden : 2 * Real.sqrt δ ≤ Real.sqrt (max δ v) + Real.sqrt (max δ w) := by
-    rw [two_mul]
-    exact add_le_add (Real.sqrt_le_sqrt (le_max_left δ v))
-      (Real.sqrt_le_sqrt (le_max_left δ w))
-  apply (le_div_iff₀ hd).2
-  calc
-    _ ≤ |Real.sqrt (max δ v) - Real.sqrt (max δ w)| *
-        (Real.sqrt (max δ v) + Real.sqrt (max δ w)) :=
-      mul_le_mul_of_nonneg_left hden (abs_nonneg _)
-    _ = |max δ v - max δ w| := by
-      rw [← abs_of_nonneg (hd.le.trans hden), ← abs_mul]
-      congr 1
-      rw [show (Real.sqrt (max δ v) - Real.sqrt (max δ w)) *
-          (Real.sqrt (max δ v) + Real.sqrt (max δ w)) =
-          Real.sqrt (max δ v) ^ 2 - Real.sqrt (max δ w) ^ 2 by ring,
-        Real.sq_sqrt (hδ.le.trans (le_max_left δ v)),
-        Real.sq_sqrt (hδ.le.trans (le_max_left δ w))]
-    _ ≤ |v - w| := by
-      simpa only [max_comm δ v, max_comm δ w] using abs_max_sub_max_le_abs v w δ
-
 /-- The diffusion approximation is globally Lipschitz with constant `|ξ| / (2 √δ)`. -/
 theorem lipschitzWith_roughVarianceDiffusionApprox (ξ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     LipschitzWith (Real.toNNReal (|ξ| / (2 * Real.sqrt δ))) (roughVarianceDiffusionApprox ξ δ) := by
@@ -130,10 +122,28 @@ theorem lipschitzWith_roughVarianceDiffusionApprox (ξ : ℝ) {δ : ℝ} (hδ : 
   rw [show ξ * (Real.sqrt (max δ v) - Real.sqrt δ) -
     ξ * (Real.sqrt (max δ w) - Real.sqrt δ) =
     ξ * (Real.sqrt (max δ v) - Real.sqrt (max δ w)) by ring, abs_mul]
-  calc
-    _ ≤ |ξ| * (|v - w| / (2 * Real.sqrt δ)) :=
-      mul_le_mul_of_nonneg_left (abs_sqrt_max_sub_sqrt_max_le hδ v w) (abs_nonneg ξ)
-    _ = _ := by ring
+  have hd : 0 < 2 * Real.sqrt δ := by positivity
+  have hden : 2 * Real.sqrt δ ≤ Real.sqrt (max δ v) + Real.sqrt (max δ w) := by
+    rw [two_mul]
+    exact add_le_add (Real.sqrt_le_sqrt (le_max_left δ v))
+      (Real.sqrt_le_sqrt (le_max_left δ w))
+  have habs : |Real.sqrt (max δ v) - Real.sqrt (max δ w)| ≤ |v - w| / (2 * Real.sqrt δ) := by
+    apply (le_div_iff₀ hd).2
+    calc
+      _ ≤ |Real.sqrt (max δ v) - Real.sqrt (max δ w)| *
+          (Real.sqrt (max δ v) + Real.sqrt (max δ w)) :=
+        mul_le_mul_of_nonneg_left hden (abs_nonneg _)
+      _ = |max δ v - max δ w| := by
+        rw [← abs_of_nonneg (hd.le.trans hden), ← abs_mul]
+        congr 1
+        rw [show (Real.sqrt (max δ v) - Real.sqrt (max δ w)) *
+            (Real.sqrt (max δ v) + Real.sqrt (max δ w)) =
+            Real.sqrt (max δ v) ^ 2 - Real.sqrt (max δ w) ^ 2 by ring,
+          Real.sq_sqrt (hδ.le.trans (le_max_left δ v)),
+          Real.sq_sqrt (hδ.le.trans (le_max_left δ w))]
+      _ ≤ |v - w| := by
+        simpa only [max_comm δ v, max_comm δ w] using abs_max_sub_max_le_abs v w δ
+  exact (mul_le_mul_of_nonneg_left habs (abs_nonneg ξ)).trans_eq (by ring)
 
 /-- A cutoff-independent growth bound for the scalar coefficients, valid at every nonnegative
 cutoff. This is a deterministic estimate, not a bound on stochastic moments. -/

@@ -5881,7 +5881,8 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   zero with the correct fibres; pooling them requires cash of at least one.
 - **Architecture and clarity.** The two-step result gives an exact primal hedge when supplied
   a cash majorant; it does not form a dual calibrated product law. The variance client
-  constructs an actual cutoff solution and checks both errors against the positive-part
-  coefficients. Moment bounds are at deterministic times and for each cutoff separately.
+  constructs an actual cutoff solution and checks both errors against the original Heston
+  variance row on nonnegative states. Moment bounds are at deterministic times and for each
+  cutoff separately.
   Inward drift and zero current noise do not prove path positivity when past noise still
   contributes. Neither a weak limit nor an option price follows.

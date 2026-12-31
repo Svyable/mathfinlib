@@ -264,7 +264,7 @@ theorem leastPenalty_constrainedHedgedRisk (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞
     let e := boundedLossExpectation hQP
     change e Y - ρ Y + e g ≤ e (Y + g) - constrainedHedgedRisk ρ C (Y + g)
     rw [map_add, add_sub_right_comm]
-    exact sub_le_sub_left hle _
+    exact add_le_add_right (sub_le_sub_left hle (e Y)) (e g)
 
 /-- Bounded holdings add a finite surcharge and do not exclude any probability of finite
 original penalty. -/

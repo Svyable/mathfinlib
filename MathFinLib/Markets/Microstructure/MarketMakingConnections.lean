@@ -190,10 +190,10 @@ theorem valueFunction_satisfies_approxHJ_fin_one (hCov : M.HasCovarianceRate T Q
     hz A B C t q hA hB hC
   rw [hσ] at h
   have hb : pb = 2 * A t * q + A t * z + B t := by
-    simpa [mmQuoteBid, expIntensityQuote] using
+    simpa [pb, θ, mmQuoteBid, expIntensityQuote] using
       quadratic_inventoryDifference_div A B C t q z hz.ne' true
   have ha : pa = -2 * A t * q + A t * z - B t := by
-    simpa [mmQuoteAsk, expIntensityQuote] using
+    simpa [pa, θ, mmQuoteAsk, expIntensityQuote] using
       quadratic_inventoryDifference_div A B C t q z hz.ne' false
   rw [hb, ha]
   convert h using 1

@@ -710,9 +710,9 @@ rate winning (`ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt`), the fract
 `(m − r)/σ²` outgrows every other one (`ae_tendsto_fractionWealth_div_atTop`), the discounted wealth
 below, above and at twice that fraction (`ae_tendsto_discounted_fractionWealth_atTop`,
 `ae_tendsto_discounted_fractionWealth_zero`, `ae_frequently_discounted_fractionWealth_twice`), and
-the median (`quantile_fractionWealth_half`). Also new:
-`IsBrownianReal.ae_tendsto_div_atTop`, `B_t / t → 0`. Corpus 1690 → 1691 results, 1653 → 1654
+the median (`quantile_fractionWealth_half`). Corpus 1690 → 1691 results, 1653 → 1654
 full. What is not proved: any comparison with time-varying or adapted strategies.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

@@ -39,7 +39,7 @@ The mean does not show this: `E[X^π_t] = w exp((r + π (m - r)) (t - t₀))`
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §22.13
-  (the case `r = 0`)
+  (the case `r = 0`; the behaviour at `2π*` is not stated there)
 
 ## Tags
 
@@ -63,7 +63,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 
 theorem ae_tendsto_log_fractionWealth_div (hB : IsBrownianReal B μ) (hw : 0 < w) :
     ∀ᵐ ω ∂μ, ∀ π, Tendsto (fun t : ℝ≥0 ↦ Real.log (fractionWealth r m σ t₀ w B π t ω) / t)
       atTop (𝓝 (growthRate r m σ 1 π)) := by
-  filter_upwards [hB.ae_tendsto_div_atTop] with ω hω π
+  filter_upwards [hB.tendsto_div_id_atTop] with ω hω π
   have hcoe : Tendsto (fun t : ℝ≥0 ↦ (t : ℝ)) atTop atTop := NNReal.tendsto_coe_atTop.2 tendsto_id
   have h0 (a : ℝ) : Tendsto (fun t : ℝ≥0 ↦ a / (t : ℝ)) atTop (𝓝 0) := hcoe.const_div_atTop a
   have h := ((h0 (Real.log w)).add (((h0 t₀).const_sub 1).const_mul (growthRate r m σ 1 π))).add
@@ -139,17 +139,17 @@ theorem ae_tendsto_discounted_fractionWealth_atTop (hB : IsBrownianReal B μ) (h
   exact ((hω _ _ hg).const_mul_atTop hw).congr fun t ↦ (discounted_fractionWealth hw π ω).symm
 
 /-- **Above twice the growth-optimal fraction**, the discounted wealth tends to zero: almost surely,
-for every `π > 2π*`, when the stock earns more than the bank account. -/
+for every `π > 2π*`, when the stock earns at least the rate of the bank account. -/
 theorem ae_tendsto_discounted_fractionWealth_zero (hB : IsBrownianReal B μ) (hw : 0 < w)
-    (hσ : σ ≠ 0) (hrm : r < m) :
+    (hσ : σ ≠ 0) (hrm : r ≤ m) :
     ∀ᵐ ω ∂μ, ∀ π, 2 * mertonFraction r m σ 1 < π →
       Tendsto (fun t : ℝ≥0 ↦ Real.exp (-(r * (t - t₀ : ℝ≥0)))
         * fractionWealth r m σ t₀ w B π t ω) atTop (𝓝 0) := by
   filter_upwards [ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt (r := r) (m := m) (σ := σ)
     (t₀ := t₀) hB hw] with ω hω π h2
-  have hstar : 0 < mertonFraction r m σ 1 := by
+  have hstar : 0 ≤ mertonFraction r m σ 1 := by
     rw [mertonFraction]
-    exact div_pos (sub_pos.2 hrm) (by positivity)
+    exact div_nonneg (sub_nonneg.2 hrm) (by positivity)
   have hg : growthRate r m σ 1 π < growthRate r m σ 1 0 := by
     rw [← sub_neg, growthRate_sub_growthRate_zero hσ]
     exact mul_neg_of_pos_of_neg (by positivity)

@@ -42,11 +42,29 @@ increment. -/
 theorem integral_cube_sub_cube_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] {F : Filtration ℕ mΩ} {X : ℕ → Ω → ℝ}
     (hX : Martingale X F P) {k : ℕ} {K : ℝ} (hK : ∀ ω, |X k ω| ≤ K)
-    (hVar : Integrable (fun ω ↦ X k ω * (X (k + 1) ω - X k ω) ^ 2) P)
     (hCube : Integrable (fun ω ↦ (X (k + 1) ω - X k ω) ^ 3) P) :
     (∫ ω, X (k + 1) ω ^ 3 - X k ω ^ 3 ∂P) =
       3 * (∫ ω, X k ω * (X (k + 1) ω - X k ω) ^ 2 ∂P) +
         ∫ ω, (X (k + 1) ω - X k ω) ^ 3 ∂P := by
+  have hm (n : ℕ) : StronglyMeasurable (X n) := (hX.1 n).mono (F.le n)
+  have hVar : Integrable (fun ω ↦ X k ω * (X (k + 1) ω - X k ω) ^ 2) P := by
+    refine (((integrable_const (1 : ℝ)).add hCube.abs).const_mul K).mono'
+      ((hm k).mul (((hm (k + 1)).sub (hm k)).pow 2)).aestronglyMeasurable ?_
+    refine ae_of_all _ fun ω ↦ ?_
+    let d := X (k + 1) ω - X k ω
+    change ‖X k ω * d ^ 2‖ ≤ K * (1 + |d ^ 3|)
+    have hd : d ^ 2 ≤ 1 + |d ^ 3| := by
+      rw [abs_pow, ← sq_abs d]
+      by_cases h : |d| ≤ 1
+      · have h2 := pow_le_pow_left₀ (abs_nonneg d) h 2
+        nlinarith [pow_nonneg (abs_nonneg d) 3]
+      · have h1 : 1 ≤ |d| := le_of_not_ge h
+        have h2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg |d|)
+        rw [mul_one, ← pow_succ] at h2
+        linarith
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg d)]
+    exact (mul_le_mul_of_nonneg_right (hK ω) (sq_nonneg d)).trans
+      (mul_le_mul_of_nonneg_left hd ((abs_nonneg _).trans (hK ω)))
   have hbound (ω : Ω) : |X k ω ^ 2| ≤ K ^ 2 := by
     rw [abs_pow]
     exact pow_le_pow_left₀ (abs_nonneg _) (hK ω) _

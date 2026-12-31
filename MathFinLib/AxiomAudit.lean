@@ -12216,6 +12216,16 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Exercise.ae_liftedPriors_iff
 
+/-- info: 'MathFinLib.Exercise.isQuasiSureSuperhedge_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Exercise.isQuasiSureSuperhedge_iff
+
+/-- info: 'MathFinLib.Exercise.map_stoppingGraph_quoteCalibrated' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Exercise.map_stoppingGraph_quoteCalibrated
+
 /-- info: 'MathFinLib.Market.exDividendPriceAt_of_cashCollateralGains' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -12235,5 +12245,15 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
+
+/-- info: 'MathFinLib.Heston.roughVarianceKernel_resolvent' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceKernel_resolvent
+
+/-- info: 'MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov
 
 end MathFinLib.AxiomAudit

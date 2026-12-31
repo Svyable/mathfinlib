@@ -251,26 +251,69 @@ def IsSuperhedge (T : ℕ) (𝓕 : Filtration ℕ mΩ) (S : ℕ → Ω → F) (H
     ∀ d ω, Φ (d.val + 1) ω ≤ x + (martingaleTransform (φ d) S T ω +
       ∑ k ∈ θ.support, θ k * (H k ω - p k))
 
-/-- A pathwise exercise hedge is precisely a European hedge of the selected reward using
-booked gains in the augmented filtration. -/
-theorem isSuperhedge_iff {x : ℝ} :
-    IsSuperhedge T 𝓕 S H p Φ x ↔
+private theorem exists_exerciseGain_iff (accept : (Ω × Fin T → ℝ) → Prop) :
+    (∃ (φ : Fin T → ℕ → Ω → F) (θ : κ →₀ ℝ),
+      (∀ d n, n < T → StronglyMeasurable[𝓕 n] (φ d (n + 1))) ∧
+      (∀ n < T, ∀ (d e : Fin T), n ≤ d.val → n ≤ e.val → ∀ ω, φ d (n + 1) ω = φ e (n + 1) ω) ∧
+      (∃ K : ℝ, ∀ d n, n ≤ T → ∀ ω, ‖φ d n ω‖ ≤ K) ∧
+      accept (fun z ↦ martingaleTransform (φ z.2) S T z.1 +
+        ∑ k ∈ θ.support, θ k * (H k z.1 - p k))) ↔
       ∃ g ∈ quotedGainsSubmodule (filtration T 𝓕) (fun n ↦ lift (S n)) T
-        (fun k ↦ lift (H k)) p, ∀ z, terminalPayoff Φ z ≤ x + g z := by
+        (fun k ↦ lift (H k)) p, accept g := by
   constructor
   · rintro ⟨φ, θ, hφ, hp, ⟨K, hK⟩, hpay⟩
     let ψ (n : ℕ) (z : Ω × Fin T) := φ z.2 n z.1
     refine ⟨_, mem_quotedGainsSubmodule_iff.mpr ⟨ψ, θ, ?_, ⟨K, ?_⟩, rfl⟩, ?_⟩
     · exact fun n hn ↦ stronglyMeasurable_iff.mpr ⟨fun d ↦ hφ d n hn, hp n hn⟩
     · exact fun n hn z ↦ hK z.2 n hn z.1
-    · exact fun z ↦ hpay z.2 z.1
+    · exact hpay
   · rintro ⟨g, hg, hpay⟩
     obtain ⟨ψ, θ, hψ, ⟨K, hK⟩, rfl⟩ := mem_quotedGainsSubmodule_iff.mp hg
     refine ⟨fun d n ω ↦ ψ n (ω, d), θ, ?_, ?_, ⟨K, ?_⟩, ?_⟩
     · exact fun d n hn ↦ (stronglyMeasurable_iff.mp (hψ n hn)).1 d
     · exact fun n hn ↦ (stronglyMeasurable_iff.mp (hψ n hn)).2
     · exact fun d n hn ω ↦ hK n hn (ω, d)
-    · exact fun d ω ↦ hpay (ω, d)
+    · exact hpay
+
+/-- A pathwise exercise hedge is precisely a European hedge of the selected reward using
+booked gains in the augmented filtration. -/
+theorem isSuperhedge_iff {x : ℝ} :
+    IsSuperhedge T 𝓕 S H p Φ x ↔
+      ∃ g ∈ quotedGainsSubmodule (filtration T 𝓕) (fun n ↦ lift (S n)) T
+        (fun k ↦ lift (H k)) p, ∀ z, terminalPayoff Φ z ≤ x + g z := by
+  have h := exists_exerciseGain_iff (𝓕 := 𝓕) (S := S) (H := H) (p := p)
+    (fun g ↦ ∀ z, terminalPayoff Φ z ≤ x + g z)
+  constructor
+  · rintro ⟨φ, θ, hφ, hp, hK, hpay⟩
+    exact h.1 ⟨φ, θ, hφ, hp, hK, fun z ↦ hpay z.2 z.1⟩
+  · intro hx
+    obtain ⟨φ, θ, hφ, hp, hK, hpay⟩ := h.2 hx
+    exact ⟨φ, θ, hφ, hp, hK, fun d ω ↦ hpay (ω, d)⟩
+
+/-- One native exercise hedge with no advance notice and one static position, required to
+cover the reward under all original priors on each date. -/
+def IsQuasiSureSuperhedge (T : ℕ) (𝓕 : Filtration ℕ mΩ) (S : ℕ → Ω → F) (H : κ → Ω → ℝ)
+    (p : κ → ℝ) (Φ : ℕ → Ω → ℝ) (priors : Set (ProbabilityMeasure Ω)) (x : ℝ) : Prop :=
+  ∃ (φ : Fin T → ℕ → Ω → F) (θ : κ →₀ ℝ),
+    (∀ d n, n < T → StronglyMeasurable[𝓕 n] (φ d (n + 1))) ∧
+    (∀ n < T, ∀ (d e : Fin T), n ≤ d.val → n ≤ e.val → ∀ ω, φ d (n + 1) ω = φ e (n + 1) ω) ∧
+    (∃ K : ℝ, ∀ d n, n ≤ T → ∀ ω, ‖φ d n ω‖ ≤ K) ∧
+    ∀ P ∈ priors, ∀ d : Fin T, ∀ᵐ ω ∂(P : Measure Ω),
+      Φ (d.val + 1) ω ≤ x + (martingaleTransform (φ d) S T ω +
+        ∑ k ∈ θ.support, θ k * (H k ω - p k))
+
+/-- The American hedge in each section and the European hedge in the exercise-time product
+have exactly the same feasible cash levels. The family of priors need not be dominated.
+This reduces the primal problem; it does not establish duality for a general product market. -/
+theorem isQuasiSureSuperhedge_iff (priors : Set (ProbabilityMeasure Ω)) {x : ℝ} :
+    IsQuasiSureSuperhedge T 𝓕 S H p Φ priors x ↔
+      ∃ g ∈ quotedGainsSubmodule (filtration T 𝓕) (fun n ↦ lift (S n)) T
+        (fun k ↦ lift (H k)) p,
+        ∀ Q ∈ liftedPriors T priors, ∀ᵐ z ∂(Q : Measure (Ω × Fin T)),
+          terminalPayoff Φ z ≤ x + g z := by
+  simp only [ae_liftedPriors_iff]
+  exact exists_exerciseGain_iff (fun g ↦
+    ∀ P ∈ priors, ∀ d : Fin T, ∀ᵐ ω ∂(P : Measure Ω), terminalPayoff Φ (ω, d) ≤ x + g (ω, d))
 
 variable [CompleteSpace F] [Finite Ω] [MeasurableSingletonClass Ω]
   {P Q : Measure (Ω × Fin T)}
@@ -314,7 +357,7 @@ variable {𝓖 : Filtration ℕ mΩ} {τ : Ω → Fin T}
 private theorem measurable_notice_graph
     (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) (n : ℕ) :
     Measurable[𝓖 n] (fun ω ↦ notice n (τ ω)) := by
-  apply measurable_to_countable'
+  refine @measurable_to_countable' (Fin T) Ω inferInstance inferInstance (𝓖 n) _ ?_
   intro d
   let A (k : ℕ) : Set Ω := {ω | exerciseTime (ω, τ ω) ≤ (k : WithTop ℕ)}
   have hA (k : ℕ) (hk : k ≤ n) : MeasurableSet[𝓖 n] (A k) :=
@@ -403,26 +446,25 @@ theorem map_stoppingGraph_mem_liftedPriors {priors : Set (ProbabilityMeasure Ω)
 variable {F κ : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   {S : ℕ → Ω → F} {H : κ → Ω → ℝ} {p : κ → ℝ}
 
-/-- A stopping graph from a richer filtration that preserves the martingale and static
-quotes is a calibrated law for the canonical exercise market. Equivalence here is with
-the graph law itself, not with an independently chosen prior on the state-date product. -/
+/-- A native-adapted stock which remains a martingale in the richer filtration can be
+traded in the canonical exercise market under the stopping-graph law. Static calibration
+is preserved and the reference law is pushed along the same graph. -/
 theorem map_stoppingGraph_quoteCalibrated (h : 𝓕 ≤ 𝓖) {Q : ProbabilityMeasure Ω}
-    {P : Measure Ω} (hQ : (Q : Measure Ω) ∈ quoteCalibratedMartingaleMeasures 𝓖 P S T H p)
+    {P : Measure Ω} (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))
+    (hQ : (Q : Measure Ω) ∈ quoteCalibratedMartingaleMeasures 𝓖 P S T H p)
     (hτ : IsStoppingTime 𝓖 (fun ω ↦ exerciseTime (ω, τ ω))) :
     let R := Q.map (fun ω ↦ (ω, τ ω))
     (R : Measure (Ω × Fin T)) ∈ quoteCalibratedMartingaleMeasures (filtration T 𝓕)
-      (R : Measure (Ω × Fin T)) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p := by
+      (Measure.map (fun ω ↦ (ω, τ ω)) P) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p := by
   let γ : Ω → Ω × Fin T := fun ω ↦ (ω, τ ω)
   let R := Q.map γ
   change (R : Measure (Ω × Fin T)) ∈ quoteCalibratedMartingaleMeasures (filtration T 𝓕)
-    (R : Measure (Ω × Fin T)) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p
+    (Measure.map γ P) (fun n ↦ lift (S n)) T (fun k ↦ lift (H k)) p
   have hγ : MeasurableEmbedding γ := measurableEmbedding_stoppingGraph hτ
-  have hS (t : ℕ) (ht : t ≤ T) :
-      StronglyMeasurable[filtration T 𝓕 t] (lift (S t)) :=
-    stronglyMeasurable_lift ((hQ.1.adapted ht).mono (h t))
-  refine ⟨⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩,
-    ?_⟩, ?_⟩
-  · apply martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable hS
+  refine ⟨⟨⟨inferInstance, hγ.absolutelyContinuous_map hQ.1.ac,
+    hγ.absolutelyContinuous_map hQ.1.ac'⟩, ?_⟩, ?_⟩
+  · apply martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable
+      (fun t ht ↦ stronglyMeasurable_lift (hS t ht))
     · intro t ht
       exact hγ.integrable_map_iff.mpr (hQ.1.integrable ht)
     · rintro _ ⟨ψ, hψ, ⟨K, hK⟩, rfl⟩

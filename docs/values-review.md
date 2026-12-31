@@ -5808,7 +5808,7 @@ objects, and worked clients.
   freezes, so this is not an example of price risk between payments. Nonzero bounded
   clock mass and one-sided finiteness remain hypotheses.
 
-## 2026-12-31 — corpus 1691, modules 2087 — capital, admissible information and traded accounts
+## 2026-12-31 — corpus 1691, modules 2088 — capital, admissible information and traded accounts
 
 Three independent readings examined the financial claims, their inherited objects, and whether
 the worked proofs use them. The capped holding is a check on a *positive* support charge; a
@@ -5821,16 +5821,27 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   from a finite positive penalty at a particular law. The cube-moment connection uses
   martingale orthogonality. The default-clock calculation consumes the independent minimum
   law; standalone statistical results need no invented market assumptions.
-- **Exercise and information.** An analytic graph of one-step pricing laws and a measurable
-  law selector do not supply a predictable hedge across product kernels. The augmented
-  quasi-sure condition uses all lifts with the original marginal, not just independent
-  date lifts. A quoted payoff calibrated in the native market remains calibrated after
-  enlarging information only if the lifted stock is still a martingale.
-- **Collateral and fractional memory.** Collateral adjusts the cashflow evaluator, not
-  the list of traded accounts. Reading the factor as accrued yield requires path
-  integrability. The fractional endpoint now uses the same kernel as the stochastic
-  model. The forward client tests a pricing law given a solution and a Novikov moment;
-  it is not evidence of nonnegative weak existence or of a fractional option transform.
+- **Exercise and information.** The sectionwise polar-set proof now feeds the primal
+  reduction for bounded holdings. A stopping graph pulls augmented trading back to the
+  richer filtration, but it cannot make a nonadapted stock native-adapted. The transport
+  requires native adaptedness separately and maps the reference law as well as the pricing law.
+  The example uses the same payoff calculation under the stopping rule and its graph law.
+  Selection of near-optimal one-step pricing laws is not selection of predictable holdings
+  over product kernels.
+- **Collateral and fractional memory.** The traded-account ratio cancels the common
+  collateral factor. The client checks the sign of the basis spread against an independent
+  domestic cash sum. The transport identity alone does not certify accrual for a nonintegrable
+  yield or for payments outside the change-of-law horizon. Mathlib's scaled Beta integral
+  gives the deterministic fractional resolvent, now used for signed impulse recovery.
+  The forward client still needs a supplied nonnegative state and a Novikov moment.
+- **Information carried by the tree.** Remove prerequisites the CDS and deductible proofs
+  do not use. Name the actual shared survival theorem; distinguish extended-real bounds from
+  prices and disclose the zero-denominator convention for upside capture. The cubic-moment
+  proof derives the mixed-moment integrability from the bounded predictable factor; the
+  forward-start example uses its fitted law's own marginal moments.
+- **Worked uses.** The market-making client separates the genuinely optimized offsets
+  from the derivative of their midpoint displacement. Neither calculation verifies the
+  full stochastic-control policy or estimates covariance statistically.
 
 ### Ranked backlog
 

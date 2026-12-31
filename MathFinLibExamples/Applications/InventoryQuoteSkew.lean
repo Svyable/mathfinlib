@@ -20,6 +20,8 @@ trading strategy against the stochastic control problem.
 
 * `InventoryQuoteSkew.hasDerivAt_skew_terminal`: the terminal time derivative of the quote
   half-difference is `γ q Var[ΔS; Q] / T`.
+* `InventoryQuoteSkew.riskNeutral_optimal_offsets_skew`: under the risk-neutral fill objective,
+  the two strictly optimal offsets have the stated signed inventory half-difference.
 
 ## References
 
@@ -38,7 +40,8 @@ namespace MathFinLib.Examples.InventoryQuoteSkew
 open Matrix MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-/-- With `B = 0`, the terminal derivative of `(ask − bid) / 2` is inventory times risk aversion
+/-- With `B = 0`, the terminal derivative of the ask offset minus the bid offset, divided by
+two, is inventory times risk aversion
 and the covariance rate of the deflated mid-price. Thus the local skew sensitivity is the same
 for CARA and risk-neutral fill objectives with a common quote constant on the two sides. -/
 theorem hasDerivAt_skew_terminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market (Fin 1) Ω}
@@ -66,5 +69,36 @@ theorem hasDerivAt_skew_terminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Ma
   apply (hA.mul_const (-2 * q)).congr_deriv
   rw [hAt]
   ring
+
+/-- The ask and bid **offsets** each strictly maximize their own risk-neutral fill objective.
+Their half-difference is the displacement of the quote midpoint from the original mid-price,
+not the quoted half-spread. The reservation gain is computed from the matrix value ansatz;
+the quoting coefficient uses the variance in that same market. -/
+theorem riskNeutral_optimal_offsets_skew {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {M : Market (Fin 1) Ω} {T : ℝ≥0} {Q : Measure Ω} {C₀ : Matrix (Fin 1) (Fin 1) ℝ}
+    (hC : M.HasCovarianceRate T Q fun _ _ ↦ C₀) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)
+    {d γ z k : ℝ} (hd : 0 < d) (hγ : 0 < γ) (hz : 0 < z) (hk : 0 < k) (t q : ℝ) :
+    let g : Fin 1 → ℝ := fun _ ↦ Real.sqrt (γ * d * C₀ 0 0)
+    let A := fun s ↦ mmMatrixValueCoeff (fun _ ↦ d) (isHermitian_diagonal g) (T : ℝ) s 0 0
+    let v := Var[fun ω ↦ M.deflated 0 T ω - M.deflated 0 0 ω; Q] / (T : ℝ)
+    let Avar := fun s ↦ riccatiCoeff (Real.sqrt (γ * d * v)) (T : ℝ) s / (2 * d)
+    let θ := fun x ↦ -A t * x ^ 2
+    let F := fun (bid : Bool) δ ↦
+      Real.exp (-(k * δ)) * (δ - (θ q - θ (if bid then q + z else q - z)) / z)
+    let opt := fun (bid : Bool) ↦ if bid then mmQuoteBid Avar 0 z (quoteConstB k) t q
+      else mmQuoteAsk Avar 0 z (quoteConstB k) t q
+    (∀ bid δ, δ ≠ opt bid → F bid δ < F bid (opt bid)) ∧
+      (opt false - opt true) / 2 = -2 * Avar t * q := by
+  intro g A v Avar θ F opt
+  constructor
+  · intro bid δ hδ
+    have hm := hC.objective_lt_at_mmQuote_fin_one hQ hT hd hγ hz hk
+      (ξ := 0) (Or.inl rfl) (fun _ ↦ 0) (fun _ ↦ 0) t q bid
+    simpa only [g, A, v, Avar, θ, F, opt, if_pos rfl, Pi.zero_apply, zero_mul, sub_zero]
+      using hm δ hδ
+  · change (mmQuoteAsk Avar (fun _ ↦ 0) z (quoteConstB k) t q -
+        mmQuoteBid Avar (fun _ ↦ 0) z (quoteConstB k) t q) / 2 = -2 * Avar t * q
+    rw [mmSkew_linear]
+    ring
 
 end MathFinLib.Examples.InventoryQuoteSkew

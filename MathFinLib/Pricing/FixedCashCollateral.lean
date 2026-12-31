@@ -846,9 +846,12 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
     rw [Contract.value_pay, Contract.value_pay, ← integral_const_mul]
     exact integral_congr_ae (.of_forall (hscaled i (Finset.mem_range.mp hi)))
 
-/-- The swap receives the foreign schedule converted at its settlements, and pays the domestic
-schedule. The inception value converts the collateral-adjusted foreign price at inception spot.
-Initial notional exchanges can be included as signed payments at zero. -/
+/-- The inception evaluation of the received foreign schedule uses settlement FX, and equals
+the foreign evaluation converted at inception spot. The domestic schedule is evaluated
+directly under `Q`; the change-of-law horizon only covers the foreign payments in this
+identity. For a cash valuation of the whole swap on this horizon, both schedules must settle
+on the horizon and be observable at payment, and the collateral yield must be integrable
+along the paths. Initial exchanges enter as signed payments at zero. -/
 theorem price_crossCurrencySwap_withCashCollateral {k : ι} {X : ℝ≥0 → Ω → ℝ} {b₀ f₀ x₀ : ℝ}
     (hQ : M.IsPricingMeasure T Q) (h𝓕 : F.𝓕 = M.𝓕)
     (y : ℝ≥0 → Ω → ℝ) (hy : IsStronglyProgressive M.𝓕 y)

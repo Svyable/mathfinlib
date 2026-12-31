@@ -23,9 +23,9 @@ not determine the attainable trading gains or the exercise opportunities.
 The **fundamental theorems** sit on the trunk as well, because they are what makes the pricing
 measures its object rather than an assumption: no arbitrage is the existence of an equivalent
 martingale measure (`ftap_discrete` on a finite space, by Stiemke's lemma;
-`Market.noArbitrage_iff_exists_isPricingMeasure` for finitely many assets on a fixed grid), and on a
-finite space completeness is its uniqueness (`ftap_two`, whose existence half is the first
-theorem).
+`Market.noArbitrage_iff_exists_isPricingMeasure` for finitely many assets on a fixed grid).
+On a finite space with full support, full terminal information and no arbitrage, completeness
+is equivalent to uniqueness of the martingale measure (`ftap_two`).
 
 The discounted gains of a dividend-paying asset connect the FTAP to the [DCF recursion](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing).
 `DCF.priceAt_eq_of_discountedGains` then identifies the ex-payment DCF value with the
@@ -43,7 +43,7 @@ null events by a family of priors rather than by one reference probability.
 
 | primal object | dual object | connection proved in the library |
 |---|---|---|
-| admissible trading gains and a liability to hedge | pricing or calibrated laws satisfying the trading and quote restrictions of that market | grid FTAP and one-period market superhedging (`Market.superhedgingPrice_isLUB_price_onGrid`); for finitely many assets and dates on a reference probability space, superhedging over equivalent martingale measures (`predictablySuperhedges_const_iff_forall_integral_le`) |
+| admissible trading gains and a liability to hedge | pricing or calibrated laws satisfying the trading and quote restrictions of that market | grid FTAP and one-period market superhedging (`Market.superhedgingPrice_isLUB_price_onGrid`); under no arbitrage with finitely many assets and dates, superhedging over equivalent martingale measures integrating the claim (`predictablySuperhedges_const_iff_forall_integral_le`) |
 | the losses accepted by a risk measure | scenarios absolutely continuous with respect to the reference probability, not necessarily equivalent to it or fair for trading; convex risk charges a scenario penalty | bounded-loss Fatou representations (`delbaen_representation`, `convexRisk_representation`); with linear gains on a finite space, hedged coherent risk retains just the scenarios giving zero mean to every gain (`hedgedRisk_isLUB`) |
 | feasible terminal wealth and expected utility | a marginal-utility density or an element of the relevant utility dual domain, not the whole pricing family | with trivial initial information and expected utility finite in a neighbourhood of the candidate, one-period optimality identifies the normalised marginal utility with the density of an equivalent martingale measure (`OnePeriodVector.isOptimalPortfolio_iff_isEMM`); the continuous-time utility result instead optimizes over a bipolar of pricing densities (`exists_optimal_localizedGain`) |
 
@@ -83,13 +83,13 @@ limbs. The program tree draws each as a dashed dot between the parts it would jo
 |---|---|---|
 | Marginal utility at an interior optimum gives a pricing density. | choice, valuation | one-period utility with the hypotheses above (`OnePeriodVector.isOptimalPortfolio_iff_isEMM`); at a first-order stationary portfolio of a complete market on a finite sample space, `u'(W)` is the stochastic discount factor up to a positive constant (`Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary`) |
 | CAPM and the Hansen–Jagannathan bound follow from the stochastic discount factor. | choice, valuation | Hansen–Jagannathan for an asset of a market with a pricing measure whose initial price is deterministic and nonzero, with square-integrable return and discount factor and a riskless return (`Market.IsPricingMeasure.abs_sharpeRatio_le`); the security market line when the discount factor is affine in a market return (`Market.IsPricingMeasure.capm_of_affine_sdf`) |
-| The log-optimal portfolio is the numéraire portfolio. | choice, valuation | for log utility on a finite complete market, the prices deflated by a stationary log wealth are martingales in one period (optimality itself is not proved) (`Market.IsPricingMeasure.integral_div_logOptimal_mul`); the Kelly bet as its two-outcome case (`kelly_statePrices`) |
+| The log-optimal portfolio is the numéraire portfolio. | choice, valuation | for log utility on a finite complete market, the prices deflated by a stationary log wealth are martingales in one period (optimality itself is not proved) (`Market.IsPricingMeasure.integral_div_logOptimal_mul`); a two-outcome Kelly market consumes this result (`kellyMarket_numeraire_portfolio`) |
 | The superhedging price is coherent risk after hedging a worst-case loss. | valuation, risk | `hedgedRisk_worstCase_isLUB` specializes `hedgedRisk_isLUB`; `Market.exists_coherentRisk_eq_superPrice` represents the upper price of deflated cash flows, without asserting hedge attainment |
 | A premium principle is a risk-loaded price; the Esscher premium is a price under the Esscher measure. | valuation, risk | the Esscher tilt is a pricing measure of the insured market, under which the loss is worth its Esscher premium (`price_insuredMarket_tilted`) |
 
-Convex duality is the method behind all of them, and
-[`mathematical-architecture.md`](mathematical-architecture.md) follows it (Pillar I) through the
-library.
+Convex duality connects hedging, acceptance and utility. The pricing-moment and discount-factor
+bounds use different arguments. [`mathematical-architecture.md`](mathematical-architecture.md)
+traces the methods across the library.
 
 ## Kinds of randomness: the model families
 

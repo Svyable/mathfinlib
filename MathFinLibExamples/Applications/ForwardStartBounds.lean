@@ -108,16 +108,22 @@ private theorem forwardStart_hedges (K : ℝ) :
 /-- **Two hedges with one strike.** In every martingale model that fits the quotes, the
 forward-start call costs at least the calendar spread at `K` and at most the later call plus the
 earlier put. -/
-theorem forwardStart_mem_Icc (hμ : IsPeacock μ) {P : ProcessLaw (Fin 2) ℝ}
+theorem forwardStart_mem_Icc {P : ProcessLaw (Fin 2) ℝ}
     (hP : P ∈ ProcessLaw.martingaleLaws μ) (K : ℝ) :
     ∫ s, payoff s ∂P.toMeasure ∈ Set.Icc
       (∫ x, max (x - K) 0 ∂(μ 1 : Measure ℝ) - ∫ x, max (x - K) 0 ∂(μ 0 : Measure ℝ))
       (∫ x, max (x - K) 0 ∂(μ 1 : Measure ℝ) + ∫ x, max (K - x) 0 ∂(μ 0 : Measure ℝ)) := by
   have hi : Integrable payoff P.toMeasure :=
     ((hP.2.integrable 1).sub (hP.2.integrable 0)).pos_part
+  have hμ (i : Fin 2) : Integrable id (μ i : Measure ℝ) := by
+    have hm := congrArg (fun Q : ProbabilityMeasure ℝ ↦ (Q : Measure ℝ)) (hP.1 i)
+    change Measure.map (fun s : Fin 2 → ℝ ↦ s i) P.toMeasure = (μ i : Measure ℝ) at hm
+    rw [← hm]
+    exact (integrable_map_measure aestronglyMeasurable_id
+      (measurable_pi_apply i).aemeasurable).2 (hP.2.integrable i)
   obtain ⟨hlow, hup⟩ := forwardStart_hedges (μ := μ) K
-  have h1 := le_erealIntegral_of_mem_subhedgePrices hμ.integrable_id hP hlow
-  have h2 := erealIntegral_le_of_mem_superhedgePrices hμ.integrable_id hP hup
+  have h1 := le_erealIntegral_of_mem_subhedgePrices hμ hP hlow
+  have h2 := erealIntegral_le_of_mem_superhedgePrices hμ hP hup
   rw [erealIntegral_coe hi, EReal.coe_le_coe_iff] at h1 h2
   exact ⟨h1, h2⟩
 

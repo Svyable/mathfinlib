@@ -9587,7 +9587,6 @@ attribute [blueprint "thm:american-superhedging-duality"
 
 attribute [blueprint "thm:common-shock-basket-cds"
   (title := "The first-to-default swap uses one copy of the shared hazard")
-  (uses := ["thm:marshall-olkin", "thm:cds-par-spread"])
   (statement := /-- Two names default at their idiosyncratic exponential shocks or their
   common exponential shock, whichever comes first. The grid protection and premium values
   use survival at the sum of the three clock rates. With increasing dates, positive discounts
@@ -9773,12 +9772,9 @@ attribute [blueprint "thm:relative-arbitrage-volatility"
 
 attribute [blueprint "thm:deductible-optimal"
   (title := "Arrow's deductible minimizes retained risk at equal expected retention")
-  (uses := ["def:convex-order", "thm:es-convex-order", "def:expected-utility"])
   (statement := /-- Let $X$ be a measurable loss and let $R$ be an integrable retention, with
   $0 \le R \le X$ pointwise. If $d \ge 0$ gives $\min(X,d)$ the same mean as $R$, then
-  $\min(X,d)$ is below $R$ in convex order. At levels $0<\alpha<1$ it also has no greater
-  expected shortfall. For integrable losses and indemnities, equal premiums imply equal
-  expected retentions when the same injective function of expected indemnity is used. -/)]
+  the deductible retention is below $R$ in convex order. -/)]
   MathFinLib.deductible_convexOrder
 
 attribute [blueprint "def:martingale"
@@ -9802,9 +9798,10 @@ attribute [blueprint "def:one-period-centring-measure"
 attribute [blueprint "thm:market-calibrated-path-bounds"
   (title := "Market call calibration gives bounds on path payoffs")
   (statement := /-- In a unit-numéraire market, suppose a pricing measure fits the call prices
-  at every strike for a sequence of dates. Its expectation of a measurable payoff of the asset
-  at those dates is bounded by all the subhedges and superhedges of martingale transport.
-  The market filtration may be larger than the asset filtration. -/)]
+  at every strike for a sequence of dates. The extended-real integral of a measurable
+  payoff at those dates is bounded by the subhedges and superhedges of martingale transport.
+  For an integrable payoff this bounds its market price. The market filtration may be
+  larger than the asset filtration. -/)]
   MathFinLib.Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall
 
 attribute [blueprint "thm:completed-market-american-hedge"
@@ -9823,6 +9820,14 @@ attribute [blueprint "thm:independent-exponential-minimum"
   be measurable almost everywhere. -/)]
   MathFinLib.minimum_survival_of_aemeasurable
 
+attribute [blueprint "thm:marshall-olkin-first-default-survival"
+  (title := "A shared survival law for the Marshall–Olkin first default")
+  (statement := /-- For two names exposed to independent idiosyncratic clocks and one shared
+  exponential shock, survival of the first default at time $t\ge0$ is
+  $\exp(-(\lambda_1+\lambda_2+\lambda_{12})t)$. Both the actuarial survival curve and the
+  basket CDS consume this law. -/)]
+  MathFinLib.marshallOlkin_firstToDefault_survival
+
 attribute [blueprint "thm:default-event-indicator-covariance"
   (title := "The covariance of two event indicators")
   (statement := /-- For measurable events $A,B$ under a probability law, the covariance of their
@@ -9833,7 +9838,7 @@ attribute [blueprint "thm:default-event-indicator-covariance"
 attribute [blueprint "thm:martingale-third-moment-step"
   (title := "Third-moment increments of a discrete martingale")
   (statement := /-- For a discrete martingale bounded at date $k$, the expectation of
-  $X_{k+1}^3-X_k^3$ is $3E[X_k(\Delta X_k)^2]+E[(\Delta X_k)^3]$ when these terms are integrable.
+  $X_{k+1}^3-X_k^3$ is $3E[X_k(\Delta X_k)^2]+E[(\Delta X_k)^3]$ when $(\Delta X_k)^3$ is integrable.
   The predictable first-order term in the cubing identity has zero expectation. -/)]
   MathFinLib.integral_cube_sub_cube_of_martingale
 
@@ -9848,13 +9853,14 @@ attribute [blueprint "thm:empirical-upside-capture"
   (title := "Upside capture uses the signed portfolio return on benchmark up days")
   (statement := /-- Under counting measure on a finite sample, the ratio of the portfolio and
   benchmark payoff values restricted to positive benchmark days is upside capture; scaling the
-  portfolio scales the ratio. Portfolio losses on those days remain in the numerator. -/)]
+  portfolio scales the ratio. Losses on those days remain in the numerator. With no up days,
+  both payoff values are zero and the identity uses Lean's zero-denominator convention. -/)]
   MathFinLib.upCapture_smul_filter_eq_value_ratio
 
 attribute [blueprint "thm:cash-drawdown-control"
   (title := "Cash reduces relative drawdown in numéraire units")
-  (statement := /-- For a positive-sized holding with positive sampled deflated prices, adding
-  a nonnegative cash holding cannot increase its maximum relative drawdown. -/)]
+  (statement := /-- For a positive-sized holding with positive running peaks of sampled deflated
+  prices, adding a nonnegative cash holding cannot increase its maximum relative drawdown. -/)]
   MathFinLib.Market.maxRelativeDrawdown_cash_add_le
 
 attribute [blueprint "thm:discounted-fractional-weights"
@@ -9911,6 +9917,15 @@ attribute [blueprint "thm:exercise-product-polarity"
   under the lifted laws exactly when its section at each exercise date is quasi-sure under
   the original laws. -/)]
   MathFinLib.Exercise.ae_liftedPriors_iff
+
+attribute [blueprint "thm:quasi-sure-exercise-hedge-on-product"
+  (title := "Exercise and product-space hedges have the same feasible capitals")
+  (statement := /-- For a family of priors and bounded stock holdings, one native
+  nonanticipating exercise strategy and one static portfolio hedge quasi-surely exactly when
+  the chosen terminal reward has a European hedge in the augmented market. The product priors
+  are all laws projecting into the original family. This is a primal reduction, not
+  a general product-kernel pricing duality. -/)]
+  MathFinLib.Exercise.isQuasiSureSuperhedge_iff
 
 attribute [blueprint "thm:fixed-collateral-currency-pricing"
   (title := "Derive fixed-currency cash collateral discounting from gains")

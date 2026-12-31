@@ -344,6 +344,16 @@ private theorem remaining_eq_swap (spread : ℝ) :
   norm_num [netAtSettlement, settlement, fx, foreignViaDomestic, domesticAmount,
     Payoff.eval, scenarioAt, h0] <;> ring
 
+/-- An independent calculation in domestic cash units, using the domestic law and settlement
+FX on each path, gives the same signed value as the foreign-law transport. -/
+theorem direct_settlement_price (spread : ℝ) :
+    E.price domesticLaw (swap spread) = 1 / 20 + (7 / 8 : ℝ) * spread := by
+  rw [Market.price_eq_integral_cashflowPV, ← remaining_eq_swap, integral_domestic]
+  norm_num [Market.remainingPV, HasCashflows.remainingPV, HasCashflows.pathPV_contract,
+    pathPV_payFlows, netAtSettlement, fx, foreignViaDomestic, domesticAmount, Payoff.eval,
+    scenarioAt, domestic_discount, collateral_factor_settlement, domestic, Market.revealed,
+    fxSettlement] <;> ring
+
 /-- The par calculation applies to an actual clean ex-dividend value process, not just a
 pricing functional. Inception is after the offsetting principal exchange; thereafter the
 only contractual payment is net settlement. No formula for `V` is a hypothesis. -/

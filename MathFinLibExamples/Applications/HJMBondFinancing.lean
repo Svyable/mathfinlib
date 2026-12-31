@@ -76,7 +76,7 @@ theorem integral_initialCurve :
     intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_id]
   norm_num
 
-local notation "hBrownian" => (⟨isBrownianReal_brownian.toIsPreBrownianReal, measurable_brownian⟩ :
+local notation "hBrownian" => (isMeasurablePathPreBrownian_brownian :
   IsMeasurablePathPreBrownian brownian gaussianLimit)
 
 /-- The Brownian motion that drives the curve, with the null events added to its information. -/

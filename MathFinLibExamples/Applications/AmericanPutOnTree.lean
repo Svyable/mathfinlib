@@ -88,9 +88,9 @@ theorem treePremium_pos_and_lt (hS₀ : 0 < S₀) (hσ : 0 < σ) (hT : 0 < T) (h
       · obtain ⟨Q, hQ⟩ := Binomial.exists_isPricingMeasure_crrMarket (p := 1 / 2) (by norm_num)
           (NNReal.half_lt_self one_ne_zero) hσ hT (Nat.ceil_le.mp hn) S₀
         exact ⟨(_, Q), hQ, fun _ Q' hQ' ↦ by_contra fun h ↦ hbad ⟨Q', hQ', h⟩⟩
-  have hlim := tendsto_americanPrice_sub_price_crrMarket_put (m := r) hW hWm continuous_brownian
+  have hlim := tendsto_americanPrice_sub_price_crrMarket_put (m := r) ⟨hW, hWm⟩ continuous_brownian
     hS₀ hσ hT hK (hPQ.mono fun _ h ↦ h.1)
-    (BlackScholes.isPricingMeasure_constGirsanovMeasure hW hWm hσ.ne' le_rfl)
+    (BlackScholes.isPricingMeasure_constGirsanovMeasure ⟨hW, hWm⟩ hσ.ne' le_rfl)
   filter_upwards [hPQ, hlim.eventually (lt_mem_nhds hpos), hlim.eventually (gt_mem_nhds hle)]
     with n h h₁ h₂ using h.2 ⟨h₁, h₂⟩
 

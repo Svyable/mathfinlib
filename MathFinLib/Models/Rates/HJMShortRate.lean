@@ -481,7 +481,7 @@ Brownian paths are continuous. -/
 theorem hoLee_integratedRate_ae_eq_bondRate (T : ℝ≥0) :
     (hoLee hB hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).integratedRate T
       =ᵐ[μ] HoLee.bondRate hB.toIsPreBrownianReal θ σ r₀ T := by
-  filter_upwards [setIntegral_gaussRatePath_ae_eq_bondRate hB.toIsPreBrownianReal hB.measurable hBc
+  filter_upwards [setIntegral_gaussRatePath_ae_eq_bondRate hB hBc
       hθ σ r₀ T] with ω h
   rw [← h]
   exact integral_congr_ae (ae_of_all _ fun s ↦

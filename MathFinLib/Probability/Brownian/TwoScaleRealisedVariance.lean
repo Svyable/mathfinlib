@@ -317,7 +317,7 @@ end IsObservationNoise
 
 /-- **Gaussian errors are an example.** A Brownian motion `B` lives on a product space together with
 independent `N(0, η²)` errors that satisfy `IsObservationNoise`, with fourth moments `3η⁴`. -/
-theorem exists_isObservationNoise (hB : IsPreBrownianReal B P) (hBm : ∀ t, Measurable (B t))
+theorem exists_isObservationNoise (hB : IsMeasurablePathPreBrownian B P)
     (η : ℝ) : ∃ (Q : Measure (Ω × (ℕ → ℝ))) (ε : ℕ → Ω × (ℕ → ℝ) → ℝ),
       IsPreBrownianReal (fun t ω ↦ B t ω.1) Q ∧ IsObservationNoise ε (fun t ω ↦ B t ω.1) η Q ∧
         (∀ i, MemLp (ε i) 4 Q) ∧ ∀ i, ∫ ω, ε i ω ^ 4 ∂Q = 3 * η ^ 4 := by
@@ -339,7 +339,8 @@ theorem exists_isObservationNoise (hB : IsPreBrownianReal B P) (hBm : ∀ t, Mea
   · rw [iIndepFun_iff_map_fun_eq_infinitePi_map (by fun_prop)]
     simp_rw [fun i ↦ (hlaw i).map_eq]
     exact measurePreserving_snd.map_eq
-  · exact indepFun_prod (X := fun ω t ↦ B t ω) (Y := id) (measurable_pi_iff.2 hBm) measurable_id
+  · exact indepFun_prod (X := fun ω t ↦ B t ω) (Y := id) (measurable_pi_iff.2 hB.measurable)
+      measurable_id
   · rw [hmoment i (fun x ↦ x ^ 4) (by fun_prop), integral_pow4_gaussianReal, hv]
     change 3 * (η ^ 2) ^ 2 = 3 * η ^ 4
     ring

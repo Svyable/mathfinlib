@@ -512,16 +512,16 @@ end Affine
 
 section Wiener
 
-variable (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+variable (hB : IsMeasurablePathPreBrownian B μ)
   (hBc : ∀ ω, Continuous fun s ↦ B s ω)
-include hBm hBc
+include hBc
 
 /-- **`HullWhite.shortRate` is the value of the solution.** At each time `t` the Wiener
 representation `α(t) + σ ∫₀ᵗ e^{−κ(t−u)} dB_u` is almost surely the solution of the short-rate
 equation at `t`. -/
 theorem shortRate_ae_eq_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (t : ℝ≥0) :
-    HullWhite.shortRate hB θ κ σ r₀ t =ᵐ[μ] gaussRatePath θ κ σ r₀ B t := by
-  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc κ σ t] with ω h
+    HullWhite.shortRate hB.toIsPreBrownianReal θ κ σ r₀ t =ᵐ[μ] gaussRatePath θ κ σ r₀ B t := by
+  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBc κ σ t] with ω h
   exact congrArg (HullWhite.deterministic θ κ r₀ t + ·) h.symm
 
 include hB in
@@ -530,8 +530,8 @@ include hB in
 theorem hasLaw_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) :
     HasLaw (gaussRatePath θ κ σ r₀ B t)
       (gaussianReal (HullWhite.deterministic θ κ r₀ t) (vasicekSDEVariance σ κ t).toNNReal) μ :=
-  (HullWhite.shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ t).congr
-    (shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ t).symm
+  (HullWhite.shortRate_hasLaw_gaussian hB.toIsPreBrownianReal θ κ σ r₀ hκ t).congr
+    (shortRate_ae_eq_gaussRatePath hB hBc θ κ σ r₀ t).symm
 
 /-- **`HullWhite.integratedRate` is the integral of the short rate**: for `κ > 0`, almost surely
 `∫₀ᵀ r_s ds = ∫₀ᵀ α + σ ∫₀ᵀ (1 − e^{−κ(T−u)})/κ dB_u`. This is the exchange of the time integral
@@ -539,11 +539,11 @@ with the Wiener integral, proved by integrating by parts on each path. -/
 theorem setIntegral_gaussRatePath_ae_eq_integratedRate (hθ : Continuous θ) (κ σ r₀ : ℝ)
     (hκ : 0 < κ) (T : ℝ≥0) :
     (fun ω ↦ ∫ s in Ioc 0 T, gaussRatePath θ κ σ r₀ B s ω ∂timeMeasure)
-      =ᵐ[μ] HullWhite.integratedRate hB θ κ σ r₀ hκ T := by
+      =ᵐ[μ] HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ T := by
   have hd (u : ℝ) : HasDerivAt (vasicekIntegratedKernel κ T) (-Real.exp (-(κ * (T - u)))) u :=
     (((hasDerivAt_neg_mul_sub κ T u).exp.const_sub 1).div_const κ).congr_deriv
       (by rw [neg_div, mul_div_cancel_right₀ _ hκ.ne'])
-  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc κ σ T
+  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq hB hBc κ σ T
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd
     (by simp [vasicekIntegratedKernel])] with ω h
   rw [setIntegral_gaussRatePath hθ κ σ r₀ (hBc ω), h]
@@ -553,10 +553,10 @@ theorem setIntegral_gaussRatePath_ae_eq_integratedRate (hθ : Continuous θ) (κ
 almost surely `∫₀ᵀ r_s ds = ∫₀ᵀ (r₀ + ∫₀ˢ θ) ds + σ ∫₀ᵀ (T − u) dB_u`. -/
 theorem setIntegral_gaussRatePath_ae_eq_bondRate (hθ : Continuous θ) (σ r₀ : ℝ) (T : ℝ≥0) :
     (fun ω ↦ ∫ s in Ioc 0 T, gaussRatePath θ 0 σ r₀ B s ω ∂timeMeasure)
-      =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T := by
+      =ᵐ[μ] HoLee.bondRate hB.toIsPreBrownianReal θ σ r₀ T := by
   have hd (u : ℝ) : HasDerivAt (fun u : ℝ ↦ (T : ℝ) - u) (-Real.exp (-(0 * (T - u)))) u :=
     ((hasDerivAt_id u).const_sub (T : ℝ)).congr_deriv (by simp)
-  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc 0 σ T
+  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq hB hBc 0 σ T
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd (sub_self _)] with ω h
   rw [setIntegral_gaussRatePath hθ 0 σ r₀ (hBc ω), h, integratedMean_zero]
   rfl

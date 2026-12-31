@@ -83,14 +83,14 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
 
-variable (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+variable (hW : IsMeasurablePathPreBrownian W μ)
 
 /-- The Girsanov measure at horizon `H` of the constant market price of risk `θ`:
 `Q = μ.withDensity(Z_H)`, `Z_H = exp(−∫₀ᴴ θ dW − ½∫₀ᴴ θ² ds)`
 (`ZTpred` for the constant integrand). -/
 noncomputable def constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) : Measure Ω :=
   μ.withDensity fun ω ↦ ENNReal.ofReal
-    (ZTpred (hW.isFilteredPreBrownian hWmeas) H
+    (ZTpred hW.isFilteredPreBrownian_natural H
     (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω)
 
 /-- **The driver of the Girsanov measure**: `W*_u = W_u + θ min(u, H)`, the drift-corrected process
@@ -107,8 +107,8 @@ lemma BthetaPred_const (W : ℝ≥0 → Ω → ℝ) (θ : ℝ) (H : ℝ≥0) :
   rw [BthetaPred, AdaptedDrift.driftPath_const, girsanovDriver, mul_comm θ]
 
 /-- The driver at each time is measurable. -/
-lemma measurable_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ) (H u : ℝ≥0) :
-    Measurable (girsanovDriver W θ H u) :=
+lemma measurable_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (hWmeas : ∀ t, Measurable (W t))
+    (θ : ℝ) (H u : ℝ≥0) : Measurable (girsanovDriver W θ H u) :=
   (hWmeas u).add_const _
 
 /-- The driver is jointly measurable in time and scenario if `W` is. -/
@@ -126,10 +126,10 @@ lemma continuous_girsanovDriver {ω : Ω} (hW : Continuous fun u ↦ W u ω) (θ
 include hW in
 /-- The constant-price-of-risk Girsanov measure is a probability measure. -/
 lemma constGirsanovMeasure_isProbabilityMeasure (θ : ℝ) (H : ℝ≥0) :
-    IsProbabilityMeasure (constGirsanovMeasure hW hWmeas θ H) := by
+    IsProbabilityMeasure (constGirsanovMeasure hW θ H) := by
   obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) H
     (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl)
-  exact isProbabilityMeasure_predGirsanov (hW.isFilteredPreBrownian hWmeas) H
+  exact isProbabilityMeasure_predGirsanov hW.isFilteredPreBrownian_natural H
       (isStronglyPredictable_const θ)
     (fun _ _ ↦ le_rfl) V hV
 
@@ -141,11 +141,11 @@ process `W_u + θ min(u, H)` is an `𝓕`-pre-Brownian motion on all of `ℝ≥0
 density is Wald's exponential (`ZTpred_const_ae_eq`). -/
 theorem isFilteredPreBrownian_girsanovDriver {𝓕 : Filtration ℝ≥0 mΩ}
     (h𝓕 : IsFilteredPreBrownian W 𝓕 μ) (θ : ℝ) (H : ℝ≥0) :
-    IsFilteredPreBrownian (girsanovDriver W θ H) 𝓕 (constGirsanovMeasure hW hWmeas θ H) := by
-  have he : constGirsanovMeasure hW hWmeas θ H
+    IsFilteredPreBrownian (girsanovDriver W θ H) 𝓕 (constGirsanovMeasure hW θ H) := by
+  have he : constGirsanovMeasure hW θ H
       = μ.withDensity fun ω ↦ ENNReal.ofReal
           (ZTpred h𝓕 H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω) :=
-    withDensity_congr_ae <| ((ZTpred_const_ae_eq (hW.isFilteredPreBrownian hWmeas) θ H).trans
+    withDensity_congr_ae <| ((ZTpred_const_ae_eq hW.isFilteredPreBrownian_natural θ H).trans
       (ZTpred_const_ae_eq h𝓕 θ H).symm).mono fun _ e ↦ congrArg ENNReal.ofReal e
   rw [he, ← BthetaPred_const]
   exact Btheta_isFilteredPreBrownian_predictable_of_bdd h𝓕
@@ -154,8 +154,8 @@ theorem isFilteredPreBrownian_girsanovDriver {𝓕 : Filtration ℝ≥0 mΩ}
 include hW in
 /-- The driver is a pre-Brownian motion under `Q`, the hypothesis the contract theorems take. -/
 theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
-    IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW hWmeas θ H) :=
-  (isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas)
+    IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW θ H) :=
+  (isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural
     θ H).toIsPreBrownianReal
 
 omit mΩ in
@@ -191,8 +191,8 @@ risk-neutral asset `pathAssets S₀ r σ W*` of the driver, for any deflator `D`
 `m` enters only through `Q`. -/
 theorem value_physical_eq_riskNeutral {S_0 m r σ : ℝ} (hσ : σ ≠ 0) (H : ℝ≥0) {D : ℝ≥0 → Ω → ℝ}
     (c : Contract Unit) (hc : c.FixedDated) (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
-    c.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) D (pathAssets S_0 m σ W)
-      = c.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) D
+    c.value (constGirsanovMeasure hW ((m - r) / σ) H) D (pathAssets S_0 m σ W)
+      = c.value (constGirsanovMeasure hW ((m - r) / σ) H) D
           (pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H)) :=
   Contract.value_congr_ae c hc fun p hp ↦
     ae_of_all _ (pathAssets_eq_girsanovDriver hσ (hH p hp))
@@ -203,18 +203,18 @@ market's call has the canonical Black–Scholes value under the Girsanov measure
 asset and discount are those of the canonical model by Brownian scaling and law invariance. -/
 theorem value_europeanCall_physical_eq_bsCallPrice {S_0 K m r σ : ℝ} {T H : ℝ≥0}
     (hTH : T ≤ H) (hσ : σ ≠ 0) (hT : 0 < (T : ℝ)) :
-    (europeanCall K T).value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (europeanCall K T).value (constGirsanovMeasure hW ((m - r) / σ) H)
         (fun _ _ ↦ Real.exp (-r * T)) (pathAssets S_0 m σ W)
       = bsCallPrice K r σ S_0 T := by
   let θ := (m - r) / σ
-  let Q := constGirsanovMeasure hW hWmeas θ H
+  let Q := constGirsanovMeasure hW θ H
   let B := girsanovDriver W θ H
   let Z := fun ω ↦ B T ω / Real.sqrt T
-  have hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H
+  have hB := isPreBrownianReal_girsanovDriver hW θ H
   have hZlaw : HasLaw Z (gaussianReal 0 1) Q := by
     simpa [Z] using scaled_isPreBrownian_eval_law B hB hT
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
-  rw [value_physical_eq_riskNeutral hW hWmeas hσ H _ hfix (by simp [obsList_europeanCall, hTH]),
+  rw [value_physical_eq_riskNeutral hW hσ H _ hfix (by simp [obsList_europeanCall, hTH]),
     Contract.value_congr_ae (Q := Q) (X := pathAssets S_0 r σ B) (Y := assets S_0 r σ T Z)
       (europeanCall K T) hfix (fun p hp ↦ by
         rw [obsList_europeanCall, List.mem_singleton] at hp
@@ -227,10 +227,10 @@ include hW in
 Girsanov measure at any horizon `H ≥ T`, by the canonical price formula. -/
 theorem value_europeanCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    (europeanCall K T).value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (europeanCall K T).value (constGirsanovMeasure hW ((m - r) / σ) H)
         (fun _ _ ↦ Real.exp (-r * T)) (pathAssets S_0 m σ W)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
-  rw [value_europeanCall_physical_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT,
+  rw [value_europeanCall_physical_eq_bsCallPrice hW hTH hσ.ne' hT,
     bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
 include hW in
@@ -240,14 +240,14 @@ of the market
 price of risk `θ = (m − r)/σ`, for dates `T`, `t₁` in the horizon `[0, H]`. -/
 theorem value_chooser_physical {S_0 K m r σ : ℝ} {T t₁ H : ℝ≥0} (hTH : T ≤ H) (ht₁H : t₁ ≤ H)
     (hT : 0 < (T : ℝ)) (ht₁ : 0 < (t₁ : ℝ)) (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
-    (chooser K r T t₁).value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (chooser K r T t₁).value (constGirsanovMeasure hW ((m - r) / σ) H)
         (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 m σ W)
       = chooserPrice S_0 K r σ T t₁ := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hB := isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
+  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
   have hfix : (chooser K r T t₁).FixedDated := by
     simp [chooser, europeanCall, europeanPut, europeanPutPayoff, Contract.FixedDated]
-  rw [value_physical_eq_riskNeutral hW hWmeas hσ.ne' H _ hfix fun p hp ↦ by
+  rw [value_physical_eq_riskNeutral hW hσ.ne' H _ hfix fun p hp ↦ by
     simp only [chooser, europeanCall, europeanPut, europeanPutPayoff, Contract.obsList,
       Payoff.obsList,
       europeanCallPayoff, List.append_nil, List.nil_append, List.mem_append,
@@ -262,16 +262,16 @@ market price of risk `θ = (m − r)/σ`, for averaging dates `τ i ≤ T` in th
 theorem value_geomAsianCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} {n : ℕ} (hn : 0 < n)
     (τ : Fin n → ℝ≥0) (hτT : ∀ i, τ i ≤ T) (hτH : ∀ i, τ i ≤ H) (hS₀ : 0 < S_0) (hK : 0 < K)
     (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (hV : 0 < geomAsianVar τ) :
-    (geomAsianCall K T τ).value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (geomAsianCall K T τ).value (constGirsanovMeasure hW ((m - r) / σ) H)
         (fun _ _ ↦ Real.exp (-r * T)) (pathAssets S_0 m σ W)
       = geomAsianEffSpot S_0 r σ T τ *
           Phi (bsd1 (geomAsianEffSpot S_0 r σ T τ) K r (geomAsianEffVol σ T τ) T)
         - K * Real.exp (-r * T) *
           Phi (bsd2 (geomAsianEffSpot S_0 r σ T τ) K r (geomAsianEffVol σ T τ) T) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hB := isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
+  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
   have hfix : (geomAsianCall K T τ).FixedDated := by simp [geomAsianCall, Contract.FixedDated]
-  rw [value_physical_eq_riskNeutral hW hWmeas hσ.ne' H _ hfix fun p hp ↦ by
+  rw [value_physical_eq_riskNeutral hW hσ.ne' H _ hfix fun p hp ↦ by
     simp only [geomAsianCall, Contract.obsList, Payoff.obsList, obsList_obsProd,
       List.append_nil, List.map_ofFn, List.mem_ofFn] at hp
     obtain ⟨j, rfl⟩ := hp

@@ -137,7 +137,7 @@ theorem shortRate_sde (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hθ : Continu
           * r)
         (fun _ _ _ ↦ σ) H (fun _ ↦ r₀) (Rates.gaussRatePath θ κ σ r₀ B) :=
   ⟨fun t ht ↦ (h.shortRate_eq hκ ht).trans
-    (Rates.shortRate_ae_eq_gaussRatePath hB.toIsPreBrownianReal hB.measurable hBc θ κ σ r₀ t),
+    (Rates.shortRate_ae_eq_gaussRatePath hB hBc θ κ σ r₀ t),
     Rates.isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hB.measurable) hBc hθ κ σ r₀
         H⟩
 
@@ -208,7 +208,7 @@ theorem bond_eq_hullWhite (hθ : Continuous θ) {t T : ℝ≥0} (ht : t ≤ T) (
       (hB.measurable s).stronglyMeasurable) (Contracts.shortRateDiscount
         (HullWhite.integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ)) t T :=
   (h.bond_affine hκ hθ ht htH hm).trans
-    (Contracts.bondPrice_hullWhite hB.toIsPreBrownianReal hB.measurable hθ κ σ r₀ hκ ht).symm
+    (Contracts.bondPrice_hullWhite hB hθ κ σ r₀ hκ ht).symm
 
 omit h in
 /-- Constant forcing gives the Vasicek affine formula evaluated at the HJM short rate. -/

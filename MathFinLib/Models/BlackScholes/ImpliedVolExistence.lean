@@ -259,16 +259,16 @@ volatility `σ → 0⁺`, the Girsanov price of the European call tends to the p
 the discounted intrinsic value, through `price_europeanCall_constGirsanovMeasure`. -/
 theorem tendsto_marketCallPrice_sigma_zero {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r K : ℝ)
+    (hW : IsMeasurablePathPreBrownian W μ) (S_0 m r K : ℝ)
     {T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S_0) (hK : 0 < K) (hT : 0 < (T : ℝ)) :
-    Tendsto (fun σ : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    Tendsto (fun σ : ℝ ↦ (Contracts.BlackScholes.market μ hW.measurable S_0 m r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / σ) H)
         (Contracts.europeanCall K T))
       (𝓝[>] 0) (𝓝 (max (S_0 - K * Real.exp (-(r * (T : ℝ)))) 0)) := by
   refine (tendsto_bsCallFormula_sigma_zero hS₀ hK hT).congr' ?_
   filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
   exact (Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula (S_0 := S_0) (m := m) (r := r)
-    hW hWmeas hTH hS₀ hK hσ hT).symm
+    hW hTH hS₀ hK hσ hT).symm
 
 /-- **The implied volatility of the market's call price is the model's volatility.** The
 Girsanov pricing measure prices the European call at the formula value
@@ -277,16 +277,16 @@ pricing to `C` (`implied_volatility_unique`), so the price's implied volatility 
 own `σ`. -/
 theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r σ K : ℝ)
+    (hW : IsMeasurablePathPreBrownian W μ) (S_0 m r σ K : ℝ)
     {T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))
     {C : ℝ}
-    (hCprice : (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (hCprice : (Contracts.BlackScholes.market μ hW.measurable S_0 m r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / σ) H)
         (Contracts.europeanCall K T) = C) :
     impliedVol K r S_0 (T : ℝ) C = σ := by
   have hσC : bsCallFormula K r σ S_0 (T : ℝ) = C :=
     (Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula (S_0 := S_0) (m := m) (r := r)
-      hW hWmeas hTH hS₀ hK hσ hT).symm.trans hCprice
+      hW hTH hS₀ hK hσ hT).symm.trans hCprice
   exact impliedVol_eq_of_existsUnique hσ hσC fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS₀ hσ' hσ (h.trans hσC.symm)
 
@@ -296,24 +296,24 @@ The Girsanov price agrees with the formula on the bracket
 (`price_europeanCall_constGirsanovMeasure`), so the threshold theorem transfers. -/
 theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r K : ℝ)
+    (hW : IsMeasurablePathPreBrownian W μ) (S_0 m r K : ℝ)
     {T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S_0) (hK : 0 < K) (hT : 0 < (T : ℝ))
     {σ_lo σ_hi σ C : ℝ} (hσlo : 0 < σ_lo) (hloσ : σ_lo < σ) (hσhi : σ ≤ σ_hi)
-    (hC : ∀ x ∈ Icc σ_lo σ_hi, (Contracts.BlackScholes.market μ hWmeas S_0 m r x).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / x) H)
+    (hC : ∀ x ∈ Icc σ_lo σ_hi, (Contracts.BlackScholes.market μ hW.measurable S_0 m r x).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / x) H)
         (Contracts.europeanCall K T) < C ↔ x < σ) :
-    (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+    (Contracts.BlackScholes.market μ hW.measurable S_0 m r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / σ) H)
         (Contracts.europeanCall K T) = C ∧
-      Tendsto (bisectMid (fun v : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S_0 m r v).price
-          (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / v) H)
+      Tendsto (bisectMid (fun v : ℝ ↦ (Contracts.BlackScholes.market μ hW.measurable S_0 m r
+          v).price (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / v) H)
           (Contracts.europeanCall K T)) C σ_lo σ_hi) atTop (𝓝 σ) := by
-  set mp : ℝ → ℝ := fun v : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S_0 m r v).price
-      (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / v) H)
+  set mp : ℝ → ℝ := fun v : ℝ ↦ (Contracts.BlackScholes.market μ hW.measurable S_0 m r v).price
+      (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / v) H)
       (Contracts.europeanCall K T) with hmp
   have hkey : ∀ v ∈ Icc σ_lo σ_hi, mp v = bsCallFormula K r v S_0 (T : ℝ) := fun v hv ↦
     Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula (S_0 := S_0) (m := m) (r := r)
-      hW hWmeas hTH hS₀ hK (hσlo.trans_le hv.1) hT
+      hW hTH hS₀ hK (hσlo.trans_le hv.1) hT
   have hcont : ContinuousOn (fun v ↦ bsCallFormula K r v S_0 (T : ℝ)) (Icc σ_lo σ_hi) :=
     (bsCallFormula_continuousOn_sigma hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1
   exact bisect_threshold_root hloσ hσhi hC (hcont.congr hkey)

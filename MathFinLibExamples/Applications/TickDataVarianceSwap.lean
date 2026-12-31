@@ -58,7 +58,7 @@ noncomputable def day : ℝ≥0 := 1 / 252
 theorem exists_setting (η : ℝ) : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω)
     (B : ℝ≥0 → Ω → ℝ) (ε : ℕ → Ω → ℝ), IsPreBrownianReal B P ∧ IsObservationNoise ε B η P := by
   obtain ⟨Q, ε, hB, hε, -⟩ := exists_isObservationNoise
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian η
+    isMeasurablePathPreBrownian_brownian η
   exact ⟨_, _, Q, _, ε, hB, hε⟩
 
 /-- **The realised variance measures the noise.** Its mean is `σ² T + 2 n η²`, which is more than

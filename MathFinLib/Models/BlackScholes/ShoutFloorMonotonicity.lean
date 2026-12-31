@@ -109,17 +109,17 @@ rate both `r - q`, the price of the European put struck at the spot, under the m
 price of risk, is `g(τ) = e^{qτ} · P(τ)`. It combines the price of the put in that market
 (`price_europeanPut_constGirsanovMeasure`) with `shoutFloor_g_eq_bsPutFormula`. -/
 theorem shoutFloorAtmPut_eq_marketPut {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) {r q σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
+    {r q σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hT : 0 < (T : ℝ)) (hσ : 0 < σ) :
-    (Contracts.BlackScholes.market μ hWmeas 1 (r - q) (r - q) σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)
+    (Contracts.BlackScholes.market μ hW.measurable 1 (r - q) (r - q) σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW 0 H)
         (Contracts.europeanPut 1 T)
       = Real.exp (q * (T : ℝ)) * shoutFloorAtmPut r q σ (T : ℝ) := by
   have hS0 : 0 < (1 : ℝ) := one_pos
   have hK : 0 < (1 : ℝ) := one_pos
   have key := Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure
-    (S_0 := 1) (m := r - q) (r := r - q) (σ := σ) (K := 1) hW hWmeas hTH hS0 hK hσ hT
+    (S_0 := 1) (m := r - q) (r := r - q) (σ := σ) (K := 1) hW hTH hS0 hK hσ hT
   have hzero : ((r - q) - (r - q)) / σ = 0 := by rw [sub_self, zero_div]
   rw [hzero] at key
   rw [key, shoutFloor_g_eq_bsPutFormula r q σ (T : ℝ), bsPutFormula_eq_bsCallFormula 1 (r - q) σ 1

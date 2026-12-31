@@ -179,15 +179,15 @@ at the running minimum, in the Black–Scholes market without dividends and for 
 market price of that call is `bsCallFormula` (`price_europeanCall_eq_bsCallFormula`). -/
 theorem lookbackFloatingCall_ge_marketPrice
     {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
     {m r σ S : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hT : 0 < (T : ℝ))
     (hm : 0 < m) (hS : 0 < S) (hr : r ≠ 0) (hσ : 0 < σ) :
-    (Contracts.BlackScholes.market μ hWmeas S r r σ).price
-        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)
+    (Contracts.BlackScholes.market μ hW.measurable S r r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW 0 H)
         (Contracts.europeanCall m T)
       ≤ lookbackFloatingFormula 1 S m r 0 σ (T : ℝ) := by
   have key := Contracts.BlackScholes.price_europeanCall_eq_bsCallFormula
-    (S_0 := S) (m := r) (r := r) (σ := σ) (K := m) hW hWmeas hTH hS hm hσ hT
+    (S_0 := S) (m := r) (r := r) (σ := σ) (K := m) hW hTH hS hm hσ hT
   rw [sub_self, zero_div] at key
   exact key.trans_le (lookbackFloatingCall_ge_bsCallFormula hm hS hr hσ hT)
 

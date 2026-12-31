@@ -52,15 +52,16 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ R : Measure Ω} [IsProbabil
 /-- **Buying at the lowest price costs at least as much as buying at today's price**: under every
 pricing measure up to `T`, the floating-strike lookback call started at the spot `S` is worth at
 least the call struck at `S`. -/
-theorem price_europeanCall_le_price_lookback (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
-    {S a r σ : ℝ} {T : ℝ≥0} (hR : (market μ hWmeas S a r σ).IsPricingMeasure T R) (hS : 0 < S)
+theorem price_europeanCall_le_price_lookback (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
+    {S a r σ : ℝ} {T : ℝ≥0} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure T R)
+      (hS : 0 < S)
     (hr : r ≠ 0) (hσ : 0 < σ) (hT : 0 < T) :
-    (market μ hWmeas S a r σ).price R (europeanCall S T)
-      ≤ (market μ hWmeas S a r σ).price R (FloatingLookbackCall.mk T S) := by
-  rw [price_europeanCall_of_isPricingMeasure (m := a) (r := r) hW hWmeas hWcont hS hS hσ
+    (market μ hW.measurable S a r σ).price R (europeanCall S T)
+      ≤ (market μ hW.measurable S a r σ).price R (FloatingLookbackCall.mk T S) := by
+  rw [price_europeanCall_of_isPricingMeasure (m := a) (r := r) hW hWcont hS hS hσ
       (NNReal.coe_pos.2 hT) hR,
-    price_floatingLookbackCall_of_isPricingMeasure hW hWmeas hWcont hR hr hS le_rfl hσ hT le_rfl]
+    price_floatingLookbackCall_of_isPricingMeasure hW hWcont hR hr hS le_rfl hσ hT le_rfl]
   exact lookbackFloatingCall_ge_bsCallFormula hS hS hr hσ (NNReal.coe_pos.2 hT)
 
 end MathFinLib.Examples.HindsightPremium

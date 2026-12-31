@@ -152,21 +152,21 @@ private theorem exp_mul_shoutFloorAtmPut_le {r q σ T t : ℝ} (hrq : r ≤ q) (
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ Q : Measure Ω}
   [IsProbabilityMeasure μ] {S m r q σ : ℝ} {t T : ℝ≥0}
 
-private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hS : 0 < S) (hσ : 0 < σ) (ht : t < T) :
-    (market μ hWmeas S m r σ).priceAt (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) t
+private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hS : 0 < S) (hσ : 0 < σ) (ht : t < T) :
+    (market μ hW.measurable S m r σ).priceAt (constGirsanovMeasure hW ((m - r) / σ) T) t
         (spotStruckPut q t T)
-      =ᵐ[constGirsanovMeasure hW hWmeas ((m - r) / σ) T] fun ω ↦
+      =ᵐ[constGirsanovMeasure hW ((m - r) / σ) T] fun ω ↦
         shoutFloorAtmPut r q σ (T - t) *
-          (Real.exp (-q * t) * (market μ hWmeas S m r σ).asset () t ω) := by
-  let M := market μ hWmeas S m r σ
-  let G := constGirsanovMeasure hW hWmeas ((m - r) / σ) T
+          (Real.exp (-q * t) * (market μ hW.measurable S m r σ).asset () t ω) := by
+  let M := market μ hW.measurable S m r σ
+  let G := constGirsanovMeasure hW ((m - r) / σ) T
   let B := girsanovDriver W ((m - r) / σ) T
   let τ : ℝ := T - t
   have htT : (t : ℝ) < T := NNReal.coe_lt_coe.2 ht
-  have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW hWmeas _ T
+  have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW _ T
   have hB : IsFilteredPreBrownian B M.𝓕 G :=
-    isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas) _ T
+    isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural _ T
   let Z (ω : Ω) := (B T ω - B t ω) / Real.sqrt (T - t)
   have hZ : BSCallHyp G 1 1 (r - q) σ τ Z :=
     ⟨⟨one_pos, hσ, sub_pos.2 htT, scaled_increment_law hB.toIsPreBrownianReal htT⟩, one_pos⟩
@@ -197,9 +197,9 @@ private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianRe
       ring_nf
     simp only [spotStruckPut, spotStruckPutPayoff, Contract.pathPV_pay, Payoff.eval, scenarioAt,
       X, Y]
-    rw [show M.deflator T ω = _ from deflator_market μ hWmeas S m r σ T ω,
+    rw [show M.deflator T ω = _ from deflator_market μ hW.measurable S m r σ T ω,
       show M.deflated () t ω = _ from
-        Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ) () t ω, h3,
+        Market.deflated_of_numeraire_exp (isMoneyMarket μ hW.measurable S m r σ) () t ω, h3,
       show Real.exp (-q * t) * M.asset () t ω -
           Real.exp (-q * T) * (M.asset () t ω * bsTerminal 1 r σ τ (Z ω)) =
         (Real.exp (-q * t) * M.asset () t ω) * (1 - bsTerminal 1 (r - q) σ τ (Z ω)) by
@@ -218,7 +218,7 @@ private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianRe
     hc.stronglyMeasurable.comp_measurable (comap_measurable _)
   have hXm : StronglyMeasurable[M.𝓕 t] X := (M.stronglyAdapted_deflated () t).const_mul _
   have hXi : Integrable X G := by
-    have h := ((isPricingMeasure_constGirsanovMeasure hW hWmeas (S_0 := S) (m := m) (r := r)
+    have h := ((isPricingMeasure_constGirsanovMeasure hW (S_0 := S) (m := m) (r := r)
       hσ.ne' (le_refl T)).martingale ()).integrable t
     rw [min_eq_left ht.le] at h
     exact h.const_mul _
@@ -235,32 +235,32 @@ private theorem priceAt_spotStruckPut_constGirsanovMeasure (hW : IsPreBrownianRe
     (scenarioAt M.asset ω') | M.𝓕 t] ω / M.deflator t ω = _
   rw [funext hfac]
   change G[X * Y | M.𝓕 t] ω / _ = _
-  rw [h, hYE, show M.deflator t ω = _ from deflator_market μ hWmeas S m r σ t ω,
+  rw [h, hYE, show M.deflator t ω = _ from deflator_market μ hW.measurable S m r σ t ω,
     div_eq_iff (Real.exp_pos _).ne']
   simp only [X]
   rw [show M.deflated () t ω = _ from
-    Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ) () t ω]
+    Market.deflated_of_numeraire_exp (isMoneyMarket μ hW.measurable S m r σ) () t ω]
   ring
 
 /-- **What a shout pays is a market price.** At a fixed date `t ≤ T` the put struck at the spot
 `S_t = e^{−qt} A_t` and paid at `T` is priced at `S_t P(T − t)` (`shoutFloorExercise`), almost
 surely under every pricing measure up to `T`. -/
-theorem priceAt_spotStruckPut (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem priceAt_spotStruckPut (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 < S) (hσ : 0 < σ) (ht : t ≤ T)
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
-    let M := market μ hWmeas S m r σ
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :
+    let M := market μ hW.measurable S m r σ
     M.priceAt Q t (spotStruckPut q t T) =ᵐ[Q]
       fun ω ↦ (shoutFloorExercise r q σ T t).eval (scenarioAt M.asset ω) := by
   rcases ht.eq_or_lt with rfl | h
   · refine ae_of_all _ fun ω ↦ ?_
     simp [Market.priceAt, spotStruckPut, spotStruckPutPayoff, Contract.pathPV_pay, Payoff.eval,
       shoutFloorExercise, shoutFloorAtmPut_zero]
-  · exact priceAt_eq_of_constGirsanovMeasure hW hWmeas hWcont hS hσ ht hQ
+  · exact priceAt_eq_of_constGirsanovMeasure hW hWcont hS hσ ht hQ
       (by simp [spotStruckPut, Contract.FixedDated])
       (by simp [spotStruckPut, spotStruckPutPayoff, Contract.obsList, Payoff.obsList, ht])
       (by simp [spotStruckPut, Contract.dates])
       (v := fun x ↦ shoutFloorAtmPut r q σ (T - t) * (Real.exp (-q * t) * x)) (by fun_prop)
-      (priceAt_spotStruckPut_constGirsanovMeasure hW hWmeas hS hσ h)
+      (priceAt_spotStruckPut_constGirsanovMeasure hW hS hσ h)
 
 omit [IsProbabilityMeasure μ] in
 private theorem exerciseValue_shoutFloor (hWmeas : ∀ t, Measurable (W t)) (t : ℝ≥0) (ω : Ω) :
@@ -274,29 +274,29 @@ private theorem exerciseValue_shoutFloor (hWmeas : ∀ t, Measurable (W t)) (t :
 
 omit [IsProbabilityMeasure μ] in
 /-- The asset starts at `S` under every pricing measure up to `T`. -/
-private theorem deflated_zero (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
-    (market μ hWmeas S m r σ).deflated () 0 =ᵐ[Q] fun _ ↦ S := by
-  let M := market μ hWmeas S m r σ
+private theorem deflated_zero (hW : IsMeasurablePathPreBrownian W μ)
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :
+    (market μ hW.measurable S m r σ).deflated () 0 =ᵐ[Q] fun _ ↦ S := by
+  let M := market μ hW.measurable S m r σ
   have h : M.asset () 0 =ᵐ[Q] fun _ ↦ S := ae_eq_of_ae_eq_trim (hm := M.𝓕.le T)
     (hQ.ac.ae_le (ae_eq_trim_of_measurable (M.𝓕.le T)
       ((M.asset_adapted () 0).mono (M.𝓕.mono zero_le)).measurable measurable_const
-      (ae_asset_zero_eq hW hWmeas .rfl)))
+      (ae_asset_zero_eq hW .rfl)))
   filter_upwards [h] with ω hω
-  rw [Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ), hω]
+  rw [Market.deflated_of_numeraire_exp (isMoneyMarket μ hW.measurable S m r σ), hω]
   simp
 
 omit [IsProbabilityMeasure μ] in
 /-- The discounted asset at a stopping rule bounded by `T` is integrable with mean `S`. -/
-private theorem integrable_deflated_time (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
-    (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
-    Integrable (fun ω ↦ (market μ hWmeas S m r σ).deflated () (θ.time ω) ω) Q ∧
-      ∫ ω, (market μ hWmeas S m r σ).deflated () (θ.time ω) ω ∂Q = S := by
+private theorem integrable_deflated_time (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q)
+    (θ : StoppingRule (market μ hW.measurable S m r σ).𝓕 T) :
+    Integrable (fun ω ↦ (market μ hW.measurable S m r σ).deflated () (θ.time ω) ω) Q ∧
+      ∫ ω, (market μ hW.measurable S m r σ).deflated () (θ.time ω) ω ∂Q = S := by
   have hc (ω : Ω) : IsRightContinuous fun t ↦
-      (market μ hWmeas S m r σ).deflated () (min t T) ω := fun a ↦ by
-    have h : Continuous fun t ↦ (market μ hWmeas S m r σ).deflated () (min t T) ω := by
+      (market μ hW.measurable S m r σ).deflated () (min t T) ω := fun a ↦ by
+    have h : Continuous fun t ↦ (market μ hW.measurable S m r σ).deflated () (min t T) ω := by
       have := hWcont ω
       simp only [deflated_market]
       fun_prop
@@ -304,7 +304,7 @@ private theorem integrable_deflated_time (hW : IsPreBrownianReal W μ)
   obtain ⟨hi, hm⟩ := hQ.integrable_deflated_stoppingRule () hc θ
   refine ⟨hi, hm.trans ?_⟩
   have := hQ.isProb
-  rw [integral_congr_ae (deflated_zero hW hWmeas hQ)]
+  rw [integral_congr_ae (deflated_zero hW hQ)]
   simp
 
 omit [IsProbabilityMeasure μ] in
@@ -323,50 +323,51 @@ private theorem exerciseValue_shoutFloor_mem (hWmeas : ∀ t, Measurable (W t)) 
 omit [IsProbabilityMeasure μ] in
 /-- For `r ≤ q`, what shouting at a stopping rule bounded by `T` pays has a finite mean, so the
 expectations in the American price are not junk values. -/
-theorem integrable_exerciseValue_shoutFloor (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
-    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
-    (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
-    Integrable (fun ω ↦ (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T)
+theorem integrable_exerciseValue_shoutFloor (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q)
+    (θ : StoppingRule (market μ hW.measurable S m r σ).𝓕 T) :
+    Integrable (fun ω ↦ (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T)
       (θ.time ω) ω) Q := by
-  have hi := (integrable_deflated_time hW hWmeas hWcont hQ θ).1
+  have hi := (integrable_deflated_time hW hWcont hQ θ).1
   have hc : Measurable fun t : ℝ ↦ Real.exp (-q * t) * shoutFloorAtmPut r q σ (T - t) := by
     unfold shoutFloorAtmPut bsDivPutFormula bsPutFormula bsd2 bsd1
     fun_prop
   refine (hi.const_mul (shoutFloorAtmPut r q σ T)).mono' ?_ (ae_of_all _ fun ω ↦ ?_)
   · simp only [exerciseValue_shoutFloor]
     exact (hc.comp θ.measurable_time.coe_nnreal_real).aestronglyMeasurable.mul hi.1
-  · have h := exerciseValue_shoutFloor_mem (μ := μ) (m := m) hWmeas hS hσ hrq (θ.le_horizon ω) ω
+  · have h := exerciseValue_shoutFloor_mem (μ := μ) (m := m) hW.measurable hS hσ hrq
+    (θ.le_horizon ω) ω
     rw [Real.norm_of_nonneg h.1]
     exact h.2
 
 omit [IsProbabilityMeasure μ] in
 /-- For `r ≤ q`, shouting at any stopping rule bounded by `T` is worth at most `S P(T)`, the
 at-the-money put with the whole life left. -/
-theorem integral_exerciseValue_shoutFloor_le (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
-    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
-    (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
-    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) (θ.time ω) ω ∂Q ≤
-      S * shoutFloorAtmPut r q σ T := by
-  obtain ⟨hi, hm⟩ := integrable_deflated_time hW hWmeas hWcont hQ θ
-  refine (integral_mono (integrable_exerciseValue_shoutFloor hW hWmeas hWcont hS hσ hrq hQ θ)
+theorem integral_exerciseValue_shoutFloor_le (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q)
+    (θ : StoppingRule (market μ hW.measurable S m r σ).𝓕 T) :
+    ∫ ω, (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T) (θ.time ω) ω ∂Q
+      ≤ S * shoutFloorAtmPut r q σ T := by
+  obtain ⟨hi, hm⟩ := integrable_deflated_time hW hWcont hQ θ
+  refine (integral_mono (integrable_exerciseValue_shoutFloor hW hWcont hS hσ hrq hQ θ)
     (hi.const_mul (shoutFloorAtmPut r q σ T)) fun ω ↦
-      (exerciseValue_shoutFloor_mem hWmeas hS hσ hrq (θ.le_horizon ω) ω).2).trans_eq ?_
+      (exerciseValue_shoutFloor_mem hW.measurable hS hσ hrq (θ.le_horizon ω) ω).2).trans_eq ?_
   rw [integral_const_mul, hm, mul_comm]
 
 omit [IsProbabilityMeasure μ] in
 /-- Shouting at once is worth `S P(T)`, whatever the rate and the dividend yield. -/
-theorem integral_exerciseValue_shoutFloor_zero (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
-    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T)
-        ((StoppingRule.zero (market μ hWmeas S m r σ).𝓕 T).time ω) ω ∂Q =
+theorem integral_exerciseValue_shoutFloor_zero (hW : IsMeasurablePathPreBrownian W μ)
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :
+    ∫ ω, (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T)
+        ((StoppingRule.zero (market μ hW.measurable S m r σ).𝓕 T).time ω) ω ∂Q =
       S * shoutFloorAtmPut r q σ T := by
   have := hQ.isProb
-  have h : (fun ω ↦ (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T)
-      ((StoppingRule.zero (market μ hWmeas S m r σ).𝓕 T).time ω) ω) =ᵐ[Q]
+  have h : (fun ω ↦ (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T)
+      ((StoppingRule.zero (market μ hW.measurable S m r σ).𝓕 T).time ω) ω) =ᵐ[Q]
         fun _ ↦ S * shoutFloorAtmPut r q σ T := by
-    filter_upwards [deflated_zero hW hWmeas hQ] with ω hω
+    filter_upwards [deflated_zero hW hQ] with ω hω
     simp [StoppingRule.zero, StoppingRule.constant, exerciseValue_shoutFloor, hω, mul_comm]
   rw [integral_congr_ae h]
   simp
@@ -375,14 +376,14 @@ omit [IsProbabilityMeasure μ] in
 /-- **The shout floor is the at-the-money put.** For `r ≤ q`, the American price of the right to
 receive `S_θ P(T − θ)` at a stopping time `θ ≤ T` of the holder's choosing is `S P(T)`, under every
 pricing measure up to `T`. By `integral_exerciseValue_shoutFloor_zero`, `θ = 0` attains it. -/
-theorem americanPrice_shoutFloorExercise (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
-    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
-    (market μ hWmeas S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T =
+theorem americanPrice_shoutFloorExercise (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :
+    (market μ hW.measurable S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T =
       S * shoutFloorAtmPut r q σ T := by
-  have hC := integral_exerciseValue_shoutFloor_le hW hWmeas hWcont hS hσ hrq hQ
+  have hC := integral_exerciseValue_shoutFloor_le hW hWcont hS hσ hrq hQ
   exact le_antisymm (Market.americanPrice_le hC)
-    ((integral_exerciseValue_shoutFloor_zero hW hWmeas hQ).ge.trans
+    ((integral_exerciseValue_shoutFloor_zero hW hQ).ge.trans
       (Market.integral_le_americanPrice hC (.zero _ T)))
 
 end BlackScholes

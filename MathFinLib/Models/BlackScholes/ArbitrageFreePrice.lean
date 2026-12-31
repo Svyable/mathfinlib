@@ -58,18 +58,18 @@ the terminal superreplication cost and the capital of the unique terminal replic
 under that measure. Holdings are in bracket `L²`, and the replicating holding equals the delta
 almost everywhere for the bracket measure. -/
 theorem price_europeanCall_eq_superReplication_and_deltaHedge
-    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)
     {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
     (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ))
-    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :
+    {Q : Measure Ω} (hQ : (market μ hW.measurable S_0 m r σ).IsPricingMeasure T Q) :
     let θ := (m - r) / σ
-    let Q₀ := constGirsanovMeasure hW hWmeas θ H
-    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
-    let hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H
-    let hBm := measurable_girsanovDriver hWmeas θ H
+    let Q₀ := constGirsanovMeasure hW θ H
+    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ H
+    let hB := isPreBrownianReal_girsanovDriver hW θ H
+    let hBm := measurable_girsanovDriver hW.measurable θ H
     let vol := stockVol ⟨hB, hBm⟩ (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
-    let M := market μ hWmeas S_0 m r σ
+    let M := market μ hW.measurable S_0 m r σ
     let call := europeanCall K T
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
     let C := bsCallPrice K r σ S_0 T
@@ -85,13 +85,13 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
           fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ (girsanovDriver W θ H) ()) z.1 z.2) ∧
         ∀ ψ', replicates ψ' → ψ' = ψ := by
   intro θ Q₀ hB hBm vol M call claim C replicates
-  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
+  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ H
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ H
   have hdeflated (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
       M.deflated () t ω = pathAssets S_0 0 σ (girsanovDriver W θ H) () t ω := by
     simpa [M, θ, pathAssets] using
       (deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0) (m := m) (r := r)
-        hWmeas hσ.ne' (ht.trans hTH) ω)
+        hW.measurable hσ.ne' (ht.trans hTH) ω)
   have hasset (ω : Ω) : M.asset () T ω = pathAssets S_0 r σ (girsanovDriver W θ H) () T ω :=
     pathAssets_eq_girsanovDriver hσ.ne' hTH ω
   have hfix : call.FixedDated := by simp [call, europeanCall, Contract.FixedDated]
@@ -99,7 +99,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
   have hclaim : claim = fun ω ↦ call.pathPV (fun t ↦ Real.exp (-r * t))
       (scenarioAt (pathAssets S_0 r σ (girsanovDriver W θ H)) ω) := by
     funext ω
-    refine call.pathPV_congr hfix (fun t _ ↦ deflator_market μ hWmeas S_0 m r σ t ω) ?_
+    refine call.pathPV_congr hfix (fun t _ ↦ deflator_market μ hW.measurable S_0 m r σ t ω) ?_
     intro p hp
     rw [hobs, List.mem_singleton] at hp
     subst p
@@ -114,13 +114,13 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
       (by simp [hobs]) (by simp [call, europeanCall, Contract.dates])
       ).stronglyMeasurable.aestronglyMeasurable
   have hprice : M.price Q call = C :=
-    price_europeanCall_eq_bsCallPrice_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ hT hQ
+    price_europeanCall_eq_bsCallPrice_of_isPricingMeasure hW hWcont hS₀ hσ hT hQ
   have hprice₀ : M.price Q₀ call = C :=
-    price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT
+    price_europeanCall_eq_bsCallPrice hW hTH hσ.ne' hT
   have hfil : M.𝓕 T = natFiltration hBm T :=
-    congrArg (fun F ↦ F T) (natFiltration_girsanovDriver hWmeas θ H).symm
+    congrArg (fun F ↦ F T) (natFiltration_girsanovDriver hW.measurable θ H).symm
   have hdual := (Market.superReplicationPrice_eq_price ⟨hB, hBm⟩ hBc hfil
-    (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH) call hmem hmeas
+    (isPricingMeasure_constGirsanovMeasure hW hσ.ne' hTH) call hmem hmeas
     Measure.AbsolutelyContinuous.rfl (pricesGainsAtZero_self ⟨hB, hBm⟩ T)).2
   refine ⟨hprice, fun t ht ↦ ?_, ?_, ?_⟩
   · exact (pricePath_stockVol_ae_eq ⟨hB, hBm⟩ hBc T S_0 σ ht).trans
@@ -141,36 +141,36 @@ the discounted stock cover `f` is the least capital from which a square-integrab
 against the Girsanov driver dominates `f`, and it is the mean of `f` under the Girsanov measure.
 The drift `m` of the stock is arbitrary. For `σ > 0`, `boundedReplication_of_measurable` also
 gives a bounded replication from the mean. -/
-theorem isLeast_superhedge_of_bounded (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem isLeast_superhedge_of_bounded (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {S_0 m r σ : ℝ} {T : ℝ≥0} (hS₀ : 0 < S_0)
-    (hσ : σ ≠ 0) {f : Ω → ℝ} (hm : Measurable[natFiltration hWmeas T] f) (hf : MemLp f ∞ μ) :
+    (hσ : σ ≠ 0) {f : Ω → ℝ} (hm : Measurable[natFiltration hW.measurable T] f) (hf : MemLp f ∞ μ) :
     let θ := (m - r) / σ
-    let Q₀ := constGirsanovMeasure hW hWmeas θ T
-    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
-    let M := market μ hWmeas S_0 m r σ
-    let x := superReplicationPrice ⟨isPreBrownianReal_girsanovDriver hW hWmeas θ T,
-      measurable_girsanovDriver hWmeas θ T⟩ T f
+    let Q₀ := constGirsanovMeasure hW θ T
+    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ T
+    let M := market μ hW.measurable S_0 m r σ
+    let x := superReplicationPrice ⟨isPreBrownianReal_girsanovDriver hW θ T,
+      measurable_girsanovDriver hW.measurable θ T⟩ T f
     IsLeast {b : ℝ | Covered (M.intervalFiltration T) μ (M.continuousGains T) (fun ω ↦ f ω - b)} x ∧
       x = ∫ ω, f ω ∂Q₀ := by
   intro θ Q₀ M x
-  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
+  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ T
   have hB : IsMeasurablePathPreBrownian _ Q₀ :=
-    ⟨isPreBrownianReal_girsanovDriver hW hWmeas θ T, measurable_girsanovDriver hWmeas θ T⟩
+    ⟨isPreBrownianReal_girsanovDriver hW θ T, measurable_girsanovDriver hW.measurable θ T⟩
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ T
   have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  have hμ : IsEquivProbMeasure M.P Q₀ := isEquivProbMeasure_constGirsanovMeasure hW hWmeas θ T
+  have hμ : IsEquivProbMeasure M.P Q₀ := isEquivProbMeasure_constGirsanovMeasure hW θ T
   have hs (t : ℝ≥0) (ht : t ≤ T) : M.deflated () t =ᵐ[Q₀]
       pricePath hB.isFilteredPreBrownian_natural T S_0 (stockVol hB hBc T S_0 σ) t := by
     filter_upwards [pricePath_stockVol_ae_eq hB hBc T S_0 σ ht] with ω h
     rw [h]
     simpa [M, θ, pathAssets] using deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0)
-      (m := m) (r := r) hWmeas hσ ht ω
-  have h𝓕 := (natFiltration_girsanovDriver hWmeas θ T).symm
+      (m := m) (r := r) hW.measurable hσ ht ω
+  have h𝓕 := (natFiltration_girsanovDriver hW.measurable θ T).symm
   have hc := continuousOn_deflated_market (μ := μ) (S_0 := S_0) (m := m) (r := r) (σ := σ) (T := T)
-    hWmeas hWcont ()
+    hW.measurable hWcont ()
   have h := isLeast_superhedge_superReplicationPrice hμ hB hBc h𝓕 hc _ hs
     (stockVol_ne_zero hB hBc T hS₀ hσ) hm hf
-  exact ⟨h.1, h.2 Q₀ ((isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl
+  exact ⟨h.1, h.2 Q₀ ((isPricingMeasure_constGirsanovMeasure hW hσ le_rfl
     ).mem_localPricingLaws (fun _ ↦ hc) hμ)⟩
 
 end MathFinLib.Contracts.BlackScholes

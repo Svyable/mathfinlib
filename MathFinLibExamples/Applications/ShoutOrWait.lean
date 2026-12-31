@@ -55,15 +55,15 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ Q : Measure Ω} [IsProbabil
   {W : ℝ≥0 → Ω → ℝ} {S m r q σ : ℝ} {t T : ℝ≥0}
 
 /-- **The value of shouting at a fixed date** `t ≤ T` is `S e^{-qt} P(T - t)`. -/
-theorem value_shout_at_date (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) (ht : t ≤ T) :
-    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω ∂Q
+theorem value_shout_at_date (hW : IsMeasurablePathPreBrownian W μ)
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) (ht : t ≤ T) :
+    ∫ ω, (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω ∂Q
       = S * (Real.exp (-q * t) * shoutFloorAtmPut r q σ (T - t)) := by
-  set M := market μ hWmeas S m r σ with hM
+  set M := market μ hW.measurable S m r σ with hM
   have h (u : ℝ≥0) (ω : Ω) : M.exerciseValue (shoutFloorExercise r q σ T) u ω
       = Real.exp (-q * u) * shoutFloorAtmPut r q σ (T - u) * M.deflated () u ω := by
     rw [Market.exerciseValue, hM, deflator_market,
-      Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ)]
+      Market.deflated_of_numeraire_exp (isMoneyMarket μ hW.measurable S m r σ)]
     simp only [shoutFloorExercise, Payoff.eval, scenarioAt]
     ring
   -- the mean of the deflated asset is constant, and `S` is its value at the shout made at once
@@ -77,10 +77,10 @@ theorem value_shout_at_date (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measu
     have e : M.asset () 0 =ᵐ[Q] fun _ ↦ S := ae_eq_of_ae_eq_trim (hm := M.𝓕.le T)
       (hQ.ac.ae_le (ae_eq_trim_of_measurable (M.𝓕.le T)
         ((M.asset_adapted () 0).mono (M.𝓕.mono zero_le)).measurable measurable_const
-        (ae_asset_zero_eq hW hWmeas .rfl)))
+        (ae_asset_zero_eq hW .rfl)))
     have e' : M.deflated () 0 =ᵐ[Q] fun _ ↦ S := by
       filter_upwards [e] with ω hω
-      rw [hM, Market.deflated_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ), ← hM, hω]
+      rw [hM, Market.deflated_of_numeraire_exp (isMoneyMarket μ hW.measurable S m r σ), ← hM, hω]
       simp
     rw [integral_congr_ae e']
     simp
@@ -89,13 +89,13 @@ theorem value_shout_at_date (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measu
 
 /-- **Waiting loses value**: for `r ≤ q`, shouting at a fixed date `0 < t < T` is worth strictly
 less than the shout floor. -/
-theorem value_shout_lt (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem value_shout_lt (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 < S) (hσ : 0 < σ) (hrq : r ≤ q)
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) (ht0 : 0 < t) (htT : t < T) :
-    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω ∂Q
-      < (market μ hWmeas S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T := by
-  rw [value_shout_at_date hW hWmeas hQ htT.le,
-    americanPrice_shoutFloorExercise hW hWmeas hWcont hS.le hσ hrq hQ]
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) (ht0 : 0 < t) (htT : t < T) :
+    ∫ ω, (market μ hW.measurable S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω ∂Q
+      < (market μ hW.measurable S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T := by
+  rw [value_shout_at_date hW hQ htT.le,
+    americanPrice_shoutFloorExercise hW hWcont hS.le hσ hrq hQ]
   refine mul_lt_mul_of_pos_left ?_ hS
   have h0 : (0 : ℝ) < t := NNReal.coe_pos.2 ht0
   have h1 : (t : ℝ) < T := NNReal.coe_lt_coe.2 htT
@@ -112,22 +112,22 @@ theorem value_shout_lt (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable
 
 /-- **The right to shout adds nothing**: for `r ≤ q`, the shout floor is worth the price today of
 the put struck at today's price. -/
-theorem americanPrice_eq_price_put (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem americanPrice_eq_price_put (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 < S) (hσ : 0 < σ) (hrq : r ≤ q)
-    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q) :
-    (market μ hWmeas S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T
-      = (market μ hWmeas S m r σ).price Q (spotStruckPut q 0 T) := by
-  set M := market μ hWmeas S m r σ with hM
+    (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :
+    (market μ hW.measurable S m r σ).americanPrice Q (shoutFloorExercise r q σ T) T
+      = (market μ hW.measurable S m r σ).price Q (spotStruckPut q 0 T) := by
+  set M := market μ hW.measurable S m r σ with hM
   have := hQ.isProb
   have h : ∫ ω, M.deflator 0 ω * M.priceAt Q 0 (spotStruckPut q 0 T) ω ∂Q
       = ∫ ω, M.exerciseValue (shoutFloorExercise r q σ T)
           ((StoppingRule.zero M.𝓕 T).time ω) ω ∂Q := by
     refine integral_congr_ae ?_
-    filter_upwards [priceAt_spotStruckPut (q := q) hW hWmeas hWcont hS hσ zero_le hQ] with ω hω
+    filter_upwards [priceAt_spotStruckPut (q := q) hW hWcont hS hσ zero_le hQ] with ω hω
     rw [hω]
     rfl
   rw [← M.integral_deflator_mul_priceAt Q 0, h,
-    integral_exerciseValue_shoutFloor_zero hW hWmeas hQ]
-  exact americanPrice_shoutFloorExercise hW hWmeas hWcont hS.le hσ hrq hQ
+    integral_exerciseValue_shoutFloor_zero hW hQ]
+  exact americanPrice_shoutFloorExercise hW hWcont hS.le hσ hrq hQ
 
 end MathFinLib.Examples.ShoutOrWait

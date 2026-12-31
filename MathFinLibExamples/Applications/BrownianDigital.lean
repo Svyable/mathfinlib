@@ -84,7 +84,7 @@ private theorem digitalPayoff_price : (∫ ω, digitalPayoff ω ∂gaussianLimit
 stock information through expiry. -/
 theorem digital_price (R : Measure (ℝ≥0 → ℝ)) (hR : digitalMarket.IsPricingMeasure 1 R) :
     (∫ ω, digitalPayoff ω ∂R) = 1 / 2 := by
-  have htrim := Bachelier.trim_eq_of_isPricingMeasure hW measurable_brownian
+  have htrim := Bachelier.trim_eq_of_isPricingMeasure ⟨hW, measurable_brownian⟩
     continuous_brownian one_ne_zero hR
   rw [digitalPayoff_measurable.stronglyMeasurable.integral_eq_of_trim_eq htrim, digitalPayoff_price]
 

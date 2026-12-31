@@ -393,11 +393,11 @@ theorem jyForward_martingale (𝓕 : Filtration ℝ≥0 m) (I : ℝ) {Z : Ω →
   exact ((((measurable_const.mul hZ).mul hR).div hD).mul
     ((hM.div hR).div (hN.div hD))).stronglyMeasurable
 
-variable {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBm : ∀ u, Measurable (B u))
+variable {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B P)
   {t : ℝ≥0} (ht : t ≤ T) (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)))
 
-local notation "F" => Filtration.natural B (fun u ↦ Measurable.stronglyMeasurable (hBm u))
-local notation "W" => wienerIntegralLp B hB
+local notation "F" => Filtration.natural B (fun u ↦ Measurable.stronglyMeasurable (hB.measurable u))
+local notation "W" => wienerIntegralLp B hB.toIsPreBrownianReal
 
 /-- Conditioning the terminal exchange density truncates its Wiener kernel.
 The variance of the independent future cancels the remaining compensation. -/
@@ -405,7 +405,7 @@ theorem jyDensity_condExp :
     P[fun ω ↦ Real.exp (W T g ω - ⟪g, g⟫_ℝ / 2) | F t] =ᵐ[P]
       fun ω ↦ Real.exp (W t (kernelRestrict ht g) ω -
         ⟪kernelRestrict ht g, kernelRestrict ht g⟫_ℝ / 2) := by
-  have h := condExp_exp_wienerIntegralLp ⟨hB, hBm⟩ ht 0 g (-(⟪g, g⟫_ℝ / 2)) 0 (-1)
+  have h := condExp_exp_wienerIntegralLp hB ht 0 g (-(⟪g, g⟫_ℝ / 2)) 0 (-1)
   simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_add_eq_sub,
     neg_sq, one_pow, one_mul] at h
   have he : (∫ s in Set.Ioc (0 : ℝ) t, kernelRestrict ht g s ^ 2) =
@@ -424,17 +424,19 @@ theorem jyIndexTerminal_condExp (I : ℝ) {D R : ℝ≥0 → Ω → ℝ}
     (hr : Integrable (fun ω ↦ Real.exp (W T g ω - ⟪g, g⟫_ℝ / 2) * R T ω) P)
     (hd₀ : ∀ ω, 0 < D t ω) (hr₀ : ∀ ω, 0 < R t ω) :
     let Q := forwardMeasure P fun ω ↦ 1 / D T ω
-    let M := forwardMeasure P (jyRealMeasureAccount hB T g)
-    let X := jyIndexTerminal hB T g I (fun ω ↦ 1 / D T ω) (fun ω ↦ 1 / R T ω)
-    let Y := jyIndexTerminal hB t (kernelRestrict ht g) I (fun ω ↦ 1 / D t ω) (fun ω ↦ 1 / R t ω)
+    let M := forwardMeasure P (jyRealMeasureAccount hB.toIsPreBrownianReal T g)
+    let X := jyIndexTerminal hB.toIsPreBrownianReal T g I (fun ω ↦ 1 / D T ω) (fun ω ↦ 1 / R T ω)
+    let Y := jyIndexTerminal hB.toIsPreBrownianReal t (kernelRestrict ht g) I (fun ω ↦ 1 / D t ω)
+      (fun ω ↦ 1 / R t ω)
     Q[X | F t] =ᵐ[Q] fun ω ↦ Y ω * (bondPrice M F R t T ω / bondPrice P F D t T ω) := by
   intro Q M X Y
   let Z := fun ω ↦ Real.exp (W T g ω - ⟪g, g⟫_ℝ / 2)
   have hzm : Measurable Z := ((Lp.stronglyMeasurable (W T g)).measurable.sub_const _).exp
   have hzi : Integrable Z P := by
     by_contra h
-    exact one_ne_zero ((integral_jyExchangeDensity_eq_one hB T g).symm.trans (integral_undef h))
-  have he : (fun ω ↦ 1 / Z ω) = jyRealMeasureAccount hB T g := by
+    exact one_ne_zero ((integral_jyExchangeDensity_eq_one hB.toIsPreBrownianReal T g).symm.trans
+      (integral_undef h))
+  have he : (fun ω ↦ 1 / Z ω) = jyRealMeasureAccount hB.toIsPreBrownianReal T g := by
     funext ω
     rw [jyRealMeasureAccount, one_div]
     exact (Real.exp_neg _).symm.trans (by rw [neg_sub])
@@ -450,7 +452,7 @@ theorem jyIndexTerminal_condExp (I : ℝ) {D R : ℝ≥0 → Ω → ℝ}
   refine h.trans ?_
   have hac : Q ≪ P := withDensity_absolutelyContinuous _ _
   apply hac.ae_le
-  filter_upwards [jyDensity_condExp hB hBm ht g] with ω hw
+  filter_upwards [jyDensity_condExp hB ht g] with ω hw
   unfold Z
   rw [hw]
   simp only [Y, jyIndexTerminal, one_div, div_inv_eq_mul, M]
@@ -462,7 +464,7 @@ theorem jyExp_condExp (a : ℝ) :
     P[fun ω ↦ Real.exp (a + W T g ω) | F t] =ᵐ[P] fun ω ↦
       Real.exp (a + W t (kernelRestrict ht g) ω +
         (‖g‖ ^ 2 - ‖kernelRestrict ht g‖ ^ 2) / 2) := by
-  have h := condExp_exp_wienerIntegralLp ⟨hB, hBm⟩ ht 0 g a 0 (-1)
+  have h := condExp_exp_wienerIntegralLp hB ht 0 g a 0 (-1)
   simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_sq, one_pow, one_mul] at h
   have he : (∫ s in Set.Ioc (0 : ℝ) t, kernelRestrict ht g s ^ 2) =
       ∫ s in Set.Ioc (0 : ℝ) t, g s ^ 2 :=
@@ -477,7 +479,7 @@ discount is the exchange loading minus the real log-account loading. -/
 theorem jyRealBond_gaussian (r : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)))
     (a : ℝ) {R : ℝ≥0 → Ω → ℝ}
     (hr : R T =ᵐ[P] fun ω ↦ Real.exp (-a - W T r ω)) :
-    let M := forwardMeasure P (jyRealMeasureAccount hB T g)
+    let M := forwardMeasure P (jyRealMeasureAccount hB.toIsPreBrownianReal T g)
     let k := kernelRestrict ht (g - r)
     let z := kernelRestrict ht g
     bondPrice M F R t T =ᵐ[P] fun ω ↦
@@ -489,8 +491,9 @@ theorem jyRealBond_gaussian (r : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)
   have hm : Measurable Z := ((Lp.stronglyMeasurable (W T g)).measurable.sub_const _).exp
   have hi : Integrable Z P := by
     by_contra h
-    exact one_ne_zero ((integral_jyExchangeDensity_eq_one hB T g).symm.trans (integral_undef h))
-  have he : (fun ω ↦ 1 / Z ω) = jyRealMeasureAccount hB T g := by
+    exact one_ne_zero ((integral_jyExchangeDensity_eq_one hB.toIsPreBrownianReal T g).symm.trans
+      (integral_undef h))
+  have he : (fun ω ↦ 1 / Z ω) = jyRealMeasureAccount hB.toIsPreBrownianReal T g := by
     funext ω
     rw [jyRealMeasureAccount, one_div]
     exact (Real.exp_neg _).symm.trans (by rw [neg_sub])
@@ -502,13 +505,14 @@ theorem jyRealBond_gaussian (r : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)
     ring
   have hy : Integrable (Z * R T) P := by
     refine Integrable.congr ?_ hx.symm
-    have hl := integrable_one_div_exp_add_mul_wienerIntegralLp hB T (-b) (-1) (g - r)
+    have hl := integrable_one_div_exp_add_mul_wienerIntegralLp hB.toIsPreBrownianReal T (-b) (-1)
+      (g - r)
     simpa only [one_div, ← Real.exp_neg, neg_one_mul, neg_add, neg_neg] using hl
   have hw := weighted_condExp (fun _ ↦ Real.exp_pos _) hm hi hy F t
   dsimp only at hw
   rw [he] at hw
-  filter_upwards [hw, (condExp_congr_ae hx).trans (jyExp_condExp hB hBm ht (g - r) b),
-    jyDensity_condExp hB hBm ht g] with ω hw hu hz
+  filter_upwards [hw, (condExp_congr_ae hx).trans (jyExp_condExp hB ht (g - r) b),
+    jyDensity_condExp hB ht g] with ω hw hu hz
   change (P[Z * R T | F t]) ω = (P[Z | F t]) ω * (M[R T | F t]) ω at hw
   rw [hu] at hw
   unfold Z at hw
@@ -527,7 +531,7 @@ theorem jyBondRatio_gaussian (r n : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ)
     (a b : ℝ) {R D : ℝ≥0 → Ω → ℝ}
     (hr : R T =ᵐ[P] fun ω ↦ Real.exp (-a - W T r ω))
     (hn : D T =ᵐ[P] fun ω ↦ Real.exp (-b - W T n ω)) :
-    let M := forwardMeasure P (jyRealMeasureAccount hB T g)
+    let M := forwardMeasure P (jyRealMeasureAccount hB.toIsPreBrownianReal T g)
     let k := kernelRestrict ht (g - r)
     let z := kernelRestrict ht g
     let d := kernelRestrict ht (-n)
@@ -539,8 +543,8 @@ theorem jyBondRatio_gaussian (r n : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ)
     rw [map_neg]
     filter_upwards [hn, Lp.coeFn_neg (W T n)] with ω h h'
     rw [h, h', Pi.neg_apply, sub_eq_add_neg]
-  filter_upwards [jyRealBond_gaussian hB hBm ht g r a hr,
-    (condExp_congr_ae hd).trans (jyExp_condExp hB hBm ht (-n) (-b))] with ω h₁ h₂
+  filter_upwards [jyRealBond_gaussian hB ht g r a hr,
+    (condExp_congr_ae hd).trans (jyExp_condExp hB ht (-n) (-b))] with ω h₁ h₂
   rw [h₁, bondPrice, h₂, norm_neg, div_div_div_comm, ← Real.exp_sub]
   rw [div_div_eq_mul_div]
   unfold k z d
@@ -608,15 +612,15 @@ def JYChannel {C : ℝ≥0 → Ω → ℝ} (hC : IsPreBrownianReal C P) (u T : �
 
 /-- The exponential of the time integral of a short-rate path is exactly
 the Gaussian account used by the pricing theorem. -/
-theorem JYChannel.account {C : ℝ≥0 → Ω → ℝ} (hC : IsPreBrownianReal C P)
-    (hm : ∀ s, Measurable (C s)) (hc : ∀ ω, Continuous fun s ↦ C s ω)
-    {u T : ℝ≥0} {J : K(u) →ₗᵢ[ℝ] K(T)} (hj : JYChannel hB hC u T J)
+theorem JYChannel.account {C : ℝ≥0 → Ω → ℝ} (hC : IsMeasurablePathPreBrownian C P)
+    (hc : ∀ ω, Continuous fun s ↦ C s ω)
+    {u T : ℝ≥0} {J : K(u) →ₗᵢ[ℝ] K(T)} (hj : JYChannel hB hC.toIsPreBrownianReal u T J)
     (θ : ℝ → ℝ) (hθ : Continuous θ) {κ : ℝ} (hκ : 0 < κ) (σ r₀ : ℝ) :
     (fun ω ↦ Real.exp (∫ s in Set.Ioc 0 u, gaussRatePath θ κ σ r₀ C s ω ∂timeMeasure))
       =ᵐ[P] jyAccount hB T (HullWhite.integratedMean θ κ r₀ u)
         (J (σ • vasicekIntegratedKernelLp hκ u)) := by
-  filter_upwards [setIntegral_gaussRatePath_ae_eq_integratedRate hC hm hc hθ κ σ r₀ hκ u,
-    wienerIntegralLp_smul_ae hC u σ (vasicekIntegratedKernelLp hκ u),
+  filter_upwards [setIntegral_gaussRatePath_ae_eq_integratedRate hC hc hθ κ σ r₀ hκ u,
+    wienerIntegralLp_smul_ae hC.toIsPreBrownianReal u σ (vasicekIntegratedKernelLp hκ u),
     hj (σ • vasicekIntegratedKernelLp hκ u)] with ω he hs hj
   rw [he, HullWhite.integratedRate, jyAccount, ← hj, hs]
 

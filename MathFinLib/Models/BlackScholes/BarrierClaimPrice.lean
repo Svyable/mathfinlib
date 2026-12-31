@@ -402,11 +402,11 @@ theorem gbmValue_eq_girsanovDriver (W : ℝ≥0 → Ω → ℝ) (S b σ : ℝ) (
 /-- **A power of the asset as a change of measure.** On every event the integral of `S_T ^ n` is
 `𝔼[S_T ^ n] = S ^ n · e^{(nb + n(n−1)σ²/2)T}` times the probability of the event under the Girsanov
 measure of the constant `-(nσ)`. For `n = 1` this is the share measure. -/
-theorem setIntegral_gbm_pow (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+theorem setIntegral_gbm_pow (hB : IsMeasurablePathPreBrownian W Q)
     (S b σ : ℝ) (n : ℕ) (T : ℝ≥0) (A : Set Ω) :
     ∫ ω in A, gbmValue S b σ T (W T ω) ^ n ∂Q =
       S ^ n * Real.exp ((n * b + n * (n - 1) / 2 * σ ^ 2) * T) *
-        (constGirsanovMeasure hB hW (-(n * σ)) T).real A := by
+        (constGirsanovMeasure hB (-(n * σ)) T).real A := by
   have hf (ω : Ω) : gbmValue S b σ T (W T ω) ^ n =
       S ^ n * Real.exp ((n * b + n * (n - 1) / 2 * σ ^ 2) * T) *
         Real.exp (- -(n * σ) * W T ω - (-(n * σ)) ^ 2 * (T : ℝ) / 2) := by
@@ -414,23 +414,23 @@ theorem setIntegral_gbm_pow (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable
     congr 2
     ring
   have hm : Measurable fun ω ↦ Real.exp (- -(n * σ) * W T ω - (-(n * σ)) ^ 2 * (T : ℝ) / 2) :=
-    (((hW T).const_mul _).sub_const _).exp
+    (((hB.measurable T).const_mul _).sub_const _).exp
   simp only [hf]
-  rw [integral_const_mul, constGirsanovMeasure_eq_withDensity_wald hB hW, measureReal_def,
+  rw [integral_const_mul, constGirsanovMeasure_eq_withDensity_wald hB, measureReal_def,
     withDensity_apply', integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (Real.exp_pos _).le)
       hm.aestronglyMeasurable]
 
 /-- The truncated moment of the asset without a barrier. -/
-theorem setIntegral_gbm_pow_not_beyond (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+theorem setIntegral_gbm_pow_not_beyond (hB : IsMeasurablePathPreBrownian W Q)
     (c : BarrierDirection) {S K b σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (n : ℕ) {T : ℝ≥0}
     (hT : 0 < T) :
     ∫ ω in {ω | ¬ c.Beyond K (gbmValue S b σ T (W T ω))}, gbmValue S b σ T (W T ω) ^ n ∂Q =
       S ^ n * Real.exp ((n * b + n * (n - 1) / 2 * σ ^ 2) * T) *
         Phi (c.eta * bsd2 S K (b + n * σ ^ 2) σ T) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hB hW (-(n * σ)) T
-  rw [setIntegral_gbm_pow hB hW]
+  have := constGirsanovMeasure_isProbabilityMeasure hB (-(n * σ)) T
+  rw [setIntegral_gbm_pow hB]
   simp only [gbmValue_eq_girsanovDriver W S b σ n le_rfl]
-  rw [measureReal_gbm_not_beyond (isPreBrownianReal_girsanovDriver hB hW _ T) c hS hK hσ hT]
+  rw [measureReal_gbm_not_beyond (isPreBrownianReal_girsanovDriver hB _ T) c hS hK hσ hT]
 
 /-- **The truncated moment of the asset on survival.** The integral of `S_T ^ n` on the event that
 the barrier is not reached by `t` and `S_T` is strictly on the live side of `K` is
@@ -456,23 +456,23 @@ theorem setIntegral_gbm_pow_survival (hB : IsBrownianReal W Q) (hW : ∀ t, Meas
 
 omit [IsProbabilityMeasure Q] in
 /-- The digital payoff of the asset at a date is integrable. -/
-theorem integrable_digitalPayoff_gbm (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+theorem integrable_digitalPayoff_gbm (hB : IsMeasurablePathPreBrownian W Q)
     (S b σ : ℝ) (isCall : Bool) (n : ℕ) (K : ℝ) (T : ℝ≥0) :
     Integrable (fun ω ↦ digitalPayoff isCall n K (gbmValue S b σ T (W T ω))) Q := by
-  have hX := measurable_gbmValue_comp hW S b σ T
+  have hX := measurable_gbmValue_comp hB.measurable S b σ T
   rw [digitalPayoff_eq_indicator]
-  exact (integrable_pow_gbmValue hB S b σ n T).indicator
+  exact (integrable_pow_gbmValue hB.toIsPreBrownianReal S b σ n T).indicator
     (hX ((exerciseSide isCall).isClosed_beyond K).measurableSet.compl)
 
 /-- The integral of the digital payoff without a barrier. -/
-theorem integral_digitalPayoff_gbm (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+theorem integral_digitalPayoff_gbm (hB : IsMeasurablePathPreBrownian W Q)
     {S K b σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (isCall : Bool) (n : ℕ) {T : ℝ≥0}
     (hT : 0 < T) :
     ∫ ω, digitalPayoff isCall n K (gbmValue S b σ T (W T ω)) ∂Q =
       S ^ n * Real.exp ((n * b + n * (n - 1) / 2 * σ ^ 2) * T) *
         Phi ((exerciseSide isCall).eta * bsd2 S K (b + n * σ ^ 2) σ T) := by
-  have hX := measurable_gbmValue_comp hW S b σ T
-  rw [← setIntegral_gbm_pow_not_beyond hB hW _ hS hK hσ n hT, digitalPayoff_eq_indicator]
+  have hX := measurable_gbmValue_comp hB.measurable S b σ T
+  rw [← setIntegral_gbm_pow_not_beyond hB _ hS hK hσ n hT, digitalPayoff_eq_indicator]
   exact integral_indicator (hX ((exerciseSide isCall).isClosed_beyond K).measurableSet.compl)
 
 /-- The integral of the digital payoff on the event that the barrier is not reached by `t`. -/
@@ -659,10 +659,10 @@ theorem value_binaryBarrier_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
 
 omit [IsProbabilityMeasure Q] in
 /-- The payoff of a call or put on the asset at a date is integrable. -/
-theorem integrable_max_eta_mul_sub_gbm (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+theorem integrable_max_eta_mul_sub_gbm (hB : IsMeasurablePathPreBrownian W Q)
     (S b σ : ℝ) (isCall : Bool) (K : ℝ) (T : ℝ≥0) :
     Integrable (fun ω ↦ max ((exerciseSide isCall).eta * (gbmValue S b σ T (W T ω) - K)) 0) Q := by
-  have hd (n : ℕ) := integrable_digitalPayoff_gbm hB hW S b σ isCall n K T
+  have hd (n : ℕ) := integrable_digitalPayoff_gbm hB S b σ isCall n K T
   simp only [max_eta_mul_sub_zero_eq_digitalPayoff]
   exact ((hd 1).sub' ((hd 0).const_mul K)).const_mul _
 
@@ -786,12 +786,12 @@ theorem price_exDividendClaim {C : Type*} [HasCashflows Unit C] (hWmeas : ∀ t,
 /-- **A barrier claim priced under the Girsanov measure** is its value on the asset with the
 risk-neutral carry `r − q`, driven by the Girsanov driver. The horizon `U` of the measure is at or
 beyond the maturity. -/
-theorem price_exDividend_barrierClaim_constGirsanovMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hσ : σ ≠ 0) (q : ℝ) (c : BarrierClaim) {U : ℝ≥0}
+theorem price_exDividend_barrierClaim_constGirsanovMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hσ : σ ≠ 0) (q : ℝ) (c : BarrierClaim) {U : ℝ≥0}
     (hU : c.maturity ≤ U) :
-    (market μ hWmeas S m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) U)
+    (market μ hW.measurable S m r σ).price (constGirsanovMeasure hW ((m - r) / σ) U)
         (ExDividendClaim.mk q c) =
-      HasCashflows.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) U)
+      HasCashflows.value (constGirsanovMeasure hW ((m - r) / σ) U)
         (fun t _ ↦ Real.exp (-r * t))
         (pathAssets S (r - q) σ (girsanovDriver W ((m - r) / σ) U)) c := by
   rw [price_exDividendClaim]
@@ -804,123 +804,127 @@ theorem price_exDividend_barrierClaim_constGirsanovMeasure (hW : IsPreBrownianRe
 /-- **Every pricing measure gives a barrier claim the same price**, with any dividend yield `q`: the
 value on the asset with the carry `r − q`. If all paths of `W` are continuous, the present value of
 the claim is known at the horizon `U`, where the pricing measures agree. -/
-theorem price_exDividend_barrierClaim_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
-    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+theorem price_exDividend_barrierClaim_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
+    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U
+      R)
     (q : ℝ) (c : BarrierClaim) (hU : c.maturity ≤ U) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q c) =
-      HasCashflows.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) U)
+    (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q c) =
+      HasCashflows.value (constGirsanovMeasure hW ((m - r) / σ) U)
         (fun t _ ↦ Real.exp (-r * t))
         (pathAssets S (r - q) σ (girsanovDriver W ((m - r) / σ) U)) c := by
-  rw [← price_exDividend_barrierClaim_constGirsanovMeasure hW hWmeas hσ.ne' q c hU,
+  rw [← price_exDividend_barrierClaim_constGirsanovMeasure hW hσ.ne' q c hU,
     price_exDividendClaim, price_exDividendClaim]
-  have hX (t : ℝ≥0) : Measurable[natFiltration hWmeas t] (pathAssets S (m - q) σ W () t) :=
-    ((market μ hWmeas S (m - q) r σ).asset_adapted () t).measurable
-  have ht : MeasurableSet[natFiltration hWmeas U]
+  have hX (t : ℝ≥0) : Measurable[natFiltration hW.measurable t] (pathAssets S (m - q) σ W () t) :=
+    ((market μ hW.measurable S (m - q) r σ).asset_adapted () t).measurable
+  have ht : MeasurableSet[natFiltration hW.measurable U]
       {ω | scenarioAt (pathAssets S (m - q) σ W) ω ∈ c.touched} := by
     have h := measurableSet_forall_mem_of_isOpen hX
       (fun ω ↦ by have := hWcont ω; simp only [pathAssets]; fun_prop)
       (c.direction.isClosed_beyond c.barrier).isOpen_compl c.window
-    refine (natFiltration hWmeas).mono (c.window_le.trans hU) _ ?_
+    refine (natFiltration hW.measurable).mono (c.window_le.trans hU) _ ?_
     convert h.compl using 1
     ext ω
     simp [BarrierClaim.touched, scenarioAt]
-  have ha : MeasurableSet[natFiltration hWmeas U]
+  have ha : MeasurableSet[natFiltration hW.measurable U]
       {ω | scenarioAt (pathAssets S (m - q) σ W) ω ∈ c.alive} := by
     unfold BarrierClaim.alive
     split
     · exact ht
     · exact ht.compl
-  have hp : Measurable[natFiltration hWmeas U]
+  have hp : Measurable[natFiltration hW.measurable U]
       fun ω ↦ c.payoff fun i ↦ scenarioAt (pathAssets S (m - q) σ W) ω i c.maturity :=
-    c.measurable.comp (@measurable_pi_iff _ _ _ (natFiltration hWmeas U) _ _ |>.2 fun _ ↦
-      (hX c.maturity).mono ((natFiltration hWmeas).mono hU) le_rfl)
-  have hm : StronglyMeasurable[natFiltration hWmeas U] fun ω ↦
+    c.measurable.comp (@measurable_pi_iff _ _ _ (natFiltration hW.measurable U) _ _ |>.2 fun _ ↦
+      (hX c.maturity).mono ((natFiltration hW.measurable).mono hU) le_rfl)
+  have hm : StronglyMeasurable[natFiltration hW.measurable U] fun ω ↦
       HasCashflows.pathPV (fun t : ℝ≥0 ↦ Real.exp (-r * t))
         (scenarioAt (pathAssets S (m - q) σ W) ω) c := by
     simp only [BarrierClaim.pathPV_eq]
     exact ((hp.indicator ha).const_mul _).stronglyMeasurable
   exact hm.integral_eq_of_trim_eq
-    (trim_eq_of_isPricingMeasure hW hWmeas hWcont hS.ne' hσ.ne' le_rfl hR)
+    (trim_eq_of_isPricingMeasure hW hWcont hS.ne' hσ.ne' le_rfl hR)
 
 /-- **The knock-out call or put with a barrier monitored on `[0, t₁]`**, under every pricing measure
 up to a horizon `U ≥ T`, on an asset with the dividend yield `q`. All paths of `W` are continuous,
 `0 < t₁ ≤ T`, the barrier lies at or beyond the spot and the strike is any positive number. -/
-theorem price_exDividend_barrierOption_knockOut_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K H : ℝ}
-    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+theorem price_exDividend_barrierOption_knockOut_of_isPricingMeasure
+    (hW : IsMeasurablePathPreBrownian W μ) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K H : ℝ}
+    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
     (d : BarrierDirection) (q : ℝ) (hS : 0 < S) (hK : 0 < K) (hH : 0 < H) (hσ : 0 < σ)
     (hHS : d.Beyond S H) (isCall : Bool) (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R
+    (market μ hW.measurable S m r σ).price R
         (ExDividendClaim.mk q (barrierOption d .knockOut isCall K H htT)) =
       (exerciseSide isCall).eta *
         (S * Real.exp (-q * T) *
             barrierSurvival (exerciseSide isCall) d S K H (r - q + σ ^ 2) σ t₁ T -
           K * Real.exp (-r * T) *
             barrierSurvival (exerciseSide isCall) d S K H (r - q) σ t₁ T) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
-  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
-  refine (value_barrierOption_knockOut (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas
-    _ U) (measurable_girsanovDriver hWmeas _ U) d r hS hK hH hσ hHS isCall ht htT).trans ?_
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
+  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
+  refine (value_barrierOption_knockOut (isBrownianReal_girsanovDriver
+    ⟨hW.toIsPreBrownianReal, .of_forall hWcont⟩ hW.measurable
+    _ U) (measurable_girsanovDriver hW.measurable _ U) d r hS hK hH hσ hHS isCall ht htT).trans ?_
   rw [sub_sub_cancel_left]
 
 /-- **The knock-in call or put with a barrier monitored on `[0, t₁]`**, under the hypotheses of
 `price_exDividend_barrierOption_knockOut_of_isPricingMeasure`: the Black–Scholes option with the
 dividend yield `q` less the knock-out. -/
-theorem price_exDividend_barrierOption_knockIn_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K H : ℝ}
-    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+theorem price_exDividend_barrierOption_knockIn_of_isPricingMeasure
+    (hW : IsMeasurablePathPreBrownian W μ) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K H : ℝ}
+    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
     (d : BarrierDirection) (q : ℝ) (hS : 0 < S) (hK : 0 < K) (hH : 0 < H) (hσ : 0 < σ)
     (hHS : d.Beyond S H) (isCall : Bool) (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R
+    (market μ hW.measurable S m r σ).price R
         (ExDividendClaim.mk q (barrierOption d .knockIn isCall K H htT)) =
       (exerciseSide isCall).eta *
         (S * Real.exp (-q * T) * (Phi ((exerciseSide isCall).eta * bsd1 S K (r - q) σ T) -
             barrierSurvival (exerciseSide isCall) d S K H (r - q + σ ^ 2) σ t₁ T) -
           K * Real.exp (-r * T) * (Phi ((exerciseSide isCall).eta * bsd2 S K (r - q) σ T) -
             barrierSurvival (exerciseSide isCall) d S K H (r - q) σ t₁ T)) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
-  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
-  refine (value_barrierOption_knockIn (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas
-    _ U) (measurable_girsanovDriver hWmeas _ U) d r hS hK hH hσ hHS isCall ht htT).trans ?_
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
+  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
+  refine (value_barrierOption_knockIn (isBrownianReal_girsanovDriver
+    ⟨hW.toIsPreBrownianReal, .of_forall hWcont⟩ hW.measurable
+    _ U) (measurable_girsanovDriver hW.measurable _ U) d r hS hK hH hσ hHS isCall ht htT).trans ?_
   rw [sub_sub_cancel_left]
 
 /-- **The one-touch claim in the market**, one unit at `T` if the barrier `H` is reached on
 `[0, t₁]`, under every pricing measure up to a horizon `U ≥ T`, on an asset with the dividend yield
 `q`. All paths of `W` are continuous, `0 < t₁ ≤ T`, and the barrier lies at or beyond the spot. -/
-theorem price_exDividend_oneTouch_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {H : ℝ}
-    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+theorem price_exDividend_oneTouch_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {H : ℝ}
+    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
     (d : BarrierDirection) (q : ℝ) (hS : 0 < S) (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H)
     (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q
+    (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q
         (.onAsset d .knockIn H (fun _ ↦ 1) measurable_const htT : BarrierClaim)) =
       Real.exp (-r * T) * (Phi (-(d.eta * bsd2 S H (r - q) σ t₁)) +
         barrierReflection S H ((r - q - σ ^ 2 / 2) / σ ^ 2) *
           Phi (d.eta * bsd2 (H ^ 2 / S) H (r - q) σ t₁)) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
-  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
-  exact value_oneTouch (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas _ U)
-    (measurable_girsanovDriver hWmeas _ U) d r hS hH hσ hHS ht htT
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
+  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
+  exact value_oneTouch (isBrownianReal_girsanovDriver ⟨hW.toIsPreBrownianReal, .of_forall hWcont⟩
+    hW.measurable _ U) (measurable_girsanovDriver hW.measurable _ U) d r hS hH hσ hHS ht htT
 
 omit [IsProbabilityMeasure μ] in
 /-- **A spot at or beyond the barrier, in the market.** For any payoff, window and dividend yield, a
 knock-out is worth `0` under every pricing measure and a knock-in is the terminal claim. The paths
 of `W` need not be continuous. -/
-theorem price_exDividend_barrierClaim_of_beyond (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) {U : ℝ≥0} {R : Measure Ω}
-    (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R) (q : ℝ) (c : BarrierClaim)
+theorem price_exDividend_barrierClaim_of_beyond (hW : IsMeasurablePathPreBrownian W μ)
+    {U : ℝ≥0} {R : Measure Ω}
+    (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R) (q : ℝ) (c : BarrierClaim)
     (h : c.direction.Beyond c.barrier S) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q c) =
+    (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q c) =
       match c.effect with
-      | .knockIn => (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q c.toTerminalClaim)
+      | .knockIn => (market μ hW.measurable S m r σ).price R
+        (ExDividendClaim.mk q c.toTerminalClaim)
       | .knockOut => 0 := by
-  have hm : MeasurableSet[natFiltration hWmeas U] {ω | ¬ W 0 ω = 0} :=
-    (natFiltration hWmeas).mono (zero_le : (0 : ℝ≥0) ≤ U) _
-      ((stronglyAdapted_natFiltration hWmeas 0).measurable (measurableSet_singleton 0).compl)
+  have hm : MeasurableSet[natFiltration hW.measurable U] {ω | ¬ W 0 ω = 0} :=
+    (natFiltration hW.measurable).mono (zero_le : (0 : ℝ≥0) ≤ U) _
+      ((stronglyAdapted_natFiltration hW.measurable 0).measurable (measurableSet_singleton 0).compl)
   have h0 : ∀ᵐ ω ∂R, W 0 ω = 0 := by
-    rw [ae_iff, ← trim_measurableSet_eq ((natFiltration hWmeas).le U) hm]
-    exact hR.ac ((trim_measurableSet_eq ((natFiltration hWmeas).le U) hm).trans
+    rw [ae_iff, ← trim_measurableSet_eq ((natFiltration hW.measurable).le U) hm]
+    exact hR.ac ((trim_measurableSet_eq ((natFiltration hW.measurable).le U) hm).trans
       (ae_iff.1 hW.eval_zero_ae_eq_zero))
   rw [price_exDividendClaim, price_exDividendClaim]
   exact value_barrierClaim_of_beyond h0 _ _ _ c h
@@ -928,21 +932,22 @@ theorem price_exDividend_barrierClaim_of_beyond (hW : IsPreBrownianReal W μ)
 /-- **Every pricing measure gives a terminal claim the same price**, with any dividend yield `q`:
 the value on the asset with the carry `r − q`. The claim is the one knocked in by a barrier at the
 spot. All paths of `W` are continuous. -/
-theorem price_exDividend_terminalClaim_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
-    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+theorem price_exDividend_terminalClaim_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
+    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U
+      R)
     (q : ℝ) (c : TerminalClaim Unit) (hU : c.maturity ≤ U) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q c) =
-      HasCashflows.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) U)
+    (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q c) =
+      HasCashflows.value (constGirsanovMeasure hW ((m - r) / σ) U)
         (fun t _ ↦ Real.exp (-r * t))
         (pathAssets S (r - q) σ (girsanovDriver W ((m - r) / σ) U)) c := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
   let b : BarrierClaim := ⟨c, .down, .knockIn, S, 0, zero_le⟩
   have hb : b.direction.Beyond b.barrier S := le_rfl
-  refine (price_exDividend_barrierClaim_of_beyond hW hWmeas hR q b hb).symm.trans
-    ((price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q b hU).trans ?_)
+  refine (price_exDividend_barrierClaim_of_beyond hW hR q b hb).symm.trans
+    ((price_exDividend_barrierClaim_of_isPricingMeasure hW hWcont hS hσ hR q b hU).trans ?_)
   exact value_barrierClaim_of_beyond
-    (isPreBrownianReal_girsanovDriver hW hWmeas _ U).eval_zero_ae_eq_zero _ _ _ b hb
+    (isPreBrownianReal_girsanovDriver hW _ U).eval_zero_ae_eq_zero _ _ _ b hb
 
 omit [IsProbabilityMeasure μ] in
 /-- Without dividends the ex-dividend claim is the claim itself. -/

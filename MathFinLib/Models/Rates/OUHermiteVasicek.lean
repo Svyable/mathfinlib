@@ -135,17 +135,18 @@ variable {κ σ θ : ℝ} {s : ℝ≥0} {r₀ : Ω → ℝ}
 
 /-- The laws of the centred start and of the noise, and their independence, for `κ > 0` and a start
 `r₀ ~ N(θ, s²)` independent of the Brownian motion, whose coordinates are measurable. -/
-private theorem stationary_start (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Measurable (B u))
+private theorem stationary_start (hB : IsMeasurablePathPreBrownian B μ)
     (hκ : 0 < κ) (T : ℝ≥0) (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ)
     (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ) :
     HasLaw (fun ω ↦ r₀ ω - θ) (gaussianReal 0 (s ^ 2)) μ ∧
-      HasLaw (fun ω ↦ σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω)
+      HasLaw (fun ω ↦ σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω)
         (gaussianReal 0 (ouVar σ κ T).toNNReal) μ ∧
-      IndepFun (fun ω ↦ r₀ ω - θ) (fun ω ↦ σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω) μ := by
+      IndepFun (fun ω ↦ r₀ ω - θ) (fun ω ↦ σ * wienerIntegralLp B hB.toIsPreBrownianReal T
+        (ouKernelLp κ T) ω) μ := by
   refine ⟨by simpa using gaussianReal_sub_const hr₀ θ,
-    ouVar_eq_vasicekSDEVariance σ κ T ▸ vasicekNoise_hasLaw hB σ hκ T, ?_⟩
+    ouVar_eq_vasicekSDEVariance σ κ T ▸ vasicekNoise_hasLaw hB.toIsPreBrownianReal σ hκ T, ?_⟩
   obtain ⟨p, hpm, hpe⟩ :=
-    aestronglyMeasurable_wienerIntegral_processSigma ⟨hB, hBm⟩ T (ouKernelLp κ T)
+    aestronglyMeasurable_wienerIntegral_processSigma hB T (ouKernelLp κ T)
   obtain ⟨q, hqm, hqc⟩ := hpm.exists_eq_measurable_comp
   refine (hind.comp (measurable_id.sub_const θ) (hqm.measurable.const_mul σ)).congr .rfl ?_
   filter_upwards [hpe] with ω hω
@@ -159,12 +160,13 @@ private theorem centred_rate_eq (r₀ w : ℝ) (θ κ T : ℝ) :
 /-- **The stationary law of the Vasicek short rate**: if the starting rate has the law `N(θ, s²)`
 and is independent of the Brownian motion, the rate at `T` has the law `N(θ, s²)`, for `κ > 0` and
 `2κs² = σ²`. The coordinates of the motion are assumed measurable. -/
-theorem hasLaw_vasicekShortRate_stationary (hB : IsPreBrownianReal B μ)
-    (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
+theorem hasLaw_vasicekShortRate_stationary (hB : IsMeasurablePathPreBrownian B μ)
+    (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ) :
     HasLaw (fun ω ↦ vasicekSDEMean (r₀ ω) θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω) (gaussianReal θ (s ^ 2)) μ := by
-  obtain ⟨hX, hW, hXW⟩ := stationary_start (σ := σ) hB hBm hκ T hr₀ hind
+        + σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω)
+        (gaussianReal θ (s ^ 2)) μ := by
+  obtain ⟨hX, hW, hXW⟩ := stationary_start (σ := σ) hB hκ T hr₀ hind
   have := gaussianReal_add_const (hasLaw_stationary_step hκ h T.coe_nonneg hX hW hXW) θ
   rw [zero_add] at this
   convert this using 1
@@ -177,14 +179,14 @@ theorem hasLaw_vasicekShortRate_stationary (hB : IsPreBrownianReal B μ)
 on the normalised Hermite polynomial `He_n(x/s)/√n!` under `N(0, s²)`. Here `r₀ ~ N(θ, s²)` is
 independent of the Brownian motion, whose coordinates are measurable, `f` is in `L²(N(0, s²))`,
 `κ > 0`, `s ≠ 0` and `2κs² = σ²`. -/
-theorem hasSum_autocovariance_vasicekShortRate (hB : IsPreBrownianReal B μ)
-    (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
+theorem hasSum_autocovariance_vasicekShortRate (hB : IsMeasurablePathPreBrownian B μ)
+    (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     {f : ℝ → ℝ} (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     HasSum (fun n : ℕ ↦ Real.exp (-((n + 1) * κ * T)) * hermiteCoeff s f (n + 1) ^ 2)
       cov[fun ω ↦ f (r₀ ω - θ), fun ω ↦ f (vasicekSDEMean (r₀ ω) θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ] := by
-  obtain ⟨hX, hW, hXW⟩ := stationary_start (σ := σ) hB hBm hκ T hr₀ hind
+        + σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω - θ); μ] := by
+  obtain ⟨hX, hW, hXW⟩ := stationary_start (σ := σ) hB hκ T hr₀ hind
   simp only [centred_rate_eq, sq]
   exact hasSum_covariance_stationary hκ hs h T.coe_nonneg hf hf hX hW hXW
 
@@ -192,15 +194,15 @@ theorem hasSum_autocovariance_vasicekShortRate (hB : IsPreBrownianReal B μ)
 `0 ≤ Cov(f(r₀ − θ), f(r_T − θ)) ≤ e^{−κT} Var(f(r₀ − θ))`, with `r₀ ~ N(θ, s²)` independent of the
 Brownian motion, whose coordinates are measurable, `f` in `L²(N(0, s²))`, `κ > 0`, `s ≠ 0` and
 `2κs² = σ²`. -/
-theorem autocovariance_vasicekShortRate_mem_Icc (hB : IsPreBrownianReal B μ)
-    (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
+theorem autocovariance_vasicekShortRate_mem_Icc (hB : IsMeasurablePathPreBrownian B μ)
+    (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (T : ℝ≥0)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     {f : ℝ → ℝ} (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     cov[fun ω ↦ f (r₀ ω - θ), fun ω ↦ f (vasicekSDEMean (r₀ ω) θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ]
+        + σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω - θ); μ]
       ∈ Set.Icc 0 (Real.exp (-(κ * T)) * Var[fun ω ↦ f (r₀ ω - θ); μ]) := by
-  have hsum := hasSum_autocovariance_vasicekShortRate hB hBm hκ hs h T hr₀ hind hf
-  have hX := (stationary_start (σ := σ) hB hBm hκ T hr₀ hind).1
+  have hsum := hasSum_autocovariance_vasicekShortRate hB hκ hs h T hr₀ hind hf
+  have hX := (stationary_start (σ := σ) hB hκ T hr₀ hind).1
   refine ⟨hsum.nonneg fun n ↦ by positivity, ?_⟩
   have hvar := (hasSum_covariance hs hf hf).mul_left (Real.exp (-(κ * T)))
   have hfm := hf.aestronglyMeasurable.aemeasurable

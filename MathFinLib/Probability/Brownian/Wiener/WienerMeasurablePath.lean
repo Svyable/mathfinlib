@@ -14,10 +14,9 @@ public import BrownianMotion.Gaussian.BrownianMotion
 The Itô integral on the natural filtration of a driver `B` needs two facts: the
 finite-dimensional laws, `IsPreBrownianReal B μ`, and the measurability of each coordinate,
 `∀ t, Measurable (B t)`, without which the natural filtration is not defined. This file
-packages the pair as one structure. The bridge from the Wiener to the Itô integral, martingale
-representation, the quadratic variation, the simple Markov property, Brownian market
-completeness and the Heath–Jarrow–Morton model take it. Many statements elsewhere in the
-library still take the two hypotheses separately.
+packages the pair as one structure, and the library's theorems about a driver on its natural
+filtration take it as one hypothesis. A definition that needs only the filtration, such as the
+Black–Scholes market, takes the measurability alone.
 
 ## Main definitions
 
@@ -33,6 +32,8 @@ library still take the two hypotheses separately.
 * `ProbabilityTheory.IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural`: the
   bundle gives the filtered bundle on the natural filtration of the measurable paths, the
   filtered reading the Itô machinery consumes.
+* `ProbabilityTheory.isMeasurablePathPreBrownian_brownian`: the Brownian motion constructed in the
+  BrownianMotion package has the bundle.
 
 ## References
 
@@ -76,5 +77,9 @@ lemma IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural
     (h : IsMeasurablePathPreBrownian X μ) :
     IsFilteredPreBrownian X (natural X (fun t ↦ (h.measurable t).stronglyMeasurable)) μ :=
   h.toIsPreBrownianReal.isFilteredPreBrownian h.measurable
+
+/-- The constructed Brownian motion is a pre-Brownian driver with measurable paths. -/
+lemma isMeasurablePathPreBrownian_brownian : IsMeasurablePathPreBrownian brownian gaussianLimit :=
+  ⟨isBrownianReal_brownian.toIsPreBrownianReal, measurable_brownian⟩
 
 end ProbabilityTheory

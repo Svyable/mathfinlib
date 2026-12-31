@@ -50,14 +50,14 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 /-- For `T` at least the half-life `log 2 / κ` of the rate and `f` in `L²(N(0, s²))`, the covariance
 of `f(r₀ − θ)` with `f(r_T − θ)` is between `0` and half of the variance of `f(r₀ − θ)`. The start
 `r₀ ~ N(θ, s²)`, `2κs² = σ²`, is independent of the Brownian motion. -/
-theorem autocovariance_le_half_variance (hB : IsPreBrownianReal B μ)
-    (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
+theorem autocovariance_le_half_variance (hB : IsMeasurablePathPreBrownian B μ)
+    (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     (hT : Real.log 2 / κ ≤ T) {f : ℝ → ℝ} (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     cov[fun ω ↦ f (r₀ ω - θ), fun ω ↦ f (vasicekSDEMean (r₀ ω) θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ]
+        + σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω - θ); μ]
       ∈ Set.Icc 0 (Var[fun ω ↦ f (r₀ ω - θ); μ] / 2) := by
-  have hmem := autocovariance_vasicekShortRate_mem_Icc hB hBm hκ hs h T hr₀ hind hf
+  have hmem := autocovariance_vasicekShortRate_mem_Icc hB hκ hs h T hr₀ hind hf
   refine ⟨hmem.1, hmem.2.trans ?_⟩
   have hexp : Real.exp (-(κ * T)) ≤ 2⁻¹ := by
     rw [← Real.exp_log (by norm_num : (0 : ℝ) < 2⁻¹), Real.log_inv]
@@ -68,13 +68,13 @@ theorem autocovariance_le_half_variance (hB : IsPreBrownianReal B μ)
 /-- For the digital that pays one unit when the rate is more than `k` above its mean, the covariance
 of the payoff on the starting rate with the payoff on the rate at `T` is between `0` and `1/8`, for
 `T` at least the half-life `log 2 / κ` of the rate. -/
-theorem autocovariance_digital_le (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Measurable (B u))
+theorem autocovariance_digital_le (hB : IsMeasurablePathPreBrownian B μ)
     (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     (hT : Real.log 2 / κ ≤ T) (k : ℝ) :
     cov[fun ω ↦ (Set.Ioi k).indicator (fun _ ↦ (1 : ℝ)) (r₀ ω - θ),
         fun ω ↦ (Set.Ioi k).indicator (fun _ ↦ (1 : ℝ)) (vasicekSDEMean (r₀ ω) θ κ T
-          + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ]
+          + σ * wienerIntegralLp B hB.toIsPreBrownianReal T (ouKernelLp κ T) ω - θ); μ]
       ∈ Set.Icc 0 (1 / 8) := by
   have hm : Measurable ((Set.Ioi k).indicator fun _ : ℝ ↦ (1 : ℝ)) :=
     measurable_const.indicator measurableSet_Ioi
@@ -84,7 +84,7 @@ theorem autocovariance_digital_le (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Me
     MemLp.of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun x ↦ by
       rw [Real.norm_of_nonneg (hb x).1]
       exact (hb x).2)
-  have hmem := autocovariance_le_half_variance hB hBm hκ hs h hr₀ hind hT hf
+  have hmem := autocovariance_le_half_variance hB hκ hs h hr₀ hind hT hf
   have hv := variance_le_sq_of_bounded (μ := μ) (a := 0) (b := 1)
     (ae_of_all _ fun ω ↦ hb (r₀ ω - θ))
     (hm.comp_aemeasurable (hr₀.aemeasurable.sub_const θ))

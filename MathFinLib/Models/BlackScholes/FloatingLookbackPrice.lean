@@ -295,37 +295,40 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {S r σ : ℝ}
 market with physical drift `a` and rate `r`, on an asset with the dividend yield `q ≠ r`, every
 pricing measure up to a horizon `U ≥ T` gives the call the price `lookbackFloatingFormula`. All
 paths of `W` are continuous, `σ, T > 0`, and the lowest price so far is `0 < m ≤ S`. -/
-theorem price_exDividend_floatingLookbackCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a q m : ℝ}
-    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S a r σ).IsPricingMeasure U R) (hq : q ≠ r)
+theorem price_exDividend_floatingLookbackCall_of_isPricingMeasure
+    (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a q m : ℝ}
+    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure U R)
+      (hq : q ≠ r)
     (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
-    (market μ hWmeas S a r σ).price R (ExDividendClaim.mk q (FloatingLookbackCall.mk T m)) =
+    (market μ hW.measurable S a r σ).price R (ExDividendClaim.mk q (FloatingLookbackCall.mk T m)) =
       lookbackFloatingFormula 1 S m r q σ T := by
   have hS : 0 < S := hm.trans_le hmS
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((a - r) / σ) U
-  have hX (t : ℝ≥0) : Measurable[natFiltration hWmeas t] (pathAssets S (a - q) σ W () t) :=
-    ((market μ hWmeas S (a - q) r σ).asset_adapted () t).measurable
-  have hl : Measurable[natFiltration hWmeas U] fun ω ↦
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((a - r) / σ) U
+  have hX (t : ℝ≥0) : Measurable[natFiltration hW.measurable t] (pathAssets S (a - q) σ W () t) :=
+    ((market μ hW.measurable S (a - q) r σ).asset_adapted () t).measurable
+  have hl : Measurable[natFiltration hW.measurable U] fun ω ↦
       (FloatingLookbackCall.mk T m).lowest (scenarioAt (pathAssets S (a - q) σ W) ω) := by
     refine measurable_lowest _ (pathAssets_nonneg W hS.le (a - q) σ) fun x ↦ ?_
     have h := measurableSet_forall_mem_of_isOpen hX
       (fun ω ↦ by have := hWcont ω; simp only [pathAssets]; fun_prop) (isOpen_Ioi (a := (x : ℝ))) T
-    refine (natFiltration hWmeas).mono hU _ ?_
+    refine (natFiltration hW.measurable).mono hU _ ?_
     convert h.compl using 1
     ext ω
     simp
-  have hsm : StronglyMeasurable[natFiltration hWmeas U] fun ω ↦
+  have hsm : StronglyMeasurable[natFiltration hW.measurable U] fun ω ↦
       HasCashflows.pathPV (fun t : ℝ≥0 ↦ Real.exp (-r * t))
         (scenarioAt (pathAssets S (a - q) σ W) ω) (FloatingLookbackCall.mk T m) := by
     simp only [FloatingLookbackCall.pathPV_eq]
-    exact ((((hX T).mono ((natFiltration hWmeas).mono hU) le_rfl).sub hl).const_mul
+    exact ((((hX T).mono ((natFiltration hW.measurable).mono hU) le_rfl).sub hl).const_mul
       _).stronglyMeasurable
   rw [price_exDividendClaim]
   refine (hsm.integral_eq_of_trim_eq
-    (trim_eq_of_isPricingMeasure hW hWmeas hWcont hS.ne' hσ.ne' le_rfl hR)).trans ?_
+    (trim_eq_of_isPricingMeasure hW hWcont hS.ne' hσ.ne' le_rfl hR)).trans ?_
   have hv := value_floatingLookbackCall
-    (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas ((a - r) / σ) U)
-    (measurable_girsanovDriver hWmeas _ U) r (sub_ne_zero.2 hq.symm) hm hmS hσ hT
+    (isBrownianReal_girsanovDriver ⟨hW.toIsPreBrownianReal, .of_forall hWcont⟩ hW.measurable
+    ((a - r) / σ) U)
+    (measurable_girsanovDriver hW.measurable _ U) r (sub_ne_zero.2 hq.symm) hm hmS hσ hT
   rw [sub_sub_cancel] at hv
   refine (integral_congr_ae (.of_forall fun ω ↦ ?_)).trans hv
   have hp : ∀ t ≤ T, pathAssets S (a - q) σ W () t ω =
@@ -341,14 +344,15 @@ rate `r ≠ 0`, every pricing measure up to a horizon `U ≥ T` gives the call t
 `lookbackFloatingFormula`, without dividends. The physical drift `a` does not enter. All paths of
 `W` are continuous, `σ, T > 0`, and the lowest price so far is `0 < m ≤ S`, with `m = S` at
 inception. -/
-theorem price_floatingLookbackCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a m : ℝ}
-    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S a r σ).IsPricingMeasure U R) (hr : r ≠ 0)
+theorem price_floatingLookbackCall_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
+    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a m : ℝ}
+    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S a r σ).IsPricingMeasure U R)
+      (hr : r ≠ 0)
     (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
-    (market μ hWmeas S a r σ).price R (FloatingLookbackCall.mk T m) =
+    (market μ hW.measurable S a r σ).price R (FloatingLookbackCall.mk T m) =
       lookbackFloatingFormula 1 S m r 0 σ T := by
   rw [← price_exDividendClaim_zero, price_exDividend_floatingLookbackCall_of_isPricingMeasure hW
-    hWmeas hWcont hR hr.symm hm hmS hσ hT hU]
+    hWcont hR hr.symm hm hmS hσ hT hU]
 
 end Market
 

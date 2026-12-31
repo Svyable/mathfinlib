@@ -142,16 +142,16 @@ Hull–White rate has conditional mean
 almost surely, with `r_t` the short rate in its Wiener representation (`shortRate`) and
 `A_t = bondA (θ(t + ·))`, the coefficient of the time-`0` price (`bondPrice_affine`) of the forcing
 shifted to `t`, at the remaining maturity. The measure is read as the pricing measure. -/
-theorem integratedRate_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+theorem integratedRate_condExp (hB : IsMeasurablePathPreBrownian B μ)
     {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
-    μ[fun ω ↦ Real.exp (-integratedRate hB θ κ σ r₀ hκ T ω)
-        | Filtration.natural B (fun s ↦ (hBm s).stronglyMeasurable) t]
-      =ᵐ[μ] fun ω ↦ Real.exp (-integratedRate hB θ κ σ r₀ hκ t ω)
+    μ[fun ω ↦ Real.exp (-integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ T ω)
+        | Filtration.natural B (fun s ↦ (hB.measurable s).stronglyMeasurable) t]
+      =ᵐ[μ] fun ω ↦ Real.exp (-integratedRate hB.toIsPreBrownianReal θ κ σ r₀ hκ t ω)
         * (bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ (((T - t : ℝ≥0) : ℝ))
           * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-            * shortRate hB θ κ σ r₀ t ω))) := by
+            * shortRate hB.toIsPreBrownianReal θ κ σ r₀ t ω))) := by
   have hm := integratedMean_sub θ hθ κ r₀ t T hκ.ne'
-  have key := condExp_exp_neg_integratedRate hB hBm σ hκ htT
+  have key := condExp_exp_neg_integratedRate hB σ hκ htT
     (M_t := integratedMean θ κ r₀ t) (M_T := integratedMean θ κ r₀ T)
     (c := ∫ s in (t : ℝ)..T, θ s * vasicekBondB κ (T - s)) (m := deterministic θ κ r₀ t)
     (by rw [NNReal.coe_sub htT]; linear_combination -hm)

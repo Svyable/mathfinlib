@@ -54,26 +54,26 @@ continuous physical Brownian motion, spot `S_0 > 0`, drift `m`, rate `r` and vol
 the least capital from which admissible limits of trades in the discounted stock cover the
 discounted payoff of a put with strike `K > 0` and maturity `T > 0` is the Black–Scholes put
 formula. -/
-theorem isLeast_capital_put (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem isLeast_capital_put (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {S_0 K m r σ : ℝ} {T : ℝ≥0} (hS₀ : 0 < S_0)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    let M := market μ hWmeas S_0 m r σ
+    let M := market μ hW.measurable S_0 m r σ
     IsLeast {b : ℝ | Covered (M.intervalFiltration T) μ (M.continuousGains T)
       (fun ω ↦ Real.exp (-r * T) * max (K - M.asset () T ω) 0 - b)} (bsPutFormula K r σ S_0 T) := by
   intro M
-  have hm : Measurable[natFiltration hWmeas T]
+  have hm : Measurable[natFiltration hW.measurable T]
       fun ω ↦ Real.exp (-r * T) * max (K - M.asset () T ω) 0 :=
     (((M.asset_adapted () T).measurable.const_sub K).max measurable_const).const_mul _
   have hf : MemLp (fun ω ↦ Real.exp (-r * T) * max (K - M.asset () T ω) 0) ∞ μ := by
-    refine MemLp.of_bound (hm.mono ((natFiltration hWmeas).le T) le_rfl).aestronglyMeasurable
+    refine MemLp.of_bound (hm.mono ((natFiltration hW.measurable).le T) le_rfl).aestronglyMeasurable
       (Real.exp (-r * T) * K) (ae_of_all _ fun ω ↦ ?_)
     have hS : 0 < M.asset () T ω := mul_pos hS₀ (Real.exp_pos _)
     rw [Real.norm_of_nonneg (by positivity)]
     exact mul_le_mul_of_nonneg_left (max_le (by linarith) hK.le) (Real.exp_pos _).le
   obtain ⟨h, he⟩ :=
-    isLeast_superhedge_of_bounded (m := m) (r := r) hW hWmeas hWcont hS₀ hσ.ne' hm hf
-  have hprice := price_europeanPut_of_isPricingMeasure (m := m) (r := r) hW hWmeas hWcont hS₀ hK hσ
-    hT (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl)
+    isLeast_superhedge_of_bounded (m := m) (r := r) hW hWcont hS₀ hσ.ne' hm hf
+  have hprice := price_europeanPut_of_isPricingMeasure (m := m) (r := r) hW hWcont hS₀ hK hσ
+    hT (isPricingMeasure_constGirsanovMeasure hW hσ.ne' le_rfl)
   rw [← hprice, Market.price_eq_integral_cashflowPV]
   rw [he] at h
   convert h using 4 with ω

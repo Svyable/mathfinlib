@@ -60,8 +60,9 @@ of the log spot and integrated short rate.
   the model's expected spot is the quoted futures price (the slide's calibration).
 * `futures_repriced_by_forwardMeasure`: the `T`-forward-measure mean of the spot equals
   `exp(L T)` at the constant bank account `e^{ρT}`.
-* `eqOn_levelTheta_of_expectedSpot_eq`: for `a > 0`, a continuous drift `q` with
-  `𝔼[S_T] = exp(L T)` for every `T ≥ 0` equals `levelTheta L a s` on `[0, ∞)`.
+* `eqOn_levelTheta_of_expectedSpot_eq`: for `a > 0` and `L` of class `C¹`, a continuous drift
+  `q` whose log spot, started at `L 0`, has `𝔼[S_T] = exp(L T)` for every `T ≥ 0` equals
+  `levelTheta L a s` on `[0, ∞)`.
 
 ## References
 

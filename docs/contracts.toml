@@ -21,6 +21,7 @@ names = [
   "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff",
   "MathFinLib.Contracts.BlackScholes.dividendCallExercise",
+  "MathFinLib.Contracts.spotStruckPutPayoff", "MathFinLib.Contracts.BlackScholes.shoutFloorExercise",
   "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable",
   "MathFinLib.Contracts.OvernightCoupon.growthPayoff",
   "MathFinLib.Contracts.OvernightCoupon.simplePayoff",
@@ -777,10 +778,11 @@ id = "shout-option"
 name = "Shout option"
 class = "exercise"
 pays = "lock in S_τ − K at a chosen τ, receive max at T"
-status = ["X"]
-library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut"]
-have = "`shoutFloorAtmPut_eq_marketPut`"
-targets = "—"
+status = ["W", "X"]
+lean = ["MathFinLib.Contracts.spotStruckPut", "MathFinLib.Contracts.strikeResetPut"]
+library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut", "MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut", "MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise"]
+have = "`americanPrice_shoutFloorExercise`: in Black–Scholes with r ≤ q, the right to receive S_τ P(T − τ), at each fixed date the market price of the put struck at the spot, is worth S P(T), the at-the-money put. The put struck or reset at the spot of a fixed date is written as a contract."
+targets = "the shout call of this row; the shout floor for r > q; the strike reset right at a date the holder chooses"
 nodes = ["def:american-price"]
 
 [[contract]]

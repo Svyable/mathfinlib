@@ -11973,6 +11973,34 @@
       "verified_at_commit": "9a958015af1df590a2957c29839b06133c60859f",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-shout-floor-value": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "black_scholes.json",
+      "build_hash": "08811d264d3bddadf25498bc6f0bc6768070eadd1b81934c1493d6a0f5c493e8",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "990d661872461190191d68bf8d4f8888ac3d1b1e46a29de4341b7ef627b08eac",
+      "date": "2026-12-31",
+      "dependencies": "c116b4de41cd797cde59ea610a97d7d80dbf753231d4cb1fe98c4ae623327b28",
+      "elapsed_s": 3.171395111999999,
+      "id": "mf-shout-floor-value",
+      "input_hash": "8d30abcf6be683c918e4b8ab254e4a1a50a1cbaa9b960f0380369f0da9d57924",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "c6649ec8e5fc907e19bf654c3bb7fe545bbbb6aaf35774c4e13d9cd74137f722",
+      "schema": 2,
+      "snippet": "2e3cc5b1781d7e6e0a7d22f252ab18a3a59bb94fa936929a60f78820616fcbee",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "3c6785dacf02b236bf7aff22591865c8a12b42e3",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-signed-network-conditioning-unbalanced": {
       "audit": {
         "anonymous": 0,

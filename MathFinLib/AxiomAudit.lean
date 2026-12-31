@@ -12421,6 +12421,28 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mul_gaussianPDFReal_le_blackForm
 
+/-! ### The value of the shout floor (2027-01-01) -/
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.integrable_exerciseValue_shoutFloor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.integrable_exerciseValue_shoutFloor
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.integral_exerciseValue_shoutFloor_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.integral_exerciseValue_shoutFloor_le
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.integral_exerciseValue_shoutFloor_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.integral_exerciseValue_shoutFloor_zero
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise
+
 /-! ### Data, hedging and pricing joints -/
 
 /-- info: 'MathFinLib.OnePeriodVector.IsCentringMeasure' depends on axioms:

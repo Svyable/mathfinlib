@@ -2735,7 +2735,7 @@
     {
       "id": "mf-shout-floor-g-strict-mono",
       "name": "Shout-Floor Scaled ATM Put e^{q tau} P(tau) Is Strictly Increasing (Dai-Kwok-Wu Lemma 2.1(i))",
-      "description": "For r <= q and sigma > 0, the ATM Black-Scholes put with continuous dividend yield q, P(tau) = shoutFloorAtmPut r q sigma tau, scaled by e^{q*tau}, is strictly increasing in tau on (0, infinity). This is a *supporting* calculus lemma (Dai-Kwok-Wu's Lemma 2.1, case (i)) behind their Theorem 3.1(i), the shout-floor option's pricing identity R(S, tau) = S * P(tau) for r <= q; the pricing identity itself, which needs the library's optimal-stopping substrate applied to the unbounded discounted-stock martingale, is not proved by this entry.",
+      "description": "For r <= q and sigma > 0, the ATM Black-Scholes put with continuous dividend yield q, P(tau) = shoutFloorAtmPut r q sigma tau, scaled by e^{q*tau}, is strictly increasing in tau on (0, infinity). This is a *supporting* calculus lemma (Dai-Kwok-Wu's Lemma 2.1, case (i)) behind their Theorem 3.1(i), the shout-floor option's pricing identity R(S, tau) = S * P(tau) for r <= q; the pricing identity itself is proved in mf-shout-floor-value.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- Dai-Kwok-Wu (2004) Lemma 2.1(i): for `r <= q` and `sigma > 0`, the ATM Black-Scholes put\nwith dividend yield `q`, `P(tau) = shoutFloorAtmPut r q sigma tau`, scaled by `e^{q*tau}`, is\nstrictly increasing in `tau` on `(0, infinity)`. -/\ntheorem shout_floor_g_strict_mono_thm {r q σ : ℝ} (hrq : r ≤ q) (hσ : 0 < σ) :\n    StrictMonoOn (fun t ↦ Real.exp (q * t) * MathFinLib.shoutFloorAtmPut r q σ t) (Set.Ioi 0) :=\n  MathFinLib.shoutFloor_g_strictMonoOn hrq hσ\n\n/-- The trunk-grounded form: the market's own price of the ATM European put is\n`g(τ) = e^{qτ} · P(τ)`. -/\ntheorem shout_floor_g_eq_marketPut {Ω : Type} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {r q σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hT : 0 < (T : ℝ))\n    (hσ : 0 < σ) :\n    (Contracts.BlackScholes.market μ hWmeas 1 (r - q) (r - q) σ).price\n        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)\n        (Contracts.europeanPut 1 T) = Real.exp (q * (T : ℝ)) * shoutFloorAtmPut r q σ (T : ℝ) :=\n  MathFinLib.shoutFloorAtmPut_eq_marketPut hW hWmeas hTH hT hσ\n"
@@ -2745,12 +2745,33 @@
         "reference": "Dai, Kwok & Wu (2004), \"Optimal Shouting Policies of Options with Strike Reset Right,\" Mathematical Finance 14(3), 383-401, Lemma 2.1(i), p. 386",
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, MathFinLib/Models/BlackScholes/ShoutFloorMonotonicity.lean. Proves exactly Lemma 2.1(i): via the paper's own Appendix A reduction (g(tau) = e^{q*tau}*P(tau) equals the ordinary no-dividend ATM put at the shifted rate r-q, shoutFloor_g_eq_bsPutFormula), g's derivative is a direct instance of the library's existing hasDerivAt_bsPutFormula_tau -- a strictly positive first term plus a nonnegative second term when r <= q. Does NOT prove Theorem 3.1(i) (the shout-floor value R(S, tau) = S * P(tau)): that needs (a) the shout-floor value as the stoppingValue of the discounted reward on the library's Brownian model, and (b) optional stopping for the unbounded nonnegative discounted-stock martingale e^{-(r-q)t} S_t, which the library's bounded-supermartingale verification (expected_stoppedValue_le_initial, MathFinLib/Models/BlackScholes/American/Stopping/Grid/GridSampling.lean) does not cover as stated. Axioms-clean. The entry also carries the market-price form: the market's own price of the ATM European put equals the scaled shout-floor reward (price_europeanPut_constGirsanovMeasure), so the monotonicity operates at the pricing functional, not only at the closed-form level.",
+        "formalization_scope": "Full formal proof, MathFinLib/Models/BlackScholes/ShoutFloorMonotonicity.lean. Proves exactly Lemma 2.1(i): via the paper's own Appendix A reduction (g(tau) = e^{q*tau}*P(tau) equals the ordinary no-dividend ATM put at the shifted rate r-q, shoutFloor_g_eq_bsPutFormula), g's derivative is a direct instance of the library's existing hasDerivAt_bsPutFormula_tau -- a strictly positive first term plus a nonnegative second term when r <= q. Theorem 3.1 for r <= q (the shout-floor value R(S, tau) = S * P(tau)) is the separate entry mf-shout-floor-value, which uses this lemma. Axioms-clean. The entry also carries the market-price form: the market's own price of the ATM European put equals the scaled shout-floor reward (price_europeanPut_constGirsanovMeasure), so the monotonicity operates at the pricing functional, not only at the closed-form level.",
         "citations": [
           {
             "key": "DaiKwokWu2004"
           }
         ]
+      }
+    },
+    {
+      "id": "mf-shout-floor-value",
+      "name": "The Shout Floor Is the At-the-Money Put When r ≤ q",
+      "description": "In the Black–Scholes market with volatility σ > 0, rate r, dividend yield q ≥ r and initial spot S > 0, let P(τ) be the at-the-money European put per unit of spot with time τ left. At each fixed date t ≤ T the put struck at the spot S_t and paid at T has the market price S_t P(T − t), almost surely under every pricing measure up to T. The right to receive S_θ P(T − θ) at a stopping time θ ≤ T of the holder's choosing has a finite mean for every θ and the American price S P(T), the European put struck at S, and θ = 0 attains it.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.ShoutFloorValue\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem shout_floor_value_thm {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ Q : Measure Ω} [IsProbabilityMeasure μ] {S m r q σ : ℝ} {T : ℝ≥0}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 < S) (hσ : 0 < σ) (hrq : r ≤ q)\n    (hQ : (BlackScholes.market μ hWmeas S m r σ).IsPricingMeasure T Q) :\n    let M := BlackScholes.market μ hWmeas S m r σ\n    let g := BlackScholes.shoutFloorExercise r q σ T\n    (∀ t ≤ T, M.priceAt Q t (spotStruckPut q t T) =ᵐ[Q]\n        fun ω ↦ Payoff.eval (scenarioAt M.asset ω) (g t)) ∧\n      (∀ θ : StoppingRule M.𝓕 T, Integrable (fun ω ↦ M.exerciseValue g (StoppingRule.time θ ω) ω) Q) ∧\n      M.americanPrice Q g T = bsDivPutFormula S r q σ S T ∧\n      ∫ ω, M.exerciseValue g (StoppingRule.time (StoppingRule.zero M.𝓕 T) ω) ω ∂Q = M.americanPrice Q g T := by\n  have hv := BlackScholes.americanPrice_shoutFloorExercise hW hWmeas hWcont hS.le hσ hrq hQ\n  exact ⟨fun t ht ↦ BlackScholes.priceAt_spotStruckPut hW hWmeas hWcont hS hσ ht hQ,\n    BlackScholes.integrable_exerciseValue_shoutFloor hW hWmeas hWcont hS.le hσ hrq hQ,\n    hv.trans (bsDivPutFormula_diagonal_eq_shoutFloorAtmPut hS r q σ T).symm,\n    (BlackScholes.integral_exerciseValue_shoutFloor_zero hW hWmeas hQ).trans hv.symm⟩\n"
+      },
+      "metadata": {
+        "reference": "Dai, Kwok and Wu (2004), Optimal shouting policies of options with strike reset right, Mathematical Finance 14(3), 383-401, Theorem 3.1, case r <= q",
+        "citations": [
+          {
+            "key": "DaiKwokWu2004",
+            "locator": "Theorem 3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The case r <= q. The value is Market.americanPrice, the supremum over the stopping rules of the market's filtration bounded by T, for the reward S_t P(T - t). That reward is proved to be the market price of the put struck at S_t for each fixed t; the price of the put struck at S_theta for a random stopping time theta is not formalized. Paths of the Brownian motion are continuous. The traded asset reinvests its dividends and the spot is e^(-qt) times the asset. Not proved: the value for r > q, uniqueness of the optimal rule, and the value of the strike reset right at a date the holder chooses, which the contract language cannot write. Theorem 3.1 is cited from the statement already recorded in the library; the proof is the library's own. Lives in MathFinLib/Models/BlackScholes/ShoutFloorValue.lean. Axioms-clean."
       }
     },
     {

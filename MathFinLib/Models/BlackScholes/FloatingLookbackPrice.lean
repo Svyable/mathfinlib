@@ -62,19 +62,16 @@ open scoped NNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {W : ℝ≥0 → Ω → ℝ}
 
-private theorem log_div_eq_neg (x y : ℝ) : Real.log (x / y) = -Real.log (y / x) := by
-  rw [← Real.log_inv, inv_div]
-
 /-- Swapping the spot and the strike and reversing the carry turns `−d₁` into `d₂`. -/
 private theorem neg_bsd1_eq (S x b : ℝ) {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
     -bsd1 S x b σ T = bsd2 x S (-b) σ T := by
-  rw [bsd2_eq hσ hT, bsd1, log_div_eq_neg S]
+  rw [bsd2_eq hσ hT, bsd1, ← inv_div x S, Real.log_inv]
   ring
 
 /-- Swapping the spot and the strike and reversing the carry turns `−d₂` into `d₁`. -/
 private theorem neg_bsd2_eq (S x b : ℝ) {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
     -bsd2 S x b σ T = bsd1 x S (-b) σ T := by
-  rw [bsd2_eq hσ hT, bsd1, log_div_eq_neg S]
+  rw [bsd2_eq hσ hT, bsd1, ← inv_div x S, Real.log_inv]
   ring
 
 /-! ### The law of the running minimum -/
@@ -92,12 +89,13 @@ theorem measureReal_exists_gbmValue_lt (hB : IsBrownianReal W Q) (hW : ∀ t, Me
       {ω | ∃ t : ℝ≥0, t ≤ T ∧ (b - σ ^ 2 / 2) * t + σ * W t ω < -Real.log (S / x)} := by
     ext ω
     refine exists_congr fun t ↦ and_congr_right fun _ ↦ ?_
-    rw [log_div_eq_neg, neg_neg, Real.lt_log_iff_exp_lt (div_pos hx hS), lt_div_iff₀ hS,
-      mul_comm, gbmValue]
+    rw [← inv_div x S, Real.log_inv, neg_neg, Real.lt_log_iff_exp_lt (div_pos hx hS),
+      lt_div_iff₀ hS, mul_comm, gbmValue]
   rw [hset, measureReal_def, measure_exists_drift_lt hB hW hσ
     (Real.log_pos ((one_lt_div hx).2 hxS)) hT.ne', ENNReal.toReal_ofReal (add_nonneg (Phi_nonneg _)
       (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))),
-    bsd2_eq hσ hT', bsd2_eq hσ hT', log_div_eq_neg S, Real.rpow_def_of_pos (div_pos hx hS)]
+    bsd2_eq hσ hT', bsd2_eq hσ hT', ← inv_div x S, Real.log_inv,
+    Real.rpow_def_of_pos (div_pos hx hS)]
   congr 2
   · field_simp
     ring
@@ -113,8 +111,9 @@ private theorem rpow_mul_gaussianPDFReal_bsd2 {S x σ T : ℝ} (b : ℝ) (hS : 0
       Real.exp (b * T) * gaussianPDFReal 0 1 (bsd1 S x b σ T) := by
   have hsq : √T ^ 2 = T := Real.sq_sqrt hT.le
   have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
-  rw [bsd2_eq hσ hT, bsd1, log_div_eq_neg S, Real.rpow_def_of_pos (div_pos hx hS), gaussianPDFReal,
-    gaussianPDFReal, mul_left_comm, mul_left_comm (Real.exp (b * T)), ← Real.exp_add,
+  rw [bsd2_eq hσ hT, bsd1, ← inv_div x S, Real.log_inv,
+    Real.rpow_def_of_pos (div_pos hx hS), gaussianPDFReal, gaussianPDFReal, mul_left_comm,
+    mul_left_comm (Real.exp (b * T)), ← Real.exp_add,
     ← Real.exp_add]
   congr 2
   simp only [NNReal.coe_one, sub_zero, mul_one, div_pow, mul_pow, hsq]

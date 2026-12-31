@@ -42,7 +42,8 @@ the derivative gives the equation. The converse is the flow of the companion mat
 * `FiniteTranslates.translate_mem_translateSpan`: if the translates by `b ∈ [0,t]`, `t > 0`, span
   finitely many dimensions, all translates lie in that span.
 * `FiniteTranslates.exists_eq_sum_iff_solvesLinearODE`: a sum of `n` products is a differential
-  equation of order `n`.
+  equation of order `n`. The two directions are `FiniteTranslates.solvesLinearODE_of_finrank_le`
+  and `FiniteTranslates.SolvesLinearODE.exists_eq_sum`.
 * `FiniteTranslates.solvesLinearODE_one_iff`: for order one and `g 0 = 1`, the exponentials.
 * `FiniteTranslates.linearIndependent_translate_inv_one_add`,
   `FiniteTranslates.not_solvesLinearODE_inv_one_add`: the translates of `1/(1+x)` are linearly

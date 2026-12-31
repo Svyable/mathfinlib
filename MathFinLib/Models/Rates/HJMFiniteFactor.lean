@@ -38,13 +38,15 @@ not considered.
 
 * `HJMModel.hasLinearState_tfae`: a finite state, a finite rank of the random parts, a finite rank
   of the volatility and a sum of products are equivalent; `HJMModel.finrank_span_noise` is the
-  equality of the two dimensions.
+  equality of the two dimensions, and `HJMModel.hasLinearState_iff_sum_products` the product form.
 * `HJMModel.fwd_eq_of_sum_products`: the curve from the state variables `∫₀ᵗ φᵢ dB`.
 * `HJMModel.hasLinearState_iff_solvesLinearODE`: for `σ(u,T) = g(T - u)`, a state of `n` variables
   at one date `0 < t ≤ H` is a linear differential equation of order `n` for `g`.
 * `HJMModel.hasLinearState_one_iff_exp`: one variable is the exponential volatility.
+* `HJMModel.not_hasLinearState_inv_one_add`: the volatility `1/(1 + T - u)` has no finite state at a
+  date `0 < t ≤ H`.
 * `HJMModel.exists_forall_not_hasLinearState`: a model under the drift condition with volatility
-  `1/(1 + T - u)`, with no finite state at a date `0 < t ≤ H`.
+  `1/(1 + T - u)`, so the previous result applies.
 * `HJMModel.hasLinearState_one_of_maturity`: a volatility `ψ(T)` has one state variable.
 
 ## References
@@ -109,15 +111,17 @@ lemma memLp_section (T : Ici t) :
     by_cases hpt : p.1 ≤ t
     · simp only [F, indicator, mem_preimage, mem_Iic, hpt, ite_true, hp, hσ _ _ _ (hpt.trans T.2)]
     · simp only [F, indicator, mem_preimage, mem_Iic, hpt, ite_false]
+  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H (natFiltration hBm)
   have h2 : MemLp F 2 (timeMeasureT H) := by
-    rw [memLp_iff, ← eLpNorm_comp_measurePreserving hF.aestronglyMeasurable
-      (WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H (natFiltration hBm))]
-    exact h1
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBm).predictable
+    rw [← hfst.map_eq]
+    exact (memLp_map_measure_iff hF.aestronglyMeasurable hfst.aemeasurable).2 h1
+  have hcoe := WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon H
   have h3 : MemLp (fun x : ℝ ↦ F x.toNNReal) 2 (volume.restrict (Ioc (0 : ℝ) H)) := by
-    rw [memLp_iff, ← eLpNorm_comp_measurePreserving
-      (g := fun x : ℝ ↦ F x.toNNReal) (hF.comp measurable_real_toNNReal).aestronglyMeasurable
-      (WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon H)]
-    simpa only [Function.comp_def, Real.toNNReal_coe] using memLp_iff.1 h2
+    rw [← hcoe.map_eq]
+    refine (memLp_map_measure_iff (hF.comp measurable_real_toNNReal).aestronglyMeasurable
+      hcoe.aemeasurable).2 ?_
+    simpa only [Function.comp_def, Real.toNNReal_coe] using h2
   refine (h3.mono_measure (Measure.restrict_mono
     (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 ht)) le_rfl)).ae_eq ?_
   refine ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ ?_

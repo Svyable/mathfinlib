@@ -244,7 +244,6 @@ theorem noPermanentImpactManipulation_iff {f : ℝ → ℝ} {T : ℝ} (hT : 0 < 
     NoPermanentImpactManipulation f T ↔ ∃ κ : ℝ, ∀ u, f u = κ * u := by
   refine ⟨fun h ↦ ?_, ?_⟩
   · have key {v w : ℝ} (hv : 0 < v) (hw : 0 < w) : f 0 = 0 ∧ f v / v = -(f (-w) / w) := by
-      have hs : 0 < 1 / v + 1 / w := by positivity
       let m := T / (2 * (1 / v + 1 / w))
       have hm : 0 < m := by positivity
       have hmT : m / v + m / w = T / 2 := by simp only [m]; field_simp

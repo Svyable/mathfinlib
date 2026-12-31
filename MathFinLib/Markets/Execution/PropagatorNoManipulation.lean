@@ -321,7 +321,8 @@ theorem noPriceManipulation_exp {ρ : ℝ} (hρ : 0 ≤ ρ) :
 
 /-! ### The constant kernel: permanent linear impact -/
 
-/-- A kernel that never decays charges half its level times the square of the net trade. -/
+/-- At distinct trading times, a kernel that never decays charges half its level times the square
+of the net trade. -/
 theorem impactCost_const (c : ℝ) {t : Fin n → ℝ} (ht : Function.Injective t) (x : Fin n → ℝ) :
     impactCost (fun _ ↦ c) t x = c / 2 * (∑ i, x i) ^ 2 := by
   have : ∑ i, ∑ j, x i * x j * c = c * (∑ i, x i) ^ 2 := by

@@ -53,7 +53,8 @@ variable {Ω ι : Type*} {m : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 m}
   {P Q : Measure Ω} {M X Z : ℝ≥0 → Ω → ℝ} {σ : Ω → WithTop ℝ≥0} {T : ℝ≥0}
   {η : Ω → ℝ}
 
-private theorem clockAtom_pathMeasure (hσ : IsStoppingTime 𝓕 σ)
+/-- A finite atom contributes its entire Dirac mass exactly when the prefix includes its date. -/
+theorem clockAtom_pathMeasure (hσ : IsStoppingTime 𝓕 σ)
     (hσ₀ : ∀ ω, 0 < σ ω) (hη : StronglyMeasurable[hσ.measurableSpace] η)
     (hη₀ : ∀ ω, 0 ≤ η ω) {ω : Ω} {u : ℝ≥0} (hu : σ ω = u) (t : ℝ≥0) :
     (isCadlagIncreasing_clockAtom hσ hσ₀ hη hη₀).pathMeasure t ω =

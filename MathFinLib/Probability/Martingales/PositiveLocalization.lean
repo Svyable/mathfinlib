@@ -11,17 +11,19 @@ public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 
 /-!
-# Positive localization on finite horizons
+# Positive localization with deterministic bounds
 
 With trivial initial information, a localizing sequence is eventually strictly positive
-almost surely. Capping the remaining stops at a fixed positive horizon and making one null
-modification gives positive, increasing stops reaching the horizon on every path. No
-continuous-path or bounded-jump assumption is needed.
+almost surely. Capping the remaining stops by positive increasing bounds and making one null
+modification gives a positive, increasing sequence on every path. A constant bound gives
+localization on that horizon; increasing the bounds without limit exhausts the half-line.
 
 ## Main results
 
-* `ProbabilityTheory.IsLocalMartingale.exists_positive_stops_reaching_horizon`: each stopped
-  process is a true martingale.
+* `ProbabilityTheory.IsLocalMartingale.exists_positive_stops_with_bounds`: the stopped processes
+  are true martingales with positive increasing stops below the supplied bounds.
+* `ProbabilityTheory.IsLocalMartingale.exists_positive_stops_reaching_horizon`: specialization
+  to one deterministic horizon.
 
 ## Tags
 
@@ -39,16 +41,16 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMe
   {𝓕 : Filtration ℝ≥0 m} [𝓕.IsComplete P]
   {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
 
-/-- Under trivial initial information, localizing a càdlàg local martingale on a positive
-horizon can use positive bounded stops. The sequence is increasing and reaches the horizon
-eventually on every path, after a null modification. Jumps need not be bounded. -/
-theorem IsLocalMartingale.exists_positive_stops_reaching_horizon
+/-- Localize a càdlàg local martingale with positive stops capped by given increasing,
+deterministic bounds. For each date `t`, the stops eventually reach at least the smaller of
+`t` and the current cap, on every path after a single null modification. -/
+theorem IsLocalMartingale.exists_positive_stops_with_bounds
     (h : IsLocalMartingale X 𝓕 P) (ha : StronglyAdapted 𝓕 X)
-    (hc : ∀ ω, IsCadlag (X · ω)) (hT : 0 < T)
+    (hc : ∀ ω, IsCadlag (X · ω)) {b : ℕ → ℝ≥0} (hb : ∀ n, 0 < b n) (hbm : Monotone b)
     (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[𝓕 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a) :
     ∃ τ : ℕ → Ω → WithTop ℝ≥0, (∀ n, IsStoppingTime 𝓕 (τ n)) ∧
-      (∀ n ω, 0 < τ n ω ∧ τ n ω ≤ T) ∧ (∀ ω, Monotone (τ · ω)) ∧
-      (∀ ω, ∀ᶠ n in atTop, τ n ω = T) ∧
+      (∀ n ω, 0 < τ n ω ∧ τ n ω ≤ b n) ∧ (∀ ω, Monotone (τ · ω)) ∧
+      (∀ (ω : Ω) (t : ℝ≥0), ∀ᶠ n in atTop, (min t (b n) : ℝ≥0) ≤ τ n ω) ∧
       ∀ n, Martingale (stoppedProcess X (τ n)) 𝓕 P := by
   classical
   obtain ⟨σ, hσ, hM⟩ := h
@@ -88,48 +90,68 @@ theorem IsLocalMartingale.exists_positive_stops_reaching_horizon
   have hEm (t : ℝ≥0) : MeasurableSet[𝓕 t] E :=
     (Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hEc t).of_compl
   let τ (n : ℕ) (ω : Ω) : WithTop ℝ≥0 :=
-    if ω ∈ E then min (σ (N + n) ω) (T : WithTop ℝ≥0) else T
+    if ω ∈ E then min (σ (N + n) ω) (b n : WithTop ℝ≥0) else b n
   have hτ (n : ℕ) : IsStoppingTime 𝓕 (τ n) := by
     intro t
     have hset : {ω | τ n ω ≤ t} =
-        (E ∩ {ω | min (σ (N + n) ω) (T : WithTop ℝ≥0) ≤ t}) ∪
-          (Eᶜ ∩ {ω : Ω | (T : WithTop ℝ≥0) ≤ t}) := by
+        (E ∩ {ω | min (σ (N + n) ω) (b n : WithTop ℝ≥0) ≤ t}) ∪
+          (Eᶜ ∩ {ω : Ω | (b n : WithTop ℝ≥0) ≤ t}) := by
       ext ω
       by_cases hω : ω ∈ E <;> simp [τ, hω]
     rw [hset]
-    exact ((hEm t).inter (((hσ.isStoppingTime (N + n)).min_const T) t)).union
+    exact ((hEm t).inter (((hσ.isStoppingTime (N + n)).min_const (b n)) t)).union
       ((hEm t).compl.inter (MeasurableSet.const _))
-  have hposτ (n : ℕ) (ω : Ω) : 0 < τ n ω ∧ τ n ω ≤ T := by
+  have hposτ (n : ℕ) (ω : Ω) : 0 < τ n ω ∧ τ n ω ≤ b n := by
     by_cases hω : ω ∈ E
     · have hp := hω.1.trans_le (hω.2.1 (Nat.le_add_right N n))
       simp only [τ, ite_eq_left hω]
-      exact ⟨lt_min hp (WithTop.coe_lt_coe.mpr hT), min_le_right _ _⟩
+      exact ⟨lt_min hp (WithTop.coe_lt_coe.mpr (hb n)), min_le_right _ _⟩
     · simp only [τ, ite_eq_right hω]
-      exact ⟨WithTop.coe_lt_coe.mpr hT, le_rfl⟩
+      exact ⟨WithTop.coe_lt_coe.mpr (hb n), le_rfl⟩
   have hmono (ω : Ω) : Monotone (τ · ω) := by
     intro i j hij
     by_cases hω : ω ∈ E
     · simp only [τ, ite_eq_left hω]
-      exact min_le_min_right _ (hω.2.1 (Nat.add_le_add_left hij N))
+      exact min_le_min (hω.2.1 (Nat.add_le_add_left hij N)) (WithTop.coe_le_coe.2 (hbm hij))
     · simp only [τ, ite_eq_right hω]
-      exact le_rfl
-  have hreach (ω : Ω) : ∀ᶠ n in atTop, τ n ω = T := by
+      exact WithTop.coe_le_coe.2 (hbm hij)
+  have hreach (ω : Ω) (t : ℝ≥0) : ∀ᶠ n in atTop, (min t (b n) : ℝ≥0) ≤ τ n ω := by
     by_cases hω : ω ∈ E
-    · have hev := hω.2.2.eventually (Ioi_mem_nhds (WithTop.coe_lt_top T))
+    · have hev := hω.2.2.eventually (Ioi_mem_nhds (WithTop.coe_lt_top t))
       filter_upwards [(tendsto_add_atTop_nat N).eventually hev] with n hn
-      have hn' : (T : WithTop ℝ≥0) ≤ σ (N + n) ω := by
+      have hn' : (t : WithTop ℝ≥0) ≤ σ (N + n) ω := by
         simpa only [Nat.add_comm N n] using le_of_lt hn
-      simp only [τ, ite_eq_left hω, min_eq_right hn']
-    · exact .of_forall fun n ↦ ite_eq_right hω
+      simp only [τ, ite_eq_left hω, WithTop.coe_min]
+      exact min_le_min_right _ hn'
+    · exact .of_forall fun n ↦ by
+        rw [show τ n ω = b n from ite_eq_right hω]
+        exact WithTop.coe_le_coe.2 (min_le_right _ _)
   refine ⟨τ, hτ, hposτ, hmono, hreach, fun n ↦ ?_⟩
-  refine Martingale.congr (martingale_min_of_martingale (hM (N + n)).1 T)
+  refine Martingale.congr (martingale_min_of_martingale (hM (N + n)).1 (b n))
     (stronglyAdapted_stoppedProcess ha (fun ω ↦ (hc ω).isRightContinuous) (hτ n)) fun t ↦ ?_
   filter_upwards [hE] with ω hω
   have hp := hω.1.trans_le (hω.2.1 (Nat.le_add_right N n))
   change stoppedProcess (fun i ↦ {ω | ⊥ < σ (N + n) ω}.indicator (X i))
-    (σ (N + n)) (min t T) ω = _
+    (σ (N + n)) (min t (b n)) ω = _
   simp only [stoppedProcess, WithTop.coe_min, Set.indicator_of_mem (s := {ω | ⊥ < σ (N + n) ω}) hp,
     τ, ite_eq_left hω, min_assoc]
   ac_rfl
+
+/-- Under trivial initial information, localizing a càdlàg local martingale on a positive
+horizon can use positive bounded stops. The sequence is increasing and reaches the horizon
+eventually on every path, after a null modification. Jumps need not be bounded. -/
+theorem IsLocalMartingale.exists_positive_stops_reaching_horizon
+    (h : IsLocalMartingale X 𝓕 P) (ha : StronglyAdapted 𝓕 X)
+    (hc : ∀ ω, IsCadlag (X · ω)) (hT : 0 < T)
+    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[𝓕 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a) :
+    ∃ τ : ℕ → Ω → WithTop ℝ≥0, (∀ n, IsStoppingTime 𝓕 (τ n)) ∧
+      (∀ n ω, 0 < τ n ω ∧ τ n ω ≤ T) ∧ (∀ ω, Monotone (τ · ω)) ∧
+      (∀ ω, ∀ᶠ n in atTop, τ n ω = T) ∧
+      ∀ n, Martingale (stoppedProcess X (τ n)) 𝓕 P := by
+  obtain ⟨τ, hτ, hb, hm, hr, hM⟩ :=
+    h.exists_positive_stops_with_bounds ha hc (b := fun _ ↦ T)
+      (fun _ ↦ hT) monotone_const h₀
+  exact ⟨τ, hτ, hb, hm, fun ω ↦ (hr ω T).mono fun n hn ↦
+    le_antisymm (hb n ω).2 (by simpa only [min_self] using hn), hM⟩
 
 end ProbabilityTheory

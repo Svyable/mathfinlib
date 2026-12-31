@@ -30,8 +30,8 @@ only for individual priors.
 
 ## Main results
 
-* `Nondominated.noArbitrage_iff`: quasi-sure no arbitrage iff the calibrated family covers the priors.
-* `Nondominated.superhedges_iff_forall_integral_le`: the real-capital duality, including its boundary.
+* `Nondominated.noArbitrage_iff`: quasi-sure no arbitrage iff calibrated laws cover the priors.
+* `Nondominated.superhedges_iff_forall_integral_le`: real-capital duality including its boundary.
 * `Nondominated.directedOn_of_convex`: the usual convex-family hypothesis implies directedness.
 * `Nondominated.isMeasurableAnalytic_localPricingGraph`: analyticity of the local pricing graph.
 * `Nondominated.superhedges_section_iff_upperExpectation_le`: its upper expectation prices a bounded
@@ -42,9 +42,10 @@ only for individual priors.
 ## References
 
 * [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated
-  discrete-time models*](https://arxiv.org/abs/1305.6008), §§3–5.
+  discrete-time models*][BouchardNutz2015], §§3–5.
 * [H. Föllmer and A. Schied, *Stochastic Finance*][FollmerSchied], §§1.2 and 7.3.
-* [D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control*][BertsekasShreve1978], Proposition 7.50.
+* [D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control*][BertsekasShreve1978],
+  Proposition 7.50.
 
 ## Tags
 
@@ -88,11 +89,17 @@ theorem directedOn_of_convex {priors : Set (ProbabilityMeasure Ω)}
   obtain ⟨R, hR, he⟩ := convex_iff_add_mem.1 hconv
     (show (P : Measure Ω) ∈ _ from ⟨P, hP, rfl⟩)
     (show (Q : Measure Ω) ∈ _ from ⟨Q, hQ, rfl⟩) zero_le zero_le hm
+  change (R : Measure Ω) = (1 / 2 : ℝ≥0∞) • (P : Measure Ω) + (1 / 2 : ℝ≥0∞) •
+    (Q : Measure Ω) at he
   have hhalf : (1 / 2 : ℝ≥0∞) ≠ 0 := by norm_num
-  refine ⟨R, hR, ?_, ?_⟩ <;> rw [he]
-  · exact (Measure.absolutelyContinuous_smul hhalf).trans
+  refine ⟨R, hR, ?_, ?_⟩
+  · change (P : Measure Ω) ≪ (R : Measure Ω)
+    rw [he]
+    exact (Measure.absolutelyContinuous_smul hhalf).trans
       (Measure.absolutelyContinuous_of_le (Measure.le_add_right le_rfl))
-  · exact (Measure.absolutelyContinuous_smul hhalf).trans
+  · change (Q : Measure Ω) ≪ (R : Measure Ω)
+    rw [he]
+    exact (Measure.absolutelyContinuous_smul hhalf).trans
       (Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl))
 
 private def nullPortfolios (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Submodule ℝ F :=
@@ -141,23 +148,25 @@ private lemma exists_reference
     (fun R ↦ by simpa only [D, Pi.zero_apply, zero_add] using
       isClosed_hedges (R.1 : Measure Ω) Y 0 0) hdis hd
   obtain ⟨R, hR, hPR, hR₀R⟩ := hdir P hP R₀.1 R₀.2
-  have hneg {z : F} (hz : z ∈ Kᗮ) (hz₊ : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ z (Y ω)) :
+  have hneg {z : F} (hz : z ∈ Kᗮ) (hzNonneg : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ z (Y ω)) :
       z = 0 := by
     by_contra hz₀
     have hu : ‖z‖⁻¹ • z ∈ C := ⟨Submodule.smul_mem _ _ hz, by simp [norm_smul, hz₀]⟩
     apply Set.disjoint_left.mp hR₀ hu
     change ∀ᵐ ω ∂(R₀.1 : Measure Ω), 0 ≤ inner ℝ (‖z‖⁻¹ • z) (Y ω)
-    filter_upwards [hR₀R.ae_le hz₊] with ω hω
+    have hNonneg : ∀ᵐ ω ∂(R₀.1 : Measure Ω), 0 ≤ inner ℝ z (Y ω) := hR₀R.ae_le hzNonneg
+    filter_upwards [hNonneg] with ω hω
     rw [real_inner_smul_left]
     exact mul_nonneg (inv_nonneg.2 (norm_nonneg _)) hω
   have hker {θ : F} (hθ : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ θ (Y ω)) : θ ∈ K := by
     obtain ⟨u, hu, z, hz, rfl⟩ := Submodule.mem_sup.1
       ((Submodule.sup_orthogonal_of_hasOrthogonalProjection (K := K)).symm ▸
         Submodule.mem_top : θ ∈ K ⊔ Kᗮ)
-    have hz₊ : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ z (Y ω) := by
+    have hzNonneg : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ z (Y ω) := by
       filter_upwards [hθ, mem_nullPortfolios.1 hu R hR] with ω hω huω
+      change 0 ≤ inner ℝ (u + z) (Y ω) at hω
       rwa [inner_add_left, huω, zero_add] at hω
-    simpa [hneg hz hz₊] using hu
+    simpa [hneg hz hzNonneg] using hu
   refine ⟨R, hR, hPR, fun θ hθ ↦ mem_nullPortfolios.1 (hker hθ) R hR, ?_⟩
   ext θ
   rw [OnePeriodVector.mem_gainsKernel]
@@ -168,7 +177,8 @@ private lemma exists_reference
 (the usual convex family has this property by mixing two priors). The result applies to the joint
 vector of stock returns and finitely many centered option payoffs. -/
 theorem noArbitrage_iff (hY : Measurable Y)
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors) :
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦
+      (P : Measure Ω) ≪ (R : Measure Ω)) priors) :
     NoArbitrage priors Y ↔ ∀ P ∈ priors, ∃ Q ∈ pricingMeasures priors Y,
       (P : Measure Ω) ≪ (Q : Measure Ω) := by
   constructor
@@ -180,7 +190,8 @@ theorem noArbitrage_iff (hY : Measurable Y)
     obtain ⟨Q, ⟨hIQ, hfair, R, hR, hQR⟩, hPQ⟩ := h P hP
     have hQ : OnePeriodVector.IsCentringMeasure (Q : Measure Ω) Y (Q : Measure Ω) :=
       ⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩, hIQ, hfair⟩
-    exact hPQ.ae_le (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
+    exact hPQ.ae_le
+      (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
 
 private lemma exists_finite_dominator
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
@@ -227,7 +238,7 @@ private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable 
     (fun U hU hfU ↦ hx U ((hcemm U).1 hU) hfU)
   obtain ⟨θ, hθ⟩ := stronglyMeasurable_bot_iff.mp (h0 ▸ hφ 0 Nat.zero_lt_one)
   exact ⟨⟨Q', (hcemm Q').1 hQ', hfQ'⟩, θ, by
-    simpa [martingaleTransform, hS0, hS1, hθ] using hhedge⟩
+    simpa [Filter.EventuallyLE, martingaleTransform, hS0, hS1, hθ] using hhedge⟩
 
 /-- **One-period nondominated semistatic superhedging.** The same constant holdings cover the claim
 under all priors iff every calibrated pricing law integrating the claim values it at most at `x`.
@@ -240,12 +251,13 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
       ∫ ω, f ω ∂(Q : Measure Ω) ≤ x := by
   constructor
   · rintro ⟨θ, hθ⟩ Q ⟨hYQ, hfair, R, hR, hQR⟩ hfQ
-    have hi := Integrable.const_inner θ hYQ
+    have hi := Integrable.const_inner (𝕜 := ℝ) θ hYQ
     calc
       (∫ ω, f ω ∂(Q : Measure Ω)) ≤ ∫ ω, x + inner ℝ θ (Y ω) ∂(Q : Measure Ω) :=
         integral_mono_ae hfQ ((integrable_const _).add hi) (hQR.ae_le (hθ R hR))
-      _ = x := by rw [integral_add (integrable_const _) hi, integral_inner hYQ, hfair,
-        inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
+      _ = x := by
+        rw [integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hYQ, hfair,
+          inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
   · intro hx
     obtain ⟨P, hP⟩ := hne
     obtain ⟨R₀, hR₀, -, hNA₀, hK₀⟩ := exists_reference hdir hNA hP
@@ -269,23 +281,20 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
     obtain ⟨m, hm, hcoercive⟩ :=
       OnePeriodVector.exists_mul_norm_le_lintegral_neg_inner hY.aemeasurable hNU
     let B : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (x - f ω) ∂U
-    haveI := hU.isProb
+    have := hU.isProb
     have hB : B ≠ ∞ := ((integrable_const x).sub hfU).lintegral_lt_top.ne
     have hbound {θ : F} (hθ : θ ∈ (Kᗮ : Set F) ∩ D R₀) : ‖θ‖ ≤ (B / m).toReal := by
       have hθU : θ ∈ (OnePeriodVector.gainsKernel U Y)ᗮ := by rw [hKU]; exact hθ.1
+      have hhedge : ∀ᵐ ω ∂U, f ω ≤ x + inner ℝ θ (Y ω) := hU.ac.ae_le hθ.2
       have h : m * ENNReal.ofReal ‖θ‖ ≤ B := (hcoercive θ hθU).trans
-        (lintegral_mono_ae ((hU.ac.ae_le hθ.2).mono fun ω hω ↦ by
-          change f ω ≤ x + inner ℝ θ (Y ω) at hω
-          exact ENNReal.ofReal_le_ofReal (by linarith)))
+        (lintegral_mono_ae (hhedge.mono fun _ hω ↦ ENNReal.ofReal_le_ofReal (by linarith)))
       rw [← ENNReal.ofReal_le_iff_le_toReal (ENNReal.div_ne_top hB hm)]
       exact (ENNReal.le_div_iff_mul_le (.inl hm) (.inr hB)).2 (by rwa [mul_comm])
     let C : Set F := ((Kᗮ : Set F) ∩ Metric.closedBall 0 (B / m).toReal) ∩ D R₀
     have hC : IsCompact C := ((isCompact_closedBall 0 _).inter_left
       (Submodule.isClosed_of_finiteDimensional _)).inter_right (isClosed_hedges _ _ _ _)
-    obtain ⟨θ, -, hAll⟩ := hC.inter_iInter_nonempty (fun R : priors ↦ D R.1)
-      (fun R ↦ isClosed_hedges _ _ _ _) (fun s ↦ ?_)
-    · exact ⟨θ, fun R hR ↦ mem_iInter.1 hAll ⟨R, hR⟩⟩
-    · obtain ⟨R, hR, h₀, hdom⟩ := exists_finite_dominator hdir hR₀ s
+    have hfinite (s : Finset priors) : (C ∩ ⋂ R ∈ s, D R.1).Nonempty := by
+      obtain ⟨R, hR, h₀, hdom⟩ := exists_finite_dominator hdir hR₀ s
       obtain ⟨V, hV, hRV, hNV, -⟩ := exists_reference hdir hNA hR
       obtain ⟨a, ha⟩ := (hsolve V hV hNV).2
       obtain ⟨u, hu, z, hz, he⟩ := Submodule.mem_sup.1
@@ -297,6 +306,9 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
       have hz₀ : z ∈ D R₀ := (h₀.trans hRV).ae_le hzV
       exact ⟨z, ⟨⟨⟨hz, mem_closedBall_zero_iff.2 (hbound ⟨hz, hz₀⟩)⟩, hz₀⟩,
         mem_iInter₂.2 fun P hP ↦ ((hdom P hP).trans hRV).ae_le hzV⟩⟩
+    obtain ⟨θ, -, hAll⟩ := hC.inter_iInter_nonempty (fun R : priors ↦ D R.1)
+      (fun R ↦ isClosed_hedges (R.1 : Measure Ω) Y f x) hfinite
+    exact ⟨θ, fun R hR ↦ mem_iInter.1 hAll ⟨R, hR⟩⟩
 
 end FiniteDimensional
 
@@ -339,12 +351,13 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
     measurableSet_lt hY.eNorm.lintegral_probabilityMeasure measurable_const
   have hfair : MeasurableSet {p : X × ProbabilityMeasure Ω |
       ∫ ω, Y (p.1, ω) ∂(p.2 : Measure Ω) = 0} :=
-    measurableSet_eq_fun hY.stronglyMeasurable.integral_probabilityMeasure.measurable measurable_const
+    measurableSet_eq_fun
+      hY.stronglyMeasurable.integral_probabilityMeasure.measurable measurable_const
   have hm : Measurable (Prod.fst : A → X × ProbabilityMeasure Ω) := measurable_fst
   have h := ((hint.inter hfair).preimage hm).isMeasurableAnalytic
   convert (h.inter (hprior.inter hac.isMeasurableAnalytic)).setOf_exists using 1
   ext ⟨a, Q⟩
-  simp only [localPricingGraph, pricingMeasures, mem_setOf_eq, mem_inter_iff, mem_preimage]
+  simp only [localPricingGraph, pricingMeasures, mem_ofPred_eq, mem_inter_iff, mem_preimage]
   constructor
   · rintro ⟨hI, h0, R, hR, hQR⟩
     exact ⟨R, ⟨hI.2, h0⟩, hR, hQR⟩

@@ -61,7 +61,7 @@ theorem integral_cube_sub_cube_of_martingale {Ω : Type*} {mΩ : MeasurableSpace
       discrete_cubing_identity 1 (fun j ↦ X (k + j) ω)
   have hsum₁ := integral_add (hlinear.const_mul 3) (hVar.const_mul 3)
   have hsum₂ := integral_add ((hlinear.const_mul 3).add (hVar.const_mul 3)) hCube
-  simp only [Pi.add_apply, Pi.pow_apply] at hsum₁ hsum₂
+  simp only [Pi.add_apply, Pi.pow_apply] at hsum₁ hsum₂ hmean
   simp_rw [hstep]
   rw [hsum₂, hsum₁, integral_const_mul, integral_const_mul, hmean, mul_zero, zero_add]
 

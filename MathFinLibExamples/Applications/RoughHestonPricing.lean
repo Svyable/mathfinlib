@@ -10,7 +10,7 @@ public import MathFinLib
 /-!
 # The fair forward strike in a rough Heston market
 
-A desk takes a nonnegative fractional Heston solution under a candidate pricing law. Its stock
+A desk takes a fractional Heston solution with nonnegative variance under a candidate pricing law. Its stock
 pays no dividends, and its bank account accrues at a constant rate. If the integrated variance
 satisfies Novikov's condition, the law prices this market: the discounted stock is a true
 martingale. A contract delivering one share against cash at maturity is then worth zero exactly
@@ -31,14 +31,13 @@ open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 
-/-- **A rough Heston desk's fair forward strike.** For a genuine fractional parameter and positive
-volatility of variance, the stated Novikov test certifies the candidate pricing measure and the
-unique zero-value delivery strike `S₀ exp(r T)`. The asset and constant-rate bank account are
-those of the existing contract market. -/
+/-- **A rough Heston desk's fair forward strike.** For a given state satisfying the stated
+Novikov condition, the unique zero-value delivery strike is `S₀ exp(r T)`. The asset and
+constant-rate bank account are those of the existing contract market. -/
 theorem forward_at_cost_of_carry {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {M : Market Unit Ω} {B : Fin 2 → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B M.𝓕 Q} {T : ℝ≥0} {H x₀ v₀ : ℝ} {p : Parameters}
-    {Z : ℝ≥0 → Ω → Fin 2 → ℝ} (_hH : 0 < H ∧ H < 1 / 2) (_hξ : 0 < p.xi)
+    {Z : ℝ≥0 → Ω → Fin 2 → ℝ}
     (hZ : IsRoughHestonState H p hB T x₀ v₀ Z) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hρ : |p.rho| ≤ 1) (hn : ∀ᵐ ω ∂Q, ∀ t ≤ T, 0 ≤ Z t ω 1)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
@@ -48,19 +47,7 @@ theorem forward_at_cost_of_carry {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Me
     M.IsPricingMeasure T Q ∧
       (M.price Q (.pay T (.sub (.obs () T) (.const F))) = 0 ↔
         F = Real.exp (x₀ + p.r * (T : ℝ))) := by
-  have hmart := hZ.martingale_normalizedRoughStock_of_novikov hBc hρ hn hNov
-  have hmarket : M.IsPricingMeasure T Q := by
-    refine .of_isEquivProbMeasure hQ fun i ↦ ?_
-    cases i
-    refine (hmart.smul (Real.exp x₀)).congr
-      (fun t ↦ (M.stronglyAdapted_deflated () (min t T)).mono (M.𝓕.mono (min_le_left _ _)))
-      fun t ↦ ?_
-    filter_upwards [hS _ (min_le_right t T)] with ω he
-    change Real.exp x₀ * normalizedRoughStock p x₀ Z (min t T) ω = M.deflated () (min t T) ω
-    rw [Market.deflated, hN.numeraire_eq, he, normalizedRoughStock, ← Real.exp_add,
-      ← Real.exp_sub, hq, sub_zero]
-    congr 1
-    ring
+  have hmarket := hZ.isPricingMeasure_of_novikov hBc hρ hn hNov hQ hq hN hS
   have hN₀ (ω : Ω) : M.numeraire 0 ω = 1 := by simp [hN.numeraire_eq]
   have hS₀ : ∀ᵐ ω ∂Q, M.asset () 0 ω = Real.exp x₀ := by
     filter_upwards [hS 0 zero_le, IsVolterraSolution.zero_ae hBc hZ] with ω he hs

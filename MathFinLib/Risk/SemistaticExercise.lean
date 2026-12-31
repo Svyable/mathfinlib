@@ -6,14 +6,20 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Risk.SemistaticSuperhedging
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Process.Stopping
 
 /-!
-# Finite-state semistatic exercise
+# Semistatic exercise and the exercise-time filtration
 
 On the product of the state space and dates `1, …, T`, the stock and the static quotes ignore
 exercise. At date `n` the extra observation is the exercise date truncated at `n + 1`.
 The exercise reward is settled at `T`, so the hedge may continue trading after notice.
+
+The strategy and polar-set reductions apply to arbitrary measurable state spaces. The
+calibrated duality below is finite-state: it needs full support on the state-date pairs and an
+equivalent calibrated pricing law. Quasi-sure coverage on the product alone does not establish
+such a duality for nondominated priors.
 
 ## Main definitions
 
@@ -39,8 +45,8 @@ The exercise reward is settled at `T`, so the hedge may continue trading after n
 
 * [A. Aksamit, S. Deng, J. Obłój and X. Tan, *Robust pricing–hedging duality for American options
   in discrete time financial markets*][AksamitDengOblojTan2019], §1.2 and Theorem 1.3
-  (<https://arxiv.org/abs/1604.05517>). Here the state space is finite, the hedge is pathwise,
-  and the dual uses equivalent laws on all state/date pairs.
+  (<https://arxiv.org/abs/1604.05517>). The strategy and polar-set reductions have a general
+  state space; only the duality here uses equivalent laws on a finite state/date product.
 
 ## Tags
 

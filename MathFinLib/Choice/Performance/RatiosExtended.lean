@@ -37,7 +37,7 @@ period set rather than combining summary moments.
 * **Gain-to-pain ratio** `(∑ r⁺) / (∑ r⁻)`, total gains over total losses
   (Schwager). Written with Mathlib's positive/negative parts `r⁺ = max r 0`,
   `r⁻ = max (-r) 0`, so `posPart_sub_negPart` supplies the decomposition
-  `∑ r⁺ − ∑ r⁻ = ∑ r` that turns "ratio ≥ 1" into "the period was profitable".
+  `∑ r⁺ − ∑ r⁻ = ∑ r` that turns "ratio ≥ 1" into "the total return was nonnegative".
 * **Upside-capture ratio** `(∑_{up} p) / (∑_{up} b)`, signed portfolio returns over
   benchmark gains on the up-market periods (Morningstar).
 
@@ -174,7 +174,7 @@ lemma gainToPain_nonneg (s : Finset ι) (r : ι → ℝ) : 0 ≤ gainToPain s r 
   div_nonneg (Finset.sum_nonneg fun _ _ ↦ posPart_nonneg _)
     (Finset.sum_nonneg fun _ _ ↦ negPart_nonneg _)
 
-/-- **Gain-to-pain exceeds one exactly on a profitable period set**: since
+/-- **Gain-to-pain is at least one exactly when total return is nonnegative**: since
 `r⁺ - r⁻ = r` summand-wise, `∑ r⁺ ≥ ∑ r⁻` says precisely `∑ r ≥ 0`. Here the
 positive-pain hypothesis is load-bearing — it is what makes the quotient
 comparable to `1`. -/

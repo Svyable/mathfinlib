@@ -63,17 +63,17 @@ theorem mmMatrixValueCoeff_fin_one_eq {d : ℝ} (hd : 0 < d)
     {G : Matrix (Fin 1) (Fin 1) ℝ} (hG : G.IsHermitian) (T t : ℝ) :
     mmMatrixValueCoeff (fun _ ↦ d) hG T t 0 0 = riccatiCoeff (G 0 0) T t / (2 * d) := by
   let U : Matrix (Fin 1) (Fin 1) ℝ := hG.eigenvectorUnitary
+  have hUmul : U * star U = 1 := Unitary.mul_star_self_of_mem hG.eigenvectorUnitary.prop
   have hU : U 0 0 * (star U) 0 0 = 1 := by
     simpa only [fin_one_mul_apply, Matrix.one_apply_eq] using
-      congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0)
-        (Unitary.coe_mul_star_self hG.eigenvectorUnitary)
+      congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) hUmul
   have hdiag (v : Fin 1 → ℝ) : (U * diagonal v * star U) 0 0 = v 0 := by
     simp only [fin_one_mul_apply, Matrix.diagonal_apply_eq]
     rw [show U 0 0 * v 0 * (star U) 0 0 = v 0 * (U 0 0 * (star U) 0 0) by ring, hU, mul_one]
   have hG00 : G 0 0 = hG.eigenvalues 0 := by
     have h := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) hG.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply, RCLike.ofReal_real_eq_id, id_comp] at h
-    exact h.trans (hdiag _)
+    rw [Unitary.conjStarAlgAut_apply, Unitary.coe_star, RCLike.ofReal_real_eq_id] at h
+    exact h.trans (hdiag (id ∘ hG.eigenvalues))
   have ha : matrixRiccatiCoeff hG T t 0 0 = riccatiCoeff (G 0 0) T t := by
     rw [matrixRiccatiCoeff_eq, hG00]
     exact hdiag _
@@ -93,7 +93,7 @@ theorem mmSkew_fin_one {d : ℝ} (hd : 0 < d)
       -(riccatiCoeff (G 0 0) T t / d) * q - B t := by
   dsimp only
   rw [mmSkew_linear, mmMatrixValueCoeff_fin_one_eq hd]
-  field_simp [hd.ne'] <;> ring
+  field_simp [hd.ne']
 
 private theorem quadratic_inventoryDifference_div (a b c q z : ℝ) (hz : z ≠ 0) (bid : Bool) :
     let x := if bid then q + z else q - z
@@ -107,28 +107,28 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market (Fin 1) Ω} {T : �
   {Q : Measure Ω} {C₀ : Matrix (Fin 1) (Fin 1) ℝ}
 
 /-- The variance of the deflated price gain is the constant covariance rate times the horizon. -/
-theorem variance_deflated_gain_fin_one (hΣ : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
+theorem variance_deflated_gain_fin_one (hCov : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
     (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) :
     Var[fun ω ↦ M.deflated 0 T ω - M.deflated 0 0 ω; Q] = C₀ 0 0 * (T : ℝ) := by
   letI := hQ.isProb
-  have h0 : 0 ≤ C₀ 0 0 := (hΣ.posSemidef hT).diag_nonneg
+  have h0 : 0 ≤ C₀ 0 0 := (hCov.posSemidef hT).diag_nonneg
   have hg : HasLaw (fun ω ↦ M.deflated 0 T ω - M.deflated 0 0 ω)
       (gaussianReal 0 (C₀ 0 0 * (T : ℝ)).toNNReal) Q := by
     simpa only [Fin.sum_univ_one, Matrix.mulVec, dotProduct, one_mul, mul_one] using
-      hΣ.hasLaw_gain hQ (fun _ ↦ 1)
-  rw [hg.variance_eq, variance_id_gaussianReal, Real.coe_toNNReal _ (by positivity)]
+      hCov.hasLaw_gain hQ (fun _ ↦ 1)
+  rw [hg.variance_eq, variance_id_gaussianReal, Real.coe_toNNReal _ (mul_nonneg h0 T.2)]
 
 /-- Projecting the matrix market-making Riccati to its sole entry gives `A' = 2d A² − γ C₀[0,0]/2`.
 The covariance rate supplies the nonnegative `C₀[0,0]`, so the Hermitian scale is constructed here
 rather than assumed. -/
-theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hΣ : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
+theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hCov : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
     (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) {d γ : ℝ} (hd : 0 < d) (hγ : 0 ≤ γ) (t : ℝ) :
     let g : Fin 1 → ℝ := fun _ ↦ Real.sqrt (γ * d * C₀ 0 0)
     let A := fun s ↦ mmMatrixValueCoeff (fun _ ↦ d) (isHermitian_diagonal g) (T : ℝ) s 0 0
     HasDerivAt A (2 * d * A t ^ 2 - γ * C₀ 0 0 / 2) t := by
   intro g A
   letI := hQ.isProb
-  have h0 : 0 ≤ C₀ 0 0 := (hΣ.posSemidef hT).diag_nonneg
+  have h0 : 0 ≤ C₀ 0 0 := (hCov.posSemidef hT).diag_nonneg
   let G := diagonal g
   let S : Matrix (Fin 1) (Fin 1) ℝ := diagonal fun _ ↦ Real.sqrt d
   have hGsq : G * G = γ • (S * C₀ * S) := by
@@ -139,7 +139,7 @@ theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hΣ : M.HasCovarianceRate T Q fun
     change Real.sqrt (γ * d * C₀ 0 0) * Real.sqrt (γ * d * C₀ 0 0) =
       γ * (Real.sqrt d * C₀ 0 0 * Real.sqrt d)
     calc
-      _ = γ * d * C₀ 0 0 := by rw [← pow_two, Real.sq_sqrt (by positivity)]
+      _ = γ * d * C₀ 0 0 := by rw [← pow_two, Real.sq_sqrt (mul_nonneg (mul_nonneg hγ hd.le) h0)]
       _ = γ * (Real.sqrt d) ^ 2 * C₀ 0 0 := by rw [Real.sq_sqrt hd.le]
       _ = _ := by ring
   have hmat := hasDerivAt_mmMatrixValueCoeff (fun _ : Fin 1 ↦ d) (fun _ ↦ hd) C₀ γ
@@ -160,7 +160,7 @@ theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hΣ : M.HasCovarianceRate T Q fun
 /-- The covariance-calibrated matrix coefficient gives the quadratic approximate HJ equation
 in one asset. Each side's quadratic Hamiltonian is evaluated at the corresponding inventory
 jump difference of the same ansatz `θ`. The `B` and `C` derivative equations remain hypotheses. -/
-theorem valueFunction_satisfies_approxHJ_fin_one (hΣ : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
+theorem valueFunction_satisfies_approxHJ_fin_one (hCov : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
     (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) {γ z α₀b α₁b α₂b α₀a α₁a α₂a : ℝ}
     (hγ : 0 ≤ γ) (hz : 0 < z) (hd : 0 < z * (α₂b + α₂a)) (B C : ℝ → ℝ) (t q : ℝ) :
     let A := fun s ↦ mmMatrixValueCoeff (fun _ : Fin 1 ↦ z * (α₂b + α₂a))
@@ -178,9 +178,9 @@ theorem valueFunction_satisfies_approxHJ_fin_one (hΣ : M.HasCovarianceRate T Q 
         - z * (α₀a + α₁a * pa + α₂a * pa ^ 2 / 2)) t := by
   intro A θ hB hC pb pa
   letI := hQ.isProb
-  have hσ : Real.sqrt (C₀ 0 0) ^ 2 = C₀ 0 0 := Real.sq_sqrt (hΣ.posSemidef hT).diag_nonneg
+  have hσ : Real.sqrt (C₀ 0 0) ^ 2 = C₀ 0 0 := Real.sq_sqrt (hCov.posSemidef hT).diag_nonneg
   have hA' : HasDerivAt A (2 * (z * (α₂b + α₂a)) * A t ^ 2 - γ * C₀ 0 0 / 2) t :=
-    hΣ.hasDerivAt_mmMatrixValueCoeff_fin_one hQ hT hd hγ t
+    hCov.hasDerivAt_mmMatrixValueCoeff_fin_one hQ hT hd hγ t
   have hA : HasDerivAt A (2 * z * (α₂b + α₂a) * A t ^ 2 - γ * Real.sqrt (C₀ 0 0) ^ 2 / 2) t := by
     rw [hσ, mul_assoc (2 : ℝ) z (α₂b + α₂a)]
     exact hA'
@@ -200,7 +200,7 @@ theorem valueFunction_satisfies_approxHJ_fin_one (hΣ : M.HasCovarianceRate T Q 
 a sale, and `ξ = γ` for CARA or `ξ = 0` for the risk-neutral fill objective. `ΔS` is the deflated
 price gain. The variance-based coefficient used in the quotes is the sole entry of the same
 matrix coefficient used in `θ`; this follows from the gain law and the one-entry spectral form. -/
-theorem objective_lt_at_mmQuote_fin_one (hΣ : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
+theorem objective_lt_at_mmQuote_fin_one (hCov : M.HasCovarianceRate T Q fun _ _ ↦ C₀)
     (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) {d γ z k ξ : ℝ} (hd : 0 < d)
     (hγ : 0 < γ) (hz : 0 < z) (hk : 0 < k) (hξ : ξ = 0 ∨ ξ = γ)
     (B C : ℝ → ℝ) (t q : ℝ) (bid : Bool) :
@@ -219,7 +219,7 @@ theorem objective_lt_at_mmQuote_fin_one (hΣ : M.HasCovarianceRate T Q fun _ _ �
   have hT' : (T : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
   have hv : v = C₀ 0 0 := by
     dsimp only [v]
-    rw [hΣ.variance_deflated_gain_fin_one hQ hT, mul_div_cancel_right₀ _ hT']
+    rw [hCov.variance_deflated_gain_fin_one hQ hT, mul_div_cancel_right₀ _ hT']
   have hA : A = Avar := by
     funext s
     dsimp only [A, Avar]

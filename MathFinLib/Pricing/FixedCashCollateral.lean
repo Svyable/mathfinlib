@@ -9,6 +9,7 @@ public import MathFinLib.Pricing.CurrencyCashflows
 public import MathFinLib.Pricing.FloatingDebt
 public import MathFinLib.Probability.Martingales.ConditionalRate
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
 # Fixed-currency cash collateral
@@ -103,7 +104,7 @@ theorem deflator_withCashCollateral (y : ℝ≥0 → Ω → ℝ) (hy : IsStrongl
     (M.numeraire t ω / collateralFactor y t ω) =
       collateralFactor y t ω * (M.numeraire 0 ω / M.numeraire t ω)
   rw [collateralFactor_zero, div_one]
-  field_simp [(M.numeraire_pos t ω).ne', (collateralFactor_pos y t ω).ne'] <;> ring
+  field_simp [(M.numeraire_pos t ω).ne', (collateralFactor_pos y t ω).ne']
 
 /-- With the cash-account rate `r` and funding yield `y`, the effective short rate is `r-y`.
 For collateral in the payment currency, take `y = r-c`, and the effective rate is `c`. -/
@@ -244,8 +245,9 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
   have hweighted {v : ℝ≥0} (hsv : s ≤ v) (hvt : v ≤ t) {W : Ω → ℝ}
       (ha : StronglyMeasurable[𝓕 v] W) {c : ℝ} (hb : ∀ ω, ‖W ω‖ ≤ c) :
       ∫ ω in A, W ω * (G t ω - G v ω) ∂Q = 0 := by
-    have hi := ((hint t ht).sub (hint v (hvt.trans ht))).bdd_mul
-      (ha.mono (𝓕.le v)).aestronglyMeasurable (.of_forall hb)
+    have hi : Integrable (W * (G t - G v)) Q :=
+      ((hint t ht).sub (hint v (hvt.trans ht))).bdd_mul
+        (ha.mono (𝓕.le v)).aestronglyMeasurable (.of_forall hb)
     have hdiff : Q[G t - G v | 𝓕 v] =ᵐ[Q] 0 := by
       filter_upwards [condExp_sub (hint t ht) (hint v (hvt.trans ht)) (𝓕 v),
         ((martingale_min_iff.mp hG).2.2 hvt ht).symm] with ω hd hg
@@ -254,6 +256,7 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
         Pi.zero_apply]
     have hpull := condExp_mul_of_stronglyMeasurable_left ha hi
       ((hint t ht).sub (hint v (hvt.trans ht)))
+    change (∫ ω in A, (W * (G t - G v)) ω ∂Q) = 0
     rw [← setIntegral_condExp (𝓕.le v) hi (𝓕.mono hsv A hA)]
     calc
       _ = ∫ _ω in A, (0 : ℝ) ∂Q := by
@@ -279,7 +282,9 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
       (Measure.restrict_mono (Ioc_subset_Ioc_right (show (v : ℝ) ≤ T from hv)) le_rfl) le_rfl)).integral_prod_right
   have hKG (v : ℝ≥0) (hv : v ≤ T) : Integrable (fun ω ↦ K v ω * G v ω) Q :=
     (hint v hv).bdd_mul ((hKa v).mono (𝓕.le v)).aestronglyMeasurable (.of_forall (hK v hv))
-  have hKGdiff : Integrable (fun ω ↦ K s ω * (G t ω - G s ω)) Q :=
+  let D := fun ω ↦ K s ω * (G t ω - G s ω)
+  let Z := fun ω ↦ ∫ u in (s : ℝ)..t, H u ω
+  have hKGdiff : Integrable D Q :=
     ((hint t ht).sub (hint s hs)).bdd_mul ((hKa s).mono (𝓕.le s)).aestronglyMeasurable
       (.of_forall (hK s hs))
   have hpoint (ω : Ω) : (K t ω * G t ω - J t ω) - (K s ω * G s ω - J s ω) =
@@ -300,18 +305,30 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
       rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hu.2)]
     change _ = _ + ∫ u in (s : ℝ)..t, L u.toNNReal ω * (G t ω - G u.toNNReal ω)
     simp only [mul_sub]
+    have hadd : J s ω + (∫ u in (s : ℝ)..t, L u.toNNReal ω * G u.toNNReal ω) = J t ω :=
+      intervalIntegral.integral_add_adjacent_intervals h₁ h₂
     rw [intervalIntegral.integral_sub (hLpath.mul_const _) h₂, intervalIntegral.integral_mul_const,
-      ← hprim s t hst ht ω, ← intervalIntegral.integral_add_adjacent_intervals h₁ h₂]
-    dsimp [J]
+      ← hprim s t hst ht ω, ← hadd]
     ring
+  let W := fun v ↦ (fun ω ↦ K v ω * G v ω) - J v
+  have hWi (v : ℝ≥0) (hv : v ≤ T) : Integrable (W v) (Q.restrict A) :=
+    ((hKG v hv).sub (hJ v hv)).integrableOn
+  change (∫ ω in A, W t ω ∂Q) = ∫ ω in A, W s ω ∂Q
   apply sub_eq_zero.mp
-  rw [← integral_sub ((hKG t ht).sub (hJ t ht)).integrableOn
-    ((hKG s hs).sub (hJ s hs)).integrableOn]
+  rw [← integral_sub (hWi t ht) (hWi s hs)]
+  change (∫ ω in A, (K t ω * G t ω - J t ω) - (K s ω * G s ω - J s ω) ∂Q) = 0
   simp_rw [hpoint]
-  have hprodI : Integrable (fun ω ↦ ∫ u in (s : ℝ)..t, H u ω) (Q.restrict A) := by
-    simp only [intervalIntegral.integral_of_le (show (s : ℝ) ≤ t from hst)]
+  have hprodI : Integrable Z (Q.restrict A) := by
+    simp only [Z, intervalIntegral.integral_of_le (show (s : ℝ) ≤ t from hst)]
     exact hp.integral_prod_right
-  rw [integral_add hKGdiff.integrableOn hprodI, hweighted le_rfl hst (hKa s) (hK s hs), heq, add_zero]
+  change (∫ ω in A, (D + Z) ω ∂Q) = 0
+  calc
+    _ = (∫ ω in A, D ω ∂Q) + ∫ ω in A, Z ω ∂Q :=
+      integral_add hKGdiff.integrableOn hprodI
+    _ = 0 := by
+      have hD : (∫ ω in A, D ω ∂Q) = 0 := hweighted le_rfl hst (hKa s) (hK s hs)
+      have hZ : (∫ ω in A, Z ω ∂Q) = 0 := heq
+      rw [hD, hZ, add_zero]
 
 private theorem integral_payout_step (K L : ℝ → ℝ) {d t : ℝ}
     (hd : 0 ≤ d) (ht : 0 ≤ t)
@@ -319,7 +336,7 @@ private theorem integral_payout_step (K L : ℝ → ℝ) {d t : ℝ}
     (∫ u in (0 : ℝ)..t, L u * (if d ≤ u then w else 0)) =
       if d ≤ t then (K t - K d) * w else 0 := by
   by_cases hdt : d ≤ t
-  · rw [if_pos hdt, hprim hdt, ← intervalIntegral.integral_mul_const,
+  · rw [ite_eq_left hdt, hprim hdt, ← intervalIntegral.integral_mul_const,
       intervalIntegral.integral_of_le hdt, intervalIntegral.integral_of_le ht]
     have hne : ∀ᵐ u ∂(volume : Measure ℝ).restrict (Ioc (0 : ℝ) t), u ≠ d :=
       ae_restrict_of_ae (by simp [ae_iff])
@@ -332,11 +349,20 @@ private theorem integral_payout_step (K L : ℝ → ℝ) {d t : ℝ}
         · simp [h, show ¬d ≤ u from fun hd ↦ h (lt_of_le_of_ne hd hu.symm)]
       _ = _ := by rw [integral_indicator measurableSet_Ioi,
         Measure.restrict_restrict measurableSet_Ioi, inter_comm, Ioc_inter_Ioi, sup_eq_right.mpr hd]
-  · rw [if_neg hdt]
+  · rw [ite_eq_right hdt]
     apply intervalIntegral.integral_zero_ae
     filter_upwards with u hu
     rw [uIoc_of_le ht] at hu
     simp [show ¬d ≤ u from fun h ↦ hdt (h.trans hu.2)]
+
+private theorem intervalIntegrable_mul_payout_step {f : ℝ → ℝ} {s t : ℝ}
+    (hf : IntervalIntegrable f volume s t) (d : ℝ≥0) (w : ℝ) :
+    IntervalIntegrable (fun u ↦ f u * (if d ≤ u.toNNReal then w else 0)) volume s t := by
+  rw [intervalIntegrable_iff] at hf ⊢
+  have hm : MeasurableSet {u : ℝ | d ≤ u.toNNReal} :=
+    measurableSet_le measurable_const measurable_real_toNNReal
+  refine ((hf.mul_const w).indicator hm).congr (.of_forall fun u ↦ ?_)
+  by_cases h : d ≤ u.toNNReal <;> simp [h]
 
 private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
     (hy : IsStronglyProgressive M.𝓕 y) (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
@@ -356,17 +382,14 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
     rw [(M.withCashCollateral y hy).paidPV_payFlows dates a n t, Finset.sum_apply, Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hi : dates i ≤ t
-    · simp only [hi, if_true, deflator_withCashCollateral]
+    · simp only [hi, ite_true, deflator_withCashCollateral]
       change (collateralFactor y (dates i) ω * M.deflator (dates i) ω) *
         (a i).eval (scenarioAt M.asset ω) = collateralFactor y (dates i) ω * w i
       exact mul_assoc _ _ _
-    · simp only [hi, if_false]
+    · simp only [hi, ite_false]
   have hi (i : ℕ) : IntervalIntegrable
-      (fun u : ℝ ↦ L u.toNNReal ω * (if dates i ≤ u.toNNReal then w i else 0)) volume 0 t := by
-    rw [intervalIntegrable_iff] at hL ⊢
-    refine ((hL.mul_const (w i)).indicator
-      (measurableSet_le measurable_const measurable_real_toNNReal)).congr (.of_forall fun u ↦ ?_)
-    by_cases h : dates i ≤ u.toNNReal <;> simp [h]
+      (fun u : ℝ ↦ L u.toNNReal ω * (if dates i ≤ u.toNNReal then w i else 0)) volume 0 t :=
+    intervalIntegrable_mul_payout_step hL (dates i) (w i)
   rw [hpaid, heff, Finset.mul_sum]
   simp_rw [hpaid, Finset.mul_sum]
   rw [intervalIntegral.integral_finsetSum (fun i _ ↦ hi i), ← Finset.sum_sub_distrib]
@@ -377,9 +400,12 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
     apply intervalIntegral.integral_congr_ae
     filter_upwards with u hu
     rw [uIoc_of_le t.coe_nonneg] at hu
-    rw [show dates i ≤ u.toNNReal ↔ (dates i : ℝ) ≤ u by
+    have he : dates i ≤ u.toNNReal ↔ (dates i : ℝ) ≤ u := by
       change (dates i : ℝ) ≤ (u.toNNReal : ℝ) ↔ _
-      rw [Real.coe_toNNReal _ hu.1.le]]
+      rw [Real.coe_toNNReal _ hu.1.le]
+    by_cases hd : dates i ≤ u.toNNReal
+    · rw [ite_eq_left hd, ite_eq_left (he.mp hd)]
+    · rw [ite_eq_right hd, ite_eq_right (fun h ↦ hd (he.mpr h))]
   rw [hs, integral_payout_step
     (fun u : ℝ ↦ collateralFactor y u.toNNReal ω) (fun u : ℝ ↦ L u.toNNReal ω)
     (dates i).coe_nonneg t.coe_nonneg (by
@@ -387,6 +413,147 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
       simpa only [Real.toNNReal_coe] using hprim (dates i) h) (w i),
     Real.toNNReal_coe, Real.toNNReal_coe]
   by_cases h : dates i ≤ t <;> simp [h] <;> ring
+
+private theorem exp_primitive_deriv_ae {f : ℝ → ℝ} {t : ℝ}
+    (hf : IntervalIntegrable f volume 0 t) :
+    ∀ᵐ u : ℝ, u ∈ uIcc (0 : ℝ) t →
+      HasDerivAt (fun x ↦ Real.exp (∫ v in (0 : ℝ)..x, f v))
+        (Real.exp (∫ v in (0 : ℝ)..u, f v) * f u) u := by
+  filter_upwards [hf.ae_hasDerivAt_integral] with u hu hx
+  exact (hu hx 0 left_mem_uIcc).exp
+
+private theorem collateralFactor_sub_eq_integral {y : ℝ≥0 → Ω → ℝ} {s t : ℝ≥0} (ω : Ω)
+    (hst : s ≤ t) (hy : IntervalIntegrable (fun u : ℝ ↦ y u.toNNReal ω) volume 0 t) :
+    collateralFactor y t ω - collateralFactor y s ω =
+      ∫ u in (s : ℝ)..t, collateralFactor y u.toNNReal ω * y u.toNNReal ω := by
+  let k := fun z : ℝ ↦ Real.exp (∫ u in (0 : ℝ)..z, y u.toNNReal ω)
+  have hsub : uIcc (s : ℝ) t ⊆ uIcc (0 : ℝ) t :=
+    uIcc_subset_uIcc_right (mem_uIcc_of_le s.coe_nonneg hst)
+  have hAC : AbsolutelyContinuousOnInterval k s t := (exp_primitive_ac hy left_mem_uIcc).mono hsub
+  calc
+    _ = ∫ u in (s : ℝ)..t, deriv k u := hAC.integral_deriv_eq_sub.symm
+    _ = _ := by
+      apply intervalIntegral.integral_congr_ae
+      filter_upwards [exp_primitive_deriv_ae hy] with z hz hzs
+      have hz' := hsub (uIoc_subset_uIcc hzs)
+      have h₀ : 0 ≤ z := (show z ∈ Icc (0 : ℝ) t by
+        simpa only [uIcc_of_le t.coe_nonneg] using hz').1
+      simpa only [k, collateralFactor, Real.coe_toNNReal _ h₀] using (hz hz').deriv
+
+private theorem integral_exp_primitive_product {p q : ℝ → ℝ} {t : ℝ}
+    (hp : IntervalIntegrable p volume 0 t) (hq : IntervalIntegrable q volume 0 t) :
+    let k := fun z ↦ Real.exp (∫ u in (0 : ℝ)..z, p u)
+    let c := fun z ↦ ∫ u in (0 : ℝ)..z, q u
+    (∫ u in (0 : ℝ)..t, (k u * p u) * c u + k u * q u) = k t * c t := by
+  dsimp only
+  let k := fun z ↦ Real.exp (∫ u in (0 : ℝ)..z, p u)
+  let c := fun z ↦ ∫ u in (0 : ℝ)..z, q u
+  have hk : AbsolutelyContinuousOnInterval k 0 t := exp_primitive_ac hp left_mem_uIcc
+  have hc : AbsolutelyContinuousOnInterval c 0 t :=
+    hq.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
+  change (∫ u in (0 : ℝ)..t, (k u * p u) * c u + k u * q u) = k t * c t
+  calc
+    _ = ∫ u in (0 : ℝ)..t, deriv (fun x ↦ k x * c x) u := by
+      apply intervalIntegral.integral_congr_ae
+      filter_upwards [exp_primitive_deriv_ae hp, hq.ae_hasDerivAt_integral] with u h₁ h₂ hu
+      have hu' := uIoc_subset_uIcc hu
+      exact ((h₁ hu').mul (h₂ hu' 0 left_mem_uIcc)).deriv.symm
+    _ = _ := by
+      have hh := (hk.fun_mul hc).integral_deriv_eq_sub
+      have h0 : c 0 = 0 := by simp only [c, intervalIntegral.integral_same]
+      rwa [h0, mul_zero, sub_zero] at hh
+
+private theorem integrable_mul_progressive_on_horizon [IsFiniteMeasure Q]
+    {𝓕 : Filtration ℝ≥0 m} {L G : ℝ≥0 → Ω → ℝ}
+    (hL : IsStronglyProgressive 𝓕 L) {b : ℝ} (hb : ∀ t ≤ T, ∀ ω, ‖L t ω‖ ≤ b)
+    (hint : Integrable (fun z : ℝ × Ω ↦ G z.1.toNNReal z.2)
+      ((volume.restrict (Ioc (0 : ℝ) T)).prod Q)) :
+    Integrable (fun z : ℝ × Ω ↦ L z.1.toNNReal z.2 * G z.1.toNNReal z.2)
+      ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) := by
+  let ν := volume.restrict (Ioc (0 : ℝ) (T : ℝ))
+  have hm : StronglyMeasurable (fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2) :=
+    ((stronglyMeasurable_min_of_isStronglyProgressive hL T).mono
+      (sup_le_sup (MeasurableSpace.comap_mono (𝓕.le T)) le_rfl)).comp_measurable measurable_swap
+  have hb' : ∀ᵐ z : ℝ × Ω ∂ν.prod Q, ‖L (min z.1.toNNReal T) z.2‖ ≤ b :=
+    .of_forall fun z ↦ hb _ (min_le_right _ _) z.2
+  refine (hint.bdd_mul hm.aestronglyMeasurable hb').congr ?_
+  have he : ∀ᵐ u ∂ν, u ∈ Ioc (0 : ℝ) T := ae_restrict_mem measurableSet_Ioc
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae he] with z hz
+  rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hz.2)]
+
+private theorem cashCollateralGains_product {y V : ℝ≥0 → Ω → ℝ}
+    (hy : IsStronglyProgressive M.𝓕 y) (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
+    (t : ℝ≥0) (ω : Ω) (hyI : IntervalIntegrable (fun u : ℝ ↦ y u.toNNReal ω) volume 0 t)
+    (hV : IntervalIntegrable (fun u : ℝ ↦ y u.toNNReal ω *
+      (M.deflator u.toNNReal ω * V u.toNNReal ω)) volume 0 t) :
+    let G := M.cashCollateralGains y V (payFlows dates a n)
+    let L := fun u ω ↦ collateralFactor y u ω * y u ω
+    let E := M.withCashCollateral y hy
+    IntervalIntegrable (fun u : ℝ ↦ L u.toNNReal ω * G u.toNNReal ω) volume 0 t ∧
+      E.deflator t ω * V t ω + E.paidPV t (payFlows dates a n) ω =
+        collateralFactor y t ω * G t ω - ∫ u in (0 : ℝ)..t, L u.toNNReal ω * G u.toNNReal ω := by
+  let G := M.cashCollateralGains y V (payFlows dates a n)
+  let A := fun u ↦ M.paidPV u (payFlows dates a n) ω
+  let k := fun z : ℝ ↦ Real.exp (∫ u in (0 : ℝ)..z, y u.toNNReal ω)
+  let q := fun u : ℝ ↦ y u.toNNReal ω * (M.deflator u.toNNReal ω * V u.toNNReal ω)
+  let c := fun z : ℝ ↦ ∫ u in (0 : ℝ)..z, q u
+  let ell := fun u : ℝ ↦ collateralFactor y u.toNNReal ω * y u.toNNReal ω
+  have hK (u : ℝ) (hu : u ∈ uIoc (0 : ℝ) t) : k u = collateralFactor y u.toNNReal ω := by
+    unfold k collateralFactor
+    rw [uIoc_of_le t.coe_nonneg] at hu
+    rw [Real.coe_toNNReal _ hu.1.le]
+  have hkc (u : ℝ) (hu : u ∈ uIoc (0 : ℝ) t) : k u * y u.toNNReal ω = ell u := by
+    rw [hK u hu]
+  have hk : AbsolutelyContinuousOnInterval k 0 t := exp_primitive_ac hyI left_mem_uIcc
+  have hc : AbsolutelyContinuousOnInterval c 0 t :=
+    hV.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
+  have hL : IntervalIntegrable ell volume 0 t :=
+    (intervalIntegrable_congr hkc).mp (hyI.continuousOn_mul hk.continuousOn)
+  have hLA : IntervalIntegrable (fun u ↦ ell u * A u.toNNReal) volume 0 t := by
+    simp only [A, M.paidPV_payFlows, Finset.sum_apply, Finset.sum_filter, Finset.mul_sum]
+    rw [intervalIntegrable_iff]
+    refine integrable_finsetSum _ fun i _ ↦ intervalIntegrable_iff.mp ?_
+    exact intervalIntegrable_mul_payout_step hL (dates i)
+      (M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))
+  have hI : IntervalIntegrable (fun u ↦ ell u * c u + k u * q u) volume 0 t :=
+    (hL.mul_continuousOn hc.continuousOn).add (hV.continuousOn_mul hk.continuousOn)
+  have hsplit (u : ℝ) (hu : u ∈ uIoc (0 : ℝ) t) :
+      ell u * G u.toNNReal ω = ell u * A u.toNNReal + (ell u * c u + k u * q u) := by
+    have he := hK u hu
+    rw [uIoc_of_le t.coe_nonneg] at hu
+    have hG : G u.toNNReal ω = M.deflator u.toNNReal ω * V u.toNNReal ω +
+        A u.toNNReal + c u := by
+      simp only [G, cashCollateralGains, A, c, q, Real.coe_toNNReal _ hu.1.le]
+    rw [hG, he]
+    dsimp only [ell, q]
+    ring
+  have hprod : (∫ u in (0 : ℝ)..t, ell u * c u + k u * q u) = k t * c t := by
+    calc
+      _ = ∫ u in (0 : ℝ)..t, (k u * y u.toNNReal ω) * c u + k u * q u := by
+        apply intervalIntegral.integral_congr_ae
+        filter_upwards with u hu
+        rw [hkc u hu]
+      _ = _ := integral_exp_primitive_product hyI hV
+  have hpay := paidPV_cashCollateral_product y hy dates a n t ω
+    (fun u w ↦ collateralFactor y u w * y u w) hL
+    (fun d hd ↦ collateralFactor_sub_eq_integral ω hd hyI)
+  have hj : (∫ u in (0 : ℝ)..t, ell u * G u.toNNReal ω) =
+      (∫ u in (0 : ℝ)..t, ell u * A u.toNNReal) + k t * c t := by
+    calc
+      _ = ∫ u in (0 : ℝ)..t, ell u * A u.toNNReal + (ell u * c u + k u * q u) :=
+        intervalIntegral.integral_congr_ae (.of_forall hsplit)
+      _ = _ := by rw [intervalIntegral.integral_add hLA hI, hprod]
+  refine ⟨(intervalIntegrable_congr (fun u hu ↦ (hsplit u hu).symm)).mp (hLA.add hI), ?_⟩
+  change (M.withCashCollateral y hy).deflator t ω * V t ω + _ =
+    collateralFactor y t ω * G t ω - (∫ u in (0 : ℝ)..t, ell u * G u.toNNReal ω)
+  change collateralFactor y t ω * A t - (∫ u in (0 : ℝ)..t, ell u * A u.toNNReal) = _ at hpay
+  rw [deflator_withCashCollateral, ← hpay, hj]
+  change _ = collateralFactor y t ω * G t ω -
+    ((∫ u in (0 : ℝ)..t, ell u * A u.toNNReal) + collateralFactor y t ω * c t)
+  change _ = collateralFactor y t ω *
+    (M.deflator t ω * V t ω + A t + c t) -
+      ((∫ u in (0 : ℝ)..t, ell u * A u.toNNReal) + collateralFactor y t ω * c t)
+  ring
 
 /-- Removing the running cash collateral gain from a true discounted gains martingale gives
 effective deflated value plus effective deflated contractual payments. The analytical conditions
@@ -412,11 +579,8 @@ theorem cashCollateralGains_effective_martingale [IsFiniteMeasure Q]
   let G := M.cashCollateralGains y V (payFlows dates a n)
   let K := collateralFactor y
   let L := fun t ω ↦ K t ω * y t ω
-  let U := fun t ω ↦ M.deflator t ω * V t ω
-  let A := fun t ↦ M.paidPV t (payFlows dates a n)
-  let C := fun (v : ℝ) ω ↦ ∫ u in (0 : ℝ)..v, y u.toNNReal ω * U u.toNNReal ω
   let H := fun v ω ↦ E.deflator v ω * V v ω + E.paidPV v (payFlows dates a n) ω
-  let J := fun v ω ↦ ∫ u in (0 : ℝ)..v, L u.toNNReal ω * G u.toNNReal ω
+  let J := fun (v : ℝ≥0) ω ↦ ∫ u in (0 : ℝ)..v, L u.toNNReal ω * G u.toNNReal ω
   have hKa := collateralFactor_adapted hy
   have hYi := intervalIntegrable_of_progressive_bound hy hb
   have hKp : IsStronglyProgressive M.𝓕 K := hKa.isStronglyProgressive_of_continuous fun ω ↦ by
@@ -426,118 +590,39 @@ theorem cashCollateralGains_effective_martingale [IsFiniteMeasure Q]
   have hKb {v : ℝ≥0} (hv : v ≤ T) (ω : Ω) : ‖K v ω‖ ≤ Real.exp (b * T) :=
     factor_norm_le hb hv ω
   have hLb (v : ℝ≥0) (hv : v ≤ T) (ω : Ω) : ‖L v ω‖ ≤ Real.exp (b * T) * b := by
-    dsimp [L]
-    rw [norm_mul]
-    exact mul_le_mul (hKb hv ω) (hb v ω) (norm_nonneg _) (Real.exp_pos _).le
-  have hKAC (v : ℝ≥0) (ω : Ω) : AbsolutelyContinuousOnInterval
-      (fun z ↦ Real.exp (∫ u in (0 : ℝ)..z, y u.toNNReal ω)) 0 v :=
-    exp_primitive_ac (hYi 0 v ω) left_mem_uIcc
-  have hKd (v : ℝ≥0) (ω : Ω) : ∀ᵐ z : ℝ,
-      z ∈ uIcc (0 : ℝ) v →
-      HasDerivAt (fun z ↦ Real.exp (∫ u in (0 : ℝ)..z, y u.toNNReal ω)) (L z.toNNReal ω) z := by
-    filter_upwards [(hYi 0 v ω).ae_hasDerivAt_integral] with z hz hzv
-    have h0 : 0 ≤ z := (show z ∈ Icc (0 : ℝ) v by rwa [uIcc_of_le v.coe_nonneg] at hzv).1
-    simpa only [L, K, collateralFactor, Real.coe_toNNReal _ h0] using (hz hzv 0 left_mem_uIcc).exp
-  have hprim (s t : ℝ≥0) (hst : s ≤ t) (ω : Ω) :
-      K t ω - K s ω = ∫ u in (s : ℝ)..t, L u.toNNReal ω := by
-    have hAC := (hKAC t ω).mono
-      (uIcc_subset_uIcc_right (mem_uIcc_of_le s.coe_nonneg hst))
-    rw [← hAC.integral_deriv_eq_sub]
-    apply intervalIntegral.integral_congr_ae
-    filter_upwards [hKd t ω] with z hz hzs
-    exact (hz (uIcc_subset_uIcc_right (mem_uIcc_of_le s.coe_nonneg hst) (uIoc_subset_uIcc hzs))).deriv
-  have hLpath (v : ℝ≥0) (ω : Ω) :
-      IntervalIntegrable (fun u : ℝ ↦ L u.toNNReal ω) volume 0 v :=
-    ((hKAC v ω).intervalIntegrable_deriv).congr_ae (by
-      filter_upwards [ae_restrict_of_ae (hKd v ω), ae_restrict_mem measurableSet_uIoc]
-        with u hu hm
-      exact (hu (uIoc_subset_uIcc hm)).deriv)
+    change |K v ω * y v ω| ≤ _
+    rw [abs_mul]
+    exact mul_le_mul (hKb hv ω) (hb v ω) (abs_nonneg _) (Real.exp_pos _).le
   have hLG : Integrable (fun z : ℝ × Ω ↦ L z.1.toNNReal z.2 * G z.1.toNNReal z.2)
-      ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) := by
-    have hm : StronglyMeasurable fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2 :=
-      ((stronglyMeasurable_min_of_isStronglyProgressive hLp T).mono
-        (sup_le_sup (MeasurableSpace.comap_mono (M.𝓕.le T)) le_rfl)).comp_measurable measurable_swap
-    refine (hGprod.bdd_mul hm.aestronglyMeasurable
-      (.of_forall fun z ↦ hLb _ (min_le_right _ _) z.2)).congr ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
-      with z hz
-    rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hz.2)]
-  have hLA (v : ℝ≥0) (ω : Ω) : IntervalIntegrable
-      (fun u : ℝ ↦ L u.toNNReal ω * A u.toNNReal ω) volume 0 v := by
-    simp only [A, M.paidPV_payFlows, Finset.sum_apply, Finset.sum_filter, Finset.mul_sum]
-    rw [intervalIntegrable_iff]
-    refine integrable_finsetSum _ fun i _ ↦ ?_
-    have hi := (intervalIntegrable_iff.mp (hLpath v ω)).mul_const
-      (M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω))
-    refine (hi.indicator (measurableSet_le measurable_const measurable_real_toNNReal)).congr
-      (.of_forall fun u ↦ ?_)
-    by_cases h : dates i ≤ u.toNNReal <;> simp [h]
-  have hrepr (v : ℝ≥0) (hv : v ≤ T) (ω : Ω) : H v ω = K v ω * G v ω - J v ω := by
-    let q := fun u : ℝ ↦ y u.toNNReal ω * U u.toNNReal ω
-    let k := fun z : ℝ ↦ Real.exp (∫ u in (0 : ℝ)..z, y u.toNNReal ω)
-    let c := fun z : ℝ ↦ C z ω
-    have hq : IntervalIntegrable q volume 0 v :=
-      (hpath ω).mono_set (uIcc_subset_uIcc_left (mem_uIcc_of_le v.coe_nonneg hv))
-    have hc := hq.absolutelyContinuousOnInterval_intervalIntegral (c := 0) left_mem_uIcc
-    have hkc : (∫ u in (0 : ℝ)..v, L u.toNNReal ω * c u + k u * q u) = K v ω * C v ω := by
-      have hh := ((hKAC v ω).fun_mul hc).integral_deriv_eq_sub
-      change (∫ u in (0 : ℝ)..v, deriv (fun x ↦ k x * c x) u) =
-        k v * c v - k 0 * c 0 at hh
-      rw [show c 0 = 0 by simp [c, C, q], mul_zero, sub_zero] at hh
-      rw [← hh]
-      apply intervalIntegral.integral_congr_ae
-      filter_upwards [hKd v ω, hq.ae_hasDerivAt_integral] with x hk hc hx
-      exact ((hk (uIoc_subset_uIcc hx)).mul
-        (hc (uIoc_subset_uIcc hx) 0 left_mem_uIcc)).deriv.symm
-    have hsplit (u : ℝ) (hu : u ∈ uIoc (0 : ℝ) v) :
-        L u.toNNReal ω * G u.toNNReal ω =
-          L u.toNNReal ω * A u.toNNReal ω + (L u.toNNReal ω * c u + k u * q u) := by
-      rw [uIoc_of_le v.coe_nonneg] at hu
-      simp only [G, cashCollateralGains, U, A, c, C, L, K, collateralFactor, k, q,
-        Real.coe_toNNReal _ hu.1.le]
-      ring
-    have hj : J v ω = (∫ u in (0 : ℝ)..v, L u.toNNReal ω * A u.toNNReal ω) + K v ω * C v ω := by
-      have hs := intervalIntegral.integral_congr_ae (Eventually.of_forall hsplit)
-      have hi := ((hLpath v ω).mul_continuousOn hc.continuousOn).add
-        (hq.continuousOn_mul (hKAC v ω).continuousOn)
-      exact hs.trans ((intervalIntegral.integral_add (hLA v ω) hi).trans
-        (congrArg ((∫ u in (0 : ℝ)..v, L u.toNNReal ω * A u.toNNReal ω) + ·) hkc))
-    rw [hj]
-    have ha := paidPV_cashCollateral_product y hy dates a n v ω L (hLpath v ω)
-      (fun d hd ↦ hprim d v hd ω)
-    change K v ω * A v ω - _ = E.paidPV v (payFlows dates a n) ω at ha
-    change E.deflator v ω * V v ω + _ = _
-    rw [deflator_withCashCollateral, ← ha]
-    simp only [G, cashCollateralGains, K, C, U, A, Real.toNNReal_coe]
-    ring
+      ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) :=
+    integrable_mul_progressive_on_horizon hLp hLb hGprod
+  have hprod (v : ℝ≥0) (hv : v ≤ T) (ω : Ω) :
+      IntervalIntegrable (fun u : ℝ ↦ L u.toNNReal ω * G u.toNNReal ω) volume 0 v ∧
+        H v ω = K v ω * G v ω - J v ω :=
+    cashCollateralGains_product hy dates a n v ω (hYi 0 v ω)
+      ((hpath ω).mono_set (uIcc_subset_uIcc_left (mem_uIcc_of_le v.coe_nonneg hv)))
   have he := CashflowValueInputs.payFlows (M := E) (Q := Q) dates a n hobs hint
   have hHI (v : ℝ≥0) (hv : v ≤ T) : Integrable (H v) Q := by
-    have h₁ := ((martingale_min_iff.mp hG).2.1 v hv).bdd_mul
+    have h₁ := (((martingale_min_iff (S := G)).mp hG).2.1 v hv).bdd_mul
       ((hKa v).mono (M.𝓕.le v)).aestronglyMeasurable (.of_forall (hKb hv))
     have h₂ : Integrable (J v) Q := by
       simp only [J, intervalIntegral.integral_of_le v.coe_nonneg]
       exact (hLG.mono_measure (Measure.prod_mono
         (Measure.restrict_mono (Ioc_subset_Ioc_right (show (v : ℝ) ≤ T from hv)) le_rfl)
         le_rfl)).integral_prod_right
-    exact (h₁.sub h₂).congr (.of_forall fun ω ↦ (hrepr v hv ω).symm)
+    exact (h₁.sub h₂).congr (.of_forall fun ω ↦ (hprod v hv ω).2.symm)
   change Martingale (fun t ↦ H (min t T)) M.𝓕 Q
   refine martingale_min_of_setIntegral_eq (fun v _ ↦
     ((E.stronglyMeasurable_deflator v).mul (hV v)).add (he.paid_adapted v)) hHI ?_
   intro s t hst ht B hB
-  simp_rw [hrepr t ht, hrepr s (hst.trans ht)]
-  exact weightedGains_setIntegral_eq hG hKa hLp (fun _ ↦ hKb) hLb
-    (fun s t hst _ ↦ hprim s t hst)
-    (fun ω ↦ by
-      apply (intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).mpr
-      have hi := (hpath ω).continuousOn_mul (hKAC T ω).continuousOn
-      have hc := (hpath ω).absolutelyContinuousOnInterval_intervalIntegral (c := 0) left_mem_uIcc
-      have hsum := (hLA T ω).add (((hLpath T ω).mul_continuousOn hc.continuousOn).add hi)
-      refine ((intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).mp hsum).congr ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-      simp only [G, cashCollateralGains, C, U, A, L, K, collateralFactor,
-        Real.coe_toNNReal _ hu.1.le]
-      ring)
-    hLG hst ht hB
+  have hre (v : ℝ≥0) (hv : v ≤ T) :
+      H v = fun ω ↦ K v ω * G v ω - J v ω :=
+    funext fun ω ↦ (hprod v hv ω).2
+  rw [hre t ht, hre s (hst.trans ht)]
+  exact weightedGains_setIntegral_eq (G := G) (K := K) (L := L) hG hKa hLp
+    (fun _ hv ↦ hKb hv) hLb
+    (fun s t hst _ ω ↦ collateralFactor_sub_eq_integral ω hst (hYi 0 t ω))
+    (fun ω ↦ (hprod T le_rfl ω).1) hLG hst ht hB
 
 /-- The clean gains condition identifies the ex-dividend value, rather than postulating a
 discounted-payoff representation. Dates can repeat and amounts are signed. At the horizon the
@@ -559,18 +644,22 @@ theorem exDividendPriceAt_of_cashCollateralGains (hQ : M.IsPricingMeasure T Q)
     (hG : Martingale (fun t ↦ M.cashCollateralGains y V (payFlows dates a n) (min t T)) M.𝓕 Q)
     {s : ℝ≥0} (hs : s ≤ T) :
     V s =ᵐ[Q] (M.withCashCollateral y hy).exDividendPriceAt Q s (payFlows dates a n) := by
-  letI := hQ.isProb
+  let := hQ.isProb
   let E := M.withCashCollateral y hy
   let c := payFlows dates a n
   let H := fun t ω ↦ E.deflator t ω * V t ω + E.paidPV t c ω
-  have h := (martingale_min_iff.mp
-    (cashCollateralGains_effective_martingale hy hb dates a n hobs hint hV hpath hGprod hG)).2.2 hs le_rfl
+  have hH : Martingale (fun t ↦ H (min t T)) M.𝓕 Q :=
+    cashCollateralGains_effective_martingale hy hb dates a n hobs hint hV hpath hGprod hG
+  have h := ((martingale_min_iff (S := H)).mp hH).2.2 hs (le_refl T)
   have he := CashflowValueInputs.payFlows (M := E) (Q := Q) dates a n hobs hint
   have hpaid : E.paidPV T c = E.cashflowPV c := by
+    change E.paidPV T (payFlows dates a n) = _
+    rw [E.paidPV_payFlows dates a n T,
+      Finset.filter_true_of_mem (fun i hi ↦ hdates i (Finset.mem_range.mp hi))]
     funext ω
-    rw [paidPV, HasCashflows.paidPV, HasCashflows.pathPV_contract, pathPV_payFlows,
-      cashflowPV, HasCashflows.pathPV_contract, pathPV_payFlows]
-    exact Finset.sum_congr rfl fun i hi ↦ by simp [hdates i (Finset.mem_range.mp hi)]
+    change (∑ i ∈ Finset.range n, fun v ↦ E.deflator (dates i) v *
+      (a i).eval (scenarioAt E.asset v)) ω = E.cashflowPV (payFlows dates a n) ω
+    rw [Finset.sum_apply, cashflowPV, HasCashflows.pathPV_contract, pathPV_payFlows]
   have hfinal : H T =ᵐ[Q] E.cashflowPV c := by
     filter_upwards [hend] with ω hω
     change V T ω = 0 at hω
@@ -579,13 +668,15 @@ theorem exDividendPriceAt_of_cashCollateralGains (hQ : M.IsPricingMeasure T Q)
     h.trans (condExp_congr_ae hfinal)
   filter_upwards [hh, deflatedGains_ae_eq_condExp he s] with ω h₁ h₂
   change E.deflator s ω * V s ω + E.paidPV s c ω = Q[E.cashflowPV c | E.𝓕 s] ω at h₁
+  change E.deflatedGains Q c s ω = Q[E.cashflowPV c | E.𝓕 s] ω at h₂
   rw [← h₂] at h₁
   change _ = E.paidPV s c ω + E.deflator s ω * E.exDividendPriceAt Q s c ω at h₁
   apply mul_left_cancel₀ (E.deflator_pos s ω).ne'
   exact add_left_cancel ((add_comm _ _).trans h₁)
 
 /-- The schedule pricer can also be written with the relative discount inside the conditional
-expectation. For a cash-collateral evaluator those ratios are given by `deflatorRatio_withCashCollateral`.
+expectation. For a cash-collateral evaluator the ratios are given by
+`deflatorRatio_withCashCollateral`.
 Integrability is required also in the date-`s` units used inside this expectation. -/
 theorem exDividendPriceAt_payFlows_relativeDiscount [IsFiniteMeasure Q]
     (dates : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ) (s : ℝ≥0)
@@ -593,8 +684,9 @@ theorem exDividendPriceAt_payFlows_relativeDiscount [IsFiniteMeasure Q]
     (hrel : Integrable (fun ω ↦ ∑ i ∈ (Finset.range n).filter (fun i ↦ s < dates i),
       (M.deflator (dates i) ω / M.deflator s ω) * (a i).eval (scenarioAt M.asset ω)) Q) :
     M.exDividendPriceAt Q s (payFlows dates a n) =ᵐ[Q]
-      Q[(fun ω ↦ ∑ i ∈ (Finset.range n).filter (fun i ↦ s < dates i),
-        (M.deflator (dates i) ω / M.deflator s ω) * (a i).eval (scenarioAt M.asset ω)) | M.𝓕 s] := by
+      Q[(fun ω ↦
+        ∑ i ∈ (Finset.range n).filter (fun i ↦ s < dates i),
+          (M.deflator (dates i) ω / M.deflator s ω) * (a i).eval (scenarioAt M.asset ω)) | M.𝓕 s] := by
   let R := M.remainingPV s (payFlows dates a n)
   let D := fun ω ↦ (M.deflator s ω)⁻¹
   have hD : StronglyMeasurable[M.𝓕 s] D :=
@@ -628,9 +720,11 @@ theorem numeraireMeasure_withCashCollateral (y : ℝ≥0 → Ω → ℝ)
 
 /-- With the same collateral yield on both legs, settlement at spot and conversion of
 the conditional foreign value give the same domestic value. The foreign law is generated by the
-**traded** foreign cash account `k` in the domestic market. The financial transport applies to
-any finite schedule of signed payment-date observable payoffs. The last component gives the
-whole-schedule price at inception, including any initial exchanges. -/
+**traded** foreign cash account `k` in the domestic market. This applies to any finite schedule
+of signed payment-date observable payoffs. The identity uses the totalized `collateralFactor`
+algebraically; interpreting it as accrued collateral yield requires path integrability on the
+relevant intervals. The last component gives the whole-schedule inception price, including
+any initial exchanges. -/
 theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ} {b₀ f₀ x₀ : ℝ}
     (hQ : M.IsPricingMeasure T Q) (h𝓕 : F.𝓕 = M.𝓕)
     (y : ℝ≥0 → Ω → ℝ) (hy : IsStronglyProgressive M.𝓕 y)
@@ -650,7 +744,7 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
     (∀ s, E.exDividendPriceAt Q s (currencyConvertedLeg dates fx a n) =ᵐ[Q]
       fun ω ↦ X s ω * EF.exDividendPriceAt QF s (payFlows dates aF n) ω) ∧
     E.price Q (currencyConvertedLeg dates fx a n) = x₀ * EF.price QF (payFlows dates aF n) := by
-  letI := hQ.isProb
+  let := hQ.isProb
   dsimp only
   let E := M.withCashCollateral y hy
   let EF := F.withCashCollateral y (h𝓕.symm ▸ hy)
@@ -665,7 +759,7 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
     change M.numeraire 0 ω / collateralFactor y 0 ω = b₀
     rw [collateralFactor_zero, div_one, hB₀]
   have hratio (t : ℝ≥0) (ω : Ω) : N t ω / E.numeraire t ω = M.deflated k t ω :=
-    div_div_div_cancel_right₀ (collateralFactor_pos y t ω).ne'
+    div_div_div_cancel_right₀ (collateralFactor_pos y t ω).ne' (M.asset k t ω) (M.numeraire t ω)
   have hmart : Martingale (fun t ω ↦ N (min t T) ω / E.numeraire (min t T) ω) E.𝓕 Q := by
     simp_rw [hratio]
     exact hQ.martingale k
@@ -687,7 +781,8 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
       A.deflator (dates i) ω * (c i).eval (scenarioAt A.asset ω) =
         x₀ * (EF.deflator (dates i) ω * (aF i).eval (scenarioAt EF.asset ω)) := by
     change A.deflator (dates i) ω *
-      ((fx (dates i)).eval (scenarioAt M.asset ω) * (a i).eval (scenarioAt M.asset ω)) = _
+      ((fx (dates i)).eval (scenarioAt M.asset ω) * (a i).eval (scenarioAt M.asset ω)) =
+        x₀ * (EF.deflator (dates i) ω * (aF i).eval (scenarioAt F.asset ω))
     rw [hfx i hi, ha i hi, ← mul_assoc, hdef, mul_assoc]
   have hAi (i : ℕ) (hi : i < n) : Integrable
       (fun ω ↦ A.deflator (dates i) ω * (c i).eval (scenarioAt A.asset ω)) QF := by
@@ -772,23 +867,40 @@ theorem price_crossCurrencySwap_withCashCollateral {k : ι} {X : ℝ≥0 → Ω 
       x₀ * EF.price QF (payFlows tf aF nf) - E.price Q (payFlows td ad nd) := by
   dsimp only
   let E := M.withCashCollateral y hy
-  have h₁ := Contract.integrable_pathPV_payFlows Q E.deflator E.asset tf _ nf hf
+  let f := currencyConvertedLeg tf fx af nf
+  let d := payFlows td ad nd
+  have h₁ : Integrable (fun ω ↦ f.pathPV (fun t ↦ E.deflator t ω) (scenarioAt E.asset ω)) Q :=
+    Contract.integrable_pathPV_payFlows Q E.deflator E.asset tf _ nf hf
   have h₂ : Integrable (fun ω ↦ ((payFlows td ad nd).scale (-1)).pathPV
       (fun t ↦ E.deflator t ω) (scenarioAt E.asset ω)) Q := by
     simp only [Contract.pathPV_scale]
     exact (Contract.integrable_pathPV_payFlows Q E.deflator E.asset td ad nd hd).const_mul _
   have hfxVal := (cashCollateral_currencyConvertedLeg hQ h𝓕 y hy hX hk hB₀ hF₀ hX₀
     tf fx af aF nf hdates hobs hfx ha hf).2
-  rw [crossCurrencySwap, price_contract, Contract.value_both _ _ _ _ _ h₁ h₂,
-    Contract.value_scale, ← price_contract, hfxVal, price_contract]
-  ring
+  change E.price Q (f.both (.scale (-1) d)) = _ - E.price Q d
+  calc
+    _ = E.price Q f + (-1) * E.price Q d := by
+      simp only [price_contract]
+      rw [Contract.value_both Q E.deflator E.asset f (.scale (-1) d) h₁ h₂, Contract.value_scale]
+    _ = _ := by
+      change E.price Q (currencyConvertedLeg tf fx af nf) + (-1) * E.price Q d = _
+      rw [hfxVal]
+      ring
 
 private theorem remainingPV_pay_of_lt (E : Market ι Ω) {s d : ℝ≥0} (hs : s < d) (a : Payoff ι) :
     E.remainingPV s (Contract.pay d a) =
       fun ω ↦ E.deflator d ω * a.eval (scenarioAt E.asset ω) := by
   funext ω
   rw [remainingPV, HasCashflows.remainingPV, HasCashflows.pathPV_contract, Contract.pathPV_pay,
-    if_pos hs]
+    ite_eq_left hs]
+
+private theorem exDividendPriceAt_payFlows_one_of_lt (B : Market ι Ω) (R : Measure Ω)
+    {s d : ℝ≥0} (hs : s < d) (b : Payoff ι) :
+    B.exDividendPriceAt R s (payFlows (fun _ ↦ d) (fun _ ↦ b) 1) =
+      B.exDividendPriceAt R s (Contract.pay d b) := by
+  unfold exDividendPriceAt
+  rw [B.remainingPV_payFlows, remainingPV_pay_of_lt B hs]
+  simp [hs]
 
 /-- For a forward receiving one foreign unit and paying `strike` domestic units at `d`, the
 conditional par strike is spot times the ratio of the foreign and domestic unit payment values,
@@ -812,7 +924,7 @@ theorem exDividendPriceAt_cashCollateralFXForward_eq_zero_iff
     ∀ᵐ ω ∂Q, E.exDividendPriceAt Q s (Contract.pay d (fx.sub (.const strike))) ω = 0 ↔
       strike = X s ω * EF.exDividendPriceAt QF s (zeroCouponBond d) ω /
         E.exDividendPriceAt Q s (zeroCouponBond d) ω := by
-  letI := hQ.isProb
+  let := hQ.isProb
   dsimp only
   let E := M.withCashCollateral y hy
   let EF := F.withCashCollateral y (h𝓕.symm ▸ hy)
@@ -821,15 +933,11 @@ theorem exDividendPriceAt_cashCollateralFXForward_eq_zero_iff
     (fun _ ↦ d) (fun _ ↦ fx) (fun _ ↦ .const 1) (fun _ ↦ .const 1) 1
     (fun _ _ ↦ hd) (fun _ _ ↦ by simpa [Payoff.obsList] using hobs)
     (fun _ _ ↦ hfx) (fun _ _ _ ↦ rfl) (fun _ _ ↦ by simpa [Payoff.eval] using hFX)).1 s
-  have hSingle {α : Type*} (B : Market α Ω) (R : Measure Ω) (b : Payoff α) :
-      B.exDividendPriceAt R s (payFlows (fun _ ↦ d) (fun _ ↦ b) 1) =
-        B.exDividendPriceAt R s (Contract.pay d b) := by
-    unfold exDividendPriceAt
-    rw [B.remainingPV_payFlows, remainingPV_pay_of_lt B hsd]
-    simp [hsd, Finset.sum_range_one]
-  have hm : currencyConvertedLeg (fun _ ↦ d) (fun _ ↦ fx) (fun _ ↦ .const 1) 1 =
-      payFlows (fun _ ↦ d) (fun _ ↦ fx.mul (.const 1)) 1 := rfl
-  rw [hm, hSingle, hSingle] at h
+  change E.exDividendPriceAt Q s (payFlows (fun _ ↦ d) (fun _ ↦ fx.mul (.const 1)) 1) =ᵐ[Q]
+    (fun ω ↦ X s ω *
+      EF.exDividendPriceAt QF s (payFlows (fun _ ↦ d) (fun _ ↦ .const 1) 1) ω) at h
+  rw [exDividendPriceAt_payFlows_one_of_lt E Q hsd (fx.mul (.const 1)),
+    exDividendPriceAt_payFlows_one_of_lt EF QF hsd (.const 1)] at h
   let f := fun ω ↦ E.deflator d ω * fx.eval (scenarioAt E.asset ω)
   let g := E.deflator d
   have hgPos := condExp_pos_of_ae_pos (E.𝓕.le s) hUnit
@@ -845,7 +953,8 @@ theorem exDividendPriceAt_cashCollateralFXForward_eq_zero_iff
   have hpg : E.remainingPV s (zeroCouponBond d) = g := by
     rw [remainingPV_pay_of_lt E hsd]
     simp [Payoff.eval, g]
-  have hfVal := condExp_sub hFX (hUnit.const_mul strike) (E.𝓕 s)
+  have hfVal := condExp_sub (show Integrable f Q from hFX)
+    (show Integrable (strike • g) Q from hUnit.const_mul strike) (E.𝓕 s)
   have hgVal := condExp_smul (μ := Q) strike g (E.𝓕 s)
   filter_upwards [h, hgPos, hfVal, hgVal] with ω hx hpos h₁ h₂
   change E.exDividendPriceAt Q s (Contract.pay d (fx.mul (.const 1))) ω =
@@ -858,7 +967,7 @@ theorem exDividendPriceAt_cashCollateralFXForward_eq_zero_iff
     Pi.smul_apply, smul_eq_mul]
   rw [div_eq_zero_iff, or_iff_left (E.deflator_pos s ω).ne',
     div_div_div_cancel_right₀ (E.deflator_pos s ω).ne', eq_div_iff hpos.ne']
-  constructor <;> intro he <;> linarith
+  exact ⟨fun h ↦ (sub_eq_zero.mp h).symm, fun h ↦ sub_eq_zero.mpr h.symm⟩
 
 /-- The spread annuity of a scheduled received floating leg, expressed in its own currency.
 Discounting and projection must use the same collateral agreement. -/

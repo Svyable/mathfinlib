@@ -297,21 +297,6 @@ theorem constrainedHedgedRisk_map_eq_hedgedRisk (G : Submodule ℝ (Ω → ℝ))
   rw [constrainedHedgedRisk, hedgedRisk, Submodule.map_coe, Set.image_image]
   exact congrArg sInf (Set.image_congr fun g _ ↦ by simp [map_sub])
 
-omit [Finite Ω] in
-/-- For a finite gains subspace, the dual probabilities with finite gain support are exactly those
-whose singleton masses are pricing vectors for the gains. -/
-theorem gainSupport_ne_top_iff_pricingProbVectorsForGains [Fintype Ω] [IsProbabilityMeasure Q]
-    (hQP : Q ≪ P) (G : Submodule ℝ (Ω → ℝ)) :
-    gainSupport (G.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)) Q ≠ ⊤ ↔
-      (fun i ↦ Q.real {i}) ∈ pricingProbVectorsForGains G := by
-  rw [gainSupport_ne_top_iff_submodule hQP, real_singleton_mem_pricingProbVectorsForGains_iff]
-  have h (g : Ω → ℝ) : (∫ i, finiteStateLossLp P g i ∂Q) = ∫ i, g i ∂Q :=
-    integral_congr_ae (hQP.ae_eq (finiteStateLossLp_ae g))
-  refine ⟨fun hz g hg ↦ (h g).symm.trans (hz _ (Submodule.mem_map_of_mem hg)), ?_⟩
-  intro hz g hg
-  obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hg
-  exact (h w).trans (hz w hw)
-
 /-- On a finite state space convex risk on bounded losses has the Fatou property, even when the
 reference law has null states. -/
 theorem IsConvexOnBoundedLosses.finite_hasFatouProperty (hρ : IsConvexOnBoundedLosses ρ) :
@@ -337,6 +322,20 @@ theorem IsConvexOnBoundedLosses.finite_hasFatouProperty (hρ : IsConvexOnBounded
   exact ht.liminf_eq.ge
 
 end Finite
+
+/-- For a finite gains subspace, the dual probabilities with finite gain support are exactly those
+whose singleton masses are pricing vectors for the gains. -/
+theorem gainSupport_ne_top_iff_pricingProbVectorsForGains [Fintype Ω] [MeasurableSingletonClass Ω]
+    [IsFiniteMeasure P] [IsProbabilityMeasure Q] (hQP : Q ≪ P) (G : Submodule ℝ (Ω → ℝ)) :
+    gainSupport (G.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)) Q ≠ ⊤ ↔
+      (fun i ↦ Q.real {i}) ∈ pricingProbVectorsForGains G := by
+  rw [gainSupport_ne_top_iff_submodule hQP, real_singleton_mem_pricingProbVectorsForGains_iff]
+  have h (g : Ω → ℝ) : (∫ i, finiteStateLossLp P g i ∂Q) = ∫ i, g i ∂Q :=
+    integral_congr_ae (hQP.ae_eq (finiteStateLossLp_ae g))
+  refine ⟨fun hz g hg ↦ (h g).symm.trans (hz _ (Submodule.mem_map_of_mem hg)), ?_⟩
+  intro hz g hg
+  obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hg
+  exact (h w).trans (hz w hw)
 
 section Representation
 

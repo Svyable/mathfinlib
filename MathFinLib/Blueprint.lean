@@ -399,6 +399,7 @@ import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.HedgedExpectedShortfall
 import MathFinLib.Risk.HedgedRisk
+import MathFinLib.Risk.ConstrainedHedgedRisk
 import MathFinLib.Risk.Superhedging
 import MathFinLib.Risk.SuperhedgingOnGrid
 import MathFinLib.Risk.UtilityDerivation
@@ -504,6 +505,15 @@ import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
+import MathFinLib.Pricing.FTAP.NondominatedSemistatic
+import MathFinLib.Pricing.FixedCashCollateral
+import MathFinLib.Pricing.RobustAmericanSuperhedge
+import MathFinLib.Probability.Martingales.ThirdMoment
+import MathFinLib.Choice.Performance.FracDiffWeights
+import MathFinLib.Choice.Performance.RatiosExtended
+import MathFinLib.Choice.Performance.RelativeDrawdown
+import MathFinLib.Markets.Microstructure.MarketMakingConnections
+import MathFinLib.Models.StochVol.RoughHeston
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
@@ -6008,9 +6018,17 @@ attribute [blueprint "thm:superhedging-duality"
   `representingSet_superhedgingPrice`). -/)]
   MathFinLib.superhedgingPrice_isLUB
 
+attribute [blueprint "thm:hedged-coherent-risk-lub"
+  (title := "The common upper-price representation of hedged coherent risk")
+  (statement := /-- With linear gains on a finite space, assume at least one representing
+  probability vector of the coherent risk measure gives every gain mean zero. The least risk of a
+  liability after trading is the least upper bound of the expected loss over the intersection of
+  the representing vectors with the vectors that price every gain at zero. -/)]
+  MathFinLib.hedgedRisk_isLUB
+
 attribute [blueprint "thm:hedged-coherent-risk-duality"
-  (title := "Coherent risk after hedging is a supremum over pricing scenarios")
-  (uses := ["thm:coherent-risk-representation", "def:finite-gain-pricing"])
+  (title := "The dual maximum for hedged coherent risk is attained")
+  (uses := ["thm:hedged-coherent-risk-lub"])
   (statement := /-- On a finite state space, for a coherent risk measure $\rho$ and a linear
   space $G$ of zero-cost gains, if some representing vector of $\rho$ gives every gain mean zero
   then $\inf_{g\in G}\rho(H-g)$ is the largest $E_q[H]$ over those vectors; otherwise it is
@@ -9762,3 +9780,167 @@ attribute [blueprint "thm:deductible-optimal"
   expected shortfall. For integrable losses and indemnities, equal premiums imply equal
   expected retentions when the same injective function of expected indemnity is used. -/)]
   MathFinLib.deductible_convexOrder
+
+attribute [blueprint "def:martingale"
+  (title := "Martingale relative to information and a law (Mathlib)")
+  (statement := /-- A strongly adapted, integrable process whose value at each date is the
+  conditional expectation of each later value given the information at that date. -/)]
+  MeasureTheory.Martingale
+
+attribute [blueprint "def:covariance"
+  (title := "Covariance under a measure (Mathlib)")
+  (statement := /-- The integral of the product of two centered real variables. The moment
+  identities use the stated integrability hypotheses. -/)]
+  ProbabilityTheory.covariance
+
+attribute [blueprint "def:one-period-centring-measure"
+  (title := "A centring law for a vector of one-period gains")
+  (statement := /-- A probability law $Q$ equivalent to $P$ under which the vector of
+  gains $Y$ is integrable and $E_Q[Y]=0$. The vector can include centered static payoffs. -/)]
+  MathFinLib.OnePeriodVector.IsCentringMeasure
+
+attribute [blueprint "thm:market-calibrated-path-bounds"
+  (title := "Market call calibration gives bounds on path payoffs")
+  (statement := /-- In a unit-numéraire market, suppose a pricing measure fits the call prices
+  at every strike for a sequence of dates. Its expectation of a measurable payoff of the asset
+  at those dates is bounded by all the subhedges and superhedges of martingale transport.
+  The market filtration may be larger than the asset filtration. -/)]
+  MathFinLib.Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall
+
+attribute [blueprint "thm:completed-market-american-hedge"
+  (title := "The robust Snell value is hedge capital for a compatible market")
+  (statement := /-- For the completed right-continuous filtration, assume the market's local
+  pricing laws equal the completed family, its deflated assets are continuous, and initial
+  information gives only almost surely constant values. For a reward in the domain of the
+  conditional laws, right-continuous under the family and bounded below under the reference
+  law, the robust exercise value is the least admissible hedge capital. -/)]
+  MathFinLib.Market.robustAmericanPrice_isLeast_admissible_hedge
+
+attribute [blueprint "thm:independent-exponential-minimum"
+  (title := "The minimum of independent exponential clocks")
+  (statement := /-- The survival probability at $t\ge0$ of the minimum of a nonempty finite
+  family of independent exponential clocks is $\exp(-t\sum_i\lambda_i)$. The clocks need only
+  be measurable almost everywhere. -/)]
+  MathFinLib.minimum_survival_of_aemeasurable
+
+attribute [blueprint "thm:default-event-indicator-covariance"
+  (title := "The covariance of two event indicators")
+  (statement := /-- For measurable events $A,B$ under a probability law, the covariance of their
+  indicators is $P(A\cap B)-P(A)P(B)$. This expresses both default dependence bounds and the
+  common-shock covariance in terms of joint event probabilities. -/)]
+  MathFinLib.covariance_indicator_one
+
+attribute [blueprint "thm:martingale-third-moment-step"
+  (title := "Third-moment increments of a discrete martingale")
+  (statement := /-- For a discrete martingale bounded at date $k$, the expectation of
+  $X_{k+1}^3-X_k^3$ is $3E[X_k(\Delta X_k)^2]+E[(\Delta X_k)^3]$ when these terms are integrable.
+  The predictable first-order term in the cubing identity has zero expectation. -/)]
+  MathFinLib.integral_cube_sub_cube_of_martingale
+
+attribute [blueprint "thm:empirical-gain-to-pain"
+  (title := "Gain-to-pain as an empirical option value ratio")
+  (statement := /-- In a finite sample of returns with positive total negative parts, the
+  zero-strike call-to-put value ratio at unit discount under the empirical law is at least
+  one exactly when the sum of the sample returns is nonnegative. -/)]
+  MathFinLib.one_le_empirical_call_div_put_iff
+
+attribute [blueprint "thm:empirical-upside-capture"
+  (title := "Upside capture uses the signed portfolio return on benchmark up days")
+  (statement := /-- Under counting measure on a finite sample, the ratio of the portfolio and
+  benchmark payoff values restricted to positive benchmark days is upside capture; scaling the
+  portfolio scales the ratio. Portfolio losses on those days remain in the numerator. -/)]
+  MathFinLib.upCapture_smul_filter_eq_value_ratio
+
+attribute [blueprint "thm:cash-drawdown-control"
+  (title := "Cash reduces relative drawdown in numéraire units")
+  (statement := /-- For a positive-sized holding with positive sampled deflated prices, adding
+  a nonnegative cash holding cannot increase its maximum relative drawdown. -/)]
+  MathFinLib.Market.maxRelativeDrawdown_cash_add_le
+
+attribute [blueprint "thm:discounted-fractional-weights"
+  (title := "The response of fractional-difference weights to geometric discounting")
+  (statement := /-- For a constant rate $r>0$, the sum of the fractionally differenced weights
+  of order $d$, discounted at the discrete DCF denominators, is $(r/(1+r))^d$. -/)]
+  MathFinLib.hasSum_fracDiffWeight_div_discountDenom
+
+attribute [blueprint "thm:one-asset-market-making-hj"
+  (title := "The one-asset matrix Riccati verifies the quadratic approximate HJ equation")
+  (statement := /-- In a one-asset market with a constant covariance rate, the scalar
+  projection of the matrix inventory coefficient supplies the quadratic coefficient for the
+  approximate HJ equation. The linear and constant coefficients satisfy their own derivative
+  equations. The bid and ask inputs are the signed inventory differences of the quadratic value. -/)]
+  MathFinLib.Market.HasCovarianceRate.valueFunction_satisfies_approxHJ_fin_one
+
+attribute [blueprint "thm:one-asset-market-making-quotes"
+  (title := "Quotes derived from deflated gain variance maximize the fill objective")
+  (statement := /-- In a one-asset market with a constant covariance rate and a pricing measure,
+  the inventory coefficient can be computed from the variance of the deflated gain divided by
+  the horizon. At its signed inventory differences the indicated bid or ask is the unique
+  maximizer of the exponential-intensity CARA or risk-neutral fill objective. -/)]
+  MathFinLib.Market.HasCovarianceRate.objective_lt_at_mmQuote_fin_one
+
+attribute [blueprint "thm:constrained-convex-risk"
+  (title := "Convex risk after trading charges the support of the gain set")
+  (statement := /-- On a finite state space let the admissible gains form a convex set
+  containing zero and suppose the residual capital is bounded below. With monetary convex
+  risk on bounded losses, the optimized capital is represented by the least penalty of the
+  original risk plus the extended-real support of the gains in each probability direction.
+  This does not assert an optimal hedge exists. -/)]
+  MathFinLib.constrainedHedgedRisk_representation
+
+attribute [blueprint "thm:nondominated-one-period-ftap"
+  (title := "One-period FTAP without a dominating law")
+  (statement := /-- For measurable gains in a finite-dimensional space and a family of priors
+  upward directed under absolute continuity, quasi-sure no arbitrage holds if and only if
+  each prior is dominated by a law that makes the gains integrable with zero mean and is
+  absolutely continuous with respect to some prior. -/)]
+  MathFinLib.Nondominated.noArbitrage_iff
+
+attribute [blueprint "thm:nondominated-one-period-semistatic"
+  (title := "One-period superhedging across priors with static option quotes")
+  (statement := /-- Under the one-period nondominated FTAP hypotheses, include the centered
+  static quote payoffs as gain coordinates. A measurable real claim can be hedged with cash
+  $x$ and a single portfolio under every prior exactly when each calibrated pricing law
+  integrating the claim values it at most at $x$. -/)]
+  MathFinLib.Nondominated.superhedges_iff_forall_integral_le
+
+attribute [blueprint "thm:exercise-product-polarity"
+  (title := "Quasi-sure exercise events are tested section by section")
+  (statement := /-- Enlarge the state space by the exercise date and take all probability laws
+  whose state marginals lie in the original prior family. An event on the product is quasi-sure
+  under the lifted laws exactly when its section at each exercise date is quasi-sure under
+  the original laws. -/)]
+  MathFinLib.Exercise.ae_liftedPriors_iff
+
+attribute [blueprint "thm:fixed-collateral-currency-pricing"
+  (title := "Derive fixed-currency cash collateral discounting from gains")
+  (statement := /-- For signed and integrable dated payments, assume an adapted ex-dividend
+  value that vanishes after payment at the horizon and whose cash-account gains, including
+  bounded progressive collateral yield, are a true martingale. With the stated time and product
+  integrability, its conditional price discounts with the cash-account deflator multiplied by
+  the accumulated collateral yield factor. -/)]
+  MathFinLib.Market.exDividendPriceAt_of_cashCollateralGains
+
+attribute [blueprint "thm:fixed-collateral-currency-transport"
+  (title := "Same-collateral currency views agree at settlement")
+  (statement := /-- In the evaluator with a common collateral factor, pricing the foreign
+  payments converted at their settlement dates agrees with converting the foreign conditional
+  value at the valuation-date spot. With path-integrable yield the factor accumulates the
+  common collateral spread. The foreign law is the traded cash-account numéraire law;
+  the effective collateral account is not assumed to trade. -/)]
+  MathFinLib.Market.cashCollateral_currencyConvertedLeg
+
+attribute [blueprint "thm:fractional-volterra-variance-mean"
+  (title := "The mean of a rough Heston variance solves a linear Volterra equation")
+  (statement := /-- For a stochastic rough Heston state with integrable variance and a uniform
+  first absolute moment bound, taking expectations removes the stochastic integral and gives
+  a deterministic Volterra mean equation with the same fractional kernel. -/)]
+  MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra
+
+attribute [blueprint "thm:rough-heston-novikov-stock"
+  (title := "The carry-adjusted rough Heston stock is a martingale under Novikov's condition")
+  (statement := /-- For a given rough Heston state with nonnegative variance and correlation
+  in $[-1,1]$, finiteness of the expectation of the exponential of half the integrated
+  variance makes the carry-adjusted stock a martingale on the horizon. This does not assert
+  existence of the state or unconditional martingality. -/)]
+  MathFinLib.Heston.IsRoughHestonState.martingale_normalizedRoughStock_of_novikov

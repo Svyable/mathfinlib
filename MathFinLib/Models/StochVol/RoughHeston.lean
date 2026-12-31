@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.StochVol.Heston.LaplaceRiccati
 public import MathFinLib.Models.StochVol.Heston.State
+public import MathFinLib.Pricing.Market
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
@@ -77,8 +78,17 @@ def roughVarianceKernel (H : ℝ) (t : ℝ≥0) : ℝ :=
 /-- The log-spot uses the constant kernel, and the variance uses the fractional kernel. -/
 def roughHestonKernel (H : ℝ) (t : ℝ≥0) : Fin 2 → ℝ := ![1, roughVarianceKernel H t]
 
+/-- At the nonrough endpoint both rows have the constant kernel. -/
+theorem roughHestonKernel_one_half (t : ℝ≥0) : roughHestonKernel (1 / 2) t = 1 := by
+  funext i
+  fin_cases i <;> norm_num [roughHestonKernel, roughVarianceKernel]
+
 private theorem measurable_roughVarianceKernel (H : ℝ) : Measurable (roughVarianceKernel H) :=
   (measurable_coe_nnreal_real.pow_const _).div_const _
+
+/-- The two rows of the Heston kernel are measurable. -/
+theorem measurable_roughHestonKernel (H : ℝ) : Measurable (roughHestonKernel H) :=
+  measurable_pi_iff.2 (Fin.forall_fin_two.2 ⟨measurable_const, measurable_roughVarianceKernel H⟩)
 
 /-- Normalizing the fractional kernel by the Gamma factor preserves its `L²` increment
 exponent `2H`. -/
@@ -105,6 +115,14 @@ theorem roughVarianceKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0)
     IntegrableOn (fun s ↦ roughVarianceKernel H s ^ 2) (Ioc 0 t) timeMeasure := by
   simpa only [roughVarianceKernel, inv_mul_eq_div] using
     integrableOn_sq_rpow_kernel hH (Real.Gamma (H + 1 / 2))⁻¹ t
+
+/-- Both rows of the Heston kernel are locally square integrable. -/
+theorem roughHestonKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
+    ∀ i, IntegrableOn (fun s ↦ roughHestonKernel H s i ^ 2) (Ioc 0 t) timeMeasure := by
+  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
+  · change IntegrableOn (fun _ : ℝ≥0 ↦ (1 : ℝ)) (Ioc 0 t) timeMeasure
+    exact integrableOn_Ioc_of_continuousOn continuousOn_const
+  · exact roughVarianceKernel_integrableOn_sq hH t
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ Q}
@@ -173,24 +191,29 @@ theorem IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
   have hmatch (u : ℝ≥0) (hu : u ≤ T) : normalizedRoughStock p x₀ Z u =ᵐ[Q] D u := by
     have hloc (j : Fin 2) : localItoMod (hB.filtered j) (hZ.diffusion u hu 0 j) u =ᵐ[Q]
         fun ω ↦ -(c j * itoProcessCLM (hB.filtered j) T u φ ω) := by
+      let f (s : ℝ≥0) (ω : Ω) := (1 : ℝ) * hestonDiffusion p (Z s ω) 0 j
+      have hfu : PathwiseSquareIntegrable ℱ u f := hZ.diffusion u hu 0 j
+      have hfT : PathwiseSquareIntegrable ℱ T f := hZ.diffusion T le_rfl 0 j
       let φj := (-(c j)) • φ
-      have hφj : ⇑φj =ᵐ[trimMeasureT (μ := Q) T ℱ]
-          Function.uncurry (fun s ω ↦ roughHestonKernel H (T - s) 0 * hestonDiffusion p (Z s ω) 0 j) := by
+      have hφj : ⇑φj =ᵐ[trimMeasureT (μ := Q) T ℱ] Function.uncurry f := by
         filter_upwards [Lp.coeFn_smul (-(c j)) φ, hf.coeFn_toLp] with z hj hz
         rw [hj, Pi.smul_apply, smul_eq_mul, hz]
         change -(c j) * -Real.sqrt (Z z.1 z.2 1) = 1 * (c j * Real.sqrt (Z z.1 z.2 1))
         ring
-      have hhor := localItoMod_eq_of_le_horizon (hB.filtered j) (hBc j)
-        (hZ.diffusion u hu 0 j) (hZ.diffusion T le_rfl 0 j) hu
-      have hmod := localItoMod_eq_continuousMod (hB.filtered j) (hBc j)
-        (hZ.diffusion T le_rfl 0 j) φj hφj
+      have hhor := localItoMod_eq_of_le_horizon (hB.filtered j) (hBc j) hfu hfT hu
+      have hmod := localItoMod_eq_continuousMod (hB.filtered j) (hBc j) hfT φj hφj
       have hlin : itoProcessCLM (hB.filtered j) T u φj =
           (-(c j)) • itoProcessCLM (hB.filtered j) T u φ := by
         exact map_smul (itoProcessCLM (hB.filtered j) T u) _ _
       filter_upwards [hhor, hmod,
         itoContinuousMod_modification (hB.filtered j) T (hBc j) φj hu,
         Lp.coeFn_smul (-(c j)) (itoProcessCLM (hB.filtered j) T u φ)] with ω h₁ h₂ h₃ h₄
-      rw [h₁ u le_rfl, h₂ u hu, h₃, hlin, h₄, Pi.smul_apply, smul_eq_mul, neg_mul]
+      change localItoMod (hB.filtered j) hfu u ω = _
+      calc
+        _ = localItoMod (hB.filtered j) hfT u ω := h₁ u le_rfl
+        _ = itoContinuousMod T (B j) φj u ω := h₂ u hu
+        _ = itoProcessCLM (hB.filtered j) T u φj ω := h₃
+        _ = _ := by rw [hlin, h₄, Pi.smul_apply, smul_eq_mul, neg_mul]
     have hsum : ∀ᵐ ω ∂Q,
         (∑ j, localItoMod (hB.filtered j) (hZ.diffusion u hu 0 j) u ω)
           = -(itoProcessCLM hW T u φ ω) := by
@@ -200,16 +223,21 @@ theorem IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
       rw [hrot u, he, Finset.sum_apply, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun j _ ↦ by rw [hl j, hj j, Pi.smul_apply, smul_eq_mul]
     filter_upwards [hZ.equation u hu, hsum, henergy hu] with ω hω hsum hE
-    have hVi : IntegrableOn (fun s ↦ Z s ω 1) (Ioc 0 u) timeMeasure :=
+    have hVi : Integrable (fun s ↦ Z s ω 1) (timeMeasureT u) :=
       integrableOn_Ioc_of_continuousOn ((continuous_apply 1).comp (hZ.continuous ω)).continuousOn
-    have hconst : ∫ _ in Ioc 0 u, (p.r - p.q) ∂timeMeasure = (p.r - p.q) * (u : ℝ) := by
+    have hconst : (∫ _ : ℝ≥0, (p.r - p.q) ∂timeMeasureT u) = (p.r - p.q) * (u : ℝ) := by
+      change (∫ _ in Ioc 0 u, p.r - p.q ∂timeMeasure) = _
       rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral zero_le (fun _ ↦ p.r - p.q),
         intervalIntegral.integral_const, NNReal.coe_zero, sub_zero, smul_eq_mul, mul_comm]
     have hdrift : (∫ s in Ioc 0 u, roughHestonKernel H (u - s) 0 * hestonDrift p (Z s ω) 0
         ∂timeMeasure) = (p.r - p.q) * (u : ℝ) - (∫ s in Ioc 0 u, Z s ω 1 ∂timeMeasure) / 2 := by
-      simp only [roughHestonKernel, hestonDrift, Matrix.cons_val_zero, one_mul, div_eq_mul_inv]
+      change (∫ s, (1 : ℝ) * (p.r - p.q - Z s ω 1 / 2) ∂timeMeasureT u) =
+        (p.r - p.q) * (u : ℝ) - (∫ s, Z s ω 1 ∂timeMeasureT u) / 2
+      simp only [one_mul, div_eq_mul_inv]
       rw [integral_sub (integrable_const _) (hVi.mul_const _), hconst, integral_mul_const]
-    rw [normalizedRoughStock, D, contDoleansExp, hE, hω 0, hdrift, hsum]
+    change Real.exp (Z u ω 0 - x₀ - (p.r - p.q) * (u : ℝ)) =
+      contDoleansExp (⇑(itoProcessCLM hW T u φ)) θ u ω
+    rw [contDoleansExp, hE, hω 0, hdrift, hsum]
     simp only [Matrix.cons_val_zero]
     congr 1
     ring
@@ -218,6 +246,8 @@ theorem IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
       ((((continuous_apply 0).comp_stronglyMeasurable (hZ.adapted t)).sub
         stronglyMeasurable_const).sub stronglyMeasurable_const)
   refine ⟨fun t ↦ (ha (min t T)).mono (ℱ.mono (min_le_left _ _)), fun s t hst ↦ ?_⟩
+  change Q[normalizedRoughStock p x₀ Z (min t T) | ℱ s] =ᵐ[Q]
+    normalizedRoughStock p x₀ Z (min s T)
   by_cases hstT : s ≤ T
   · rw [min_eq_left hstT]
     exact (condExp_congr_ae (hmatch _ (min_le_right t T))).trans
@@ -225,13 +255,17 @@ theorem IsRoughHestonState.martingale_normalizedRoughStock_of_novikov
   · have hTs : T ≤ s := le_of_not_ge hstT
     rw [min_eq_right hTs, min_eq_right (hTs.trans hst)]
     have hi : Integrable (normalizedRoughStock p x₀ Z T) Q :=
-      integrable_condExp.congr ((hD le_rfl le_rfl).trans (hmatch T le_rfl).symm)
+      integrable_condExp.congr ((hD (s := T) (t := T) le_rfl le_rfl).trans (hmatch T le_rfl).symm)
     rw [condExp_of_stronglyMeasurable (ℱ.le s) ((ha T).mono (ℱ.mono hTs)) hi]
 
 private theorem roughVarianceKernel_integrableOn {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
     IntegrableOn (roughVarianceKernel H) (Ioc 0 t) timeMeasure := by
-  refine ((integrable_const (1 : ℝ)).add (roughVarianceKernel_integrableOn_sq hH t)).mono'
+  change Integrable (roughVarianceKernel H) (timeMeasureT t)
+  have hi : Integrable (fun s ↦ roughVarianceKernel H s ^ 2) (timeMeasureT t) :=
+    roughVarianceKernel_integrableOn_sq hH t
+  refine ((integrable_const (1 : ℝ)).add hi).mono'
     (measurable_roughVarianceKernel H).aestronglyMeasurable (ae_of_all _ fun s ↦ ?_)
+  change ‖roughVarianceKernel H s‖ ≤ 1 + roughVarianceKernel H s ^ 2
   rw [Real.norm_eq_abs]
   nlinarith [sq_abs (roughVarianceKernel H s), sq_nonneg (|roughVarianceKernel H s| - 1)]
 
@@ -271,6 +305,7 @@ theorem IsRoughHestonState.mean_variance_volterra
       (hi s (hs.2.trans ht)).const_mul (a s), ?_⟩
     refine (hai.norm.mul_const C).mono' hm.norm.integral_prod_right' ?_
     filter_upwards [hν] with s hs
+    change ‖∫ ω, ‖a s * Z s ω 1‖ ∂Q‖ ≤ ‖a s‖ * C
     have hpos : 0 ≤ ∫ ω, ‖a s * Z s ω 1‖ ∂Q := integral_nonneg fun _ ↦ norm_nonneg _
     rw [Real.norm_of_nonneg hpos]
     simp only [norm_mul, integral_const_mul]
@@ -283,11 +318,13 @@ theorem IsRoughHestonState.mean_variance_volterra
     ring
   have hD : (∫ ω, (∫ s, d s ω ∂ν) ∂Q) =
       ∫ s in Ioc 0 t, k s * (p.kappa * (p.theta - ∫ ω, Z s ω 1 ∂Q)) ∂timeMeasure := by
-    rw [integral_integral_swap hdi.swap]
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    dsimp only [d]
-    rw [integral_const_mul, integral_const_mul, integral_sub (integrable_const _)
-      (hi s (hs.2.trans ht)), integral_const, probReal_univ, one_smul]
+    calc
+      _ = ∫ s, (∫ ω, d s ω ∂Q) ∂ν := (integral_integral_swap hdi).symm
+      _ = _ := by
+        refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+        dsimp only [d]
+        rw [integral_const_mul, integral_const_mul, integral_sub (integrable_const _)
+          (hi s (hs.2.trans ht)), integral_const, probReal_univ, one_smul]
   let σ (j : Fin 2) (s : ℝ≥0) (ω : Ω) := k s * hestonDiffusion p (Z s ω) 1 j
   have hσ (j : Fin 2) : PathwiseSquareIntegrable ℱ t (σ j) := hZ.diffusion t ht 1 j
   let N (j : Fin 2) := localItoMod (hB.filtered j) (hσ j) t
@@ -319,12 +356,19 @@ theorem IsRoughHestonState.mean_variance_volterra
   have he : (fun ω ↦ Z t ω 1) =ᵐ[Q]
       fun ω ↦ v₀ + (∫ s, d s ω ∂ν) + ∑ j, N j ω :=
     (hZ.equation t ht).mono fun ω e ↦ e 1
-  rw [integral_congr_ae he, integral_add ((integrable_const v₀).add hdi.swap.integral_prod_left)
-    (integrable_finsetSum _ (fun j _ ↦ (hNoise j).1)),
-    integral_add (integrable_const v₀) hdi.swap.integral_prod_left, integral_const, probReal_univ,
-    one_smul, integral_finsetSum _ (fun j _ ↦ (hNoise j).1), hD]
+  have hDi : Integrable (fun ω ↦ ∫ s, d s ω ∂ν) Q := hdi.swap.integral_prod_left
+  have hsumD : Integrable (fun ω ↦ v₀ + ∫ s, d s ω ∂ν) Q := (integrable_const v₀).add hDi
+  have hsumN : Integrable (fun ω ↦ ∑ j, N j ω) Q :=
+    integrable_finsetSum _ (fun j _ ↦ (hNoise j).1)
   have hzero (j : Fin 2) : (∫ ω, N j ω ∂Q) = 0 := (hNoise j).2
-  simp only [hzero, Finset.sum_const_zero, add_zero]
+  calc
+    _ = ∫ ω, v₀ + (∫ s, d s ω ∂ν) + ∑ j, N j ω ∂Q := integral_congr_ae he
+    _ = (∫ ω, v₀ + (∫ s, d s ω ∂ν) ∂Q) + ∫ ω, ∑ j, N j ω ∂Q :=
+      integral_add hsumD hsumN
+    _ = _ := by
+      rw [integral_add (integrable_const v₀) hDi, integral_const, probReal_univ, one_smul, hD,
+        integral_finsetSum _ (fun j _ ↦ (hNoise j).1)]
+      simp only [hzero, Finset.sum_const_zero, add_zero]
 
 /-- The continuous deterministic mean profile is obtained by Volterra iteration, and any
 stochastic rough Heston solution with continuous mean and bounded first absolute moment must
@@ -383,9 +427,9 @@ private theorem roughRiccati_clipped_lipschitz (p : Parameters) (u : ℝ) {A : �
     |b + a * (v + w)| ≤ |b| + |a| * |v + w| := by
       simpa only [abs_mul] using abs_add_le b (a * (v + w))
     _ ≤ |b| + |a| * (A + A) :=
-      add_le_add_left (mul_le_mul_of_nonneg_left
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left
         ((abs_add_le v w).trans (add_le_add (clampM_abs_le hA x) (clampM_abs_le hA y)))
-        (abs_nonneg _)) _
+        (abs_nonneg _))
 
 /-- The real Heston Riccati polynomial, convolved with the fractional kernel, has a continuous
 solution on a positive horizon. Any two continuous solutions agree on their common interval
@@ -420,7 +464,7 @@ theorem exists_roughRiccatiVolterra_real (p : Parameters) (u : ℝ) {H : ℝ} (h
   let R : ℝ≥0 := ⟨ε / 2, (half_pos hε).le⟩
   have hsmall (s : ℝ≥0) (hs : s ≤ R) : |ψ s| ≤ 1 := by
     refine (hball ?_).le
-    rw [NNReal.dist_eq, NNReal.coe_zero, sub_zero, abs_of_nonneg s.2]
+    rw [NNReal.dist_eq, NNReal.coe_zero, sub_zero, abs_of_nonneg (NNReal.coe_nonneg s)]
     exact (NNReal.coe_le_coe.2 hs).trans_lt (half_lt_self hε)
   have hform {A : ℝ} {f : ℝ≥0 → ℝ} {t : ℝ≥0} (hf : ∀ s ≤ t, |f s| ≤ A) :
       (∫ s in Ioc 0 t, roughVarianceKernel H (t - s) * g A s (f s) ∂timeMeasure) =
@@ -448,5 +492,29 @@ theorem exists_roughRiccatiVolterra_real (p : Parameters) (u : ℝ) {H : ℝ} (h
     exact hsol t ht
   · rw [zero_add, hform (fun s hs ↦ hφm s (hs.trans ht))]
     exact hφ t ht
+
+/-- In a market quoting the spot of a given fractional Heston solution, with zero dividends
+and its constant-rate cash account, the variance Novikov condition certifies the equivalent
+candidate law as a pricing measure. -/
+theorem IsRoughHestonState.isPricingMeasure_of_novikov {M : Market Unit Ω}
+    {hBM : IsBrownianFamily B M.𝓕 Q} (hZ : IsRoughHestonState H p hBM T x₀ v₀ Z)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hρ : |p.rho| ≤ 1)
+    (hn : ∀ᵐ ω ∂Q, ∀ t ≤ T, 0 ≤ Z t ω 1)
+    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
+      ∫ u in Ioc 0 T, Z u ω 1 ∂timeMeasure)) ∂Q ≠ ∞)
+    (hQ : IsEquivProbMeasure M.P Q) (hq : p.q = 0) (hN : M.IsMoneyMarket p.r)
+    (hS : ∀ t ≤ T, M.asset () t =ᵐ[Q] fun ω ↦ Real.exp (Z t ω 0)) :
+    M.IsPricingMeasure T Q := by
+  refine .of_isEquivProbMeasure hQ fun i ↦ ?_
+  cases i
+  refine ((hZ.martingale_normalizedRoughStock_of_novikov hBc hρ hn hNov).smul (Real.exp x₀)).congr
+    (fun t ↦ (M.stronglyAdapted_deflated () (min t T)).mono (M.𝓕.mono (min_le_left _ _)))
+    fun t ↦ ?_
+  filter_upwards [hS _ (min_le_right t T)] with ω he
+  change Real.exp x₀ * normalizedRoughStock p x₀ Z (min t T) ω = M.deflated () (min t T) ω
+  rw [Market.deflated, hN.numeraire_eq, he, normalizedRoughStock, ← Real.exp_add,
+    ← Real.exp_sub, hq, sub_zero]
+  congr 1
+  ring
 
 end MathFinLib.Heston

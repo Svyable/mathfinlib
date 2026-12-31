@@ -349,7 +349,6 @@ private theorem discountedPrice_step {μ : Measure Ω} [IsProbabilityMeasure μ]
     (m.stronglyMeasurable_discountedPrice hε t).measurable.prodMk
       (m.measurable_condVariance hε t).sqrt
   have hX' : Measurable X := hX.mono ((incrementFiltration ε hε).le t) le_rfl
-  have hY : Measurable fun ω ↦ ε t ω + lam := (hε t).add_const _
   have hYi : Indep (MeasurableSpace.comap (fun ω ↦ ε t ω + lam) inferInstance)
       (incrementFiltration ε hε t) μ :=
     indep_of_indep_of_le_left hind
@@ -359,10 +358,10 @@ private theorem discountedPrice_step {μ : Measure Ω} [IsProbabilityMeasure μ]
   have hexp (s : ℝ) : Integrable (fun y ↦ Real.exp (s * y - s ^ 2 / 2)) (gaussianReal 0 1) :=
     not_imp_comm.1 integral_undef (by rw [hone]; exact one_ne_zero)
   have hgi : Integrable (fun ω ↦ g (X ω, ε t ω + lam)) μ := by
-    have hprod := (indepFun_iff_map_prod_eq_prod_map_map hX'.aemeasurable hY.aemeasurable).1
+    rw [integrable_comp_prodMk_iff_of_indepFun
       ((IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_right hYi hX.comap_le).symm)
-    refine (integrable_map_measure hg.aestronglyMeasurable (hX'.prodMk hY).aemeasurable).1 ?_
-    rw [hprod, hlaw.map_eq, integrable_prod_iff hg.aestronglyMeasurable]
+      ⟨hX'.aemeasurable, rfl⟩ hlaw hg.aestronglyMeasurable,
+      integrable_prod_iff hg.aestronglyMeasurable]
     refine ⟨ae_of_all _ fun p ↦ (hexp p.2).const_mul p.1, ?_⟩
     simp only [g, norm_mul, Real.norm_eq_abs, Real.abs_exp, integral_const_mul, hone, mul_one]
     exact (integrable_map_measure (by fun_prop) hX'.aemeasurable).2 hint.abs
@@ -370,8 +369,8 @@ private theorem discountedPrice_step {μ : Measure Ω} [IsProbabilityMeasure μ]
     funext fun ω ↦ m.discountedPrice_succ t ω
   rw [hsucc]
   refine ⟨hgi, .trans (ae_of_all _ fun ω ↦ ?_) (condExp_comp_prodMk_of_indep
-    ((incrementFiltration ε hε).le t) hX hY.aemeasurable hYi hg.stronglyMeasurable hgi).symm⟩
-  simp only [g, X, hlaw.map_eq, integral_const_mul, hone, mul_one]
+    ((incrementFiltration ε hε).le t) hX hlaw hYi hg.stronglyMeasurable hgi).symm⟩
+  simp only [g, X, integral_const_mul, hone, mul_one]
 
 section EMM
 

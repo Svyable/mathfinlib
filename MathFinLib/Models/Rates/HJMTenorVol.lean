@@ -125,11 +125,11 @@ noncomputable def tenorVol {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x)
       have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t
           (WienerIntegralIto.detEmbed (μ := μ) H hBm (kernelLp (hk u) H))
           = wienerIntegralLp B hB t (kernelLp (hk u) t) := by
-        refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH _ _ _
+        refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ htH _ _ _
           (memLp_kernel (hk u) t).coeFn_toLp ?_
         filter_upwards [WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBm
           (memLp_kernel (hk u) H).coeFn_toLp] with p hp _ using hp
-      filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBm hBc (hk u)
+      filter_upwards [wienerIntegralLp_kernelLp_ae_eq ⟨hB, hBm⟩ hBc (hk u)
           (g' := fun s ↦ -g' ((u : ℝ) - s))
           (fun s ↦ ((hg ((u : ℝ) - s)).comp s ((hasDerivAt_id' s).const_sub (u : ℝ))).congr_deriv
             (by ring)) (by fun_prop) t, hB.eval_zero_ae_eq_zero] with ω h1 h0

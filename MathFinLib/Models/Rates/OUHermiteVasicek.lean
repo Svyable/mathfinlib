@@ -144,7 +144,8 @@ private theorem stationary_start (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Mea
       IndepFun (fun ω ↦ r₀ ω - θ) (fun ω ↦ σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω) μ := by
   refine ⟨by simpa using gaussianReal_sub_const hr₀ θ,
     ouVar_eq_vasicekSDEVariance σ κ T ▸ vasicekNoise_hasLaw hB σ hκ T, ?_⟩
-  obtain ⟨p, hpm, hpe⟩ := aestronglyMeasurable_wienerIntegral_processSigma hB hBm T (ouKernelLp κ T)
+  obtain ⟨p, hpm, hpe⟩ :=
+    aestronglyMeasurable_wienerIntegral_processSigma ⟨hB, hBm⟩ T (ouKernelLp κ T)
   obtain ⟨q, hqm, hqc⟩ := hpm.exists_eq_measurable_comp
   refine (hind.comp (measurable_id.sub_const θ) (hqm.measurable.const_mul σ)).congr .rfl ?_
   filter_upwards [hpe] with ω hω

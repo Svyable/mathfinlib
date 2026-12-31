@@ -332,7 +332,7 @@ paths are continuous. The path of the short rate is assumed continuous, since th
 theorem hasItoDifferential_shortRate (hD : M.IsFwdDeriv f₀' α' φ (fun u ↦ u) D)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H)) :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H M.shortRate
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H M.shortRate
       (fun t ω ↦ D t ω + M.drift t t ω) fun _ t ω ↦ M.vol t t ω := by
   have hkey {t : ℝ≥0} (ht : t ≤ H) := h.fwd_eq_of_deriv (D := D) le_rfl ht hD.1 (by
     filter_upwards [ae_mono (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)) hD.2,
@@ -354,7 +354,7 @@ theorem hasItoDifferential_shortRate_of_drift_eq (hD : M.IsFwdDeriv f₀' α' φ
     (hr : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ M.shortRate t ω) (Icc 0 H))
     (hα : ∀ᵐ ω ∂μ, ∀ s u, s < H → s ≤ u → u ≤ H →
       M.drift s u ω = M.vol s u ω * M.starVol s u ω) :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H M.shortRate D
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H M.shortRate D
       fun _ t ω ↦ M.vol t t ω := by
   refine (h.hasItoDifferential_shortRate hD hBc hr).congr (ae_of_all _ fun _ _ _ ↦ rfl) ?_
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
@@ -522,7 +522,7 @@ paths, with a continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) d
 `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)` of the forward
 curve at the short end. -/
 theorem hoLee_hasItoDifferential_shortRate :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation H
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation H
       (hoLee hB hBm hBc H σ f₀ hf₀).shortRate (fun t _ ↦ f₀' t + σ ^ 2 * t)
       fun _ _ _ ↦ σ := by
   have h := hoLee_hasMaturityDeriv hB hBm hBc σ hf₀ hf₀' hint hfd

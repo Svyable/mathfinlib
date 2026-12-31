@@ -147,7 +147,7 @@ noncomputable def volSection (T : Ici t) : Lp ℝ 2 (volume.restrict (Ioc (0 : �
 integral of the section `u ↦ σ(u,T)`. -/
 lemma noise_eq (T : Ici t) :
     M.noise t T = wienerIntegralLp B hB t (volSection hσ ht T) := by
-  refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm ht (M.volLp T) _
+  refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ ht (M.volLp T) _
     (fun x ↦ σ x.toNNReal T) (memLp_section hσ ht T).coeFn_toLp ?_
   filter_upwards [M.volLp_ae T] with p hp hpt
   rw [hp, hσ _ _ _ (hpt.trans T.2), Real.toNNReal_coe]

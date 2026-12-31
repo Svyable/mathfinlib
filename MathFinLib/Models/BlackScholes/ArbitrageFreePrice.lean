@@ -148,28 +148,28 @@ theorem isLeast_superhedge_of_bounded (hW : IsPreBrownianReal W μ) (hWmeas : �
     let Q₀ := constGirsanovMeasure hW hWmeas θ T
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
     let M := market μ hWmeas S_0 m r σ
-    let x := superReplicationPrice (isPreBrownianReal_girsanovDriver hW hWmeas θ T) T
-      (measurable_girsanovDriver hWmeas θ T) f
+    let x := superReplicationPrice ⟨isPreBrownianReal_girsanovDriver hW hWmeas θ T,
+      measurable_girsanovDriver hWmeas θ T⟩ T f
     IsLeast {b : ℝ | Covered (M.intervalFiltration T) μ (M.continuousGains T) (fun ω ↦ f ω - b)} x ∧
       x = ∫ ω, f ω ∂Q₀ := by
   intro θ Q₀ M x
   have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
-  have hB := isPreBrownianReal_girsanovDriver hW hWmeas θ T
-  have hBm := measurable_girsanovDriver hWmeas θ T
+  have hB : IsMeasurablePathPreBrownian _ Q₀ :=
+    ⟨isPreBrownianReal_girsanovDriver hW hWmeas θ T, measurable_girsanovDriver hWmeas θ T⟩
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ T
   have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
   have hμ : IsEquivProbMeasure M.P Q₀ := isEquivProbMeasure_constGirsanovMeasure hW hWmeas θ T
-  have hs (t : ℝ≥0) (ht : t ≤ T) : M.deflated () t =ᵐ[Q₀] pricePath (hB.isFilteredPreBrownian hBm) T
-      S_0 (stockVol hB hBm hBc T S_0 σ) t := by
-    filter_upwards [pricePath_stockVol_ae_eq hB hBm hBc T S_0 σ ht] with ω h
+  have hs (t : ℝ≥0) (ht : t ≤ T) : M.deflated () t =ᵐ[Q₀]
+      pricePath hB.isFilteredPreBrownian_natural T S_0 (stockVol hB hBc T S_0 σ) t := by
+    filter_upwards [pricePath_stockVol_ae_eq hB hBc T S_0 σ ht] with ω h
     rw [h]
     simpa [M, θ, pathAssets] using deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0)
       (m := m) (r := r) hWmeas hσ ht ω
   have h𝓕 := (natFiltration_girsanovDriver hWmeas θ T).symm
   have hc := continuousOn_deflated_market (μ := μ) (S_0 := S_0) (m := m) (r := r) (σ := σ) (T := T)
     hWmeas hWcont ()
-  have h := isLeast_superhedge_superReplicationPrice hμ hB hBm hBc h𝓕 hc _ hs
-    (stockVol_ne_zero hB hBm hBc T hS₀ hσ) hm hf
+  have h := isLeast_superhedge_superReplicationPrice hμ hB hBc h𝓕 hc _ hs
+    (stockVol_ne_zero hB hBc T hS₀ hσ) hm hf
   exact ⟨h.1, h.2 Q₀ ((isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl
     ).mem_localPricingLaws (fun _ ↦ hc) hμ)⟩
 

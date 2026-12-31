@@ -12,7 +12,15 @@
       },
       "metadata": {
         "reference": "C. Kardaras, On the closure in the Emery topology of semimartingale wealth-process sets (2013); F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing (1994), Section 4.",
-        "citations": [{"key": "Kardaras2013Emery"}, {"key": "DelbaenSchachermayer1994", "locator": "Section 4"}],
+        "citations": [
+          {
+            "key": "Kardaras2013Emery"
+          },
+          {
+            "key": "DelbaenSchachermayer1994",
+            "locator": "Section 4"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Terminal maximality is attained by a semimartingale trading strategy. No change of numéraire, equivalent pricing law, or converse construction of a local deflator is asserted."
@@ -28,7 +36,11 @@
       },
       "metadata": {
         "reference": "Föllmer and Schweizer, Hedging of Contingent Claims (1991); Monat and Stricker for continuous bounded trade-risk energy.",
-        "citations": [{"key": "FollmerSchweizer1991"}],
+        "citations": [
+          {
+            "key": "FollmerSchweizer1991"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Finite-dimensional continuous market, predictable-bracket structure condition, bounded terminal trade-risk energy, and L² maturity claim. Strategy uniqueness is in the sense of gains and cost, not coordinatewise identification in a redundant market. No small global cap or global L² assumption on the traded prices."
@@ -44,7 +56,11 @@
       },
       "metadata": {
         "reference": "H. Föllmer and M. Schweizer, Hedging of Contingent Claims (1991), for the decomposition.",
-        "citations": [{"key": "FollmerSchweizer1991"}],
+        "citations": [
+          {
+            "key": "FollmerSchweizer1991"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Existence under the predictable-bracket structure condition and a cap strictly below one. This does not cover a general bounded cap or valuation under the minimal martingale measure."
@@ -60,11 +76,19 @@
       },
       "metadata": {
         "reference": "H. Föllmer and M. Schweizer, Hedging of contingent claims under incomplete information (1991)",
-        "citations": [{"key": "FollmerSchweizer1991"}],
+        "citations": [
+          {
+            "key": "FollmerSchweizer1991"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Finite horizon, one traded unit-volatility Brownian driver, a second untraded driver, bounded predictable drift and Brownian predictable representation. The preservation statement is for continuous martingales with square-integrable terminal values; it does not cover arbitrary vector semimartingales.",
-        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "OpenAI Codex",
+          "note": "Substantially AI-assisted under the maintainer's direction."
+        }
       }
     },
     {
@@ -1818,7 +1842,7 @@
       "description": "Let B be a continuous Brownian motion under a probability equivalent to the market's, and let the information be that of B. For one asset whose deflated price has continuous paths and is a version of X₀ + ∫σ dB, with σ square-integrable and nonzero almost everywhere, and a bounded claim known at T, the superreplication price over square-integrable predictable integrands against B is the least capital from which admissible limits of trades in the price cover the claim. It is the expectation under every equivalent local martingale law, and these laws agree on the information at T.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Market Set\nopen MathFinLib.ItoIntegralL2 (natFiltration)\nopen MathFinLib.FilteredIto (trimMeasureT)\nopen MathFinLib.MarketCompletenessInPrice\nopen scoped NNReal ENNReal\n\n/-- The square-integrable superreplication price is the least admissible superhedging capital, and\nthe expectation under every equivalent local martingale law. -/\ntheorem brownian_superreplication_duality {Ω : Type*} {m : MeasurableSpace Ω} {M : Market Unit Ω}\n    [IsProbabilityMeasure M.P] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hμ : IsEquivProbMeasure M.P μ) {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (h𝓕 : M.𝓕 = natFiltration hBmeas) {T : ℝ≥0}\n    (hc : ∀ ω, ContinuousOn (fun t ↦ M.deflated () t ω) (Icc 0 T)) {X₀ : ℝ}\n    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ t ≤ T, M.deflated () t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T X₀ σ t)\n    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), σ z ≠ 0)\n    {f : Ω → ℝ} (hm : Measurable[M.𝓕 T] f) (hf : MemLp f ⊤ M.P) :\n    IsLeast {b : ℝ | Covered (M.intervalFiltration T) M.P (M.continuousGains T)\n      (fun ω ↦ f ω - b)} (superReplicationPrice hB T hBmeas f) ∧\n    (∀ Q ∈ M.localPricingLaws T, superReplicationPrice hB T hBmeas f = ∫ ω, f ω ∂Q) ∧\n    ∀ Q ∈ M.localPricingLaws T, Q.trim (M.𝓕.le T) = μ.trim (M.𝓕.le T) :=\n  have h := isLeast_superhedge_superReplicationPrice hμ hB hBmeas hBc h𝓕 hc σ hs hσ hm hf\n  ⟨h.1, h.2, fun _ ↦ trim_eq_of_mem_localPricingLaws_of_pricePath hμ hB hBmeas hBc h𝓕 hc σ hs hσ⟩\n"
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Market Set\nopen MathFinLib.ItoIntegralL2 (natFiltration)\nopen MathFinLib.FilteredIto (trimMeasureT)\nopen MathFinLib.MarketCompletenessInPrice\nopen scoped NNReal ENNReal\n\n/-- The square-integrable superreplication price is the least admissible superhedging capital, and\nthe expectation under every equivalent local martingale law. -/\ntheorem brownian_superreplication_duality {Ω : Type*} {m : MeasurableSpace Ω} {M : Market Unit Ω}\n    [IsProbabilityMeasure M.P] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hμ : IsEquivProbMeasure M.P μ) {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (h𝓕 : M.𝓕 = natFiltration hBmeas) {T : ℝ≥0}\n    (hc : ∀ ω, ContinuousOn (fun t ↦ M.deflated () t ω) (Icc 0 T)) {X₀ : ℝ}\n    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ t ≤ T, M.deflated () t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T X₀ σ t)\n    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), σ z ≠ 0)\n    {f : Ω → ℝ} (hm : Measurable[M.𝓕 T] f) (hf : MemLp f ⊤ M.P) :\n    IsLeast {b : ℝ | Covered (M.intervalFiltration T) M.P (M.continuousGains T)\n      (fun ω ↦ f ω - b)} (superReplicationPrice ⟨hB, hBmeas⟩ T f) ∧\n    (∀ Q ∈ M.localPricingLaws T, superReplicationPrice ⟨hB, hBmeas⟩ T f = ∫ ω, f ω ∂Q) ∧\n    ∀ Q ∈ M.localPricingLaws T, Q.trim (M.𝓕.le T) = μ.trim (M.𝓕.le T) :=\n  have h := isLeast_superhedge_superReplicationPrice hμ ⟨hB, hBmeas⟩ hBc h𝓕 hc σ hs hσ hm hf\n  ⟨h.1, h.2, fun _ ↦\n    trim_eq_of_mem_localPricingLaws_of_pricePath hμ ⟨hB, hBmeas⟩ hBc h𝓕 hc σ hs hσ⟩\n"
       },
       "metadata": {
         "chapter": 14,

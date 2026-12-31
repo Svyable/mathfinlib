@@ -1944,6 +1944,7 @@ public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 -- Markets
 public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
+public import MathFinLib.Markets.Execution.PermanentImpact
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
 public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati

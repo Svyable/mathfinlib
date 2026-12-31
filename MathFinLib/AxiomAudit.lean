@@ -7250,6 +7250,26 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
 
+/-- info: 'MathFinLib.Propagator.impactCost_const' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.impactCost_const
+
+/-- info: 'MathFinLib.permanentImpactCost_linear_eq_impactCost' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.permanentImpactCost_linear_eq_impactCost
+
+/-- info: 'MathFinLib.noPermanentImpactManipulation_iff' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.noPermanentImpactManipulation_iff
+
+/-- info: 'MathFinLib.not_noPermanentImpactManipulation_sqrt' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.not_noPermanentImpactManipulation_sqrt
+
 /-- info: 'MathFinLib.Propagator.posDef_propagatorMatrix_exp' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

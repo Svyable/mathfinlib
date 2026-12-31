@@ -716,6 +716,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Permanent impact is linear without price manipulation (2026-12-31)
+
+One `full` entry, `mf-permanent-impact-linear`, in
+`MathFinLib/Markets/Execution/PermanentImpact.lean`.
+
+Trading at the rate `v` moves the price permanently at the rate `f v`, and a schedule on `[0, T]`
+costs `∫₀ᵀ v t ∫₀ᵗ f (v s) ds dt` (`permanentImpactCost`). For `T > 0`, every piecewise constant
+round trip has nonnegative cost iff `f u = κ u` for a real `κ`
+(`noPermanentImpactManipulation_iff`); `f` is not assumed continuous. The cost of a block schedule
+is a finite sum (`IsBlockSchedule.permanentImpactCost_eq_sum`), and under linear impact it is
+`Propagator.impactCost` of the trades for the constant kernel
+(`permanentImpactCost_linear_eq_impactCost`), which is `κ/2` times the squared net trade
+(`Propagator.impactCost_const`). Square-root permanent impact therefore admits manipulation
+(`not_noPermanentImpactManipulation_sqrt`).
+
+Not proved: the statement for absolutely continuous strategies, temporary impact, random schedules,
+and impact that depends on the position. The blueprint node `thm:permanent-impact-linear` stays on
+the frontier with this entry in its core list.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

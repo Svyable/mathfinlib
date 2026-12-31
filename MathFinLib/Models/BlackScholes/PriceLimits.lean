@@ -30,8 +30,9 @@ bound by `eᵏ φ(d₋) = φ(d₊)`.
 * `bsCallFormula_sub_intrinsic_le` — the time value is at most the spot times the total volatility,
   `bsCallFormula K r σ S τ − (S − K e^{−rτ})⁺ ≤ S σ √τ`.
 * `tendsto_bsCallFormula_totalVol_zero` — when `S, K, σ, τ > 0` and `σ√τ → 0`, `S → S'` and
-  `K e^{−rτ} → D`, the call tends to `(S' − D)⁺`. The limits at a vanishing volatility (`tendsto_bsCallFormula_sigma_zero`)
-  and at the maturity (`tendsto_bsCallFormula_payoff`) are instances.
+  `K e^{−rτ} → D`, the call tends to `(S' − D)⁺`. The limits at a vanishing volatility
+  (`tendsto_bsCallFormula_sigma_zero`) and at the maturity (`tendsto_bsCallFormula_payoff`) are
+  instances.
 * `tendsto_bsCallFormula_S_atTop` — `bsCallFormula K r σ S τ − (S − K e^{−rτ}) → 0` as `S → ∞`.
 * `tendsto_bsCallFormula_S_zero` — `bsCallFormula K r σ S τ → 0` as `S → 0⁺`.
 * `tendsto_bsCallFormula_tau_atTop` — `bsCallFormula K r σ S τ → S` as `τ → ∞`, for `r > 0`.

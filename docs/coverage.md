@@ -779,8 +779,8 @@ no moments assumed) forces the exit time to be the whole horizon because the Bla
 path never reaches zero. Consumes the existing SABR model, the linear equation and the
 exit-time machinery; no new probabilistic infrastructure. Not proved: any statement past `T`,
 the martingale property, prices, implied volatility, and the `β < 1` case (the companion entry
-`mf-sabr-absorbed-exists-unique`, unchanged). Corpus counts before: 1647 entries. Axioms
-standard-three on both headline theorems.
+`mf-sabr-absorbed-exists-unique`, unchanged). Corpus counts: 1691 → 1692 entries (1654 → 1655
+proved in full). Axioms standard-three on both headline theorems.
 
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 

@@ -1086,7 +1086,7 @@
         "lean": "import MathFinLib.Models.StochVol.SABR.BlackScholesCase\n\nopen MeasureTheory\nopen MathFinLib.SABR MathFinLib.FilteredIto\nopen scoped NNReal\n\ntheorem sabr_degenerate_black_scholes {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' : ℝ≥0 → Ω → ℝ} {ρ α f₀ : ℝ}\n    (h : IsBrownianFamily ![Z, Z'] ℱ μ) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)\n    (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω) (hρ : |ρ| ≤ 1) (hf₀ : 0 < f₀) (T : ℝ≥0) :\n    IsAbsorbedSABR h hZc (by norm_num : (0:ℝ) ≤ 1) hρ 0 α f₀ T\n        (bsForward ρ α f₀ Z Z') ∧\n    ∀ F, IsAbsorbedSABR h hZc (by norm_num : (0:ℝ) ≤ 1) hρ 0 α f₀ T F →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, F t ω = bsForward ρ α f₀ Z Z' t ω :=\n  ⟨isAbsorbedSABR_bsForward h hZc hZc' hρ α hf₀ T,\n    fun _ hF ↦ IsAbsorbedSABR.ae_eq_bsForward hF hZc' hf₀⟩\n"
       },
       "metadata": {
-        "reference": "Black and Scholes, The pricing of options and corporate liabilities (J. Political Economy 81, 1973), for the driftless linear equation; Hagan, Kumar, Lesniewski and Woodward, Managing smile risk (Wilmott Magazine, 2002), for the model and its limiting cases",
+        "reference": "Black and Scholes, The pricing of options and corporate liabilities (J. Political Economy 81, 1973), for the lognormal model; Hagan, Kumar, Lesniewski and Woodward, Managing smile risk (Wilmott Magazine, 2002), for the model and its limiting cases",
         "citations": [
           {
             "key": "BlackScholes1973"

@@ -16,8 +16,9 @@ public import MathFinLib.Probability.Gaussian.NormalTail
 
 The half-life `log 2 / κ` of the Ornstein–Uhlenbeck process `dX = (κθ − κX) dt + σ dB` is the time
 in which the mean of `X` covers half the distance to `θ`. The time after which a path itself first
-touches `θ` is another quantity: the first passage `τ = inf {t ≥ 0 : X_t = θ}`. This module proves
-that `τ` is finite almost surely and integrable, with
+touches `θ` is another quantity: the first passage `τ = inf {t ≥ 0 : X_t = θ}`. For `κ > 0`,
+`σ ≠ 0`, a constant start `X_0 = r₀` and continuous Brownian paths, this module proves that `τ` is
+finite almost surely and integrable, with
 
   `E[τ] = (1 / κ) ∫₀ᶻ (1 − Φ(y)) / φ(y) dy`,  `z = |r₀ − θ| / √(σ² / (2κ))`,
 
@@ -38,12 +39,18 @@ the sign of `s` such that `Z_0 = z ≥ 0`. A solution `w` of `w'' − y w' = −
 
 ## Main results
 
+For `κ > 0`, `σ ≠ 0`, a constant start and continuous Brownian paths:
+
 * `ae_hittingAfter_mean_ne_top`: the rate reaches its mean almost surely.
 * `integral_hittingAfter_mean`: the first passage is integrable, with mean
   `ouPassageMean (|r₀ − θ| / √(σ² / (2κ))) / κ`, for every solution of the equation.
 * `integral_hittingAfter_gaussRatePath`: for the explicit solution, the same mean as a multiple of
   `meanReversionHalfLife κ`.
-* `strictMono_ouPassageMean`, `concaveOn_ouPassageMean`: the dependence on the distance.
+
+The dependence on the distance:
+
+* `ouPassageMean_zero`, `strictMono_ouPassageMean`, `concaveOn_ouPassageMean`: the mean is zero at
+  the target, strictly increasing and concave.
 
 ## References
 
@@ -354,7 +361,7 @@ private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ 
   have hmono : Monotone fun (n : ℕ) ω ↦ (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞) := fun m n h ω ↦
     ENNReal.coe_le_coe.2 (exitCap_mono (Nat.cast_le.2 h)
       (Ioo_subset_Ioo_right (Nat.cast_le.2 h)) Z ω)
-  -- the capped exits have means at most `u(z) / κ`
+  -- the capped exits have means at most `ouPassageMean z / κ`
   have hup : ∫⁻ ω, ⨆ n : ℕ, (exitCap n Z (Ioo 0 (n : ℝ)) ω : ℝ≥0∞) ∂μ
       ≤ ENNReal.ofReal (ouPassageMean z / κ) := by
     rw [lintegral_iSup (fun n ↦ (hcm n n).coe_nnreal_ennreal) hmono]
@@ -379,7 +386,6 @@ private lemma hittingAfter_aux (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ 
     filter_upwards [hZ0, ae_lt_top (.iSup fun n : ℕ ↦ (hcm n n).coe_nnreal_ennreal)
       (hup.trans_lt ENNReal.ofReal_lt_top).ne] with ω h1 h2
     exact exists_hittingAfter_eq (hZc ω) (h1 ▸ hz) h2.ne
-  -- monotone convergence
   have hnn : 0 ≤ᵐ[μ] fun ω ↦ ((hittingAfter Z {0} 0 ω).untopA : ℝ) :=
     ae_of_all _ fun ω ↦ NNReal.coe_nonneg _
   have hmeas : AEStronglyMeasurable (fun ω ↦ ((hittingAfter Z {0} 0 ω).untopA : ℝ)) μ := by

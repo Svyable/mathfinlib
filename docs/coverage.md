@@ -5407,7 +5407,12 @@ static LP objects (`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`
 `V(P) = 2L√P`: `R_t − V(P_t) = ⅛∫₀ᵗ σ_s² V(P_s) ds` (`IsRebalancingValue.sub_cpPoolValue_eq`), a signed
 identity that for `0 ≤ L` reads as a loss of `σ²/8` of pool value per unit time. Not proved: fees (the
 paper's Theorem 1), concentrated liquidity, the arbitrageur identification `ARB_T = LVR_T` (Lemma 2,
-Appendix A.2), the §5.2 Corollary 1, and any identity with `impermanentLoss`.
+Appendix A.2), and §5.2 Corollary 1 for a general benchmark strategy.
+
+Added 2026-12-31: §5.2 Corollary 1 at the holding benchmark `x*(P₀)` of §8. Loss-versus-holding less
+loss-versus-rebalancing starts at zero and has the Itô differential `(V'(P₀) − V'(P)) dP`
+(`IsRebalancingValue.hasItoDifferential_holding_sub`), and the constant-product pool is worth its
+holding times `1 + impermanentLoss (P/P₀)` (`cpPoolValue_eq_holding_mul`). Corpus counts unchanged.
 
 ### Higher-order Greeks: color, zomma, veta, ultima (2026-11-26)
 

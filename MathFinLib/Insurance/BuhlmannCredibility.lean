@@ -23,9 +23,9 @@ Write the observations as `Xᵢ = m(Θ) + εᵢ`: the hypothetical mean `m(Θ)` 
 loading `1` and `εᵢ = Xᵢ - m(Θ)` are the idiosyncratic shocks. This is Sharpe's single-index model,
 with the hypothetical mean as the "market": the shocks are uncorrelated with it and with one another
 (`covariance_latentMean_shock`, `covariance_shock_shock`), and each has variance `s² = E[σ²(Θ)]`
-(`variance_shock`). With `a = Var m(Θ)` and `κ = s²/a`, the credibility factor `Z = n/(n + κ)` is the
-regression coefficient of `m(Θ)` on the sample mean (`beta_latentMean_sampleMean`), and the premium
-`μ + Z (X̄ - μ)` is the best affine predictor of `m(Θ)` (`buhlmann_mse_le`). As `n → ∞` the
+(`variance_shock`). With `a = Var m(Θ)` and `κ = s²/a`, the credibility factor `Z = n/(n + κ)` is
+the regression coefficient of `m(Θ)` on the sample mean (`beta_latentMean_sampleMean`), and the
+premium `μ + Z (X̄ - μ)` is the best affine predictor of `m(Θ)` (`buhlmann_mse_le`). As `n → ∞` the
 idiosyncratic term `s²/n` of `Var X̄` diversifies away and `Z → 1` (`tendsto_credibilityFactor`).
 
 ## Main definitions

@@ -136,9 +136,6 @@ private lemma memLp_claim (hv : MemLp v 2 (κ ∘ₘ π)) (i : Fin n) :
     MemLp (fun ω : Θ × (Fin n → Ξ) ↦ v (ω.2 i)) 2 (claimsLaw n π κ) :=
   hv.comp_measurePreserving (measurePreserving_claim i)
 
-private lemma memLp_snd (hv : MemLp v 2 (κ ∘ₘ π)) : MemLp (fun q : Θ × Ξ ↦ v q.2) 2 (π ⊗ₘ κ) :=
-  hv.comp_measurePreserving ⟨measurable_snd, Measure.snd_compProd π κ⟩
-
 omit [IsMarkovKernel κ] in
 private lemma measurable_hypotheticalMean (hvm : Measurable v) :
     Measurable (hypotheticalMean κ v) :=
@@ -148,7 +145,7 @@ private lemma measurable_hypotheticalMean (hvm : Measurable v) :
 lemma memLp_hypotheticalMean (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
     MemLp (hypotheticalMean κ v) 2 π := by
   have hm := measurable_hypotheticalMean (κ := κ) hvm
-  have hsq := (memLp_snd hv).integrable_sq
+  have hsq := (hv.comp_measurePreserving ⟨measurable_snd, Measure.snd_compProd π κ⟩).integrable_sq
   refine (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2 <|
     hsq.integral_compProd.mono' (hm.pow_const 2).aestronglyMeasurable ?_
   filter_upwards [((Measure.integrable_compProd_iff hsq.aestronglyMeasurable).1 hsq).1] with θ hθ
@@ -205,7 +202,8 @@ theorem covariance_claim_claim {f g : Ξ → ℝ} (hfm : Measurable f) (hgm : Me
     integral_claim (hf.integrable one_le_two), integral_claim (hg.integrable one_le_two)]
   congr 1
   exact integral_claim_mul_claim (hfm.comp measurable_snd) (hgm.comp measurable_snd)
-    (memLp_snd hf) (memLp_snd hg) hij
+    (hf.comp_measurePreserving ⟨measurable_snd, Measure.snd_compProd π κ⟩)
+    (hg.comp_measurePreserving ⟨measurable_snd, Measure.snd_compProd π κ⟩) hij
 
 /-! ### The single-index structure -/
 
@@ -232,7 +230,7 @@ private lemma measurable_claimShock (hvm : Measurable v) : Measurable (claimShoc
 
 private lemma memLp_claimShock (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
     MemLp (claimShock κ v) 2 (π ⊗ₘ κ) :=
-  (memLp_snd hv).sub <|
+  (hv.comp_measurePreserving ⟨measurable_snd, Measure.snd_compProd π κ⟩).sub <|
     (memLp_hypotheticalMean hvm hv).comp_measurePreserving
       ⟨measurable_fst, Measure.fst_compProd π κ⟩
 
@@ -464,8 +462,9 @@ theorem condExp_nextClaim (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
   exact (condExp_condExp_of_le hle measurable_pastClaims.comap_le).symm.trans
     (condExp_congr_ae (condExp_nextClaim_of_parameter hvm hv))
 
-/-- Conditioning on information that determines `X` does not change the covariance with `X`. -/
-private lemma covariance_condExp_left {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
+/-- **Replacing `Y` by its conditional expectation does not change its covariance with a variable
+that the information determines**: `Cov(E[Y | m], X) = Cov(Y, X)` for `X` measurable for `m`. -/
+lemma covariance_condExp_left {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {X Y : Ω → ℝ} (hm : m ≤ mΩ) (hXm : StronglyMeasurable[m] X)
     (hX : MemLp X 2 P) (hY : MemLp Y 2 P) : cov[P[Y | m], X; P] = cov[Y, X; P] := by
   have hXY : Integrable (Y * X) P := hY.integrable_mul hX

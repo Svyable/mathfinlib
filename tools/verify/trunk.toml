@@ -135,8 +135,9 @@ loading = [
   "MathFinLib.stdDevPremium",
   "MathFinLib.variancePremium",
 ]
-# A quantile and a large-strike asymptotic coefficient.
+# A quantile, a large-strike asymptotic coefficient and an affine predictor of a mean claim.
 statistics = [
+  "MathFinLib.credibilityPremium",
   "MathFinLib.valueAtRisk",
   "MathFinLib.lambdaValueAtRisk",
   "MathFinLib.piterbargValue",

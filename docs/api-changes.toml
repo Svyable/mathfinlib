@@ -112,3 +112,27 @@ name = "MathFinLib.Nondominated.superhedges_section_iff_upperExpectation_le"
 before = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "13460349143863214477", "umbrella"]
 after = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "17365084907221982726", "umbrella"]
 reason = "The integrable hedge bounds the extended upper expectation without a bounded Borel payoff. Omit the former hC payoff-bound argument."
+
+[[declaration]]
+name = "MathFinLib.sampleMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1961472494414971120", "umbrella"]
+after = ["MathFinLib.Insurance.CredibilityModel", "def", "1961472494414971120", "umbrella"]
+reason = "The sample mean moves with the general model. Both `import MathFinLib` and `import MathFinLib.Insurance.BuhlmannCredibility` still expose the same definition."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_apply"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "6898785146479331620", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `MeasureTheory.integral_comp_eval` for one coordinate of a `Measure.pi`, or `MathFinLib.integral_claim` for one claim."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_apply_mul_apply"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "691307328250861447", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `ProbabilityTheory.iIndepFun_pi` for two coordinates of a `Measure.pi`, or `MathFinLib.integral_claim_mul_claim` for two claims."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_prod"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "5663556118197304719", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `Fintype.prod_sum`, or `MeasureTheory.integral_fintype_prod_eq_prod` for a `Measure.pi`."

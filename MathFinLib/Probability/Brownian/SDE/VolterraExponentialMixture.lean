@@ -99,11 +99,11 @@ instance (H : ℝ) : SFinite (mixingMeasure H) := by
   unfold mixingMeasure
   infer_instance
 
-lemma measurable_mixingDensity (H : ℝ) : Measurable (mixingDensity H) := by
+private lemma measurable_mixingDensity (H : ℝ) : Measurable (mixingDensity H) := by
   unfold mixingDensity
   fun_prop
 
-lemma mixingDensity_nonneg {H x : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (hx : 0 < x) :
+private lemma mixingDensity_nonneg {H x : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (hx : 0 < x) :
     0 ≤ mixingDensity H x :=
   div_nonneg (Real.rpow_nonneg hx.le _)
     (mul_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos (by linarith))).le

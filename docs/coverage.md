@@ -710,7 +710,7 @@ results, and from 1653 to 1654 `full` ones.
 `exists_isPoissonProcess_of_indepIncrements`: a counting process that starts at `0`, has
 nondecreasing right-continuous paths and stationary independent increments, and has
 `P(N_h ≥ 2) = o(h)` as `h ↓ 0` is a Poisson process of some rate `r ≥ 0`.
-`IsPoissonProcess.isLittleO_two_le` is the bound for a Poisson process, and
+`IsPoissonProcess.isLittleO_two_le` is the converse for `P(N_h ≥ 2)`, and
 `exists_isPoissonProcess_iff_indepIncrements` the equivalence. The proof goes through the generating
 function of `N_t`; the waiting times are not used. The application
 [`SecondEventCover.lean`](../MathFinLibExamples/Applications/SecondEventCover.lean) derives the

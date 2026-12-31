@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Counting with stationary independent increments is a Poisson process
+# The Poisson process characterised by its increments
 
 Let `N : ℝ≥0 → Ω → ℕ` start at `0` with nondecreasing right-continuous paths. Then `N` is a Poisson
 process of some rate if and only if its increments are independent and stationary and two events do
@@ -198,7 +198,7 @@ theorem norm_integral_pow_sub_le_two_mul [IsProbabilityMeasure μ] {X : Ω → �
       (add_le_add (by simpa using pow_le_one₀ (norm_nonneg z) hz) hz)
     simpa [indicator, hn, one_add_one_eq_two] using h2
 
-/-- **A counting process with stationary independent increments is a Poisson process.** Let `N`
+/-- **Stationary independent increments and `P(N_h ≥ 2) = o(h)` force the Poisson law.** Let `N`
 start at `0` with nondecreasing right-continuous paths, let its increments be independent and
 stationary, and let `P(N_h ≥ 2) = o(h)` as `h ↓ 0`. Then `N` is a Poisson process of some rate
 `r ≥ 0`. -/

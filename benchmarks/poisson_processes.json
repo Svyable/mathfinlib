@@ -76,7 +76,7 @@
     },
     {
       "id": "mf-poisson-from-independent-increments",
-      "name": "Counting with Stationary Independent Increments Is a Poisson Process",
+      "name": "Poisson Processes Characterised by Stationary Independent Increments and P(N_h ≥ 2) = o(h)",
       "description": "Let N be a process of random variables with values in ℕ that starts at 0 and has nondecreasing right-continuous paths. Then N is a Poisson process of some rate r ≥ 0 if and only if its increments are independent, the law of N_{s+h} − N_s is that of N_h for all s and h, and P(N_h ≥ 2) = o(h) as h ↓ 0. Here a Poisson process of rate r is such a process with independent increments and N_t − N_s ~ Poisson(r(t − s)) for s ≤ t.",
       "domain": "poisson_processes",
       "code": {

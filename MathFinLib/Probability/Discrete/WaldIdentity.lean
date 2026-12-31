@@ -60,8 +60,9 @@ Wald's identity is stated for a finite mean `E[τ]`; the version for a centred w
 ## References
 
 * [A. Wald, *Sequential Analysis*][Wald1947]
-* [W. Feller, *An Introduction to Probability Theory and Its Applications*, vol. II][Feller1971],
-  Ch. XII
+* [R. Durrett, *Probability: Theory and Examples*][Durrett2019], Theorem 2.6.2 for Wald's identity,
+  and Theorem 2.6.3 for the limit and the truncation, there for a renewal process with positive
+  increments
 
 ## Tags
 

@@ -61,7 +61,8 @@ all tests with the same false-alarm probability, the exact false-alarm probabili
 
 ## References
 
-* [A. Wald, *Sequential Analysis*][Wald1947]
+* [A. Wald, *Sequential Analysis*][Wald1947], for the test
+* [R. Durrett, *Probability: Theory and Examples*][Durrett2019], Theorem 2.6.2 (Wald's identity)
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §21.3, eq. (21.2), which
   states the delay as an approximation, for the detection of a change
 

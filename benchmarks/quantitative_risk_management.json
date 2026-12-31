@@ -2043,8 +2043,12 @@
       },
       "metadata": {
         "chapter": 21,
-        "reference": "Wald, Sequential Analysis (1947); Bagaria, Notes on Fixed Income Derivative Pricing, §21.3, eq. (21.2)",
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, §21.3, eq. (21.2); Durrett, Probability: Theory and Examples, 5th ed., Theorems 2.6.2 and 2.6.3; Wald, Sequential Analysis (1947)",
         "citations": [
+          {
+            "key": "Durrett2019",
+            "locator": "Theorems 2.6.2 and 2.6.3"
+          },
           {
             "key": "Wald1947"
           },
@@ -2055,7 +2059,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Probability/Laws/SequentialVarianceTest.lean on MathFinLib/Probability/Discrete/WaldIdentity.lean. The false-alarm bound is the maximal inequality for the likelihood-ratio martingale. The lower bound is Wald's identity E[∑_{k<τ} X_k] = E[τ]E[X₀], proved for a stopping time of finite mean. The upper bound behind the limit cuts the increments at a constant, because for r > 1 they are not bounded above. LIMITS: the second source states the delay as an approximation for the detection of a change; that problem, the optimality of the test, the exact false-alarm probability and the size of E₁[τ_α] − ln(1/α)/D are not proved. Both variances are known to the test. Wald's book was not opened: it is cited for the test and the identity, without a page. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Probability/Laws/SequentialVarianceTest.lean on MathFinLib/Probability/Discrete/WaldIdentity.lean. The false-alarm bound is the maximal inequality for the likelihood-ratio martingale. The lower bound is Wald's identity E[∑_{k<τ} X_k] = E[τ]E[X₀], proved for a stopping time of finite mean. The upper bound behind the limit cuts the increments at a constant, because for r > 1 they are not bounded above. LIMITS: Bagaria's notes state the delay as an approximation for the detection of a change; that problem, the optimality of the test, the exact false-alarm probability and the size of E₁[τ_α] − ln(1/α)/D are not proved. Both variances are known to the test. Wald's book was not opened: it is cited for the test, without a page. Theorem 2.6.3 of Durrett is for positive increments; the increments here can be negative. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

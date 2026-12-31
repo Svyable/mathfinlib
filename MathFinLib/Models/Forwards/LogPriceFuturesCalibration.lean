@@ -121,7 +121,8 @@ private lemma levelTheta_continuous (L : ℝ → ℝ) (hL : ContDiff ℝ 1 L) (a
 a `C¹` curve and `a ≠ 0`, `α(t) = L(t) − (s²/(4a))(1 − e^{−2at})` satisfies
 `α'(t) = q(t) − a·α(t)` pointwise for `q = levelTheta L a s` — what makes the level
 formula a calibration (sufficient for exact repricing,
-`futures_repriced_by_forwardMeasure`; necessary by `eqOn_levelTheta_of_expectedSpot_eq`). -/
+`futures_repriced_by_forwardMeasure`; for `a > 0` also necessary on `[0, ∞)` among
+continuous drifts, by `eqOn_levelTheta_of_expectedSpot_eq`). -/
 theorem calibLevel_solves_ODE (L : ℝ → ℝ) (hL : ContDiff ℝ 1 L) (a s : ℝ)
     (ha : a ≠ 0) (t : ℝ) :
     HasDerivAt (calibLevel L a s) (levelTheta L a s t - a * calibLevel L a s t) t := by

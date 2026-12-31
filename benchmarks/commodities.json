@@ -255,7 +255,11 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "MathFinLib.eqOn_levelTheta_of_expectedSpot_eq. The log spot is the specified Gaussian Wiener representation HullWhite.shortRate started at L(0) under a pre-Brownian probability measure. Uniqueness is among continuous drifts and on [0, ∞) only, with mean-reversion speed a > 0. The volatility and speed are given, not calibrated."
+        "formalization_scope": "MathFinLib.eqOn_levelTheta_of_expectedSpot_eq. The log spot is the specified Gaussian Wiener representation HullWhite.shortRate started at L(0) under a pre-Brownian probability measure. Uniqueness is among continuous drifts and on [0, ∞) only, with mean-reversion speed a > 0. The volatility and speed are given, not calibrated.",
+        "provenance": {
+          "model": "Claude Sonnet 5.6",
+          "note": "Drafted with Claude Code under the contributor's direction: the proof and the corpus entry. The statement is the one in the upstream issue."
+        }
       }
     }
   ]

@@ -5903,3 +5903,21 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   cutoff separately.
   Inward drift and zero current noise do not prove path positivity when past noise still
   contributes. Neither a weak limit nor an option price follows.
+
+## 2026-12-31 — corpus 1691, modules 2093 — dominated pricing products
+
+- **First principles and coherence.** Choose the pricing law's measurable version under the
+  initial *reference* law. Select and take a version of the witnessing prior under that very
+  law, not just under the initial pricing law. This keeps the reference kernel admissible on
+  histories that calibration alone may not see.
+- **Economy and idiom.** Both calibration graphs reuse Mathlib's measurable kernel domination
+  test. Product domination follows from Mathlib's almost-sure conditional domination theorem;
+  it is not assumed as a second definition of local calibration.
+- **Ingenuity and use.** Integrate the second-position gain only in its conditional law, where
+  the holding is constant. Fubini is needed for the claim, not the whole trading gain. The
+  matched forward has least capital zero. Its flat conditional witness does not test
+  cancellation of a nonzero second gain, and it does not price the booked digital at its quote.
+- **Architecture and clarity.** The reverse bound assumes integrability of the payoff under
+  the pricing product. Finite fibre integrals do not ensure this. The next link is equality
+  between the iterated value and the supremum over calibrated products for bounded claims.
+  Inception static quotes and the general exercise-information dual remain open.

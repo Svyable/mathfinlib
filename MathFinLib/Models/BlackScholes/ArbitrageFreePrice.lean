@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.Price
 public import MathFinLib.Models.BlackScholes.Completeness
+public import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging
 
 /-!
 # The Black–Scholes call price, superreplication, and the delta hedge
@@ -17,13 +18,16 @@ stock almost surely at each fixed date through maturity. Its volatility gives th
 bracket measure for stock holdings. Under the same measure the superreplication
 cost over these holdings is the price, and the terminal delta hedge realizes it.
 All pricing measures agree on events known at maturity, so each gives the
-same canonical call value.
+same canonical call value. For a bounded claim the admissible limits of trades in the stock
+give the same least capital as the square-integrable integrands.
 
 ## Main results
 
 * `price_europeanCall_eq_superReplication_and_deltaHedge`: the canonical call price
   is the common market price, the stock superreplication cost, and the initial
   capital of the stock's terminal delta hedge.
+* `isLeast_superhedge_of_bounded`: for a bounded claim the least admissible superhedging capital
+  is the superreplication price over square-integrable integrands and the Girsanov mean.
 
 ## References
 
@@ -127,5 +131,43 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     obtain ⟨ψ, hψ, huniq⟩ := (europeanCall_hedge_in_stock hB hBm hBc
       (K := K) (r := r) hT hS₀ hK hσ).2
     exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates hB hBm hBc hT hS₀ hK hσ ψ hψ, huniq⟩
+
+open Set MathFinLib.Market in
+/-- **One superhedging price in the physical Black–Scholes market.** Let the claim `f`, in units of
+the bank account, be bounded and known at `T`. The least capital from which admissible limits of
+trades in the discounted stock cover `f` is the least capital from which a square-integrable
+integrand against the Girsanov driver dominates `f`, and it is the mean of `f` under the Girsanov
+measure. The drift `m` of the stock is arbitrary. -/
+theorem isLeast_superhedge_of_bounded (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {S_0 m r σ : ℝ} {T : ℝ≥0} (hS₀ : 0 < S_0)
+    (hσ : σ ≠ 0) {f : Ω → ℝ} (hm : Measurable[natFiltration hWmeas T] f) (hf : MemLp f ∞ μ) :
+    let θ := (m - r) / σ
+    let Q₀ := constGirsanovMeasure hW hWmeas θ T
+    letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
+    let M := market μ hWmeas S_0 m r σ
+    let x := superReplicationPrice (isPreBrownianReal_girsanovDriver hW hWmeas θ T) T
+      (measurable_girsanovDriver hWmeas θ T) f
+    IsLeast {b : ℝ | Covered (M.intervalFiltration T) μ (M.continuousGains T) (fun ω ↦ f ω - b)} x ∧
+      x = ∫ ω, f ω ∂Q₀ := by
+  intro θ Q₀ M x
+  have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
+  have hB := isPreBrownianReal_girsanovDriver hW hWmeas θ T
+  have hBm := measurable_girsanovDriver hWmeas θ T
+  have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ T
+  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
+  have hμ : IsEquivProbMeasure M.P Q₀ := isEquivProbMeasure_constGirsanovMeasure hW hWmeas θ T
+  have hs (t : ℝ≥0) (ht : t ≤ T) : M.deflated () t =ᵐ[Q₀] pricePath (hB.isFilteredPreBrownian hBm) T
+      S_0 (stockVol hB hBm hBc T S_0 σ) t := by
+    filter_upwards [pricePath_stockVol_ae_eq hB hBm hBc T S_0 σ ht] with ω h
+    rw [h]
+    simpa [M, θ, pathAssets] using deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0)
+      (m := m) (r := r) hWmeas hσ ht ω
+  have h𝓕 := (natFiltration_girsanovDriver hWmeas θ T).symm
+  have hc := continuousOn_deflated_market (μ := μ) (S_0 := S_0) (m := m) (r := r) (σ := σ) (T := T)
+    hWmeas hWcont ()
+  have h := isLeast_superhedge_superReplicationPrice hμ hB hBm hBc h𝓕 hc _ hs
+    (stockVol_ne_zero hB hBm hBc T hS₀ hσ) hm hf
+  exact ⟨h.1, h.2 Q₀ ((isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl
+    ).mem_localPricingLaws (fun _ ↦ hc) hμ)⟩
 
 end MathFinLib.Contracts.BlackScholes

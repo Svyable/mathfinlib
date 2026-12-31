@@ -247,10 +247,10 @@ theorem integral_lowest_gbm (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W
   simp only [intervalIntegral.integral_const, smul_eq_mul, minLawIntegral]
   ring
 
-/-- **The value of the floating-strike lookback call.** On the Black–Scholes asset with carry `b ≠
-0`, discounted at the rate `r`, with the lowest price so far `0 < m ≤ S` and `σ, T > 0`, the call
-is worth the closed form of Goldman, Sosin and Gatto with the dividend yield `r − b`. At inception
-`m = S`. -/
+/-- **The value of the floating-strike lookback call.** On the Black–Scholes asset with carry
+`b ≠ 0`, discounted at the rate `r`, with the lowest price so far `0 < m ≤ S` and `σ, T > 0`, the
+call is worth the closed form of Goldman, Sosin and Gatto with the dividend yield `r − b`. At
+inception `m = S`. -/
 theorem value_floatingLookbackCall (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t))
     {S m b σ : ℝ} (r : ℝ) (hb : b ≠ 0) (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) {T : ℝ≥0}
     (hT : 0 < T) :

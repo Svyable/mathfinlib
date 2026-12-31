@@ -23,7 +23,8 @@ nonnegative variable has no such condition: `P⁻[h · g | m] = h · P⁻[g | m]
   (`integrable_mul_of_integrable_mul_condExp`);
 * the conditional mean squared distance of `Y` to a variable `Z` known to `m` is the conditional
   variance of `Y` plus `(E[Y | m] - Z)²`, also when `Z` is not square integrable
-  (`condLExp_ofReal_sq_sub`).
+  (`condLExp_ofReal_sq_sub`). For `Z` in `L²` and in expectation this is
+  `integral_sq_sub_eq_add_condExp`.
 
 Independent information leaves a conditional expectation too: `E[X | m₁ ⊔ m₂] = E[X | m₁]` when
 `m₂` is independent of a σ-algebra that contains `m₁` and for which `X` is measurable

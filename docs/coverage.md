@@ -742,7 +742,8 @@ bias-variance decomposition (`condLExp_ofReal_sq_sub`), and independent informat
 condition (`condExp_sup_eq_condExp_of_indep`).
 
 Not proved: Mack's estimator of the squared estimation error, and so his estimated standard error of
-the reserve. It replaces the squared error, which depends on the unknown factors, by an average.
+the reserve. It replaces the squared error, which depends on the unknown factors, by conditional
+means of its terms and then puts the estimates in place of the parameters.
 
 Worked example: [ChainLadderReserve](../MathFinLibExamples/Applications/ChainLadderReserve.lean).
 

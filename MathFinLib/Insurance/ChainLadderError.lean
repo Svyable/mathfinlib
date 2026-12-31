@@ -22,8 +22,8 @@ next development year is proportional to the claims so far, `Var[C (j + 1) | �
 independence the other accident years do not change the conditional mean of a claim
 (`IsMackTriangle.condExp_rowsInformation`), so given these columns `f̂_j` has mean `f j`
 (`IsMackTriangle.condExp_chainFactor`). A product of factors of distinct columns has the product of
-the model's factors as its mean, so distinct factors are uncorrelated when each has a second moment,
-and the completed ultimate has the mean of the ultimate (`IsMackTriangle.integral_chainComplete`).
+the model's factors as its mean (`IsMackTriangle.integral_prod_chainFactor`), and the completed
+ultimate has the mean of the ultimate (`IsMackTriangle.integral_chainComplete`).
 
 **The third assumption gives the error.** Let `D` be the observed triangle with `n` development
 periods. The completed ultimate `Ĉ_{i,n}` (`chainComplete`) is known from `D`. The conditional mean
@@ -35,6 +35,9 @@ squared error of a sum of completed ultimates given `D` has two parts
 * the **squared estimation error** `(∑ᵢ C_{i,n-i} (∏ f̂_j - ∏ f_j)) ^ 2`, the products over the
   development years still to come. The factors are common to the accident years, so this part does
   not split over them.
+
+The latest claims are known from `D`, so the error of the predicted reserve, the ultimates less the
+latest claims, is the same.
 
 The second part depends on the unknown factors, and with `f̂` in place of `f` it is zero. Mack's
 standard error estimates it: he writes `∏ f̂_j - ∏ f_j` as a sum with one term per column,
@@ -68,8 +71,7 @@ expectation carry the missing integrability as a hypothesis.
 * `IsMackTriangle.condExp_sum_sq`: the errors of different accident years are uncorrelated.
 * `IsMackTriangle.condExp_chainFactor`: `E[f̂_j | B_j] = f j`, with `B_j` the columns up to `j`.
 * `IsMackTriangle.integral_prod_chainFactor`: `E[∏ f̂_j] = ∏ f j` over distinct columns.
-* `IsMackTriangle.integral_mul_prod_chainFactor`: the same with a factor known from earlier columns,
-  and the integrability of the product.
+* `IsMackTriangle.integral_mul_prod_chainFactor`: the same with a factor known from earlier columns.
 * `IsMackTriangle.integral_chainComplete`: the completed ultimate has the expectation of the
   ultimate.
 * `IsMackTriangle.condLExp_chainFactor_sub_sq`: the conditional mean squared error of `f̂_j` given
@@ -529,13 +531,14 @@ theorem integral_mul_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) {m : ℕ} 
     ring
 
 /-- **The estimated factors of distinct columns multiply in the mean** (Mack): for a finite set `s`
-of columns `j < n`, the expectation of the product of the estimated factors is the product of the
-model's. -/
+of columns `j < n`, the product of the estimated factors is integrable, and its expectation is the
+product of the model's. -/
 theorem integral_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) (s : Finset ℕ)
     (hs : ∀ j ∈ s, j < n) :
-    ∫ ω, ∏ j ∈ s, chainFactor n (C · · ω) j ∂P = ∏ j ∈ s, f j := by
+    Integrable (fun ω ↦ ∏ j ∈ s, chainFactor n (C · · ω) j) P ∧
+      ∫ ω, ∏ j ∈ s, chainFactor n (C · · ω) j ∂P = ∏ j ∈ s, f j := by
   simpa using (h.integral_mul_prod_chainFactor (m := 0) (R := fun _ ↦ 1) stronglyMeasurable_const
-    (.of_forall fun _ ↦ zero_le_one) (integrable_const 1) s fun j hj ↦ ⟨j.zero_le, hs j hj⟩).2
+    (.of_forall fun _ ↦ zero_le_one) (integrable_const 1) s fun j hj ↦ ⟨j.zero_le, hs j hj⟩)
 
 /-- **The chain-ladder ultimate is unbiased** (Mack): for an accident year `i ≤ n` the completed
 ultimate is integrable and has the expectation of the ultimate, so the predicted reserve has the
@@ -780,8 +783,8 @@ error of the chain-ladder ultimates is the sum of the process variances plus the
 error `(∑ i ∈ s, C i (n - i) · (∏ f̂_j - ∏ f_j)) ^ 2`, the products over `j ∈ [n - i, n)`.
 
 With `s = {i}` it is the error of one accident year, with `s = range (n + 1)` that of the total
-reserve. The left side is the conditional expectation of a nonnegative variable, so the completed
-claims need not be square integrable. -/
+reserve, since the latest claims are known. The left side is the conditional expectation
+of a nonnegative variable, so the completed claims need not be square integrable. -/
 theorem condLExp_sum_chainComplete_sub_sq (s : Finset ℕ) (hs : ∀ i ∈ s, i ≤ n) :
     P⁻[fun ω ↦ ENNReal.ofReal
         ((∑ i ∈ s, chainComplete n (C · · ω) i n - ∑ i ∈ s, C i n ω) ^ 2) |

@@ -39,7 +39,8 @@ accident year. This file
 
 ## What it does not
 
-The selected factors are point estimates. Under Mack's model they are unbiased
+The selected factors are point estimates, and `youngest_variance` puts them and the estimated
+variance parameters in place of the model's. Under Mack's model the factors are unbiased
 (`MathFinLib.IsMackTriangle.condExp_chainFactor`). The process variance is one part of the mean
 squared error of the reserve; the other is the squared estimation error
 (`MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq`), which depends on the unknown

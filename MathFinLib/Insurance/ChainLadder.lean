@@ -33,7 +33,8 @@ model's (`chainComplete_eq_chainPrediction`). On rational data the completion is
 exactly, and the computation certifies the real value
 (`chainComplete_eq_of_chainCompleteRat?_eq_some`). For independent accident years
 with positive claims the selected factors estimate the model's without bias, and under Mack's
-variance assumption the error of the reserve has a closed form: `Insurance/ChainLadderError.lean`.
+variance assumption the mean squared error of the reserve is a process variance in closed form plus
+the squared estimation error: `Insurance/ChainLadderError.lean`.
 
 ## Main definitions
 

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Yang Ye. All rights reserved.
+Copyright (c) 2027 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yang Ye
 -/
@@ -54,6 +54,8 @@ language writes it for each fixed date, but not for a date the holder chooses:
 
 * `BlackScholes.priceAt_spotStruckPut`: the put struck at `S_t` is worth `S_t P(T − t)` at `t`,
   under every pricing measure.
+* `BlackScholes.integrable_exerciseValue_shoutFloor`: for `r ≤ q`, what a stopping rule pays has a
+  finite mean.
 * `BlackScholes.integral_exerciseValue_shoutFloor_le`: for `r ≤ q`, no stopping rule is worth
   more than `S P(T)`.
 * `BlackScholes.integral_exerciseValue_shoutFloor_zero`: shouting at once is worth `S P(T)`.
@@ -287,14 +289,13 @@ private theorem deflated_zero (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Mea
   simp
 
 omit [IsProbabilityMeasure μ] in
-/-- For `r ≤ q`, shouting at any stopping rule bounded by `T` is worth at most `S P(T)`, the
-at-the-money put with the whole life left. -/
-theorem integral_exerciseValue_shoutFloor_le (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
-    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
+/-- The discounted asset at a stopping rule bounded by `T` is integrable with mean `S`. -/
+private theorem integrable_deflated_time (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
+    (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
     (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
-    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) (θ.time ω) ω ∂Q ≤
-      S * shoutFloorAtmPut r q σ T := by
+    Integrable (fun ω ↦ (market μ hWmeas S m r σ).deflated () (θ.time ω) ω) Q ∧
+      ∫ ω, (market μ hWmeas S m r σ).deflated () (θ.time ω) ω ∂Q = S := by
   let M := market μ hWmeas S m r σ
   have := hQ.isProb
   let N (t : ℝ≥0) := M.deflated () (min t T)
@@ -313,21 +314,57 @@ theorem integral_exerciseValue_shoutFloor_le (hW : IsPreBrownianReal W μ)
   have hi := (hN.stoppedProcess hNc θ.stopping).integrable T
   have hm := hN.integral_stoppedProcess hNc θ.stopping T
   rw [hstop] at hi hm
-  have h0 : ∫ ω, N 0 ω ∂Q = S := by
-    rw [integral_congr_ae (g := fun _ ↦ S) (by simpa [N] using deflated_zero hW hWmeas hQ)]
-    simp
-  have hpos (t : ℝ≥0) (ω : Ω) : 0 ≤ M.deflated () t ω :=
-    div_nonneg (pathAssets_nonneg W hS m σ t ω) (M.numeraire_pos t ω).le
-  calc _ ≤ ∫ ω, shoutFloorAtmPut r q σ T * M.deflated () (θ.time ω) ω ∂Q := by
-        refine integral_mono_of_nonneg (ae_of_all _ fun ω ↦ ?_) (hi.const_mul _)
-          (ae_of_all _ fun ω ↦ ?_)
-        · simp only [exerciseValue_shoutFloor]
-          exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (shoutFloorAtmPut_nonneg hσ
-            (sub_nonneg.2 (NNReal.coe_le_coe.2 (θ.le_horizon ω))))) (hpos _ ω)
-        · simp only [exerciseValue_shoutFloor]
-          exact mul_le_mul_of_nonneg_right (exp_mul_shoutFloorAtmPut_le hrq hσ
-            (θ.time ω).coe_nonneg (NNReal.coe_le_coe.2 (θ.le_horizon ω))) (hpos _ ω)
-    _ = _ := by rw [integral_const_mul, hm, h0, mul_comm]
+  refine ⟨hi, hm.trans ?_⟩
+  rw [integral_congr_ae (g := fun _ ↦ S) (by simpa [N] using deflated_zero hW hWmeas hQ)]
+  simp
+
+omit [IsProbabilityMeasure μ] in
+private theorem exerciseValue_shoutFloor_mem (hWmeas : ∀ t, Measurable (W t)) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (ht : t ≤ T) (ω : Ω) :
+    (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) t ω ∈
+      Set.Icc 0 (shoutFloorAtmPut r q σ T * (market μ hWmeas S m r σ).deflated () t ω) := by
+  have h : 0 ≤ (market μ hWmeas S m r σ).deflated () t ω :=
+    div_nonneg (pathAssets_nonneg W hS m σ t ω) ((market μ hWmeas S m r σ).numeraire_pos t ω).le
+  have htT := NNReal.coe_le_coe.2 ht
+  rw [exerciseValue_shoutFloor]
+  exact ⟨mul_nonneg (mul_nonneg (Real.exp_pos _).le
+      (shoutFloorAtmPut_nonneg hσ (sub_nonneg.2 htT))) h,
+    mul_le_mul_of_nonneg_right (exp_mul_shoutFloorAtmPut_le hrq hσ t.coe_nonneg htT) h⟩
+
+omit [IsProbabilityMeasure μ] in
+/-- For `r ≤ q`, what shouting at a stopping rule bounded by `T` pays has a finite mean, so the
+expectations in the American price are not junk values. -/
+theorem integrable_exerciseValue_shoutFloor (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
+    (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
+    Integrable (fun ω ↦ (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T)
+      (θ.time ω) ω) Q := by
+  have hi := (integrable_deflated_time hW hWmeas hWcont hQ θ).1
+  have hc : Measurable fun t : ℝ ↦ Real.exp (-q * t) * shoutFloorAtmPut r q σ (T - t) := by
+    unfold shoutFloorAtmPut bsDivPutFormula bsPutFormula bsd2 bsd1
+    fun_prop
+  refine (hi.const_mul (shoutFloorAtmPut r q σ T)).mono' ?_ (ae_of_all _ fun ω ↦ ?_)
+  · simp only [exerciseValue_shoutFloor]
+    exact (hc.comp θ.measurable_time.coe_nnreal_real).aestronglyMeasurable.mul hi.1
+  · have h := exerciseValue_shoutFloor_mem (μ := μ) (m := m) hWmeas hS hσ hrq (θ.le_horizon ω) ω
+    rw [Real.norm_of_nonneg h.1]
+    exact h.2
+
+omit [IsProbabilityMeasure μ] in
+/-- For `r ≤ q`, shouting at any stopping rule bounded by `T` is worth at most `S P(T)`, the
+at-the-money put with the whole life left. -/
+theorem integral_exerciseValue_shoutFloor_le (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
+    (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hWmeas S m r σ).IsPricingMeasure T Q)
+    (θ : StoppingRule (market μ hWmeas S m r σ).𝓕 T) :
+    ∫ ω, (market μ hWmeas S m r σ).exerciseValue (shoutFloorExercise r q σ T) (θ.time ω) ω ∂Q ≤
+      S * shoutFloorAtmPut r q σ T := by
+  obtain ⟨hi, hm⟩ := integrable_deflated_time hW hWmeas hWcont hQ θ
+  refine (integral_mono (integrable_exerciseValue_shoutFloor hW hWmeas hWcont hS hσ hrq hQ θ)
+    (hi.const_mul (shoutFloorAtmPut r q σ T)) fun ω ↦
+      (exerciseValue_shoutFloor_mem hWmeas hS hσ hrq (θ.le_horizon ω) ω).2).trans_eq ?_
+  rw [integral_const_mul, hm, mul_comm]
 
 omit [IsProbabilityMeasure μ] in
 /-- Shouting at once is worth `S P(T)`, whatever the rate and the dividend yield. -/

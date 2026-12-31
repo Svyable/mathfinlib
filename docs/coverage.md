@@ -725,7 +725,8 @@ shouting at once attains it (`americanPrice_shoutFloorExercise`,
 `integral_exerciseValue_shoutFloor_zero`). The reward `S_t P(T − t)` is the market price at each
 fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`).
 The bound joins the monotonicity of `e^{qτ} P(τ)` (`shoutFloor_g_strictMonoOn`) to optional stopping
-for the discounted asset. `strikeResetPut` writes the put whose strike is reset at a fixed date.
+for the discounted asset, and what every stopping rule pays is integrable
+(`integrable_exerciseValue_shoutFloor`). `strikeResetPut` writes the put whose strike is reset at a fixed date.
 Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the value for `r > q`; the price of the put
 struck at `S_θ` for a random `θ`; and the strike reset right at a date the holder chooses, which
 needs a contract that observes the asset at a stopping time or a payoff that contains the normal

@@ -781,7 +781,7 @@ status = ["W", "X"]
 lean = ["MathFinLib.Contracts.spotStruckPut", "MathFinLib.Contracts.strikeResetPut"]
 library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut", "MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut", "MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise"]
 have = "`americanPrice_shoutFloorExercise`: for r ≤ q the shout floor (receive at τ the put struck at S_τ) is worth the at-the-money put. The put struck or reset at the spot of a fixed date is written as a contract."
-targets = "the shout floor for r > q; the strike reset right at a date the holder chooses"
+targets = "the shout call of this row; the shout floor for r > q; the strike reset right at a date the holder chooses"
 nodes = ["def:american-price"]
 
 [[contract]]

@@ -189,7 +189,8 @@ theorem noArbitrage_iff (hY : Measurable Y)
   · intro h θ hθ P hP
     obtain ⟨Q, ⟨hIQ, hfair, R, hR, hQR⟩, hPQ⟩ := h P hP
     have hQ : OnePeriodVector.IsCentringMeasure (Q : Measure Ω) Y (Q : Measure Ω) :=
-      ⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩, hIQ, hfair⟩
+      ⟨⟨inferInstance, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩,
+        hIQ, hfair⟩
     exact hPQ.ae_le
       (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
 
@@ -234,8 +235,9 @@ private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable 
   have hT := (hcemm Q).2 hQ
   have hs (n : ℕ) (_ : n ≤ 1) := hS n
   obtain ⟨Q', hQ', hfQ'⟩ := exists_isEMM_integrable_claim hs hT.noArbitrage hf
-  obtain ⟨φ, hφ, hhedge⟩ := (predictablySuperhedges_const_iff_forall_integral_le hs hT.noArbitrage hf).2
-    (fun U hU hfU ↦ hx U ((hcemm U).1 hU) hfU)
+  obtain ⟨φ, hφ, hhedge⟩ :=
+    (predictablySuperhedges_const_iff_forall_integral_le hs hT.noArbitrage hf).2
+      (fun U hU hfU ↦ hx U ((hcemm U).1 hU) hfU)
   obtain ⟨θ, hθ⟩ := stronglyMeasurable_bot_iff.mp (h0 ▸ hφ 0 Nat.zero_lt_one)
   exact ⟨⟨Q', (hcemm Q').1 hQ', hfQ'⟩, θ, by
     simpa [Filter.EventuallyLE, martingaleTransform, hS0, hS1, hθ] using hhedge⟩

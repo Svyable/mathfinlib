@@ -228,7 +228,8 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
       ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) := by
     let ν := volume.restrict (Ioc (0 : ℝ) (T : ℝ))
     have hi : Integrable (fun z : ℝ × Ω ↦ G v z.2) (ν.prod Q) :=
-      (integrable_const (μ := ν) (1 : ℝ)).mul_prod (hint v hv) |>.congr (.of_forall fun _ ↦ one_mul _)
+      (integrable_const (μ := ν) (1 : ℝ)).mul_prod (hint v hv)
+        |>.congr (.of_forall fun _ ↦ one_mul _)
     have hb := hi.bdd_mul hLp.aestronglyMeasurable
       (.of_forall fun z ↦ hL _ (min_le_right _ _) z.2)
     refine hb.congr ?_
@@ -279,7 +280,8 @@ private theorem weightedGains_setIntegral_eq [IsFiniteMeasure Q] {𝓕 : Filtrat
     rw [show J v = (fun ω ↦ ∫ u in Ioc (0 : ℝ) v, L u.toNNReal ω * G u.toNNReal ω) by
       funext ω; exact intervalIntegral.integral_of_le v.coe_nonneg]
     exact (hLG.mono_measure (Measure.prod_mono
-      (Measure.restrict_mono (Ioc_subset_Ioc_right (show (v : ℝ) ≤ T from hv)) le_rfl) le_rfl)).integral_prod_right
+      (Measure.restrict_mono (Ioc_subset_Ioc_right (show (v : ℝ) ≤ T from hv))
+        le_rfl) le_rfl)).integral_prod_right
   have hKG (v : ℝ≥0) (hv : v ≤ T) : Integrable (fun ω ↦ K v ω * G v ω) Q :=
     (hint v hv).bdd_mul ((hKa v).mono (𝓕.le v)).aestronglyMeasurable (.of_forall (hK v hv))
   let D := fun ω ↦ K s ω * (G t ω - G s ω)
@@ -380,7 +382,8 @@ private theorem paidPV_cashCollateral_product (y : ℝ≥0 → Ω → ℝ)
   have heff : (M.withCashCollateral y hy).paidPV t (payFlows dates a n) ω =
       ∑ i ∈ Finset.range n,
         if dates i ≤ t then collateralFactor y (dates i) ω * w i else 0 := by
-    rw [(M.withCashCollateral y hy).paidPV_payFlows dates a n t, Finset.sum_apply, Finset.sum_filter]
+    rw [(M.withCashCollateral y hy).paidPV_payFlows dates a n t,
+      Finset.sum_apply, Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hi : dates i ≤ t
     · simp only [hi, ite_true, deflator_withCashCollateral]
@@ -757,7 +760,8 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
   have hn : ∀ t ω, 0 < N t ω := fun t ω ↦ div_pos
     (hk t ω ▸ mul_pos (hX t ω) (F.numeraire_pos t ω)) (collateralFactor_pos y t ω)
   have hNa : StronglyAdapted E.𝓕 N := fun t ↦
-    ((M.asset_adapted k t).measurable.div (collateralFactor_adapted hy t).measurable).stronglyMeasurable
+    ((M.asset_adapted k t).measurable.div
+      (collateralFactor_adapted hy t).measurable).stronglyMeasurable
   have hN₀ (ω : Ω) : N 0 ω = x₀ * f₀ := by
     simp only [N, collateralFactor_zero, div_one, hk, hX₀, hF₀]
   have hE₀ (ω : Ω) : E.numeraire 0 ω = b₀ := by
@@ -815,7 +819,8 @@ theorem cashCollateral_currencyConvertedLeg {k : ι} {X : ℝ≥0 → Ω → ℝ
       rw [A.remainingPV_payFlows, EF.remainingPV_payFlows]
       funext ω
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i hi ↦ hscaled i (Finset.mem_range.mp (Finset.mem_filter.mp hi).1) ω
+      exact Finset.sum_congr rfl fun i hi ↦
+        hscaled i (Finset.mem_range.mp (Finset.mem_filter.mp hi).1) ω
     have hfin : Measurable (M.asset k T) := ((M.asset_adapted k T).mono (M.𝓕.le T)).measurable
     have hf₀ : 0 < f₀ := hF₀ ω₀ ▸ F.numeraire_pos 0 ω₀
     have hb₀ : 0 < b₀ := hB₀ ω₀ ▸ M.numeraire_pos 0 ω₀

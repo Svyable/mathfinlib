@@ -341,7 +341,8 @@ theorem IsRoughHestonState.mean_variance_volterra
     have hai : Integrable a ν := hk2.mul_const _
     have hp := (hσ j).predictable
     have hsq : Integrable (fun z : ℝ≥0 × Ω ↦ (Function.uncurry (σ j) z) ^ 2) (ν.prod Q) := by
-      refine (hweight ha hai).norm.mono' ((hp.pow 2).mono ℱ.predictable_le_prod).aestronglyMeasurable
+      refine (hweight ha hai).norm.mono'
+        ((hp.pow 2).mono ℱ.predictable_le_prod).aestronglyMeasurable
         (ae_of_all _ fun z ↦ ?_)
       rw [Real.norm_of_nonneg (sq_nonneg _)]
       change (k z.1 * (hestonLoading p 1 j * √(Z z.1 z.2 1))) ^ 2 ≤ ‖a z.1 * Z z.1 z.2 1‖

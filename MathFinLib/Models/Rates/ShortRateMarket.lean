@@ -134,7 +134,7 @@ filtration of `B`. -/
 lemma aestronglyMeasurable_wienerIntegralLp {T : ℝ≥0}
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     AEStronglyMeasurable[natFiltration hBm T] (WienerIntegralL2.wienerIntegralLp B hB T f) μ :=
-  mem_lpMeas_iff_aestronglyMeasurable.1 (wienerIntegralLp_mem_lpMeas hB hBm (t := T) f)
+  mem_lpMeas_iff_aestronglyMeasurable.1 (wienerIntegralLp_mem_lpMeas ⟨hB, hBm⟩ (t := T) f)
 
 /-- The Wiener integral of a kernel is integrable: it is an element of `L²(μ)` on a probability
 space. -/

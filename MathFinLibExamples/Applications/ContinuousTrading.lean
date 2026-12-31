@@ -67,7 +67,7 @@ noncomputable def physicalMarket : Market Unit (ℝ≥0 → ℝ) :=
 theorem driver : IsBrownianFamily (fun _ : Unit ↦ brownian)
     (ItoLocalMartingale.nullAugmentation (natFiltration measurable_brownian) gaussianLimit)
     gaussianLimit :=
-  (isBrownianFamily_natFiltration hBrownian measurable_brownian).nullAugmentation
+  (isBrownianFamily_natFiltration ⟨hBrownian, measurable_brownian⟩).nullAugmentation
 
 /-- The shares of the hedge: the delta of the call along the stock. -/
 noncomputable def callShares : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ :=
@@ -125,10 +125,10 @@ theorem callHedge_discounted_liquidation {t : ℝ≥0} (ht : t ≤ 1) :
         / pricingMarket.numeraire t ω) =ᵐ[gaussianLimit]
       fun ω ↦ pricingMarket.price gaussianLimit (europeanCall 100 1)
         + itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 t
-          (deltaHedgeLp hBrownian
-            measurable_brownian continuous_brownian 1 100 0.05 0.2 100) ω := by
+          (deltaHedgeLp ⟨hBrownian, measurable_brownian⟩ continuous_brownian 1 100 0.05 0.2 100)
+            ω := by
   filter_upwards [discounted_bsCallPrice_ae_eq (T := 1) (S_0 := 100) (K := 100) (r := 0.05)
-    (σ := 0.2) hBrownian measurable_brownian continuous_brownian (by norm_num) (by norm_num)
+    (σ := 0.2) ⟨hBrownian, measurable_brownian⟩ continuous_brownian (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) ht] with ω h
   change _ / Real.exp (0.05 * t) = _
   rw [portfolioValue_callHedge, div_eq_inv_mul, ← Real.exp_neg, ← neg_mul, call_initialPrice]
@@ -142,7 +142,7 @@ theorem twoCalls_closeout_cost {t : ℝ≥0} (ht : t ≤ 1) :
         / pricingMarket.numeraire t ω) ∂gaussianLimit)
       = 2 * pricingMarket.price gaussianLimit (europeanCall 100 1) := by
   let I := itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 t
-    (deltaHedgeLp hBrownian measurable_brownian continuous_brownian 1 100 0.05 0.2 100)
+    (deltaHedgeLp ⟨hBrownian, measurable_brownian⟩ continuous_brownian 1 100 0.05 0.2 100)
   let c := pricingMarket.price gaussianLimit (europeanCall 100 1)
   rw [integral_const_mul, integral_congr_ae (callHedge_discounted_liquidation ht)]
   change 2 * (∫ ω, c + I ω ∂gaussianLimit) = 2 * c
@@ -155,7 +155,7 @@ theorem twoCalls_closeout_cost {t : ℝ≥0} (ht : t ≤ 1) :
 /-- At the price of two calls, replication forces a stock holding to be twice the delta
 almost everywhere for the discounted stock's bracket measure. -/
 theorem twoCalls_stockHolding :
-    let v := stockVol hBrownian measurable_brownian continuous_brownian 1 100 0.2
+    let v := stockVol ⟨hBrownian, measurable_brownian⟩ continuous_brownian 1 100 0.2
     let β := bracketMeasure 1 v
     ∀ η : Lp ℝ 2 β,
       (fun ω ↦ 2 * (europeanCall 100 1).pathPV (fun u ↦ Real.exp (-0.05 * u))
@@ -166,7 +166,7 @@ theorem twoCalls_stockHolding :
   intro v β η hη
   obtain ⟨δ, ⟨hgain, hdelta⟩, _⟩ := europeanCall_hedge_in_stock_eq_delta
     (T := 1) (S_0 := 100) (K := 100) (r := 0.05) (σ := 0.2)
-    hBrownian measurable_brownian continuous_brownian
+    ⟨hBrownian, measurable_brownian⟩ continuous_brownian
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   let I := itoIntegralAgainstCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 v
   have hI : I η = I ((2 : ℝ) • δ) := by
@@ -193,9 +193,10 @@ the pricing law: the discounted stock is 100 plus an Itô integral, which has me
 theorem discountedStock_expected_sale (t : ℝ≥0) :
     (∫ ω, pricingMarket.deflated () t ω ∂gaussianLimit) = 100 := by
   let I := itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) t t
-    (stockVol hBrownian measurable_brownian continuous_brownian t 100 0.2)
+    (stockVol ⟨hBrownian, measurable_brownian⟩ continuous_brownian t 100 0.2)
   have hmark : pricingMarket.deflated () t =ᵐ[gaussianLimit] fun ω ↦ 100 + I ω := by
-    refine .trans (ae_of_all _ fun ω ↦ ?_) (pricePath_stockVol_ae_eq hBrownian measurable_brownian
+    refine .trans (ae_of_all _ fun ω ↦ ?_)
+      (pricePath_stockVol_ae_eq ⟨hBrownian, measurable_brownian⟩
       continuous_brownian t 100 0.2 le_rfl).symm
     have h := deflated_market gaussianLimit measurable_brownian 100 0.05 0.05 0.2 t ω
     rw [sub_self] at h

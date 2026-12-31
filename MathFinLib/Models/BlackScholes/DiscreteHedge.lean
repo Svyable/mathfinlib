@@ -159,10 +159,10 @@ noncomputable def callCellLossLp (hB : IsPreBrownianReal B Q)
   let Δ := hedgeDelta K r σ T (pathAssets S₀ r σ B ()) s
   have hΔ : StronglyMeasurable[natFiltration hBm s] Δ :=
     stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)
-  bandRestrict T s u (deltaHedgeLp hB hBm hBc T K r σ S₀) -
+  bandRestrict T s u (deltaHedgeLp ⟨hB, hBm⟩ hBc T K r σ S₀) -
     smulAdapted T s Δ hΔ.measurable 1
       (norm_hedgeDelta_le_one s)
-      (bandRestrict T s u (stockVol hB hBm hBc T S₀ σ))
+      (bandRestrict T s u (stockVol ⟨hB, hBm⟩ hBc T S₀ σ))
 
 /-- The delta of the call along the risk-neutral stock. -/
 local notation "δ" => hedgeDelta K r σ T (pathAssets S₀ r σ B ())
@@ -175,14 +175,14 @@ theorem callCellLossLp_ae_eq (hB : IsPreBrownianReal B Q)
       fun z ↦ (Ioc s u).indicator
         (fun t ↦ (δ t z.2 - δ s z.2) * (σ * pathAssets S₀ 0 σ B () t z.2)) z.1 := by
   let Δ := δ s
-  let φ := stockVol hB hBm hBc T S₀ σ
-  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀
+  let φ := stockVol ⟨hB, hBm⟩ hBc T S₀ σ
+  let ψ := deltaHedgeLp ⟨hB, hBm⟩ hBc T K r σ S₀
   have hΔ : Measurable[natFiltration hBm s] Δ :=
     (stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)).measurable
   have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   let F := bandRestrict T s u φ
-  have hφ := stockVol_ae_eq hB hBm hBc T S₀ σ
-  have hψ := deltaHedgeLp_ae_eq hB hBm hBc T K r σ S₀
+  have hφ := stockVol_ae_eq ⟨hB, hBm⟩ hBc T S₀ σ
+  have hψ := deltaHedgeLp_ae_eq ⟨hB, hBm⟩ hBc T K r σ S₀
   unfold callCellLossLp
   filter_upwards [Lp.coeFn_sub (bandRestrict T s u ψ) (smulAdapted T s Δ hΔ 1 hbd F),
     coeFn_bandRestrict T s u hsu ψ, coeFn_bandRestrict T s u hsu φ,
@@ -207,17 +207,17 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
       ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBm) T
         (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
   let Δ := δ s
-  let φ := stockVol hB hBm hBc T S₀ σ
-  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀
+  let φ := stockVol ⟨hB, hBm⟩ hBc T S₀ σ
+  let ψ := deltaHedgeLp ⟨hB, hBm⟩ hBc T K r σ S₀
   let F := bandRestrict T s u φ
   have hΔ : Measurable[natFiltration hBm s] Δ :=
     (stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)).measurable
   have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   have hgain (v : ℝ≥0) (hv : v ≤ T) : (fun ω ↦ pathAssets S₀ 0 σ B () v ω) =ᵐ[Q]
       fun ω ↦ S₀ + itoProcessCLM (hB.isFilteredPreBrownian hBm) T v φ ω :=
-    (pricePath_stockVol_ae_eq hB hBm hBc T S₀ σ hv).symm
-  have hs := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ (hsu.trans hu)
-  have hu' := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ hu
+    (pricePath_stockVol_ae_eq ⟨hB, hBm⟩ hBc T S₀ σ hv).symm
+  have hs := discounted_bsCallPrice_ae_eq (r := r) ⟨hB, hBm⟩ hBc hT hS hK hσ (hsu.trans hu)
+  have hu' := discounted_bsCallPrice_ae_eq (r := r) ⟨hB, hBm⟩ hBc hT hS hK hσ hu
   unfold callCellLossLp
   rw [map_sub, itoIntegralCLM_bandRestrict _ T ψ (hsu.trans hu) hu]
   filter_upwards [Lp.coeFn_sub

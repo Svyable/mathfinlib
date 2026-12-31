@@ -186,7 +186,7 @@ predictable integrands against the driver `W`, as in `Pricing/MarketCompleteness
 integral against the asset `S₀ + σ W` itself is not used. -/
 theorem superReplicationPrice_europeanCall (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     {K : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    superReplicationPrice hW T hWmeas (fun ω ↦ max (S_0 + σ * W T ω - K) 0)
+    superReplicationPrice ⟨hW, hWmeas⟩ T (fun ω ↦ max (S_0 + σ * W T ω - K) 0)
       = (S_0 - K) * Phi (bachelierD S_0 K σ T) +
         σ * Real.sqrt T * gaussianPDFReal 0 1 (bachelierD S_0 K σ T) := by
   have hpv : (fun ω ↦ (europeanCall K T).pathPV (fun t ↦ (market μ hWmeas S_0 σ).deflator t ω)
@@ -201,10 +201,10 @@ theorem superReplicationPrice_europeanCall (hWcont : ∀ ω, Continuous fun s : 
       (fun ω ↦ max (S_0 + σ * W T ω - K) 0) μ :=
     (((((stronglyAdapted_natFiltration hWmeas T).measurable.const_mul σ).const_add
       S_0).sub_const K).max measurable_const).stronglyMeasurable.aestronglyMeasurable
-  have := (Market.superReplicationPrice_eq_price hW hWmeas hWcont
+  have := (Market.superReplicationPrice_eq_price ⟨hW, hWmeas⟩ hWcont
     (M := market μ hWmeas S_0 σ) (T := T) rfl (isPricingMeasure_market hW hWmeas T)
     (europeanCall K T) (by rw [hpv]; exact hmem) (by rw [hpv]; exact hmeasT)
-    Measure.AbsolutelyContinuous.rfl (pricesGainsAtZero_self hW T hWmeas)).2
+    Measure.AbsolutelyContinuous.rfl (pricesGainsAtZero_self ⟨hW, hWmeas⟩ T)).2
   rw [hpv] at this
   exact this.trans (price_europeanCall hW hWmeas hK hσ hT)
 

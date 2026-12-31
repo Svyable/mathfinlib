@@ -93,7 +93,7 @@ noncomputable def bondMarket (T : ℝ≥0) : Market Unit Ω where
 /-- **Constant holdings of the bond and of the bank account are self-financing** up to the maturity
 of the bond, in any regular model. -/
 theorem isSelfFinancing_const (hT : T ≤ H) (a b : ℝ) :
-    IsSelfFinancing (h.bondMarket T) (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    IsSelfFinancing (h.bondMarket T) (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       (fun _ _ _ ↦ a) fun _ _ ↦ b :=
   { toIsSelfFinancingPortfolio := isSelfFinancingPortfolio_elim_const (fun _ ↦ h.continuous_path)
       (h.hasItoDifferential_bankAccount T) (fun _ ↦ h.hasItoDifferential_bond hT) b fun _ ↦ a
@@ -153,7 +153,7 @@ theorem hoLee_bond_eq {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
 `σ*(t,T) = σ (T - t)`. -/
 theorem hoLee_hasItoDifferential_bond (hT : T ≤ H) :
     let J := hoLee hB hBm hBc H σ f₀ hf₀
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       (fun t ω ↦ J.bond t T ω) (fun s ω ↦ J.shortRate s ω * J.bond s T ω)
       fun _ s ω ↦ -(σ * ((T : ℝ) - s)) * J.bond s T ω := by
   intro J
@@ -187,7 +187,7 @@ theorem hoLee_discountedBond_ae_eq {t : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) :
   have hc : Continuous fun s : ℝ ↦ (T : ℝ) - s := by fun_prop
   have hW : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t g
       = wienerIntegralLp B hB t (σ • kernelLp hc t) := by
-    refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm (ht.trans hT) g _
+    refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ (ht.trans hT) g _
       (fun s ↦ σ * ((T : ℝ) - s)) ?_ ?_
     · filter_upwards [Lp.coeFn_smul σ (kernelLp hc t), (memLp_kernel hc t).coeFn_toLp]
         with x h1 h2
@@ -283,7 +283,7 @@ theorem hoLee_bond_financed (hT : T ≤ H) :
     let M := h.bondMarket T
     let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)
     let V := portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p)
-    IsSelfFinancing M (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    IsSelfFinancing M (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
         (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧
       ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧
         Var[fun ω ↦ V t ω / M.numeraire t ω; μ]

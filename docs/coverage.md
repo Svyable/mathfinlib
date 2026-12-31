@@ -3920,13 +3920,14 @@ maintainer's asks in issue #731:
   converts from the filtered bundle (strong adaptedness is strong measurability);
   `IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural` gives the filtered bundle
   on the natural filtration of the measurable paths. The Girsanov-step theorem
-  `numeraireMeasure_wiener_isBrownianOn` takes the bundle; the rest of the stack keeps
-  the pair (restating every Girsanov/Ito entry point on the bundle is future work, out
-  of this run's scope). Path continuity is not stated: `IsBrownianReal`'s a.e. path
-  continuity does not give path measurability.
+  `numeraireMeasure_wiener_isBrownianOn` takes the bundle, and so do the one-driver
+  statements of `Probability/Brownian/` and `Pricing/` and the Black–Scholes hedging modules
+  that used both facts (issue #41). The other model modules keep the pair. Path
+  continuity is not stated: `IsBrownianReal`'s a.e. path continuity does not give path
+  measurability.
 
-Not proved here: path continuity of the drift-corrected process, the general Itô-process
-form, and the migration of the remaining Girsanov-stack entry points onto the bundle.
+Not proved here: path continuity of the drift-corrected process and the general
+Itô-process form.
 
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 

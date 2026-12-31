@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -198,21 +198,20 @@ theorem integral_sq_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ)
 /-- **The Black–Scholes path is square-integrable on `(0, T] × Ω`** for the predictable measure:
 it is predictable (`isStronglyPredictable_pathAssets`) with second moments bounded on `(0, T]`
 (`integral_sq_pathAssets_le`). -/
-theorem memLp_two_pathAssets (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+theorem memLp_two_pathAssets (hB : IsMeasurablePathPreBrownian B μ)
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
     MemLp (Function.uncurry (pathAssets S_0 r σ B ())) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+      (trimMeasureT (μ := μ) T (natFiltration hB.measurable)) :=
   FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le
-    (isStronglyPredictable_pathAssets (stronglyAdapted_natFiltration hBmeas) hBcont S_0 r σ)
-    fun _ hs ↦ integral_sq_pathAssets_le hB S_0 r σ hs.2
+    (isStronglyPredictable_pathAssets (stronglyAdapted_natFiltration hB.measurable) hBcont S_0 r σ)
+    fun _ hs ↦ integral_sq_pathAssets_le hB.toIsPreBrownianReal S_0 r σ hs.2
 
 /-- **The diffusion coefficient `σ S` is square-integrable on `(0, T] × Ω`** for the predictable
 measure, as a constant multiple of the path (`memLp_two_pathAssets`). -/
-theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (S_0 r σ : ℝ) :
+theorem memLp_two_diffusion_pathAssets (hB : IsMeasurablePathPreBrownian B μ)
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
     MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  (memLp_two_pathAssets hB hBmeas hBcont T S_0 r σ).const_mul σ
+      (trimMeasureT (μ := μ) T (natFiltration hB.measurable)) :=
+  (memLp_two_pathAssets hB hBcont T S_0 r σ).const_mul σ
 
 end MathFinLib.Contracts.BlackScholes

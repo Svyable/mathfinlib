@@ -256,7 +256,7 @@ theorem map_restrict_exists_ge_add_drift (hB : IsBrownianReal W μ)
   let Y (ω : Ω) := W T ω - W t ω + ν * (T - t)
   have hY : Measurable Y := ((hWmeas T).sub (hWmeas t)).add_const _
   have hind : Indep (MeasurableSpace.comap Y inferInstance) (𝓕 t) μ := by
-    refine indep_of_indep_of_le_left (shift_indep_natural hB.toIsPreBrownianReal hWmeas t) ?_
+    refine indep_of_indep_of_le_left (shift_indep_natural ⟨hB.toIsPreBrownianReal, hWmeas⟩ t) ?_
     have hYc : Y = (fun w : ℝ≥0 → ℝ ↦ w (T - t) + ν * (T - t)) ∘
         fun ω (s : ℝ≥0) ↦ W (t + s) ω - W t ω := by
       ext ω

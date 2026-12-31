@@ -290,7 +290,7 @@ theorem integral_exp_neg_twoFactorIntegratedRate {Ω : Type*} {mΩ : MeasurableS
     rw [twoFactorIntegratedRate, ← Real.exp_add]
     congr 1
     ring
-  have hindI := indepFun_wienerIntegral_of_indepFun hB₁ hB₂ h₁m h₂m hind T
+  have hindI := indepFun_wienerIntegral_of_indepFun ⟨hB₁, h₁m⟩ ⟨hB₂, h₂m⟩ hind T
     ((σx • vasicekIntegratedKernelLp hκ₁ T)
       + ((ρ * σy) • vasicekIntegratedKernelLp hκ₂ T))
     ((Real.sqrt (1 - ρ ^ 2) * σy) • vasicekIntegratedKernelLp hκ₂ T)

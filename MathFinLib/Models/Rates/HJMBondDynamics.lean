@@ -192,7 +192,7 @@ lemma isStronglyPredictable_discountedBondVol : IsStronglyPredictable (natFiltra
 /-- **The dynamics of the log bond**: `d log P = (r - α*) dt - σ* dB` on `[0, T]`. The identity at
 each fixed date is `HJMModel.log_bond_dynamics`, and both sides have continuous paths. -/
 theorem hasItoDifferential_log_bond :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       (fun t ω ↦ Real.log (M.bond t T ω)) (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)
       fun _ s ω ↦ -M.starVol s T ω := by
   have hL := h.memLp_starVol T hT
@@ -222,7 +222,7 @@ theorem hasItoDifferential_log_bond :
 
 /-- **The bond price dynamics** `dP = (r - α* + ½σ*²) P dt - σ* P dB` on `[0, T]`. -/
 theorem hasItoDifferential_bond :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       (fun t ω ↦ M.bond t T ω)
       (fun s ω ↦ (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) * M.bond s T ω)
       fun _ s ω ↦ -M.starVol s T ω * M.bond s T ω := by
@@ -247,13 +247,13 @@ private lemma predictableMemLp_shortRate (T : ℝ≥0) :
 omit hT in
 /-- **The bank account accrues at the short rate**: `dβ = r β dt`, on any horizon. -/
 theorem hasItoDifferential_bankAccount (T : ℝ≥0) :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T M.bankAccount
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T M.bankAccount
       (fun s ω ↦ M.shortRate s ω * M.bankAccount s ω) fun _ _ _ ↦ 0 :=
   .exp_driftPath (fun _ ↦ h.continuous_path) le_sup_right _ (h.predictableMemLp_shortRate T)
 
 /-- **The dynamics of the discounted bond**: `dZ = (½σ*² - α*) Z dt - σ* Z dB` on `[0, T]`. -/
 theorem hasItoDifferential_discountedBond :
-    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+    HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       (fun t ω ↦ M.discountedBond t T ω)
       (fun s ω ↦ (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) * M.discountedBond s T ω)
       fun _ s ω ↦ -M.starVol s T ω * M.discountedBond s T ω := by
@@ -261,7 +261,7 @@ theorem hasItoDifferential_discountedBond :
       = M.discountedBond t T ω := by
     rw [Real.exp_sub, Real.exp_log (M.bond_pos _ _ _)]
     rfl
-  have hr : HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+  have hr : HasItoDifferential (isBrownianFamily_natFiltration ⟨hB, hBm⟩).nullAugmentation T
       M.integratedRate M.shortRate fun _ _ _ ↦ 0 :=
     .of_driftPath _ (fun _ ↦ h.continuous_path) (x := fun _ ↦ 0) measurable_const
       (h.predictableMemLp_shortRate T) (ae_of_all _ fun _ _ _ ↦ (zero_add _).symm)

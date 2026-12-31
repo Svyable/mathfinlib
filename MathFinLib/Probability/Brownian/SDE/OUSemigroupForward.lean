@@ -556,7 +556,7 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
   -- the noise is the Wiener integral of the kernel
   have hpre : IsPreBrownianReal W P := hW.toIsPreBrownianReal
   have hFW : (fun ω ↦ F (V ω)) =ᵐ[P] fun ω ↦ wienerIntegralLp W hpre t (kernelLp hgc t) ω := by
-    filter_upwards [wienerIntegralLp_kernelLp_ae_eq hpre hWm hWc hgc hgd (hgc.const_mul κ) t,
+    filter_upwards [wienerIntegralLp_kernelLp_ae_eq ⟨hpre, hWm⟩ hWc hgc hgd (hgc.const_mul κ) t,
       hpre.eval_zero_ae_eq_zero] with ω h h00
     have hg1 : g t = 1 := by simp [hg, ouKernel]
     rw [h, hg1, one_mul]

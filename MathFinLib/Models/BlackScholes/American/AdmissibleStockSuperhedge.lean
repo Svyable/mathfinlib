@@ -115,7 +115,7 @@ theorem americanPut_isLeast_admissible_stock_hedge [IsProbabilityMeasure P] [P.I
       exact h n t hn
     obtain ⟨ψ, X, hX, hXc, hX0, -, hh⟩ := americanPut_stock_superhedge hB hm hc hK hr hσ hS T
     let φ := mulLI (trimMeasureT (μ := P) T F)
-      (Lp.stronglyMeasurable (stockVol hB hm hc T S σ)).measurable ψ
+      (Lp.stronglyMeasurable (stockVol ⟨hB, hm⟩ hc T S σ)).measurable ψ
     let f := fun t ω ↦ φ (t, ω)
     have hf : MemLp (Function.uncurry f) 2 (trimMeasureT (μ := P) T F) := Lp.memLp φ
     have hf' : hf.toLp (Function.uncurry f) = φ := Lp.toLp_coeFn φ hf

@@ -239,7 +239,7 @@ representation `α(t) + σ ∫₀ᵗ e^{−κ(t−u)} dB_u` is almost surely the
 equation at `t`. -/
 theorem shortRate_ae_eq_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (t : ℝ≥0) :
     HullWhite.shortRate hB θ κ σ r₀ t =ᵐ[μ] gaussRatePath θ κ σ r₀ B t := by
-  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc κ σ t] with ω h
+  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc κ σ t] with ω h
   exact congrArg (HullWhite.deterministic θ κ r₀ t + ·) h.symm
 
 include hB in
@@ -261,7 +261,7 @@ theorem setIntegral_gaussRatePath_ae_eq_integratedRate (hθ : Continuous θ) (κ
   have hd (u : ℝ) : HasDerivAt (vasicekIntegratedKernel κ T) (-Real.exp (-(κ * (T - u)))) u :=
     (((hasDerivAt_neg_mul_sub κ T u).exp.const_sub 1).div_const κ).congr_deriv
       (by rw [neg_div, mul_div_cancel_right₀ _ hκ.ne'])
-  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc κ σ T
+  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc κ σ T
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd
     (by simp [vasicekIntegratedKernel])] with ω h
   rw [setIntegral_gaussRatePath hθ κ σ r₀ (hBc ω), h]
@@ -274,7 +274,7 @@ theorem setIntegral_gaussRatePath_ae_eq_bondRate (hθ : Continuous θ) (σ r₀ 
       =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T := by
   have hd (u : ℝ) : HasDerivAt (fun u : ℝ ↦ (T : ℝ) - u) (-Real.exp (-(0 * (T - u)))) u :=
     ((hasDerivAt_id u).const_sub (T : ℝ)).congr_deriv (by simp)
-  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc 0 σ T
+  filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq ⟨hB, hBm⟩ hBc 0 σ T
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd (sub_self _)] with ω h
   rw [setIntegral_gaussRatePath hθ 0 σ r₀ (hBc ω), h, integratedMean_zero]
   rfl

@@ -484,7 +484,7 @@ theorem exists_least_hedge (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurabl
       (∀ φ, IsHedge hW hWm T S₀ m σ r R ξ φ →
         ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω ≤ value S₀ m σ r R W φ t ω) ∧
       ∀ ρ ∈ Icc r R, ∀ t ≤ T, singleRatePrice μ hWm T m σ ρ ξ t ≤ᵐ[μ] Y t := by
-  have hrep := (hasPredictableRepresentation_natFiltration hW hWm hWc T).nullAugmentation
+  have hrep := (hasPredictableRepresentation_natFiltration ⟨hW, hWm⟩ hWc T).nullAugmentation
   have h0 : nullsAlg mΩ μ ≤ nullAugmentation (natFiltration hWm) μ 0 := le_sup_right
   obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hWm) μ) μ T m σ r R
   obtain ⟨Y, Z, h, -⟩ :=

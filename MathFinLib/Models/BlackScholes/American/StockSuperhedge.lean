@@ -66,7 +66,7 @@ theorem americanPut_stock_superhedge (hB : IsPreBrownianReal B P) (hm : ∀ t, M
     (hc : ∀ ω, Continuous (B · ω)) (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S)
     (T : ℝ≥0) :
     let F := natFiltration hm
-    let vol := stockVol hB hm hc T S σ
+    let vol := stockVol ⟨hB, hm⟩ hc T S σ
     ∃ (ψ : Lp ℝ 2 (bracketMeasure (μ := P) T vol)) (X : ℝ≥0 → Ω → ℝ),
       (∀ t, X t =ᵐ[P] itoProcessCLM (hB.isFilteredPreBrownian hm) T t
         (mulLI (trimMeasureT (μ := P) T F) (Lp.stronglyMeasurable vol).measurable ψ)) ∧
@@ -74,7 +74,7 @@ theorem americanPut_stock_superhedge (hB : IsPreBrownianReal B P) (hm : ∀ t, M
       ∀ᵐ ω ∂P, ∀ t ≤ T, putRewardAt B K r 0 σ S t ω ≤
         americanPutValue P F B K r 0 σ S T + X t ω := by
   let F := natFiltration hm
-  let vol := stockVol hB hm hc T S σ
+  let vol := stockVol ⟨hB, hm⟩ hc T S σ
   let spot := fun (t : ℝ≥0) ω ↦ gbmValue S (r-0) σ t (B t ω)
   let carry := fun (u : ℝ) ω ↦ Real.exp (-r*u) *
     exerciseCarry K r 0 σ (T-u.toNNReal) (gbmValue S (r-0) σ u (B u.toNNReal ω))
@@ -113,10 +113,11 @@ theorem americanPut_stock_superhedge (hB : IsPreBrownianReal B P) (hm : ∀ t, M
     simp only [Real.norm_eq_abs, abs_of_nonneg (hci T ω), sub_zero,
       abs_of_nonneg T.coe_nonneg] at hlim
     linarith
-  obtain ⟨φ, hφ⟩ := martingale_representation hB hm hc T M hM hterm
+  obtain ⟨φ, hφ⟩ := martingale_representation ⟨hB, hm⟩ hc T M hM hterm
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := P) T vol),
       mulLI (trimMeasureT (μ := P) T F) (Lp.stronglyMeasurable vol).measurable ψ = φ :=
-    exists_mulLI_eq (Lp.stronglyMeasurable vol).measurable (stockVol_ne_zero hB hm hc T hS hσ.ne') φ
+    exists_mulLI_eq (Lp.stronglyMeasurable vol).measurable
+      (stockVol_ne_zero ⟨hB, hm⟩ hc T hS hσ.ne') φ
   obtain ⟨X, hX, hXc, hX0, hXm⟩ := exists_continuous_martingale_itoProcessCLM hF hc T φ
   refine ⟨ψ, X, fun t ↦ ?_, hXc, hX0, hXm, ?_⟩
   · change X t =ᵐ[P] itoProcessCLM hF T t (mulLI (trimMeasureT (μ := P) T F)
@@ -147,7 +148,7 @@ theorem americanPut_stock_superhedge (hB : IsPreBrownianReal B P) (hm : ∀ t, M
 noncomputable def stockHedgeCapitals (hB : IsPreBrownianReal B P) (hm : ∀ t, Measurable (B t))
     (hc : ∀ ω, Continuous (B · ω)) (K r σ S : ℝ) (T : ℝ≥0) : Set ℝ :=
     let F := natFiltration hm
-    let vol := stockVol hB hm hc T S σ
+    let vol := stockVol ⟨hB, hm⟩ hc T S σ
     {x : ℝ | ∃ (ψ : Lp ℝ 2 (bracketMeasure (μ := P) T vol)) (X : ℝ≥0 → Ω → ℝ),
       (∀ t, X t =ᵐ[P] itoProcessCLM (hB.isFilteredPreBrownian hm) T t
         (mulLI (trimMeasureT (μ := P) T F) (Lp.stronglyMeasurable vol).measurable ψ)) ∧

@@ -1032,7 +1032,7 @@ Two new `full` entries in benchmarks/stochastic_calculus.json, from
 for `0 < H < 1/2`, `K(t) = t^(H−1/2)/Γ(H+1/2)` and `X_t = ∫₀ᵗ K(t−s) dB_s`. The corpus goes from 1691
 to 1693 entries.
 
-- `sc-fractional-kernel-ou-mixture`: `K(t) = ∫ e^(−xt) μ(dx)` with
+- `sc-fractional-kernel-ou-mixture`: `K(t) = ∫ e^(−xt) μ(dx)` for `t > 0`, with
   `μ(dx) = x^(−H−1/2) dx/(Γ(H+1/2)Γ(1/2−H))` (`integral_exp_mixingMeasure`), and at each time `X_t` is
   the mixture of the Ornstein–Uhlenbeck factors `Y^x_t = ∫₀ᵗ e^(−x(t−s)) dB_s`, a Bochner integral in
   `L²` (`integral_wienerIntegralLp_ouKernelLp`).
@@ -1042,7 +1042,7 @@ to 1693 entries.
 
 The module also has the almost sure form of the mixture (`exists_ae_eq_integral_ouFactor`), the law of
 `X_t` (`hasLaw_wienerIntegralLp_fractionalKernelLp`) and the variance of a finite sum
-(`variance_sum_ouFactor`). Not proved: explicit rates and weights, a rate of
+with positive rates (`variance_sum_ouFactor`). Not proved: explicit rates and weights, a rate of
 convergence, a mixture that holds for all times on one almost sure set, and the convergence of a
 rough volatility model.
 

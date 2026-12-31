@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 # The fractional kernel as a mixture of exponentials
 
 For `0 < H < 1/2` the fractional kernel `K(t) = t^(H - 1/2) / Γ(H + 1/2)` is a positive mixture of
-exponentials,
+exponentials for `t > 0`,
 
 `K(t) = ∫₀^∞ e^(-xt) μ(dx)`, `μ(dx) = x^(-H - 1/2) dx / (Γ(H + 1/2) Γ(1/2 - H))`.
 
@@ -44,14 +44,14 @@ of this Wiener integral is not proved here.
 
 ## Main results
 
-* `integral_exp_mixingMeasure`: `K(t) = ∫ e^(-xt) μ(dx)`.
+* `integral_exp_mixingMeasure`: `K(t) = ∫ e^(-xt) μ(dx)` for `t > 0`.
 * `integrable_ouKernelLp`, `integral_ouKernelLp`: the same identity as a Bochner integral in
   `L²((0, t])`.
 * `hasLaw_wienerIntegralLp_fractionalKernelLp`: `X_t` is `N(0, t^(2H) / (2H Γ(H + 1/2)²))`.
 * `integral_wienerIntegralLp_ouKernelLp`, `exists_ae_eq_integral_ouFactor`: `X_t = ∫ Y^x_t μ(dx)`,
   in `L²` and almost surely.
 * `integral_sum_sub_sq`: the mean square error of a finite sum.
-* `variance_sum_ouFactor`: the variance of a finite sum.
+* `variance_sum_ouFactor`: the variance of a finite sum with positive rates.
 * `exists_sum_integral_sq_le`: finite sums approximate `X` in mean square, uniformly on `[0, T]`.
 
 ## References

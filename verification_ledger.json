@@ -30075,6 +30075,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-merton-pide": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "build_hash": "19001d7b4a21c5e9998fd717ee56349590330e92d32236ad18655862b47ce10b",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "2b3f6d38bfb3ae14da353324c5d17f5cb4a1ec996092c96cc7c15f23f3e36090",
+      "date": "2026-12-31",
+      "dependencies": "2fe6a8a0c37bd37692535ed5bff6a7d39335314cc90b3d13fc1597752a8dc3ea",
+      "elapsed_s": 6.229012710000006,
+      "id": "mf-merton-pide",
+      "input_hash": "9bc661b53c0b083082da444df450bf9f4c242afcbddcacded665da2e7c0c0946",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "745668ad06eb92f3241566d090bbe20e6a3344525f79d766a055093e2263dd0a",
+      "schema": 2,
+      "snippet": "98eb624e17d7cbf4d181b1e9a2c52f81831e4c95f23b1b2884cebcd785cf76bd",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "4347482dac2f2b62ae51d6dd59fbf95c27c6a611",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-merton-price-jump-diffusion-market": {
       "audit": {
         "anonymous": 0,

@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.SDE.FractionalResolventMeasure
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
+import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
@@ -51,7 +52,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory Set Filter ProbabilityTheory
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Topology
 
 /-- Below order one, the fractional kernel vanishes at the truncated lag zero. -/
 theorem fractionalKernel_zero_of_lt_one {α : ℝ} (hα₁ : α < 1) :
@@ -137,11 +138,6 @@ section Loading
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {g : ℝ≥0 × Ω → ℝ} {M : ℝ≥0}
 
-private theorem measurable_mul_loading {k : ℝ≥0 → ℝ}
-    (hk : Measurable k) (hg : Measurable[ℱ.predictable] g) :
-    Measurable[ℱ.predictable] (fun z ↦ k z.1 * g z) :=
-  (hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg
-
 /-- A deterministic time weight transfers its squared energy to the predictable trim with
 the uniform second moment of the loading as a bound. -/
 theorem lintegral_sq_mul_loading_le {k : ℝ≥0 → ℝ} (hk : Measurable k)
@@ -149,7 +145,8 @@ theorem lintegral_sq_mul_loading_le {k : ℝ≥0 → ℝ} (hk : Measurable k)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M) :
     ∫⁻ z, ‖k z.1 * g z‖ₑ ^ 2 ∂trimMeasureT (μ := μ) T ℱ
       ≤ (M : ℝ≥0∞) * ∫⁻ s, ‖k s‖ₑ ^ 2 ∂timeMeasureT T := by
-  have hm := (measurable_mul_loading hk hg).eNorm.pow_const 2
+  have hm : Measurable[ℱ.predictable] (fun z ↦ ‖k z.1 * g z‖ₑ ^ 2) :=
+    ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).eNorm.pow_const 2
   rw [trimMeasureT, lintegral_trim ℱ.predictable_le_prod hm,
     lintegral_prod _ (hm.mono ℱ.predictable_le_prod le_rfl).aemeasurable,
     ← lintegral_const_mul _ (hk.eNorm.pow_const 2)]
@@ -160,23 +157,16 @@ theorem lintegral_sq_mul_loading_le {k : ℝ≥0 → ℝ} (hk : Measurable k)
   rw [lintegral_const_mul' _ _ (by finiteness)]
   exact (mul_le_mul_left' (hM s hs) _).trans_eq (mul_comm _ _)
 
-private theorem eLpNorm_two_eq_loading_energy {X : Type*} [MeasurableSpace X]
-    {m : Measure X} {f : X → ℝ} (hf : AEStronglyMeasurable f m) :
-    eLpNorm f 2 m = (∫⁻ x, ‖f x‖ₑ ^ 2 ∂m) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hf,
-    show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num]
-  simp only [← ENNReal.rpow_natCast, Nat.cast_ofNat]
-
 private theorem memLp_mul_loading {k : ℝ≥0 → ℝ} (hk : Measurable k)
     (hg : Measurable[ℱ.predictable] g)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M)
     (hk₂ : ∫⁻ s, ‖k s‖ₑ ^ 2 ∂timeMeasureT T ≠ ∞) :
     MemLp (fun z ↦ k z.1 * g z) 2 (trimMeasureT (μ := μ) T ℱ) := by
-  have hm := (measurable_mul_loading hk hg).aestronglyMeasurable
-  refine ⟨hm, ?_⟩
-  rw [eLpNorm_two_eq_loading_energy hm]
-  exact (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ne_top_of_le_ne_top
-    (ENNReal.mul_ne_top ENNReal.coe_ne_top hk₂) (lintegral_sq_mul_loading_le hk hg hM))).lt_top
+  have hm : AEStronglyMeasurable (fun z ↦ k z.1 * g z) (trimMeasureT (μ := μ) T ℱ) :=
+    ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).aestronglyMeasurable
+  exact (memLp_two_iff_lintegral hm).2
+    (ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top hk₂)
+      (lintegral_sq_mul_loading_le hk hg hM))
 
 /-- A predictable loading with uniformly bounded second moments on the time band
 is square integrable on the predictable trim. -/
@@ -202,8 +192,10 @@ private theorem lintegral_sq_kernel_sub_on_band_le (hK : IsVolterraKernel K γ)
     filter_upwards [ae_restrict_mem (μ := timeMeasure) (s := Ioc 0 T) measurableSet_Ioc]
       with r hr
     by_cases h : r ≤ t
-    · exact indicator_of_mem ⟨hr.1, h⟩ _
-    · rw [indicator_of_notMem (fun hh ↦ h hh.2)]
+    · have hm : r ∈ Ioc 0 t := ⟨hr.1, h⟩
+      exact indicator_of_mem hm _
+    · have hm : r ∉ Ioc 0 t := fun hh ↦ h hh.2
+      rw [indicator_of_notMem hm]
       simp [f, tsub_eq_zero_of_le (le_of_not_ge h),
         tsub_eq_zero_of_le (hst.trans (le_of_not_ge h))]
   calc
@@ -225,13 +217,15 @@ private theorem memLp_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0
     (hg : Measurable[ℱ.predictable] g)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M) (u : ℝ≥0) :
     MemLp (fun z ↦ K (T - u - z.1) * g z) 2 (trimMeasureT (μ := μ) T ℱ) := by
-  refine memLp_mul_loading (hK.measurable.comp (measurable_const.sub measurable_id)) hg hM ?_
+  have hk : Measurable fun s : ℝ≥0 ↦ K (T - u - s) :=
+    hK.measurable.comp (measurable_const.sub measurable_id)
+  refine memLp_mul_loading (μ := μ) (ℱ := ℱ) (T := T) (g := g) (M := M) hk hg hM ?_
   obtain ⟨C, hC⟩ := hK.bound T
   have h := lintegral_sq_kernel_sub_on_band_le hK h0 hC (s := 0) (t := T - u)
     zero_le tsub_le_self
   simp only [zero_tsub, h0, sub_zero, tsub_zero] at h
-  exact ne_top_of_le_ne_top
-    (ENNReal.mul_ne_top (by finiteness) (ENNReal.rpow_ne_top_of_nonneg hK.pos.le ENNReal.coe_ne_top)) h
+  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (by finiteness)
+    (ENNReal.rpow_ne_top_of_nonneg hK.pos.le ENNReal.coe_ne_top)) h
 
 /-- The canonical predictable `L²` class of the loading weighted by the backward kernel
 with cutoff `T - u`. -/
@@ -259,6 +253,7 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
   let c : ℝ≥0∞ := (M : ℝ≥0∞) * (2 * (C : ℝ≥0∞))
   have hd (u v : ℝ≥0) (huv : T - v ≤ T - u) :
       edist (φ u) (φ v) ≤ (c * ((T - u - (T - v) : ℝ≥0) : ℝ≥0∞) ^ γ) ^ (1 / 2 : ℝ) := by
+    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     let k (s : ℝ≥0) := K (T - u - s) - K (T - v - s)
     have hk : Measurable k :=
       (hK.measurable.comp (measurable_const.sub measurable_id)).sub
@@ -267,9 +262,14 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
       filter_upwards [coeFn_volterraLoading hK h0 hg hM u, coeFn_volterraLoading hK h0 hg hM v]
         with z hu hv
       simp only [Pi.sub_apply, φ]
-      rw [hu, hv, k, sub_mul]
+      rw [hu, hv]
+      exact (sub_mul _ _ _).symm
+    have hm : AEStronglyMeasurable (fun z ↦ k z.1 * g z) (trimMeasureT (μ := μ) T ℱ) :=
+      ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).aestronglyMeasurable
     rw [Lp.edist_def, eLpNorm_congr_ae he,
-      eLpNorm_two_eq_loading_energy (measurable_mul_loading hk hg).aestronglyMeasurable]
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm,
+      show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num]
+    simp only [← ENNReal.rpow_natCast, Nat.cast_ofNat]
     refine ENNReal.rpow_le_rpow ((lintegral_sq_mul_loading_le hk hg hM).trans ?_) (by norm_num)
     exact (mul_le_mul_left' (lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self)
       (M : ℝ≥0∞)).trans_eq (by simp only [c, mul_assoc])
@@ -297,7 +297,8 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
 theorem isVolterraKernel_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (hα₁ : α ≤ 1) :
     IsVolterraKernel (fractionalKernel α) (2 * α - 1) := by
   have hK := isVolterraKernel_rpow (H := α - 1 / 2) (by linarith) (by linarith)
-  simpa only [fractionalKernel, inv_mul_eq_div, show α - 1 / 2 - 1 / 2 = α - 1 by ring,
+  change IsVolterraKernel (fun r : ℝ≥0 ↦ (r : ℝ) ^ (α - 1) / Real.Gamma α) (2 * α - 1)
+  simpa only [inv_mul_eq_div, show α - 1 / 2 - 1 / 2 = α - 1 by ring,
     show 2 * (α - 1 / 2) = 2 * α - 1 by ring] using hK.const_mul (Real.Gamma α)⁻¹
 
 /-- The normalized fractional loading is Bochner integrable on the resolvent horizon. -/
@@ -321,7 +322,8 @@ theorem integral_ito_fractionalKernel_resolvent_of_lintegral_sq_le
     (∫ u in Ioc 0 T, ItoIntegralCovariation.itoIsometry hB T
       (volterraLoading (isVolterraKernel_fractionalKernel hα hα₁.le)
         (fractionalKernel_zero_of_lt_one hα₁) hg hM u) ∂fractionalResolventMeasure α) =
-      ItoIntegralCovariation.itoIsometry hB T ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
+      ItoIntegralCovariation.itoIsometry hB T
+        ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
   refine integral_ito_fractionalKernel_resolvent hB (by linarith) hα₁ T _ _
     (integrableOn_volterraLoading_fractionalKernel hα hα₁ hg hM) (ae_of_all _ fun u ↦ ?_)
   filter_upwards [coeFn_volterraLoading (isVolterraKernel_fractionalKernel hα hα₁.le)

@@ -12256,10 +12256,10 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le
 
-/-- info: 'MathFinLib.Nondominated.exists_twoStep_superhedge_with_slack'
+/-- info: 'MathFinLib.Nondominated.exists_twoStep_superhedge'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Nondominated.exists_twoStep_superhedge_with_slack
+#print axioms MathFinLib.Nondominated.exists_twoStep_superhedge
 
 /-- info: 'MathFinLib.Heston.exists_roughVarianceApprox' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

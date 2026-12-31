@@ -21,9 +21,9 @@ hedging event need not be Borel on the whole path space.
 
 * `MeasureTheory.Measure.ae_compProd_iff_of_nullMeasurableSet`: the almost-sure section test for
   a null-measurable event under a measure/kernel product.
-* `Nondominated.exists_twoStep_superhedge_with_slack`: a real terminal continuation and a cash
-  process bounding its local upper expectations admit a two-step hedge whenever the calibrated
-  initial laws bound the value of that cash. Only the second holding incurs cash slack.
+* `Nondominated.exists_twoStep_superhedge`: a real terminal continuation and a cash process
+  bounding its local upper expectations admit an exact two-step hedge whenever the calibrated
+  initial laws bound the value of that cash.
 
 ## References
 
@@ -69,16 +69,14 @@ variable {X Ω F G : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [StandardBo
   [MeasurableSpace G] [BorelSpace G]
 
 /-- Given a universally measurable cash process that bounds the local dual values, an upper
-bound `x` on its initial calibrated prices buys a two-step superhedge for `x + ε`. The initial
-holding is constant and the second depends only on the observed history. The inequality is
-almost sure under every product of an initial prior and a Markov kernel admitted in its
-conditional fibres almost surely. This proves a primal bound, not dynamic dual attainment. -/
-theorem exists_twoStep_superhedge_with_slack
+bound `x` on its initial calibrated prices buys an exact two-step superhedge. The first holding
+is constant and the second depends only on the observed history. The gains need not be bounded.
+This is the primal direction; no simultaneous law calibration is claimed. -/
+theorem exists_twoStep_superhedge
     {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
-    {Y₀ : X → F} {Y₁ : X × Ω → G} {f : X × Ω → ℝ} {c : X → ℝ} {x ε M : ℝ}
+    {Y₀ : X → F} {Y₁ : X × Ω → G} {f : X × Ω → ℝ} {c : X → ℝ} {x : ℝ}
     (hD : IsMeasurableAnalytic 𝒟) (hY₀ : Measurable Y₀) (hY₁ : Measurable Y₁)
     (hf : IsUpperSemianalytic f) (hc : Measurable[universalCompletion X] c)
-    (hM : ∀ p, ‖Y₁ p‖ ≤ M) (hε : 0 < ε)
     (hne₀ : priors.Nonempty)
     (hdir₀ : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors)
     (hNA₀ : NoArbitrage priors Y₀)
@@ -93,7 +91,7 @@ theorem exists_twoStep_superhedge_with_slack
       ∀ (P : ProbabilityMeasure X), P ∈ priors → ∀ (κ : Kernel X Ω) [IsMarkovKernel κ],
         (∀ᵐ a ∂(P : Measure X), (a, (⟨κ a, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ 𝒟) →
         ∀ᵐ p ∂((P : Measure X) ⊗ₘ κ),
-          f p ≤ x + ε + inner ℝ H₀ (Y₀ p.1) + inner ℝ (H₁ p.1) (Y₁ p) := by
+          f p ≤ x + inner ℝ H₀ (Y₀ p.1) + inner ℝ (H₁ p.1) (Y₁ p) := by
   have hcu := measurable_universalCompletion_iff.1 hc
   obtain ⟨H₀, hH₀⟩ := (superhedges_iff_forall_integral_le_of_aemeasurable hne₀ hY₀ hdir₀ hNA₀
     (fun P _ ↦ hcu (P : Measure X) P.2)).2 hvalue₀
@@ -105,8 +103,7 @@ theorem exists_twoStep_superhedge_with_slack
     exact (superhedges_section_iff_upperExpectation_le_of_aemeasurable hY₁ a
       (fun R _ ↦ measurable_universalCompletion_iff.1 hu (R : Measure Ω) R.2)
       (hne₁ a) (hdir₁ a) (hNA₁ a)).2 (hvalue₁ a)
-  obtain ⟨H₁, hH₁m, hH₁⟩ :=
-    exists_universallyMeasurable_holding_of_isUpperSemianalytic hD hY₁ hf hc hM hlocal hε
+  obtain ⟨H₁, hH₁m, hH₁⟩ := exists_universallyMeasurable_exact_holding hD hY₁ hf hc hlocal
   refine ⟨H₀, H₁, hH₁m, fun P hP κ _ hκ ↦ ?_⟩
   have hproj : Measurable[universalCompletion (X × Ω), universalCompletion X]
       (Prod.fst : X × Ω → X) := measurable_universalCompletion measurable_fst
@@ -119,7 +116,7 @@ theorem exists_twoStep_superhedge_with_slack
       ((measurable_const.add hg₀).add hg₁)))).2 ?_
   filter_upwards [hH₀ P hP, hκ] with a h₀ ha
   filter_upwards [hH₁ a ⟨κ a, inferInstance⟩ ha] with ω h₁
-  change f (a, ω) ≤ x + ε + inner ℝ H₀ (Y₀ a) + inner ℝ (H₁ a) (Y₁ (a, ω))
+  change f (a, ω) ≤ x + inner ℝ H₀ (Y₀ a) + inner ℝ (H₁ a) (Y₁ (a, ω))
   linarith only [h₀, h₁]
 
 end MathFinLib.Nondominated

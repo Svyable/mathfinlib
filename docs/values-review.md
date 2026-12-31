@@ -5875,12 +5875,13 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   stochastic construction are not duplicates: one is a property of the kernel, the other an
   existence result on a given Brownian filtration.
 - **Ingenuity and use.** Project analytic violations at rational thresholds before comparing
-  them with universally measurable cash. The product example checks that pooling the fibres
-  defeats even a history-dependent hedge with both gains retained. The variance client
-  constructs an actual cutoff solution and checks both coefficient errors against the
-  positive-part coefficients.
-- **Architecture and clarity.** The two-step result gives a primal hedge with slack when
-  supplied a cash majorant; it does not form a dual calibrated product law. The variance result
-  gives bounded moments on deterministic times for each cutoff separately. Inward drift and
-  zero current noise do not prove path positivity when past noise still contributes. Neither
-  a weak limit nor an option price follows.
+  them with universally measurable cash. A tolerance that scales with the gain lets us find
+  approximating holdings in a bounded ball at each history, even when the gains have no common
+  bound. Reuse measurable cluster points to remove the tolerance. The forward admits a hedge at
+  zero with the correct fibres; pooling them requires cash of at least one.
+- **Architecture and clarity.** The two-step result gives an exact primal hedge when supplied
+  a cash majorant; it does not form a dual calibrated product law. The variance client
+  constructs an actual cutoff solution and checks both errors against the positive-part
+  coefficients. Moment bounds are at deterministic times and for each cutoff separately.
+  Inward drift and zero current noise do not prove path positivity when past noise still
+  contributes. Neither a weak limit nor an option price follows.

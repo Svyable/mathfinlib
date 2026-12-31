@@ -728,8 +728,8 @@ Riccati equations give the term-structure equation (`AffineShortRate.exp_affine_
 `affineBondPrice_solves_pde` is now the constant case. Along a solution, for Brownian motions with
 continuous paths and `b₀`, `a₀` continuous on `[0, T]`, the discounted `exp(A(t) − B(t) r_t)` moves by
 a local martingale when the filtration contains the null sets at time zero
-(`IsSolution.exists_isLocalMartingale`), and `exp(A(t) − B(t) r_t)` is the bond price when the discounted process is
-dominated on `[0, T]` by an integrable variable (`IsSolution.bondPrice_eq`).
+(`IsSolution.exists_isLocalMartingale`), and `exp(A(t) − B(t) r_t)` is the bond price when the
+discounted process is dominated on `[0, T]` by an integrable variable (`IsSolution.bondPrice_eq`).
 
 | Model | Why the domination holds | Price |
 | --- | --- | --- |

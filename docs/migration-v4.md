@@ -948,6 +948,7 @@ namespaces are read with this change.
 | `snellAux_le_of_supermartingale_of_ge`, for a path process with node averages that do not increase | `snell_le_of_supermartingale`, for an adapted payoff and a Mathlib `Supermartingale` of `flipFiltration` under `coinFlipMeasure q` with `0 < q < 1`. For an adapted process given by its node averages, `supermartingale_of_oneStep` makes the supermartingale. |
 | `bermudanPrice_snell_minimal` with node-average hypotheses, in `Models.Binomial.SnellEnvelope` | The same name in `Models.Binomial.PathMeasure`, for a Mathlib `Supermartingale` of `flipFiltration` under `coinFlipMeasure q` with `q = crrUpProb u d r` that dominates the discounted payoff almost surely. |
 | `bermudanPrice_le_of_supermartingale_dominating`, `bermudanPrice_is_snell_envelope` in `Models.Binomial.SnellEnvelope` | The same names and statements in `Models.Binomial.PathMeasure`. |
+| `binomialExerciseReward`, `binomialExerciseReward_pathAdaptedAt` in `Models.Binomial.AmericanMarket` | The same names and statements in `Models.Binomial.PathMeasure`, which `Models.Binomial.AmericanMarket` still exposes. |
 | `snellAux_supermartingale` | Private. `supermartingale_snell` for the envelope, `discounted_bermudanPrice_supermartingale` for the price. |
 | `integral_max_sub_max_eq` in `Probability.Martingales.LocalTime.ItoTanaka` | The same name in `Probability.Laws.CallTransform`. |
 | `changeOfMeasure_setIntegral_eq` | `changeOfMeasure_setIntegral_eq_of_ae_martingale`, or `martingale_min_withDensity_of_ae_martingale` for the martingale itself. |

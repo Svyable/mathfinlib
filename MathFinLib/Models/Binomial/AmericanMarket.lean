@@ -36,9 +36,6 @@ measure of the market is then the risk-neutral law on the flips made by the hori
 (`trim_eq_of_isPricingMeasure`), and the stopping value sees only these flips. So every pricing
 measure gives the same American price.
 
-## Main definitions
-
-
 ## Main results
 
 * `Contracts.Binomial.exerciseValue_market`: the deflated exercise value is

@@ -323,7 +323,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-american-put-premium-strict` | Nothing is left for a driver with continuous paths: `mf-american-put-premium-integral` has the premium as an integral and `mf-american-put-premium-positive-iff` its sign at every spot. This entry keeps the strip for a driver without continuous paths. |
 | `mf-partial-time-barrier-down-add-up` | Nothing is left for a window at the start of the life: `mf-partial-time-barrier-price` prices the shorter window from its path event. This entry keeps the endpoint reduction and the algebraic sum of the formulas. |
 | `mf-binary-barrier-inout-parity` | Nothing is left: `mf-binary-barrier-price` proves every entry of the table to be the price of its option. This entry keeps the in–out identities of the formulas. |
-| `mf-continuous-lookback-floating-strike` | Integrate the available running-minimum tail and identify the discounted floating-strike payoff with the formula, including the zero-carry limit. |
 | `mf-bgk-discrete-barrier-shift` | Compare the shift with actual discrete monitoring, deriving the correction constant and the error rate. |
 | `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
 | `mf-on-backward-caplet-black` | Derive the damped compounded-rate law and its forward-measure martingale property, then value the payment. |
@@ -667,8 +666,8 @@ rebate. Reflection gives the weighted vanilla value of the barrier-hit leg, and
 in–out parity gives the contract value. `mf-binary-barrier-price` and
 `mf-partial-time-barrier-price` remove these restrictions: a constant dividend yield, a down barrier
 at or below the spot or an up barrier at or above it, any positive strike, knock-in and knock-out,
-and a barrier watched until `t₁ ≤ T` only. The floating-strike lookback remains a separate frontier
-problem. [Merton, §9, equation
+and a barrier watched until `t₁ ≤ T` only. The floating-strike lookback call is
+priced by `mf-continuous-lookback-floating-strike`. [Merton, §9, equation
 (55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
 
 `vasicekBondPrice` applies `Market.price` to a unit payment at maturity. At
@@ -715,6 +714,28 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### The floating-strike lookback call as a price (2026-12-31)
+
+`mf-continuous-lookback-floating-strike` moves from `reduced_core` to `full`. The corpus keeps 1691
+entries, with 1655 `full` (from 1654) and 17 reduced cores (from 18). The modules are
+`MathFinLib/Contracts/Instruments/Lookback.lean` and
+`MathFinLib/Models/BlackScholes/FloatingLookbackPrice.lean`.
+
+`FloatingLookbackCall` pays `S_T − min(m, inf_{t ≤ T} S_t)` at `T`, with `m` the lowest price recorded
+before the valuation date. `price_floatingLookbackCall_of_isPricingMeasure` proves that in the
+Black–Scholes market with rate `r ≠ 0`, `σ, T > 0` and `0 < m ≤ S`, every pricing measure gives it
+the price `lookbackFloatingFormula 1 S m r 0 σ T`. The Brownian driver has continuous paths.
+`price_exDividend_floatingLookbackCall_of_isPricingMeasure` allows a constant dividend yield `q ≠ r`,
+and `value_floatingLookbackCall` is the discounted expectation for any carry `b ≠ 0`.
+
+The law of the running minimum (`measureReal_exists_gbmValue_lt`) comes from
+`measure_exists_drift_lt`. Its integral over the levels below `m` is the undiscounted put struck at
+`m` plus the carry term of the formula (`integral_lowest_gbm`).
+
+Not proved: the limit at zero carry, where the formula divides by zero, the floating-strike put, and
+the fixed-strike and partial-time lookbacks. The closed form was not compared with the printed
+article or book.
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
@@ -6948,7 +6969,7 @@ split by area. What each bridge proves, by area:
   now exhibit the measure and driver. The Goldman–Sosin–Gatto continuous floating-strike lookback
   closed form dominates the vanilla call struck at the running minimum, via a Mills-ratio
   monotonicity argument on its removable-singularity carry term
-  (`mf-continuous-lookback-floating-strike`, `reduced_core`).
+  (`mf-continuous-lookback-floating-strike`); the form is a price since 2026-12-31.
   The Broadie–Glasserman–Kou shifted barrier for discretely monitored down-and-out calls
   (`mf-bgk-discrete-barrier-shift`, `reduced_core`) is proved to make the shifted-barrier
   expression tend to `ptDownOutCall` as `m → ∞` (for nonzero spot and barrier; a price reading

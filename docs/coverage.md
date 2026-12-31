@@ -716,6 +716,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Mean-variance selection in continuous time (2026-12-31)
+
+One `full` entry, `mf-continuous-mean-variance`, in
+`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It delivers the blueprint node
+`thm:mean-variance-continuous`. The corpus goes from 1691 to 1692 results.
+
+In the Black-Scholes market with `θ = (m - r) / σ ≠ 0`, among the self-financing strategies from `x`
+whose amount in the stock is square integrable and whose terminal wealth has the mean `z`, the
+least variance is `(z - x e^{rT})² / (e^{θ² T} - 1)` (`isLeast_variance`). The feedback strategy of
+Zhou and Li attains it (`exists_feedback_strategy`). The density `exp(-θ B_T - θ² T / 2)` prices the
+terminal wealth of every such strategy (`integral_density_mul_wealth`), and the Cauchy-Schwarz
+inequality gives the lower bound (`sq_sub_le_mul_variance`).
+
+Not proved: uniqueness of the optimal strategy, several stocks, and time-dependent coefficients. The
+equilibrium control of the mean-variance investor (`def:equilibrium-control`,
+`thm:mean-variance-equilibrium`) stays on the frontier.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

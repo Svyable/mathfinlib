@@ -10874,7 +10874,8 @@ Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/Tradin
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a
 jump-diffusion process with `σ ≠ 0`, a date `t > 0` and `S > 0`,
-`JumpDiffusionProcess.hasPDF_mul_exp` gives the price `S e^{X_t}` a probability density function, and
+`JumpDiffusionProcess.hasPDF_mul_exp` gives the price `S e^{X_t}` a probability density
+function, and
 `JumpDiffusionProcess.pdf_mul_exp` identifies it almost everywhere: `f(log(K/S))/K` on `(0, ∞)` and
 `0` elsewhere, with `f` the density of the log-return
 (`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). Corpus 1690 to 1691. Not proved: a density

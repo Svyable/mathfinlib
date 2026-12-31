@@ -32,8 +32,8 @@ futures–forward convexity adjustment, when the mean is read as the futures rat
 * `bankAccount_one_year`, `oneYearBondLoan_repaid`: zero volatility.
 * `oneYearBondLoan_stochastic`: volatility `0.01`.
 * `discountedBonds_isLocalMartingale`: every maturity up to a year, by the drift condition.
-* `halfYearRate_convexity`: the mean of the continuously compounded six-month rate six
-  months ahead.
+* `halfYearRate_convexity`: the excess of the mean continuously compounded six-month rate six
+  months ahead over today's forward rate.
 
 ## References
 

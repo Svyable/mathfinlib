@@ -16257,34 +16257,6 @@
       "verified_at_commit": "d54042bd981ae34f05c155136672db21c54758fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mf-ou-semigroup": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 4
-      },
-      "benchmark_file": "interest_rates.json",
-      "build_hash": "08497a778a297896434f7a2cb6f58ce58ca24133441dfd39a2a3eaa0510bd4fe",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "9a1b48331a2ade777d51c623bef4795dfe832bbd3870f47e155dbde3ed54ee86",
-      "date": "2026-12-29",
-      "dependencies": "2e8733e6f5774414a71918455ae9fbfa77a10c1883755ea545d54f97ebc69fcd",
-      "elapsed_s": 2.571100922000028,
-      "id": "mf-ou-semigroup",
-      "input_hash": "66a5891fe97dd6dbb0cf39a41f4d30804ab4c62575801c3185b4a75e05bd358c",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "46c2b92be2c78215e099b4bd0882563d5d646840ff0b896fdd1165824051c5dc",
-      "schema": 2,
-      "snippet": "8642ce2273f97490960238f18690315043b9599036c146a49641e6d1dda1d60f",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mf-overnight-cap-canonical-black": {
       "audit": {
         "anonymous": 0,

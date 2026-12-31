@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2954 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2645,6 +2645,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.drift_of_exp_vol
 
+/-- info: 'MathFinLib.HJM.HJMModel.hasLinearState_iff_solvesLinearODE' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.hasLinearState_iff_solvesLinearODE
+
+/-- info: 'MathFinLib.HJM.HJMModel.hasLinearState_iff_sum_products' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.hasLinearState_iff_sum_products
+
 /-- info: 'MathFinLib.HJM.HJMModel.integral_discount_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.integral_discount_eq
@@ -2660,6 +2668,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.HJM.HJMModel.log_bond_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.log_bond_eq
+
+/-- info: 'MathFinLib.HJM.HJMModel.not_hasLinearState_inv_one_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.not_hasLinearState_inv_one_add
 
 /-- info: 'MathFinLib.HJM.HJMModel.starDrift_eq_half_sq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

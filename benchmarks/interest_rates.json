@@ -2810,6 +2810,35 @@
       }
     },
     {
+      "id": "mf-hjm-finite-factor",
+      "name": "The Deterministic HJM Volatilities That Leave a Finite State",
+      "description": "Take a Heath-Jarrow-Morton model on [0,H] and a date t up to H. The curve at t is driven linearly by n variables when there are n square integrable random variables X_i and deterministic loadings psi_i(T) with f(t,T) = f(0,T) + the integral of the drift over [0,t] + sum_i psi_i(T) X_i almost surely, for every maturity T from t on. (1) For a deterministic volatility sigma(u,T) this holds exactly when sigma(u,T) = sum_i psi_i(T) phi_i(u) with n square integrable functions phi_i, for every such T and almost every u in (0,t]. (2) If t > 0 and sigma(u,T) = g(T-u) for u up to T, with g continuous on [0,infinity), it holds exactly when g is n times continuously differentiable and solves a linear differential equation of order n with constant coefficients there. (3) If t > 0 and sigma(u,T) = 1/(1+T-u) for u up to T, it holds for no n.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMFiniteFactor\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.FiniteTranslates\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ s, Measurable (B s)} {H t : ℝ≥0}\n\ntheorem verify_hjm_finite_factor (M : HJMModel μ hB hBm H) (ht : t ≤ H) (n : ℕ) :\n    (∀ σ : ℝ≥0 → ℝ≥0 → ℝ, (∀ s T ω, s ≤ T → M.vol s T ω = σ s T) →\n      (M.HasLinearState t n ↔\n        ∃ (φ : Fin n → Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) t))) (ψ : Fin n → Ici t → ℝ),\n          ∀ T : Ici t, (fun x : ℝ ↦ σ x.toNNReal T) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]\n            fun x ↦ ∑ i, ψ i T * φ i x)) ∧\n    (0 < t → ∀ g : ℝ → ℝ, ContinuousOn g (Ici 0) →\n      (∀ (s T : ℝ≥0) ω, s ≤ T → M.vol s T ω = g ((T : ℝ) - s)) →\n      (M.HasLinearState t n ↔ SolvesLinearODE n g)) ∧\n    (0 < t → (∀ (s T : ℝ≥0) ω, s ≤ T → M.vol s T ω = (1 + ((T : ℝ) - s))⁻¹) →\n      ¬ M.HasLinearState t n) :=\n  ⟨fun _ hσ ↦ HJMModel.hasLinearState_iff_sum_products hσ ht n,\n    fun ht0 _ hg hσ ↦ HJMModel.hasLinearState_iff_solvesLinearODE hg ht0 ht hσ n,\n    fun ht0 hσ ↦ HJMModel.not_hasLinearState_inv_one_add ht0 ht hσ n⟩\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (2026), §12.2; Heath, Jarrow and Morton, Bond Pricing and the Term Structure of Interest Rates",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "§12.2, Lemma 12.1, Theorem 12.5, Example 12.2"
+          },
+          {
+            "key": "HeathJarrowMorton1992"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian motion and a deterministic volatility, under the model's own measure. The dependence on the variables is linear with deterministic loadings; a measurable dependence would not restrict the model, since one real variable can encode several. The source states the differential equation for a smooth g; here continuity is enough, and one date t > 0 is enough. The product form holds for almost every u. No Markov property of the variables, no dynamics for them and no bond price formula is stated. A model with volatility 1/(1+T-u) under the drift condition exists (HJMModel.exists_forall_not_hasLinearState).",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-cir-bond-expectation",
       "name": "The CIR Bond Formula Is a Discounted Expectation",
       "description": "Let V solve the Cox–Ingersoll–Ross equation dV = κ(θ − V) dt + ξ√V dB, V₀ = v₀, on [0, T], with κθ ≥ 0, v₀ ≥ 0 and ξ ≠ 0, for a Brownian motion B with continuous paths for any filtration. Then E[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀), with the closed-form loadings A and B at volatility ξ. The Feller condition is not assumed: V may reach zero.",

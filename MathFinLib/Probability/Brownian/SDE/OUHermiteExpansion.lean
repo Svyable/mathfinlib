@@ -70,7 +70,7 @@ open scoped NNReal ENNReal Nat InnerProductSpace
 
 variable {κ σ t : ℝ} {s : ℝ≥0} {f g : ℝ → ℝ}
 
-/-- At the stationary scale the terminal variance is `s²(1 − e^{−2κt})`. -/
+/-- The terminal variance is `s²(1 − e^{−2κt})`, for `κ > 0`, `2κs² = σ²` and `t ≥ 0`. -/
 private theorem coe_ouVar_toNNReal (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) (ht : 0 ≤ t) :
     ((ouVar σ κ t).toNNReal : ℝ) = s ^ 2 * (1 - Real.exp (-(κ * t)) ^ 2) := by
   have hv : ouVar σ κ t = s ^ 2 * (1 - Real.exp (-(κ * t)) ^ 2) := by
@@ -83,7 +83,8 @@ private theorem coe_ouVar_toNNReal (hκ : 0 < κ) (h : 2 * κ * s ^ 2 = σ ^ 2) 
     pow_le_one₀ (Real.exp_nonneg _) (Real.exp_le_one_iff.2 (by nlinarith))
   nlinarith [sq_nonneg (s : ℝ)]
 
-/-- `P_t f(x) = ∫ f(e^{−κt}x + w) dN(0, ouVar)(w)` for every `f`, at every `t ≥ 0`. -/
+/-- `P_t f(x) = ∫ f(e^{−κt}x + w) dN(0, ouVar)(w)` for every `f`,
+for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. -/
 private theorem ouSemigroup_eq_integral_step (f : ℝ → ℝ) (hκ : 0 < κ) (hs : s ≠ 0)
     (h : 2 * κ * s ^ 2 = σ ^ 2) (ht : 0 ≤ t) (x : ℝ) : ouSemigroup f σ κ t x
       = ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂gaussianReal 0 (ouVar σ κ t).toNNReal := by
@@ -178,9 +179,8 @@ theorem hasSum_covariance_ouSemigroup (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ 
     mul_left_comm] using hasSum_covariance hs hg (memLp_ouSemigroup hκ hs h ht hf)
 
 /-- **The variance decays at least at twice the mean-reversion rate**:
-`Var_π(P_t f) ≤ e^{−2κt} Var_π(f)`
-for `f` in `L²(π)`, `π = N(0, s²)`, for `κ > 0`, `s ≠ 0`, `2κs² = σ²` and `t ≥ 0`. The mean `n = 0`
-does not contribute, and every other mode decays at least as fast as `n = 1`. -/
+`Var_π(P_t f) ≤ e^{−2κt} Var_π(f)` for `f` in `L²(π)`, `π = N(0, s²)`, for `κ > 0`, `s ≠ 0`,
+`2κs² = σ²` and `t ≥ 0`. The mean `n = 0` does not contribute, and every other mode decays at least as fast as `n = 1`. -/
 theorem variance_ouSemigroup_le (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (ht : 0 ≤ t) (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     Var[ouSemigroup f σ κ t; gaussianReal 0 (s ^ 2)]

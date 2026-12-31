@@ -12,9 +12,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 # The polynomials are complete in `L²` of a law with exponential moments
 
 A square-integrable function orthogonal to every power of `x` vanishes almost everywhere, when the
-finite measure has every exponential moment. The lognormal law has all its moments but not these,
-and there the conclusion fails: `sin(2π log x)` is orthogonal to every power when `log x` is
-standard normal (not proved here).
+finite measure has every exponential moment.
 
 ## Main results
 

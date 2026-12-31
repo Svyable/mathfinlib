@@ -133,7 +133,8 @@ open OUSemigroup
 
 variable {κ σ θ : ℝ} {s : ℝ≥0} {r₀ : Ω → ℝ}
 
-/-- The centred start, the noise, and their independence. -/
+/-- The laws of the centred start and of the noise, and their independence, for `κ > 0` and a start
+`r₀ ~ N(θ, s²)` independent of the Brownian motion, whose coordinates are measurable. -/
 private theorem stationary_start (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Measurable (B u))
     (hκ : 0 < κ) (T : ℝ≥0) (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ)
     (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ) :

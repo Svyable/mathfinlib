@@ -31,10 +31,11 @@ weights and positive rates this distance can be made as small as desired, unifor
 The proof takes simple functions that approximate the Bochner integral of the kernels against `μ`.
 It gives no rate of convergence and no explicit weights or rates.
 
-The process is given here at one time `t`, as a Wiener integral over `(0, t]`. As a solution with
-continuous paths of a stochastic Volterra equation it is in
-`Probability/Brownian/SDE/VolterraGaussian.lean`, with the kernel `t^(H - 1/2)` and a constant
-volatility, here `1 / Γ(H + 1/2)`.
+The process is given here at one time `t`, as a Wiener integral over `(0, t]`.
+`Probability/Brownian/SDE/VolterraGaussian.lean` constructs a solution with continuous paths of the
+stochastic Volterra equation with the kernel `t^(H - 1/2)` and a constant volatility. With the
+volatility `1 / Γ(H + 1/2)` and zero forcing it has the same law at each time. That it is a version
+of this Wiener integral is not proved here.
 
 ## Main definitions
 
@@ -294,21 +295,22 @@ theorem integral_wienerIntegralLp_ouKernelLp (hB : IsPreBrownianReal B μ) {H : 
 
 /-- **The mixture holds almost surely**, for `0 < H < 1/2` and a time `t`: there is a function
 `Y (x, ω)`, measurable in both variables, such that for almost every rate `x` the variable
-`Y (x, ·)` is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely
-`∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)`. -/
+`Y (x, ·)` is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely `x ↦ Y (x, ·)` is
+integrable against `μ` with `∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)`. -/
 theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
     (hH2 : H < 1 / 2) (t : ℝ≥0) :
     ∃ Y : ℝ × Ω → ℝ, StronglyMeasurable Y ∧
       (∀ᵐ x ∂mixingMeasure H, (fun ω ↦ Y (x, ω)) =ᵐ[μ] wienerIntegralLp B hB t (ouKernelLp x t)) ∧
-      ∀ᵐ ω ∂μ, wienerIntegralLp B hB t (fractionalKernelLp hH t) ω
-        = ∫ x, Y (x, ω) ∂mixingMeasure H := by
+      ∀ᵐ ω ∂μ, Integrable (fun x ↦ Y (x, ω)) (mixingMeasure H) ∧
+        wienerIntegralLp B hB t (fractionalKernelLp hH t) ω = ∫ x, Y (x, ω) ∂mixingMeasure H := by
   have hW := (wienerIntegralLp B hB t).integrable_comp (integrable_ouKernelLp hH hH2 t)
   obtain ⟨Y, hYm, hY⟩ := Lp.exists_jointVersion_ae hW.aestronglyMeasurable
   refine ⟨Y, hYm, hY, ?_⟩
   have hY' := hY.mono fun _ h ↦ h.symm
+  have hYi := jointIntegrable_of_integrable_lp _ hW (fun x ω ↦ Y (x, ω))
+    hYm.aestronglyMeasurable hY'
   rw [← integral_wienerIntegralLp_ouKernelLp hB hH hH2 t]
-  exact coeFn_integral_ae_eq _ hW (fun x ω ↦ Y (x, ω))
-    (jointIntegrable_of_integrable_lp _ hW _ hYm.aestronglyMeasurable hY') hY'
+  exact (Integrable.prod_left_ae hYi).and (coeFn_integral_ae_eq _ hW _ hYi hY')
 
 /-! ### Finite sums of exponentials -/
 

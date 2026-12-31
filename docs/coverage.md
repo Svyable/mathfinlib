@@ -729,8 +729,8 @@ for the discounted asset, and what every stopping rule pays is integrable
 (`integrable_exerciseValue_shoutFloor`). `strikeResetPut` writes the put whose strike is reset at a fixed date.
 Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the value for `r > q`; the price of the put
 struck at `S_θ` for a random `θ`; and the strike reset right at a date the holder chooses, which
-needs a contract that observes the asset at a stopping time or a payoff that contains the normal
-distribution function.
+needs a payoff that reads the asset at a stopping time or one that contains the normal distribution
+function.
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 

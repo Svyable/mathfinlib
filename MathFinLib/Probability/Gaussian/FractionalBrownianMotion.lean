@@ -39,6 +39,8 @@ semimartingale for `H ≠ 1/2`, is proved by another argument in
 ## Main results
 
 * `exists_isFractionalBrownianMotion`: existence for `0 < H < 1`.
+* `posSemidef_fbmCov`: the covariance is positive semidefinite, by the integrals
+  `integral_one_sub_cos_mul_rpow`.
 * `exists_isGaussianProcess_of_posSemidef`: a positive semidefinite kernel is the covariance of a
   centred Gaussian process.
 * `isFractionalBrownianMotion_half_iff`: the case `H = 1/2` is Brownian motion.
@@ -260,7 +262,7 @@ theorem exists_isGaussianProcess_of_posSemidef {T : Type*} (K : T → T → ℝ)
     exact covariance_eval_multivariateGaussian (hK _) _ _
 
 /-- `(1 − cos (x u)) u⁻¹⁻²ᴴ` is integrable on `(0, ∞)` for `0 < H < 1`. -/
-private lemma integrableOn_one_sub_cos (hH : 0 < H) (hH' : H < 1) (x : ℝ) :
+lemma integrableOn_one_sub_cos_mul_rpow (hH : 0 < H) (hH' : H < 1) (x : ℝ) :
     IntegrableOn (fun u : ℝ ↦ (1 - Real.cos (x * u)) * u ^ (-(1 + 2 * H))) (Ioi 0) := by
   have hm : Measurable fun u : ℝ ↦ (1 - Real.cos (x * u)) * u ^ (-(1 + 2 * H)) := by fun_prop
   rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
@@ -285,9 +287,9 @@ private lemma integrableOn_one_sub_cos (hH : 0 < H) (hH' : H < 1) (x : ℝ) :
     rw [Real.norm_of_nonneg (mul_nonneg (by linarith) (Real.rpow_nonneg hu0 _))]
     exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hu0 _)
 
-/-- Substitution `v = |x| u`: the integral of `(1 − cos (x u)) u⁻¹⁻²ᴴ` is `|x|²ᴴ` times its value at
-`x = 1`. -/
-private lemma integral_one_sub_cos (hH : 0 < H) (x : ℝ) :
+/-- For `H > 0`, by the substitution `v = |x| u`, the integral of `(1 − cos (x u)) u⁻¹⁻²ᴴ` over
+`(0, ∞)` is `|x|²ᴴ` times its value at `x = 1`. -/
+lemma integral_one_sub_cos_mul_rpow (hH : 0 < H) (x : ℝ) :
     ∫ u in Ioi (0 : ℝ), (1 - Real.cos (x * u)) * u ^ (-(1 + 2 * H))
       = |x| ^ (2 * H) * ∫ u in Ioi (0 : ℝ), (1 - Real.cos u) * u ^ (-(1 + 2 * H)) := by
   rcases eq_or_ne x 0 with rfl | hx
@@ -316,10 +318,10 @@ private lemma integral_one_sub_cos (hH : 0 < H) (x : ℝ) :
     _ = _ := by rw [h, h2]; field_simp
 
 /-- The integral of `(1 − cos u) u⁻¹⁻²ᴴ` over `(0, ∞)` is positive for `0 < H < 1`. -/
-private lemma integral_one_sub_cos_pos (hH : 0 < H) (hH' : H < 1) :
+lemma integral_one_sub_cos_mul_rpow_pos (hH : 0 < H) (hH' : H < 1) :
     0 < ∫ u in Ioi (0 : ℝ), (1 - Real.cos u) * u ^ (-(1 + 2 * H)) := by
   have hi : IntegrableOn (fun u : ℝ ↦ (1 - Real.cos u) * u ^ (-(1 + 2 * H))) (Ioi 0) := by
-    simpa only [one_mul] using integrableOn_one_sub_cos hH hH' 1
+    simpa only [one_mul] using integrableOn_one_sub_cos_mul_rpow hH hH' 1
   have h0 : ∀ u ∈ Ioi (0 : ℝ), 0 ≤ (1 - Real.cos u) * u ^ (-(1 + 2 * H)) := fun u hu ↦
     mul_nonneg (sub_nonneg.2 (Real.cos_le_one u)) (Real.rpow_nonneg (le_of_lt hu) _)
   rw [setIntegral_pos_iff_support_of_nonneg_ae
@@ -338,14 +340,15 @@ theorem posSemidef_fbmCov (hH : 0 < H) (hH' : H < 1) (I : Finset ℝ≥0) :
     (Matrix.of fun i j : I ↦ fbmCov H i j).PosSemidef := by
   set w : ℝ → ℝ := fun u ↦ u ^ (-(1 + 2 * H))
   set C : ℝ := ∫ u in Ioi (0 : ℝ), (1 - Real.cos u) * w u with hC
-  have hC0 : 0 < C := integral_one_sub_cos_pos hH hH'
-  have hi (x : ℝ) := integrableOn_one_sub_cos hH hH' x
+  have hC0 : 0 < C := integral_one_sub_cos_mul_rpow_pos hH hH'
+  have hi (x : ℝ) := integrableOn_one_sub_cos_mul_rpow hH hH' x
   have hk (s t : ℝ≥0) : fbmCov H s t * (2 * C) = ∫ u in Ioi (0 : ℝ),
       ((1 - Real.cos (s * u)) * w u + (1 - Real.cos (t * u)) * w u
         - (1 - Real.cos ((t - s : ℝ) * u)) * w u) := by
     rw [integral_sub (f := fun u ↦ (1 - Real.cos (s * u)) * w u + (1 - Real.cos (t * u)) * w u)
       ((hi _).add (hi _)) (hi _), integral_add (hi _) (hi _),
-      integral_one_sub_cos hH, integral_one_sub_cos hH, integral_one_sub_cos hH,
+      integral_one_sub_cos_mul_rpow hH, integral_one_sub_cos_mul_rpow hH,
+      integral_one_sub_cos_mul_rpow hH,
       abs_of_nonneg s.coe_nonneg, abs_of_nonneg t.coe_nonneg, hC, fbmCov]
     ring
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (Matrix.IsHermitian.ext fun i j ↦ ?_)

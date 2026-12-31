@@ -18,9 +18,8 @@ semimartingale, for any filtration. The proof gives a trading rule. Adjacent inc
 of the same length have correlation `ρ = 2²ᴴ⁻¹ − 1 ≠ 0`. So hold one unit over each step, on the
 side of the last increment if `ρ > 0` and against it if `ρ < 0`. Over `n` steps of length
 `T / (n + 1)` the mean gain is `n (T / (n + 1))ᴴ |ρ| √(2/π)`, and the mean square is at most
-`n² (T / (n + 1))²ᴴ`.
-By the inequality of Paley and Zygmund the gain exceeds half its mean with probability at least
-`ρ² / (2π)`, for every `n`. The mean tends to infinity because `H < 1`. So the elementary integrals
+`n² (T / (n + 1))²ᴴ`. By the inequality of Paley and Zygmund the gain is at least half its mean with
+probability at least `ρ² / (2π)`, for every `n`. The mean tends to infinity because `H < 1`. So the elementary integrals
 of integrands bounded by `1` are not bounded in probability, as those of a semimartingale are (the
 easy half of the theorem of Bichteler and Dellacherie, `IsIntegrator.isBoundedInProbability`).
 
@@ -31,6 +30,7 @@ For `H = 1/2` the process is Brownian motion, a martingale for its own filtratio
 
 ## Main results
 
+* `ofReal_sq_div_le_measure_half_le`: a form of the inequality of Paley and Zygmund.
 * `IsFractionalBrownianMotion.exists_simpleProcess_ofReal_le_measure`: the gain of the rule.
 * `IsFractionalBrownianMotion.exists_forall_le_measure_simpleInt`: the elementary integrals reach
   every level with a probability bounded below.
@@ -61,9 +61,10 @@ open scoped NNReal ENNReal Topology
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {H : ℝ}
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- A form of the inequality of Paley and Zygmund: a variable with mean at least `m ≥ 0` and mean
-square at most `K > 0` is at least `m / 2` with probability at least `m² / (4 K)`. -/
-private lemma ofReal_div_le_measure_half_le [IsProbabilityMeasure P] {S : Ω → ℝ} {m K : ℝ}
+/-- **A form of the inequality of Paley and Zygmund**: a square-integrable variable
+with mean at least `m ≥ 0` and mean square at most `K > 0` is at least `m / 2` with probability at
+least `m² / (4 K)`. -/
+theorem ofReal_sq_div_le_measure_half_le [IsProbabilityMeasure P] {S : Ω → ℝ} {m K : ℝ}
     (hS : MemLp S 2 P) (hm : 0 ≤ m) (hK : 0 < K) (hmS : m ≤ ∫ ω, S ω ∂P)
     (hSK : ∫ ω, S ω ^ 2 ∂P ≤ K) : ENNReal.ofReal (m ^ 2 / (4 * K)) ≤ P {ω | m / 2 ≤ S ω} := by
   rcases hm.eq_or_lt with rfl | hm
@@ -227,7 +228,6 @@ theorem exists_simpleProcess_ofReal_le_measure (hB : IsFractionalBrownianMotion 
   have hSm : MemLp (simpleInt V B T) 2 P := by
     rw [funext hVS]; exact memLp_finsetSum _ fun k _ ↦ hWD k
   refine ⟨V, hV, ?_⟩
-  -- the mean of one step
   have hE (k : ℕ) : ∫ ω, W k ω * D (k + 1) ω ∂P = |ρ| * (d ^ H * √(2 / Real.pi)) := by
     have hj : HasGaussianLaw (fun ω ↦ (D k ω, D (k + 1) ω)) P := by
       have h := (hB.isGaussianProcess.hasGaussianLaw_increments (t := fun i : Fin 3 ↦ u (k + i)))
@@ -266,7 +266,7 @@ theorem exists_simpleProcess_ofReal_le_measure (hB : IsFractionalBrownianMotion 
           simp only [hsq, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           ring
   have hπ := Real.pi_pos
-  have h := ofReal_div_le_measure_half_le hSm (m := n * (|ρ| * (d ^ H * √(2 / Real.pi))))
+  have h := ofReal_sq_div_le_measure_half_le hSm (m := n * (|ρ| * (d ^ H * √(2 / Real.pi))))
     (by positivity) (by positivity) hm.ge hK
   have hsq : √(2 / Real.pi) / 2 = 1 / √(2 * Real.pi) := by
     rw [Real.sqrt_div' _ hπ.le, Real.sqrt_mul two_pos.le]

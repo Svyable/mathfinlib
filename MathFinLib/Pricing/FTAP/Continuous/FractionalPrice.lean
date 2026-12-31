@@ -31,6 +31,8 @@ fractional Brownian motion itself, which takes negative values; its exponential 
 ## References
 
 * [L. C. G. Rogers, *Arbitrage with fractional Brownian motion*][Rogers1997]
+* [G. Shevchenko, *Fractional Brownian motion in a nutshell*][Shevchenko2014], §2 and §4 for the
+  process
 * [F. Delbaen and W. Schachermayer, *A general version of the fundamental theorem of asset
   pricing*][DelbaenSchachermayer1994]
 

@@ -5435,12 +5435,12 @@ attribute [blueprint "def:split-loss"
 
 attribute [blueprint "thm:split-loss-correlation"
   (title := "The primary loss of one claim and the excess loss of another")
+  (uses := ["def:latent-mixture"])
   (statement := /-- For claims that are independent given a risk parameter, the correlation of the
   primary loss of one claim with the excess loss of another is in general monotone neither in the cap
   $C$ nor in the split point $K$. With two classes of risk and three sizes of a claim it is $9/11$ at
   $(K, C) = (1, 2)$, below $1/5$ at $(1, 10)$ and $0$ at $(2, 10)$. This refutes the monotonicity in
-  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)
-  (uses := ["def:latent-mixture"])]
+  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)]
   MathFinLib.exists_primaryExcessCorrelation_not_monotone
 
 attribute [blueprint "thm:buhlmann-credibility"

@@ -5840,10 +5840,15 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   do not use. Name the actual shared survival theorem; distinguish extended-real bounds from
   prices and disclose the zero-denominator convention for upside capture. The cubic-moment
   proof derives the mixed-moment integrability from the bounded predictable factor; the
-  forward-start example uses its fitted law's own marginal moments.
+  forward-start example uses its fitted law's own marginal moments. The first-default
+  formula uses the minimum law, while the two-horizon default covariance genuinely uses
+  joint survival. Keep both routes in the compiled map.
 - **Worked uses.** The market-making client separates the genuinely optimized offsets
   from the derivative of their midpoint displacement. Neither calculation verifies the
-  full stochastic-control policy or estimates covariance statistically.
+  full stochastic-control policy or estimates covariance statistically. In the fair-coin
+  market the cubic payoff costs `260`, against `125` for the cube of the current price.
+  The increment's third moment vanishes; the level times squared increment supplies the
+  full difference.
 
 ### Ranked backlog
 

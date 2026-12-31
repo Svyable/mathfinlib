@@ -675,7 +675,7 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 
 /-- The affine Gaussian moment generating function, read along a variable of law `N(0,1)`:
 `E[exp(α + βZ)] = exp(α + β²/2)`. -/
-private lemma integral_exp_affine_of_gaussianLaw {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P)
+lemma integral_exp_affine_of_gaussianLaw {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P)
     (α β : ℝ) : ∫ ω, Real.exp (α + β * Z ω) ∂P = Real.exp (α + β ^ 2 / 2) := by
   have hm : Measurable fun z ↦ Real.exp (α + β * z) :=
     Real.measurable_exp.comp (measurable_const.add (measurable_const.mul measurable_id))
@@ -782,11 +782,11 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
 
 /-- The affine Gaussian moment generating function read along a jointly Gaussian variable:
 any affine exponential of a Gaussian variable is integrable. -/
-private lemma integrable_exp_add_smul_of_gaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P)
+lemma integrable_exp_add_smul_of_gaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P)
     (α β : ℝ) : Integrable (fun ω ↦ Real.exp (α + β * X ω)) P := by
   refine (integrable_exp_of_hasGaussianLaw (hX.fun_smul β)).const_mul (Real.exp α) |>.congr
     (Filter.Eventually.of_forall fun ω ↦ by
-      show Real.exp α * Real.exp (β • X ω) = Real.exp (α + β * X ω)
+      beta_reduce
       rw [smul_eq_mul, ← Real.exp_add])
 
 /-- **The conditional variance identity.** Under the regression data of `brownian_regression`,
@@ -981,12 +981,7 @@ theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW :
           - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)
         (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j)).const_mul
       (u i * u j * S ^ 2)).congr (Filter.Eventually.of_forall fun ω ↦ ?_)
-    show (u i * u j * S ^ 2) * Real.exp (r * ((ts i : ℝ) + (ts j : ℝ))
-        + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2
-        + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω)
-      = u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-          (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)
+    beta_reduce
     rw [show (r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
         - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2
         + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω)

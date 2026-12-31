@@ -10884,3 +10884,22 @@ Not proved: the universal portfolios of stochastic portfolio theory, short-time 
 and relative arbitrage from market diversity.
 
 Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).
+
+### Conditional variance of the average-strike payoff difference (2026-12-31)
+
+`mf-asian-avgstrike-conditional-variance`
+(`MathFinLib/Models/BlackScholes/AsianMarket.lean`,
+`MathFinLib/Models/BlackScholes/AsianArithmeticAverageStrike.lean`) is the L² form of the
+conditioning gap for the discrete average-strike call.
+`MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound` bounds twice the shortfall
+of the conditioning lower bound by the discounted square root of `E[Var(X | Z)]`, with `X = S_T − A`
+the signed payoff before its positive part and `Z` the standardized Brownian contrast.
+`MathFinLib.AsianAverageStrike.integral_sq_residual_eq_condVarExpSum` proves the conditional
+variance identity `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, where
+`MathFinLib.AsianAverageStrike.condVarExpSum` is the finite double sum of conditional lognormal
+second moments (`MathFinLib.AsianAverageStrike.condSecondMoment`, derived over every `σ(Z)`-measurable
+set by `MathFinLib.AsianAverageStrike.setIntegral_condSecondMoment_eq`) minus the squared
+conditional mean. Corpus counts: 1691 → 1692 entries, 1654 → 1655 full.
+
+Not proved: the price itself in closed form for more than one fixing; a uniform accuracy guarantee
+for the bound; the continuous-fixing-limit form of the Rogers–Shi estimate.

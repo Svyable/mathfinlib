@@ -554,6 +554,7 @@ graph TD
   stochasticIntegralGeneral["The vector stochastic integral of integrands that are not locally bounded"]:::proved
   americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
   americanPutPremium["American put early-exercise premium"]:::proved
+  asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::proved
   binomialAmericanHedge["The binomial exercise value is the least hedging capital"]:::proved
   boundedSemistaticSuperhedging["Calibrated valuation and Fatou coverage"]:::proved
   burkholderDavisGundy["The Burkholder–Davis–Gundy inequalities for continuous local martingales"]:::proved
@@ -834,7 +835,6 @@ graph TD
   spxVixRationalBookCertificate["Exact rational data can certify an SPX/VIX bid conflict"]:::proved
   superhedgingPolar["Superhedged claims and pricing densities are polar to each other"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
-  consumptionInvestmentDuality["Utility duality for consumption with a stochastic clock"]:::proved
   indifferencePriceSuperhedgingLimit["The indifference price for large risk aversion"]:::proved
   itoFormulaPredictableCoefficients["Itô's formula for predictable coefficients on an open set"]:::proved
   jumpRiskPremium["The premium for jump risk in a jump-diffusion"]:::proved
@@ -854,6 +854,7 @@ graph TD
   americanPutPremiumIntegral["The early-exercise premium of the American put"]:::proved
   americanPutSmoothFit["Smooth fit for the American put"]:::proved
   americanSuperhedgingDuality["The upper exercise price is the attained least hedge capital"]:::proved
+  consumptionInvestmentDuality["Utility duality for consumption with a stochastic clock"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   dynkinFormulaBoundedItoProcess["Dynkin's formula for a bounded Itô process"]:::proved
   finiteClockLocalDeflatorUtility["Finite stochastic-clock utility duality under local martingale deflators"]:::proved
@@ -1404,7 +1405,6 @@ graph TD
     stefanUniqueness["Stefan uniqueness with accumulating jumps"]:::frontier
   end
   subgraph frontier_valuationDiffusions["⏳ frontier · Valuation · Black–Scholes and Bachelier"]
-    asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::frontier
     asianShortMaturity["Short-maturity Asian options in local volatility"]:::frontier
     barrierLookbackClosedForms["The floating-strike lookback call in closed form"]:::frontier
     bismutElworthyLi["Greeks as weighted expectations (Bismut-Elworthy-Li)"]:::frontier
@@ -2478,6 +2478,14 @@ graph TD
   statePricePricing --> americanPutPremium
   binomialAmericanMarket --> americanPutPremium
   productPathConditioning --> americanPutPremium
+  brownianMotion --> asianConditioningBound
+  brownianNaturalFiltration --> asianConditioningBound
+  contract --> asianConditioningBound
+  gbm --> asianConditioningBound
+  market --> asianConditioningBound
+  pricingFunctional --> asianConditioningBound
+  standardNormalCdf --> asianConditioningBound
+  asianPriceBounds --> asianConditioningBound
   coinFlipMeasure --> binomialAmericanHedge
   crrRiskNeutralProbability --> binomialAmericanHedge
   emm --> binomialAmericanHedge
@@ -4511,10 +4519,6 @@ graph TD
   sdeWeakSolution --> yamadaWatanabe
   simpleItoIntegral --> yamadaWatanabe
   isometryExtension --> yamadaWatanabe
-  bipolarL0 --> consumptionInvestmentDuality
-  changeOfNumeraire --> consumptionInvestmentDuality
-  optionalDecompositionJumps --> consumptionInvestmentDuality
-  randomInadaUtilityDuality --> consumptionInvestmentDuality
   emeryTopology --> indifferencePriceSuperhedgingLimit
   entropicRisk --> indifferencePriceSuperhedgingLimit
   entropyProjection --> indifferencePriceSuperhedgingLimit
@@ -4834,6 +4838,36 @@ graph TD
   snellEnvelopeContinuous --> americanSuperhedgingDuality
   vectorIntegralClosed --> americanSuperhedgingDuality
   wealthProcessesEmery --> americanSuperhedgingDuality
+  compensator --> consumptionInvestmentDuality
+  densityProcess --> consumptionInvestmentDuality
+  emeryTopology --> consumptionInvestmentDuality
+  integralOperator --> consumptionInvestmentDuality
+  localMartingale --> consumptionInvestmentDuality
+  pathCovariation --> consumptionInvestmentDuality
+  quadraticCovariation --> consumptionInvestmentDuality
+  sigmaMartingale --> consumptionInvestmentDuality
+  stochasticExponential --> consumptionInvestmentDuality
+  stochasticIntegralGeneral --> consumptionInvestmentDuality
+  utilityConjugate --> consumptionInvestmentDuality
+  bichtelerDellacherie --> consumptionInvestmentDuality
+  bipolarL0 --> consumptionInvestmentDuality
+  changeOfNumeraire --> consumptionInvestmentDuality
+  compensator --> consumptionInvestmentDuality
+  delbaenSchachermayerSigma --> consumptionInvestmentDuality
+  jumpIntegralLocalMartingale --> consumptionInvestmentDuality
+  krepsYan --> consumptionInvestmentDuality
+  localMartingaleIntegrator --> consumptionInvestmentDuality
+  optionalDecompositionJumps --> consumptionInvestmentDuality
+  productRuleJumps --> consumptionInvestmentDuality
+  quadraticCovariation --> consumptionInvestmentDuality
+  randomInadaUtilityDuality --> consumptionInvestmentDuality
+  semimartingaleSmoothImage --> consumptionInvestmentDuality
+  specialSemimartingale --> consumptionInvestmentDuality
+  stochasticExponentialEquation --> consumptionInvestmentDuality
+  tightWealthMaximal --> consumptionInvestmentDuality
+  unboundedJumpSuperhedging --> consumptionInvestmentDuality
+  vectorIntegralClosed --> consumptionInvestmentDuality
+  wealthProcessesEmery --> consumptionInvestmentDuality
   brownianFamily --> dupireZeroRates
   brownianMotion --> dupireZeroRates
   callTransform --> dupireZeroRates
@@ -6348,7 +6382,6 @@ graph TD
   optimalRelativeArbitrage --> arbitrageHorizonThreeAssets
   paretoRiskSharing --> arrowDebreuEquilibrium
   expectedUtility --> arrowDebreuEquilibrium
-  asianPriceBounds --> asianConditioningBound
   freidlinWentzell --> asianShortMaturity
   impliedVolPriceAsymptotics --> asianShortMaturity
   sdeLipschitzSolution --> asianShortMaturity
@@ -7772,6 +7805,7 @@ graph TD
 | `def:stochastic-integral-general` The vector stochastic integral of integrands that are not locally bounded | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-integral-general%22%20in%3Abody) |
 | `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
+| `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:binomial-american-hedge` The binomial exercise value is the least hedging capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:bounded-semistatic-superhedging` Calibrated valuation and Fatou coverage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-semistatic-superhedging%22%20in%3Abody) |
 | `thm:burkholder-davis-gundy` The Burkholder–Davis–Gundy inequalities for continuous local martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aburkholder-davis-gundy%22%20in%3Abody) |
@@ -8052,7 +8086,6 @@ graph TD
 | `thm:spx-vix-rational-book-certificate` Exact rational data can certify an SPX/VIX bid conflict | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-rational-book-certificate%22%20in%3Abody) |
 | `thm:superhedging-polar` Superhedged claims and pricing densities are polar to each other | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-polar%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
-| `thm:consumption-investment-duality` Utility duality for consumption with a stochastic clock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconsumption-investment-duality%22%20in%3Abody) |
 | `thm:indifference-price-superhedging-limit` The indifference price for large risk aversion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aindifference-price-superhedging-limit%22%20in%3Abody) |
 | `thm:ito-formula-predictable-coefficients` Itô's formula for predictable coefficients on an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-predictable-coefficients%22%20in%3Abody) |
 | `thm:jump-risk-premium` The premium for jump risk in a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-risk-premium%22%20in%3Abody) |
@@ -8072,6 +8105,7 @@ graph TD
 | `thm:american-put-premium-integral` The early-exercise premium of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium-integral%22%20in%3Abody) |
 | `thm:american-put-smooth-fit` Smooth fit for the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-fit%22%20in%3Abody) |
 | `thm:american-superhedging-duality` The upper exercise price is the attained least hedge capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-superhedging-duality%22%20in%3Abody) |
+| `thm:consumption-investment-duality` Utility duality for consumption with a stochastic clock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconsumption-investment-duality%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:dynkin-formula-bounded-ito-process` Dynkin's formula for a bounded Itô process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynkin-formula-bounded-ito-process%22%20in%3Abody) |
 | `thm:finite-clock-local-deflator-utility` Finite stochastic-clock utility duality under local martingale deflators | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-clock-local-deflator-utility%22%20in%3Abody) |
@@ -8270,7 +8304,6 @@ graph TD
 | `thm:annuity-stopping-region-shape` Shape of the annuity-purchase stopping region before the sign change | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aannuity-stopping-region-shape%22%20in%3Abody) |
 | `thm:arbitrage-horizon-three-assets` Sharp horizon for relative arbitrage with three stocks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarbitrage-horizon-three-assets%22%20in%3Abody) |
 | `thm:arrow-debreu-equilibrium` Existence and uniqueness of an Arrow–Debreu equilibrium with additive utilities | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarrow-debreu-equilibrium%22%20in%3Abody) |
-| `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:asian-short-maturity` Short-maturity Asian options in local volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-short-maturity%22%20in%3Abody) |
 | `thm:asian-two-date-optimiser-dominates` The two-date Asian optimiser and earlier averaging dates | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-two-date-optimiser-dominates%22%20in%3Abody) |
 | `thm:asymptotic-exponential-arbitrage` A large mean-variance trade-off gives asymptotic exponential arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasymptotic-exponential-arbitrage%22%20in%3Abody) |

@@ -3531,6 +3531,17 @@ attribute [blueprint "thm:asian-one-fixing"
   positive spot and volatility. -/)]
   MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
+attribute [blueprint "thm:asian-conditioning-bound"
+  (title := "Conditional variance of the average-strike payoff difference")
+  (uses := ["thm:asian-price-bounds"])
+  (statement := /-- For the Black–Scholes discrete average-strike call write $X = S_T - A$
+  and condition on the standardized Brownian contrast $Z$. Twice the price gap below the
+  Gaussian conditioning bound is at most the discounted square root of
+  $E[\mathrm{Var}(X \mid Z)]$, and that conditional variance is the finite double sum of
+  conditional lognormal second moments at the fixing dates minus the squared conditional
+  mean. -/)]
+  MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound
+
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
   (statement := /-- For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range

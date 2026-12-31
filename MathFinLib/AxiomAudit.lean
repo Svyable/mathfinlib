@@ -12278,6 +12278,21 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.cashCollateral_currencyConvertedLeg
 
+/-- info: 'MathFinLib.Nondominated.exists_universallyMeasurable_holding' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.exists_universallyMeasurable_holding
+
+/-- info: 'MathFinLib.Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le
+
+/-- info: 'MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent
+
 /-- info: 'MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

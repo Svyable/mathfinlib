@@ -114,7 +114,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
+- **Reduced cores.** Seventeen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
 - **Scope of continuous-time trading.** The [first fundamental theorem](docs/ftap.md) covers finitely many

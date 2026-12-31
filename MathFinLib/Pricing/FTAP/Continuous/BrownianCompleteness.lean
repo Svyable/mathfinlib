@@ -119,8 +119,8 @@ theorem existsUnique_trim_martingaleLaw_iff_countable_cover :
     obtain ⟨ψ, _, _, R, _, hR, _, _, hr, _, _, hhi⟩ :=
       exists_martingale_laws_of_not_covered hB.isFilteredPreBrownian_natural hx σ hs hBc hmiss
     have := hR.isProb
-    have he : R.trim ((natFiltration hB.measurable).le T) = μ.trim
-      ((natFiltration hB.measurable).le T) :=
+    have he : R.trim ((natFiltration hB.measurable).le T) =
+      μ.trim ((natFiltration hB.measurable).le T) :=
       hu.unique ⟨R, hR, hr, rfl⟩ ⟨μ, hμ, ht, rfl⟩
     exact hhi.ne' (pricesGainsAtZero_of_trim_eq hB T hR.ac he ψ).2
   · intro hc

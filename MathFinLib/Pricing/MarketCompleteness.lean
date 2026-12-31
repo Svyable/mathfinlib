@@ -279,8 +279,7 @@ theorem pricesGainsAtZero_of_trim_eq (T : ℝ≥0) {Q : Measure Ω} [IsProbabili
 its own traded gains at zero because the gains process of every integrand, the Itô integral
 process `itoProcess`, is a `μ`-martingale that starts at `0` and ends at `∫₀ᵀ φ dB`. So
 `pricesGainsAtZero_of_gains_martingale` is exhibited with all three hypotheses inhabited. -/
-theorem pricesGainsAtZero_self (T : ℝ≥0) :
-    PricesGainsAtZero hB T μ :=
+theorem pricesGainsAtZero_self (T : ℝ≥0) : PricesGainsAtZero hB T μ :=
   pricesGainsAtZero_of_trim_eq hB T Measure.AbsolutelyContinuous.rfl rfl
 
 /-- **Every gains-neutral measure prices every claim at the reference expectation.** Completeness

@@ -3922,7 +3922,8 @@ maintainer's asks in issue #731:
   on the natural filtration of the measurable paths. The Girsanov-step theorem
   `numeraireMeasure_wiener_isBrownianOn` takes the bundle, and so do the one-driver
   statements of `Probability/Brownian/` and `Pricing/` and the Black–Scholes hedging modules
-  that used both facts (issue #41). The other model modules keep the pair. Path
+  that assumed exactly this pair (issue #41). The other model modules keep the pair, and
+  statements on `IsBrownianReal` keep their own measurability hypothesis. Path
   continuity is not stated: `IsBrownianReal`'s a.e. path continuity does not give path
   measurability.
 

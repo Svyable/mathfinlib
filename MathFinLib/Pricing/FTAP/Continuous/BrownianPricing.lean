@@ -106,7 +106,7 @@ lemma pricePath_increment {B S : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathP
     Pi.zero_apply, sub_zero]
 
 variable {B S : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)
-  (hBc : ∀ ω, Continuous fun t ↦ B t ω)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {S₀ : ℝ} (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable)))
     (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hB.measurable)), σ z ≠ 0)
     (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB.isFilteredPreBrownian_natural T S₀ σ t)
@@ -185,8 +185,8 @@ theorem martingale_iff_pricesGainsAtZero_of_pricePath (hQ : Q ≪ μ)
     Martingale (fun t ↦ S (min t T)) (natFiltration hB.measurable) Q ↔
       PricesGainsAtZero hB T Q := by
   refine ⟨pricesGainsAtZero_of_martingale_of_pricePath hB hBc σ hσ hs hQ, fun hg ↦ ?_⟩
-  have he : μ.trim ((natFiltration hB.measurable).le T) = Q.trim
-    ((natFiltration hB.measurable).le T) := by
+  have he : μ.trim ((natFiltration hB.measurable).le T) =
+      Q.trim ((natFiltration hB.measurable).le T) := by
     refine @Measure.ext _ (natFiltration hB.measurable T) _ _ fun A hA ↦ ?_
     rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA]
     exact (measure_eq_of_pricesGainsAtZero hB hBc T hQ hg hA).symm

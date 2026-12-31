@@ -55,7 +55,11 @@ open MeasureTheory ProbabilityTheory ItoIsometryAdapted Filter
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+  {B : ℝ≥0 → Ω → ℝ}
+
+section Increments
+
+variable (hB : IsPreBrownianReal B μ)
 
 include hB
 
@@ -151,7 +155,8 @@ theorem memLp_increment_sq_centered_two (t₀ t₁ : ℝ≥0) (r : ℝ) :
     simpa only [← pow_two] using hmul
   exact hsq.sub (memLp_const r)
 
-omit hB in
+end Increments
+
 /-- **Quadratic variation of Brownian motion, L² form** (Saporito Theorem 6.1.1, the strong
 form). Along any monotone partition `0 = s₀ ≤ s₁ ≤ ⋯` of `[0, sₙ]`, the squared-increment sum
 converges to `sₙ` in mean square, with the *exact* rate
@@ -217,7 +222,6 @@ theorem sum_increment_sq_sub_sq_integral (hB : IsMeasurablePathPreBrownian B μ)
             from funext fun ω ↦ by rw [hY]; ring]
         exact integral_increment_sq_centered hB.toIsPreBrownianReal (hmono (Nat.le_succ k))
 
-omit hB in
 /-- **Quadratic variation converges as the mesh shrinks.** If every gap `sₖ₊₁ − sₖ ≤ δ`, the
 mean-square error of the squared-increment sum is at most `2δ·sₙ`. Hence along any sequence of
 partitions of `[0, T]` with mesh `→ 0`, `∑ₖ (B_{sₖ₊₁} − B_{sₖ})² → T` in `L²` — Brownian
@@ -238,7 +242,6 @@ theorem sum_increment_sq_sub_sq_le (hB : IsMeasurablePathPreBrownian B μ)
         nlinarith [hδ k hk, hΔ0]
     _ = 2 * δ * (s n : ℝ) := by rw [← Finset.mul_sum, htel]
 
-omit hB in
 /-- **Brownian motion has quadratic variation `T` (textbook L² form).** Along the uniform
 partition of `[0, T]` into `n` pieces, the sum of squared increments converges to `T` in mean
 square: `E[(∑_{k<n} (B_{(k+1)T/n} − B_{kT/n})² − T)²] → 0`. Immediate from the mesh bound
@@ -260,7 +263,6 @@ theorem tendsto_qv (hB : IsMeasurablePathPreBrownian B μ) (T : ℝ≥0) :
   rw [show (2 : ℝ) * (T : ℝ) ^ 2 / (n : ℝ) = 2 * ((T : ℝ) / n) * T from by ring]
   exact hbound
 
-omit hB in
 /-- **Quadratic variation converges in probability**: along the uniform partition of `[0, T]`,
 `∑ₖ (ΔBₖ)² → T` in measure. This is the textbook form of `[B, B]_T = T`, and a *genuine*
 consequence of the L² convergence `tendsto_qv` (through `tendstoInMeasure_of_tendsto_eLpNorm`) —

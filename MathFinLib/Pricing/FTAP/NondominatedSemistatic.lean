@@ -126,7 +126,7 @@ section FiniteDimensional
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
   {priors : Set (ProbabilityMeasure Ω)} {Y : Ω → F}
 
-omit [BorelSpace F] in
+omit [MeasurableSpace F] [BorelSpace F] in
 private lemma exists_reference
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
     (hna : NoArbitrage priors Y) {P : ProbabilityMeasure Ω} (hP : P ∈ priors) :

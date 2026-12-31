@@ -6483,6 +6483,25 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/QuotedGains.lean"},
  {"uses":
+  ["def:covariance-rate",
+   "def:market",
+   "def:pricing-measure",
+   "def:martingale",
+   "def:local-martingale"],
+  "title":
+  "The one-asset matrix Riccati verifies the quadratic approximate HJ equation",
+  "text":
+  "In a one-asset market with a constant covariance rate, the scalar\n  projection of the matrix inventory coefficient supplies the quadratic coefficient for the\n  approximate HJ equation. The linear and constant coefficients satisfy their own derivative\n  equations. The bid and ask inputs are the signed inventory differences of the quadratic value.",
+  "name":
+  "MathFinLib.Market.HasCovarianceRate.valueFunction_satisfies_approxHJ_fin_one",
+  "module": "MathFinLib.Markets.Microstructure.MarketMakingConnections",
+  "line": 162,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:one-asset-market-making-hj",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/MarketMakingConnections.lean"},
+ {"uses":
   ["def:local-martingale",
    "def:ito-differential",
    "thm:ito-formula-family-c12",
@@ -6510,6 +6529,18 @@
   "label": "thm:discounted-pricing-equation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean"},
+ {"uses": [],
+  "title": "Market",
+  "text":
+  "A market: a measurable space with a reference measure $P$ and a filtration\n  $\\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted\n  numéraire.",
+  "name": "MathFinLib.Market",
+  "module": "MathFinLib.Pricing.Market",
+  "line": 163,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:market",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
  {"uses":
   ["def:continuous-doleans-exponential",
    "def:market",
@@ -6536,37 +6567,6 @@
   "label": "thm:black-scholes-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
- {"uses": [],
-  "title": "Market",
-  "text":
-  "A market: a measurable space with a reference measure $P$ and a filtration\n  $\\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted\n  numéraire.",
-  "name": "MathFinLib.Market",
-  "module": "MathFinLib.Pricing.Market",
-  "line": 163,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
- {"uses":
-  ["def:covariance-rate",
-   "def:market",
-   "def:pricing-measure",
-   "def:martingale",
-   "def:local-martingale"],
-  "title":
-  "The one-asset matrix Riccati verifies the quadratic approximate HJ equation",
-  "text":
-  "In a one-asset market with a constant covariance rate, the scalar\n  projection of the matrix inventory coefficient supplies the quadratic coefficient for the\n  approximate HJ equation. The linear and constant coefficients satisfy their own derivative\n  equations. The bid and ask inputs are the signed inventory differences of the quadratic value.",
-  "name":
-  "MathFinLib.Market.HasCovarianceRate.valueFunction_satisfies_approxHJ_fin_one",
-  "module": "MathFinLib.Markets.Microstructure.MarketMakingConnections",
-  "line": 163,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:one-asset-market-making-hj",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/MarketMakingConnections.lean"},
  {"uses": ["def:propagator-impact-cost"],
   "title":
   "Transient-impact propagator: no price manipulation iff positive semidefinite",
@@ -7164,24 +7164,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/StochasticClockUtilityAllDates.lean"},
  {"uses":
-  ["thm:doob-maximal-inequality",
-   "def:martingale",
-   "def:local-martingale",
-   "thm:finite-variation-local-martingale",
-   "thm:local-martingale-integral",
-   "thm:continuous-martingale-bracket"],
-  "title": "The stochastic integral against a continuous semimartingale",
-  "text":
-  "Let $X=X_0+M+F$ be a continuous semimartingale on a complete filtration and\n  $H$ predictable and locally bounded. The integral $\\int H\\,dX$ exists, is continuous and\n  adapted, and is a semimartingale with parts $\\int H\\,dM$ and $\\int H\\,dF$. It does not depend on\n  the decomposition (`IsSemimartingaleIntegral.ae_eq`). If $H$ is also left-continuous it is\n  the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability\n  (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`).",
-  "name": "MathFinLib.IsSemimartingaleDecomposition.exists_integral",
-  "module": "MathFinLib.Probability.Martingales.SemimartingaleIntegral",
-  "line": 175,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:semimartingale-integral",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/SemimartingaleIntegral.lean"},
- {"uses":
   ["def:nflvr",
    "def:market",
    "def:pricing-measure",
@@ -7200,18 +7182,24 @@
   "label": "thm:market-continuous-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/Market.lean"},
- {"uses": ["def:market", "def:ex-dividend-price", "def:net-ex-dividend-value"],
-  "title": "Netting does not raise expected exposure",
+ {"uses":
+  ["thm:doob-maximal-inequality",
+   "def:martingale",
+   "def:local-martingale",
+   "thm:finite-variation-local-martingale",
+   "thm:local-martingale-integral",
+   "thm:continuous-martingale-bracket"],
+  "title": "The stochastic integral against a continuous semimartingale",
   "text":
-  "If the ex-dividend marks of the trades of a finite book are integrable at a date\n  under the scenario law, the expected exposure of the net mark at that date is at most the sum of\n  the expected exposures of the trades.",
-  "name": "MathFinLib.Market.expectedExposure_netExDividendValue_le",
-  "module": "MathFinLib.Risk.ContractExposure",
-  "line": 176,
+  "Let $X=X_0+M+F$ be a continuous semimartingale on a complete filtration and\n  $H$ predictable and locally bounded. The integral $\\int H\\,dX$ exists, is continuous and\n  adapted, and is a semimartingale with parts $\\int H\\,dM$ and $\\int H\\,dF$. It does not depend on\n  the decomposition (`IsSemimartingaleIntegral.ae_eq`). If $H$ is also left-continuous it is\n  the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability\n  (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`).",
+  "name": "MathFinLib.IsSemimartingaleDecomposition.exists_integral",
+  "module": "MathFinLib.Probability.Martingales.SemimartingaleIntegral",
+  "line": 175,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:netting-exposure",
+  "label": "thm:semimartingale-integral",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/SemimartingaleIntegral.lean"},
  {"uses":
   ["def:covariance-rate",
    "def:market",
@@ -7258,25 +7246,18 @@
   "label": "thm:martingale-transport-stability",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/MartingaleTransportStability.lean"},
- {"uses":
-  ["thm:one-period-utility-maximisation",
-   "def:emm",
-   "def:martingale",
-   "thm:martingale-transform",
-   "def:no-arbitrage",
-   "def:one-period-centring-measure",
-   "def:one-period-optimal-portfolio"],
-  "title": "One-period FTAP without a dominating law",
+ {"uses": ["def:market", "def:ex-dividend-price", "def:net-ex-dividend-value"],
+  "title": "Netting does not raise expected exposure",
   "text":
-  "For measurable gains in a finite-dimensional space and a family of priors\n  upward directed under absolute continuity, quasi-sure no arbitrage holds if and only if\n  each prior is dominated by a law that makes the gains integrable with zero mean and is\n  absolutely continuous with respect to some prior.",
-  "name": "MathFinLib.Nondominated.noArbitrage_iff",
-  "module": "MathFinLib.Pricing.FTAP.NondominatedSemistatic",
+  "If the ex-dividend marks of the trades of a finite book are integrable at a date\n  under the scenario law, the expected exposure of the net mark at that date is at most the sum of\n  the expected exposures of the trades.",
+  "name": "MathFinLib.Market.expectedExposure_netExDividendValue_le",
+  "module": "MathFinLib.Risk.ContractExposure",
   "line": 176,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:nondominated-one-period-ftap",
+  "label": "thm:netting-exposure",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/NondominatedSemistatic.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses": ["def:market", "def:solvency-cone", "def:proportional-cost-market"],
   "title":
   "With proportional costs a position is solvent when its liquidation value is nonnegative",
@@ -7290,6 +7271,18 @@
   "label": "thm:solvency-cone-liquidation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/BidAskDecomposition.lean"},
+ {"uses": [],
+  "title": "CIR bond-price loadings",
+  "text":
+  "The closed-form CIR loadings $A$ and $B$ of the affine bond price\n  $P(0,T) = \\exp(A(T) - B(T)r_0)$ solve the Riccati system $B' = 1 - \\kappa B - \\tfrac12\\sigma^2B^2$,\n  $A' = -\\kappa\\theta B$, for $\\sigma \\ne 0$. They give the instantaneous forward rate\n  $f(0,T) = -\\partial_T\\log P(0,T) = \\kappa\\theta B(T) + (1 - \\kappa B(T) -\n  \\tfrac12\\sigma^2B(T)^2)\\,r_0$ (`hasDerivAt_neg_log_cirBondFormula`). The bond price is the affine\n  closed form, checked against its equations; for $\\kappa,\\theta,r_0\\ge 0$ it is the expectation of\n  $\\exp(-\\int_0^T r)$ for the CIR process (`Rates.cirBondPrice_eq`).",
+  "name": "MathFinLib.hasDerivAt_cirBond_riccati",
+  "module": "MathFinLib.Models.Rates.CIRRiccati",
+  "line": 177,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cir-bond-loadings",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/CIRRiccati.lean"},
  {"uses": [],
   "title": "A moving frame removes a path of finite variation, jumps included",
   "text":
@@ -7321,18 +7314,6 @@
   "label": "thm:market-price-process",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/ContractValue.lean"},
- {"uses": [],
-  "title": "CIR bond-price loadings",
-  "text":
-  "The closed-form CIR loadings $A$ and $B$ of the affine bond price\n  $P(0,T) = \\exp(A(T) - B(T)r_0)$ solve the Riccati system $B' = 1 - \\kappa B - \\tfrac12\\sigma^2B^2$,\n  $A' = -\\kappa\\theta B$, for $\\sigma \\ne 0$. They give the instantaneous forward rate\n  $f(0,T) = -\\partial_T\\log P(0,T) = \\kappa\\theta B(T) + (1 - \\kappa B(T) -\n  \\tfrac12\\sigma^2B(T)^2)\\,r_0$ (`hasDerivAt_neg_log_cirBondFormula`). The bond price is the affine\n  closed form, checked against its equations; for $\\kappa,\\theta,r_0\\ge 0$ it is the expectation of\n  $\\exp(-\\int_0^T r)$ for the CIR process (`Rates.cirBondPrice_eq`).",
-  "name": "MathFinLib.hasDerivAt_cirBond_riccati",
-  "module": "MathFinLib.Models.Rates.CIRRiccati",
-  "line": 177,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:cir-bond-loadings",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/CIRRiccati.lean"},
  {"uses":
   ["def:sabr-model",
    "thm:ito-formula-family-local-energy",
@@ -7471,6 +7452,18 @@
   "label": "thm:thiele-reserve",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Mortality.lean"},
+ {"uses": [],
+  "title": "Optimal portfolio in one period",
+  "text":
+  "In a one-period market with discounted excess return $Y$ on any probability\n  space, a portfolio $\\theta$ is optimal from the capital $w$ for the utility $u$ when\n  $u(w+\\langle\\theta,Y\\rangle)$ is integrable and its expectation is the largest among the\n  portfolios for which it is integrable. For $u$ bounded above the others have expected utility\n  $-\\infty$ (`isOptimalPortfolio_iff_lintegral`).",
+  "name": "MathFinLib.OnePeriodVector.IsOptimalPortfolio",
+  "module": "MathFinLib.Pricing.FTAP.OnePeriodUtility",
+  "line": 181,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:one-period-optimal-portfolio",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"},
  {"uses":
   ["def:martingale",
    "def:brownian-natural-filtration",
@@ -7494,18 +7487,6 @@
   "label": "thm:brownian-claim-replication",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
- {"uses": [],
-  "title": "Optimal portfolio in one period",
-  "text":
-  "In a one-period market with discounted excess return $Y$ on any probability\n  space, a portfolio $\\theta$ is optimal from the capital $w$ for the utility $u$ when\n  $u(w+\\langle\\theta,Y\\rangle)$ is integrable and its expectation is the largest among the\n  portfolios for which it is integrable. For $u$ bounded above the others have expected utility\n  $-\\infty$ (`isOptimalPortfolio_iff_lintegral`).",
-  "name": "MathFinLib.OnePeriodVector.IsOptimalPortfolio",
-  "module": "MathFinLib.Pricing.FTAP.OnePeriodUtility",
-  "line": 181,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:one-period-optimal-portfolio",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"},
  {"uses": ["def:poisson-process"],
   "title": "Poisson interarrivals are iid exponential",
   "text":
@@ -7518,6 +7499,25 @@
   "label": "thm:poisson-interarrival-iid",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonInterarrivalIID.lean"},
+ {"uses":
+  ["thm:one-period-utility-maximisation",
+   "def:emm",
+   "def:martingale",
+   "thm:martingale-transform",
+   "def:no-arbitrage",
+   "def:one-period-centring-measure",
+   "def:one-period-optimal-portfolio"],
+  "title": "One-period FTAP without a dominating law",
+  "text":
+  "For measurable gains in a finite-dimensional space and a family of priors\n  upward directed under absolute continuity, quasi-sure no arbitrage holds if and only if\n  each prior is dominated by a law that makes the gains integrable with zero mean and is\n  absolutely continuous with respect to some prior.",
+  "name": "MathFinLib.Nondominated.noArbitrage_iff",
+  "module": "MathFinLib.Pricing.FTAP.NondominatedSemistatic",
+  "line": 182,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:nondominated-one-period-ftap",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/NondominatedSemistatic.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -7541,19 +7541,31 @@
   "label": "thm:brownian-variance-optimal-hedge",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianHedge.lean"},
- {"uses": ["def:poisson-process", "def:poisson-random-measure"],
-  "title":
-  "The jumps with marks in disjoint sets are independent Poisson processes",
+ {"uses":
+  ["def:martingale",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm",
+   "def:covariance",
+   "thm:ito-integral-martingale",
+   "thm:vector-martingale-law-unique",
+   "thm:martingale-representation",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:brownian-family"],
+  "title": "A Brownian stock determines the terminal law",
   "text":
-  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let the\n  measurable sets $A_k$ be pairwise disjoint with $\\nu(A_k) < \\infty$. There are independent\n  Poisson processes $K^k$ of rates $\\nu(A_k)$ such that for each $k$, almost surely,\n  $N((0,t] \\times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a\n  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost\n  surely, there is at most one jump at every instant, for all marks together\n  (`PoissonRandomMeasure.ae_count_instant`). If the marks lie in a standard Borel space, $N$ is\n  almost surely the counting measure of a countable set of points\n  (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`).",
-  "name": "MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess",
-  "module": "MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts",
+  "In a continuous Brownian motion's natural filtration let\n  the adapted stock be a version of a constant plus an Itô integral with\n  square-integrable volatility nonzero almost everywhere. A probability\n  absolutely continuous with respect to the Brownian probability makes the\n  stopped stock a martingale if and only if it prices every terminal Brownian\n  Itô gain at zero. Such a probability agrees with the Brownian law on events\n  known at maturity (`trim_eq_of_martingale_of_pricePath`).",
+  "name": "MathFinLib.martingale_iff_pricesGainsAtZero_of_pricePath",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.BrownianPricing",
   "line": 183,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:poisson-random-measure-counts",
+  "label": "thm:brownian-stock-pricing-law",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonRandomMeasureCounts.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
  {"uses": [],
   "title": "Conditional expectation on an independent product path",
   "text":
@@ -7585,31 +7597,19 @@
   "label": "thm:dcf-miles-ezzell-continuation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/AdjustedContinuation.lean"},
- {"uses":
-  ["def:martingale",
-   "def:brownian-natural-filtration",
-   "def:brownian-motion",
-   "def:filtered-brownian-motion",
-   "def:full-horizon-ito-integral",
-   "def:ito-integral-clm",
-   "def:covariance",
-   "thm:ito-integral-martingale",
-   "thm:vector-martingale-law-unique",
-   "thm:martingale-representation",
-   "thm:isometry-extension",
-   "def:simple-ito-integral",
-   "def:brownian-family"],
-  "title": "A Brownian stock determines the terminal law",
+ {"uses": ["def:poisson-process", "def:poisson-random-measure"],
+  "title":
+  "The jumps with marks in disjoint sets are independent Poisson processes",
   "text":
-  "In a continuous Brownian motion's natural filtration let\n  the adapted stock be a version of a constant plus an Itô integral with\n  square-integrable volatility nonzero almost everywhere. A probability\n  absolutely continuous with respect to the Brownian probability makes the\n  stopped stock a martingale if and only if it prices every terminal Brownian\n  Itô gain at zero. Such a probability agrees with the Brownian law on events\n  known at maturity (`trim_eq_of_martingale_of_pricePath`).",
-  "name": "MathFinLib.martingale_iff_pricesGainsAtZero_of_pricePath",
-  "module": "MathFinLib.Pricing.FTAP.Continuous.BrownianPricing",
+  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let the\n  measurable sets $A_k$ be pairwise disjoint with $\\nu(A_k) < \\infty$. There are independent\n  Poisson processes $K^k$ of rates $\\nu(A_k)$ such that for each $k$, almost surely,\n  $N((0,t] \\times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a\n  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost\n  surely, there is at most one jump at every instant, for all marks together\n  (`PoissonRandomMeasure.ae_count_instant`). If the marks lie in a standard Borel space, $N$ is\n  almost surely the counting measure of a countable set of points\n  (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`).",
+  "name": "MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess",
+  "module": "MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts",
   "line": 183,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:brownian-stock-pricing-law",
+  "label": "thm:poisson-random-measure-counts",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonRandomMeasureCounts.lean"},
  {"uses":
   ["def:attainable-wealth",
    "thm:exponential-hedge-attained",
@@ -8313,6 +8313,46 @@
   "label": "thm:cashflow-cancellation-snell",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/CancellableCashflows.lean"},
+ {"uses": ["def:quantile", "def:standard-normal-cdf"],
+  "title": "Large homogeneous pool loss law",
+  "text":
+  "In the one-factor Gaussian model with a standard normal factor $F$ and $0 < \\rho <\n  1$, the loss of the large homogeneous pool, the limit $p(F)$ of the loss fraction\n  (`tendsto_oneFactorLossFraction_ae`), has the Vasicek distribution function $P(p(F) \\le x) =\n  \\Phi\\bigl((\\sqrt{1-\\rho}\\,\\Phi^{-1}(x) - \\Phi^{-1}(\\pi))/\\sqrt\\rho\\bigr)$ for $x \\in (0,1)$. The\n  expected loss of a tranche $[a,d]$ is the integral of the tranche payoff against that law,\n  $(N_2(\\Phi^{-1}\\pi,\\Phi^{-1}d;\\sqrt{1-\\rho}) - N_2(\\Phi^{-1}\\pi,\\Phi^{-1}a;\\sqrt{1-\\rho}))/(d-a)$\n  (`integral_tranchePayoff_oneFactorPD`), and the finite-pool tranche loss converges to it\n  (`tendsto_integral_tranchePayoff_oneFactorLossFraction`); `value_trancheLeg_oneFactorPD` prices\n  the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as\n  weak convergence of the laws.",
+  "name": "MathFinLib.measureReal_oneFactorPD_le",
+  "module": "MathFinLib.Risk.Credit.VasicekIRB",
+  "line": 202,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:large-pool-loss",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
+ {"uses":
+  ["def:coherent-risk-measure",
+   "thm:hedged-coherent-risk-lub",
+   "def:finite-gain-pricing"],
+  "title": "The dual maximum for hedged coherent risk is attained",
+  "text":
+  "On a finite state space, for a coherent risk measure $\\rho$ and a linear\n  space $G$ of zero-cost gains, if some representing vector of $\\rho$ gives every gain mean zero\n  then $\\inf_{g\\in G}\\rho(H-g)$ is the largest $E_q[H]$ over those vectors; otherwise it is\n  not bounded below. Attainment of the infimum is not claimed.",
+  "name": "MathFinLib.isGreatest_hedgedRisk",
+  "module": "MathFinLib.Risk.HedgedRisk",
+  "line": 202,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:hedged-coherent-risk-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedRisk.lean"},
+ {"uses":
+  ["def:standard-normal-cdf", "def:hazard-survival", "def:contract-value"],
+  "title": "Credit valuation adjustment",
+  "text":
+  "With exposure $V_s = m(s) + \\sigma(s)\\sqrt s\\,Z$, $Z \\sim N(0,1)$,\n  independent of a default time with continuous hazard $h \\ge 0$ (no wrong-way risk), and $D$,\n  $m$, $\\sigma$ measurable and bounded with $\\sigma > 0$, the default-loss claim has value\n  $\\mathrm{CVA} = \\mathrm{LGD}\\int_0^T\n  D(s)\\,[m(s)\\Phi(d_s) + \\sigma(s)\\sqrt s\\, \\varphi(d_s)]\\,h(s)Q(s)\\,ds$, $d_s =\n  m(s)/(\\sigma(s)\\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics\n  are modelled.",
+  "name": "MathFinLib.CVA.cva_gaussian",
+  "module": "MathFinLib.Models.Credit.CVA",
+  "line": 203,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:unilateral-cva",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CVA.lean"},
  {"uses":
   ["def:covariance-rate",
    "def:market",
@@ -8335,52 +8375,12 @@
   "In a one-asset market with a constant covariance rate and a pricing measure,\n  the inventory coefficient can be computed from the variance of the deflated gain divided by\n  the horizon. At its signed inventory differences the indicated bid or ask is the unique\n  maximizer of the exponential-intensity CARA or risk-neutral fill objective.",
   "name": "MathFinLib.Market.HasCovarianceRate.objective_lt_at_mmQuote_fin_one",
   "module": "MathFinLib.Markets.Microstructure.MarketMakingConnections",
-  "line": 202,
+  "line": 203,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:one-asset-market-making-quotes",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/MarketMakingConnections.lean"},
- {"uses":
-  ["def:coherent-risk-measure",
-   "thm:hedged-coherent-risk-lub",
-   "def:finite-gain-pricing"],
-  "title": "The dual maximum for hedged coherent risk is attained",
-  "text":
-  "On a finite state space, for a coherent risk measure $\\rho$ and a linear\n  space $G$ of zero-cost gains, if some representing vector of $\\rho$ gives every gain mean zero\n  then $\\inf_{g\\in G}\\rho(H-g)$ is the largest $E_q[H]$ over those vectors; otherwise it is\n  not bounded below. Attainment of the infimum is not claimed.",
-  "name": "MathFinLib.isGreatest_hedgedRisk",
-  "module": "MathFinLib.Risk.HedgedRisk",
-  "line": 202,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:hedged-coherent-risk-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/HedgedRisk.lean"},
- {"uses": ["def:quantile", "def:standard-normal-cdf"],
-  "title": "Large homogeneous pool loss law",
-  "text":
-  "In the one-factor Gaussian model with a standard normal factor $F$ and $0 < \\rho <\n  1$, the loss of the large homogeneous pool, the limit $p(F)$ of the loss fraction\n  (`tendsto_oneFactorLossFraction_ae`), has the Vasicek distribution function $P(p(F) \\le x) =\n  \\Phi\\bigl((\\sqrt{1-\\rho}\\,\\Phi^{-1}(x) - \\Phi^{-1}(\\pi))/\\sqrt\\rho\\bigr)$ for $x \\in (0,1)$. The\n  expected loss of a tranche $[a,d]$ is the integral of the tranche payoff against that law,\n  $(N_2(\\Phi^{-1}\\pi,\\Phi^{-1}d;\\sqrt{1-\\rho}) - N_2(\\Phi^{-1}\\pi,\\Phi^{-1}a;\\sqrt{1-\\rho}))/(d-a)$\n  (`integral_tranchePayoff_oneFactorPD`), and the finite-pool tranche loss converges to it\n  (`tendsto_integral_tranchePayoff_oneFactorLossFraction`); `value_trancheLeg_oneFactorPD` prices\n  the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as\n  weak convergence of the laws.",
-  "name": "MathFinLib.measureReal_oneFactorPD_le",
-  "module": "MathFinLib.Risk.Credit.VasicekIRB",
-  "line": 202,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:large-pool-loss",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
- {"uses":
-  ["def:standard-normal-cdf", "def:hazard-survival", "def:contract-value"],
-  "title": "Credit valuation adjustment",
-  "text":
-  "With exposure $V_s = m(s) + \\sigma(s)\\sqrt s\\,Z$, $Z \\sim N(0,1)$,\n  independent of a default time with continuous hazard $h \\ge 0$ (no wrong-way risk), and $D$,\n  $m$, $\\sigma$ measurable and bounded with $\\sigma > 0$, the default-loss claim has value\n  $\\mathrm{CVA} = \\mathrm{LGD}\\int_0^T\n  D(s)\\,[m(s)\\Phi(d_s) + \\sigma(s)\\sqrt s\\, \\varphi(d_s)]\\,h(s)Q(s)\\,ds$, $d_s =\n  m(s)/(\\sigma(s)\\sqrt s)$. Only the marginal laws of the exposure enter; no exposure dynamics\n  are modelled.",
-  "name": "MathFinLib.CVA.cva_gaussian",
-  "module": "MathFinLib.Models.Credit.CVA",
-  "line": 203,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:unilateral-cva",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CVA.lean"},
  {"uses": [],
   "title": "The Student-t law",
   "text":
@@ -9305,6 +9305,26 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CAPMEquilibrium.lean"},
  {"uses":
+  ["thm:one-period-utility-maximisation",
+   "def:emm",
+   "def:martingale",
+   "thm:martingale-transform",
+   "def:no-arbitrage",
+   "def:one-period-centring-measure",
+   "def:one-period-optimal-portfolio",
+   "thm:discrete-superhedging-duality"],
+  "title": "One-period superhedging across priors with static option quotes",
+  "text":
+  "Under the one-period nondominated FTAP hypotheses, include the centered\n  static quote payoffs as gain coordinates. A measurable real claim can be hedged with cash\n  $x$ and a single portfolio under every prior exactly when each calibrated pricing law\n  integrating the claim values it at most at $x$.",
+  "name": "MathFinLib.Nondominated.superhedges_iff_forall_integral_le",
+  "module": "MathFinLib.Pricing.FTAP.NondominatedSemistatic",
+  "line": 235,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:nondominated-one-period-semistatic",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/NondominatedSemistatic.lean"},
+ {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
    "def:contract",
@@ -9365,33 +9385,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
  {"uses":
-  ["def:local-martingale",
-   "thm:no-arbitrage-jumps",
-   "def:stochastic-integral-general",
-   "thm:continuous-nflvr",
-   "thm:wealth-processes-emery",
-   "thm:vector-integral-closed",
-   "thm:ansel-stricker",
-   "def:martingale",
-   "def:integral-operator",
-   "thm:jump-integral-local-martingale",
-   "thm:kreps-yan",
-   "def:sigma-martingale",
-   "thm:local-martingale-integrator",
-   "def:emery-topology"],
-  "title": "Delbaen–Schachermayer: no free lunch with vanishing risk",
-  "text":
-  "Let the prices of finitely many assets be integrators, for example\n  semimartingales, locally bounded and possibly with jumps, on a probability space with a complete\n  filtration. Some equivalent probability makes the increments of each price from time $0$, stopped\n  at $T$, a local martingale if and only if there is no free lunch with vanishing risk for the final\n  gains of admissible strategies: predictable vectors, integrable in the sense of\n  \\ref{def:stochastic-integral-general}, whose gain stays above a constant on $[0,T]$. Without local\n  boundedness the same holds with the laws under which each admissible gain has a mean of at most\n  $0$ (`separatingLaws_nonempty_iff_noFreeLunchVanishingRisk`). The set of superhedged claims is\n  then closed under almost sure limits with a common lower bound (`isFatouClosed_admissibleGains`).\n  Continuous prices satisfy the condition of \\ref{thm:continuous-nflvr} if and only if they are\n  integrators and satisfy this one\n  (`Market.noFreeLunchVanishingRisk_admissibleGains_iff_continuousGains`).",
-  "name":
-  "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
-  "module": "MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer",
-  "line": 237,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:delbaen-schachermayer",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/DelbaenSchachermayer.lean"},
- {"uses":
   ["def:state-price-pricing",
    "thm:utility-state-price-density",
    "thm:kelly-criterion"],
@@ -9406,6 +9399,18 @@
   "label": "thm:kelly-even-money-sigmoid-pricing",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
+ {"uses": ["def:market-beta", "def:covariance", "def:portfolio-variance"],
+  "title": "CAPM from stationary squared Sharpe in a two-asset market",
+  "text":
+  "For two square-integrable asset returns with the two-asset covariance matrix,\n  suppose the market weights $(w,1-w)$ have nonzero variance and expected excess return. If the\n  squared Sharpe ratio has derivative zero in $w$, each asset's expected excess return equals\n  its covariance beta against the market times the market's expected excess return. The derivative\n  condition implies tangency, which gives the covariance CAPM relation.",
+  "name": "MathFinLib.capm_covariance_of_sharpeSqTwo_critical",
+  "module": "MathFinLib.Choice.Portfolio.SharpeFOCDerivation",
+  "line": 237,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:capm-from-sharpe-stationarity",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SharpeFOCDerivation.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:filtered-brownian-motion",
@@ -9436,18 +9441,33 @@
   "label": "thm:sde-lipschitz-solution",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean"},
- {"uses": ["def:market-beta", "def:covariance", "def:portfolio-variance"],
-  "title": "CAPM from stationary squared Sharpe in a two-asset market",
+ {"uses":
+  ["def:local-martingale",
+   "thm:no-arbitrage-jumps",
+   "def:stochastic-integral-general",
+   "thm:continuous-nflvr",
+   "thm:wealth-processes-emery",
+   "thm:vector-integral-closed",
+   "thm:ansel-stricker",
+   "def:martingale",
+   "def:integral-operator",
+   "thm:jump-integral-local-martingale",
+   "thm:kreps-yan",
+   "def:sigma-martingale",
+   "thm:local-martingale-integrator",
+   "def:emery-topology"],
+  "title": "Delbaen–Schachermayer: no free lunch with vanishing risk",
   "text":
-  "For two square-integrable asset returns with the two-asset covariance matrix,\n  suppose the market weights $(w,1-w)$ have nonzero variance and expected excess return. If the\n  squared Sharpe ratio has derivative zero in $w$, each asset's expected excess return equals\n  its covariance beta against the market times the market's expected excess return. The derivative\n  condition implies tangency, which gives the covariance CAPM relation.",
-  "name": "MathFinLib.capm_covariance_of_sharpeSqTwo_critical",
-  "module": "MathFinLib.Choice.Portfolio.SharpeFOCDerivation",
+  "Let the prices of finitely many assets be integrators, for example\n  semimartingales, locally bounded and possibly with jumps, on a probability space with a complete\n  filtration. Some equivalent probability makes the increments of each price from time $0$, stopped\n  at $T$, a local martingale if and only if there is no free lunch with vanishing risk for the final\n  gains of admissible strategies: predictable vectors, integrable in the sense of\n  \\ref{def:stochastic-integral-general}, whose gain stays above a constant on $[0,T]$. Without local\n  boundedness the same holds with the laws under which each admissible gain has a mean of at most\n  $0$ (`separatingLaws_nonempty_iff_noFreeLunchVanishingRisk`). The set of superhedged claims is\n  then closed under almost sure limits with a common lower bound (`isFatouClosed_admissibleGains`).\n  Continuous prices satisfy the condition of \\ref{thm:continuous-nflvr} if and only if they are\n  integrators and satisfy this one\n  (`Market.noFreeLunchVanishingRisk_admissibleGains_iff_continuousGains`).",
+  "name":
+  "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer",
   "line": 237,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:capm-from-sharpe-stationarity",
+  "label": "thm:delbaen-schachermayer",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SharpeFOCDerivation.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/DelbaenSchachermayer.lean"},
  {"uses":
   ["def:fatou-property",
    "thm:convex-risk-representation",
@@ -9590,26 +9610,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Parity.lean"},
  {"uses":
-  ["thm:one-period-utility-maximisation",
-   "def:emm",
-   "def:martingale",
-   "thm:martingale-transform",
-   "def:no-arbitrage",
-   "def:one-period-centring-measure",
-   "def:one-period-optimal-portfolio",
-   "thm:discrete-superhedging-duality"],
-  "title": "One-period superhedging across priors with static option quotes",
-  "text":
-  "Under the one-period nondominated FTAP hypotheses, include the centered\n  static quote payoffs as gain coordinates. A measurable real claim can be hedged with cash\n  $x$ and a single portfolio under every prior exactly when each calibrated pricing law\n  integrating the claim values it at most at $x$.",
-  "name": "MathFinLib.Nondominated.superhedges_iff_forall_integral_le",
-  "module": "MathFinLib.Pricing.FTAP.NondominatedSemistatic",
-  "line": 243,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:nondominated-one-period-semistatic",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/NondominatedSemistatic.lean"},
- {"uses":
   ["def:martingale",
    "thm:martingale-transform",
    "thm:variance-optimal-hedging"],
@@ -9624,22 +9624,6 @@
   "label": "thm:finite-follmer-schweizer",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/FiniteFollmerSchweizer.lean"},
- {"uses":
-  ["def:martingale",
-   "def:local-martingale",
-   "thm:doob-maximal-inequality",
-   "thm:finite-variation-local-martingale"],
-  "title": "The bracket of a continuous local martingale",
-  "text":
-  "A continuous adapted local martingale $M$ started at $0$, on a complete\n  filtration, has a continuous adapted nondecreasing process $A$ with $M^2-A$ a local martingale\n  (`exists_isLocalBracket`). It is unique up to indistinguishability (`IsLocalBracket.ae_eq`), and\n  the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly\n  on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`).",
-  "name": "MathFinLib.exists_isLocalBracket",
-  "module": "MathFinLib.Probability.Martingales.LocalBracket",
-  "line": 244,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:continuous-martingale-bracket",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalBracket.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:covariance",
@@ -9660,18 +9644,22 @@
   "label": "thm:margrabe",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/MargrabeGrounding.lean"},
- {"uses": ["def:generalized-pareto", "def:gev"],
-  "title": "Maxima of generalized Pareto losses",
+ {"uses":
+  ["def:martingale",
+   "def:local-martingale",
+   "thm:doob-maximal-inequality",
+   "thm:finite-variation-local-martingale"],
+  "title": "The bracket of a continuous local martingale",
   "text":
-  "For $\\beta > 0$ the generalized Pareto distribution of shape $\\xi$ lies in the\n  maximum domain of attraction of $H_\\xi$: for some $c_n > 0$ and $d_n$, $G_{\\xi,\\beta}(c_nx +\n  d_n)^n \\to H_\\xi(x)$ for every $x$.",
-  "name": "MathFinLib.gpdCDF_inMDA",
-  "module": "MathFinLib.Probability.Laws.GeneralizedPareto",
-  "line": 245,
+  "A continuous adapted local martingale $M$ started at $0$, on a complete\n  filtration, has a continuous adapted nondecreasing process $A$ with $M^2-A$ a local martingale\n  (`exists_isLocalBracket`). It is unique up to indistinguishability (`IsLocalBracket.ae_eq`), and\n  the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly\n  on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`).",
+  "name": "MathFinLib.exists_isLocalBracket",
+  "module": "MathFinLib.Probability.Martingales.LocalBracket",
+  "line": 244,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:gpd-domain-of-attraction",
+  "label": "thm:continuous-martingale-bracket",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/GeneralizedPareto.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalBracket.lean"},
  {"uses": ["def:coin-flip-measure", "def:reflected-walk"],
   "title": "Binomial barrier prices via reflection",
   "text":
@@ -9684,6 +9672,18 @@
   "label": "thm:binomial-barrier-reflection",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/BarrierReflection.lean"},
+ {"uses": ["def:generalized-pareto", "def:gev"],
+  "title": "Maxima of generalized Pareto losses",
+  "text":
+  "For $\\beta > 0$ the generalized Pareto distribution of shape $\\xi$ lies in the\n  maximum domain of attraction of $H_\\xi$: for some $c_n > 0$ and $d_n$, $G_{\\xi,\\beta}(c_nx +\n  d_n)^n \\to H_\\xi(x)$ for every $x$.",
+  "name": "MathFinLib.gpdCDF_inMDA",
+  "module": "MathFinLib.Probability.Laws.GeneralizedPareto",
+  "line": 245,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:gpd-domain-of-attraction",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/GeneralizedPareto.lean"},
  {"uses": [],
   "title": "The optimal dividend problem of several insurers",
   "text":
@@ -9722,24 +9722,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/RatiosExtended.lean"},
  {"uses":
-  ["def:martingale",
-   "def:dcf-fundamental-deflated-value",
-   "thm:dcf-fundamental-recursion",
-   "def:dcf-discount-denominator",
-   "thm:dcf-finite-continuation",
-   "thm:dcf-fundamental-limit"],
-  "title": "The residual of a deflated firm value is a nonnegative martingale",
-  "text":
-  "For nonnegative integrable deflated payouts and a nonnegative adapted\n  integrable solution of the deflated pricing recursion, the difference between this\n  solution and the fundamental value is a nonnegative martingale.",
-  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale",
-  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
-  "line": 250,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:dcf-fundamental-residual",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
- {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",
    "thm:integrable-superhedging",
@@ -9764,6 +9746,24 @@
   "label": "thm:jump-superhedging",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/JumpSuperhedging.lean"},
+ {"uses":
+  ["def:martingale",
+   "def:dcf-fundamental-deflated-value",
+   "thm:dcf-fundamental-recursion",
+   "def:dcf-discount-denominator",
+   "thm:dcf-finite-continuation",
+   "thm:dcf-fundamental-limit"],
+  "title": "The residual of a deflated firm value is a nonnegative martingale",
+  "text":
+  "For nonnegative integrable deflated payouts and a nonnegative adapted\n  integrable solution of the deflated pricing recursion, the difference between this\n  solution and the fundamental value is a nonnegative martingale.",
+  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale",
+  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
+  "line": 250,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-fundamental-residual",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:gbm",
@@ -11773,18 +11773,6 @@
   "label": "thm:finite-optional-decomposition",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/OptionalDecomposition.lean"},
- {"uses": ["def:fatou-property", "thm:convex-risk-representation"],
-  "title": "Convex risk after trading charges the support of the gain set",
-  "text":
-  "On a finite state space let the admissible gains form a convex set\n  containing zero and suppose the residual capital is bounded below. With monetary convex\n  risk on bounded losses, the optimized capital is represented by the least penalty of the\n  original risk plus the extended-real support of the gains in each probability direction.\n  This does not assert an optimal hedge exists.",
-  "name": "MathFinLib.constrainedHedgedRisk_representation",
-  "module": "MathFinLib.Risk.ConstrainedHedgedRisk",
-  "line": 344,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:constrained-convex-risk",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ConstrainedHedgedRisk.lean"},
  {"uses":
   ["def:brownian-motion", "def:filtered-brownian-motion", "def:covariance"],
   "title": "Strong Markov property of Brownian motion",
@@ -11840,6 +11828,18 @@
   "label": "thm:burkholder-davis-gundy",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"},
+ {"uses": ["def:fatou-property", "thm:convex-risk-representation"],
+  "title": "Convex risk after trading charges the support of the gain set",
+  "text":
+  "On a finite state space let the admissible gains form a convex set\n  containing zero and suppose the residual capital is bounded below. With monetary convex\n  risk on bounded losses, the optimized capital is represented by the least penalty of the\n  original risk plus the extended-real support of the gains in each probability direction.\n  This does not assert an optimal hedge exists.",
+  "name": "MathFinLib.constrainedHedgedRisk_representation",
+  "module": "MathFinLib.Risk.ConstrainedHedgedRisk",
+  "line": 347,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:constrained-convex-risk",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ConstrainedHedgedRisk.lean"},
  {"uses": [],
   "title": "Heston affine intercept",
   "text":
@@ -13864,6 +13864,23 @@
   "label": "thm:risk-parity-n-asset",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RiskParityFOC.lean"},
+ {"uses":
+  ["def:martingale",
+   "def:market",
+   "def:ex-dividend-price",
+   "def:pricing-measure",
+   "def:contract"],
+  "title": "Derive fixed-currency cash collateral discounting from gains",
+  "text":
+  "For signed and integrable dated payments, assume an adapted ex-dividend\n  value that vanishes after payment at the horizon and whose cash-account gains, including\n  bounded progressive collateral yield, are a true martingale. With the stated time and product\n  integrability, its conditional price discounts with the cash-account deflator multiplied by\n  the accumulated collateral yield factor.",
+  "name": "MathFinLib.Market.exDividendPriceAt_of_cashCollateralGains",
+  "module": "MathFinLib.Pricing.FixedCashCollateral",
+  "line": 543,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:fixed-collateral-currency-pricing",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FixedCashCollateral.lean"},
  {"uses": ["def:local-martingale", "def:martingale"],
   "title": "Local martingales with jumps are integrators",
   "text":
@@ -14369,23 +14386,18 @@
   "label": "thm:jump-diffusion-price-equation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionPrice.lean"},
- {"uses":
-  ["def:martingale",
-   "def:market",
-   "def:ex-dividend-price",
-   "def:pricing-measure",
-   "def:contract"],
-  "title": "Derive fixed-currency cash collateral discounting from gains",
+ {"uses": ["thm:alexandrov"],
+  "title": "Ishii's lemma",
   "text":
-  "For signed and integrable dated payments, assume an adapted ex-dividend\n  value that vanishes after payment at the horizon and whose cash-account gains, including\n  bounded progressive collateral yield, are a true martingale. With the stated time and product\n  integrability, its conditional price discounts with the cash-account deflator multiplied by\n  the accumulated collateral yield factor.",
-  "name": "MathFinLib.Market.exDividendPriceAt_of_cashCollateralGains",
-  "module": "MathFinLib.Pricing.FixedCashCollateral",
-  "line": 631,
+  "Let $u$ be upper semicontinuous on $O$ and $v$ lower semicontinuous on $O'$,\n  both sets locally closed in a finite-dimensional real inner product space, and let $\\alpha>0$. If\n  $u(x)-v(y)-\\tfrac\\alpha2\\|x-y\\|^2$ has a local maximum at $(\\hat x,\\hat y)$ relative to $O\\times\n  O'$, there are symmetric operators $X\\le Y$ such that $(\\alpha(\\hat x-\\hat y),X)$ is in the closed\n  second-order superjet of $u$ at $\\hat x$, $(\\alpha(\\hat x-\\hat y),Y)$ is in the closed subjet of\n  $v$ at $\\hat y$, and $-3\\alpha(\\|h\\|^2+\\|k\\|^2)\\le\\langle Xh,h\\rangle-\\langle\n  Yk,k\\rangle\\le3\\alpha\\|h-k\\|^2$ for all $h$, $k$. It replaces the second derivative test for\n  functions without derivatives. It is a case of the theorem on sums of Crandall and Ishii, for\n  finitely many functions and a $C^2$ test function\n  (`exists_mem_closedSuperjet_of_isLocalMaxOn_sum`).",
+  "name": "MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn",
+  "module": "MathFinLib.Probability.Analysis.Viscosity.TheoremOnSums",
+  "line": 632,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:fixed-collateral-currency-pricing",
+  "label": "thm:ishii-lemma",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FixedCashCollateral.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/TheoremOnSums.lean"},
  {"uses":
   ["def:entropy-projection",
    "thm:entropy-projection",
@@ -14401,18 +14413,26 @@
   "label": "thm:entropy-moment-constraints",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Entropy/MomentConstraints.lean"},
- {"uses": ["thm:alexandrov"],
-  "title": "Ishii's lemma",
+ {"uses":
+  ["def:market",
+   "def:ex-dividend-price",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:martingale",
+   "thm:cashflow-ex-dividend-numeraire",
+   "def:contract-value"],
+  "title": "Same-collateral currency views agree at settlement",
   "text":
-  "Let $u$ be upper semicontinuous on $O$ and $v$ lower semicontinuous on $O'$,\n  both sets locally closed in a finite-dimensional real inner product space, and let $\\alpha>0$. If\n  $u(x)-v(y)-\\tfrac\\alpha2\\|x-y\\|^2$ has a local maximum at $(\\hat x,\\hat y)$ relative to $O\\times\n  O'$, there are symmetric operators $X\\le Y$ such that $(\\alpha(\\hat x-\\hat y),X)$ is in the closed\n  second-order superjet of $u$ at $\\hat x$, $(\\alpha(\\hat x-\\hat y),Y)$ is in the closed subjet of\n  $v$ at $\\hat y$, and $-3\\alpha(\\|h\\|^2+\\|k\\|^2)\\le\\langle Xh,h\\rangle-\\langle\n  Yk,k\\rangle\\le3\\alpha\\|h-k\\|^2$ for all $h$, $k$. It replaces the second derivative test for\n  functions without derivatives. It is a case of the theorem on sums of Crandall and Ishii, for\n  finitely many functions and a $C^2$ test function\n  (`exists_mem_closedSuperjet_of_isLocalMaxOn_sum`).",
-  "name": "MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn",
-  "module": "MathFinLib.Probability.Analysis.Viscosity.TheoremOnSums",
-  "line": 632,
+  "In the evaluator with a common collateral factor, pricing the foreign\n  payments converted at their settlement dates agrees with converting the foreign conditional\n  value at the valuation-date spot. With path-integrable yield the factor accumulates the\n  common collateral spread. The foreign law is the traded cash-account numéraire law;\n  the effective collateral account is not assumed to trade.",
+  "name": "MathFinLib.Market.cashCollateral_currencyConvertedLeg",
+  "module": "MathFinLib.Pricing.FixedCashCollateral",
+  "line": 638,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:ishii-lemma",
+  "label": "thm:fixed-collateral-currency-transport",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/TheoremOnSums.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FixedCashCollateral.lean"},
  {"uses": ["def:entropy-projection", "thm:csiszar-inequality"],
   "title": "Existence and uniqueness of the law of least entropy",
   "text":
@@ -14635,18 +14655,6 @@
   "label": "thm:sde-holder-solution",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HolderSolution.lean"},
- {"uses": ["def:path-covariation"],
-  "title": "Föllmer's Itô formula for one path",
-  "text":
-  "Let a càdlàg path $x$ have the covariation $q$ along grids from $0$ whose steps\n  tend to $0$ and whose last dates tend to infinity, and let $x$ and its left limits stay in an open\n  set $D$ up to $t$. Let $f(s,y)$ be once continuously differentiable in $s$ and twice in $y$, for\n  $s\\in[0,t]$ and $y\\in D$. Then the sums $\\sum\\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$\n  converge, and $f(t,x_t)-f(0,x_0)$ is their limit plus $\\int_0^t\\partial_s f(s,x_s)\\,ds$ plus\n  $\\tfrac12\\sum_{i,j}\\int_{(0,t]}\\partial_{ij}f(s,x_{s-})\\,dq_{ij}$ plus the sum over the jumps of\n  the remainders of Taylor's formula of second order.",
-  "name": "MathFinLib.HasCovariationAlong.ito_formula",
-  "module": "MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto",
-  "line": 715,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:pathwise-ito-formula",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PathwiseIto.lean"},
  {"uses":
   ["def:martingale",
    "def:local-martingale",
@@ -14674,6 +14682,18 @@
   "label": "thm:kazamaki-bmo",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BMOMartingale.lean"},
+ {"uses": ["def:path-covariation"],
+  "title": "Föllmer's Itô formula for one path",
+  "text":
+  "Let a càdlàg path $x$ have the covariation $q$ along grids from $0$ whose steps\n  tend to $0$ and whose last dates tend to infinity, and let $x$ and its left limits stay in an open\n  set $D$ up to $t$. Let $f(s,y)$ be once continuously differentiable in $s$ and twice in $y$, for\n  $s\\in[0,t]$ and $y\\in D$. Then the sums $\\sum\\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$\n  converge, and $f(t,x_t)-f(0,x_0)$ is their limit plus $\\int_0^t\\partial_s f(s,x_s)\\,ds$ plus\n  $\\tfrac12\\sum_{i,j}\\int_{(0,t]}\\partial_{ij}f(s,x_{s-})\\,dq_{ij}$ plus the sum over the jumps of\n  the remainders of Taylor's formula of second order.",
+  "name": "MathFinLib.HasCovariationAlong.ito_formula",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto",
+  "line": 715,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:pathwise-ito-formula",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PathwiseIto.lean"},
  {"uses": ["def:heston-transform", "def:heston-affine-intercept"],
   "title": "The explicit Heston transform solves the pricing equation",
   "text":
@@ -14738,26 +14758,6 @@
   "label": "thm:variance-swap-jump-bias",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionVarianceSwap.lean"},
- {"uses":
-  ["def:market",
-   "def:ex-dividend-price",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:martingale",
-   "thm:cashflow-ex-dividend-numeraire",
-   "def:contract-value"],
-  "title": "Same-collateral currency views agree at settlement",
-  "text":
-  "In the evaluator with a common collateral factor, pricing the foreign\n  payments converted at their settlement dates agrees with converting the foreign conditional\n  value at the valuation-date spot. With path-integrable yield the factor accumulates the\n  common collateral spread. The foreign law is the traded cash-account numéraire law;\n  the effective collateral account is not assumed to trade.",
-  "name": "MathFinLib.Market.cashCollateral_currencyConvertedLeg",
-  "module": "MathFinLib.Pricing.FixedCashCollateral",
-  "line": 726,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:fixed-collateral-currency-transport",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FixedCashCollateral.lean"},
  {"uses": ["def:poisson-process", "thm:compound-poisson-wald"],
   "title": "Wald's identity along a Poisson process",
   "text":
@@ -15355,26 +15355,6 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean"},
  {"uses":
   ["def:stochastic-integral-general",
-   "def:sigma-martingale",
-   "def:martingale",
-   "def:local-martingale",
-   "def:integral-operator",
-   "thm:jump-integral-local-martingale",
-   "thm:local-martingale-integrator",
-   "def:emery-topology"],
-  "title": "Admissible gains are supermartingales (Ansel–Stricker)",
-  "text":
-  "Let $S_1,\\dots,S_d$ be σ-martingales, for example local martingales with jumps,\n  for a finite measure and a complete filtration. If the gain $\\int H\\,dS$ of a predictable\n  integrable $H$ has an integrable lower bound on each $[0,T]$, it is a local martingale\n  (`IsVectorIntegral.isLocalMartingale_of_le`) and a supermartingale.",
-  "name": "MathFinLib.IsVectorIntegral.supermartingale_of_le",
-  "module": "MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale",
-  "line": 948,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:ansel-stricker",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/SigmaMartingale.lean"},
- {"uses":
-  ["def:stochastic-integral-general",
    "thm:delbaen-schachermayer-sigma",
    "thm:jump-superhedging",
    "def:sigma-martingale",
@@ -15408,6 +15388,26 @@
   "label": "thm:unbounded-jump-superhedging",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/SigmaMartingaleLaw.lean"},
+ {"uses":
+  ["def:stochastic-integral-general",
+   "def:sigma-martingale",
+   "def:martingale",
+   "def:local-martingale",
+   "def:integral-operator",
+   "thm:jump-integral-local-martingale",
+   "thm:local-martingale-integrator",
+   "def:emery-topology"],
+  "title": "Admissible gains are supermartingales (Ansel–Stricker)",
+  "text":
+  "Let $S_1,\\dots,S_d$ be σ-martingales, for example local martingales with jumps,\n  for a finite measure and a complete filtration. If the gain $\\int H\\,dS$ of a predictable\n  integrable $H$ has an integrable lower bound on each $[0,T]$, it is a local martingale\n  (`IsVectorIntegral.isLocalMartingale_of_le`) and a supermartingale.",
+  "name": "MathFinLib.IsVectorIntegral.supermartingale_of_le",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale",
+  "line": 948,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ansel-stricker",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/SigmaMartingale.lean"},
  {"uses":
   ["thm:bsde-lipschitz",
    "def:brownian-motion",

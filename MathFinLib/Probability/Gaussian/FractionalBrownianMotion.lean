@@ -25,7 +25,7 @@ for `H > 1/2` and opposite signs for `H < 1/2`. For `H = 1/2` the process is Bro
 `(1 − cos a) + (1 − cos b) − (1 − cos (b − a)) = (1 − cos a)(1 − cos b) + sin a sin b`. Kolmogorov's
 extension theorem gives the Gaussian process, and his continuity criterion the continuous version.
 
-**Squared increments.** Over `n` equal steps of `[0, T]` the mean of the sum of the squared
+**Squared increments.** Over `n ≥ 1` equal steps of `[0, T]` the mean of the sum of the squared
 increments is `T²ᴴ n¹⁻²ᴴ`, for `H > 0`. It tends to `0` for `H > 1/2`, it is `T` for `H = 1/2`, and
 for `0 < H < 1/2` and `T > 0` it tends to `∞`. These are statements about means. What they suggest,
 that the process is no semimartingale for `H ≠ 1/2`, is proved by another argument in

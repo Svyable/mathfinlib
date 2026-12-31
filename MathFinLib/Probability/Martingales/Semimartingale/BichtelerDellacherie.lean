@@ -56,7 +56,8 @@ treated here.
 * `isSemimartingale_of_locally`: to be a semimartingale is a local property.
 * `isSemimartingale_of_isRealQuasimartingale`: Rao's theorem.
 * `isSemimartingale_of_submartingale`, `isSemimartingale_of_supermartingale`.
-* `exists_simpleInt_eq_sum`: a simple process that holds a given bounded amount over each interval.
+* `exists_simpleInt_eq_sum`: a simple process that holds over each interval a bounded
+  amount known at its start.
 
 ## Implementation notes
 

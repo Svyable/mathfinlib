@@ -34,7 +34,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   a free lunch with vanishing risk
   (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`), and there is such a market
   for each `H` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the squared
-  increments over `n` equal steps is `T^(2H) n^(1 - 2H)`.
+  increments over `n ≥ 1` equal steps is `T^(2H) n^(1 - 2H)`.
 - Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
   price `exp(B)`, and any statement with trading costs.
 - The corpus goes from 1691 to 1692 entries, and from 1654 to 1655 full proofs.

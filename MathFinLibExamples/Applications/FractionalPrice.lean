@@ -10,13 +10,19 @@ public import MathFinLib
 /-!
 # A price with trends in it
 
-A model for a price whose moves persist is a fractional Brownian motion with Hurst parameter 0.7.
-There is such a market. In it the moves over two adjacent periods of the same length are positively
-correlated, and on every horizon there is a free lunch with vanishing risk. So no equivalent law
-makes the price a local martingale, and the model gives no pricing law for a claim on it.
+A fractional Brownian motion with Hurst parameter above 1/2 has persistent increments. Take one
+with parameter 0.7 for a price. There is such a market. In it the moves over two adjacent periods
+of the same length are positively correlated, and on every horizon there is a free lunch with
+vanishing risk. So no equivalent law makes the price a local martingale, and the model gives no
+pricing law for a claim on it.
 
 The parameter 0.7 is illustrative. The price is the Gaussian process itself, so it can be negative.
 There are no trading costs.
+
+## References
+
+* [G. Shevchenko, *Fractional Brownian motion in a nutshell*][Shevchenko2014], §2 for the
+  persistence of the increments
 -/
 
 @[expose] public section
@@ -29,7 +35,8 @@ namespace MathFinLib.Examples.FractionalPrice
 /-- There is a market with one price, which in units of the numéraire is a fractional Brownian
 motion with Hurst parameter 0.7 and has continuous paths. The covariance of its moves over two
 adjacent periods of the same length `d > 0` is positive. On every horizon `T > 0` it has a free
-lunch with vanishing risk and no local pricing law. -/
+lunch with vanishing risk and no local pricing law. The statement does not keep the price positive
+and has no trading costs. -/
 theorem trending_price_has_free_lunch :
     ∃ (M : Market Unit (ℝ≥0 → ℝ)) (_ : IsProbabilityMeasure M.P),
       IsFractionalBrownianMotion (7 / 10) (M.deflated ()) M.P ∧

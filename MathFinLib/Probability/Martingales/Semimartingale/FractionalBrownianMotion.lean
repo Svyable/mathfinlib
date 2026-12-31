@@ -19,13 +19,13 @@ of the same length have correlation `ρ = 2²ᴴ⁻¹ − 1 ≠ 0`. So hold one 
 side of the last increment if `ρ > 0` and against it if `ρ < 0`. Over `n` steps of length
 `T / (n + 1)` the mean gain is `n (T / (n + 1))ᴴ |ρ| √(2/π)`, and the mean square is at most
 `n² (T / (n + 1))²ᴴ`. By the inequality of Paley and Zygmund the gain is at least half its mean
-with probability at least `ρ² / (2π)`, for every `n`. The mean tends to infinity because `H < 1`. So
-the elementary integrals of integrands bounded by `1` are not bounded in probability, as those of a
-semimartingale are (the easy half of the theorem of Bichteler and Dellacherie,
+with probability at least `ρ² / (2π)`, for every `n ≥ 1`. The mean tends to infinity because
+`H < 1`. So the elementary integrals of integrands bounded by `1` are not bounded in probability,
+as those of a semimartingale are (the easy half of the theorem of Bichteler and Dellacherie,
 `IsIntegrator.isBoundedInProbability`).
 
-The usual argument is by the quadratic variation and treats `H < 1/2` and `H > 1/2` separately. This
-one treats them together and uses no covariance except that of adjacent increments.
+The argument covers `H < 1/2` and `H > 1/2` together. It uses no covariance except that of adjacent
+increments, and does not use the quadratic variation.
 
 For `H = 1/2` the process is Brownian motion, a martingale for its own filtration.
 

@@ -36,6 +36,8 @@ not considered.
 
 ## Main results
 
+* `HJMModel.memLp_section`, `HJMModel.noise_eq`: for `t ≤ H` the sections of a deterministic
+  volatility are square integrable, and the random part is the Wiener integral of the section.
 * `HJMModel.hasLinearState_tfae`: a finite state, a finite rank of the random parts, a finite rank
   of the volatility and a sum of products are equivalent; `HJMModel.finrank_span_noise` is the
   equality of the two dimensions, and `HJMModel.hasLinearState_iff_sum_products` the product form.

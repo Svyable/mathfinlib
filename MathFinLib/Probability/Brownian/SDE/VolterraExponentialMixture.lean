@@ -293,8 +293,8 @@ theorem integral_wienerIntegralLp_ouKernelLp (hB : IsPreBrownianReal B μ) {H : 
     (ae_of_all _ fun x ↦ (ouKernel_memLp x t).coeFn_toLp) _ (fractionalKernelLp_ae_eq hH hH2 t)
 
 /-- **The mixture holds almost surely**, for `0 < H < 1/2` and a time `t`: there is a function
-`Y (x, ω)`, measurable in both variables, such that for almost every rate `x` the variable `Y (x, ·)`
-is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely
+`Y (x, ω)`, measurable in both variables, such that for almost every rate `x` the variable
+`Y (x, ·)` is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely
 `∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)`. -/
 theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
     (hH2 : H < 1 / 2) (t : ℝ≥0) :

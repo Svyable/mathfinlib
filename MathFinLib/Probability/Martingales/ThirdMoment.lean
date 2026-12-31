@@ -61,7 +61,8 @@ theorem integral_cube_sub_cube_of_martingale {Ω : Type*} {mΩ : MeasurableSpace
       · have h1 : 1 ≤ |d| := le_of_not_ge h
         have h2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg |d|)
         rw [mul_one, ← pow_succ] at h2
-        linarith
+        change |d| ^ 2 ≤ |d| ^ 3 at h2
+        exact h2.trans (le_add_of_nonneg_left zero_le_one)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg d)]
     exact (mul_le_mul_of_nonneg_right (hK ω) (sq_nonneg d)).trans
       (mul_le_mul_of_nonneg_left hd ((abs_nonneg _).trans (hK ω)))

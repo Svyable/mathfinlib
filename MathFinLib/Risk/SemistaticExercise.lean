@@ -281,7 +281,7 @@ theorem isSuperhedge_iff {x : ℝ} :
     IsSuperhedge T 𝓕 S H p Φ x ↔
       ∃ g ∈ quotedGainsSubmodule (filtration T 𝓕) (fun n ↦ lift (S n)) T
         (fun k ↦ lift (H k)) p, ∀ z, terminalPayoff Φ z ≤ x + g z := by
-  have h := exists_exerciseGain_iff (𝓕 := 𝓕) (S := S) (H := H) (p := p)
+  have h := exists_exerciseGain_iff (T := T) (𝓕 := 𝓕) (S := S) (H := H) (p := p)
     (fun g ↦ ∀ z, terminalPayoff Φ z ≤ x + g z)
   constructor
   · rintro ⟨φ, θ, hφ, hp, hK, hpay⟩
@@ -370,6 +370,8 @@ private theorem measurable_notice_graph
         exerciseTime (ω, τ ω) ≤ ((d.val + 1 : ℕ) : WithTop ℕ) ∧
           ¬ exerciseTime (ω, τ ω) ≤ (d.val : WithTop ℕ)
       rw [exerciseTime_le, exerciseTime_le]
+      change min (τ ω).val n = d.val ↔
+        (τ ω).val + 1 ≤ d.val + 1 ∧ ¬ (τ ω).val + 1 ≤ d.val
       by_cases ht : (τ ω).val ≤ n
       · rw [min_eq_left ht]
         omega
@@ -383,6 +385,7 @@ private theorem measurable_notice_graph
         simp only [Set.mem_preimage, Set.mem_singleton_iff, Fin.ext_iff, Set.mem_compl_iff]
         change min (τ ω).val n = d.val ↔ ¬ exerciseTime (ω, τ ω) ≤ (n : WithTop ℕ)
         rw [exerciseTime_le, heq]
+        change min (τ ω).val n = n ↔ ¬ (τ ω).val + 1 ≤ n
         by_cases ht : (τ ω).val ≤ n
         · rw [min_eq_left ht]
           omega
@@ -394,10 +397,10 @@ private theorem measurable_notice_graph
         ext ω
         simp only [Set.mem_preimage, Set.mem_singleton_iff, Fin.ext_iff, Set.mem_empty_iff_false]
         change min (τ ω).val n = d.val ↔ False
-        have hm := min_le_right (τ ω).val n
-        omega
+        have hnd : n < d.val := by omega
+        exact ⟨ne_of_lt ((min_le_right (τ ω).val n).trans_lt hnd), False.elim⟩
       rw [he]
-      exact MeasurableSet.empty
+      exact @MeasurableSet.empty Ω (𝓖 n)
 
 /-- The exercise graph pulls the native information and the truncated notice at `n` back
 to information in the richer filtration at `n`. -/

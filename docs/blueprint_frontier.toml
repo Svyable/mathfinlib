@@ -170,6 +170,7 @@ label = "thm:mack-reserve-error"
 title = "The error of the chain-ladder reserve"
 statement = "Let the cumulative claims C_ij > 0 of accident years i = 0, …, n at development years j = 0, …, n be square integrable, observed for i + j ≤ n. Let the accident years be independent and, for all i and j < n, E[C_{i,j+1} | C_i0, …, C_ij] = f_j C_ij and Var(C_{i,j+1} | C_i0, …, C_ij) = α_j² C_ij with constants f_j > 0 and α_j ≥ 0. Let D be the σ-algebra of the observed triangle, B_j that of the observed amounts with development year at most j, S_j = ∑_{i ≤ n−j−1} C_ij, f̂_j = ∑_{i ≤ n−j−1} C_{i,j+1}/S_j, m = n − i and Ĉ_in = C_im ∏_{j=m}^{n−1} f̂_j. Then E[f̂_j | B_j] = f_j, Var(f̂_j | B_j) = α_j²/S_j and E[∏_{j=m}^{n−1} f̂_j] = ∏_{j=m}^{n−1} f_j. For j ≤ n − 2 the estimator α̂_j² = (n−j−1)⁻¹ ∑_{i ≤ n−j−1} C_ij (C_{i,j+1}/C_ij − f̂_j)² has E[α̂_j² | B_j] = α_j². And E[(Ĉ_in − C_in)² | D] = Var(C_in | D) + C_im² (∏_{j=m}^{n−1} f̂_j − ∏_{j=m}^{n−1} f_j)², where Var(C_in | D) = C_im ∑_{k=m}^{n−1} (∏_{j=m}^{k−1} f_j) α_k² (∏_{j=k+1}^{n−1} f_j²). The second term is the true squared estimation error, which depends on the unknown factors; Mack's formula for it is an estimator, and nothing is claimed about it."
 uses = ["thm:mack-chain-ladder"]
+core = ["mf-mack-factors-unbiased", "mf-mack-reserve-error"]
 area = "valuation/insurance"
 family = "insurance"
 [[node]]

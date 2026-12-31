@@ -12139,4 +12139,61 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ### Mack's chain ladder: the factors and the error of the reserve (2027-01-01) -/
+
+/-- info: 'MathFinLib.condLExp_mul_left' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condLExp_mul_left
+
+/-- info: 'MathFinLib.condLExp_ofReal_sq_sub' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condLExp_ofReal_sq_sub
+
+/-- info: 'MathFinLib.condExp_sup_eq_condExp_of_indep' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condExp_sup_eq_condExp_of_indep
+
+/-- info: 'MathFinLib.IsMackVarianceRow.condVar_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackVarianceRow.condVar_eq
+
+/-- info: 'MathFinLib.IsMackTriangle.condExp_chainFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condExp_chainFactor
+
+/-- info: 'MathFinLib.IsMackTriangle.integral_prod_chainFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.integral_prod_chainFactor
+
+/-- info: 'MathFinLib.IsMackTriangle.condLExp_chainFactor_sub_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condLExp_chainFactor_sub_sq
+
+/-- info: 'MathFinLib.IsMackTriangle.condExp_chainVarianceFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condExp_chainVarianceFactor
+
+/-- info: 'MathFinLib.IsMackTriangle.condVar_sum_ultimate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condVar_sum_ultimate
+
+/-- info: 'MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq
+
+/-- info: 'MathFinLib.IsMackTriangle.condExp_sum_chainComplete_sub_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMackTriangle.condExp_sum_chainComplete_sub_sq
+
 end MathFinLib.AxiomAudit

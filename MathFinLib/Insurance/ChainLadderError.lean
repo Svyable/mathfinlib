@@ -8,7 +8,81 @@ module
 public import MathFinLib.Insurance.ChainLadder
 public import MathFinLib.Probability.Analysis.CondExpPullOut
 
-/-! DOC -/
+/-!
+# Mack's chain ladder: unbiased factors and the error of the reserve
+
+Mack's model of a run-off triangle has three assumptions. In each accident year the claims of the
+next development year have conditional mean `f j` times the claims so far (`IsMackRow`). The
+accident years are independent (`IsMackTriangle`). The conditional variance of the claims of the
+next development year is proportional to the claims so far, `Var[C (j + 1) | 𝓕 j] = α j ^ 2 · C j`
+(`IsMackVarianceRow`). The claims are assumed positive, so that the factors can be estimated.
+
+**The first two assumptions make the estimated factors unbiased.** The factor `f̂_j`
+(`chainFactor`) is a ratio of column sums. Its denominator is known from the first `j` columns. By
+independence the other accident years do not change the conditional mean of a claim
+(`IsMackTriangle.condExp_rowsInformation`), so given these columns `f̂_j` has mean `f j`
+(`IsMackTriangle.condExp_chainFactor`). A product of factors of distinct columns has the product of
+the model's factors as its mean, so distinct factors are uncorrelated when each has a second moment.
+
+**The third assumption gives the error.** Let `D` be the observed triangle with `n` development
+periods. The completed ultimate `Ĉ_{i,n}` (`chainComplete`) is known from `D`. The conditional mean
+squared error of a sum of completed ultimates given `D` has two parts
+(`IsMackTriangle.condLExp_sum_chainComplete_sub_sq`):
+
+* the **process variance**, the conditional variance of the ultimates themselves, in closed form in
+  `f` and `α ^ 2` (`chainProcessVariance`, `IsMackVarianceRow.condVar_eq`);
+* the **squared estimation error** `(∑ᵢ C_{i,n-i} (∏ f̂_j - ∏ f_j)) ^ 2`, the products over the
+  development years still to come. The factors are common to the accident years, so this part does
+  not split over them.
+
+The second part depends on the unknown factors, and with `f̂` in place of `f` it is zero. Mack's
+standard error estimates it: he writes `∏ f̂_j - ∏ f_j` as a sum with one term per column,
+replaces the square of the term of column `k` by its conditional mean given the first `k` columns
+and the product of two terms by zero, and puts the estimates in place of the parameters. That
+estimator is not defined here, and nothing is proved about it.
+
+A mean squared error is the conditional expectation of a nonnegative variable. It is stated with
+the conditional Lebesgue expectation `P⁻[· | D]`, which needs no moment of the estimates: the
+reciprocal of a column sum can have an infinite mean. The versions with the real conditional
+expectation carry the missing integrability as a hypothesis.
+
+## Main definitions
+
+* `chainProcessVariance f α c N m`: the process variance of the value at `N` of the row `c` from its
+  value at `m`.
+* `chainVarianceFactor n C j`: Mack's estimator `α̂_j²` of the variance parameter.
+* `IsMackVarianceRow P 𝓕 C f α`: Mack's model for one accident year, with the variance assumption.
+* `IsMackTriangle P 𝓕 C f`: Mack's model for independent accident years with positive claims.
+* `rowsInformation`, `triangleInformation 𝓕 n j`: the information in the first `j` columns of the
+  triangle; for `j = n`, in the whole observed triangle.
+
+## Main results
+
+* `IsMackVarianceRow.condVar_eq`: `Var[C N | 𝓕 m]` in closed form.
+* `IsMackTriangle.of_iIndepFun`: the triangle from independent rows of claims.
+* `IsMackTriangle.condExp_chainFactor`: `E[f̂_j | B_j] = f j`, with `B_j` the first `j` columns.
+* `IsMackTriangle.integral_prod_chainFactor`: `E[∏ f̂_j] = ∏ f j` over distinct columns.
+* `IsMackTriangle.condLExp_chainFactor_sub_sq`, `IsMackTriangle.condVar_chainFactor`: the
+  conditional mean squared error of `f̂_j` given `B_j` is `α j ^ 2` over its denominator.
+* `IsMackTriangle.condExp_chainVarianceFactor`: `E[α̂_j² | B_j] = α j ^ 2` for `j + 1 < n`.
+* `IsMackTriangle.condExp_ultimate`: the conditional mean of an ultimate given the triangle.
+* `IsMackTriangle.condVar_sum_ultimate`: the process variances of accident years add up.
+* `IsMackTriangle.condLExp_sum_chainComplete_sub_sq`,
+  `IsMackTriangle.condExp_sum_chainComplete_sub_sq`: the mean squared error for a set of accident
+  years, the total reserve among them.
+* `IsMackTriangle.condExp_chainComplete_sub_sq`: the mean squared error for one accident year.
+
+## References
+
+* [T. Mack, *Distribution-free Calculation of the Standard Error of Chain Ladder Reserve
+  Estimates*][Mack1993], §2 and §3. Mack indexes accident and development years from `1`; here both
+  start at `0`.
+
+## Tags
+
+chain ladder, loss reserving, run-off triangle, development factor, Mack model, mean squared error,
+process variance, estimation error, standard error of the reserve, MSC 91G05, JEL G22
+-/
 
 @[expose] public section
 
@@ -168,13 +242,15 @@ theorem IsMackTriangle.of_iIndepFun {C : ℕ → ℕ → Ω → ℝ} (hC : ∀ i
 
 /-- The information in the accident years `i ≤ n` when year `i` is known up to development year
 `k i`. -/
-@[instance_reducible] def rowsInformation (𝓕 : ℕ → Filtration ℕ mΩ) (n : ℕ) (k : ℕ → ℕ) : MeasurableSpace Ω :=
+@[instance_reducible]
+def rowsInformation (𝓕 : ℕ → Filtration ℕ mΩ) (n : ℕ) (k : ℕ → ℕ) : MeasurableSpace Ω :=
   ⨆ i ∈ range (n + 1), 𝓕 i (k i)
 
 /-- The **information in the first `j` columns** of the triangle with `n` development periods:
 accident year `i ≤ n` is known up to development year `min j (n - i)`. It is Mack's `B_j`; for
 `j = n` it is the information in the whole observed triangle, Mack's `D`. -/
-@[instance_reducible] def triangleInformation (𝓕 : ℕ → Filtration ℕ mΩ) (n j : ℕ) : MeasurableSpace Ω :=
+@[instance_reducible]
+def triangleInformation (𝓕 : ℕ → Filtration ℕ mΩ) (n j : ℕ) : MeasurableSpace Ω :=
   rowsInformation 𝓕 n fun i ↦ min j (n - i)
 
 section Information
@@ -207,7 +283,8 @@ variable {𝓕 : ℕ → Filtration ℕ mΩ} {C : ℕ → ℕ → Ω → ℝ} {n
 variable of accident year `i` given the known parts of all years is the one given the known part of
 year `i`. This is where the independence of the accident years enters. -/
 theorem condExp_rowsInformation [IsProbabilityMeasure P] (h : IsMackTriangle P 𝓕 C f) {i : ℕ}
-    (hi : i ≤ n) (k : ℕ → ℕ) {X : Ω → ℝ} (hX : StronglyMeasurable[⨆ j, 𝓕 i j] X) (hXi : Integrable X P) :
+    (hi : i ≤ n) (k : ℕ → ℕ) {X : Ω → ℝ} (hX : StronglyMeasurable[⨆ j, 𝓕 i j] X)
+    (hXi : Integrable X P) :
     P[X | rowsInformation 𝓕 n k] =ᵐ[P] P[X | 𝓕 i (k i)] := by
   have hle (l : ℕ) : ⨆ j, 𝓕 l j ≤ mΩ := iSup_le (𝓕 l).le
   have hsup : rowsInformation 𝓕 n k = 𝓕 i (k i) ⊔ ⨆ l ∈ (range (n + 1)).erase i, 𝓕 l (k l) := by
@@ -624,7 +701,8 @@ theorem condVar_sum_ultimate (s : Finset ℕ) (hs : ∀ i ∈ s, i ≤ n) :
       filter_upwards [condExp_sub ((h.row i).integrable n) (hi i) (𝓕 i (n - i)),
         (h.row i).condExp_eq (Nat.sub_le n i)] with ω e1 e2
       refine e1.trans ?_
-      rw [Pi.sub_apply, e2, condExp_of_stronglyMeasurable ((𝓕 i).le _) (hm i) (hi i), sub_self, Pi.zero_apply])
+      rw [Pi.sub_apply, e2, condExp_of_stronglyMeasurable ((𝓕 i).le _) (hm i) (hi i), sub_self,
+        Pi.zero_apply])
   have h2 (i : ℕ) : P[fun ω ↦ Y i ω ^ 2 | 𝓕 i (min n (n - i))]
       =ᵐ[P] fun ω ↦ chainProcessVariance f α (C i · ω) n (n - i) := by
     rw [hk]

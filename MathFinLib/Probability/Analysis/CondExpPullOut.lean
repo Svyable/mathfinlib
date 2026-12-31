@@ -184,7 +184,8 @@ theorem condExp_sup_eq_condExp_of_indep [IsProbabilityMeasure P] (h₁ : m₁ �
   have h₁' := h₁.trans hm
   refine (ae_eq_condExp_of_forall_setIntegral_eq (sup_le h₁' h₂) hi
     (fun _ _ _ ↦ integrable_condExp.integrableOn) (fun A hA _ ↦ ?_)
-    (stronglyMeasurable_condExp.mono (le_sup_left : m₁ ≤ m₁ ⊔ m₂)).aestronglyMeasurable).symm
+    (stronglyMeasurable_condExp.mono
+      (le_sup_left : m₁ ≤ m₁ ⊔ m₂)).aestronglyMeasurable).symm
   have hA' := sup_le h₁' h₂ A hA
   let I : Ω → ℝ := A.indicator fun _ ↦ 1
   have hI : Integrable I P := (integrable_const 1).indicator hA'

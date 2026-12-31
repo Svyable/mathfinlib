@@ -31,8 +31,9 @@ the next, the claims development result, has conditional mean zero
 The chain-ladder completion is Mack's prediction with the selected factors in place of the
 model's (`chainComplete_eq_chainPrediction`). On rational data the completion is computed
 exactly, and the computation certifies the real value
-(`chainComplete_eq_of_chainCompleteRat?_eq_some`). That the selected factors estimate the
-model's without bias, and the standard error of the reserve, are not proved here.
+(`chainComplete_eq_of_chainCompleteRat?_eq_some`). For independent accident years the selected
+factors estimate the model's without bias, and the error of the reserve has a closed form under
+Mack's variance assumption: `Insurance/ChainLadderError.lean`.
 
 ## Main definitions
 

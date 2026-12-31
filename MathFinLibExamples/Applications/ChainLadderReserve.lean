@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Adam Kiezun
+Authors: Raphael Coelho, Adam Kiezun, Yang Ye
 -/
 module
 
@@ -19,7 +19,10 @@ accident year. This file
 3. carries them to the real chain ladder of the library (`ultimates`), with no hypothesis to
    check by hand, since a value the evaluator returns certifies itself;
 4. reads the youngest year's ultimate as Mack's prediction from its first development year
-   (`youngest_prediction`), and totals the reserve (`reserve`).
+   (`youngest_prediction`), and totals the reserve (`reserve`);
+5. estimates Mack's variance parameters (`variance_parameters`) and evaluates the process variance
+   of the youngest year with the estimates in place of the parameters
+   (`youngest_process_variance`).
 
 ## What the library supplies
 
@@ -29,12 +32,19 @@ accident year. This file
 * `MathFinLib.chainPrediction_eq_of_chainCompleteRat?_eq_some`: on an unobserved cell that value is
   the prediction `chainPrediction` by the selected factors. Under Mack's model with these factors
   the prediction is the conditional expectation of the ultimate (`MathFinLib.IsMackRow.condExp_eq`).
+* `MathFinLib.chainVarianceFactor`, `MathFinLib.chainProcessVariance`: the estimator of Mack's
+  variance parameter, which is unbiased (`MathFinLib.IsMackTriangle.condExp_chainVarianceFactor`),
+  and the conditional variance of the ultimate as a function of the parameters
+  (`MathFinLib.IsMackVarianceRow.condVar_eq`).
 
 ## What it does not
 
-The selected factors are point estimates. That they estimate Mack's factors without bias, the
-standard error of the reserve, tail factors beyond the last development year and discounting are
-outside this file and outside the library.
+The selected factors are point estimates. Under Mack's model they are unbiased
+(`MathFinLib.IsMackTriangle.condExp_chainFactor`). The process variance is one part of the mean
+squared error of the reserve; the other is the squared estimation error
+(`MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq`), which depends on the unknown
+factors. Mack's estimator of that part, tail factors beyond the last development year and
+discounting are outside this file and outside the library.
 
 ## Source
 
@@ -94,5 +104,23 @@ theorem reserve :
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, h₀, h₁, h₂, h₃,
     triangleℝ, triangle]
   norm_num
+
+/-- **The estimated variance parameters**: `α̂₀² = 367/264`, and `α̂₁² = 0`, because the two rows
+observed in both columns grow by the same factor `7/6`. -/
+theorem variance_parameters :
+    chainVarianceFactor 3 triangleℝ 0 = 367 / 264 ∧ chainVarianceFactor 3 triangleℝ 1 = 0 := by
+  constructor <;>
+    norm_num [chainVarianceFactor, chainFactor, Finset.sum_range_succ, triangleℝ, triangle]
+
+/-- **The process variance of the youngest year, with the estimates in place of the parameters**, is
+`28626/11 ≈ 51.0 ^ 2`. The last column has one row, which gives no estimate; the parameter there is
+taken to be `0`, as in Mack's rule `min (α̂₁⁴ / α̂₀²) (min α̂₀² α̂₁²)`. -/
+theorem youngest_process_variance {α : ℕ → ℝ} (h0 : α 0 ^ 2 = chainVarianceFactor 3 triangleℝ 0)
+    (h1 : α 1 ^ 2 = chainVarianceFactor 3 triangleℝ 1) (h2 : α 2 ^ 2 = 0) :
+    chainProcessVariance (chainFactor 3 triangleℝ) α (triangleℝ 3) 3 0 = 28626 / 11 := by
+  rw [variance_parameters.1] at h0
+  rw [variance_parameters.2] at h1
+  norm_num [chainProcessVariance, Finset.sum_Ico_eq_sum_range, Finset.prod_Ico_eq_prod_range,
+    Finset.sum_range_succ, Finset.prod_range_succ, h0, h1, h2, chainFactor, triangleℝ, triangle]
 
 end MathFinLib.Examples.ChainLadderReserve

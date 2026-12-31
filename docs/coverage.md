@@ -716,6 +716,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Mack's chain ladder: unbiased factors and the error of the reserve (2027-01-01)
+
+Two new `full` entries, `mf-mack-factors-unbiased` and `mf-mack-reserve-error`
+(`benchmarks/actuarial.json`), in `MathFinLib/Insurance/ChainLadderError.lean`. The corpus goes from
+1691 to 1693 entries, and from 1654 to 1656 `full` ones.
+
+`IsMackTriangle` is Mack's model for a whole triangle: one `IsMackRow` per accident year with common
+factors, independent accident years, positive claims. `IsMackVarianceRow` adds the variance
+assumption to a row. Given the first `j` columns, the chain-ladder factor has conditional mean `f_j`
+(`condExp_chainFactor`), and under the variance assumption its conditional mean squared error is
+`α_j² / S_j` (`condLExp_chainFactor_sub_sq`) and the estimator of `α_j²` is unbiased
+(`condExp_chainVarianceFactor`). The mean of a product of factors of distinct columns is the product
+of the model's factors (`integral_prod_chainFactor`). Given the observed triangle, the conditional
+variance of an ultimate has Mack's closed form (`IsMackVarianceRow.condVar_eq`), the variances of
+accident years add up (`condVar_sum_ultimate`), and the mean squared error of the completed ultimates
+of a set of accident years is this process variance plus the squared estimation error
+(`condLExp_sum_chainComplete_sub_sq`). One accident year and the total reserve are cases.
+
+`Probability/Analysis/CondExpPullOut.lean` holds the general steps: a known factor leaves the
+conditional expectation of a nonnegative variable (`condLExp_mul_left`), the conditional
+bias-variance decomposition (`condLExp_ofReal_sq_sub`), and independent information leaves the
+condition (`condExp_sup_eq_condExp_of_indep`).
+
+Not proved: Mack's estimator of the squared estimation error, and so his estimated standard error of
+the reserve. It replaces the squared error, which depends on the unknown factors, by an average.
+
+Worked example: [ChainLadderReserve](../MathFinLibExamples/Applications/ChainLadderReserve.lean).
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

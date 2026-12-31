@@ -31,8 +31,8 @@ coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_
 continuous adapted process has admissible integrands, and only the equation has to be checked.
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
-The cutoff `1/16` admits a stochastic approximation on a completed Brownian basis. The drift and
-diffusion errors against the positive-part Heston coefficients are each at most `1/8`.
+The cutoff `1/16` admits a stochastic approximation on a null-augmented Brownian filtration.
+The drift and diffusion errors against the positive-part Heston coefficients are each at most `1/8`.
 
 ## Scope
 
@@ -163,10 +163,14 @@ theorem cutoff_variance_desk :
   · intro v
     have hs : Real.sqrt (1 / 16 : ℝ) = 1 / 4 := by
       rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    have hb : |params.kappa| * (1 / 16) = (1 / 8 : ℝ) := by norm_num [params]
+    have hσ : |params.xi| * Real.sqrt (1 / 16) = (1 / 8 : ℝ) := by
+      rw [hs]
+      norm_num [params]
     constructor
-    · simpa [params] using
+    · simpa only [hb] using
         roughVarianceDriftApprox_error (δ := 1 / 16) params.kappa params.theta v (by norm_num)
-    · simpa [params, hs] using
+    · simpa only [hσ] using
         roughVarianceDiffusionApprox_error (δ := 1 / 16) params.xi v (by norm_num)
 
 end Kernel

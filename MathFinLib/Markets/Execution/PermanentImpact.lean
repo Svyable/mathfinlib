@@ -35,6 +35,9 @@ gives `f 0 = 0` and `f v / v = -f (-w) / w`.
 
 ## Main results
 
+* `IsBlockSchedule.strictMonoOn`: the dates of a block schedule increase.
+* `IsBlockSchedule.integral_comp`, `IsBlockSchedule.integral_eq_sum`: the integral of a function of
+  the rate up to any date, and the net trade, as finite sums.
 * `IsBlockSchedule.permanentImpactCost_eq_sum`: the cost of a block schedule as a finite sum.
 * `permanentImpactCost_linear_eq_impactCost`: linear permanent impact is the constant propagator.
 * `noPermanentImpactManipulation_iff`: no manipulation iff the impact is linear.
@@ -68,7 +71,8 @@ open MeasureTheory Set
 
 /-- The cost, in excess of the unaffected price, of trading at the rate `v` on `[0, T]` when a
 rate `u` moves the price permanently at the rate `f u`: the shares traded at time `t` pay the
-impact `∫₀ᵗ f (v s) ds` accumulated so far. -/
+impact `∫₀ᵗ f (v s) ds` accumulated so far. It is a cost only when the integrands are integrable, as
+they are for every `f` when `v` is a block schedule; a Bochner integral that fails to exist is `0`. -/
 noncomputable def permanentImpactCost (f v : ℝ → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, v t * ∫ s in (0 : ℝ)..t, f (v s)
 
@@ -211,8 +215,8 @@ private theorem exists_threeBlock (f : ℝ → ℝ) {a b d : ℝ} (ha : 0 < a) (
     simp [Finset.sum_range_succ, τ, c]
 
 /-- Buying `m` shares at the rate `v` and selling them at the rate `w`, with a rest between, and
-the same two trades in the other order have opposite costs. If neither is negative, the price
-returns to its start. -/
+the same two trades in the other order have opposite costs. If neither is negative, both vanish,
+which is this identity up to the factor `m / 2`. -/
 private theorem NoPermanentImpactManipulation.drift_eq_zero {f : ℝ → ℝ} {T : ℝ}
     (h : NoPermanentImpactManipulation f T) {v w m : ℝ} (hv : 0 < v) (hw : 0 < w) (hm : 0 < m)
     (hT : m / v + m / w < T) :

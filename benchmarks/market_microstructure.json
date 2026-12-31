@@ -150,7 +150,11 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Markets/Execution/PermanentImpact.lean. A schedule is a rate that is constant on finitely many consecutive blocks of positive length covering [0, T]; its values at the block ends are free. The horizon is fixed, and the equivalence holds on each horizon T > 0 separately. The slope κ may have either sign: a round trip under linear impact costs zero. The converse direction compares buy, rest, sell with sell, rest, buy, and the varying rest gives f(0) = 0, so f is not assumed continuous. The proof was done by hand; Huberman and Stanzl (2004) was not consulted and is cited through Guéant (2014), who states the theorem for absolutely continuous strategies with a price that falls when the trader sells. The unaffected price is a martingale of which only the mean enters, and a round trip does not pay it. Not proved: the statement for absolutely continuous strategies, temporary impact, and impact depending on the position. Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFinLib/Markets/Execution/PermanentImpact.lean. A schedule is a rate that is constant on finitely many consecutive blocks of positive length covering [0, T]; its values at the block ends are free. The horizon is fixed, and the equivalence holds on each horizon T > 0 separately. The slope κ may have either sign: a round trip under linear impact costs zero. The converse direction compares buy, rest, sell with sell, rest, buy, and the varying rest gives f(0) = 0, so f is not assumed continuous. The proof is not taken from the paper: Huberman and Stanzl (2004) was not consulted and is cited through Guéant (2014), who states the theorem for absolutely continuous strategies with a price that falls when the trader sells. The unaffected price is a martingale of which only the mean enters, and a round trip does not pay it. Not proved: the statement for absolutely continuous strategies, temporary impact, and impact depending on the position. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

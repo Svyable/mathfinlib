@@ -263,8 +263,8 @@ theorem exists_simpleProcess_ofReal_le_measure (hB : IsFractionalBrownianMotion 
           exact mul_le_of_le_one_left (sq_nonneg _) ((sq_le_one_iff_abs_le_one _).2 (hW1 k ω))
       _ = n ^ 2 * (d ^ H) ^ 2 := by
           have hsq (k : ℕ) : ∫ ω, D k ω ^ 2 ∂P = (d ^ H) ^ 2 := by
-            have h := (hDl k).integral_comp (f := fun x ↦ x ^ 2) (by fun_prop)
-            exact h.trans ((integral_sq_gaussianReal v).trans hv)
+            rw [← hv, Real.coe_toNNReal _ (by positivity)]
+            simpa only [hus, abs_of_nonneg hd0.le] using hB.integral_sq_sub hH (u k) (u (k + 1))
           rw [integral_const_mul, integral_finsetSum _ fun k _ ↦ (hD2 _).integrable_sq]
           simp only [hsq, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           ring

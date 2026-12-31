@@ -96,6 +96,23 @@ lemma fbmCov_self (hH : 0 < H) (t : ℝ≥0) : fbmCov H t t = (t : ℝ) ^ (2 * H
   rw [fbmCov, sub_self, abs_zero, Real.zero_rpow (by positivity)]
   ring
 
+/-- For `H > 0` an increment of a centred Gaussian process with covariance `fbmCov H` is centred
+Gaussian with variance `|t − s|²ᴴ`. No continuity is assumed. -/
+private lemma hasLaw_sub_of_covariance_eq (hg : IsGaussianProcess B P)
+    (h0 : ∀ t, ∫ ω, B t ω ∂P = 0) (hcov : ∀ s t, cov[B s, B t; P] = fbmCov H s t) (hH : 0 < H)
+    (s t : ℝ≥0) : HasLaw (fun ω ↦ B t ω - B s ω)
+      (gaussianReal 0 (|(t : ℝ) - s| ^ (2 * H)).toNNReal) P := by
+  have := hg.isProbabilityMeasure
+  have hL := hg.hasGaussianLaw_fun_sub (s := t) (t := s)
+  have hm (t : ℝ≥0) := (hg.hasGaussianLaw_eval t).memLp_two
+  refine ⟨hL.aemeasurable, ?_⟩
+  rw [hL.map_eq_gaussianReal, integral_sub ((hm t).integrable one_le_two)
+    ((hm s).integrable one_le_two), h0, h0, sub_zero, variance_fun_sub (hm t) (hm s),
+    ← covariance_self (hg.aemeasurable t), ← covariance_self (hg.aemeasurable s), hcov, hcov,
+    hcov, fbmCov_self hH, fbmCov_self hH, fbmCov, abs_sub_comm]
+  congr 2
+  ring
+
 namespace IsFractionalBrownianMotion
 
 /-- The values are square-integrable. -/
@@ -114,18 +131,8 @@ lemma ae_zero_eq_zero (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H) : B 0
 /-- For `H > 0` the increment from `s` to `t` is centred Gaussian with variance `|t − s|²ᴴ`. -/
 lemma hasLaw_sub (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H) (s t : ℝ≥0) :
     HasLaw (fun ω ↦ B t ω - B s ω)
-      (gaussianReal 0 (|(t : ℝ) - s| ^ (2 * H)).toNNReal) P := by
-  have := hB.isGaussianProcess.isProbabilityMeasure
-  have hL := hB.isGaussianProcess.hasGaussianLaw_fun_sub (s := t) (t := s)
-  refine ⟨hL.aemeasurable, ?_⟩
-  rw [hL.map_eq_gaussianReal, integral_sub ((hB.memLp_two t).integrable one_le_two)
-    ((hB.memLp_two s).integrable one_le_two), hB.integral_eq_zero, hB.integral_eq_zero, sub_zero,
-    variance_fun_sub (hB.memLp_two t) (hB.memLp_two s),
-    ← covariance_self (hB.isGaussianProcess.aemeasurable t),
-    ← covariance_self (hB.isGaussianProcess.aemeasurable s), hB.covariance_eq, hB.covariance_eq,
-    hB.covariance_eq, fbmCov_self hH, fbmCov_self hH, fbmCov, abs_sub_comm]
-  congr 2
-  ring
+      (gaussianReal 0 (|(t : ℝ) - s| ^ (2 * H)).toNNReal) P :=
+  hasLaw_sub_of_covariance_eq hB.isGaussianProcess hB.integral_eq_zero hB.covariance_eq hH s t
 
 /-- For `H > 0` the mean square of an increment is `|t − s|²ᴴ`. -/
 theorem integral_sq_sub (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H) (s t : ℝ≥0) :
@@ -402,20 +409,10 @@ theorem exists_isFractionalBrownianMotion (hH : 0 < H) (hH' : H < 1) :
   have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; norm_num at hn1)
   have hlaw (s t : ℝ≥0) : HasLaw (fun ω : ℝ≥0 → ℝ ↦ ω s - ω t)
       (gaussianReal 0 ((nndist s t ^ H) ^ 2)) μ := by
-    have hL := hg.hasGaussianLaw_fun_sub (s := s) (t := t)
-    have hm (t : ℝ≥0) := (hg.hasGaussianLaw_eval t).memLp_two
-    refine ⟨hL.aemeasurable, ?_⟩
-    rw [hL.map_eq_gaussianReal, integral_sub ((hm s).integrable one_le_two)
-      ((hm t).integrable one_le_two), h0, h0, sub_zero, variance_fun_sub (hm s) (hm t),
-      ← covariance_self (hg.aemeasurable s), ← covariance_self (hg.aemeasurable t), hcov, hcov,
-      hcov, fbmCov_self hH, fbmCov_self hH, fbmCov, ← NNReal.rpow_natCast, ← NNReal.rpow_mul]
-    congr 1
-    rw [← NNReal.coe_inj, Real.coe_toNNReal', NNReal.coe_rpow, coe_nndist, NNReal.dist_eq,
-      abs_sub_comm (s : ℝ), Nat.cast_ofNat, mul_comm H 2]
-    refine (max_eq_left ?_).trans ?_
-    · have : 0 ≤ |(t : ℝ) - s| ^ (2 * H) := by positivity
-      linarith
-    · ring
+    have hv : (|(s : ℝ) - t| ^ (2 * H)).toNNReal = (nndist s t ^ H) ^ 2 := by
+      rw [← NNReal.coe_inj, Real.coe_toNNReal _ (by positivity), ← NNReal.rpow_natCast,
+        ← NNReal.rpow_mul, NNReal.coe_rpow, coe_nndist, NNReal.dist_eq, Nat.cast_ofNat, mul_comm H]
+    exact hv ▸ hasLaw_sub_of_covariance_eq hg h0 hcov hH t s
   have hK : IsKolmogorovProcess (fun t (ω : ℝ≥0 → ℝ) ↦ ω t) μ (2 * n) (2 * n * H)
       (Nat.doubleFactorial (2 * n - 1)) := by
     refine .mk_of_secondCountableTopology (fun t ↦ measurable_pi_apply t) (fun s t ↦ Eq.le ?_)

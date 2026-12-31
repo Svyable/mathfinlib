@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Models.Forwards.AR1OUCalibration
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
 public import MathFinLib.Models.Rates.VasicekMarketPDE
 public import MathFinLib.Probability.Analysis.IndepFreezing
@@ -41,6 +42,7 @@ the quotes. The parameters `κ` and `σ` are the same under both. The starting r
 
 * `neg_log_vasicekBondPrice_div`: the yield is affine in the short rate.
 * `gaussRatePath_succ_mul`: the rate at equal steps is an autoregression on every path.
+* `vasicekStepNoise_zero_ae_eq`: the noise of the first step is `ouStepResidual`.
 * `hasLaw_vasicekStepNoise`: the law of the noise of a step.
 * `isAdmissible_vasicekYieldModel`: its covariances are admissible.
 * `isSolution_vasicekYieldModel`: the rate and the quotes follow the state-space model.
@@ -167,6 +169,17 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
     ReflectedOU.covariance_expWienerIntegral hB hBm hBc hκ,
     ReflectedOU.covariance_expWienerIntegral hB hBm hBc hκ, min_eq_left (by exact_mod_cast h1),
     min_eq_left (by exact_mod_cast h2), sub_self, mul_zero]
+
+/-- For a Brownian motion `B` with continuous paths, the noise of the first step is almost surely
+the residual `ouStepResidual` of one step from a constant start. -/
+theorem vasicekStepNoise_zero_ae_eq (r₀ θ σ κ : ℝ) (Δ : ℝ≥0) :
+    vasicekStepNoise κ σ B Δ 0 =ᵐ[μ] ouStepResidual hB r₀ θ σ κ Δ := by
+  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc κ σ Δ] with ω h
+  have h0 : expWienerIntegral κ σ B 0 ω = 0 := by simp [expWienerIntegral]
+  have hK : ouKernelLp κ Δ = kernelLp (continuous_exp_neg_mul_sub κ Δ) Δ := rfl
+  simp only [vasicekStepNoise, ouStepResidual, vasicekSDEMean, ouPhiFromK, hK, Nat.cast_zero,
+    zero_add, Nat.cast_one, one_mul, zero_mul, h0, sub_zero, h]
+  ring
 
 /-- For `κ > 0` and a Brownian motion `B` with continuous paths, the noise of a step is normal,
 centred, with the variance of the short rate after a time `Δ`. By `gaussRatePath_succ_mul` the noise

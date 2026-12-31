@@ -19,7 +19,7 @@ predictable `L²` space `Lp ℝ 2 (trimMeasureT T)`) are built by the same `exte
 construction. This file identifies them: embedding `f ∈ L²((0, T])` as the deterministic process
 `(s, ω) ↦ f s` (`detEmbed`, an isometry), the Wiener integral is the Itô integral of that process,
 
-  `wienerIntegralLp B hB T = itoIntegralCLM _ T ∘ detEmbed T hB.measurable`.
+  `wienerIntegralLp B hB.toIsPreBrownianReal T = itoIntegralCLM _ T ∘ detEmbed T hB.measurable`.
 
 ## Main definitions
 

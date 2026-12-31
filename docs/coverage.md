@@ -3920,9 +3920,10 @@ maintainer's asks in issue #731:
   converts from the filtered bundle (strong adaptedness is strong measurability);
   `IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural` gives the filtered bundle
   on the natural filtration of the measurable paths. The Girsanov-step theorem
-  `numeraireMeasure_wiener_isBrownianOn` takes the bundle, and so do the one-driver
-  statements of `Probability/Brownian/` and `Pricing/` and the Black–Scholes hedging modules
-  that assumed exactly this pair (issue #41). The other model modules keep the pair, and
+  `numeraireMeasure_wiener_isBrownianOn` takes the bundle, and so do the
+  statements of `Probability/Brownian/` and `Pricing/` that assumed exactly this pair, and
+  those of `BlackScholesSDE`, `BlackScholesStockHedge`, `BlackScholesStockDelta` and
+  `BlackScholesContractHedge` (issue #41). The other model modules keep the pair, and
   statements on `IsBrownianReal` keep their own measurability hypothesis. Path
   continuity is not stated: `IsBrownianReal`'s a.e. path continuity does not give path
   measurability.

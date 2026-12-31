@@ -909,6 +909,26 @@ Not proved: uniqueness of the optimal strategy, several stocks, and time-depende
 equilibrium control of the mean-variance investor (`def:equilibrium-control`,
 `thm:mean-variance-equilibrium`) stays on the frontier.
 
+### The HJM volatilities that leave a finite state (2026-12-31)
+
+Entry `mf-hjm-finite-factor` (`benchmarks/interest_rates.json`, status `full`), module
+`MathFinLib/Models/Rates/HJMFiniteFactor.lean`, on `MathFinLib/Models/Rates/HJMTenorVol.lean`,
+`FiniteTranslates.lean` and `FiniteRank.lean` in `MathFinLib/Probability/Analysis/`.
+`HJMModel.hasLinearState_tfae`: in an HJM model with a deterministic volatility and at a date
+`t ≤ H`, the curve is driven linearly by `n` square integrable variables exactly when the Itô
+integrals `∫₀ᵗ σ(u,T) dB_u`, `T ≥ t`, span at most `n` dimensions, exactly when the sections
+`σ(·,T)` do, and exactly when `σ(u,T) = ∑ᵢ ψᵢ(T) φᵢ(u)` with `n` square integrable `φᵢ`, for each
+`T ≥ t` and almost every `u ∈ (0,t]`. The curve is taken less its initial value and the drift
+integral. `hasLinearState_iff_solvesLinearODE`: when `σ(u,T) = g(T - u)` with `g` continuous on
+`[0,∞)` and `0 < t ≤ H`, a state of `n` variables exists exactly when `g` solves a linear
+differential equation of order `n` with constant coefficients; `hasLinearState_one_iff_exp` is the
+exponential for `n = 1` and `g(0) = 1`. `exists_forall_not_hasLinearState` builds a model under the
+drift condition with volatility `1/(1 + T - u)`, which has no such state at a date `0 < t ≤ H`, for
+any `n`. The corpus goes from 1691 to 1692 entries, 1655 of them `full`. Not proved: random
+volatilities, several Brownian motions, the Markov property or the dynamics of the state variables,
+and the general solution of the differential equation as exponentials times polynomials and
+trigonometric functions.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

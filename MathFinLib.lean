@@ -397,6 +397,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Analysis.FiniteSpanning
+public import MathFinLib.Probability.Analysis.FiniteRank
+public import MathFinLib.Probability.Analysis.FiniteTranslates
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.SeparatingMoments
 public import MathFinLib.Probability.Analysis.PositiveL1
@@ -1667,6 +1669,9 @@ public import MathFinLib.Models.Rates.HJMDeterministicVol
 public import MathFinLib.Models.Rates.HJMDiscountExpectation
 public import MathFinLib.Models.Rates.HJMDiscountedBond
 public import MathFinLib.Models.Rates.HJMExpVol
+-- HJM models with volatility g(T - t), and the volatilities that leave a finite state
+public import MathFinLib.Models.Rates.HJMTenorVol
+public import MathFinLib.Models.Rates.HJMFiniteFactor
 -- Ho–Lee as an HJM model: expected discount, coupon bond and the short-rate seam
 public import MathFinLib.Models.Rates.HJMHoLee
 

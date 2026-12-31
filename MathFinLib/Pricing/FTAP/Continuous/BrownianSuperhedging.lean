@@ -26,8 +26,8 @@ of `B`, and `σ` is square-integrable for `dt ⊗ μ` and nonzero almost everywh
 probability may give the price a drift.
 
 The two classes of strategies are not matched with each other. An equivalent local martingale law
-with density at most two keeps the price a true martingale, so it agrees with `μ` on the
-information at `T`. This is enough for all equivalent local martingale laws
+with density at most two with respect to `μ` keeps the price a true martingale, so it agrees with
+`μ` on the information at `T`. This is enough for all equivalent local martingale laws
 (`IsPricingMeasure.existsUnique_localPricingLaw_of_bounded_changes`), and both capitals are the
 mean of the claim. The laws need not agree on events outside the information at `T`.
 

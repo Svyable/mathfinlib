@@ -28,11 +28,13 @@ public import MathFinLibExamples.Applications.CancellableSwap
 public import MathFinLibExamples.Applications.CashflowElections
 public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ClaimCountFromRatios
 public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.ClockLogDeflator
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
+public import MathFinLibExamples.Applications.ContinuousDCF
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
 public import MathFinLibExamples.Applications.CompensatedSmallJumps
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
@@ -109,6 +111,7 @@ public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.LeastFavourablePrice
 public import MathFinLibExamples.Applications.NoiseSpectrum
+public import MathFinLibExamples.Applications.ObizhaevaWangExecution
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LargestLoss
@@ -119,6 +122,7 @@ public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MarketSharpeBound
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.NestedExpectedShortfall
+public import MathFinLibExamples.Applications.NovikovDigital
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
@@ -298,6 +302,8 @@ Each application states what the library supplies and what it does not.
   it needs exactly the spread in cash.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ClaimCountFromRatios`: two ratios of claim-count probabilities leave one law in the
+  `(a, b, 0)` class, and Panjer's recursion gives the total loss.
 * `Applications.ClaimWithoutVariance`: a claim on a Black–Scholes stock whose payoff has a mean but no
   variance. A self-financing portfolio whose value is a martingale costs `√2` and delivers it.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
@@ -307,6 +313,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
   evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
   positive mean.
+* `Applications.ContinuousDCF`: with a common gains-pricing law and payout yield equal to
+  the tax shield rate, a 4% payout over five years gives a levered value of `1.2` times the
+  initial unlevered value.
 * `Applications.CommonShockBasketSwap` prices a two-name first-to-default CDS. The shared
   shock gives one-year par spread `exp 3 − 1`, against `exp 4 − 1` for independent names
   with the same individual default laws.
@@ -483,6 +492,9 @@ Each application states what the library supplies and what it does not.
   on two coins and the least risk capital after trading the first coin.
 * `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
   variance for the expected return the client names.
+* `Applications.NovikovDigital`: a negative Brownian observation switches on a drift. The
+  terminal Novikov tilt values an observed digital using the earlier density, and the same
+  density satisfies the conditional martingale identity between two interior dates.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
@@ -666,6 +678,8 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
+* `Applications.ObizhaevaWangExecution`: two endpoint blocks and a smaller middle order save
+  `5/36` against equal orders on a three-date grid with transient impact.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
 * `Applications.VolatilityMisspecification`: the price is `σ₁ W` and the hedge uses `σ₂ W`; the

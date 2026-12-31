@@ -728,8 +728,9 @@ independent unit exponential clock. Throughout, `κ, m > 0` and `ℓ ≥ 0`; joi
 also take `y₀, aᵢ ≥ 0` and `Zⁱ ≥ 0`, integrable on bounded intervals.
 
 Proved: the integrated factor is a sum over the jumps (`driftPath_jumpFactor`), and the factor
-satisfies its equation (`jumpFactor_eq_sub_driftPath_add`); the transform of the integrated factor
-in closed form (`integral_exp_neg_mul_driftPath_jumpFactor`); joint survival at a common date
+satisfies its equation (`jumpFactor_eq_sub_driftPath_add`); the transform
+`𝔼[e^{−a ∫₀ᵀ Y}]` in closed form for `a ≥ 0` and `y₀` of any sign
+(`integral_exp_neg_mul_driftPath_jumpFactor`); joint survival at a common date
 (`measure_forall_lt_commonJump`); joint survival given the market, each name to its own date
 (`condExp_forall_lt_commonJump`); and exactly one family of continuous nonnegative `Zⁱ` that gives
 the survival curves `Qᵢ` (`existsUnique_commonJump_survival_eq`), when each `Qᵢ` is positive and

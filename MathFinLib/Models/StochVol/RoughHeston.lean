@@ -100,7 +100,8 @@ theorem measurable_roughHestonKernel (H : ℝ) : Measurable (roughHestonKernel H
 exponent `2H`. -/
 theorem isVolterraKernel_roughVarianceKernel {H : ℝ} (hH : 0 < H) (hH₂ : H ≤ 1 / 2) :
     IsVolterraKernel (roughVarianceKernel H) (2 * H) := by
-  simpa only [roughVarianceKernel, show 2 * (H + 1 / 2) - 1 = 2 * H by ring] using
+  change IsVolterraKernel (fractionalKernel (H + 1 / 2)) (2 * H)
+  simpa only [show 2 * (H + 1 / 2) - 1 = 2 * H by ring] using
     isVolterraKernel_fractionalKernel (α := H + 1 / 2) (by linarith) (by linarith)
 
 /-- The normalized fractional kernel is locally square integrable for `H > 0`. -/

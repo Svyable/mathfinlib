@@ -274,9 +274,12 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
       exact (sub_mul _ _ _).symm
     have hm : AEStronglyMeasurable (fun z ↦ k z.1 * g z) (trimMeasureT (μ := μ) T ℱ) :=
       ((hk.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).mul hg).aestronglyMeasurable
+    have he₂ : (∫⁻ z, ‖k z.1 * g z‖ₑ ^ (2 : ℝ) ∂trimMeasureT (μ := μ) T ℱ) =
+        ∫⁻ z, ‖k z.1 * g z‖ₑ ^ (2 : ℕ) ∂trimMeasureT (μ := μ) T ℱ :=
+      lintegral_congr fun _ ↦ ENNReal.rpow_two _
     rw [Lp.edist_def, eLpNorm_congr_ae he,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm,
-      show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num]
+      show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num, he₂]
     refine ENNReal.rpow_le_rpow ((lintegral_sq_mul_loading_le hk hg hM).trans ?_) (by norm_num)
     have hE := lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self
     exact (mul_le_mul' le_rfl hE).trans_eq (by simp only [c, mul_assoc])

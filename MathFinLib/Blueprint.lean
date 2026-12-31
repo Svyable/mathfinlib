@@ -183,7 +183,6 @@ import MathFinLib.Choice.Portfolio.SingleIndexModel
 import MathFinLib.Choice.Portfolio.TwoFundSeparation
 import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
 import MathFinLib.Choice.Portfolio.ConvexQPKKT
-import MathFinLib.Choice.Portfolio.ContinuousMeanVariance
 import MathFinLib.Choice.Portfolio.MertonPortfolio
 import MathFinLib.Choice.Utility.VonNeumannMorgenstern
 import MathFinLib.Insurance.AnnuityValue
@@ -5904,18 +5903,6 @@ attribute [blueprint "thm:merton-adapted-strategies"
   \ref{def:self-financing-portfolio} is such a strategy
   (`exists_isWealth_of_isSelfFinancingPortfolio`). -/)]
   MathFinLib.MertonPortfolio.isGreatest_integral_utility
-
-attribute [blueprint "thm:mean-variance-continuous"
-  (title := "Continuous-time mean-variance selection (Zhou--Li)")
-  (uses := ["def:self-financing-portfolio", "def:gbm", "def:ito-differential",
-    "def:ito-integral-clm"])
-  (statement := /-- In the Black--Scholes market with $\theta=(m-r)/\sigma\neq0$, among the
-  self-financing strategies from $x$ whose amount in the stock is square integrable over
-  $\Omega\times(0,T]$ and whose terminal wealth has the mean $z$, the least variance of the terminal
-  wealth is $(z-xe^{rT})^2/(e^{\theta^2T}-1)$. Every real $z$ is allowed. The variance is attained by
-  holding the amount $-(\theta/\sigma)(X_t-ge^{-r(T-t)})$ in the stock, with
-  $g=(z-xe^{(r-\theta^2)T})/(1-e^{-\theta^2T})$ (`exists_feedback_strategy`). -/)]
-  MathFinLib.ContinuousMeanVariance.isLeast_variance
 
 -- ===== choice/trading: Strategic trading =====
 

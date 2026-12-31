@@ -25,8 +25,8 @@ rate `r` until the time `T`, and wants the expected terminal wealth `z` with the
 `min Var X_T = (z - x e^{rT})² / (e^{θ² T} - 1)`,
 
 and it is attained by holding the amount `-(θ / σ) (X_t - g e^{-r (T - t)})` in the stock, where
-`g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`: the position is `(m - r) / σ²` times the distance of
-the wealth from the discounted target `g`.
+`g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`: the position is `(m - r) / σ²` times the
+amount by which the wealth is below the discounted target `g e^{-r (T - t)}`.
 
 The strategies are the self-financing portfolios of shares and units of the bank account whose
 amount in the stock is square integrable over `Ω × (0, T]`. The wealth may become negative. The
@@ -38,8 +38,8 @@ Cauchy-Schwarz inequality with `Var Z_T = e^{θ² T} - 1` gives the bound. For t
 the distance `X_t - g e^{-r (T - t)}` is a geometric Brownian motion with drift `r - θ²` and
 volatility `-θ`, which gives its mean and its variance.
 
-The target mean `z` is any real number. Zhou and Li ask for `z ≥ x e^{rT}`, the efficient part; the
-formula for the least variance does not need it.
+The target mean `z` is any real number. Chiu and Zhou ask for `z ≥ x e^{rT}`, the efficient part;
+the formula for the least variance does not need it.
 
 ## Main definitions
 
@@ -123,11 +123,6 @@ private theorem isStronglyPredictable_gbm (hB : IsFilteredPreBrownian B ℱ μ)
   refine isStronglyPredictable_comp (f := fun s x ↦ gbmValue S₀ m σ s x) ?_ hB.stronglyAdapted hBc
   unfold gbmValue
   fun_prop
-
-private theorem isStronglyPredictable_exp (r : ℝ) :
-    IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ Real.exp (r * t) :=
-  StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
-    fun _ _ ↦ (by fun_prop : Continuous fun s : ℝ≥0 ↦ Real.exp (r * s)).continuousWithinAt
 
 /-- The mean, the second moment and the variance of geometric Brownian motion. -/
 private theorem moments_gbm (hB : IsFilteredPreBrownian B ℱ μ) (S₀ m σ : ℝ) (t : ℝ≥0) :
@@ -241,7 +236,8 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
   -- the noise `φ = e^{-rs} σ a` of the discounted wealth
   let φ (s : ℝ≥0) (ω : Ω) : ℝ := Real.exp (-r * s) * (σ * a s ω)
   have hφ : IsStronglyPredictable ℱ φ :=
-    (isStronglyPredictable_exp (-r)).mul (ha.const_mul σ)
+    (isStronglyPredictable_comp (f := fun (s : ℝ≥0) _ ↦ Real.exp (-r * s)) (by fun_prop)
+      hB.stronglyAdapted hBc).mul (ha.const_mul σ)
   have haν : MemLp (Function.uncurry a) 2 ν :=
     memLp_prod_of_energy_lt_top (ha.mono ℱ.predictable_le_prod) ha2
   have hφν : MemLp (Function.uncurry φ) 2 ν := by
@@ -414,9 +410,8 @@ private theorem isSelfFinancingPortfolio_iff_wealth (hB : IsFilteredPreBrownian 
   rfl
 
 /-- **The price of a terminal wealth.** Let the Brownian motion have continuous paths and `σ ≠ 0`.
-With `θ = (m - r) / σ` the terminal wealth `X_T` of a
-square-integrable self-financing strategy from `x` is square integrable, and
-`E[exp(-θ B_T - θ² T / 2) X_T] = x e^{rT}`. -/
+With `θ = (m - r) / σ` the terminal wealth `X_T` of a square-integrable self-financing strategy
+from `x` is square integrable, and `E[exp(-θ B_T - θ² T / 2) X_T] = x e^{rT}`. -/
 theorem IsSquareIntegrableStrategy.integral_density_mul_wealth
     {hB : IsFilteredPreBrownian B ℱ μ} (h : IsSquareIntegrableStrategy hB S₀ m r σ T x Δ ψ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) :
@@ -429,8 +424,8 @@ theorem IsSquareIntegrableStrategy.integral_density_mul_wealth
     h.lintegral_sq_lt_top
 
 /-- **The lower bound for the variance.** Let the Brownian motion have continuous paths and
-`σ ≠ 0`. With `θ = (m - r) / σ`, the terminal wealth `X_T` of
-every square-integrable self-financing strategy from `x` satisfies
+`σ ≠ 0`. With `θ = (m - r) / σ`, the terminal wealth `X_T` of every square-integrable
+self-financing strategy from `x` satisfies
 `(E X_T - x e^{rT})² ≤ (e^{θ² T} - 1) Var X_T`. -/
 theorem IsSquareIntegrableStrategy.sq_sub_le_mul_variance
     {hB : IsFilteredPreBrownian B ℱ μ} (h : IsSquareIntegrableStrategy hB S₀ m r σ T x Δ ψ)
@@ -443,20 +438,6 @@ theorem IsSquareIntegrableStrategy.sq_sub_le_mul_variance
   rw [covariance_eq_sub hZ hX, hZv, hZ1] at hcs
   simp only [Pi.mul_apply, hZX, mul_zero, zero_mul, Real.exp_zero, one_pow, one_mul, neg_sq] at hcs
   rwa [sub_sq_comm] at hcs
-
-private theorem feedback_target_mul {E R : ℝ} (hE : E ≠ 0) (hE1 : E - 1 ≠ 0) :
-    (z - x * (R / E)) / ((E - 1) / E) * (E - 1) = z * E - x * R := by
-  field_simp
-
-private theorem feedback_variance {E R g : ℝ} (hE : E ≠ 0) (hR : R ≠ 0) (hE1 : E - 1 ≠ 0)
-    (h : g * (E - 1) = z * E - x * R) :
-    ((x * R - g) / R) ^ 2 * (R ^ 2 / E ^ 2) * (E - 1) = (z - x * R) ^ 2 / (E - 1) := by
-  have h1 : x * R - g = E * (x * R - z) / (E - 1) := by
-    rw [eq_div_iff hE1]
-    linear_combination -h
-  rw [h1]
-  field_simp
-  ring
 
 /-- **The feedback strategy of Zhou and Li.** Let `θ = (m - r) / σ ≠ 0` and
 `g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`, with `S₀ ≠ 0`, `σ ≠ 0` and `T > 0`, and let the
@@ -511,7 +492,8 @@ theorem exists_feedback_strategy (hB : IsFilteredPreBrownian B ℱ μ)
     · fin_cases i
       · exact (hYp.const_mul _).mul hSp.inv₀
       · exact stronglyMeasurable_const.add
-          ((hYp.const_mul _).mul (isStronglyPredictable_exp (-r)))
+          ((hYp.const_mul _).mul (isStronglyPredictable_comp
+            (f := fun (s : ℝ≥0) _ ↦ Real.exp (-r * s)) (by fun_prop) hB.stronglyAdapted hBc))
     · refine (hYd.add (hNd.const_mul (fun _ ↦ hBc) c) fun _ ↦ hBc).congr
         (ae_of_all _ fun ω t _ ↦ (hW t ω).symm) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
         fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
@@ -551,15 +533,20 @@ theorem exists_feedback_strategy (hB : IsFilteredPreBrownian B ℱ μ)
     rw [hWT, integral_add (hY2.integrable one_le_two) (integrable_const g), hYm]
     simp only [integral_const, probReal_univ, one_smul]
     linear_combination h2 - g * h3
-  · have h1 : g * (Real.exp (θ ^ 2 * T) - 1)
-        = z * Real.exp (θ ^ 2 * T) - x * Real.exp (r * T) := by
-      have h2 : 1 - Real.exp (-θ ^ 2 * T) = (Real.exp (θ ^ 2 * T) - 1) / Real.exp (θ ^ 2 * T) := by
-        rw [sub_div, div_self (Real.exp_pos _).ne', neg_mul, Real.exp_neg, one_div]
-      have h3 : Real.exp ((r - θ ^ 2) * T) = Real.exp (r * T) / Real.exp (θ ^ 2 * T) := by
-        rw [sub_mul, Real.exp_sub]
-      simp only [g]
-      rw [h2, h3]
-      exact feedback_target_mul (Real.exp_pos _).ne' hE.ne'
+  · have key {E R u : ℝ} (hE : E ≠ 0) (hR : R ≠ 0) (hE1 : E - 1 ≠ 0)
+        (hu : u = (z - x * (R / E)) / ((E - 1) / E)) :
+        ((x * R - u) / R) ^ 2 * (R ^ 2 / E ^ 2) * (E - 1) = (z - x * R) ^ 2 / (E - 1) := by
+      have h : x * R - u = E * (x * R - z) / (E - 1) := by
+        rw [hu]
+        field_simp
+        ring
+      rw [h]
+      field_simp
+      ring
+    have h2 : 1 - Real.exp (-θ ^ 2 * T) = (Real.exp (θ ^ 2 * T) - 1) / Real.exp (θ ^ 2 * T) := by
+      rw [sub_div, div_self (Real.exp_pos _).ne', neg_mul, Real.exp_neg, one_div]
+    have h3 : Real.exp ((r - θ ^ 2) * T) = Real.exp (r * T) / Real.exp (θ ^ 2 * T) := by
+      rw [sub_mul, Real.exp_sub]
     have h4 : Real.exp (2 * (r - θ ^ 2) * T)
         = Real.exp (r * T) ^ 2 / Real.exp (θ ^ 2 * T) ^ 2 := by
       rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_sub]
@@ -571,7 +558,7 @@ theorem exists_feedback_strategy (hB : IsFilteredPreBrownian B ℱ μ)
       rw [neg_mul, Real.exp_neg]
       field_simp
     rw [hWT, variance_add_const hY2.aestronglyMeasurable, hYv, h4, h5, neg_sq]
-    exact feedback_variance (Real.exp_pos _).ne' (Real.exp_pos _).ne' hE.ne' h1
+    exact key (Real.exp_pos _).ne' (Real.exp_pos _).ne' hE.ne' (by rw [← h2, ← h3])
 
 /-- **Continuous-time mean-variance selection** (Zhou and Li). Let the stock have the price
 `S₀ exp((m - σ²/2) t + σ B_t)` for a Brownian motion `B` with continuous paths, `S₀ ≠ 0`, `σ ≠ 0`,

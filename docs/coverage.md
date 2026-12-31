@@ -719,10 +719,11 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### Mean-variance selection in continuous time (2026-12-31)
 
 One `full` entry, `mf-continuous-mean-variance`, in
-`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It delivers the blueprint node
-`thm:mean-variance-continuous`. The corpus goes from 1691 to 1692 results.
+`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It proves the statement of the
+frontier node `thm:mean-variance-continuous`, whose `core` list now names it. The corpus goes from
+1691 to 1692 results.
 
-In the Black-Scholes market with `θ = (m - r) / σ ≠ 0`, among the self-financing strategies from `x`
+In the Black-Scholes market with `θ = (m - r) / σ ≠ 0` and a horizon `T > 0`, among the self-financing strategies from `x`
 whose amount in the stock is square integrable and whose terminal wealth has the mean `z`, the
 least variance is `(z - x e^{rT})² / (e^{θ² T} - 1)` (`isLeast_variance`). The feedback strategy of
 Zhou and Li attains it (`exists_feedback_strategy`). The density `exp(-θ B_T - θ² T / 2)` prices the

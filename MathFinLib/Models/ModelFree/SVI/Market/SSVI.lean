@@ -24,8 +24,8 @@ where `φ = φ(θ)` is the surface's skew-scale function evaluated at the slice.
 
 So every result proved for raw SVI slices applies to an SSVI slice by instantiation; the tail
 condition is one example (`tendsto_bsSmile_ssviParams_zero_iff`). This file is the slice-wise
-statement: the surface (the dependence of `φ` on `θ`) and its calendar-spread conditions are not
-formalised.
+statement: the surface, with `φ` a function of `θ`, and its calendar-spread conditions are in
+`SVI/Market/SSVICalendar.lean`.
 
 ## Main definitions
 

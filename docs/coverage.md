@@ -6987,8 +6987,9 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `t ↦ w(k, t)` rises at every `k`, and likewise for a raw-SVI family. Both are stated on
   maturities `t > 0` (`MonotoneOn … (Ioi 0)`), with total variance positive there and nothing
   assumed at `t ≤ 0`, so the flat `w = σ²t` is covered. Not proved: the local-variance
-  characterisation, and the SSVI surface with its calendar-spread conditions (a single SSVI slice
-  is `mf-ssvi-tail-condition`). The slice-crossing quartic is `mf-svi-crossing-quartic`.
+  characterisation. The SSVI surface with its calendar-spread conditions is
+  `mf-ssvi-calendar-free-iff` (a single SSVI slice is `mf-ssvi-tail-condition`), and the
+  slice-crossing quartic is `mf-svi-crossing-quartic`.
 - **SA-CCR** (`mf-saccr-ead-mono`, `mf-saccr-effnotional-diversification-bound`,
   `Risk/SACCRExposure.lean`). `EAD = α·(RC + PFE)` is nondecreasing in `RC` and in `PFE`
   for `α ≥ 0`, with `RC` and `PFE` free real numbers. `effNotionalIR D₁ D₂ D₃ =
@@ -10731,6 +10732,29 @@ empirically there; uniqueness and existence here make the value it hunts well de
 whitepaper's fixed per-trade fee (it prints no fee formula), and the marginal-price formula
 of the invariant surface, which needs the implicit differentiation of the level set and is
 left as future work.
+
+### Calendar-spread arbitrage on the SSVI surface (2026-12-31)
+
+One `full` entry, `mf-ssvi-calendar-free-iff`, in
+[SSVICalendar](../MathFinLib/Models/ModelFree/SVI/Market/SSVICalendar.lean): Gatheral and Jacquier's
+Theorem 4.1, both directions. The corpus goes from 1686 to 1687 results, 1648 to 1649 `full`.
+
+For `φ` positive and differentiable on `(0, ∞)` and at-the-money total variance `θ` mapping
+maturities `(0, ∞)` onto `(0, ∞)`, total variance `w(k, θ_t)` is non-decreasing in maturity at every
+`k` iff `θ` is non-decreasing and `0 ≤ ∂_θ(θφ) ≤ (1/ρ²)(1 + √(1 − ρ²))φ` on `θ > 0`, with no upper
+bound at `ρ = 0` (`ssvi_calendar_free_iff`, `|ρ| ≤ 1`). For `|ρ| < 1` the same conditions are
+equivalent to the paper's Definition 2.2, `∂_t w ≥ 0` (`ssvi_calendar_free_iff_deriv`), and to calls
+rising with maturity at every strike (`bsSmile_ssvi_calendar_free_iff`), and a market whose calls are
+priced off the surface satisfies them (`ssvi_calendar_of_isPricingMeasure`). The derivative in `θ`
+factorises (`hasDerivAt_ssviVariance_atm`), which replaces the paper's two auxiliary functions.
+
+Not proved: the case of a bounded `θ`, where the paper restricts the conditions to the values `θ`
+takes; the price and derivative forms at `|ρ| = 1`, where a slice has a kink and vanishes on a
+half-line; butterfly conditions for the surface (the paper's Theorem 4.2); and a market realising an
+SSVI surface.
+
+Worked example: [PowerLawSkewSurface](../MathFinLibExamples/Applications/PowerLawSkewSurface.lean),
+the exponents `γ` of `φ(θ) = ηθ^(−γ)` for which `θ_t = vt` gives a calendar-free surface.
 
 ## History
 

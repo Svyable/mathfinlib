@@ -15,10 +15,11 @@ public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independ
 /-!
 # Fractional Brownian motion
 
-A fractional Brownian motion with Hurst parameter `H` is a centred Gaussian process with continuous
-paths and covariance `(s²ᴴ + t²ᴴ − |t − s|²ᴴ) / 2`. Its increments have variance `|t − s|²ᴴ`. Two
-adjacent increments of the same length have correlation `2²ᴴ⁻¹ − 1`: they tend to have the same sign
-for `H > 1/2` and opposite signs for `H < 1/2`. For `H = 1/2` the process is Brownian motion.
+A fractional Brownian motion with Hurst parameter `0 < H < 1` is a centred Gaussian process with
+continuous paths and covariance `(s²ᴴ + t²ᴴ − |t − s|²ᴴ) / 2`. Its increments have variance
+`|t − s|²ᴴ`. Two adjacent increments of the same length have correlation `2²ᴴ⁻¹ − 1`: they tend to
+have the same sign for `H > 1/2` and opposite signs for `H < 1/2`. For `H = 1/2` the process is
+Brownian motion.
 
 **Existence.** For `0 < H < 1` the covariance is positive semidefinite, because
 `|x|²ᴴ ∫₀^∞ (1 − cos u) u⁻¹⁻²ᴴ du = ∫₀^∞ (1 − cos (x u)) u⁻¹⁻²ᴴ du`, and
@@ -28,8 +29,8 @@ extension theorem gives the Gaussian process, and his continuity criterion the c
 **Squared increments.** Over `n ≥ 1` equal steps of `[0, T]` the mean of the sum of the squared
 increments is `T²ᴴ n¹⁻²ᴴ`, for `H > 0`. It tends to `0` for `H > 1/2`, it is `T` for `H = 1/2`, and
 for `0 < H < 1/2` and `T > 0` it tends to `∞`. These are statements about means. What they suggest,
-that the process is no semimartingale for `H ≠ 1/2`, is proved by another argument in
-`MathFinLib.Probability.Martingales.Semimartingale.FractionalBrownianMotion`.
+that the process is no semimartingale for `0 < H < 1` and `H ≠ 1/2`, is proved by another argument
+in `MathFinLib.Probability.Martingales.Semimartingale.FractionalBrownianMotion`.
 
 ## Main definitions
 
@@ -301,7 +302,8 @@ lemma integrableOn_one_sub_cos_mul_rpow (hH : 0 < H) (hH' : H < 1) (x : ℝ) :
     exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hu0 _)
 
 /-- For `H > 0`, by the substitution `v = |x| u`, the integral of `(1 − cos (x u)) u⁻¹⁻²ᴴ` over
-`(0, ∞)` is `|x|²ᴴ` times its value at `x = 1`. -/
+`(0, ∞)` is `|x|²ᴴ` times its value at `x = 1`. The integrals are finite for `H < 1`. For `H ≥ 1`
+and `x ≠ 0` they diverge, and both sides are the junk value `0`. -/
 lemma integral_one_sub_cos_mul_rpow (hH : 0 < H) (x : ℝ) :
     ∫ u in Ioi (0 : ℝ), (1 - Real.cos (x * u)) * u ^ (-(1 + 2 * H))
       = |x| ^ (2 * H) * ∫ u in Ioi (0 : ℝ), (1 - Real.cos u) * u ^ (-(1 + 2 * H)) := by

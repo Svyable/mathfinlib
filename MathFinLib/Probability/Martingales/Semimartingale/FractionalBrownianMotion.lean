@@ -11,7 +11,7 @@ import MathFinLib.Probability.Laws.Estimation
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
-# Fractional Brownian motion is a semimartingale only for `H = 1/2`
+# Fractional Brownian motion with `0 < H < 1` is a semimartingale only for `H = 1/2`
 
 Let `B` be a fractional Brownian motion with Hurst parameter `0 < H < 1`, `H ≠ 1/2`. Then `B` is no
 semimartingale, for any filtration. The proof gives a trading rule. Adjacent increments over steps
@@ -27,7 +27,8 @@ as those of a semimartingale are (the easy half of the theorem of Bichteler and 
 The argument covers `H < 1/2` and `H > 1/2` together. It uses no covariance except that of adjacent
 increments, and does not use the quadratic variation.
 
-For `H = 1/2` the process is Brownian motion, a martingale for its own filtration.
+For `H = 1/2` the process is Brownian motion, a martingale for its own filtration. For `H = 1` the
+definition allows `t Z` with `Z` standard normal, which is a semimartingale, so `H < 1` is needed.
 
 ## Main results
 
@@ -37,9 +38,10 @@ For `H = 1/2` the process is Brownian motion, a martingale for its own filtratio
   every level with a probability bounded below.
 * `IsFractionalBrownianMotion.not_isBoundedInProbability_of_simpleInt_eq`: the same for a process
   with the elementary integrals of `B`, in the form `¬ IsBoundedInProbability`.
-* `IsFractionalBrownianMotion.not_isSemimartingale`: no semimartingale for `H ≠ 1/2`.
-* `IsFractionalBrownianMotion.exists_isSemimartingale_iff`: with measurable values and every path
-  continuous, a semimartingale for some filtration if and only if `H = 1/2`.
+* `IsFractionalBrownianMotion.not_isSemimartingale`: no semimartingale for `0 < H < 1`,
+  `H ≠ 1/2`.
+* `IsFractionalBrownianMotion.exists_isSemimartingale_iff`: with `0 < H < 1`, measurable values and
+  every path continuous, a semimartingale for some filtration if and only if `H = 1/2`.
 
 ## References
 
@@ -349,8 +351,8 @@ theorem not_isSemimartingale (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H
   hB.not_isBoundedInProbability_of_simpleInt_eq hH hH' hne h.isIntegrator.adapted one_pos
     (fun _ _ ↦ rfl) h.isIntegrator.isBoundedInProbability
 
-/-- **Fractional Brownian motion is a semimartingale only for `H = 1/2`.** Let `0 < H < 1`, and let
-the values of `B` be measurable and every path continuous. Then `B` is a semimartingale for some
+/-- **Fractional Brownian motion with `0 < H < 1` is a semimartingale only for `H = 1/2`.** Let the
+values of `B` be measurable and every path continuous. Then `B` is a semimartingale for some
 filtration if and only if `H = 1/2`. -/
 theorem exists_isSemimartingale_iff (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H)
     (hH' : H < 1) (hm : ∀ t, Measurable (B t)) (hc : ∀ ω, Continuous (B · ω)) :

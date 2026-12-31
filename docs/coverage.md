@@ -33,7 +33,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   market in units of the numéraire are continuous and one of them is such a process, the market has
   a free lunch with vanishing risk
   (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`), and there is such a market
-  for each `H` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the squared
+  for each `0 < H < 1` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the squared
   increments over `n ≥ 1` equal steps is `T^(2H) n^(1 - 2H)`.
 - Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
   price `exp(B)`, and any statement with trading costs.

@@ -4579,7 +4579,7 @@
     },
     {
       "id": "mf-fbm-not-semimartingale",
-      "name": "Fractional Brownian motion with H ≠ 1/2 is no semimartingale, and as a price it gives a free lunch",
+      "name": "Fractional Brownian motion with 0 < H < 1, H ≠ 1/2, is no semimartingale, and as a price it gives a free lunch",
       "description": "A fractional Brownian motion with Hurst parameter H is a centred Gaussian process with almost surely continuous paths and covariance (s^(2H) + t^(2H) - |t - s|^(2H)) / 2. (i) For H > 0 the mean of the sum of its squared increments over n ≥ 1 equal steps of [0, T] is T^(2H) n^(1 - 2H). (ii) For 0 < H < 1 and H ≠ 1/2 it is not a semimartingale, for any filtration. (iii) A market whose prices in units of the numéraire are continuous on [0, T], T > 0, one of them a fractional Brownian motion with 0 < H < 1 and H ≠ 1/2, has a free lunch with vanishing risk on [0, T]. (iv) For each 0 < H < 1 there is a market whose one price is a fractional Brownian motion with every path continuous.",
       "domain": "stochastic_calculus",
       "code": {

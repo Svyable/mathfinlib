@@ -116,11 +116,7 @@ theorem Martingale.integral_stoppedValue_eq
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
   have h2 := (hM.neg.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
-  have e (u : ℕ → Ω → ℝ) :
-      stoppedValue u (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ u (τ ω) ω := rfl
-  rw [e M] at h1
-  rw [e (-M)] at h2
-  simp only [stoppedValue_const, Pi.neg_apply, integral_neg] at h1 h2
+  simp [stoppedValue, integral_neg] at h1 h2
   linarith
 
 /-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`. -/

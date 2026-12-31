@@ -15,13 +15,14 @@ public import MathFinLib.Probability.Filtering.KalmanFilter
 # Vasicek yields quoted with errors as a linear Gaussian state-space model
 
 A short-rate model is estimated from yields. The short rate `r` itself is not observed. At the times
-`Δ, 2Δ, …` the yields of a few maturities `τ i` are, each with an error. In the Vasicek model
+`Δ, 2Δ, …` the yields of a few maturities `τ i` are quoted, each with an error. In the Vasicek model
 `dr = κ(θ - r) dt + σ dB` this is a linear Gaussian state-space model:
 
 * the rate at equal steps is an autoregression,
   `r_{(k+1)Δ} = θ(1 - e^{-κΔ}) + e^{-κΔ} r_{kΔ} + w_k`, with independent
   `w_k ~ N(0, σ²(1 - e^{-2κΔ})/(2κ))`;
-* the yield of maturity `τ` is affine in the rate, `-log A(τ)/τ + r (1 - e^{-κτ})/(κτ)`.
+* the yield of maturity `τ` is affine in the rate, `-log A(τ)/τ + r (1 - e^{-κτ})/(κτ)`. The loading
+  is the Nelson–Siegel slope factor `nssSlope (κτ)`.
 
 So the results of `MathFinLib.StateSpaceModel` apply. The Kalman filter gives the law of the short
 rate given the quotes, and the likelihood of the parameters is the product of the normal one-step
@@ -41,6 +42,7 @@ the quotes. The parameters `κ` and `σ` are the same under both. The starting r
 * `neg_log_vasicekBondPrice_div`: the yield is affine in the short rate.
 * `gaussRatePath_succ_mul`: the rate at equal steps is an autoregression on every path.
 * `hasLaw_vasicekStepNoise`: the law of the noise of a step.
+* `isAdmissible_vasicekYieldModel`: its covariances are admissible.
 * `isSolution_vasicekYieldModel`: the rate and the quotes follow the state-space model.
 
 ## References

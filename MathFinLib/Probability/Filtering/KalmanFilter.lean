@@ -35,9 +35,12 @@ recursion still gives the best linear estimate, which is a different theorem and
 
 * `StateSpaceModel`: the parameters, and `StateSpaceModel.IsAdmissible`, the conditions on the
   covariances.
-* `StateSpaceModel.filterMean`, `StateSpaceModel.filterCov`: the recursion.
+* `StateSpaceModel.filterMean`, `StateSpaceModel.filterCov`: the recursion, through
+  `StateSpaceModel.predictMean`, `StateSpaceModel.predictCov` and `StateSpaceModel.gain`.
 * `StateSpaceModel.observationMean`, `StateSpaceModel.innovationCov`: the mean and the covariance of
   the next observation.
+* `StateSpaceModel.filterKernel`, `StateSpaceModel.observationKernel`: the normal laws with these
+  means and covariances, as kernels from the past observations.
 * `StateSpaceModel.IsSolution`: random variables that follow the model.
 * `StateSpaceModel.logLikelihood`: the sum of the one-step log densities.
 * `historySnoc`: a history with one more observation, as a measurable equivalence.

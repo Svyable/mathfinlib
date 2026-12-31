@@ -6804,9 +6804,8 @@ One `full` entry in `benchmarks/black_scholes.json`. Corpus 779 → 780.
   J. D. Faires, *Numerical Analysis*, 9th ed. (2011), Theorem 3.11. The strict-diagonal-
   dominance step formalized here is the same nonsingularity argument that theorem's proof
   uses, run on the normalized system rather than on B&F's own unnormalized one. SCOPE:
-  does not construct a single global function glued across all
-  pieces and does not prove global `C²` matching of one-sided derivatives at interior
-  knots (left to future work).
+  this entry does not construct a single global function glued across all pieces or prove
+  global `C²` matching at the knots (since proved: `mf-cubic-spline-global-glue`, 2026-12-31).
 
 ### Removable singularities in two stochastic-vol smile models (2026-11-01)
 
@@ -11258,6 +11257,20 @@ over the possible drift increments. Dividing its expectation by the step gives a
 quantity tending to zero. `libor_global_covariance` derives the conditional covariance
 rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
 it with the bond-implied forward pair and building a full tenor discount process remain open in #65.
+
+### The natural cubic spline as one C² function (2026-12-31)
+
+One `full` entry in `benchmarks/volatility_smile.json`. Corpus 1691 → 1692.
+
+- **`mf-cubic-spline-global-glue`** (`MathFinLib.CubicSpline.exists_contDiff_gluedSpline`,
+  `MathFinLib/Models/ModelFree/CubicSplineSmile.lean`): for at least three knots there are natural
+  moments for which one function on the line, `gluedSpline`, is `C²`, passes through every knot and
+  is the moment-form cubic on each interval; those moments are unique on `0, …, n`.
+  `momentMatrix_mulVec_eq_iff_contDiff` states that, with natural ends, the moment system holds
+  exactly when `gluedSpline` is `C²`. The continuation by tangent lines beyond the end nodes is a
+  convention of the definition.
+- Not proved: that every `C²` piecewise-cubic interpolant with natural ends is a `gluedSpline`, and
+  any no-arbitrage property of a spline through a smile.
 
 ### Portfolios that need no model (2026-12-28)
 

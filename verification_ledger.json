@@ -7367,7 +7367,7 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mf-cubic-spline-moments-unique": {
+    "mf-cubic-spline-global-glue": {
       "audit": {
         "anonymous": 0,
         "axioms": [
@@ -7378,21 +7378,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "volatility_smile.json",
-      "build_hash": "ab88c7738527ea227b5e86f71d8467b6f643aebb350251325b5586a93979e9a2",
+      "build_hash": "42593c2271320132b727e3c3693e5de53c6363dd57dd90f2616a3447dc03bd0a",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "662721eda1b070ceeea8d6911e02a3c293781cacdf3c52d4983269bc9780441f",
-      "date": "2026-12-29",
-      "dependencies": "7dfb7756ceb6a2cb897385ce642c7716f350d4b39fadc6924748da63e2b20a7c",
-      "elapsed_s": 1.967969982999989,
-      "id": "mf-cubic-spline-moments-unique",
-      "input_hash": "63755446f65e4ecdb3c12bd51e52483df0df5c665d4737b5fafc677eb5c062f4",
+      "compiled_hash": "8477b0cb8c61b0e78db1532f7ecd17d537588b1dc68ffea3ee29b0d942402307",
+      "date": "2026-12-31",
+      "dependencies": "8a219893a391ee9a29aef23b56e67dcc9b60d3c7eefdb141faf3790078da4f65",
+      "elapsed_s": 2.519699220000007,
+      "id": "mf-cubic-spline-global-glue",
+      "input_hash": "f444b72dd7b4f074274ba28dc70355383b56a16ebb7e08c302f90c5b075b56e6",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "48599d9c483e5b427326677056da019ca1d7df210aa27e138b5fc2b82d09382a",
+      "receipt_hash": "743939d6bcfe38353291b43a999393513731f30af7f5ce7cad54a02be1aa3404",
       "schema": 2,
-      "snippet": "03766048ade2675f9f0c88e717a40d2c204b1f641c383018f843c5d4dc5d3d00",
+      "snippet": "fcb5d649e94442cf702afa4a4a3b630beae9937a7b22250537f08c82188614f6",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verified_at_commit": "e55b90a7d4b12b71742bd519aef04d1b539e6743",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-cum-dividend-price": {
@@ -14488,34 +14488,6 @@
       "receipt_hash": "994f1e23fcba8d23762db5d6068b64f1fc79894d11aa22e5ab92d95aa7b64a2c",
       "schema": 2,
       "snippet": "8b0b6106976acf5c300c3d743f0e4e73c171635265923313e1e99f27cc672379",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "mf-natural-cubic-spline-exists-unique": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "volatility_smile.json",
-      "build_hash": "4468e1b69032a1af908f7639cb435c593ade8ffc2af4742f2df11e8773c4860d",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "662721eda1b070ceeea8d6911e02a3c293781cacdf3c52d4983269bc9780441f",
-      "date": "2026-12-29",
-      "dependencies": "7dfb7756ceb6a2cb897385ce642c7716f350d4b39fadc6924748da63e2b20a7c",
-      "elapsed_s": 2.320788145999984,
-      "id": "mf-natural-cubic-spline-exists-unique",
-      "input_hash": "762bc4470f9248854be88338d434e3705c09244d2557bdfcce36c2d4d46c3ac2",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "c9cd2e08b632c919d558ffdcc48e03922cd98941ea39540eb189021c689f2721",
-      "schema": 2,
-      "snippet": "adb7e968d21c2ca130f619f9008dcf827ae8106df3ce38e08e1ac6ea8d70b3df",
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",

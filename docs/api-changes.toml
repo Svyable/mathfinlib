@@ -226,3 +226,15 @@ name = "MathFinLib.incrementFiltration.congr_simp"
 before = ["MathFinLib.Insurance.Lundberg", "theorem", "1684689707183290901", "umbrella"]
 after = ["MathFinLib.Models.StochVol.GJRGarch", "theorem", "1684689707183290901", "umbrella"]
 reason = "Lean generates this congruence lemma in a module that simplifies with the filtration, now that the definition has a module of its own. The statement is unchanged, and `import MathFinLib` exposes it."
+
+[[declaration]]
+name = "MathFinLib.CubicSpline.hasDerivAt_interpSpline"
+before = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "10493369325693581160", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "8828343044659046569", "umbrella"]
+reason = "The statement is unchanged. The module's new imports lead instance search to another proof of the hidden `ContinuousSMul ℝ ℝ` argument of `HasDerivAt`. Callers need no change."
+
+[[declaration]]
+name = "MathFinLib.CubicSpline.hasDerivAt_deriv_interpSpline"
+before = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "999538724544842521", "umbrella"]
+after = ["MathFinLib.Models.ModelFree.CubicSplineSmile", "axiom", "10683192126337141175", "umbrella"]
+reason = "The statement is unchanged. The module's new imports lead instance search to another proof of the hidden `ContinuousSMul ℝ ℝ` argument of `HasDerivAt`. Callers need no change."

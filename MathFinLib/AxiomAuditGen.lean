@@ -2573,6 +2573,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Funding.unitStream_eq_cdsAnnuity
 
+/-- info: 'MathFinLib.GJRGarch.condVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GJRGarch.condVariance
+
 /-- info: 'MathFinLib.GJRGarch.discountedPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.discountedPrice
@@ -2585,9 +2589,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.iIndepFun_pricingMeasure
 
-/-- info: 'MathFinLib.GJRGarch.integral_variance_succ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.GJRGarch.integral_condVariance_succ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.integral_variance_succ
+#print axioms MathFinLib.GJRGarch.integral_condVariance_succ
 
 /-- info: 'MathFinLib.GJRGarch.isEquivProbMeasure_pricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2609,17 +2613,13 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.stronglyMeasurable_discountedPrice
 
-/-- info: 'MathFinLib.GJRGarch.tendsto_integral_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.GJRGarch.tendsto_integral_condVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.tendsto_integral_variance
+#print axioms MathFinLib.GJRGarch.tendsto_integral_condVariance
 
-/-- info: 'MathFinLib.GJRGarch.tendsto_integral_variance_physical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.GJRGarch.tendsto_integral_condVariance_physical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.tendsto_integral_variance_physical
-
-/-- info: 'MathFinLib.GJRGarch.variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.variance
+#print axioms MathFinLib.GJRGarch.tendsto_integral_condVariance_physical
 
 /-- info: 'MathFinLib.GammaPoissonMixturePgf.mgf_id_gammaMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

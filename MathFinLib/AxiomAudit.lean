@@ -12156,9 +12156,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.integral_varianceFactor
 
-/-- info: 'MathFinLib.GJRGarch.tendsto_integral_variance' depends on axioms:
+/-- info: 'MathFinLib.GJRGarch.tendsto_integral_condVariance' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.tendsto_integral_variance
+#print axioms MathFinLib.GJRGarch.tendsto_integral_condVariance
 
 end MathFinLib.AxiomAudit

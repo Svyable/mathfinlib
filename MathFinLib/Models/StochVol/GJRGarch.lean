@@ -15,8 +15,8 @@ public import MathFinLib.Probability.Jumps.EsscherIncrements
 /-!
 # The GJR-GARCH model and its locally risk-neutral measure
 
-In the GARCH model of Glosten, Jagannathan and Runkle (GJR-GARCH) a negative return raises the next
-variance more than a positive one of the same size. Under the physical measure `P` the shocks
+In the GARCH model of Glosten, Jagannathan and Runkle (GJR-GARCH) a negative shock can raise the
+next variance more than a positive one of the same size. Under the physical measure `P` the shocks
 `ε₁, ε₂, …` are independent standard normal variables and, for `t = 0, 1, …`,
 
   `ln (S_{t+1} / S_t) = r + λ √h_{t+1} − h_{t+1} / 2 + √h_{t+1} ε_{t+1}`,
@@ -39,8 +39,8 @@ Under `Q` the mean variance follows `𝔼[h_{t+1}] = β₀ + φ 𝔼[h_t]` with
 distribution function and density. When `φ < 1` it converges to `β₀ / (1 − φ)`. Under `P` the factor
 is the value of `φ` at `λ = 0`, which is `β₁ + β₂ + β₃ / 2`.
 
-**Indexing.** Sequences start at `0`. The shock `ε t` is the source's `ε_{t+1}`, `variance e t` is
-its `h_{t+1}`, and `price` keeps its index. The information at date `t` is that of the first `t`
+**Indexing.** Sequences start at `0`. The shock `ε t` is the source's `ε_{t+1}`, `condVariance e t`
+is its `h_{t+1}`, and `price` keeps its index. The information at date `t` is that of the first `t`
 shocks, so the variance of the next return is known.
 
 `Q` is `P` tilted by `exp (−λ (ε₁ + ⋯ + ε_n))`, the Esscher transform of a process with independent
@@ -51,7 +51,7 @@ variance held fixed.
 ## Main definitions
 
 * `GJRGarch`: the parameters `β₀, β₁, β₂, β₃` and `h₁`, all nonnegative.
-* `GJRGarch.variance`, `GJRGarch.price`: the variance and the price along a sequence of shocks.
+* `GJRGarch.condVariance`, `GJRGarch.price`: the variance and the price along a sequence of shocks.
 * `GJRGarch.discountedPrice`: the price in units of the bank account.
 * `GJRGarch.shockFiltration`: the information of the shocks observed so far.
 * `GJRGarch.pricingMeasure`: the locally risk-neutral measure for a horizon.
@@ -62,14 +62,14 @@ variance held fixed.
 * `GJRGarch.isEquivProbMeasure_pricingMeasure`, `GJRGarch.iIndepFun_pricingMeasure`,
   `GJRGarch.hasLaw_pricingMeasure`: `Q` is equivalent to `P`, the `ε_t + λ` are `Q`-independent, and
   up to the horizon they are standard normal.
-* `GJRGarch.log_price_succ_div`, `GJRGarch.variance_succ`: the return and the variance in the
+* `GJRGarch.log_price_succ_div`, `GJRGarch.condVariance_succ`: the return and the variance in the
   shocks `ε_t + λ`.
 * `GJRGarch.isEMM_pricingMeasure`, `GJRGarch.isPricingMeasure_pricingMeasure`: the discounted price
   is a `Q`-martingale up to the horizon, and `Q` is a pricing measure of the market.
 * `GJRGarch.integral_varianceFactor`: the mean of the factor that multiplies `h_t` is `φ`.
-* `GJRGarch.integral_variance_succ`, `GJRGarch.tendsto_integral_variance`: the recursion of the mean
-  variance under `Q`, and its limit when `φ < 1`.
-* `GJRGarch.tendsto_integral_variance_physical`: the limit under `P`.
+* `GJRGarch.integral_condVariance_succ`, `GJRGarch.tendsto_integral_condVariance`: the recursion of
+  the mean variance under `Q`, and its limit when `φ < 1`.
+* `GJRGarch.tendsto_integral_condVariance_physical`: the limit under `P`.
 
 ## References
 
@@ -98,7 +98,7 @@ namespace MathFinLib
 
 /-- **The parameters of a GJR-GARCH variance**: the coefficients of
 `h_{t+1} = β₀ + h_t [β₁ + β₂ ε_t² + β₃ max(0, −ε_t)²]` and the first variance `h₁`. They are
-nonnegative, which keeps every variance nonnegative (`GJRGarch.variance_nonneg`). -/
+nonnegative, which keeps every variance nonnegative (`GJRGarch.condVariance_nonneg`). -/
 structure GJRGarch where
   /-- The constant term. -/
   β₀ : ℝ
@@ -123,19 +123,20 @@ variable (m : GJRGarch) {S₀ r lam : ℝ}
 /-- The factor `β₁ + β₂ x² + β₃ max(0, −x)²` by which a shock `x` multiplies the variance. -/
 def varianceFactor (x : ℝ) : ℝ := m.β₁ + m.β₂ * x ^ 2 + m.β₃ * max 0 (-x) ^ 2
 
-/-- **The GJR-GARCH variance** along a sequence of shocks `e`: `variance e 0 = h₁`, and
-`variance e (t + 1) = β₀ + variance e t * (β₁ + β₂ e_t² + β₃ max(0, −e_t)²)`. The value at `t` is
-the variance of the return over the period from `t` to `t + 1`. -/
-def variance (e : ℕ → ℝ) : ℕ → ℝ
+/-- **The GJR-GARCH variance** along a sequence of shocks `e`: `condVariance e 0 = h₁`, and
+`condVariance e (t + 1) = β₀ + condVariance e t * (β₁ + β₂ e_t² + β₃ max(0, −e_t)²)`. The value
+at `t` is the variance of the return over the period from `t` to `t + 1`. -/
+def condVariance (e : ℕ → ℝ) : ℕ → ℝ
   | 0 => m.h₁
-  | t + 1 => m.β₀ + variance e t * m.varianceFactor (e t)
+  | t + 1 => m.β₀ + condVariance e t * m.varianceFactor (e t)
 
 /-- **The price** along a sequence of shocks `e`, from `S₀`: over the period from `t` to `t + 1`,
-whose variance is `h = variance e t`, the log return is `r + λ √h − h / 2 + √h e_t`. -/
+whose variance is `h = condVariance e t`, the log return is `r + λ √h − h / 2 + √h e_t`. -/
 noncomputable def price (S₀ r lam : ℝ) (e : ℕ → ℝ) : ℕ → ℝ
   | 0 => S₀
   | t + 1 => price S₀ r lam e t *
-      Real.exp (r + lam * √(m.variance e t) - m.variance e t / 2 + √(m.variance e t) * e t)
+      Real.exp (r + lam * √(m.condVariance e t) - m.condVariance e t / 2 +
+        √(m.condVariance e t) * e t)
 
 /-- **The persistence of the mean variance**
 `φ(λ) = β₁ + (β₂ + β₃ N(λ)) (1 + λ²) + β₃ λ n(λ)`, with `N` and `n` the standard normal distribution
@@ -153,10 +154,10 @@ theorem varianceFactor_nonneg (x : ℝ) : 0 ≤ m.varianceFactor x := by
   positivity
 
 /-- The variance is nonnegative at every date, for every sequence of shocks. -/
-theorem variance_nonneg (e : ℕ → ℝ) : ∀ t, 0 ≤ m.variance e t
+theorem condVariance_nonneg (e : ℕ → ℝ) : ∀ t, 0 ≤ m.condVariance e t
   | 0 => m.h₁_nonneg
   | _ + 1 => add_nonneg m.β₀_nonneg
-      (mul_nonneg (variance_nonneg e _) (m.varianceFactor_nonneg _))
+      (mul_nonneg (condVariance_nonneg e _) (m.varianceFactor_nonneg _))
 
 /-- From a positive initial price the price stays positive. -/
 theorem price_pos (hS : 0 < S₀) (e : ℕ → ℝ) (t : ℕ) : 0 < m.price S₀ r lam e t := by
@@ -167,10 +168,10 @@ theorem price_pos (hS : 0 < S₀) (e : ℕ → ℝ) (t : ℕ) : 0 < m.price S₀
 /-- **The variance in the shifted shocks.** With `ϵ = e_t + λ` the recursion is
 `h_{t+1} = β₀ + h_t [β₁ + β₂ (ϵ − λ)² + β₃ max(0, −ϵ + λ)²]`, equation (2b) of the source. It is an
 identity for every sequence of shocks. -/
-theorem variance_succ (e : ℕ → ℝ) (lam : ℝ) (t : ℕ) :
-    m.variance e (t + 1) = m.β₀ + m.variance e t *
+theorem condVariance_succ (e : ℕ → ℝ) (lam : ℝ) (t : ℕ) :
+    m.condVariance e (t + 1) = m.β₀ + m.condVariance e t *
       (m.β₁ + m.β₂ * (e t + lam - lam) ^ 2 + m.β₃ * max 0 (-(e t + lam) + lam) ^ 2) := by
-  rw [variance, varianceFactor]
+  rw [condVariance, varianceFactor]
   ring_nf
 
 /-- **The return in the shifted shocks.** For `S₀ > 0`, with `ϵ = e_t + λ` and `h` the variance of
@@ -178,7 +179,7 @@ the period, the log return is `r − h / 2 + √h ϵ`, equation (2a) of the sour
 absorbed into the shock. It is an identity for every sequence of shocks. -/
 theorem log_price_succ_div (hS : 0 < S₀) (e : ℕ → ℝ) (t : ℕ) :
     Real.log (m.price S₀ r lam e (t + 1) / m.price S₀ r lam e t) =
-      r - m.variance e t / 2 + √(m.variance e t) * (e t + lam) := by
+      r - m.condVariance e t / 2 + √(m.condVariance e t) * (e t + lam) := by
   rw [price, mul_div_cancel_left₀ _ (m.price_pos hS e t).ne', Real.log_exp]
   ring
 
@@ -209,14 +210,14 @@ private theorem adapted_sum :
     Adapted (shockFiltration hε) fun t ω ↦ ∑ i ∈ range t, ε i ω := fun _ ↦
   Finset.measurable_sum _ fun _ hi ↦ measurable_shock hε (mem_range.1 hi)
 
-private theorem measurable_variance (t : ℕ) :
-    Measurable[shockFiltration hε t] fun ω ↦ m.variance (ε · ω) t := by
+private theorem measurable_condVariance (t : ℕ) :
+    Measurable[shockFiltration hε t] fun ω ↦ m.condVariance (ε · ω) t := by
   induction t with
   | zero => exact measurable_const
   | succ t ih =>
     have h1 := ih.mono ((shockFiltration hε).mono t.le_succ) le_rfl
     have h2 := measurable_shock hε t.lt_succ_self
-    simp only [variance, varianceFactor]
+    simp only [condVariance, varianceFactor]
     fun_prop
 
 private theorem measurable_price (t : ℕ) :
@@ -225,7 +226,7 @@ private theorem measurable_price (t : ℕ) :
   | zero => exact measurable_const
   | succ t ih =>
     have h0 := ih.mono ((shockFiltration hε).mono t.le_succ) le_rfl
-    have h1 := (m.measurable_variance hε t).mono ((shockFiltration hε).mono t.le_succ) le_rfl
+    have h1 := (m.measurable_condVariance hε t).mono ((shockFiltration hε).mono t.le_succ) le_rfl
     have h2 := measurable_shock hε t.lt_succ_self
     simp only [price]
     fun_prop
@@ -251,7 +252,9 @@ variable [IsProbabilityMeasure P] (hε : ∀ t, Measurable (ε t)) (hind : iInde
   (hlaw : ∀ t, HasLaw (ε t) (gaussianReal 0 1) P)
 include hε hind hlaw
 
-private theorem integrable_density (n : ℕ) :
+/-- For measurable shocks that are independent and standard normal under the probability measure
+`P`, `exp (−λ (ε₀ + ⋯ + ε_{n−1}))` is integrable for every `λ` and `n`. -/
+theorem integrable_exp_neg_mul_sum_gaussian (n : ℕ) :
     Integrable (fun ω ↦ Real.exp (-lam * ∑ i ∈ range n, ε i ω)) P := by
   have := hind.integrable_exp_mul_sum (t := -lam) hε (s := range n) fun i _ ↦ by
     have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) (-lam)
@@ -263,12 +266,12 @@ private theorem integrable_density (n : ℕ) :
 independent and standard normal under the probability measure `P`, on each finite horizon `n`. -/
 theorem isEquivProbMeasure_pricingMeasure (n : ℕ) :
     IsEquivProbMeasure P (pricingMeasure P ε lam n) :=
-  isEquivProbMeasure_tilted (integrable_density hε hind hlaw n)
+  isEquivProbMeasure_tilted (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
 
 private theorem indep_shock (n t : ℕ) :
     Indep (MeasurableSpace.comap (ε t) inferInstance) (shockFiltration hε t)
       (pricingMeasure P ε lam n) := by
-  have hint := integrable_density (lam := lam) hε hind hlaw n
+  have hint := integrable_exp_neg_mul_sum_gaussian (lam := lam) hε hind hlaw n
   have h1 : ∀ s : ℕ, (fun ω ↦ ∑ i ∈ range (s + 1), ε i ω - ∑ i ∈ range s, ε i ω) = ε s :=
     fun s ↦ funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
   rcases lt_or_ge t n with h | h
@@ -302,7 +305,7 @@ theorem hasLaw_pricingMeasure {n t : ℕ} (h : t < n) :
     HasLaw (fun ω ↦ ε t ω + lam) (gaussianReal 0 1) (pricingMeasure P ε lam n) := by
   have hmap := map_increment_tilted (L := AddMonoidHom.mulLeft (-lam)) (adapted_sum hε)
     (measurable_const_mul _) t.le_succ (indep_sum_sub hε hind t.le_succ)
-    (indep_sum_sub hε hind h) (integrable_density hε hind hlaw n)
+    (indep_sum_sub hε hind h) (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
   have h1 : (fun ω ↦ ∑ i ∈ range (t + 1), ε i ω - ∑ i ∈ range t, ε i ω) = ε t :=
     funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
   rw [h1, (hlaw t).map_eq] at hmap
@@ -323,8 +326,9 @@ noncomputable def discountedPrice (S₀ r lam : ℝ) (ε : ℕ → Ω → ℝ) (
 the variance of the period. -/
 theorem discountedPrice_succ (t : ℕ) (ω : Ω) :
     m.discountedPrice S₀ r lam ε (t + 1) ω = m.discountedPrice S₀ r lam ε t ω *
-      Real.exp (√(m.variance (ε · ω) t) * (ε t ω + lam) - √(m.variance (ε · ω) t) ^ 2 / 2) := by
-  rw [discountedPrice, discountedPrice, price, Real.sq_sqrt (m.variance_nonneg _ t),
+      Real.exp (√(m.condVariance (ε · ω) t) * (ε t ω + lam) -
+        √(m.condVariance (ε · ω) t) ^ 2 / 2) := by
+  rw [discountedPrice, discountedPrice, price, Real.sq_sqrt (m.condVariance_nonneg _ t),
     mul_left_comm, ← Real.exp_add, mul_comm (Real.exp _), mul_assoc, ← Real.exp_add]
   congr 2
   push_cast
@@ -346,12 +350,12 @@ private theorem discountedPrice_step {μ : Measure Ω} [IsProbabilityMeasure μ]
     Integrable (m.discountedPrice S₀ r lam ε (t + 1)) μ ∧
       m.discountedPrice S₀ r lam ε t =ᵐ[μ]
         μ[m.discountedPrice S₀ r lam ε (t + 1) | shockFiltration hε t] := by
-  let X : Ω → ℝ × ℝ := fun ω ↦ (m.discountedPrice S₀ r lam ε t ω, √(m.variance (ε · ω) t))
+  let X : Ω → ℝ × ℝ := fun ω ↦ (m.discountedPrice S₀ r lam ε t ω, √(m.condVariance (ε · ω) t))
   let g : (ℝ × ℝ) × ℝ → ℝ := fun p ↦ p.1.1 * Real.exp (p.1.2 * p.2 - p.1.2 ^ 2 / 2)
   have hg : Measurable g := by fun_prop
   have hX : Measurable[shockFiltration hε t] X :=
     (m.stronglyMeasurable_discountedPrice hε t).measurable.prodMk
-      (m.measurable_variance hε t).sqrt
+      (m.measurable_condVariance hε t).sqrt
   have hX' : Measurable X := hX.mono ((shockFiltration hε).le t) le_rfl
   have hY : Measurable fun ω ↦ ε t ω + lam := (hε t).add_const _
   have hYi : Indep (MeasurableSpace.comap (fun ω ↦ ε t ω + lam) inferInstance)
@@ -512,13 +516,13 @@ include hε hind hlaw
 normal under the probability measure `P`. For `t ≤ n` the variance at `t` is integrable under the
 locally risk-neutral measure of the horizon `n`, with mean `β₀ (1 + φ + ⋯ + φ^{t−1}) + φ^t h₁`,
 where `φ` is the persistence. -/
-theorem integrable_variance_and_integral {n t : ℕ} (h : t ≤ n) :
-    Integrable (fun ω ↦ m.variance (ε · ω) t) (pricingMeasure P ε lam n) ∧
-      ∫ ω, m.variance (ε · ω) t ∂pricingMeasure P ε lam n =
+theorem integrable_condVariance_and_integral {n t : ℕ} (h : t ≤ n) :
+    Integrable (fun ω ↦ m.condVariance (ε · ω) t) (pricingMeasure P ε lam n) ∧
+      ∫ ω, m.condVariance (ε · ω) t ∂pricingMeasure P ε lam n =
         m.β₀ * ∑ i ∈ range t, m.persistence lam ^ i + m.persistence lam ^ t * m.h₁ := by
   have := (isEquivProbMeasure_pricingMeasure (lam := lam) hε hind hlaw n).isProb
   induction t with
-  | zero => exact ⟨integrable_const _, by simp [variance]⟩
+  | zero => exact ⟨integrable_const _, by simp [condVariance]⟩
   | succ t ih =>
     obtain ⟨hi, he⟩ := ih (Nat.le_of_succ_le h)
     have hZ := hasLaw_pricingMeasure (lam := lam) hε hind hlaw h
@@ -526,15 +530,15 @@ theorem integrable_variance_and_integral {n t : ℕ} (h : t ≤ n) :
     have hfi := hZ.integrable_comp (m.integrable_varianceFactor_gaussian lam)
     simp only [Function.comp_def, add_sub_cancel_right] at hf hfi
     have hvf : Measurable m.varianceFactor := by unfold varianceFactor; fun_prop
-    have hI : IndepFun (fun ω ↦ m.variance (ε · ω) t) (fun ω ↦ m.varianceFactor (ε t ω))
+    have hI : IndepFun (fun ω ↦ m.condVariance (ε · ω) t) (fun ω ↦ m.varianceFactor (ε t ω))
         (pricingMeasure P ε lam n) :=
       (IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_left
         (indep_of_indep_of_le_right (indep_shock hε hind hlaw n t)
-          (m.measurable_variance hε t).comap_le)
+          (m.measurable_condVariance hε t).comap_le)
         (hvf.comp (comap_measurable (ε t))).comap_le).symm
     have hp := hI.integrable_mul hi hfi
     refine ⟨(integrable_const m.β₀).add hp, ?_⟩
-    simp only [variance]
+    simp only [condVariance]
     rw [integral_add (integrable_const _) (by exact hp),
       hI.integral_fun_mul_eq_mul_integral hi.aestronglyMeasurable hfi.aestronglyMeasurable, he, hf,
       geom_sum_succ]
@@ -544,22 +548,22 @@ theorem integrable_variance_and_integral {n t : ℕ} (h : t ≤ n) :
 /-- **The recursion of the mean variance under the pricing measure**: `𝔼[h_{t+1}] = β₀ + φ 𝔼[h_t]`,
 with `φ` the persistence. Let the measurable shocks be independent and standard normal under the
 probability measure `P`; the recursion holds for `t < n` under the locally risk-neutral measure of
-the horizon `n`. Both means are finite (`integrable_variance_and_integral`). -/
-theorem integral_variance_succ {n t : ℕ} (h : t < n) :
-    ∫ ω, m.variance (ε · ω) (t + 1) ∂pricingMeasure P ε lam n =
-      m.β₀ + m.persistence lam * ∫ ω, m.variance (ε · ω) t ∂pricingMeasure P ε lam n := by
-  rw [(m.integrable_variance_and_integral hε hind hlaw (Nat.succ_le_of_lt h)).2,
-    (m.integrable_variance_and_integral hε hind hlaw h.le).2, geom_sum_succ, pow_succ']
+the horizon `n`. Both means are finite (`integrable_condVariance_and_integral`). -/
+theorem integral_condVariance_succ {n t : ℕ} (h : t < n) :
+    ∫ ω, m.condVariance (ε · ω) (t + 1) ∂pricingMeasure P ε lam n =
+      m.β₀ + m.persistence lam * ∫ ω, m.condVariance (ε · ω) t ∂pricingMeasure P ε lam n := by
+  rw [(m.integrable_condVariance_and_integral hε hind hlaw (Nat.succ_le_of_lt h)).2,
+    (m.integrable_condVariance_and_integral hε hind hlaw h.le).2, geom_sum_succ, pow_succ']
   ring
 
 /-- **The long-run mean variance under the pricing measure.** Let the measurable shocks be
 independent and standard normal under the probability measure `P`, and let the persistence `φ` be
 below `1`. As `n → ∞` the mean of the variance at `n`, under the locally risk-neutral measure of the
 horizon `n`, converges to `β₀ / (1 − φ)`. -/
-theorem tendsto_integral_variance (hφ : m.persistence lam < 1) :
-    Tendsto (fun n ↦ ∫ ω, m.variance (ε · ω) n ∂pricingMeasure P ε lam n) atTop
+theorem tendsto_integral_condVariance (hφ : m.persistence lam < 1) :
+    Tendsto (fun n ↦ ∫ ω, m.condVariance (ε · ω) n ∂pricingMeasure P ε lam n) atTop
       (𝓝 (m.β₀ / (1 - m.persistence lam))) := by
-  simp only [(m.integrable_variance_and_integral hε hind hlaw le_rfl).2]
+  simp only [(m.integrable_condVariance_and_integral hε hind hlaw le_rfl).2]
   have h := ((hasSum_geometric_of_lt_one (m.persistence_nonneg lam) hφ).tendsto_sum_nat.const_mul
     m.β₀).add ((tendsto_pow_atTop_nhds_zero_of_lt_one (m.persistence_nonneg lam) hφ).mul_const m.h₁)
   simpa [div_eq_mul_inv] using h
@@ -567,12 +571,12 @@ theorem tendsto_integral_variance (hφ : m.persistence lam < 1) :
 /-- **The long-run mean variance under the physical measure.** Let the measurable shocks be
 independent and standard normal under the probability measure `P`. If `β₁ + β₂ + β₃ / 2 < 1`, the
 mean variance converges to `β₀ / (1 − (β₁ + β₂ + β₃ / 2))`. It is the case `λ = 0` of
-`tendsto_integral_variance`. -/
-theorem tendsto_integral_variance_physical (hφ : m.β₁ + m.β₂ + m.β₃ / 2 < 1) :
-    Tendsto (fun n ↦ ∫ ω, m.variance (ε · ω) n ∂P) atTop
+`tendsto_integral_condVariance`. -/
+theorem tendsto_integral_condVariance_physical (hφ : m.β₁ + m.β₂ + m.β₃ / 2 < 1) :
+    Tendsto (fun n ↦ ∫ ω, m.condVariance (ε · ω) n ∂P) atTop
       (𝓝 (m.β₀ / (1 - (m.β₁ + m.β₂ + m.β₃ / 2)))) := by
   rw [← m.persistence_zero] at hφ ⊢
-  simpa only [pricingMeasure_zero] using m.tendsto_integral_variance hε hind hlaw hφ
+  simpa only [pricingMeasure_zero] using m.tendsto_integral_condVariance hε hind hlaw hφ
 
 end Mean
 

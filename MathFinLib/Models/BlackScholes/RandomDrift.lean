@@ -81,7 +81,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {�
 /-- **The Black–Scholes market with a random drift**: the information `𝓕`, the asset
 `S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` for a predictable physical drift `m`, and the bank account
 `e^{rt}` as numéraire. The asset has its meaning where the paths of `m` are integrable
-(`driftAssets`); the results below assume that `m` is bounded. -/
+(`driftAssets`); the pricing results below assume that `m` is bounded. -/
 noncomputable def driftMarket (μ : Measure Ω) (hW : StronglyAdapted 𝓕 W)
     (hm : IsStronglyPredictable 𝓕 m) (S_0 r σ : ℝ) : Market Unit Ω where
   P := μ

@@ -170,7 +170,7 @@ theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
 /-- **The Black–Scholes asset with a random drift**: `S_u = S₀ exp(∫₀ᵘ m_s ds − σ²u/2 + σ W_u)` for
 a physical drift `m` that depends on time and on the scenario. A constant drift gives `pathAssets`
 (`driftAssets_const`). On a path along which `m` is not integrable on `(0, u]` the integral is the
-junk value `0`; the results below assume that it is integrable. -/
+junk value `0`; the valuation results below assume that it is integrable. -/
 noncomputable def driftAssets (S_0 : ℝ) (m : ℝ≥0 → Ω → ℝ) (σ : ℝ) (W : ℝ≥0 → Ω → ℝ) :
     Unit → ℝ≥0 → Ω → ℝ :=
   fun _ u ω ↦ S_0 * Real.exp (driftPath m u ω - σ ^ 2 / 2 * u + σ * W u ω)

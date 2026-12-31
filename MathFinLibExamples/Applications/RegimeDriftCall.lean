@@ -43,6 +43,7 @@ random drift, regime switch, Black–Scholes model, risk-neutral valuation, MSC 
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
+open MathFinLib.BlackScholes.AmericanPut.Stopping (brownian_filtered)
 open scoped NNReal
 
 namespace MathFinLib.Examples.RegimeDriftCall
@@ -51,17 +52,12 @@ namespace MathFinLib.Examples.RegimeDriftCall
 noncomputable def regimeDrift (u : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ :=
   0.08 - (Set.Ioi (1 : ℝ≥0) ×ˢ {ω | brownian 1 ω < 0}).indicator (fun _ ↦ 0.18) (u, ω)
 
-/-- The driver is a Brownian motion of its own filtration. -/
-theorem isFilteredPreBrownian_brownian :
-    IsFilteredPreBrownian brownian (natFiltration measurable_brownian) gaussianLimit :=
-  isBrownianReal_brownian.toIsPreBrownianReal.isFilteredPreBrownian measurable_brownian
-
 /-- The switch is decided at time 1 and acts strictly later, so the drift is predictable. -/
 theorem isStronglyPredictable_regimeDrift :
     IsStronglyPredictable (natFiltration measurable_brownian) regimeDrift :=
   stronglyMeasurable_const.sub (stronglyMeasurable_const.indicator
     (measurableSet_predictable_Ioi_prod
-      ((isFilteredPreBrownian_brownian.stronglyAdapted 1).measurable measurableSet_Iio)))
+      ((brownian_filtered.stronglyAdapted 1).measurable measurableSet_Iio)))
 
 /-- The drift is at most 10% in absolute value. -/
 theorem abs_regimeDrift_le (u : ℝ≥0) (ω : ℝ≥0 → ℝ) : |regimeDrift u ω| ≤ 0.1 := by
@@ -71,12 +67,12 @@ theorem abs_regimeDrift_le (u : ℝ≥0) (ω : ℝ≥0 → ℝ) : |regimeDrift u
 
 /-- The stock with the switching drift and the bank account at 3%. -/
 noncomputable def regimeMarket : Market Unit (ℝ≥0 → ℝ) :=
-  driftMarket gaussianLimit isFilteredPreBrownian_brownian.stronglyAdapted
+  driftMarket gaussianLimit brownian_filtered.stronglyAdapted
     isStronglyPredictable_regimeDrift 100 0.03 0.2
 
 /-- The Girsanov measure of the switching drift over two years. -/
 noncomputable def regimeMeasure : Measure (ℝ≥0 → ℝ) :=
-  driftGirsanovMeasure isFilteredPreBrownian_brownian isStronglyPredictable_regimeDrift
+  driftGirsanovMeasure brownian_filtered isStronglyPredictable_regimeDrift
     abs_regimeDrift_le 0.03 0.2 2
 
 /-- The Girsanov measure prices the market for two years, and the two-year call struck at 100 is

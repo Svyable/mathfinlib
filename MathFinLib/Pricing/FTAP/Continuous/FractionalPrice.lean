@@ -11,12 +11,12 @@ public import MathFinLib.Probability.Martingales.Semimartingale.FractionalBrowni
 /-!
 # A fractional Brownian price admits a free lunch with vanishing risk
 
-Let the price of one asset, in units of the numéraire, be a fractional Brownian motion with Hurst
-parameter `H ∈ (0, 1)`, `H ≠ 1/2`. Then the market has a free lunch with vanishing risk on every
-horizon `[0, T]`, `T > 0`. By the first fundamental theorem for continuous prices it is enough that
-there is no equivalent local martingale law. Under such a law the price gain would be an integrator
-for the law of the market as well, and its elementary integrals would be bounded in probability.
-Those of fractional Brownian motion are not
+Let all prices of a market, in units of the numéraire, be continuous on `[0, T]`, `T > 0`, and let
+one of them be a fractional Brownian motion with Hurst parameter `H ∈ (0, 1)`, `H ≠ 1/2`. Then the
+market has a free lunch with vanishing risk on `[0, T]`. By the first fundamental theorem for
+continuous prices it is enough that there is no equivalent local martingale law. Under such a law
+the price gain would be an integrator for the law of the market as well, and its elementary
+integrals would be bounded in probability. Those of fractional Brownian motion are not
 (`IsFractionalBrownianMotion.exists_forall_le_measure_simpleInt`).
 
 The gains are the library's `Market.continuousGains`: elementary trades in the prices stopped at

@@ -29,8 +29,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 - `mf-fbm-not-semimartingale`: fractional Brownian motion with Hurst parameter `0 < H < 1`,
   `H ≠ 1/2`, is a semimartingale for no filtration
   (`IsFractionalBrownianMotion.not_isSemimartingale`). The proof is a trading rule that follows or
-  opposes the last increment, and covers `H < 1/2` and `H > 1/2` together. A continuous market in
-  which it is a price has a free lunch with vanishing risk
+  opposes the last increment, and covers `H < 1/2` and `H > 1/2` together. If the prices of a
+  market in units of the numéraire are continuous and one of them is such a process, the market has
+  a free lunch with vanishing risk
   (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`), and there is such a market
   for each `H` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the squared
   increments over `n` equal steps is `T^(2H) n^(1 - 2H)`.

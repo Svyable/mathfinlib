@@ -71,14 +71,16 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {H : ℝ} {B : ℝ≥0 → Ω → ℝ}
 
-/-- The covariance `(s²ᴴ + t²ᴴ − |t − s|²ᴴ) / 2` of fractional Brownian motion. -/
+/-- The covariance `(s²ᴴ + t²ᴴ − |t − s|²ᴴ) / 2` of fractional Brownian motion. It is meant for
+`0 < H < 1`; the definition puts no condition on `H`. -/
 noncomputable def fbmCov (H : ℝ) (s t : ℝ≥0) : ℝ :=
   ((s : ℝ) ^ (2 * H) + (t : ℝ) ^ (2 * H) - |(t : ℝ) - s| ^ (2 * H)) / 2
 
 /-- A **fractional Brownian motion** with Hurst parameter `H`: a centred Gaussian process on
 `[0, ∞)` with covariance `(s²ᴴ + t²ᴴ − |t − s|²ᴴ) / 2` and almost surely continuous paths. That it
 starts from `0` almost surely follows for `H > 0`
-(`IsFractionalBrownianMotion.ae_zero_eq_zero`). -/
+(`IsFractionalBrownianMotion.ae_zero_eq_zero`). The definition puts no condition on `H`; the process
+exists for `0 < H < 1` (`exists_isFractionalBrownianMotion`). -/
 structure IsFractionalBrownianMotion (H : ℝ) (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) : Prop where
   isGaussianProcess : IsGaussianProcess B P
   integral_eq_zero : ∀ t, ∫ ω, B t ω ∂P = 0

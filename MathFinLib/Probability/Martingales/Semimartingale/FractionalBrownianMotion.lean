@@ -35,9 +35,11 @@ For `H = 1/2` the process is Brownian motion, a martingale for its own filtratio
 * `IsFractionalBrownianMotion.exists_simpleProcess_ofReal_le_measure`: the gain of the rule.
 * `IsFractionalBrownianMotion.exists_forall_le_measure_simpleInt`: the elementary integrals reach
   every level with a probability bounded below.
+* `IsFractionalBrownianMotion.not_isBoundedInProbability_of_simpleInt_eq`: the same for a process
+  with the elementary integrals of `B`, in the form `¬ IsBoundedInProbability`.
 * `IsFractionalBrownianMotion.not_isSemimartingale`: no semimartingale for `H ≠ 1/2`.
-* `IsFractionalBrownianMotion.exists_isSemimartingale_iff`: a semimartingale for some filtration if
-  and only if `H = 1/2`.
+* `IsFractionalBrownianMotion.exists_isSemimartingale_iff`: with measurable values and every path
+  continuous, a semimartingale for some filtration if and only if `H = 1/2`.
 
 ## References
 

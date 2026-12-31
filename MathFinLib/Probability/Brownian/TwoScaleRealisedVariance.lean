@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import MathFinLib.Probability.Brownian.QuadraticVariationL2
 public import MathFinLib.Probability.Laws.Estimation
+public import MathFinLib.Probability.Martingales.QuadraticSums
 public import Mathlib.Algebra.Order.Chebyshev
 
 /-!
@@ -44,6 +45,7 @@ the asymptotic variance of the two-scale estimator are not here. The constant `9
 
 ## Main results
 
+* `laggedSqSum_one`: at `k = 1` the lagged sum is the library's `sqSum`.
 * `exists_isObservationNoise`: Gaussian errors satisfy the hypotheses.
 * `integral_laggedSqSum`, `integral_twoScaleVariance`: the mean of the sum of squared returns over
   `k` cells, and the mean of the two-scale estimator.
@@ -63,7 +65,7 @@ the asymptotic variance of the two-scale estimator are not here. The constant `9
 
 * [L. Zhang, P. A. Mykland and Y. Aït-Sahalia, *A tale of two time scales: determining integrated
   volatility with noisy high-frequency data*][ZhangMyklandAitSahalia2005], equations (14), (16),
-  (34), (37) and (42) of the technical report version (Carnegie Mellon Statistics, report 786).
+  (33), (34) and (37) of the technical report version (Carnegie Mellon Statistics, report 786).
 
 ## Tags
 
@@ -85,6 +87,12 @@ is the realised variance; divided by `k` it is the average of the realised varia
 subgrids of step `k`. -/
 noncomputable def laggedSqSum (y : ℕ → ℝ) (n k : ℕ) : ℝ :=
   ∑ i ∈ range (n + 1 - k), (y (i + k) - y i) ^ 2
+
+/-- At `k = 1` the lagged sum along the values of a process is its sum of squared increments
+`sqSum`. -/
+lemma laggedSqSum_one {Ω : Type*} (M : ℝ≥0 → Ω → ℝ) (u : ℕ → ℝ≥0) (n : ℕ) (ω : Ω) :
+    laggedSqSum (fun i ↦ M (u i) ω) n 1 = sqSum M u n ω := by
+  simp [laggedSqSum, sqSum]
 
 /-- The two-scale estimator `[y,y]⁽ᴷ⁾ − (n̄/n)[y,y]⁽¹⁾` with `n̄ = (n − K + 1)/K`. It is meant for
 `1 ≤ K ≤ n`. -/
@@ -731,7 +739,9 @@ theorem tendsto_twoScaleVariance (hB : IsPreBrownianReal B P)
           probReal_univ, one_smul]
 
 /-- **The unbiased version** of the two-scale estimator, divided by
-`(n − K + 1)(K − 1)/(nK)`, converges to `σ²T` in `L²` as well. -/
+`(n − K + 1)(K − 1)/(nK)`, converges to `σ²T` in `L²` as well. The factor is the exact one for a
+constant volatility. The small-sample factor of the paper, `1 − n̄/n = (n + 1)(K − 1)/(nK)`, has the
+same limit. -/
 theorem tendsto_twoScaleVariance_div (hB : IsPreBrownianReal B P)
     (hε : IsObservationNoise ε B η P) (h4 : ∀ i, MemLp (ε i) 4 P)
     (hM : ∀ i, ∫ ω, ε i ω ^ 4 ∂P ≤ M) (T : ℝ≥0) {K : ℕ → ℕ} (hK : ∀ᶠ n in atTop, 1 ≤ K n)

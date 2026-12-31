@@ -112,3 +112,9 @@ name = "MathFinLib.incrementFiltration"
 before = ["MathFinLib.Insurance.Lundberg", "def", "16540948697855299181", "umbrella"]
 after = ["MathFinLib.Probability.Dependence.IncrementFiltration", "def", "16540948697855299181", "umbrella"]
 reason = "The filtration of a sequence of increments is not specific to ruin theory, and the GJR-GARCH model uses it too. Both `import MathFinLib` and `import MathFinLib.Insurance.Lundberg` still expose it."
+
+[[declaration]]
+name = "MathFinLib.incrementFiltration.congr_simp"
+before = ["MathFinLib.Insurance.Lundberg", "theorem", "1684689707183290901", "umbrella"]
+after = ["MathFinLib.Models.StochVol.GJRGarch", "theorem", "1684689707183290901", "umbrella"]
+reason = "Lean generates this congruence lemma in a module that simplifies with the filtration, now that the definition has a module of its own. The statement is unchanged, and `import MathFinLib` exposes it."

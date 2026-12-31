@@ -252,8 +252,9 @@ private lemma IsSolution.exists_eq_comp (h : M.IsSolution x y w v μ) (t : ℕ) 
     · simp only [Function.comp_apply, historySnoc_apply, Fin.snoc_castSucc, hi, ← hω]
       rfl
 
-/-- The law of the state given the observations before `t`: normal with mean `filterMean` and
-covariance `filterCov`. -/
+/-- The normal law with mean `filterMean` and covariance `filterCov`, as a kernel from the
+observations before `t`. It is the law of the state given those observations when the model is
+admissible and has a solution (`IsSolution.hasCondDistrib_state`). -/
 noncomputable def filterKernel (M : StateSpaceModel ι κ) (t : ℕ) :
     Kernel (Fin t → EuclideanSpace ℝ κ) (EuclideanSpace ℝ ι) :=
   gaussianKernel (M.filterMean t) (M.measurable_filterMean t) (M.filterCov t)
@@ -262,8 +263,9 @@ instance (t : ℕ) : IsMarkovKernel (M.filterKernel t) := by
   unfold filterKernel
   infer_instance
 
-/-- The law of the next observation given the observations before `t`: normal with mean
-`observationMean` and covariance `innovationCov`. -/
+/-- The normal law with mean `observationMean` and covariance `innovationCov`, as a kernel from the
+observations before `t`. It is the law of the next observation given those when the model is
+admissible and has a solution (`IsSolution.hasCondDistrib_obs`). -/
 noncomputable def observationKernel (M : StateSpaceModel ι κ) (t : ℕ) :
     Kernel (Fin t → EuclideanSpace ℝ κ) (EuclideanSpace ℝ κ) :=
   gaussianKernel (M.observationMean t) (M.measurable_observationMean t) (M.innovationCov t)
@@ -339,7 +341,8 @@ theorem IsSolution.hasCondDistrib_obs [IsProbabilityMeasure μ] (hM : M.IsAdmiss
     (h.hasCondDistrib_step hM t (h.hasCondDistrib_state hM t)).fst
 
 /-- The logarithm of the likelihood of the observations `h 0, …, h (T - 1)`: the sum over `t` of the
-log density of the `t`-th one given those before it. -/
+log density of the `t`-th one given those before it. It is a log density only for an admissible
+model (`IsSolution.hasLaw_obs`); otherwise `innovationCov` can be singular. -/
 noncomputable def logLikelihood (M : StateSpaceModel ι κ) :
     (T : ℕ) → (Fin T → EuclideanSpace ℝ κ) → ℝ :=
   fun T h ↦ ∑ t : Fin T, gaussianLogDensity

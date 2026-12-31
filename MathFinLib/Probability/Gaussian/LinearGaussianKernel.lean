@@ -67,7 +67,8 @@ open scoped NNReal RealInnerProductSpace MatrixOrder
 variable {α ι κ : Type*} [MeasurableSpace α] [Fintype ι] [DecidableEq ι] [Fintype κ]
   [DecidableEq κ]
 
-/-- The kernel whose value at `a` is the normal law with mean `m a` and covariance `S`. -/
+/-- The kernel whose value at `a` is the normal law with mean `m a` and covariance `S`. The matrix
+`S` is a covariance only when it is positive semidefinite. -/
 noncomputable def gaussianKernel (m : α → EuclideanSpace ℝ ι) (hm : Measurable m)
     (S : Matrix ι ι ℝ) : Kernel α (EuclideanSpace ℝ ι) where
   toFun a := multivariateGaussian (m a) S
@@ -94,7 +95,8 @@ theorem inner_toEuclideanLin_left (A : Matrix κ ι ℝ) (x : EuclideanSpace ℝ
     LinearMap.adjoint_inner_right]
 
 /-- The gain of an observation `a + B X + V` of a vector `X` with covariance `P`, where
-`V` has covariance `R`: `K = P Bᵀ (B P Bᵀ + R)⁻¹`. -/
+`V` has covariance `R`: `K = P Bᵀ (B P Bᵀ + R)⁻¹`. It has this meaning when `B P Bᵀ + R` is
+invertible (`posDef_innovationCov`). -/
 noncomputable def gaussianGain (B : Matrix κ ι ℝ) (P : Matrix ι ι ℝ) (R : Matrix κ κ ℝ) :
     Matrix ι κ ℝ :=
   P * Bᵀ * (B * P * Bᵀ + R)⁻¹

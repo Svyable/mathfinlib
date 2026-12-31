@@ -169,8 +169,9 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
     min_eq_left (by exact_mod_cast h2), sub_self, mul_zero]
 
 /-- For `κ > 0` and a Brownian motion `B` with continuous paths, the noise of a step is normal,
-centred, with the variance of the short rate after a time `Δ`: by `gaussRatePath_succ_mul` it is
-what the law of the rate at `(k+1)Δ` has beyond that at `kΔ`. -/
+centred, with the variance of the short rate after a time `Δ`. By `gaussRatePath_succ_mul` the noise
+is what the rate at `(k+1)Δ` adds to a constant and the decayed rate `e^{-κΔ} r_{kΔ}`. It is
+independent of `r_{kΔ}`, so the variances add. -/
 theorem hasLaw_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ≥0) (k : ℕ) :
     HasLaw (vasicekStepNoise κ σ B Δ k) (gaussianReal 0 (vasicekSDEVariance σ κ Δ).toNNReal) μ := by
   have hG := isGaussianProcess_expWienerIntegral hB hBm hBc κ σ

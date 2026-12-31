@@ -92,7 +92,7 @@ theorem tendsto_realizedVariance_gbm_L2 (hB : IsPreBrownianReal B μ)
     intro t ω
     rw [hS t ω, Real.log_mul hS₀.ne' (Real.exp_pos _).ne', Real.log_exp]
     ring
-  exact ItoProcessQV.tendsto_qv_ito_process hB hBmeas T
+  exact ItoProcessQV.tendsto_qv_ito_process ⟨hB, hBmeas⟩ T
     (X := fun t ω ↦ Real.log (S t ω))
     (Ca := |μd - σ ^ 2 / 2|) (abs_nonneg _) hlog
     (fun t ↦ measurable_const)

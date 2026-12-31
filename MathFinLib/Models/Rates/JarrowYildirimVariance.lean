@@ -405,7 +405,7 @@ theorem jyDensity_condExp :
     P[fun ω ↦ Real.exp (W T g ω - ⟪g, g⟫_ℝ / 2) | F t] =ᵐ[P]
       fun ω ↦ Real.exp (W t (kernelRestrict ht g) ω -
         ⟪kernelRestrict ht g, kernelRestrict ht g⟫_ℝ / 2) := by
-  have h := condExp_exp_wienerIntegralLp hB hBm ht 0 g (-(⟪g, g⟫_ℝ / 2)) 0 (-1)
+  have h := condExp_exp_wienerIntegralLp ⟨hB, hBm⟩ ht 0 g (-(⟪g, g⟫_ℝ / 2)) 0 (-1)
   simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_add_eq_sub,
     neg_sq, one_pow, one_mul] at h
   have he : (∫ s in Set.Ioc (0 : ℝ) t, kernelRestrict ht g s ^ 2) =
@@ -462,7 +462,7 @@ theorem jyExp_condExp (a : ℝ) :
     P[fun ω ↦ Real.exp (a + W T g ω) | F t] =ᵐ[P] fun ω ↦
       Real.exp (a + W t (kernelRestrict ht g) ω +
         (‖g‖ ^ 2 - ‖kernelRestrict ht g‖ ^ 2) / 2) := by
-  have h := condExp_exp_wienerIntegralLp hB hBm ht 0 g a 0 (-1)
+  have h := condExp_exp_wienerIntegralLp ⟨hB, hBm⟩ ht 0 g a 0 (-1)
   simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_sq, one_pow, one_mul] at h
   have he : (∫ s in Set.Ioc (0 : ℝ) t, kernelRestrict ht g s ^ 2) =
       ∫ s in Set.Ioc (0 : ℝ) t, g s ^ 2 :=
@@ -1012,8 +1012,7 @@ private theorem jyIndependent_inner (h : IsBrownianFamily X 𝓕 P) (T : ℝ≥0
     ⟪wienerIntegralLp _ (h.law i) T f, wienerIntegralLp _
       (h.law j) T g⟫_ℝ = 0 := by
   have hm (k t) := ((h.adapted k t).mono (𝓕.le t)).measurable
-  have hi := indepFun_wienerIntegral_of_indepFun (h.law i) (h.law j)
-      (hm i) (hm j)
+  have hi := indepFun_wienerIntegral_of_indepFun ⟨h.law i, hm i⟩ ⟨h.law j, hm j⟩
     (h.indepFun_paths hij) T f g
   have hz := (wienerIntegralLp_hasLaw_gaussian (h.law i) T f).integral_eq
   rw [integral_id_gaussianReal] at hz

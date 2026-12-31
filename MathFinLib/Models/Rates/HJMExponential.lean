@@ -107,7 +107,7 @@ theorem forward_eq {t u : ℝ≥0} (htu : t ≤ u) (htH : t ≤ H) :
       fun s ↦ c * ouKernel κ t s := by
     filter_upwards [Lp.coeFn_smul c f, ouKernelLp_coeFn κ t] with s hs he
     rw [hs, Pi.smul_apply, smul_eq_mul, show f s = _ from he]
-  have hI := WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH (M.volLp u)
+  have hI := WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ htH (M.volLp u)
     (c • f) _ hf (by
       filter_upwards [M.volLp_ae u] with p hp hs
       rw [hp, h.vol _ _ _ (hs.trans htu)]

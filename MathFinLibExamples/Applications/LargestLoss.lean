@@ -214,14 +214,14 @@ theorem exists_position [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
     (hWm : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hS₀ : S₀ ≠ 0)
     (hσ : 0 < σ) :
     ∃ V : ℝ≥0 → Ω → ℝ,
-      IsSelfFinancingPortfolio (isBrownianFamily_natFiltration hW hWm).nullAugmentation 2
+      IsSelfFinancingPortfolio (isBrownianFamily_natFiltration ⟨hW, hWm⟩).nullAugmentation 2
         (fun k : Option Unit ↦ k.elim (fun _ _ ↦ 1) (pathAssets S₀ 0 σ W))
         (fun k ↦ k.elim (fun t ω ↦ V t ω - shares S₀ σ W t ω * pathAssets S₀ 0 σ W () t ω)
           fun _ ↦ shares S₀ σ W) ∧
       V 0 =ᵐ[μ] 0 ∧ (∀ t ≤ 2, Integrable (V t) μ ∧ ∫ ω, V t ω ∂μ = 0) ∧
       ∫⁻ ω, ⨆ t ≤ (2 : ℝ≥0), ENNReal.ofReal (-V t ω) ∂μ ≤ ENNReal.ofReal (16 * √2 * σ) ∧
       ∫⁻ ω, (⨆ t ≤ (2 : ℝ≥0), ‖V t ω‖ₑ) ^ 2 ∂μ = ∞ := by
-  have hB := isBrownianFamily_natFiltration hW hWm
+  have hB := isBrownianFamily_natFiltration ⟨hW, hWm⟩
   have hBc (_ : Unit) := hWc
   have hZ : Measurable[natFiltration hWm 1] (size W) := Real.measurable_exp.comp
     ((((hB.filtered ()).stronglyAdapted 1).measurable.pow_const 2).div_const 4)

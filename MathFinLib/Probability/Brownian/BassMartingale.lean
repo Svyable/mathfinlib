@@ -148,7 +148,7 @@ theorem exists_itoIntegralCLM_eq_indicator_sub (hW : IsFilteredPreBrownian W ℱ
     refine AEStronglyMeasurable.congr (StronglyMeasurable.aestronglyMeasurable ?_) hF.symm
     exact stronglyMeasurable_const.indicator
       ((stronglyAdapted_natFiltration hm T).measurable hB)
-  obtain ⟨ψ, hψ, -⟩ := exists_itoIntegral_representation hpre hm h.continuous_mk T F hFm
+  obtain ⟨ψ, hψ, -⟩ := exists_itoIntegral_representation ⟨hpre, hm⟩ h.continuous_mk T F hFm
   obtain ⟨φ, hφ⟩ := itoIntegralCLM_natural_mem_range hW hm heq hW' T ψ
   have hint : ∫ x, F x ∂P = (gaussianReal 0 T).real B := by
     rw [integral_congr_ae hF, integral_indicator_const _ hset, smul_eq_mul, mul_one,

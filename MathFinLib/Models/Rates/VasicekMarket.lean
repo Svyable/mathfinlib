@@ -102,13 +102,13 @@ noncomputable def vasicekBondPriceRep (T t : ℝ≥0) (ω : Ω) : ℝ :=
 lemma aestronglyMeasurable_vasicekIntegratedRate (t : ℝ≥0) :
     AEStronglyMeasurable[natFiltration hBm t] (vasicekIntegratedRate hB r₀ θ σ hκ t) μ :=
   ((mem_lpMeas_iff_aestronglyMeasurable.1
-    (wienerIntegralLp_mem_lpMeas hB hBm (t := t)
+    (wienerIntegralLp_mem_lpMeas ⟨hB, hBm⟩ (t := t)
       (vasicekIntegratedKernelLp hκ t))).const_mul σ).const_add _
 
 lemma aestronglyMeasurable_vasicekDiffusionTerm (t : ℝ≥0) :
     AEStronglyMeasurable[natFiltration hBm t] (vasicekDiffusionTerm hB κ σ t) μ :=
   (mem_lpMeas_iff_aestronglyMeasurable.1
-    (wienerIntegralLp_mem_lpMeas hB hBm (t := t)
+    (wienerIntegralLp_mem_lpMeas ⟨hB, hBm⟩ (t := t)
       (ouKernelLp κ t))).const_mul σ
 
 lemma integrable_vasicekIntegratedRate (t : ℝ≥0) :

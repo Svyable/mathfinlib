@@ -134,14 +134,14 @@ theorem exists_hedge_payoff [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W 
     (hWm : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hT : T ≠ 0)
     (hS₀ : S₀ ≠ 0) (hσ : σ ≠ 0) :
     ∃ θ : Option Unit → ℝ≥0 → Ω → ℝ,
-      IsSelfFinancingPortfolio (isBrownianFamily_natFiltration hW hWm).nullAugmentation T
+      IsSelfFinancingPortfolio (isBrownianFamily_natFiltration ⟨hW, hWm⟩).nullAugmentation T
         (fun i ↦ i.elim (fun _ _ ↦ 1) (pathAssets S₀ 0 σ W)) θ ∧
       ((fun ω ↦ θ none 0 ω + θ (some ()) 0 ω * pathAssets S₀ 0 σ W () 0 ω) =ᵐ[μ] fun _ ↦ √2) ∧
       (∀ t ≤ T, (fun ω ↦ θ none t ω + θ (some ()) t ω * pathAssets S₀ 0 σ W () t ω)
         =ᵐ[μ] μ[fun ω ↦ payoff S₀ σ T (pathAssets S₀ 0 σ W () T ω) | natFiltration hWm t]) ∧
       (fun ω ↦ θ none T ω + θ (some ()) T ω * pathAssets S₀ 0 σ W () T ω)
         =ᵐ[μ] fun ω ↦ payoff S₀ σ T (pathAssets S₀ 0 σ W () T ω) := by
-  have hB := isBrownianFamily_natFiltration hW hWm
+  have hB := isBrownianFamily_natFiltration ⟨hW, hWm⟩
   have hc (_ : Unit) := hWc
   have hWa : StronglyAdapted (natFiltration hWm) W := (hB.filtered ()).stronglyAdapted
   have hSp : IsStronglyPredictable (natFiltration hWm) (pathAssets S₀ 0 σ W ()) :=
@@ -153,7 +153,7 @@ theorem exists_hedge_payoff [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W 
   have hF := integrable_payoff hW hT hS₀ hσ
   have hpay : Measurable (payoff S₀ σ T) := by unfold payoff; fun_prop
   obtain ⟨θ, hθ, hθT, hθt⟩ := exists_isSelfFinancingPortfolio_of_integrable
-    (hasPredictableRepresentation_natFiltration hW hWm hWc T) hc
+    (hasPredictableRepresentation_natFiltration ⟨hW, hWm⟩ hWc T) hc
     (Λ := fun _ _ s ω ↦ σ * pathAssets S₀ 0 σ W () s ω) (fun _ _ ↦ hSp.const_mul σ)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by
       simpa [pathAssets, hσ] using hS₀)

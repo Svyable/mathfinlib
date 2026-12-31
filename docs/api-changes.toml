@@ -262,3 +262,849 @@ name = "MathFinLib.lt_forward_iff_offset_pos"
 before = ["MathFinLib.Models.BlackScholes.ImpliedVolExistence", "axiom", "10877796606184174515", "umbrella"]
 after = []
 reason = "It served only the case split in the old proof of `tendsto_bsCallFormula_sigma_zero`. For `S, K > 0`, compare `S / K` with `exp (-(r * T))` through `Real.lt_log_iff_exp_lt`."
+
+[[declaration]]
+name = "MathFinLib.Bachelier.superReplicationPrice_europeanCall"
+before = ["MathFinLib.Models.Bachelier.BachelierMarket", "axiom", "11809867103576898165", "umbrella"]
+after = ["MathFinLib.Models.Bachelier.BachelierMarket", "axiom", "4668874297098161540", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPut_stock_superhedge"
+before = ["MathFinLib.Models.BlackScholes.American.StockSuperhedge", "axiom", "6525628791333641720", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.American.StockSuperhedge", "axiom", "1712534574502937006", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.BrownianReflection.measure_inter_grid_increment_lt_neg_eq"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "2009277343783449046", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "12543172066399011784", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.BrownianReflection.measure_inter_increment"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "16375297244213638122", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "7527235086642525826", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.BrownianReflection.measure_inter_increment_lt_neg_eq"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "3166094253725738982", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "12844940422810108988", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.BrownianReflection.measure_lt_le_crossing_inter"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "764220833878098150", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "10022107086325019191", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.ae_eq_hedgeDelta_of_replicates"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "4451382931264232339", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "7600910617842108386", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.deltaHedgeLp"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "def", "16675250789174901022", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "def", "18313742989097437568", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.deltaHedgeLp_ae_eq"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "17453163079322086438", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "5403552833711323871", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.discounted_bsCallPrice_ae_eq"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "12443139783906546434", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "10330344694419468282", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "391082753671556642", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "4238284377898210324", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "10504841365161625937", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "12111994261855355350", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.europeanCall_payoff_eq_value_add_itoIntegral"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "16239965931577943803", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "4230612460232755491", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.exists_unique_hedge_in_stock"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "15941010911491747133", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "16840447581928400397", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.memLp_two_deltaHedge"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "5867905868764788671", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockDelta", "axiom", "2488558019411366356", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.memLp_two_diffusion_pathAssets"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesSDE", "axiom", "16848217248656687080", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesSDE", "axiom", "17237428159282166171", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.memLp_two_europeanCall_pathPV"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesContractHedge", "axiom", "5030068200161230821", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesContractHedge", "axiom", "4313709523186795483", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.memLp_two_pathAssets"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesSDE", "axiom", "1638373099021763079", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesSDE", "axiom", "1046797496438264264", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.pricePath_stockVol_ae_eq"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "17630927099978291215", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "3257974409322611158", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.pricePath_stockVol_ae_eq_discounted"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "2777028172405209010", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "10505142968080174350", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge"
+before = ["MathFinLib.Models.BlackScholes.ArbitrageFreePrice", "axiom", "3970556849623010158", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.ArbitrageFreePrice", "axiom", "8510610221466870244", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.stockVol"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "def", "8631541747143900804", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "def", "4973503248658838548", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.stockVol.congr_simp"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "theorem", "12103545369627255811", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "theorem", "17308468638063716394", "umbrella"]
+reason = "The generated congruence lemma follows the arguments of `stockVol`, which takes `IsMeasurablePathPreBrownian`. Rewrite with `stockVol` itself."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.stockVol_ae_eq"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "5357902744678093625", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "3144173640029051990", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.stockVol_ne_zero"
+before = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "3391503682909895922", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.BlackScholesStockHedge", "axiom", "1599873099893776176", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.Contract.exists_unique_hedge_in_price"
+before = ["MathFinLib.Pricing.ContractHedge", "axiom", "271857626488565303", "umbrella"]
+after = ["MathFinLib.Pricing.ContractHedge", "axiom", "17051063823736680706", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.Contract.exists_unique_hedge_in_price_of_bounded"
+before = ["MathFinLib.Pricing.ContractHedge", "axiom", "9228968342893853889", "umbrella"]
+after = ["MathFinLib.Pricing.ContractHedge", "axiom", "2339349619434360756", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.FilteredIto.hasPredictableRepresentation_natFiltration"
+before = ["MathFinLib.Probability.Brownian.PredictableRepresentation", "axiom", "7871813467205557665", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.PredictableRepresentation", "axiom", "8146114306865646509", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.FilteredIto.isBrownianFamily_natFiltration"
+before = ["MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily", "axiom", "71920997721613432", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily", "axiom", "10779346214382863706", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_bankAccount"
+before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "14119801839262044481", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "5965023426674834476", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_bond"
+before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "5782190441247513205", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "12960711339128151570", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_discountedBond"
+before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "9531434595005979602", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "15562765039127915528", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_log_bond"
+before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "496083272753505428", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "13668770476505412082", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.HJMModel.IsRegular.isSelfFinancing_const"
+before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "522963422215481792", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "1177182949593467446", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.hoLee_bond_financed"
+before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "12231917290586907551", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "8872315558354017949", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.HJM.hoLee_hasItoDifferential_bond"
+before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "10096274520360410535", "umbrella"]
+after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "209244860912693102", "umbrella"]
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+
+[[declaration]]
+name = "MathFinLib.ItoIsometryAdapted.integral_eval_sq"
+before = ["MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted", "axiom", "10896368712965317253", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted", "axiom", "16160735781092736246", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.ItoProcessQV.tendsto_qv_ito_process"
+before = ["MathFinLib.Probability.Brownian.Ito.ItoProcessQV", "axiom", "3091186441245500061", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.ItoProcessQV", "axiom", "16681831736683966714", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Market.IsPricingMeasure.of_pricesGainsAtZero"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "7780799524904180529", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "10785585975230205214", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Market.exists_unique_hedge_in_price"
+before = ["MathFinLib.Pricing.ContractHedge", "axiom", "13764178158352553110", "umbrella"]
+after = ["MathFinLib.Pricing.ContractHedge", "axiom", "14234188322599261050", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Market.superPrice_eq_superReplicationPrice"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "11298603246952664500", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "18210492030425243387", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Market.superReplicationPrice_eq_price"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "12966989797313510948", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "12514530467946545909", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.MarketCompletenessInPrice.exists_replicating_strategy_in_price"
+before = ["MathFinLib.Pricing.MarketCompletenessInPrice", "axiom", "2571786850006727342", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompletenessInPrice", "axiom", "13826049442353999625", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "9653954643549144954", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "8847012159667477905", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.MarketCompletenessInPrice.superReplicationPrice_eq_sInf_in_price"
+before = ["MathFinLib.Pricing.MarketCompletenessInPrice", "axiom", "1652147471273383998", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompletenessInPrice", "axiom", "6321105049299536294", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricesGainsAtZero"
+before = ["MathFinLib.Pricing.MarketCompleteness", "def", "235752387906468260", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "def", "11197132295777575248", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.exists_density_price_martingale"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "16471665538282213473", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "1094221295124799772", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.gainsFunctional"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "def", "1727245167322101520", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "def", "1373154094777732947", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.gainsFunctional_apply"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "17542516351866513562", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "2366884400632794570", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.gainsFunctional_bandLp"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "2550445085609982814", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "2221061326446773637", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.gainsFunctional_eq_zero"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "9418688564845780998", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "4009860702772653526", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.gainsFunctional_simpleAssembly"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "3755462201452080533", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "17436043395365843360", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.measure_eq_of_density"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "12908403005150721069", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "12889484736020539543", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.PricingMeasureL2Density.pricesGainsAtZero_of_density"
+before = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "6156161606398221356", "umbrella"]
+after = ["MathFinLib.Pricing.PricingMeasureL2Density", "axiom", "17085806455918727916", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`, and it is explicit. Pass `⟨hB, hBmeas⟩` first and omit `hBmeas`."
+
+[[declaration]]
+name = "MathFinLib.QuadraticVariationL2.sum_increment_sq_sub_sq_integral"
+before = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "15281008153222300340", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "10325820239898977384", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.QuadraticVariationL2.sum_increment_sq_sub_sq_le"
+before = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "9372963901558984660", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "13063878331545667619", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.QuadraticVariationL2.tendstoInMeasure_qv"
+before = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "12865567438596396088", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "6345568704128515515", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.QuadraticVariationL2.tendsto_qv"
+before = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "8976109574083225839", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.QuadraticVariationL2", "axiom", "16310617938325315979", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.ReflectedOU.clockBrownian_isBrownian"
+before = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian", "axiom", "18013012199874920180", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian", "axiom", "15016408688771583728", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.ReflectedOU.covariance_expWienerIntegral"
+before = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian", "axiom", "748094038281488462", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian", "axiom", "5337014948777903609", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.ReflectedOU.reflectedOUSolution_hasLaw"
+before = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal", "axiom", "2360046585187581431", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal", "axiom", "6282810980223124722", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.ReflectedOU.reflectedOU_hasLaw"
+before = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal", "axiom", "2230642712407502725", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal", "axiom", "9348091279749045723", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.Replicates"
+before = ["MathFinLib.Pricing.MarketCompleteness", "def", "1256348871444628663", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "def", "11217763601319448034", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.expWienerIntegral_ae_eq_kernelCut"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "6589121567193309272", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "6107155156321806137", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.expWienerIntegral_ae_eq_wienerIntegralLp"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "1184155537263963713", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "16411365431442091722", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.exp_neg_mul_expWienerIntegral_ae_eq"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "13779869085593127143", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "4270496491952543779", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.integral_expWienerIntegral"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "11959318304959982190", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "1060710551410684913", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.integral_exp_neg_mul_expWienerIntegral_ae_eq"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "9224866577636011307", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "1800038052715081860", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.isGaussianProcess_expWienerIntegral"
+before = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "2359983725781469089", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral", "axiom", "11340429287774276457", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerByParts.wienerIntegralLp_kernelLp_ae_eq"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts", "axiom", "4470286304470651401", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts", "axiom", "16894362861179730537", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerIntegralIto.itoProcessCLM_eq_wiener_of_det"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess", "axiom", "9709466212293256604", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess", "axiom", "3268332039199955607", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerIntegralIto.itoSimpleLp_iocSPHorizon"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto", "axiom", "1171315659604446747", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto", "axiom", "1072889596678631099", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto", "axiom", "4429805990937552301", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto", "axiom", "18001269380672939667", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.aestronglyMeasurable_wienerIntegral_processSigma"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep", "axiom", "18188369898652486125", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep", "axiom", "1819968622407054494", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.brownianPortfolioGains"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "def", "12133929139231184643", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "def", "8050139263981388889", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.brownian_hedge_error"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "10928613492005736215", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "10959163241094789810", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.brownian_markov_property"
+before = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "2689054537379872782", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "17313982921880264764", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.brownian_price_error_le"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "2705464564257324212", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "3313528679253853122", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.coe_itoIsometryCentered"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "1377135570469328604", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "984390392426196176", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.condExp_exp_wienerIntegralLp"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "14258221953174896745", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "10973962172486721580", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.condExp_exp_wienerIntegralLp_of_indep"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "15420791210605208802", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "14491818593441702441", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.condExp_shift_eq_integral_gaussianLimit"
+before = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "2194246245061505853", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "5683344917640566302", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.emm_unique_of_complete"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "11300432779179993118", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "17861412033436028390", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.existsUnique_trim_martingaleLaw_iff_countable_cover"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "4921599725661666402", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "12763117970614841636", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.existsUnique_trim_martingaleLaw_iff_nonzero_volatility"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "9342097285547851058", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "15432369533392702950", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.existsUnique_trim_martingaleLaw_iff_replicating_portfolios"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "14980707411691742848", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "16181652836133542982", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_brownian_decomposition"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "16239232729669999878", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "494952891757984138", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_brownian_price_shift"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "18441564035899606645", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "12805090237234093937", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_brownian_replication_iff_bounded_changes"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "18418564953262537135", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "10163058336599971079", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_brownian_variance_optimal"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "4392248411123611924", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "11636501344099583165", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_countable_hedge_error"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "15650679924027858594", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "4406107173878839707", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_itoIntegralCLM_eq_sub_mean"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "16944362489481876605", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "4255145047866507441", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_itoIntegral_representation"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "17418109829955418163", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "12737648524084338918", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_martingale_laws_of_not_replicated"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "15104708530866409033", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "16706505655437530127", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_portfolio_of_ae_cover"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "8591330785691292933", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "1749564176586173679", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_replicating_portfolio"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "8253555047702544418", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "1122050083948566494", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_replicating_strategy"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "4610288155982275571", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "7134435758954481092", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_unhedgeable_claim_of_not_covered"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "16334115953805662833", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness", "axiom", "14899631465413431333", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.exists_varianceOptimal_isLeast_brownian_price_bound"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "1018506142984118616", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "1550234154376271640", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.indepFun_wienerIntegral_of_indepFun"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep", "axiom", "12811133799684596242", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep", "axiom", "15691403089000551405", "umbrella"]
+reason = "The law and the measurability of each driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB₁, h₁m⟩` and `⟨hB₂, h₂m⟩` and omit the measurability arguments."
+
+[[declaration]]
+name = "MathFinLib.inner_portfolio_eq_zero"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "18001188636500751623", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "10886253337304659298", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.inner_portfolio_eq_zero_of_ae_mul_eq_zero"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "263449447963511594", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "16744365237801223476", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.integral_eq_of_brownian_replication"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "13726824008992519491", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianClaim", "axiom", "11953903339248503339", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.integral_eq_of_pricesGainsAtZero"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "14009869745912341249", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "18040694757308970454", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.integral_exp_neg_future"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "13999773063250335075", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "5857444938210703754", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.integral_portfolio_eq_zero"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "7989149305795099114", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "7870577517104371249", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.isVarianceOptimal_brownian_iff"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "12562422257994816951", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianHedge", "axiom", "134717088969663743", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoIntegralCLM_mem_lpMeas"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "5766485302967396689", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "10862155491925381260", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoIntegralCLM_surjective_onto_centered"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "3127784789586606103", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "7486963566287058201", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoIsometryCentered"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "def", "5568202207270684554", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "def", "2830257136646717098", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoIsometryCentered_surjective"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "4449437838880488155", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "13851320047218947241", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoIsometryEquiv"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "def", "3210566075999032501", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "def", "1760410362499350766", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoSquared_L2_tendsto"
+before = ["MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2", "axiom", "15840026370113724707", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2", "axiom", "7633341879713977544", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.itoSquared_L2_tendsto_div2"
+before = ["MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2", "axiom", "12220092183488943101", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2", "axiom", "17900486675929255771", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.map_restrict_randomShift"
+before = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "4738475551966116912", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "2136632071484149278", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.map_restrict_randomShift_of_countable"
+before = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "787709966895131079", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "416345971165670942", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.martingale_iff_pricesGainsAtZero_of_pricePath"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "6280404241028445640", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "663883089919368198", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.martingale_representation"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "3738232839381842833", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "1403762801144783210", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.measure_eq_of_pricesGainsAtZero"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "170961659848079260", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "17053870252124793056", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.measure_exists_grid_inter_lt_le"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "10131392318391166349", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "14361867204663319648", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.measure_inter_randomShift_preimage_of_countable"
+before = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "9849256311415649403", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "15971370209215292280", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.measure_lt_add_le"
+before = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "5123819225799793397", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.ReflectionPrinciple", "axiom", "7230095542736542020", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.mem_brownianPortfolioGains_iff"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "7086919484021772306", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "9837077451924282466", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.mem_range_itoIntegralCLM_of_centered"
+before = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "8064101483353754494", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.MartingaleRepresentation", "axiom", "7936594902919792930", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.not_hasSum_of_ae_mul_eq_zero"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "16133139029288256411", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio", "axiom", "12920527217476687258", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.pricePath_increment"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "7598527076617060960", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "14473941447627974685", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.pricesGainsAtZero_of_gains_martingale"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "3896982381007871357", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "1112147238905388404", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.pricesGainsAtZero_of_martingale_of_pricePath"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "17476644144353963922", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "5526288579205840607", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.pricesGainsAtZero_of_trim_eq"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "12518234176945032837", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "5761122133271633902", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.pricesGainsAtZero_self"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "3051623096659720658", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "2887460742875806218", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.shift_indep_natural"
+before = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "7026232875676967370", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianMarkov", "axiom", "2397472704064932569", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.strong_markov_of_indep"
+before = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "7883556866890670665", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.BrownianStrongMarkov", "axiom", "4956298491127669722", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.superReplicationPrice"
+before = ["MathFinLib.Pricing.MarketCompleteness", "def", "15716624044487567710", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "def", "14339966792201654291", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.superReplicationPrice_congr_ae"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "13978265476557931605", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "8864807936823567460", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.superReplication_eq_emm_price"
+before = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "4536621547859667085", "umbrella"]
+after = ["MathFinLib.Pricing.MarketCompleteness", "axiom", "12150239944281523770", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.trim_eq_of_martingale_of_hasItoDifferential"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "13949708624602141572", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "13077374919381050586", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.trim_eq_of_martingale_of_pricePath"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "15204873624285099784", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "16008381058184982397", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.trim_eq_of_martingales_of_orthogonal_eq_zero"
+before = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "13672554909232646411", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.Continuous.BrownianPricing", "axiom", "3529791115110345146", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.wienerIntegralLp_future_mem_lpMeas"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "17802136413649714039", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "8023904139149746783", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.wienerIntegralLp_mem_lpMeas"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "7292072954630908523", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "13707819332245243466", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."
+
+[[declaration]]
+name = "MathFinLib.wienerIntegralLp_past_mem_lpMeas"
+before = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "7877874223865037093", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration", "axiom", "13795321596057909056", "umbrella"]
+reason = "The law and the measurability of the driver are one hypothesis, `IsMeasurablePathPreBrownian`. Pass `⟨hB, hBmeas⟩` for `hB` and omit the separate measurability argument."

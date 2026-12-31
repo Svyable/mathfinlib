@@ -82,7 +82,7 @@ local notation "hBrownian" => isBrownianReal_brownian.toIsPreBrownianReal
 theorem driver : IsBrownianFamily (fun _ : Unit ↦ brownian)
     (ItoLocalMartingale.nullAugmentation (natFiltration measurable_brownian) gaussianLimit)
     gaussianLimit :=
-  (isBrownianFamily_natFiltration hBrownian measurable_brownian).nullAugmentation
+  (isBrownianFamily_natFiltration ⟨hBrownian, measurable_brownian⟩).nullAugmentation
 
 /-- The Ho–Lee model on the sample curve, over one year, with volatility `σ`. -/
 noncomputable abbrev model (σ : ℝ) :=

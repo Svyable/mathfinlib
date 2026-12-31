@@ -63,7 +63,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
     let hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H
     let hBm := measurable_girsanovDriver hWmeas θ H
-    let vol := stockVol hB hBm (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
+    let vol := stockVol ⟨hB, hBm⟩ (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
     let M := market μ hWmeas S_0 m r σ
     let call := europeanCall K T
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
@@ -101,7 +101,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     exact hasset ω
   have hmem : MemLp claim 2 Q₀ := by
     rw [hclaim]
-    exact memLp_two_europeanCall_pathPV hB hBm hT hS₀ hK hσ
+    exact memLp_two_europeanCall_pathPV ⟨hB, hBm⟩ hT hS₀ hK hσ
   have hmeas : AEStronglyMeasurable[natFiltration hBm T] claim Q₀ := by
     rw [hclaim]
     exact (Contract.measurable_pathPV_of_le (𝓕 := natFiltration hBm) hfix
@@ -114,18 +114,18 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     price_europeanCall_eq_bsCallPrice hW hWmeas hTH hσ.ne' hT
   have hfil : M.𝓕 T = natFiltration hBm T :=
     congrArg (fun F ↦ F T) (natFiltration_girsanovDriver hWmeas θ H).symm
-  have hdual := (Market.superReplicationPrice_eq_price hB hBm hBc hfil
+  have hdual := (Market.superReplicationPrice_eq_price ⟨hB, hBm⟩ hBc hfil
     (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH) call hmem hmeas
-    Measure.AbsolutelyContinuous.rfl (pricesGainsAtZero_self hB T hBm)).2
+    Measure.AbsolutelyContinuous.rfl (pricesGainsAtZero_self ⟨hB, hBm⟩ T)).2
   refine ⟨hprice, fun t ht ↦ ?_, ?_, ?_⟩
-  · exact (pricePath_stockVol_ae_eq hB hBm hBc T S_0 σ ht).trans
+  · exact (pricePath_stockVol_ae_eq ⟨hB, hBm⟩ hBc T S_0 σ ht).trans
       (.of_forall fun ω ↦ (hdeflated t ht ω).symm)
-  · exact (superReplicationPrice_eq_sInf_in_price (hB := hB) hBm T vol
-      (stockVol_ne_zero hB hBm hBc T hS₀ hσ.ne') claim).symm.trans (hdual.trans hprice₀)
+  · exact (superReplicationPrice_eq_sInf_in_price ⟨hB, hBm⟩ T vol
+      (stockVol_ne_zero ⟨hB, hBm⟩ hBc T hS₀ hσ.ne') claim).symm.trans (hdual.trans hprice₀)
   · dsimp only [replicates]
     rw [hclaim]
-    obtain ⟨ψ, hψ, huniq⟩ := (europeanCall_hedge_in_stock hB hBm hBc
+    obtain ⟨ψ, hψ, huniq⟩ := (europeanCall_hedge_in_stock ⟨hB, hBm⟩ hBc
       (K := K) (r := r) hT hS₀ hK hσ).2
-    exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates hB hBm hBc hT hS₀ hK hσ ψ hψ, huniq⟩
+    exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates ⟨hB, hBm⟩ hBc hT hS₀ hK hσ ψ hψ, huniq⟩
 
 end MathFinLib.Contracts.BlackScholes

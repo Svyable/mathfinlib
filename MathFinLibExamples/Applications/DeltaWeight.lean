@@ -67,7 +67,7 @@ theorem integral_pathwiseDeltaPayoff_eq (hB : IsPreBrownianReal B μ) (hBm : ∀
     (hS : 0 < S) (hσ : 0 < σ) (hT : 0 < T) (hK : 0 < K) :
     ∫ ω, pathwiseDeltaPayoff S K r σ T (B T ω / √T) ∂μ
       = ∫ ω, likelihoodRatioDeltaPayoff S K r σ T (B T ω / √T) ∂μ := by
-  have h := isBrownianFamily_natFiltration hB hBm
+  have h := isBrownianFamily_natFiltration ⟨hB, hBm⟩
   have hT' : (0 : ℝ) < T := by exact_mod_cast hT
   have hsq : √(T : ℝ) ≠ 0 := (Real.sqrt_pos.2 hT').ne'
   have hterm (ω : Ω) : bsTerminal S r σ T (B T ω / √T) = gbmValue S r σ T (B T ω) := by

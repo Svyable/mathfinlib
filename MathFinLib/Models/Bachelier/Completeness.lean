@@ -82,7 +82,7 @@ theorem trim_eq_of_isPricingMeasure (hσ : σ ≠ 0)
       (ae_of_all _ fun _ _ _ ↦ by simp only [one_mul])
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp
-  refine trim_eq_of_martingale_of_hasItoDifferential hW hWmeas hWcont (S₀ := S_0) hX ?_
+  refine trim_eq_of_martingale_of_hasItoDifferential ⟨hW, hWmeas⟩ hWcont (S₀ := S_0) hX ?_
     (memLp_const σ) (ae_of_all _ fun _ ↦ hσ) hr.ac ?_
   · filter_upwards [hW.eval_zero_ae_eq_zero] with ω h0
     simp [h0]

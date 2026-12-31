@@ -94,7 +94,7 @@ theorem integral_deriv_mul_pathAssets (hB : IsPreBrownianReal B Q) (hBm : ∀ t,
     (hφ : LipschitzWith c φ) (S r σ : ℝ) (T : ℝ≥0) :
     σ * T * ∫ ω, deriv φ (pathAssets S r σ B () T ω) * pathAssets S r σ B () T ω ∂Q
       = ∫ ω, φ (pathAssets S r σ B () T ω) * B T ω ∂Q := by
-  have h := isBrownianFamily_natFiltration hB hBm
+  have h := isBrownianFamily_natFiltration ⟨hB, hBm⟩
   have hW := isIsonormal_wienerIsometry h T
   have h1 := ((hasMalliavinDeriv_gbmValue h S r σ le_rfl).comp_lipschitz hW hφ).integral_inner_eq hW
     (PiLp.single 2 () (timeIndicator T 0 T))
@@ -111,7 +111,7 @@ vanish. -/
 theorem map_pathAssets_absolutelyContinuous (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hS : S ≠ 0) (hσ : σ ≠ 0) (hT : 0 < T) :
     Q.map (pathAssets S r σ B () T) ≪ volume := by
-  have h := isBrownianFamily_natFiltration hB hBm
+  have h := isBrownianFamily_natFiltration ⟨hB, hBm⟩
   refine (hasMalliavinDeriv_gbmValue h S r σ le_rfl).map_absolutelyContinuous
     (isIsonormal_wienerIsometry h T) (ae_of_all _ fun ω ↦ smul_ne_zero ?_ fun h0 ↦ ?_)
   · exact mul_ne_zero hσ (mul_ne_zero hS (Real.exp_pos _).ne')
@@ -133,7 +133,7 @@ theorem hasDerivAt_integral_discounted_pathAssets (hB : IsPreBrownianReal B Q)
     have := hBm T
     unfold A pathAssets
     fun_prop
-  have h := isBrownianFamily_natFiltration hB hBm
+  have h := isBrownianFamily_natFiltration ⟨hB, hBm⟩
   have hAi : Integrable A Q :=
     (hasMalliavinDeriv_gbmValue h 1 r σ (le_refl T)).memLp.integrable one_le_two
   have hi (s : ℝ) : Integrable (fun ω ↦ φ (s * A ω)) Q := by

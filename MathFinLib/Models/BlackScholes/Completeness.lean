@@ -135,8 +135,8 @@ theorem trim_eq_of_isPricingMeasure (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) {H : �
       fun t ↦ (market μ hWmeas S_0 m r σ).deflated () (min t T) :=
     funext fun t ↦ funext fun ω ↦ (hdefl ((min_le_right t T).trans hTH) ω).symm
   -- its volatility `σ S` never vanishes
-  have key := trim_eq_of_martingale_of_hasItoDifferential hB hBm hBc hdS hS0
-    (memLp_two_diffusion_pathAssets hB hBm hBc T S_0 0 σ)
+  have key := trim_eq_of_martingale_of_hasItoDifferential ⟨hB, hBm⟩ hBc hdS hS0
+    (memLp_two_diffusion_pathAssets ⟨hB, hBm⟩ hBc T S_0 0 σ)
     (ae_of_all _ fun _ ↦ mul_ne_zero hσ (mul_ne_zero hS₀ (Real.exp_pos _).ne')) hRG
     (by rw [hstop, hfil]; exact hR.martingale ())
   have hgen : ∀ F : Filtration ℝ≥0 mΩ, F = natFiltration hBm →

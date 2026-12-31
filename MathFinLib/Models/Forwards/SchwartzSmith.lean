@@ -248,7 +248,8 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
   have hintv : ∫ s in Set.Ioc (0 : ℝ) ((t : ℝ)), ((C • w) s) ^ 2 ∂volume = C ^ 2 * (t : ℝ) := by
     rw [← lp_two_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hw2]
   have hIv := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB₂ t (C • w) hintv
-  have hinds := indepFun_wienerIntegral_of_indepFun hB₁ hB₂ h₁m h₂m hind t (A • k + Bc • w) (C • w)
+  have hinds := indepFun_wienerIntegral_of_indepFun ⟨hB₁, h₁m⟩ ⟨hB₂, h₂m⟩ hind t
+    (A • k + Bc • w) (C • w)
   have hsum : HasLaw (fun ω ↦ (wienerIntegralLp B₁ hB₁ t (A • k + Bc • w)) ω
       + (wienerIntegralLp B₂ hB₂ t (C • w)) ω) _ μ :=
     ⟨by fun_prop, gaussianReal_add_gaussianReal_of_indepFun hinds hIu hIv⟩

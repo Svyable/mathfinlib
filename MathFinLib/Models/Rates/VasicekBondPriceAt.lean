@@ -158,7 +158,7 @@ theorem condExp_exp_neg_wienerIntegralLp [IsProbabilityMeasure μ] (hB : IsPreBr
     congr 1
     ring
   rw [hfun]
-  refine (condExp_exp_wienerIntegralLp hB hBm htT 0 f _ 0 1).trans ?_
+  refine (condExp_exp_wienerIntegralLp ⟨hB, hBm⟩ htT 0 f _ 0 1).trans ?_
   rw [hf, map_add, map_smul, one_pow, one_mul, hv]
   filter_upwards [Lp.coeFn_add (wienerIntegralLp B hB t f') (b • wienerIntegralLp B hB t h),
     Lp.coeFn_smul b (wienerIntegralLp B hB t h)] with ω h1 h2

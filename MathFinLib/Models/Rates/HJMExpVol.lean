@@ -124,7 +124,7 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
         (WienerIntegralIto.detEmbed (μ := μ) H hBm
           ((σ * Real.exp (-(κ * u))) • kernelLp hgc H))
         = wienerIntegralLp B hB t ((σ * Real.exp (-(κ * u))) • kernelLp hgc t) := by
-      refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH _ _
+      refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det ⟨hB, hBm⟩ htH _ _
         (fun s ↦ σ * Real.exp (-(κ * u)) * Real.exp (κ * s)) ?_ ?_
       · filter_upwards [Lp.coeFn_smul (σ * Real.exp (-(κ * u))) (kernelLp hgc t),
           (memLp_kernel hgc t).coeFn_toLp] with x h1 h2
@@ -137,7 +137,7 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
           rw [h1, Pi.smul_apply, smul_eq_mul, kernelLp, h2]
         filter_upwards [WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBm hc] with p hp _
         exact hp
-    filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBm hBc hgc (g' := fun s ↦
+    filter_upwards [wienerIntegralLp_kernelLp_ae_eq ⟨hB, hBm⟩ hBc hgc (g' := fun s ↦
           κ * Real.exp (κ * s))
         (fun x ↦ (((hasDerivAt_id' x).const_mul κ).exp).congr_deriv (by ring)) (by fun_prop) t,
       Lp.coeFn_smul (σ * Real.exp (-(κ * u))) (wienerIntegralLp B hB t (kernelLp hgc t)),

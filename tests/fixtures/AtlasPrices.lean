@@ -7,6 +7,7 @@ module
 
 import MathFinLib.Pricing.CreditLinkedDebt
 import MathFinLib.Pricing.DynamicValue
+import MathFinLib.Pricing.RefractionCashflows
 meta import MathFinLibTools.Index
 
 /-!
@@ -46,6 +47,11 @@ private theorem selected {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω)
     ∫ ω, (if pick ω then europeanCall K T else europeanPut K T).pathPV
       (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω) ∂Q := rfl
 
+private def Model.valueOf (_ : Contract Unit) : ℝ := 0
+
+private theorem homonym (K : ℝ) (T : ℝ≥0) :
+    Model.valueOf (europeanCall K T) = 0 := rfl
+
 run_cmd do
   let check (decl subject : Name) (expected : Bool) : CommandElabM Unit := do
     let info ← getConstInfo decl
@@ -59,5 +65,7 @@ run_cmd do
   check ``namedPayoff `MathFinLib.Contracts.europeanCall true
   check ``selected `MathFinLib.Contracts.europeanCall true
   check ``selected `MathFinLib.Contracts.europeanPut true
+  check ``MathFinLib.Market.isGreatest_swingCashflows `MathFinLib.Contracts.swingCashflows true
+  check ``homonym `MathFinLib.Contracts.europeanCall false
 
 end AtlasPriceSubjects

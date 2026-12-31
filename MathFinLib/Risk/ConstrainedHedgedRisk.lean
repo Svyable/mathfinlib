@@ -141,18 +141,15 @@ section Support
 
 variable [IsProbabilityMeasure Q]
 
-private theorem integral_zero_of_ac (hQP : Q ≪ P) : (∫ ω, (0 : Lp ℝ ∞ P) ω ∂Q) = 0 := by
-  simpa only [Pi.zero_apply, integral_zero] using
-    integral_congr_ae (hQP.ae_eq (Lp.coeFn_zero ℝ ∞ P))
-
-private theorem integral_sub_of_ac (hQP : Q ≪ P) (X g : Lp ℝ ∞ P) :
-    (∫ ω, (X - g : Lp ℝ ∞ P) ω ∂Q) = (∫ ω, X ω ∂Q) - ∫ ω, g ω ∂Q :=
-  (integral_congr_ae (hQP.ae_eq (Lp.coeFn_sub X g))).trans <|
-    integral_sub ((Lp.memLp X).integrable_of_ac_top hQP) ((Lp.memLp g).integrable_of_ac_top hQP)
-
-private theorem integral_smul_of_ac (hQP : Q ≪ P) (a : ℝ) (g : Lp ℝ ∞ P) :
-    (∫ ω, (a • g : Lp ℝ ∞ P) ω ∂Q) = a * ∫ ω, g ω ∂Q :=
-  (integral_congr_ae (hQP.ae_eq (Lp.coeFn_smul a g))).trans (integral_smul a (g : Ω → ℝ))
+/-- Expectation under `Q` on bounded `P`-classes, without assuming that `P` is finite. -/
+private noncomputable def boundedLossExpectation (hQP : Q ≪ P) : Lp ℝ ∞ P →ₗ[ℝ] ℝ where
+  toFun X := ∫ ω, X ω ∂Q
+  map_add' X Y :=
+    (integral_congr_ae (hQP.ae_eq (Lp.coeFn_add X Y))).trans <|
+      integral_add' ((Lp.memLp X).integrable_of_ac_top hQP)
+        ((Lp.memLp Y).integrable_of_ac_top hQP)
+  map_smul' a X :=
+    (integral_congr_ae (hQP.ae_eq (Lp.coeFn_smul a X))).trans (integral_smul a (X : Ω → ℝ))
 
 omit [IsProbabilityMeasure Q] in
 private theorem integral_le_gainSupport (g : C) :
@@ -162,8 +159,9 @@ private theorem integral_le_gainSupport (g : C) :
 
 /-- Because the zero gain is feasible, the support term is nonnegative. -/
 theorem gainSupport_nonneg (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) ∈ C) : 0 ≤ gainSupport C Q := by
-  rw [← EReal.coe_zero, ← integral_zero_of_ac hQP]
-  exact integral_le_gainSupport ⟨0, h0⟩
+  calc
+    0 = (boundedLossExpectation hQP 0 : EReal) := by rw [map_zero, EReal.coe_zero]
+    _ ≤ gainSupport C Q := integral_le_gainSupport ⟨0, h0⟩
 
 /-- The support term is zero exactly when every permitted gain has nonpositive mean. -/
 theorem gainSupport_eq_zero_iff (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) ∈ C) :
@@ -183,8 +181,8 @@ theorem gainSupport_ne_top_iff_of_smul (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) 
   obtain ⟨n, hn⟩ := exists_nat_gt ((gainSupport C Q).toReal / (∫ ω, g ω ∂Q))
   have hle := integral_le_gainSupport (Q := Q) (C := C)
     ⟨(n : ℝ) • g, hC g hg n n.cast_nonneg⟩
-  change ((∫ ω, ((n : ℝ) • g : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal) ≤ gainSupport C Q at hle
-  rw [integral_smul_of_ac hQP, ← hs, EReal.coe_le_coe_iff] at hle
+  change (boundedLossExpectation hQP ((n : ℝ) • g) : EReal) ≤ gainSupport C Q at hle
+  rw [map_smul, smul_eq_mul, ← hs, EReal.coe_le_coe_iff] at hle
   exact (not_lt_of_ge hle) ((div_lt_iff₀ hpos).mp hn)
 
 /-- On a subspace, the two opposite cone inequalities require zero mean for every gain. -/
@@ -192,8 +190,9 @@ theorem gainSupport_ne_top_iff_submodule (hQP : Q ≪ P) (G : Submodule ℝ (Lp 
     gainSupport (G : Set (Lp ℝ ∞ P)) Q ≠ ⊤ ↔ ∀ g ∈ G, (∫ ω, g ω ∂Q) = 0 := by
   rw [gainSupport_ne_top_iff_of_smul hQP G.zero_mem (fun g hg a _ ↦ G.smul_mem a hg)]
   refine ⟨fun h g hg ↦ (h g hg).antisymm ?_, fun h g hg ↦ (h g hg).le⟩
-  have hn := h ((-1 : ℝ) • g) (G.smul_mem _ hg)
-  rw [integral_smul_of_ac hQP, neg_one_mul, neg_nonpos] at hn
+  have hn := h (-g) (G.neg_mem hg)
+  change boundedLossExpectation hQP (-g) ≤ 0 at hn
+  rw [map_neg, neg_nonpos] at hn
   exact hn
 
 /-- A norm bound rules out infinite gain support. When zero is feasible the support is therefore
@@ -206,6 +205,7 @@ theorem gainSupport_ne_top_of_isBounded (hQP : Q ≪ P) (hC : Bornology.IsBounde
     simpa only [Real.norm_eq_abs, probReal_univ, mul_one] using norm_integral_le_of_norm_le_const
       (hQP.ae_le ((Lp.ae_le_norm_top (g : Lp ℝ ∞ P)).mono fun _ hg ↦ hg.trans (hB g g.prop)))
 
+omit [IsProbabilityMeasure Q] in
 private theorem leastPenalty_ne_bot_of_real : leastPenalty ρ Q ≠ ⊥ :=
   ((EReal.bot_lt_coe _).trans_le (integral_sub_le_leastPenalty ρ Q 0)).ne'
 
@@ -213,8 +213,10 @@ private theorem risk_sub_gain_bound (hQP : Q ≪ P) (X : Lp ℝ ∞ P) (g : C) :
     (((∫ ω, X ω ∂Q) - ρ (X - g) : ℝ) : EReal) ≤ leastPenalty ρ Q + gainSupport C Q := by
   have hsplit : (∫ ω, X ω ∂Q) - ρ (X - g) =
       ((∫ ω, (X - g : Lp ℝ ∞ P) ω ∂Q) - ρ (X - g)) + ∫ ω, (g : Lp ℝ ∞ P) ω ∂Q := by
-    rw [integral_sub_of_ac hQP]
-    ring
+    let e := boundedLossExpectation hQP
+    change e X - ρ (X - g) = e (X - g) - ρ (X - g) + e g
+    rw [map_sub]
+    abel
   rw [hsplit, EReal.coe_add]
   exact add_le_add (integral_sub_le_leastPenalty ρ Q (X - g)) (integral_le_gainSupport g)
 
@@ -257,11 +259,12 @@ theorem leastPenalty_constrainedHedgedRisk (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞
     refine le_trans ?_ (integral_sub_le_leastPenalty (constrainedHedgedRisk ρ C) Q (Y + g))
     have hsub : (Y + (g : Lp ℝ ∞ P)) - g = Y := add_sub_cancel_right Y g
     rw [← EReal.coe_add, EReal.coe_le_coe_iff]
-    have hint := integral_sub_of_ac hQP (Y + g) g
-    rw [hsub] at hint
     have hle := constrainedHedgedRisk_le hp (X := Y + g) g.prop
     rw [hsub] at hle
-    linarith
+    let e := boundedLossExpectation hQP
+    change e Y - ρ Y + e g ≤ e (Y + g) - constrainedHedgedRisk ρ C (Y + g)
+    rw [map_add, add_sub_right_comm]
+    exact sub_le_sub_left hle _
 
 /-- Bounded holdings add a finite surcharge and do not exclude any probability of finite
 original penalty. -/

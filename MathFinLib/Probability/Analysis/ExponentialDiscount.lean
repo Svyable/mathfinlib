@@ -8,8 +8,11 @@ module
 public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Tactic.LinearCombination
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
 # The exponential-discount / cumulative-rate principle
@@ -67,6 +70,8 @@ identity as `rate_eq_neg_log_deriv` below.
   `survivalFromIntensity_const`: it is the survival of a constant intensity.
 * `intervalIntegral_exp_neg_mul`: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ`.
 * `hasDerivAt_exp_neg_mul_add_integral`: the solution of `y' = f − κ y` by an integrating factor.
+* `integral_exp_cumulativeIntensity_mul_eq_sub`: the product formula for an accumulated
+  exponential and an absolutely continuous multiplier.
 
 ## Tags
 
@@ -78,7 +83,7 @@ cumulative rate, MSC 91G30, JEL E43, JEL G12
 
 namespace MathFinLib
 
-open Real MeasureTheory intervalIntegral
+open Real MeasureTheory intervalIntegral Set Filter
 
 /-- **The universal rate-recovery identity**: if `H` is differentiable at
 `t` with derivative `H'`, then `−d/dt log(exp(−H(t))) = H'(t)` at `t`.
@@ -105,6 +110,38 @@ rate/intensity/force. The single definition that the actuarial cumulative force
 (`FixedIncome.HazardCurve.cumHazard`) share. -/
 noncomputable def cumulativeIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u in (0:ℝ)..t, r u
+
+/-- The product of an accumulated exponential and an absolutely continuous multiplier has
+integrable derivative `(k * p) * g + k * g'`, where `k = exp ∘ cumulativeIntensity p` and
+`g'` agrees almost everywhere on the given interval with the derivative of `g`. Its integral
+over any subinterval is the difference of the endpoint products. -/
+theorem integral_exp_cumulativeIntensity_mul_eq_sub
+    {p g g' : ℝ → ℝ} {a b s t : ℝ}
+    (hp : IntervalIntegrable p volume a b) (h0 : 0 ∈ uIcc a b)
+    (hg : AbsolutelyContinuousOnInterval g a b)
+    (hg' : ∀ᵐ x, x ∈ uIcc a b → HasDerivAt g (g' x) x)
+    (hst : uIcc s t ⊆ uIcc a b) :
+    let k := fun x ↦ Real.exp (cumulativeIntensity p x)
+    IntervalIntegrable (fun x ↦ (k x * p x) * g x + k x * g' x) volume s t ∧
+      (∫ x in s..t, (k x * p x) * g x + k x * g' x) = k t * g t - k s * g s := by
+  let k := fun x ↦ Real.exp (cumulativeIntensity p x)
+  have hJ : AbsolutelyContinuousOnInterval (cumulativeIntensity p) a b :=
+    hp.absolutelyContinuousOnInterval_intervalIntegral h0
+  obtain ⟨l, hl⟩ := (isCompact_uIcc.image_of_continuousOn hJ.continuousOn).bddBelow
+  obtain ⟨r, hr⟩ := (isCompact_uIcc.image_of_continuousOn hJ.continuousOn).bddAbove
+  obtain ⟨K, hK⟩ := (Real.contDiff_exp (n := 1)).contDiffOn.exists_lipschitzOnWith
+    (by decide) (convex_Icc l r) isCompact_Icc
+  have hk : AbsolutelyContinuousOnInterval k a b :=
+    hK.comp_absolutelyContinuousOnInterval
+      (fun x hx ↦ ⟨hl (mem_image_of_mem _ hx), hr (mem_image_of_mem _ hx)⟩) hJ
+  have hkg := (hk.fun_mul hg).mono hst
+  have hd : ∀ᵐ x, x ∈ uIoc s t →
+      deriv (fun u ↦ k u * g u) x = (k x * p x) * g x + k x * g' x := by
+    filter_upwards [hp.ae_hasDerivAt_integral, hg'] with x hx hy hmem
+    have hmem' := hst (uIoc_subset_uIcc hmem)
+    exact ((hx hmem' 0 h0).exp.mul (hy hmem')).deriv
+  exact ⟨hkg.intervalIntegrable_deriv.congr_ae ((ae_restrict_iff' measurableSet_uIoc).mpr hd),
+    (intervalIntegral.integral_congr_ae hd).symm.trans hkg.integral_deriv_eq_sub⟩
 
 /-- **The constant-rate factor** `exp(−r (T − t))`: the discount factor of a flat short rate `r`
 over `[t, T]` and the survival probability of a flat hazard `r`, the instance of

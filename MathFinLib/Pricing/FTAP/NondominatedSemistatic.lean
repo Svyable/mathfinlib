@@ -58,7 +58,18 @@ MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped ENNReal Topology InnerProductSpace
 
-namespace MathFinLib.Nondominated
+namespace MathFinLib
+
+/-- For a filter closed under countable intersections, the points belonging to eventually all
+members of a family of closed sets form a closed set in a sequential space. -/
+theorem isClosed_setOf_eventually_mem {ι A : Type*} [TopologicalSpace A] [SequentialSpace A]
+    {l : Filter ι} [CountableInterFilter l] {s : ι → Set A} (hs : ∀ i, IsClosed (s i)) :
+    IsClosed {a | ∀ᶠ i in l, a ∈ s i} := by
+  refine IsSeqClosed.isClosed fun a _ ha hlim ↦ ?_
+  exact ((eventually_countable_forall (p := fun i n ↦ a n ∈ s i)).2 ha).mono
+    fun i hi ↦ (hs i).mem_of_tendsto hlim (.of_forall hi)
+
+namespace Nondominated
 
 variable {Ω : Type*} [MeasurableSpace Ω]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -110,19 +121,12 @@ private lemma mem_nullPortfolios {priors : Set (ProbabilityMeasure Ω)} {Y : Ω 
   simp only [nullPortfolios, Submodule.mem_iInf, OnePeriodVector.mem_gainsKernel,
     Subtype.forall, Filter.EventuallyEq, Pi.zero_apply]
 
-private lemma isClosed_hedges (R : Measure Ω) (Y : Ω → F) (f : Ω → ℝ) (x : ℝ) :
-    IsClosed {θ : F | ∀ᵐ ω ∂R, f ω ≤ x + inner ℝ θ (Y ω)} := by
-  refine IsSeqClosed.isClosed fun θs θ hθs hlim ↦ ?_
-  filter_upwards [ae_all_iff.2 hθs] with ω hω
-  have hc : Continuous (fun a : F ↦ x + inner ℝ a (Y ω)) :=
-    continuous_const.add (continuous_id.inner continuous_const)
-  exact ge_of_tendsto (hc.continuousAt.tendsto.comp hlim) (.of_forall hω)
-
 section FiniteDimensional
 
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
   {priors : Set (ProbabilityMeasure Ω)} {Y : Ω → F}
 
+omit [BorelSpace F] in
 private lemma exists_reference
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
     (hna : NoArbitrage priors Y) {P : ProbabilityMeasure Ω} (hP : P ∈ priors) :
@@ -144,9 +148,11 @@ private lemma exists_reference
     have hzero : θ ∈ K := mem_nullPortfolios.2 (hna θ fun R hR ↦ mem_iInter.1 h ⟨R, hR⟩)
     have he : θ = 0 := inner_self_eq_zero.1 (K.inner_right_of_mem_orthogonal hzero hθ.1)
     simpa [he] using hθ.2
-  obtain ⟨R₀, hR₀⟩ := hC.elim_directed_family_closed D
-    (fun R ↦ by simpa only [D, Pi.zero_apply, zero_add] using
-      isClosed_hedges (R.1 : Measure Ω) Y 0 0) hdis hd
+  have hD (R : priors) : IsClosed (D R) :=
+    isClosed_setOf_eventually_mem (l := ae (R.1 : Measure Ω))
+      (s := fun ω ↦ {θ : F | 0 ≤ inner ℝ θ (Y ω)})
+      (fun _ ↦ isClosed_le continuous_const (continuous_id.inner continuous_const))
+  obtain ⟨R₀, hR₀⟩ := hC.elim_directed_family_closed D hD hdis hd
   obtain ⟨R, hR, hPR, hR₀R⟩ := hdir P hP R₀.1 R₀.2
   have hneg {z : F} (hz : z ∈ Kᗮ) (hzNonneg : ∀ᵐ ω ∂(R : Measure Ω), 0 ≤ inner ℝ z (Y ω)) :
       z = 0 := by
@@ -193,22 +199,6 @@ theorem noArbitrage_iff (hY : Measurable Y)
         hIQ, hfair⟩
     exact hPQ.ae_le
       (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
-
-private lemma exists_finite_dominator
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
-    {P₀ : ProbabilityMeasure Ω} (hP₀ : P₀ ∈ priors) (s : Finset priors) :
-    ∃ R ∈ priors, (P₀ : Measure Ω) ≪ (R : Measure Ω) ∧
-      ∀ P ∈ s, (P.1 : Measure Ω) ≪ (R : Measure Ω) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨P₀, hP₀, Measure.AbsolutelyContinuous.rfl, by simp⟩
-  | insert P s _ ih =>
-      obtain ⟨R, hR, h₀, hs⟩ := ih
-      obtain ⟨U, hU, hRU, hPU⟩ := hdir R hR P.1 P.2
-      refine ⟨U, hU, h₀.trans hRU, fun V hV ↦ ?_⟩
-      rcases Finset.mem_insert.mp hV with rfl | hv
-      · exact hPU
-      · exact (hs _ hv).trans hRU
 
 private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable Y)
     (hNA : OnePeriodVector.NoArbitrage (R : Measure Ω) Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ}
@@ -292,12 +282,24 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
         (lintegral_mono_ae (hhedge.mono fun _ hω ↦ ENNReal.ofReal_le_ofReal (by linarith)))
       rw [← ENNReal.ofReal_le_iff_le_toReal (ENNReal.div_ne_top hB hm)]
       exact (ENNReal.le_div_iff_mul_le (.inl hm) (.inr hB)).2 (by rwa [mul_comm])
+    have hD (R : ProbabilityMeasure Ω) : IsClosed (D R) :=
+      isClosed_setOf_eventually_mem (l := ae (R : Measure Ω))
+        (s := fun ω ↦ {θ : F | f ω ≤ x + inner ℝ θ (Y ω)})
+        (fun _ ↦ isClosed_le continuous_const
+          (continuous_const.add (continuous_id.inner continuous_const)))
     let C : Set F := ((Kᗮ : Set F) ∩ Metric.closedBall 0 (B / m).toReal) ∩ D R₀
     have hC : IsCompact C := ((isCompact_closedBall 0 _).inter_left
-      (Submodule.isClosed_of_finiteDimensional _)).inter_right (isClosed_hedges _ _ _ _)
+      (Submodule.isClosed_of_finiteDimensional _)).inter_right (hD R₀)
     have hfinite (s : Finset priors) : (C ∩ ⋂ R ∈ s, D R.1).Nonempty := by
-      obtain ⟨R, hR, h₀, hdom⟩ := exists_finite_dominator hdir hR₀ s
-      obtain ⟨V, hV, hRV, hNV, -⟩ := exists_reference hdir hNA hR
+      classical
+      let R₀' : priors := ⟨R₀, hR₀⟩
+      let : Nonempty priors := ⟨R₀'⟩
+      let : IsTrans (ProbabilityMeasure Ω)
+          (fun P R ↦ (P : Measure Ω) ≪ (R : Measure Ω)) :=
+        ⟨fun _ _ _ hPQ hQR ↦ hPQ.trans hQR⟩
+      obtain ⟨R, hdom⟩ := hdir.directed_val.finset_le (insert R₀' s)
+      have h₀ := hdom R₀' (Finset.mem_insert_self _ _)
+      obtain ⟨V, hV, hRV, hNV, -⟩ := exists_reference hdir hNA R.2
       obtain ⟨a, ha⟩ := (hsolve V hV hNV).2
       obtain ⟨u, hu, z, hz, he⟩ := Submodule.mem_sup.1
         ((Submodule.sup_orthogonal_of_hasOrthogonalProjection (K := K)).symm ▸
@@ -307,9 +309,9 @@ theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measura
         rwa [← he, inner_add_left, huω, zero_add] at hω
       have hz₀ : z ∈ D R₀ := (h₀.trans hRV).ae_le hzV
       exact ⟨z, ⟨⟨⟨hz, mem_closedBall_zero_iff.2 (hbound ⟨hz, hz₀⟩)⟩, hz₀⟩,
-        mem_iInter₂.2 fun P hP ↦ ((hdom P hP).trans hRV).ae_le hzV⟩⟩
-    obtain ⟨θ, -, hAll⟩ := hC.inter_iInter_nonempty (fun R : priors ↦ D R.1)
-      (fun R ↦ isClosed_hedges (R.1 : Measure Ω) Y f x) hfinite
+        mem_iInter₂.2 fun P hP ↦ ((hdom P (Finset.mem_insert_of_mem hP)).trans hRV).ae_le hzV⟩⟩
+    obtain ⟨θ, -, hAll⟩ :=
+      hC.inter_iInter_nonempty (fun R : priors ↦ D R.1) (fun R ↦ hD R.1) hfinite
     exact ⟨θ, fun R hR ↦ mem_iInter.1 hAll ⟨R, hR⟩⟩
 
 end FiniteDimensional
@@ -325,19 +327,6 @@ def localPricingGraph (𝒟 : Set (X × ProbabilityMeasure Ω)) (Y : X × Ω →
     Set (X × ProbabilityMeasure Ω) :=
   {p | p.2 ∈ pricingMeasures {R | (p.1, R) ∈ 𝒟} (fun ω ↦ Y (p.1, ω))}
 
-private def coordinateLaw (f : ProbabilityMeasure Ω × ProbabilityMeasure Ω → ProbabilityMeasure Ω)
-    (hf : Measurable f) : Kernel (ProbabilityMeasure Ω × ProbabilityMeasure Ω) Ω :=
-  ⟨fun p ↦ (f p : Measure Ω), measurable_subtype_coe.comp hf⟩
-
-private instance coordinateLaw_markov
-    (f : ProbabilityMeasure Ω × ProbabilityMeasure Ω → ProbabilityMeasure Ω)
-    (hf : Measurable f) : IsMarkovKernel (coordinateLaw f hf) := ⟨fun p ↦ (f p).2⟩
-
-private lemma measurableSet_ac : MeasurableSet {p : ProbabilityMeasure Ω × ProbabilityMeasure Ω |
-    (p.1 : Measure Ω) ≪ (p.2 : Measure Ω)} :=
-  Kernel.measurableSet_absolutelyContinuous (coordinateLaw Prod.fst measurable_fst)
-    (coordinateLaw Prod.snd measurable_snd)
-
 /-- The local martingale/calibration and domination constraints preserve analyticity of the graph.
 This is the projection over the witnessing prior, rather than an assumption of an analytic dual. -/
 theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeasure Ω)}
@@ -346,8 +335,12 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
   let A := (X × ProbabilityMeasure Ω) × ProbabilityMeasure Ω
   have hprior : IsMeasurableAnalytic {p : A | (p.1.1, p.2) ∈ 𝒟} :=
     h𝒟.preimage (f := fun p : A ↦ (p.1.1, p.2)) (by fun_prop)
-  have hac : MeasurableSet {p : A | (p.1.2 : Measure Ω) ≪ (p.2 : Measure Ω)} :=
-    measurableSet_ac.preimage (f := fun p : A ↦ (p.1.2, p.2)) (by fun_prop)
+  have hac : MeasurableSet {p : A | (p.1.2 : Measure Ω) ≪ (p.2 : Measure Ω)} := by
+    let κ : Kernel (ProbabilityMeasure Ω) Ω := ⟨Subtype.val, measurable_subtype_coe⟩
+    let : IsMarkovKernel κ := ⟨fun P ↦ P.2⟩
+    exact Kernel.measurableSet_absolutelyContinuous
+      (κ.comap (fun p : A ↦ p.1.2) (measurable_snd.comp measurable_fst))
+      (κ.comap Prod.snd measurable_snd)
   have hint : MeasurableSet {p : X × ProbabilityMeasure Ω |
       ∫⁻ ω, ‖Y (p.1, ω)‖ₑ ∂(p.2 : Measure Ω) < ∞} :=
     measurableSet_lt hY.eNorm.lintegral_probabilityMeasure measurable_const
@@ -366,6 +359,7 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
   · rintro ⟨R, ⟨hI, h0⟩, hR, hQR⟩
     exact ⟨⟨(hY.comp measurable_prodMk_left).aestronglyMeasurable, hI⟩, h0, R, hR, hQR⟩
 
+omit [StandardBorelSpace Ω] in
 /-- The upper expectation of a bounded Borel continuation is the one-step hedge threshold at a
 history. This identifies the objective of the pricing-law selector with the local primal problem;
 it does not assert the holdings themselves have been chosen measurably in the history. -/
@@ -422,4 +416,6 @@ theorem exists_nearOptimalPricingKernel [Nonempty Ω] {𝒟 : Set (X × Probabil
 
 end LocalPricing
 
-end MathFinLib.Nondominated
+end Nondominated
+
+end MathFinLib

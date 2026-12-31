@@ -24,6 +24,7 @@ first-kind resolvent density of the kernel of order `α`. The rough variance ker
 
 ## Main results
 
+* `integral_rpow_mul_sub_rpow`: the real scaled Beta integral in the form used by convolution.
 * `integral_fractionalKernel_convolution`: the Abel semigroup identity on `timeMeasure`.
 * `integrableOn_fractionalKernel_convolution`: the convolution integrand is integrable.
 * `integral_fractionalKernel_complement`: both orders of convolution with the complementary
@@ -76,7 +77,9 @@ theorem fractionalKernel_antitoneOn {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1
     (Real.rpow_le_rpow_of_nonpos (NNReal.coe_pos.2 hx) (NNReal.coe_le_coe.2 hxy)
       (sub_nonpos.mpr hα₁)) (Real.Gamma_pos_of_pos hα).le
 
-private theorem integral_rpow_mul_sub_rpow {α β t : ℝ}
+/-- The real scaled Beta integral on `(0,t]` with exponents `β-1` and `α-1`.
+The integrand uses ordinary real powers, including at the endpoints. -/
+theorem integral_rpow_mul_sub_rpow {α β t : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (ht : 0 < t) :
     (∫ s in (0 : ℝ)..t, s ^ (β - 1) * (t - s) ^ (α - 1)) =
       t ^ (α + β - 1) * (Real.Gamma β * Real.Gamma α / Real.Gamma (α + β)) := by

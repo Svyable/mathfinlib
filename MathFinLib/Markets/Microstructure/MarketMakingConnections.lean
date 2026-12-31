@@ -53,10 +53,6 @@ namespace MathFinLib
 open Matrix MeasureTheory ProbabilityTheory
 open scoped NNReal Matrix.Norms.Operator
 
-private theorem fin_one_mul_apply (M N : Matrix (Fin 1) (Fin 1) ℝ) :
-    (M * N) 0 0 = M 0 0 * N 0 0 := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_one]
-
 /-- For one asset the matrix coefficient has sole entry `a(t)/(2d)`, where `a(t)` is the
 scalar Riccati closed form at the sole entry of the Hermitian scale. -/
 theorem mmMatrixValueCoeff_fin_one_eq {d : ℝ} (hd : 0 < d)
@@ -65,10 +61,10 @@ theorem mmMatrixValueCoeff_fin_one_eq {d : ℝ} (hd : 0 < d)
   let U : Matrix (Fin 1) (Fin 1) ℝ := hG.eigenvectorUnitary
   have hUmul : U * star U = 1 := Unitary.mul_star_self_of_mem hG.eigenvectorUnitary.prop
   have hU : U 0 0 * (star U) 0 0 = 1 := by
-    simpa only [fin_one_mul_apply, Matrix.one_apply_eq] using
+    simpa only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.one_apply_eq] using
       congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) hUmul
   have hdiag (v : Fin 1 → ℝ) : (U * diagonal v * star U) 0 0 = v 0 := by
-    simp only [fin_one_mul_apply, Matrix.diagonal_apply_eq]
+    simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.diagonal_apply_eq]
     rw [show U 0 0 * v 0 * (star U) 0 0 = v 0 * (U 0 0 * (star U) 0 0) by ring, hU, mul_one]
   have hG00 : G 0 0 = hG.eigenvalues 0 := by
     have hSpec : G = U * diagonal hG.eigenvalues * star U := by
@@ -78,8 +74,8 @@ theorem mmMatrixValueCoeff_fin_one_eq {d : ℝ} (hd : 0 < d)
   have ha : matrixRiccatiCoeff hG T t 0 0 = riccatiCoeff (G 0 0) T t := by
     rw [matrixRiccatiCoeff_eq, hG00]
     exact hdiag _
-  simp only [mmMatrixValueCoeff, Matrix.smul_apply, smul_eq_mul, fin_one_mul_apply,
-    Matrix.diagonal_apply_eq, ha]
+  simp only [mmMatrixValueCoeff, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+    Fin.sum_univ_one, Matrix.diagonal_apply_eq, ha]
   have hs : Real.sqrt d ≠ 0 := (Real.sqrt_pos.2 hd).ne'
   calc
     _ = riccatiCoeff (G 0 0) T t / (2 * (Real.sqrt d) ^ 2) := by field_simp [hs] <;> ring
@@ -96,11 +92,13 @@ theorem mmSkew_fin_one {d : ℝ} (hd : 0 < d)
   rw [mmSkew_linear, mmMatrixValueCoeff_fin_one_eq hd]
   field_simp [hd.ne']
 
-private theorem quadratic_inventoryDifference_div (a b c q z : ℝ) (hz : z ≠ 0) (bid : Bool) :
+private theorem quadratic_inventoryDifference_div (A B C : ℝ → ℝ) (t q z : ℝ)
+    (hz : z ≠ 0) (bid : Bool) :
+    let θ := fun x ↦ -A t * x ^ 2 - B t * x - C t
     let x := if bid then q + z else q - z
-    ((-a * q ^ 2 - b * q - c) - (-a * x ^ 2 - b * x - c)) / z =
-      if bid then 2 * a * q + a * z + b else -2 * a * q + a * z - b := by
-  cases bid <;> simp <;> field_simp [hz] <;> ring
+    (θ q - θ x) / z =
+      if bid then mmQuoteBid A B z 0 t q else mmQuoteAsk A B z 0 t q := by
+  cases bid <;> simp [mmQuoteBid, mmQuoteAsk, expIntensityQuote] <;> field_simp [hz] <;> ring
 
 namespace Market.HasCovarianceRate
 
@@ -137,7 +135,8 @@ theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hCov : M.HasCovarianceRate T Q fu
     ext i j
     obtain rfl : i = 0 := Subsingleton.elim _ _
     obtain rfl : j = 0 := Subsingleton.elim _ _
-    simp only [G, S, Matrix.smul_apply, smul_eq_mul, fin_one_mul_apply, Matrix.diagonal_apply_eq]
+    simp only [G, S, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_one,
+      Matrix.diagonal_apply_eq]
     change Real.sqrt (γ * d * C₀ 0 0) * Real.sqrt (γ * d * C₀ 0 0) =
       γ * (Real.sqrt d * C₀ 0 0 * Real.sqrt d)
     calc
@@ -155,8 +154,8 @@ theorem hasDerivAt_mmMatrixValueCoeff_fin_one (hCov : M.HasCovarianceRate T Q fu
   let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • (At * diagonal (fun _ ↦ d) * At) - (γ / 2) • C₀
   change HasDerivAt A (D 0 0) t at h
   have hD : D 0 0 = 2 * d * (At 0 0) ^ 2 - γ * C₀ 0 0 / 2 := by
-    simp only [D, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, fin_one_mul_apply,
-      Matrix.diagonal_apply_eq]
+    simp only [D, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+      Fin.sum_univ_one, Matrix.diagonal_apply_eq]
     ring
   exact h.congr_deriv hD
 
@@ -190,10 +189,12 @@ theorem valueFunction_satisfies_approxHJ_fin_one (hCov : M.HasCovarianceRate T Q
   have h := valueFunction_satisfies_approxHJ γ (Real.sqrt (C₀ 0 0)) z α₀b α₁b α₂b α₀a α₁a α₂a
     hz A B C t q hA hB hC
   rw [hσ] at h
-  have hb : pb = 2 * A t * q + A t * z + B t :=
-    quadratic_inventoryDifference_div (A t) (B t) (C t) q z hz.ne' true
-  have ha : pa = -2 * A t * q + A t * z - B t :=
-    quadratic_inventoryDifference_div (A t) (B t) (C t) q z hz.ne' false
+  have hb : pb = 2 * A t * q + A t * z + B t := by
+    simpa [mmQuoteBid, expIntensityQuote] using
+      quadratic_inventoryDifference_div A B C t q z hz.ne' true
+  have ha : pa = -2 * A t * q + A t * z - B t := by
+    simpa [mmQuoteAsk, expIntensityQuote] using
+      quadratic_inventoryDifference_div A B C t q z hz.ne' false
   rw [hb, ha]
   convert h using 1
   field_simp [hz.ne']
@@ -231,7 +232,8 @@ theorem objective_lt_at_mmQuote_fin_one (hCov : M.HasCovarianceRate T Q fun _ _ 
   have hp : p = if bid then 2 * Avar t * q + Avar t * z + B t
       else -2 * Avar t * q + Avar t * z - B t := by
     rw [← hA]
-    exact quadratic_inventoryDifference_div (A t) (B t) (C t) q z hz.ne' bid
+    simpa only [mmQuoteBid, mmQuoteAsk, expIntensityQuote, add_zero] using
+      quadratic_inventoryDifference_div A B C t q z hz.ne' bid
   have hopt : δstar = expIntensityQuote c p := by
     rw [hp]
     cases bid <;> simp [δstar, mmQuoteBid, mmQuoteAsk]

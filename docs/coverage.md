@@ -6971,8 +6971,9 @@ split by area. What each bridge proves, by area:
   mean absolute regression error. With one fixing the bound equals the forward-start
   market price at the given spot. The entries are `mf-asian-avgstrike-expsum-gaussian-positive-part`,
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`
-  and `mf-asian-avgstrike-bs-conditioning-bound`. The conditional-variance estimate
-  remains open in #606.
+  and `mf-asian-avgstrike-bs-conditioning-bound`. The conditional-variance estimate is now
+  delivered as `mf-asian-avgstrike-conditional-variance` (the last section of this file); the
+  continuous-fixing form of the Rogers–Shi gap estimate remains open in #606.
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; strictness is proved on a
   deep-in-the-money strip); its value is unchanged by null-set horizon changes

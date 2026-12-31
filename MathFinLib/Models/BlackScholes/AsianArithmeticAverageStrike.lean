@@ -10,6 +10,7 @@ public import MathFinLib.Models.BlackScholes.ForwardStart
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.PDE
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
+public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Gaussian.StandardNormal
@@ -39,9 +40,9 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condShift`: the log-shift `dₖ = ln Fₖ − cₖ²/2`, junk for `Fₖ ≤ 0`.
 * `condSecondMoment`: the conditional lognormal second moment
   `E[S_{tᵢ} S_{tⱼ} | Z = z] = S² exp(r(tᵢ+tⱼ) + σ² min(tᵢ,tⱼ) + (cᵢ+cⱼ)z − (cᵢ+cⱼ)²/2)`.
-* `condVarExpSum`: the conditional variance function
-  `Var(X | Z = z) = ∑ᵢ ∑ⱼ uᵢuⱼ E[S_{tᵢ}S_{tⱼ} | Z = z] − g(z)²` for the basket
-  `X = ∑ₖ uₖ S_{tₖ}`.
+* `condVarExpSum`: the function of `z` whose expectation is the conditional variance of
+  the basket `X = ∑ₖ uₖ S_{tₖ}` given `Z`: the double sum of conditional lognormal second
+  moments minus the square of the conditional mean (`integral_sq_residual_eq_condVarExpSum`).
 * `avgStrikeWeight`: the weights `(−1/N, …, −1/N, 1)` of the fixings and `S_T` in `S_T − A`.
 
 ## Main results
@@ -74,6 +75,10 @@ derived here. Rogers and Shi's paper itself was not read.
   L² residual of the basket around its conditional mean satisfies
   `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the finite double sum of conditional lognormal
   second moments minus the squared conditional mean — the `E[Var(X | Z)]` of the gap bound.
+* `memLp_residual_of_preBrownian`: the residual `X − g(Z)` composed with `Z` is
+  square-integrable, the Cauchy-Schwarz input the market bound consumes.
+* `integral_exp_affine_of_gaussianLaw`, `integrable_exp_add_smul_of_gaussianLaw`: the affine
+  Gaussian moment and its integrability, read along a jointly Gaussian variable.
 * `avgStrike_var_pos`, `avgStrike_rate_lt`, `avgStrike_rate_le`, `exists_root_avgStrike`: for the
   weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
   are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
@@ -443,24 +448,23 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
 under the regression data of `brownian_regression` (`Z ~ N(0,1)` jointly Gaussian with each
 `Vₖ = σ W_{tₖ}` of variance `σ²tₖ`, `cₖ = cov[Vₖ, Z]`), this is the function of `z` whose
 integral over every `σ(Z)`-set equals that of `exp(κᵢ + κⱼ + Vᵢ + Vⱼ)`
-(`setIntegral_condSecondMoment_eq`). As a function it is everywhere positive and finite, with no
-junk value. -/
+(`setIntegral_condSecondMoment_eq`). As a function it is finite everywhere, with no junk
+value. -/
 noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → ℝ) (i j : Fin m) (z : ℝ) :
     ℝ :=
   S ^ 2 * Real.exp (r * (ts i + ts j) + σ ^ 2 * min (ts i) (ts j)
     + (c i + c j) * z - (c i + c j) ^ 2 / 2)
 
-
-/-- The conditional variance function of the weighted lognormal basket `X = ∑ₖ uₖ S_{tₖ}`
-given the standardized contrast `Z`: the double sum of conditional lognormal second moments
-`condSecondMoment` at the fixing dates, weighted by `uᵢuⱼ`, minus the square of the
+/-- The function of `z` whose expectation is the conditional variance of the weighted
+lognormal basket `X = ∑ₖ uₖ S_{tₖ}` given the standardized contrast `Z`
+(`integral_sq_residual_eq_condVarExpSum`): the double sum of conditional lognormal second
+moments `condSecondMoment` at the fixing dates, weighted by `uᵢuⱼ`, minus the square of the
 conditional mean `expSum u d c z`. -/
 noncomputable def condVarExpSum (S r σ : ℝ) {m : ℕ} (ts u : Fin m → ℝ) (z : ℝ) : ℝ :=
   (∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
       (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z)
     - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
         (condRate σ (fun k ↦ (ts k : ℝ)) u)) (condRate σ (fun k ↦ (ts k : ℝ)) u) z ^ 2
-
 
 /-! ### The conditional mean from Gaussian regression -/
 
@@ -677,13 +681,10 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 `E[exp(α + βZ)] = exp(α + β²/2)`. -/
 lemma integral_exp_affine_of_gaussianLaw {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P)
     (α β : ℝ) : ∫ ω, Real.exp (α + β * Z ω) ∂P = Real.exp (α + β ^ 2 / 2) := by
-  have hm : Measurable fun z ↦ Real.exp (α + β * z) :=
-    Real.measurable_exp.comp (measurable_const.add (measurable_const.mul measurable_id))
-  have hc := hZ.integral_comp hm.aestronglyMeasurable
-  simp only [Function.comp_def] at hc
-  rw [hc, integral_gaussianReal_eq_integral_smul (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
-  simp_rw [smul_eq_mul, mul_comm (gaussianPDFReal 0 1 _)]
-  exact integral_exp_affine_gaussianPDFReal_univ α β
+  have h := integral_exp_mul_of_hasLaw_gaussianReal
+    (hasLaw_const_add_mul_of_stdNormal hZ α β) 1
+  simp only [one_pow, one_mul, mul_one] at h
+  exact h
 
 /-- **The conditional second moment, derived.** Under the regression data of
 `brownian_regression`, over every `σ(Z)`-measurable set the integral of `exp(Vᵢ + Vⱼ)`, the

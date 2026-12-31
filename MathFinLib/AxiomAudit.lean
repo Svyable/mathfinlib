@@ -2450,6 +2450,40 @@ Vasicek terminal law (`VasicekSDEGaussian.lean`): the SDE solution
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.vasicekShortRate_hasLaw_gaussian
 
+/-! ## The Hermite expansion of the Ornstein–Uhlenbeck semigroup
+
+Completeness of the polynomials, the Hilbert basis of `L²(N(0, s²))`, the symmetry and the expansion
+of the semigroup, the bound on its variance, and the autocovariance of a function of the stationary
+Vasicek rate. -/
+
+/-- info: 'MathFinLib.ae_eq_zero_of_forall_integral_pow_mul_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_eq_zero_of_forall_integral_pow_mul_eq_zero
+
+/-- info: 'MathFinLib.OUSpectral.hermiteBasis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSpectral.hermiteBasis
+
+/-- info: 'MathFinLib.OUSemigroup.integral_ouSemigroup_mul_comm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.integral_ouSemigroup_mul_comm
+
+/-- info: 'MathFinLib.OUSemigroup.hasSum_ouSemigroup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.hasSum_ouSemigroup
+
+/-- info: 'MathFinLib.OUSemigroup.variance_ouSemigroup_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.variance_ouSemigroup_le
+
+/-- info: 'MathFinLib.hasLaw_vasicekShortRate_stationary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLaw_vasicekShortRate_stationary
+
+/-- info: 'MathFinLib.hasSum_autocovariance_vasicekShortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasSum_autocovariance_vasicekShortRate
+
 /-! ## The pathwise drift process
 
 The mean energy on `(0, T]` of the difference between the paths of a simple process and those of a

@@ -15053,6 +15053,34 @@
       "verified_at_commit": "577526061fb932bdd32e80286aa05b965924a165",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-ou-hermite-expansion": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "102e1e7e792ab7fb8bbd29c168bee441fd4da8e19dff95f5ebea0e523d1516d5",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "40f6bbff1cc90920f944989a366ce4e7a1ec021af6e6ac33136190578d408e0d",
+      "date": "2026-12-31",
+      "dependencies": "1ad36e803d1b1037d4e5bcc92eedc579e4f8576ec4b220eafc652e0cfbe775fc",
+      "elapsed_s": 7.577154897000014,
+      "id": "mf-ou-hermite-expansion",
+      "input_hash": "6655247e275315cda3410705fb5531d6d0956feb3314957874093b6e37ca651a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "d147b775421d70417a0c1c35704d888793c80bf636fda27990034ac08fb1656c",
+      "schema": 2,
+      "snippet": "fa58cbe2d62bc730a2a7bb0fcbe5b1a18a9bdf5b35d04e0cd32e297578f661d2",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "d95fa6325bd4faea68ddb4c7fcb90c3bf4cd11c3",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-overnight-cap-canonical-black": {
       "audit": {
         "anonymous": 0,

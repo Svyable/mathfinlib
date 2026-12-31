@@ -54,12 +54,17 @@ of them and each pair. The covariation is what enters the term of second order i
 
 ## Main results
 
-* `iteratedIntegral_concat`: the integral of the word `w i` integrates the one of `w` against `xᵢ`.
+* `iteratedIntegral_nil`, `iteratedIntegral_concat`: the integral of the empty word is `1`, and the
+  one of the word `w i` integrates the one of `w` against `xᵢ`.
+* `iteratedIntegral_singleton`: the integral of one letter is the increment of its coordinate.
+* `iteratedIntegral_congr`: the integrals depend only on the derivative of the path.
 * `iteratedIntegral_eq_sum_take_mul_drop`, `signatureLevel_eq_sum_mul`: Chen's identity over
   adjacent intervals, for words and for levels.
 * `iteratedIntegral_pathConcat`, `signatureLevel_pathConcat`: Chen's identity for the concatenation.
-* `signatureLevel_mem`, `signatureLevel_one`: the level `n` is homogeneous of degree `n`, and the
-  level `1` is the increment of the path.
+* `iteratedIntegral_pathConcat_left`, `iteratedIntegral_pathConcat_right`: before and after `b` the
+  concatenation has the integrals of its parts.
+* `signatureLevel_mem`, `signatureLevel_zero`, `signatureLevel_one`: the level `n` is homogeneous of
+  degree `n`, the level `0` is `1`, and the level `1` is the increment of the path.
 * `iteratedIntegral_of_deriv_eq_const`, `signatureLevel_linear`: the signature of a linear path is
   the tensor exponential of its increment.
 * `absolutelyContinuousOnInterval_iteratedIntegral`, `absolutelyContinuousOnInterval_pathConcat`:

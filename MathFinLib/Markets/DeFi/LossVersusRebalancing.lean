@@ -298,8 +298,8 @@ end Rebalancing
 
 /-- The value of the constant-product pool at the price `P` (Example 3, eq. (19) of the source):
 `2L√P`, with `L ≥ 0` the liquidity of the pool. It is meant for `P > 0`. It stands beside
-`constantProductPayoff`, which carries a payment date and is written in the invariant `k` as `2√k √P`:
-at `k = L²` it gives `2|L|√P`, and the `σ²/8` identity is stated for `L` of either sign.
+`constantProductPayoff`, which carries a payment date and is written in the invariant `k` as
+`2√k √P`: at `k = L²` it gives `2|L|√P`, and the `σ²/8` identity is stated for `L` of either sign.
 `cpPoolValue_eq_lpPortfolioValue` ties this value to the reserves of a deposit. -/
 noncomputable def cpPoolValue (L : ℝ) : ℝ → ℝ := fun p ↦ 2 * L * Real.sqrt p
 

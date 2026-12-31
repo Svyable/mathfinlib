@@ -569,6 +569,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-asian-avgstrike-conditional-variance", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("sc-ito-formula-scalar-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",

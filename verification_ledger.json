@@ -23586,34 +23586,6 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mf-kyle-permanent-impact-no-manipulation": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "market_microstructure.json",
-      "build_hash": "a119dd0f709bad6e0c98188a2536dce7e36b0371558502eb45bd8a70ea75e255",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "6ec5f7acdd300364c82c9c70d8aab9649074739477fd1c970118d34d6aba4850",
-      "date": "2026-12-29",
-      "dependencies": "90c72e836e9f7d2f5710fb7a431fe81073f2040cfeaf09a720c4e5cec8faed4a",
-      "elapsed_s": 1.8688007889999767,
-      "id": "mf-kyle-permanent-impact-no-manipulation",
-      "input_hash": "53da932aacc381fcdb1c53f8a4edf93a8e2d343143adcea1ac661791b1e1eb99",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "8680251e16f17d9d939787af0041b637240d03824d0d43412ffabb5cb7940793",
-      "schema": 2,
-      "snippet": "e29403855b71174071d586fcdd43f2fc2afcad5b282fecd2f783f8847122c528",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mf-kyle-sequential": {
       "audit": {
         "anonymous": 0,
@@ -27513,6 +27485,34 @@
       "verified_at_commit": "ff71c22a0bd3b2ac02a6c40809b45800008e0f3a",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-obizhaeva-wang-schedule": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "d48ab5ea4ea7665e0bcc5d1b9a15a94ebd30900c64dd64368509e539e9e8d5e6",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "a0ad20dbc05d0205d5abadbeaa7cfa737fb99befdfcc1970f4a3880b0ca4e45b",
+      "date": "2026-12-30",
+      "dependencies": "bb4a8ff4a0d6dcf340450b7e7ed78dc5ea5d6314072fd8ade8522daa255c17c6",
+      "elapsed_s": 5.125201694999987,
+      "id": "mf-obizhaeva-wang-schedule",
+      "input_hash": "680f9e10c7f0175d4e8cbc033d5f018c7f6d94ceb38fada936c2018d6d26c381",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "082927e6bc3195020b0371a169c09c7a51e3b3edc8092490f66ae0ea3adaf3cf",
+      "schema": 2,
+      "snippet": "3b689836b6a1aefcba1039543da7188dd1620ffeb53e47ccee21dc87353b528d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "fefe187a60d013ba4a36c4ff84b2d34e7b97f23d",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-on-backward-caplet-black": {
       "audit": {
         "anonymous": 0,
@@ -28579,90 +28579,6 @@
       "receipt_hash": "20c709585768058fcaa9ecbbedeb6a929053522fae74206bd8a8fa9997595abd",
       "schema": 2,
       "snippet": "5ac7885836b71a74307f6f0e7a8415cb657cc9939327f21c1c792cc2e1ceb58e",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "mf-propagator-fixed-volume-optimum": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "market_microstructure.json",
-      "build_hash": "80128fbf7c55371cbd163b8a775b980f422ab3dd0beddf75b7f043dcfe8307e9",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "83efe95d683ac122629c664de06be2728e4e66e13536022684b7e49b611e2077",
-      "date": "2026-12-29",
-      "dependencies": "0d72c8ad5985f53f89530486df120ff31b1947dfb43f65e2a7cd8ce597ec9e13",
-      "elapsed_s": 2.3193675580000104,
-      "id": "mf-propagator-fixed-volume-optimum",
-      "input_hash": "0a023a34f9bee64d8083c9659b02662973488a0d6f70566f165e3bec04d567ba",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "43edbbfbbca885c544893b7048bcbf09cd302ee1a1dda0d35bfba2c1cb308064",
-      "schema": 2,
-      "snippet": "d3fa0a7ea841875d325bc9146f6aeb7a77f52f2e59a819be0948d8eca8d943d6",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "mf-propagator-no-manipulation": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 3
-      },
-      "benchmark_file": "market_microstructure.json",
-      "build_hash": "7187649a68ca12f44608974fabc104b0f5918daa98011cb880be67c04b1f70ae",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "a75ec6bfce0183f8ec66c1a00883f7d7e9d83bcf542c5f773423a96dc5fe8fbc",
-      "date": "2026-12-29",
-      "dependencies": "967cf42a0ac5072bb5ae3c672dfd03de9db3a7cb561782b68c3e40dba209528f",
-      "elapsed_s": 2.32023011199999,
-      "id": "mf-propagator-no-manipulation",
-      "input_hash": "31acea92fe233305066396916e38eaef6227e658b632ff70c2f31a7c3a4166d1",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "618179a81f2eef26c3663e21f8a36e469fa2bcf1800081d710627dc45ac64e20",
-      "schema": 2,
-      "snippet": "f94434c0b98e9445033e32ac8cb5f68ecb98c96d61c4c9156d2280ba42c22bed",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "mf-propagator-stationary-cost-gap": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "market_microstructure.json",
-      "build_hash": "fbe87867a8939356b0fc2c2af79d713c77b1ef4d72b333a605b2d3109a4b7a5d",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "83efe95d683ac122629c664de06be2728e4e66e13536022684b7e49b611e2077",
-      "date": "2026-12-29",
-      "dependencies": "0d72c8ad5985f53f89530486df120ff31b1947dfb43f65e2a7cd8ce597ec9e13",
-      "elapsed_s": 2.570198411999968,
-      "id": "mf-propagator-stationary-cost-gap",
-      "input_hash": "bc9f9ee0d00eac2509c546d594695c8c540213618f1870de7143ae11bdf32b40",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "898979814facae13929e09f53165f5ebc7132a77054dcf25607424ddd00894b0",
-      "schema": 2,
-      "snippet": "60e9ee817593629c01dbd75968dbd1722c6cc4d04713b4a3494ae22e307bd04e",
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",

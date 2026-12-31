@@ -32441,6 +32441,34 @@
       "verified_at_commit": "15228b82b40ffc2b8dac415d6929162920b416cb",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-poisson-from-independent-increments": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "poisson_processes.json",
+      "build_hash": "09d272fbf58ab4e3b95be34ce067a099795dbc81eb987b0c9af7f80e2d1ecf52",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "b529bf4e5c5b5ac4ab676208e86765b903000e030db45d2ad07f90e08b93bd8f",
+      "date": "2026-12-31",
+      "dependencies": "705ae75b8ff170f27e93fd09218108d01276e00737f69eade3ad0b499d301d6e",
+      "elapsed_s": 5.3773117439999965,
+      "id": "mf-poisson-from-independent-increments",
+      "input_hash": "84517342448e478068778d9747a2bf4efa7ffe64468a78495faba3511db7a8ef",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "7f8cea1c0c4dc14e27f1f62f50d37d21d355e17610e84ab9b7200962a8286fcc",
+      "schema": 2,
+      "snippet": "1ca53542ef3780ed21fecee0f1007d72f07c18f7dd1212454775345491dd9381",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "3365b5f6a31497da3880fbf0388650252084979b",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-poisson-thinning-iid-marks": {
       "audit": {
         "anonymous": 0,

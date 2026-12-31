@@ -61,6 +61,8 @@ expectation carry the missing integrability as a hypothesis.
 
 * `IsMackVarianceRow.condVar_eq`: `Var[C N | 𝓕 m]` in closed form.
 * `IsMackTriangle.of_iIndepFun`: the triangle from independent rows of claims.
+* `rowsInformation_le`, `rowsInformation_mono`, `le_rowsInformation`, `triangleInformation_le`,
+  `triangleInformation_mono`: the order of these σ-algebras.
 * `IsMackTriangle.condExp_rowsInformation`: given the known parts of all accident years, the others
   do not matter for one of them.
 * `IsMackTriangle.condExp_sum_sq`: the errors of different accident years are uncorrelated.
@@ -151,7 +153,7 @@ section Row
 variable {𝓕 : Filtration ℕ mΩ} {C : ℕ → Ω → ℝ}
 
 /-- The error `C (j + 1) - f j · C j` of the one-year prediction has conditional mean zero. -/
-theorem IsMackRow.condExp_succ_sub [IsProbabilityMeasure P] (h : IsMackRow P 𝓕 C f) (j : ℕ) :
+private theorem IsMackRow.condExp_succ_sub [IsFiniteMeasure P] (h : IsMackRow P 𝓕 C f) (j : ℕ) :
     P[fun ω ↦ C (j + 1) ω - f j * C j ω | 𝓕 j] =ᵐ[P] 0 := by
   have hi := (h.integrable j).const_mul (f j)
   filter_upwards [condExp_sub (h.integrable (j + 1)) hi (𝓕 j), h.condExp_succ j] with ω h1 h2
@@ -175,7 +177,7 @@ private theorem condExp_sub_sq (h : IsMackVarianceRow P 𝓕 C f α) (j : ℕ) :
 
 /-- **The process variance of the ultimate, in closed form** (Mack): under Mack's model with the
 variance assumption, `Var[C N | 𝓕 m]` is `chainProcessVariance f α C N m` for `m ≤ N`. -/
-theorem condVar_eq [IsProbabilityMeasure P] (h : IsMackVarianceRow P 𝓕 C f α) {m N : ℕ}
+theorem condVar_eq [IsFiniteMeasure P] (h : IsMackVarianceRow P 𝓕 C f α) {m N : ℕ}
     (hmN : m ≤ N) :
     Var[C N; P | 𝓕 m] =ᵐ[P] fun ω ↦ chainProcessVariance f α (C · ω) N m := by
   -- the variance around the prediction, which is the conditional mean

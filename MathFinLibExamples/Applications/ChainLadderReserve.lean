@@ -20,9 +20,8 @@ accident year. This file
    check by hand, since a value the evaluator returns certifies itself;
 4. reads the youngest year's ultimate as Mack's prediction from its first development year
    (`youngest_prediction`), and totals the reserve (`reserve`);
-5. estimates Mack's variance parameters (`variance_parameters`) and evaluates the process variance
-   of the youngest year with the estimates in place of the parameters
-   (`youngest_process_variance`).
+5. estimates Mack's variance parameters (`variance_parameters`) and derives the conditional variance
+   of the youngest year's ultimate under Mack's model with these parameters (`youngest_variance`).
 
 ## What the library supplies
 
@@ -34,8 +33,8 @@ accident year. This file
   the prediction is the conditional expectation of the ultimate (`MathFinLib.IsMackRow.condExp_eq`).
 * `MathFinLib.chainVarianceFactor`, `MathFinLib.chainProcessVariance`: the estimator of Mack's
   variance parameter, which is unbiased (`MathFinLib.IsMackTriangle.condExp_chainVarianceFactor`),
-  and the conditional variance of the ultimate as a function of the parameters
-  (`MathFinLib.IsMackVarianceRow.condVar_eq`).
+  and the conditional variance of the ultimate as a function of the parameters.
+* `MathFinLib.IsMackVarianceRow.condVar_eq`: the theorem that identifies the two.
 
 ## What it does not
 
@@ -57,7 +56,7 @@ The claim amounts below are illustrative.
 
 namespace MathFinLib.Examples.ChainLadderReserve
 
-open MathFinLib
+open MathFinLib MeasureTheory ProbabilityTheory
 
 /-- An illustrative triangle of cumulative paid claims at calendar date `3`: `triangle i j` is
 accident year `i` after `j` development years, observed when `i + j ≤ 3`; the other cells are
@@ -112,15 +111,23 @@ theorem variance_parameters :
   constructor <;>
     norm_num [chainVarianceFactor, chainFactor, Finset.sum_range_succ, triangleℝ, triangle]
 
-/-- **The process variance of the youngest year, with the estimates in place of the parameters**, is
-`28626/11 ≈ 51.0 ^ 2`. The last column has one row, which gives no estimate; the parameter there is
-taken to be `0`, as in Mack's rule `min (α̂₁⁴ / α̂₀²) (min α̂₀² α̂₁²)`. -/
-theorem youngest_process_variance {α : ℕ → ℝ} (h0 : α 0 ^ 2 = chainVarianceFactor 3 triangleℝ 0)
-    (h1 : α 1 ^ 2 = chainVarianceFactor 3 triangleℝ 1) (h2 : α 2 ^ 2 = 0) :
-    chainProcessVariance (chainFactor 3 triangleℝ) α (triangleℝ 3) 3 0 = 28626 / 11 := by
+/-- **The variance of the youngest year's ultimate**: under Mack's model with the selected factors
+and the estimated variance parameters, and with the claims observed in the first development year,
+the ultimate has conditional variance `28626/11 ≈ 51.0 ^ 2`. The last column has one row, which
+gives no estimate; the parameter there is taken to be `0`, as in Mack's rule
+`min (α̂₁⁴ / α̂₀²) (min α̂₀² α̂₁²)`. -/
+theorem youngest_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ mΩ} {C : ℕ → Ω → ℝ} {α : ℕ → ℝ}
+    (h : IsMackVarianceRow P 𝓕 C (chainFactor 3 triangleℝ) α)
+    (h0 : α 0 ^ 2 = chainVarianceFactor 3 triangleℝ 0)
+    (h1 : α 1 ^ 2 = chainVarianceFactor 3 triangleℝ 1) (h2 : α 2 ^ 2 = 0)
+    (hC : C 0 =ᵐ[P] fun _ ↦ triangleℝ 3 0) :
+    Var[C 3; P | 𝓕 0] =ᵐ[P] fun _ ↦ 28626 / 11 := by
   rw [variance_parameters.1] at h0
   rw [variance_parameters.2] at h1
+  filter_upwards [h.condVar_eq (Nat.zero_le 3), hC] with ω h3 h4
+  rw [h3]
   norm_num [chainProcessVariance, Finset.sum_Ico_eq_sum_range, Finset.prod_Ico_eq_prod_range,
-    Finset.sum_range_succ, Finset.prod_range_succ, h0, h1, h2, chainFactor, triangleℝ, triangle]
+    Finset.sum_range_succ, Finset.prod_range_succ, h0, h1, h2, h4, chainFactor, triangleℝ, triangle]
 
 end MathFinLib.Examples.ChainLadderReserve

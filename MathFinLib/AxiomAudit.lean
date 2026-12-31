@@ -12572,4 +12572,26 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.bondPrice_gaussRatePath_hoLee
 
+/-! ### Mean-variance selection in continuous time (2026-12-31) -/
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.isLeast_variance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.isLeast_variance
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.exists_feedback_strategy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.exists_feedback_strategy
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy.integral_density_mul_wealth' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy.integral_density_mul_wealth
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy.sq_sub_le_mul_variance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy.sq_sub_le_mul_variance
+
 end MathFinLib.AxiomAudit

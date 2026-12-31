@@ -549,6 +549,22 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ContinuousMarket.sampledFiltration
 
+/-- info: 'MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.IsSquareIntegrableStrategy
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.exists_feedback_strategy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.exists_feedback_strategy
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.isLeast_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.isLeast_variance
+
+/-- info: 'MathFinLib.ContinuousMeanVariance.wealth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMeanVariance.wealth
+
 /-- info: 'MathFinLib.Contracts.Binomial.americanPrice_isLeast_exerciseSuperhedge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.Binomial.americanPrice_isLeast_exerciseSuperhedge

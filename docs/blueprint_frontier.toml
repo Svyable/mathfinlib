@@ -516,6 +516,7 @@ label = "thm:mean-variance-continuous"
 title = "Continuous-time mean-variance selection (Zhou-Li)"
 statement = "In the Black-Scholes market with θ = (m − r)/σ ≠ 0, among the square-integrable self-financing strategies from x whose expected terminal wealth is z ≥ x exp(rT), the least variance is (z − x exp(rT))²/(exp(θ²T) − 1). It is attained by holding the amount −(θ/σ)(X_t − g exp(−r(T − t))) in the stock, with g = (z − x exp((r − θ²)T))/(1 − exp(−θ²T))."
 uses = ["def:continuous-self-financing", "def:ito-integral-clm", "thm:ito-formula-c2", "def:gbm"]
+core = ["mf-continuous-mean-variance"]
 area = "choice/dynamic"
 family = "diffusions"
 

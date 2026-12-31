@@ -113,6 +113,7 @@ public import MathFinLib.Probability.Laws.GammaPoissonMixturePgf
 -- The freezing lemma: E[g(X, Y)] = ∫ x, E[g(x, Y)] d(law X) for independent X, Y
 public import MathFinLib.Probability.Analysis.IdentDistribSum
 public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Dependence.IncrementFiltration
 -- The laws of independent increments determine the law of the path
 public import MathFinLib.Probability.Dependence.PathLaw
 public import MathFinLib.Probability.Dependence.IndependentPairs
@@ -1241,6 +1242,9 @@ public import MathFinLib.Models.StochVol.Heston.State
 public import MathFinLib.Models.StochVol.Heston.PricingEquation
 public import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
 public import MathFinLib.Models.StochVol.Bates
+-- The GJR-GARCH model: its locally risk-neutral measure is a pricing measure, and the long-run
+-- mean of its variance
+public import MathFinLib.Models.StochVol.GJRGarch
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFinLib.Models.BlackScholes.Lookback

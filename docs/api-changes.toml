@@ -214,3 +214,15 @@ name = "MathFinLib.binomialExerciseReward_pathAdaptedAt"
 before = ["MathFinLib.Models.Binomial.AmericanMarket", "axiom", "3665919403683267425", "umbrella"]
 after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "3665919403683267425", "umbrella"]
 reason = "The reward moves next to the path measure, where the Snell results use it. Both `import MathFinLib` and `import MathFinLib.Models.Binomial.AmericanMarket` still expose it."
+
+[[declaration]]
+name = "MathFinLib.incrementFiltration"
+before = ["MathFinLib.Insurance.Lundberg", "def", "16540948697855299181", "umbrella"]
+after = ["MathFinLib.Probability.Dependence.IncrementFiltration", "def", "16540948697855299181", "umbrella"]
+reason = "The filtration of a sequence of increments is not specific to ruin theory, and the GJR-GARCH model uses it too. Both `import MathFinLib` and `import MathFinLib.Insurance.Lundberg` still expose it."
+
+[[declaration]]
+name = "MathFinLib.incrementFiltration.congr_simp"
+before = ["MathFinLib.Insurance.Lundberg", "theorem", "1684689707183290901", "umbrella"]
+after = ["MathFinLib.Models.StochVol.GJRGarch", "theorem", "1684689707183290901", "umbrella"]
+reason = "Lean generates this congruence lemma in a module that simplifies with the filtration, now that the definition has a module of its own. The statement is unchanged, and `import MathFinLib` exposes it."

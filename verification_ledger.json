@@ -1508,34 +1508,6 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mf-arch-likelihood-ewma-covariance": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 5
-      },
-      "benchmark_file": "quantitative_risk_management.json",
-      "build_hash": "2d6c377c9d65a2bf5c647b0e36ce6001b6a02cb1faf917a94919d68d9a454ed9",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "f55f14b0f28931c462944b85e18c0b63da7127115b460134bcd9491afc20a4d4",
-      "date": "2026-12-29",
-      "dependencies": "b622e1176e2faf0b4724edb766baff4b561296c3d8795ded13c48b27c08c013d",
-      "elapsed_s": 2.5692653649999784,
-      "id": "mf-arch-likelihood-ewma-covariance",
-      "input_hash": "b5d3c51533b248c94b89ba24f67e4072847dbd73df9b72eb9d0d64bf3349037b",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "37c5b18cb88581f2aa8f8f3db805c60aec9ab160cd51a49dee1f3257ff716ce9",
-      "schema": 2,
-      "snippet": "5464e5ae9c438b2185c041835c9c80ccb672e14aa6180d0bd60974c5b998eb87",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mf-arrow-deductible": {
       "audit": {
         "anonymous": 0,
@@ -10678,34 +10650,6 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mf-garch-ewma-recursion": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 3
-      },
-      "benchmark_file": "quantitative_risk_management.json",
-      "build_hash": "39a3c59d676b9c1cf8e05343d080d37f83f597263c1b9a29017349ed268399c5",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "f55f14b0f28931c462944b85e18c0b63da7127115b460134bcd9491afc20a4d4",
-      "date": "2026-12-29",
-      "dependencies": "b622e1176e2faf0b4724edb766baff4b561296c3d8795ded13c48b27c08c013d",
-      "elapsed_s": 2.068942780000043,
-      "id": "mf-garch-ewma-recursion",
-      "input_hash": "9ad2e0b5bc12528c8b96490bb2e160e96d9d3ead9f74ca45709bac0288f3610d",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "ad8dbadcd575941cb0aa5f44af130446439525262ab107994422b1e0facc2eca",
-      "schema": 2,
-      "snippet": "de36a8c8cf6d5d19fb1b34f930c5b1b6223cc6990f3bc86dedf2193de3993940",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mf-garman-kohlhagen": {
       "audit": {
         "anonymous": 0,
@@ -11272,6 +11216,34 @@
       "elapsed_s": 2.0,
       "input_hash": "453ab0253975a133b585680f0d8a15779828dfdc4583f6b33092bf06985e5826",
       "verified_at_commit": "32c8330"
+    },
+    "mf-gjr-garch-pricing-measure": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "girsanov_finance.json",
+      "build_hash": "9b9e41d6122a457689167081811b1e44a367580a3fc7b1f31f8553c7385027dc",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "9a173847b3ab3a8ec29ef7e9e68aeb5b5794d76d51d33c882b8fa3a9c2e16a3f",
+      "date": "2026-12-31",
+      "dependencies": "88ee4d6fb9a7f813ef1d01882e9cc76df79249416a02002f2a3986aaa0199726",
+      "elapsed_s": 1.9685609770000099,
+      "id": "mf-gjr-garch-pricing-measure",
+      "input_hash": "a850070a25cbcf6cbd08286ff3a143a55d0ca5f74242e5f227329a549724762b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "2796768cbca55b52bd1c3def7ad7917321e545443aa7dd7df8fc0ccdbaddcc4d",
+      "schema": 2,
+      "snippet": "c9fc23db010d8c2d15360c9487d59377424ca59eef7a049b4ea95af9ac8d3414",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "2b3ea2ea7cce8ab38f79f1479c2d56b2ea36c8e4",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-glosten-milgrom-model-witness": {
       "audit": {

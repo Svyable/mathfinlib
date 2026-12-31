@@ -59,7 +59,7 @@ One Brownian motion with continuous paths drives the curve, and the measure is t
 * `hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`,
   `hoLee_integratedRate_ae_eq_bondRate`: the HJM model and the short-rate model of Ho and Lee.
 * `hoLee_hasMaturityDeriv`, `hoLee_hasItoDifferential_shortRate`: the Ho–Lee coefficients, and the
-  Ho–Lee short rate for any absolutely continuous initial curve.
+  Ho–Lee short rate for any continuous initial curve that is absolutely continuous on `[0,H]`.
 * `expVol_exists_hasMaturityDeriv`: the volatility `σ e^{-κ(u-s)}`.
 
 ## References
@@ -67,7 +67,8 @@ One Brownian motion with continuous paths drives the curve, and the measure is t
 * [Heath–Jarrow–Morton, *Bond pricing and the term structure*][HeathJarrowMorton1992], §3
 * [T. Ho and S.-B. Lee, *Term structure movements and pricing interest rate contingent
   claims*][HoLee1986]
-* [D. Brigo, F. Mercurio, *Interest Rate Models*][BrigoMercurio2006], §5.1–5.2
+* [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
+  §5.1–5.2
 * [M. Veraar, *The stochastic Fubini theorem revisited*][Veraar2012], Thm 2.2
 
 ## Tags
@@ -516,8 +517,8 @@ theorem hoLee_hasMaturityDeriv : (hoLee hB hBm hBc H σ f₀ hf₀).HasMaturityD
   integrable_volDeriv := integrable_zero _ _ _
 
 include hf₀' hint hfd in
-/-- **The Ho–Lee short rate for an arbitrary initial curve**: over continuous Brownian paths, with a
-continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) du`, `f₀'` integrable,
+/-- **The Ho–Lee short rate for an absolutely continuous initial curve**: over continuous Brownian
+paths, with a continuous initial curve `f₀(T) = f₀(0) + ∫₀ᵀ f₀'(u) du`, `f₀'` integrable,
 `dr = (f₀'(t) + σ² t) dt + σ dB` on `[0,H]`. The drift is the slope `∂_T f(t,t)` of the forward
 curve at the short end. -/
 theorem hoLee_hasItoDifferential_shortRate :

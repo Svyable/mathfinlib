@@ -56,6 +56,7 @@ label = "thm:merton-pide"
 title = "Merton PIDE"
 statement = "Before maturity the Merton call price solves ∂_tV + ½σ²S²∂²_SV + (r − Λk)S∂_SV − rV + Λ∫(V(t,Se^y) − V(t,S))ν(dy) = 0, with jump rate Λ, log-jump law ν and k = ∫(e^y − 1)ν(dy). It follows term by term from the Poisson mixture of Black–Scholes prices."
 uses = ["thm:jump-diffusion-mixing", "thm:bs-pde"]
+core = ["mf-merton-pide"]
 area = "valuation/jumps"
 family = "jumps"
 

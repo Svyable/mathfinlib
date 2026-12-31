@@ -12139,4 +12139,22 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ### The Merton integro-differential equation (2026-12-31) -/
+
+/-- info: 'MathFinLib.integral_mertonCallTerm_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_mertonCallTerm_mul_exp
+
+/-- info: 'MathFinLib.integral_mertonCallFormula_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_mertonCallFormula_mul_exp
+
+/-- info: 'MathFinLib.hasDerivAt_mertonCallFormula_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_mertonCallFormula_maturity
+
+/-- info: 'MathFinLib.mertonCallPrice_satisfies_pide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mertonCallPrice_satisfies_pide
+
 end MathFinLib.AxiomAudit

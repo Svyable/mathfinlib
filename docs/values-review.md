@@ -5808,7 +5808,7 @@ objects, and worked clients.
   freezes, so this is not an example of price risk between payments. Nonzero bounded
   clock mass and one-sided finiteness remain hypotheses.
 
-## 2026-12-31 — corpus 1691, modules 2088 — capital, admissible information and traded accounts
+## 2026-12-31 — corpus 1691, modules 2089 — capital, admissible information and traded accounts
 
 Three independent readings examined the financial claims, their inherited objects, and whether
 the worked proofs use them. The capped holding is a check on a *positive* support charge; a
@@ -5831,7 +5831,9 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
 - **Collateral and fractional memory.** The traded-account ratio cancels the common
   collateral factor. The client checks the sign of the basis spread against an independent
   domestic cash sum. The transport identity alone does not certify accrual for a nonintegrable
-  yield or for payments outside the change-of-law horizon. Mathlib's scaled Beta integral
+  yield or for payments outside the change-of-law horizon. The product calculus reuses the
+  existing cumulative intensity without adding the absolute-continuity machinery to ordinary
+  users of constant-rate factors. Mathlib's scaled Beta integral
   gives the deterministic fractional resolvent, now used for signed impulse recovery.
   The forward client still needs a supplied nonnegative state and a Novikov moment.
 - **Information carried by the tree.** Remove prerequisites the CDS and deductible proofs

@@ -265,6 +265,7 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
+public import MathFinLib.Probability.Analysis.ExponentialDiscountProduct
 -- Jensen for the exponential in ENNReal form, and the running integral of a random family
 public import MathFinLib.Probability.Analysis.MixingJensen
 public import MathFinLib.Probability.Analysis.Bisection

@@ -8,7 +8,7 @@ module
 public import MathFinLib.Pricing.CurrencyCashflows
 public import MathFinLib.Pricing.FloatingDebt
 public import MathFinLib.Probability.Martingales.ConditionalRate
-import MathFinLib.Probability.Analysis.ExponentialDiscount
+import MathFinLib.Probability.Analysis.ExponentialDiscountProduct
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
@@ -163,6 +163,22 @@ noncomputable def cashCollateralGains (M : Market ι Ω) (y V : ℝ≥0 → Ω �
     (c : Contract ι) (t : ℝ≥0) (ω : Ω) : ℝ :=
   M.deflator t ω * V t ω + M.paidPV t c ω +
     ∫ u in (0 : ℝ)..t, y u.toNNReal ω * (M.deflator u.toNNReal ω * V u.toNNReal ω)
+
+/-- A bounded progressive rate has integrable time sections on compact intervals,
+including the extension by its time-zero value at negative times. -/
+theorem intervalIntegrable_bounded_progressive_path {𝓕 : Filtration ℝ≥0 m}
+    {y : ℝ≥0 → Ω → ℝ} (hy : IsStronglyProgressive 𝓕 y)
+    {b : ℝ} (hb : ∀ t ω, ‖y t ω‖ ≤ b) (a c : ℝ) (ω : Ω) :
+    IntervalIntegrable (fun u : ℝ ↦ y u.toNNReal ω) volume a c := by
+  let d := (max a c).toNNReal
+  have hm : StronglyMeasurable fun u : ℝ ↦ y (min u.toNNReal d) ω :=
+    ((stronglyMeasurable_min_of_isStronglyProgressive hy d).mono
+      (sup_le_sup (MeasurableSpace.comap_mono (𝓕.le d)) le_rfl)).comp_measurable
+      (measurable_const.prodMk measurable_id)
+  rw [intervalIntegrable_iff, Set.uIoc]
+  refine (Integrable.of_bound hm.aestronglyMeasurable b (.of_forall fun u ↦ hb _ ω)).congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+  rw [min_eq_left (Real.toNNReal_le_toNNReal hu.2)]
 
 private theorem factor_norm_le {y : ℝ≥0 → Ω → ℝ} {b : ℝ}
     (hb : ∀ t ω, ‖y t ω‖ ≤ b) {t T : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
@@ -409,9 +425,27 @@ private theorem cashCollateral_weighted_increment_integral_eq_zero [IsFiniteMeas
   have hU : Integrable U (Q.restrict B) := by
     simp only [U, intervalIntegral.integral_of_le (show (s : ℝ) ≤ t from hst)]
     exact hZ.integral_prod_right
-  change (∫ ω in B, (D + U) ω ∂Q) = 0
+  change (∫ ω in B, D ω + U ω ∂Q) = 0
   have hD0 : (∫ ω in B, D ω ∂Q) = 0 := hweighted le_rfl hst hKa hKb
   rw [integral_add hD.integrableOn hU, hD0, hU0, add_zero]
+
+private theorem integrable_cashCollateralWeight_mul {𝓕 : Filtration ℝ≥0 m}
+    {y : ℝ≥0 → Ω → ℝ}
+    (hLp : IsStronglyProgressive 𝓕 (fun v ω ↦ collateralFactor y v ω * y v ω))
+    {C : ℝ} (hLb : ∀ v ≤ T, ∀ ω, ‖collateralFactor y v ω * y v ω‖ ≤ C)
+    {f : ℝ × Ω → ℝ} (hf : Integrable f ((volume.restrict (Ioc (0 : ℝ) T)).prod Q)) :
+    Integrable (fun z ↦ (collateralFactor y z.1.toNNReal z.2 * y z.1.toNNReal z.2) * f z)
+      ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) := by
+  let L := fun v ω ↦ collateralFactor y v ω * y v ω
+  have hLm : StronglyMeasurable (fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2) :=
+    ((stronglyMeasurable_min_of_isStronglyProgressive hLp T).mono
+      (sup_le_sup (MeasurableSpace.comap_mono (𝓕.le T)) le_rfl)).comp_measurable measurable_swap
+  refine (hf.bdd_mul hLm.aestronglyMeasurable
+    (.of_forall fun z ↦ hLb _ (min_le_right _ _) z.2)).congr ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
+    with z hz
+  change L (min z.1.toNNReal T) z.2 * f z = L z.1.toNNReal z.2 * f z
+  rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hz.2)]
 
 /-- Removing the running cash collateral gain from a true discounted gains martingale gives
 effective deflated value plus effective deflated contractual payments. The analytical conditions
@@ -440,16 +474,7 @@ theorem cashCollateralGains_effective_martingale [IsFiniteMeasure Q]
   let H := fun v ω ↦ E.deflator v ω * V v ω + E.paidPV v (payFlows dates a n) ω
   let J := fun (v : ℝ≥0) ω ↦ ∫ u in (0 : ℝ)..v, L u.toNNReal ω * G u.toNNReal ω
   have hKa := collateralFactor_adapted hy
-  have hYi (a c : ℝ) (ω : Ω) : IntervalIntegrable (fun u : ℝ ↦ y u.toNNReal ω) volume a c := by
-    let d := (max a c).toNNReal
-    have hm : StronglyMeasurable fun u : ℝ ↦ y (min u.toNNReal d) ω :=
-      ((stronglyMeasurable_min_of_isStronglyProgressive hy d).mono
-        (sup_le_sup (MeasurableSpace.comap_mono (M.𝓕.le d)) le_rfl)).comp_measurable
-        (measurable_const.prodMk measurable_id)
-    rw [intervalIntegrable_iff, Set.uIoc]
-    refine (Integrable.of_bound hm.aestronglyMeasurable b (.of_forall fun u ↦ hb _ ω)).congr ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-    rw [min_eq_left (Real.toNNReal_le_toNNReal hu.2)]
+  have hYi := intervalIntegrable_bounded_progressive_path hy hb
   have hKp : IsStronglyProgressive M.𝓕 K := hKa.isStronglyProgressive_of_continuous fun ω ↦ by
     have hc := intervalIntegral.continuous_primitive (fun s t ↦ hYi s t ω) (0 : ℝ)
     exact Real.continuous_exp.comp (hc.comp NNReal.continuous_coe)
@@ -461,16 +486,9 @@ theorem cashCollateralGains_effective_martingale [IsFiniteMeasure Q]
     rw [abs_mul]
     exact mul_le_mul (hKb hv ω) (hb v ω) (abs_nonneg _) (Real.exp_pos _).le
   let ν := volume.restrict (Ioc (0 : ℝ) (T : ℝ))
-  have hLm : StronglyMeasurable (fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2) :=
-    ((stronglyMeasurable_min_of_isStronglyProgressive hLp T).mono
-      (sup_le_sup (MeasurableSpace.comap_mono (M.𝓕.le T)) le_rfl)).comp_measurable measurable_swap
   have hmul {f : ℝ × Ω → ℝ} (hf : Integrable f (ν.prod Q)) :
-      Integrable (fun z ↦ L z.1.toNNReal z.2 * f z) (ν.prod Q) := by
-    refine (hf.bdd_mul hLm.aestronglyMeasurable
-      (.of_forall fun z ↦ hLb _ (min_le_right _ _) z.2)).congr ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
-      with z hz
-    rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hz.2)]
+      Integrable (fun z ↦ L z.1.toNNReal z.2 * f z) (ν.prod Q) :=
+    integrable_cashCollateralWeight_mul hLp hLb hf
   have hLG : Integrable (fun z ↦ L z.1.toNNReal z.2 * G z.1.toNNReal z.2) (ν.prod Q) :=
     hmul hGprod
   have hprod (v : ℝ≥0) (hv : v ≤ T) (ω : Ω) :

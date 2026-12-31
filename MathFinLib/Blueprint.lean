@@ -5447,8 +5447,8 @@ attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
   (statement := /-- Let the claims $X_1,\dots,X_n$, $n\ge1$, be independent given a parameter
   $\Theta$, with a common conditional law and a finite second moment. Let the hypothetical mean
-  $m(\Theta)$ have mean $\mu$ and variance $a\ne0$, let $s^2$ be the expected process variance, and let
-  $Z=na/(na+s^2)=n/(n+s^2/a)$, which is the regression coefficient
+  $m(\Theta)$ have mean $\mu$ and variance $a\ne0$, let $s^2$ be the expected process variance, and
+  let $Z=na/(na+s^2)=n/(n+s^2/a)$, which is the regression coefficient
   $\mathrm{Cov}(m(\Theta),\bar X)/\mathrm{Var}\,\bar X$. Then the credibility premium
   $\mu+Z(\bar X-\mu)$ has the least mean squared error, as a predictor of $m(\Theta)$, among all
   affine functions of the sample mean $\bar X$. The model is Sharpe's single-index model, with

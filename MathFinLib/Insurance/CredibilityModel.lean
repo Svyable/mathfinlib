@@ -28,10 +28,11 @@ Write `m(θ) = ∫ v dκ(θ)` for the hypothetical mean, `μ = E[m(Θ)]`, `a = V
 sample mean has variance `a + s²/n`, and the regression coefficient of `m(Θ)` on it is
 `Z = n a / (n a + s²)`, which is `n / (n + s²/a)` when `a ≠ 0`.
 
-Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. It need not
-be affine in the sample mean `X̄`. For `n ≥ 1` and `a ≠ 0`, the credibility premium `μ + Z (X̄ - μ)`
-is its `L²` projection onto the affine functions of `X̄`: the squared distance to any other affine
-function is the squared distance to the premium plus the squared distance between the two.
+Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. Whether it
+is affine in the sample mean `X̄` is not treated. For `n ≥ 1` and `a ≠ 0`, the credibility premium
+`μ + Z (X̄ - μ)` is its `L²` projection onto the affine functions of `X̄`: the squared distance to
+any other affine function is the squared distance to the premium plus the squared distance between
+the two.
 
 ## Main definitions
 
@@ -45,7 +46,7 @@ function is the squared distance to the premium plus the squared distance betwee
 
 * `integral_claim`, `integral_claim_mul_claim`: the means of one claim and of a product over two.
 * `covariance_claim_claim`: two claims covary through the parameter only.
-* `covariance_hypotheticalMean_shock`, `covariance_claimShock_claimShock`, `variance_claimShock`:
+* `covariance_hypotheticalMean_shock`, `covariance_claim_shock_shock`, `variance_claim_shock`:
   the shocks are uncorrelated with `m(Θ)` and with one another, and have variance `s²`.
 * `variance_sampleMean_claimsLaw`, `covariance_hypotheticalMean_sampleMean`: `Var X̄ = a + s²/n`
   and `Cov(m(Θ), X̄) = a`.
@@ -278,7 +279,7 @@ theorem covariance_hypotheticalMean_shock (hvm : Measurable v) (hv : MemLp v 2 (
   simp [integral_const_mul, integral_claimShock]
 
 /-- The shocks of two claims are uncorrelated. -/
-theorem covariance_claimShock_claimShock (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π))
+theorem covariance_claim_shock_shock (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π))
     {i j : Fin n} (hij : i ≠ j) :
     cov[fun ω ↦ v (ω.2 i) - hypotheticalMean κ v ω.1,
       fun ω ↦ v (ω.2 j) - hypotheticalMean κ v ω.1; claimsLaw n π κ] = 0 := by
@@ -291,7 +292,7 @@ theorem covariance_claimShock_claimShock (hvm : Measurable v) (hv : MemLp v 2 (�
   simp [integral_claimShock]
 
 /-- The variance of a shock is the expected process variance `s² = E[Var(v X | Θ)]`. -/
-theorem variance_claimShock (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) (i : Fin n) :
+theorem variance_claim_shock (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) (i : Fin n) :
     Var[fun ω ↦ v (ω.2 i) - hypotheticalMean κ v ω.1; claimsLaw n π κ] = ∫ θ, Var[v; κ θ] ∂π := by
   have h := (memLp_claimShock hvm hv).integrable_sq
   rw [variance_of_integral_eq_zero (memLp_shock hvm hv i).aemeasurable
@@ -332,9 +333,9 @@ theorem variance_sampleMean_claimsLaw (hvm : Measurable v) (hv : MemLp v 2 (κ �
   rw [sampleMean_eq_sum (κ := κ), variance_singleIndex_portfolio (fun _ : Fin n ↦ (1 : ℝ) / n)
     (fun _ ↦ 1) (√Var[hypotheticalMean κ v; π]) (memLp_parameter hvm hv) (memLp_shock hvm hv)
     (covariance_hypotheticalMean_shock hvm hv)
-    (fun _ _ ↦ covariance_claimShock_claimShock hvm hv)
+    (fun _ _ ↦ covariance_claim_shock_shock hvm hv)
     (by rw [variance_hypotheticalMean_claimsLaw hvm, Real.sq_sqrt (variance_nonneg _ _)])]
-  simp only [variance_claimShock hvm hv, Real.sq_sqrt (variance_nonneg _ _), Finset.sum_const,
+  simp only [variance_claim_shock hvm hv, Real.sq_sqrt (variance_nonneg _ _), Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
   field_simp
 

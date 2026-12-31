@@ -24,7 +24,7 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
-## Bühlmann credibility for any prior and any law of the claims (2027-01-01)
+## Bühlmann credibility for any prior and any kernel of claim laws with a second moment (2027-01-01)
 
 `mf-credibility-premium-projection` (`benchmarks/actuarial.json`, `full`). The claims are independent
 given a parameter, with a prior law and a Markov kernel of claim laws on arbitrary measurable spaces

@@ -173,7 +173,7 @@ theorem covariance_shock_shock (hm : IsLatentModel p w) {i j : Fin n} (hij : i �
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
   rw [mixtureLaw_eq_claimsLaw hm]
-  exact covariance_claimShock_claimShock (measurable_of_finite v) .of_discrete hij
+  exact covariance_claim_shock_shock (measurable_of_finite v) .of_discrete hij
 
 /-- Each idiosyncratic shock has variance `s² = E[σ²(Θ)]`, the expected process variance. -/
 theorem variance_shock (hm : IsLatentModel p w) (i : Fin n) :
@@ -181,7 +181,7 @@ theorem variance_shock (hm : IsLatentModel p w) (i : Fin n) :
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
   rw [mixtureLaw_eq_claimsLaw hm]
-  exact variance_claimShock (measurable_of_finite v) .of_discrete i
+  exact variance_claim_shock (measurable_of_finite v) .of_discrete i
 
 theorem variance_latentMean (hm : IsLatentModel p w) :
     Var[latentMean n w v; mixtureLaw n p w] = varianceHypotheticalMean p w v := by

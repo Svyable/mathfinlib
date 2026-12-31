@@ -209,8 +209,8 @@ private lemma norm_ouKernelLp_le_rpow {x : ℝ} (hx : 0 < x) (t : ℝ≥0) :
 /-- **The Ornstein–Uhlenbeck kernels are Bochner integrable in `L²((0, t])` against the mixing
 measure**, for `0 < H < 1/2`, although the measure is infinite: `‖e^(-x(t - ·))‖₂` is at most `√t`
 and at most `x^(-1/2)`, so the integrand is bounded by a multiple of `x^(-H - 1/2)` near `0` and of
-`x^(-H - 1)` at infinity. The first bound is integrable
-because `H < 1/2`, the second because `H > 0`. -/
+`x^(-H - 1)` at infinity. The first bound is integrable because `H < 1/2`, the second because
+`H > 0`. -/
 theorem integrable_ouKernelLp {H : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (t : ℝ≥0) :
     Integrable (fun x ↦ ouKernelLp x t) (mixingMeasure H) := by
   have hsm (ν : Measure ℝ) : AEStronglyMeasurable (fun x ↦ ouKernelLp x t) ν :=
@@ -292,9 +292,10 @@ theorem integral_wienerIntegralLp_ouKernelLp (hB : IsPreBrownianReal B μ) {H : 
   stochFubini_wiener hB t _ (integrable_ouKernelLp hH hH2 t) _ (jointIntegrable_ouKernel hH hH2 t)
     (ae_of_all _ fun x ↦ (ouKernel_memLp x t).coeFn_toLp) _ (fractionalKernelLp_ae_eq hH hH2 t)
 
-/-- **The mixture holds almost surely**, for `0 < H < 1/2` and a time `t`: the factors
-`Y^x_t = ∫₀ᵗ e^(-x(t - s)) dB_s` have versions `Y (x, ω)` measurable in both variables, for almost
-every rate `x`, with `∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)` almost surely. -/
+/-- **The mixture holds almost surely**, for `0 < H < 1/2` and a time `t`: there is a function
+`Y (x, ω)`, measurable in both variables, such that for almost every rate `x` the variable `Y (x, ·)`
+is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely
+`∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)`. -/
 theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
     (hH2 : H < 1 / 2) (t : ℝ≥0) :
     ∃ Y : ℝ × Ω → ℝ, StronglyMeasurable Y ∧
@@ -365,7 +366,7 @@ theorem integral_sum_sub_sq (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
       (wienerIntegralLp B hB t (fractionalKernelLp hH t))] with ω h1 h2
   rw [h2, Pi.sub_apply, h1]
 
-/-- The inner product of two Ornstein–Uhlenbeck kernels in `L²((0, t])`. -/
+/-- The inner product of two Ornstein–Uhlenbeck kernels in `L²((0, t])`, for `x + y ≠ 0`. -/
 private lemma inner_ouKernelLp {x y : ℝ} (hxy : x + y ≠ 0) (t : ℝ≥0) :
     ⟪ouKernelLp x t, ouKernelLp y t⟫_ℝ = (1 - Real.exp (-((x + y) * t))) / (x + y) := by
   have h := ouKernel_integral_sq ((x + y) / 2) (div_ne_zero hxy two_ne_zero) t

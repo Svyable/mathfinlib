@@ -139,6 +139,21 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-28 — corpus 1648, modules 1964 — continuous-time WACC valuation
+
+The three DCF reviews of the integration draft covered six modules and one
+benchmark. These counts add only that scope to the preceding review. The
+reviews identified implicit regularity requirements and the absence of a
+worked application. The revised theorem derives the unlevered conditional
+means, states the remaining conditional integration assumptions, and
+retains the liquidation payment. The named application `value_of_equal_rates`
+uses the valuation formula as an input and derives the linear multiple.
+
+Two further questions remain outside this contribution, in order of priority.
+First, construct a nondegenerate joint market satisfying the common gains
+and regularity hypotheses. Second, identify conditions under which the
+fixed-date value ratio holds simultaneously at all dates.
+
 ## 2026-12-28 — corpus 1647, modules 1958 — traded positions connect valuation, choice and risk
 
 Three independent readers reviewed work outside their own developments. The review traced

@@ -33,6 +33,7 @@ public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.ClockLogDeflator
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
+public import MathFinLibExamples.Applications.ContinuousDCF
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
 public import MathFinLibExamples.Applications.CompensatedSmallJumps
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
@@ -307,6 +308,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
   evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
   positive mean.
+* `Applications.ContinuousDCF`: with a common gains-pricing law and payout yield equal to
+  the tax shield rate, a 4% payout over five years gives a levered value of `1.2` times the
+  initial unlevered value.
 * `Applications.CommonShockBasketSwap` prices a two-name first-to-default CDS. The shared
   shock gives one-year par spread `exp 3 − 1`, against `exp 4 − 1` for independent names
   with the same individual default laws.

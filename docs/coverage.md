@@ -190,6 +190,16 @@ motion of any filtration (`_filtered`); the natural-filtration statements are th
 Limits: one Brownian factor drives every rate (correlation one), the filtration contains the null
 sets at time zero, and no bank account or spot measure is built.
 
+## Continuous-time WACC valuation
+
+[`gbmValue_wacc_from_gains`](../MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean)
+values a levered firm at a fixed date by discounting expected unlevered cash flows
+and a common liquidation payment. The unlevered value follows a geometric Brownian
+motion with constant coefficients. The theorem assumes a common equivalent martingale
+measure for discounted gains, the payment identities and the conditional integration
+and regularity conditions described in the [model](../MathFinLib/Pricing/DCF/Continuous/README.md).
+It does not construct a levered price process or prove a simultaneous process identity.
+
 ## Infinite-horizon valuation and market-value financing
 
 Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing

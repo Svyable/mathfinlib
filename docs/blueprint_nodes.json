@@ -14757,4 +14757,20 @@
   "label": "thm:relative-arbitrage-volatility",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"},
+ {"uses":
+  ["def:emm",
+   "def:filtered-brownian-motion",
+   "def:brownian-motion",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Continuous-time WACC valuation under market-value financing",
+  "text":
+  "Let the unlevered firm value follow a geometric Brownian motion\n  under $P$ with constant relative drift $\\mu$ and constant payout yield $d$. The\n  levered firm maintains a constant debt ratio $l$ and pays the unlevered cash flow\n  plus $\\tau r l V_s^L$ per unit of time, with constant tax rate $\\tau$ and risk-free\n  rate $r$. Assume a common liquidation payment at $T$, a common equivalent martingale\n  measure for both discounted gains processes, and the stated integrability and\n  conditional expectation version hypotheses. At each fixed $t \\le T$, the levered\n  value almost surely equals the conditional expected unlevered cash flows and\n  liquidation payment under $P$ discounted to $t$ at $\\mu+d-\\tau r l$.",
+  "name": "MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains",
+  "module": "MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP",
+  "line": 700,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-continuous-wacc",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/Continuous/ConstantCoefficientP.lean"},
  {"uses": ["thm:es-convex-order", "def:convex-order", "def:expected-utility"], "title": "Arrow's deductible minimizes retained risk at equal expected retention", "text": "Let $X$ be a measurable loss and let $R$ be an integrable retention, with\n  $0 \\le R \\le X$ pointwise. If $d \\ge 0$ gives $\\min(X,d)$ the same mean as $R$, then\n  $\\min(X,d)$ is below $R$ in convex order. At levels $0<\\alpha<1$ it also has no greater\n  expected shortfall. For integrable losses and indemnities, equal premiums imply equal\n  expected retentions when the same injective function of expected indemnity is used.", "name": "MathFinLib.deductible_convexOrder", "module": "MathFinLib.Insurance.Deductible", "line": 130, "leanOk": true, "latexEnv": "theorem", "label": "thm:deductible-optimal", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Deductible.lean"}]

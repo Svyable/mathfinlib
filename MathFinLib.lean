@@ -2116,3 +2116,9 @@ public import MathFinLib.Pricing.ProportionalCosts
 -- Bid-ask matrices and solvency cones; integrable claims need not split into integrable trades, part
 -- of MF-OP-075
 public import MathFinLib.Pricing.BidAskDecomposition
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousTCF
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousGains
+public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
+public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
+public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
+public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP

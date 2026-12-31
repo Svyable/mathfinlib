@@ -31,62 +31,6 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "bm-doob-maximal-continuous": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "brownian_motion.json",
-      "build_hash": "23d158ccc6f8dbc4b46cce6cfe7869a92e22c71f2ac51d1a1c390dc6d5bbd9c8",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "3b7b5cd197bc94934b7f150152d8313a59570d3a2b8e97e52226ea683722f3fd",
-      "date": "2026-12-29",
-      "dependencies": "eeeb291704e15d8e82b2329b2323b08790b5f467c6967de21481f9990ce9e2ea",
-      "elapsed_s": 2.5223086090000493,
-      "id": "bm-doob-maximal-continuous",
-      "input_hash": "188e99ea80baebcd5c87d34755bc04fb033b05aa50a6068930ca4d026350ea06",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "77ea08430237e45f3857674ae47e2cda58d917ec3b3433a8d5ac453f1af5fdca",
-      "schema": 2,
-      "snippet": "4b87141285744e036fd2c0859ac22c14154513966789c3209c646face24a6208",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "bm-doob-maximal-grid": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "brownian_motion.json",
-      "build_hash": "889c8bc86de6dbffc70443264b849689f4e23058ddc0adc48d23e308909451c0",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "3b7b5cd197bc94934b7f150152d8313a59570d3a2b8e97e52226ea683722f3fd",
-      "date": "2026-12-29",
-      "dependencies": "eeeb291704e15d8e82b2329b2323b08790b5f467c6967de21481f9990ce9e2ea",
-      "elapsed_s": 2.319067959999984,
-      "id": "bm-doob-maximal-grid",
-      "input_hash": "9b73b44268dae93889487913153cbed1af8d7c373073a11d60cbb4b54ef3aa5e",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "0acc32c3bd466fc96bb32eb88597df5d11deda95b744558dc9c36dd87191997c",
-      "schema": 2,
-      "snippet": "0bd461f46a8b65d5d4f39c2b7a6d7ac57a06bf93458bc6e6b9e6bd9808ad8880",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "bm-prop-5.1.2": {
       "audit": {
         "anonymous": 0,
@@ -1324,6 +1268,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-affine-term-structure-time-dependent": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 7
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "6ec07a00f91aaa2fbf49fc50cfbd77adbf440cfa0fdb401ff36d30e343629998",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "f63211c6bc9e82de7329598627dadd37336498bf5e2f0d3ea2bcb0ecbd6754e4",
+      "date": "2026-12-31",
+      "dependencies": "f457fbc248a0ea204c574562d543726c3dc4ba440865ae3b56074e7a9d585ec3",
+      "elapsed_s": 2.870249463999926,
+      "id": "mf-affine-term-structure-time-dependent",
+      "input_hash": "b5eacfef78926a63c0b92570fad41b6e0cd3617801988b63e452a3cc8f533db3",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "be510cd9c0f8ddc1f5ccf0fb93b2178483ffa374057120673f7fee0c707ef4b2",
+      "schema": 2,
+      "snippet": "785f2dfc904ab73f847d0b5e949320b46d69254c884004ba20487b6d491d5b8d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f4b8ffcf22387cf782cb2ef1efe652fa7562833a",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-alexandrov-second-order-expansion": {

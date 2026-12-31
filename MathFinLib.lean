@@ -1626,6 +1626,7 @@ public import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFinLib.Models.Rates.OUHermiteVasicek
 -- the OU semigroup is the Vasicek short rate's transition: variance and expectation
 public import MathFinLib.Models.Rates.VasicekOUSemigroup
+public import MathFinLib.Models.Rates.AffineShortRate
 public import MathFinLib.Models.Rates.AffineTermStructurePDE
 public import MathFinLib.Models.Rates.PeriodicCompounding
 public import MathFinLib.Models.Rates.VasicekYieldNelsonSiegel

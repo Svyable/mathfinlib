@@ -91,7 +91,7 @@ statement = "Let b₀ and a₀ be continuous on [0,T], b₁ and a₁ constants, 
 uses = ["thm:affine-bond-pde", "thm:vasicek-bond-pde", "thm:sde-lipschitz-solution"]
 area = "valuation/term"
 family = "term"
-core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation"]
+core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation", "mf-affine-term-structure-time-dependent"]
 [[node]]
 label = "thm:futures-forward-convexity"
 title = "Futures–forward convexity adjustment for a term rate"

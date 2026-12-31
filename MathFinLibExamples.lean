@@ -153,6 +153,7 @@ public import MathFinLibExamples.Applications.SecondEventCover
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SharedNoiseWeights
+public import MathFinLibExamples.Applications.ShiftedCIRCurve
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
@@ -399,6 +400,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.HestonTwoDesks`: two desks that build the Heston model with the same parameters on
   different probability spaces quote the same price for every contract that pays at fixed dates and
   reads the asset only.
+* `Applications.ShiftedCIRCurve`: a Cox–Ingersoll–Ross rate plus a deterministic shift. The bond
+  price at every date, and the shift for which today's bonds have the values of a given forward
+  curve.
 * `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.

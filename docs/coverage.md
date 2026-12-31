@@ -860,6 +860,36 @@ Not proved: the limit at zero carry, where the formula divides by zero, the floa
 the fixed-strike and partial-time lookbacks. The closed form was not compared with the printed
 article or book.
 
+### Affine short rates with time-dependent coefficients (2026-12-31)
+
+One `full` entry, `mf-affine-term-structure-time-dependent` (`benchmarks/interest_rates.json`),
+module `MathFinLib/Models/Rates/AffineShortRate.lean`, with instances in
+`GaussianShortRateSDE.lean` and `CIRBondPrice.lean`. The corpus moves from 1691 entries (1654
+`full`) to 1692 (1655 `full`).
+
+`AffineShortRate` holds the coefficients of `dr = (b₀(t) + b₁ r) dt + √(a₀(t) + a₁ r) dW`, and
+`IsBondLoading` says that `A`, `B` solve the Riccati system on `[0, T]` with `A(T) = B(T) = 0`.
+The Riccati equations give the term-structure equation (`AffineShortRate.exp_affine_solves_pde`),
+of which `affineBondPrice_solves_pde` is now the constant case. Along a solution, for
+independent Brownian motions with continuous paths and `b₀`, `a₀` continuous on `[0, T]`, the
+discounted `exp(A(t) − B(t) r_t)` moves by a local martingale when the filtration contains the null sets at time zero
+(`IsSolution.exists_isLocalMartingale`), and `exp(A(t) − B(t) r_t)` is the bond price when the
+discounted process is dominated on `[0, T]` by an integrable variable (`IsSolution.bondPrice_eq`).
+
+| Model | Why the domination holds | Price |
+| --- | --- | --- |
+| Cox–Ingersoll–Ross, `ξ ≠ 0`, `κθ ≥ 0`, start `≥ 0` | rate and loading are nonnegative | `Rates.cirBondPrice_condExp` |
+| Hull–White, continuous forcing, `κ ≠ 0` | exponential moments of the maximum of the absolute Brownian path | `Rates.bondPrice_gaussRatePath_of_ne_zero` |
+| Vasicek, `κ ≠ 0` | the same | `Rates.bondPrice_gaussRatePath_vasicek` |
+| Ho–Lee, continuous forcing | the same | `Rates.bondPrice_gaussRatePath_hoLee` |
+
+The moments come from `IsFilteredPreBrownian.exists_integrable_exp_mul_abs_le`. Not proved:
+existence of the loadings for general coefficients, time-dependent slopes, several factors, and
+that the domination is necessary.
+
+Worked example: [ShiftedCIRCurve](../MathFinLibExamples/Applications/ShiftedCIRCurve.lean), a
+Cox–Ingersoll–Ross rate plus a deterministic shift, whose two levels depend on time.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in
@@ -6263,8 +6293,8 @@ entry to the corpus.
   Brigo & Mercurio 2nd ed. §3.3.1. The integrated short rate is carried in its Wiener
   representation, as in the Vasicek and Hull–White files; for continuous Brownian paths it is almost
   surely the time integral of the solution of the Ho–Lee equation (`mf-hull-white-rate-equation` at
-  `κ = 0`). The bond price at `t > 0`, calibration of `θ` to an initial curve and a change of measure
-  are not treated.
+  `κ = 0`). The bond price at `t > 0` is `Rates.bondPrice_gaussRatePath_hoLee`; calibration of `θ` to
+  an initial curve and a change of measure are not treated.
   Axioms-clean, `full`.
 
   Follow-up additions in the same module: the constant-drift coefficient

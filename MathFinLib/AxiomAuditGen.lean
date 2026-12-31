@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2934 MathFinLib constants, 30 upstream). Citations
+corpus (2939 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2793,6 +2793,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasMalliavinDerivProcess.integral_mul_vectorItoIsometry
 
+/-- info: 'MathFinLib.HasOptionalUtilityOptimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasOptionalUtilityOptimum
+
 /-- info: 'MathFinLib.HasSecondOrderExpansionAt.hasGradientAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasSecondOrderExpansionAt.hasGradientAt
@@ -2961,6 +2965,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add
 
+/-- info: 'MathFinLib.IsCadlagIncreasing.FinancesRateAllDates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.FinancesRateAllDates
+
 /-- info: 'MathFinLib.IsCadlagIncreasing.HasRandomClockUtilityOptimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.HasRandomClockUtilityOptimum
@@ -2976,6 +2984,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsCadlagIncreasing.optionalClockMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCadlagIncreasing.optionalClockMeasure
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.optionalClockMeasureHalfLine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.optionalClockMeasureHalfLine
+
+/-- info: 'MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure
 
 /-- info: 'MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6252,6 +6268,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.clockDeflatorRates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.clockDeflatorRates
+
+/-- info: 'MathFinLib.clockDeflatorRatesAllDates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.clockDeflatorRatesAllDates
 
 /-- info: 'MathFinLib.clusterLikelihoodRatio_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

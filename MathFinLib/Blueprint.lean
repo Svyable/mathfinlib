@@ -9521,6 +9521,21 @@ attribute [blueprint "thm:finite-clock-local-deflator-utility"
   equivalent separating law for the original prices is not assumed. -/)]
   MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators
 
+attribute [blueprint "thm:consumption-investment-duality"
+  (title := "Utility duality for consumption with a stochastic clock")
+  (uses := ["thm:random-inada-utility-duality", "thm:bipolar-l0",
+    "thm:optional-decomposition-jumps", "thm:change-of-numeraire"])
+  (statement := /-- For finitely many semimartingale prices under the usual conditions and
+  trivial initial information, boundedness in probability of unit-capital terminal wealth
+  at every finite horizon suffices. Take a nonzero bounded stochastic clock and optional
+  random Inada utility, with primal values above $-\infty$ and dual values below $+\infty$
+  at all positive arguments. The values are finite and conjugate with Inada regularity.
+  One strategy finances the optimal consumption across all dates; both rate optimizers are
+  unique on the clock measure and exhaust the budget at the marginal price. The dual infimum
+  uses the bare global deflators, although attainment is only asserted in their bipolar,
+  the closure in clock measure of optional rates dominated by scaled deflators. -/)]
+  MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure
+
 attribute [blueprint "thm:spx-vix-rational-book-certificate"
   (title := "Exact rational data can certify an SPX/VIX bid conflict")
   (uses := ["thm:spx-vix-settlement-bid-certificate"])

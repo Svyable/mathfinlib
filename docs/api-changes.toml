@@ -82,3 +82,9 @@ name = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators"
 before = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "11799443760159425795", "umbrella"]
 after = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "5727281110989422965", "umbrella"]
 reason = "The finite-clock random utility theorem now allows càdlàg deflators and arbitrary price integrators. Omit the continuity and local boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
+before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
+reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."

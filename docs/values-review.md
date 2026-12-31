@@ -5698,5 +5698,20 @@ atlas recognizes proofs about them. Numeric cases within one client do not creat
 
 1. Preserve adaptedness, causal observation dates and integrability when using separate data
    feeds to write obligations in a market's valuation theorem. [#1112]
-2. Derive the half-line consumption strategy and the bare-deflator utility dual without
-   assuming an equivalent pricing law. [#1166]
+
+### Whole-clock consumption and investment ([#1166])
+
+- **Coherence and ingenuity.** First derive a global deflator from finite-horizon NUPBR, then
+  pass the half-line financing budget to the shared abstract utility optimizer. The finite-clock
+  result uses the same optional optimizer transfer and keeps its existing scope.
+- **First principles and zero slop.** One independent scope review asked for explicit domain
+  identities. The primal supremum now equals the supremum over actually financed optional
+  rates. The scaled bipolar equals the closure in optional clock measure of optional
+  rates dominated by a single deflator for each approximant. A common Fenchel bound controls
+  the negative part of the dual integrand. No new expected-utility convention is needed.
+- **Clarity and use.** A separate worked-example review traced one stock holding through both
+  clock dates of a strict-local market. Both dates are at or after the price freezes; the
+  example demonstrates one strategy across dates and exact value `2 log x`, not price risk
+  between the dates. The theorem needs neither an equivalent local pricing law nor a bare
+  deflator attaining the infimum. Positive bounded clock mass and one-sided value finiteness
+  remain hypotheses.

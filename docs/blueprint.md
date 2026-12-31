@@ -827,6 +827,7 @@ graph TD
   spxVixRationalBookCertificate["Exact rational data can certify an SPX/VIX bid conflict"]:::proved
   superhedgingPolar["Superhedged claims and pricing densities are polar to each other"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
+  consumptionInvestmentDuality["Utility duality for consumption with a stochastic clock"]:::proved
   indifferencePriceSuperhedgingLimit["The indifference price for large risk aversion"]:::proved
   itoFormulaPredictableCoefficients["Itô's formula for predictable coefficients on an open set"]:::proved
   jumpRiskPremium["The premium for jump risk in a jump-diffusion"]:::proved
@@ -940,7 +941,6 @@ graph TD
     ambiguityOptimalEquilibriumStrong["Optimal stopping equilibria under ambiguity and the strong property"]:::frontier
     completeMarketOptimalWealth["The martingale method: optimal terminal wealth in a complete market"]:::frontier
     constrainedAuxiliaryMarket["Portfolio constraints through auxiliary markets (Cvitanić-Karatzas)"]:::frontier
-    consumptionInvestmentDuality["Utility duality for consumption with a stochastic clock"]:::frontier
     davisNorman["Davis-Norman: the no-transaction wedge"]:::frontier
     discreteUtilityMaximisation["Utility maximisation in discrete time on any probability space"]:::frontier
     drawdownConstraint["Long-run growth under a drawdown constraint (Grossman-Zhou)"]:::frontier
@@ -4487,6 +4487,10 @@ graph TD
   sdeWeakSolution --> yamadaWatanabe
   simpleItoIntegral --> yamadaWatanabe
   isometryExtension --> yamadaWatanabe
+  bipolarL0 --> consumptionInvestmentDuality
+  changeOfNumeraire --> consumptionInvestmentDuality
+  optionalDecompositionJumps --> consumptionInvestmentDuality
+  randomInadaUtilityDuality --> consumptionInvestmentDuality
   emeryTopology --> indifferencePriceSuperhedgingLimit
   entropicRisk --> indifferencePriceSuperhedgingLimit
   entropyProjection --> indifferencePriceSuperhedgingLimit
@@ -6421,11 +6425,6 @@ graph TD
   convexRiskMeasure --> conditionalRiskRepresentation
   mertonAdaptedStrategies --> constrainedAuxiliaryMarket
   itoFormulaPredictableCoefficients --> constrainedAuxiliaryMarket
-  finiteClockLocalDeflatorUtility --> consumptionInvestmentDuality
-  finiteDatedConsumptionDuality --> consumptionInvestmentDuality
-  bipolarL0 --> consumptionInvestmentDuality
-  optionalDecompositionJumps --> consumptionInvestmentDuality
-  utilityConjugate --> consumptionInvestmentDuality
   riskTakingContest --> contestCutoffAboveRank
   wienerIntegral --> continuousConvolutionMeager
   proportionalCostMarket --> continuousCostFtap
@@ -8023,6 +8022,7 @@ graph TD
 | `thm:spx-vix-rational-book-certificate` Exact rational data can certify an SPX/VIX bid conflict | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-rational-book-certificate%22%20in%3Abody) |
 | `thm:superhedging-polar` Superhedged claims and pricing densities are polar to each other | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-polar%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
+| `thm:consumption-investment-duality` Utility duality for consumption with a stochastic clock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconsumption-investment-duality%22%20in%3Abody) |
 | `thm:indifference-price-superhedging-limit` The indifference price for large risk aversion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aindifference-price-superhedging-limit%22%20in%3Abody) |
 | `thm:ito-formula-predictable-coefficients` Itô's formula for predictable coefficients on an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-predictable-coefficients%22%20in%3Abody) |
 | `thm:jump-risk-premium` The premium for jump risk in a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-risk-premium%22%20in%3Abody) |
@@ -8285,7 +8285,6 @@ graph TD
 | `thm:conditional-mean-sharing` Conditional mean risk sharing of log-concave losses is comonotone | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconditional-mean-sharing%22%20in%3Abody) |
 | `thm:conditional-risk-representation` Robust representation of conditional convex risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconditional-risk-representation%22%20in%3Abody) |
 | `thm:constrained-auxiliary-market` Portfolio constraints through auxiliary markets (Cvitanić-Karatzas) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconstrained-auxiliary-market%22%20in%3Abody) |
-| `thm:consumption-investment-duality` Utility duality for consumption with a stochastic clock | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconsumption-investment-duality%22%20in%3Abody) |
 | `thm:contest-cutoff-above-rank` Number of prizes and target rank in drifted contests | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontest-cutoff-above-rank%22%20in%3Abody) |
 | `thm:continuous-convolution-meager` Category of the functions with a continuous stochastic convolution | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-convolution-meager%22%20in%3Abody) |
 | `thm:continuous-cost-ftap` Fundamental theorem under small proportional costs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-cost-ftap%22%20in%3Abody) |

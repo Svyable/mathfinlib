@@ -456,6 +456,21 @@ then holds exactly when the subjective deflated values are uniformly integrable.
 The [perpetuity example](../MathFinLibExamples/Applications/PerpetuityTransversality.lean)
 uses deterministic payments and two Poisson laws with an unbounded likelihood ratio.
 
+## Whole-clock consumption
+
+For finitely many semimartingale prices, the usual filtration conditions and trivial initial
+information, boundedness in probability of admissible terminal wealth on every finite horizon
+gives one positive global local martingale deflator. For a nonzero bounded càdlàg clock,
+[whole-clock utility duality](../MathFinLib/Choice/Utility/StochasticClockUtilityAllDates.lean)
+uses no equivalent pricing law in the original market or asymptotic elasticity assumption.
+The one-sided finiteness conditions are still required. The primal rate is financed by one
+strategy at all dates. The dual infimum is over the bare deflators, but its minimizer is in
+their closed solid hull on the optional clock measure, not necessarily a bare deflator.
+
+The [worked log example](../MathFinLibExamples/Applications/StrictLocalDeflatorMarket.lean)
+computes the value `2 log x` with two unit clock atoms: one holding finances payment `x` on
+both dates. It has no equivalent local pricing law even up to the first payment.
+
 ## Portfolio choice and equilibrium
 
 There are two routes to the covariance CAPM relation. For two assets, stationarity of

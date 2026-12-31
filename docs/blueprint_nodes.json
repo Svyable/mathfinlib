@@ -14757,4 +14757,20 @@
   "label": "thm:relative-arbitrage-volatility",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RelativeArbitrage.lean"},
+ {"uses":
+  ["thm:random-inada-utility-duality",
+   "thm:bipolar-l0",
+   "thm:optional-decomposition-jumps",
+   "thm:change-of-numeraire"],
+  "title": "Utility duality for consumption with a stochastic clock",
+  "text":
+  "For finitely many semimartingale prices under the usual conditions and\n  trivial initial information, boundedness in probability of unit-capital terminal wealth\n  at every finite horizon suffices. Take a nonzero bounded stochastic clock and optional\n  random Inada utility, with primal values above $-\\infty$ and dual values below $+\\infty$\n  at all positive arguments. The values are finite and conjugate with Inada regularity.\n  One strategy finances the optimal consumption across all dates; both rate optimizers are\n  unique on the clock measure and exhaust the budget at the marginal price. The dual infimum\n  uses the bare global deflators, although attainment is only asserted in their bipolar,\n  the closure in clock measure of optional rates dominated by scaled deflators.",
+  "name": "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure",
+  "module": "MathFinLib.Choice.Utility.StochasticClockUtilityAllDates",
+  "line": 180,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:consumption-investment-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/StochasticClockUtilityAllDates.lean"},
  {"uses": ["thm:es-convex-order", "def:convex-order", "def:expected-utility"], "title": "Arrow's deductible minimizes retained risk at equal expected retention", "text": "Let $X$ be a measurable loss and let $R$ be an integrable retention, with\n  $0 \\le R \\le X$ pointwise. If $d \\ge 0$ gives $\\min(X,d)$ the same mean as $R$, then\n  $\\min(X,d)$ is below $R$ in convex order. At levels $0<\\alpha<1$ it also has no greater\n  expected shortfall. For integrable losses and indemnities, equal premiums imply equal\n  expected retentions when the same injective function of expected indemnity is used.", "name": "MathFinLib.deductible_convexOrder", "module": "MathFinLib.Insurance.Deductible", "line": 130, "leanOk": true, "latexEnv": "theorem", "label": "thm:deductible-optimal", "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Deductible.lean"}]

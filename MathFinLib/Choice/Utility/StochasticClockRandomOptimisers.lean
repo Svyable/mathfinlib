@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Choice.Utility.RandomUtilityConjugacy
 public import MathFinLib.Choice.Utility.OptionalUtilityOptimisers
 public import MathFinLib.Choice.Utility.StochasticClockOptimisers
 public import MathFinLib.Choice.Utility.StochasticClockLocalDeflators

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflator
 public import MathFinLib.Pricing.FTAP.Continuous.ClockDeflatorHorizon
 public import MathFinLib.Probability.Martingales.PositiveLocalMartingaleSum
 

@@ -247,6 +247,7 @@ public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
+public import MathFinLibExamples.Applications.UniformFactor
 
 /-!
 # Worked examples

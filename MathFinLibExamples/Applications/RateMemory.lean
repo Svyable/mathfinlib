@@ -12,8 +12,8 @@ public import MathFinLib
 
 In the Vasicek model the gap between the rate and its mean halves, on average, every `log 2 / κ`
 years. Take a rate in its stationary law and a payoff that depends on it in a nonlinear way, such as
-a digital that pays one unit when the rate is above a strike. The payoff could remember the start
-longer than the rate does. It does not: over any horizon of at least `log 2 / κ`, the covariance of
+a digital that pays one unit when the rate is more than `k` above its mean `θ`. The payoff could
+remember the start longer than the rate does. It does not: over any horizon of at least `log 2 / κ`, the covariance of
 the payoff at the two dates is between `0` and half of its variance
 (`autocovariance_le_half_variance`). For the digital the variance is at most `1/4`, so the
 covariance is at most `1/8` (`autocovariance_digital_le`).
@@ -47,17 +47,14 @@ open scoped NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {κ σ θ : ℝ} {s T : ℝ≥0} {r₀ : Ω → ℝ}
 
-/-- The gap between the Vasicek rate at `T` and its mean `θ`, for a random start `r₀`. -/
-def gap (hB : IsPreBrownianReal B μ) (κ σ θ : ℝ) (r₀ : Ω → ℝ) (T : ℝ≥0) (ω : Ω) : ℝ :=
-  vasicekSDEMean (r₀ ω) θ κ T + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ
-
 /-- After the half-life `log 2 / κ` of the rate, the covariance of any square-integrable function of
 the stationary rate with its starting value is at most half of its variance. -/
 theorem autocovariance_le_half_variance (hB : IsPreBrownianReal B μ)
     (hBm : ∀ u, Measurable (B u)) (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     (hT : Real.log 2 / κ ≤ T) {f : ℝ → ℝ} (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
-    cov[fun ω ↦ f (r₀ ω - θ), fun ω ↦ f (gap hB κ σ θ r₀ T ω); μ]
+    cov[fun ω ↦ f (r₀ ω - θ), fun ω ↦ f (vasicekSDEMean (r₀ ω) θ κ T
+        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ]
       ∈ Set.Icc 0 (Var[fun ω ↦ f (r₀ ω - θ); μ] / 2) := by
   have hmem := autocovariance_vasicekShortRate_mem_Icc hB hBm hκ hs h T hr₀ hind hf
   refine ⟨hmem.1, hmem.2.trans ?_⟩
@@ -67,14 +64,16 @@ theorem autocovariance_le_half_variance (hB : IsPreBrownianReal B μ)
   rw [div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_right hexp (variance_nonneg _ _)
 
-/-- The digital that pays one unit when the rate is more than `k` above its mean: at the start and
-at any date past the half-life of the rate, the two payoffs have a covariance of at most `1/8`. -/
+/-- For the digital that pays one unit when the rate is more than `k` above its mean, the covariance
+of the payoff on the starting rate with the payoff on the rate at `T` is between `0` and `1/8`, for
+`T` at least the half-life `log 2 / κ` of the rate. -/
 theorem autocovariance_digital_le (hB : IsPreBrownianReal B μ) (hBm : ∀ u, Measurable (B u))
     (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (hr₀ : HasLaw r₀ (gaussianReal θ (s ^ 2)) μ) (hind : IndepFun r₀ (fun ω u ↦ B u ω) μ)
     (hT : Real.log 2 / κ ≤ T) (k : ℝ) :
     cov[fun ω ↦ (Set.Ioi k).indicator (fun _ ↦ (1 : ℝ)) (r₀ ω - θ),
-        fun ω ↦ (Set.Ioi k).indicator (fun _ ↦ (1 : ℝ)) (gap hB κ σ θ r₀ T ω); μ]
+        fun ω ↦ (Set.Ioi k).indicator (fun _ ↦ (1 : ℝ)) (vasicekSDEMean (r₀ ω) θ κ T
+          + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ); μ]
       ∈ Set.Icc 0 (1 / 8) := by
   have hm : Measurable ((Set.Ioi k).indicator fun _ : ℝ ↦ (1 : ℝ)) :=
     measurable_const.indicator measurableSet_Ioi

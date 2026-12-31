@@ -727,8 +727,8 @@ motion. The asset `driftAssets` solves `dS = m S dt + σ S dW` for continuous pa
 prices the market up to `H` (`isPricingMeasure_driftGirsanovMeasure`). Under it a fixed-dated
 contract read in `[0, H]` has the price of the Black–Scholes market with any constant drift
 (`price_driftMarket_eq_market`), and a claim on `S_T` with `T ≤ H` is an explicit Gaussian integral
-(`price_terminalClaim_driftMarket`). The call and the put are `price_europeanCall_driftMarket` and
-`price_europeanPut_driftMarket`.
+(`price_terminalClaim_driftMarket`). For `0 < T ≤ H` the call and the put are
+`price_europeanCall_driftMarket` and `price_europeanPut_driftMarket`.
 
 `value_physical_eq_riskNeutral` keeps its statement and is now proved as the constant case of
 `value_driftAssets_eq_riskNeutral`. `isPricingMeasure_constGirsanovMeasure` and the random-drift

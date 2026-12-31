@@ -20,10 +20,10 @@ drift may depend on information other than the path of `W`.
 
 The market price of risk `θ_t = (m_t − r)/σ` is bounded and predictable. Under the measure `Q` with
 the Girsanov density of `θ` at a horizon `H`, the process `B^θ_t = W_t + ∫₀^{t∧H} θ ds` is a
-Brownian motion for `𝓕`, and on `[0, H]` the stock is the risk-neutral stock `S₀ exp((r − σ²/2)t +
-σ B^θ_t)`. So `Q` is a pricing measure of the market, and the price under `Q` of a contract that
-reads the stock at fixed dates in `[0, H]` does not depend on the drift: it is the price in the
-Black–Scholes market with any constant drift.
+Brownian motion for `𝓕`, and on `[0, H]` the stock is the risk-neutral stock
+`S₀ exp((r − σ²/2)t + σ B^θ_t)`. So `Q` is a pricing measure of the market, and the price under `Q`
+of a contract that reads the stock at fixed dates in `[0, H]` does not depend on the drift: it is
+the price in the Black–Scholes market with any constant drift.
 
 The filtration can be larger than the one `B^θ` generates, and then the market can have other
 pricing measures. The prices below are the prices under `Q`; uniqueness of the pricing measure is
@@ -126,8 +126,8 @@ lemma abs_priceOfRisk_le (hC : ∀ t ω, |m t ω| ≤ C) (r σ : ℝ) (t : ℝ�
 
 variable [IsProbabilityMeasure μ]
 
-/-- **The asset solves its equation**: `dS = m S dt + σ S dW` on every horizon `T`, for the
-filtration `𝓕` with the null sets of `μ` added. -/
+/-- **The asset solves its equation**: `dS = m S dt + σ S dW` on every horizon `T`, when every
+path of `W` is continuous, for the filtration `𝓕` with the null sets of `μ` added. -/
 theorem hasItoDifferential_driftAssets (hW : IsFilteredPreBrownian W 𝓕 μ)
     (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hm : IsStronglyPredictable 𝓕 m)
     (hC : ∀ t ω, |m t ω| ≤ C) (T : ℝ≥0) (S_0 σ : ℝ) :
@@ -154,8 +154,8 @@ theorem hasItoDifferential_driftAssets (hW : IsFilteredPreBrownian W 𝓕 μ)
 
 /-- **The Girsanov measure of a random drift** at the horizon `H`: the measure with density
 `exp(−∫₀ᴴ θ dW − ½∫₀ᴴ θ² ds)` for the market price of risk `θ = (m − r)/σ` of a drift `m` bounded
-by `C`. For `σ = 0` there is no market price of risk; the quotient is then the junk value `0` and the
-measure is `μ`. -/
+by `C`. For `σ = 0` there is no market price of risk: the quotient is then the junk value `0`, and
+the measure is `μ`. -/
 noncomputable def driftGirsanovMeasure (hW : IsFilteredPreBrownian W 𝓕 μ)
     (hm : IsStronglyPredictable 𝓕 m) (hC : ∀ t ω, |m t ω| ≤ C) (r σ : ℝ) (H : ℝ≥0) : Measure Ω :=
   μ.withDensity fun ω ↦ ENNReal.ofReal

@@ -70,16 +70,18 @@ expectation carry the missing integrability as a hypothesis.
 * `IsMackTriangle.integral_prod_chainFactor`: `E[∏ f̂_j] = ∏ f j` over distinct columns.
 * `IsMackTriangle.integral_chainComplete`: the completed ultimate has the expectation of the
   ultimate.
-* `IsMackTriangle.condLExp_chainFactor_sub_sq`, `IsMackTriangle.condVar_chainFactor`: the
-  conditional mean squared error of `f̂_j` given `B_j` is `α j ^ 2` over its denominator.
+* `IsMackTriangle.condLExp_chainFactor_sub_sq`: the conditional mean squared error of `f̂_j` given
+  `B_j` is `α j ^ 2` over its denominator. `IsMackTriangle.condVar_chainFactor`: it is the
+  conditional variance if the reciprocal of the denominator is integrable.
 * `IsMackTriangle.condExp_chainVarianceFactor`: `E[α̂_j² | B_j] = α j ^ 2` for `j + 1 < n`.
 * `IsMackTriangle.condExp_ultimate`, `IsMackTriangle.condExp_sum_ultimate`: the conditional mean of
   an ultimate, and of a sum of them, given the triangle.
 * `IsMackTriangle.condVar_sum_ultimate`: the process variances of accident years add up.
-* `IsMackTriangle.condLExp_sum_chainComplete_sub_sq`,
-  `IsMackTriangle.condExp_sum_chainComplete_sub_sq`: the mean squared error for a set of accident
+* `IsMackTriangle.condLExp_sum_chainComplete_sub_sq`: the mean squared error for a set of accident
   years, the total reserve among them.
-* `IsMackTriangle.condExp_chainComplete_sub_sq`: the mean squared error for one accident year.
+* `IsMackTriangle.condExp_sum_chainComplete_sub_sq`, `IsMackTriangle.condExp_chainComplete_sub_sq`:
+  the same for the real conditional expectation, for a set of accident years and for one, if the
+  completed claims are square integrable.
 
 ## References
 

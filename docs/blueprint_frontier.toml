@@ -110,7 +110,7 @@ family = "term"
 [[node]]
 label = "thm:hjm-short-rate"
 title = "HJM induces a short-rate model"
-statement = "In the HJM model with the initial curve and the coefficients differentiable in the maturity with integrable derivatives, the short rate r(t) = f(t,t) solves dr = (∂_Tf(t,t) + α(t,t))dt + σ(t,t)dW. Proved for continuous Brownian paths and a short rate with almost surely continuous paths (`HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`); the Lean tag is to be added."
+statement = "In the HJM model over a Brownian motion with continuous paths, with the initial curve and the coefficients differentiable in the maturity with integrable derivatives, a short rate r(t) = f(t,t) with almost surely continuous paths solves dr = (∂_Tf(t,t) + α(t,t))dt + σ(t,t)dW."
 uses = ["def:hjm-model", "thm:stochastic-fubini-process"]
 core = ["mf-hjm-short-rate-sde"]
 area = "valuation/term"

@@ -115,9 +115,9 @@ alignment:
   namespace: MathFinLib
   statements:
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 55 statements
+      lean: 57 statements
       module: benchmarks/actuarial.json
-      status: full 55 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 57 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "MathFinLib; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63; Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 54 statements

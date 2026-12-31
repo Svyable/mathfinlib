@@ -316,6 +316,7 @@ public import MathFinLib.Probability.Laws.ExtremeValue
 public import MathFinLib.Probability.Laws.ConvexOrder
 public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Analysis.CondExpAgree
+public import MathFinLib.Probability.Analysis.CondExpPullOut
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
@@ -1965,6 +1966,7 @@ public import MathFinLib.Insurance.SplitCredibility
 -- The chain ladder and Mack's model: the completion is the prediction by the selected factors,
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFinLib.Insurance.ChainLadder
+public import MathFinLib.Insurance.ChainLadderError
 public import MathFinLib.Insurance.EsscherPremium
 -- Collective risk theory: the exponential ruin bound for any surplus, Lundberg's inequality for a
 -- random-walk surplus, and the Cramér–Lundberg adjustment equation of the embedded walk

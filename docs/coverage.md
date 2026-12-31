@@ -723,13 +723,13 @@ One `full` entry, `mf-continuous-mean-variance`, in
 frontier node `thm:mean-variance-continuous`, whose `core` list now names it. The corpus goes from
 1691 to 1692 results.
 
-In the Black-Scholes market with continuous Brownian paths, `S₀ ≠ 0`, `σ ≠ 0`,
-`θ = (m - r) / σ ≠ 0` and a horizon `T > 0`, among the self-financing strategies from `x`
-whose amount in the stock is square integrable and whose terminal wealth has the mean `z`, the
-least variance is `(z - x e^{rT})² / (e^{θ² T} - 1)` (`isLeast_variance`). A strategy with the
-feedback rule of Zhou and Li attains it (`exists_feedback_strategy`). The density
-`exp(-θ B_T - θ² T / 2)` prices the terminal wealth of every such strategy
-(`integral_density_mul_wealth`), and the Cauchy-Schwarz inequality gives the lower bound (`sq_sub_le_mul_variance`).
+In the Black-Scholes market with continuous Brownian paths, `S₀ ≠ 0`, `σ ≠ 0`, `θ = (m - r) / σ ≠ 0`
+and a horizon `T > 0`, among the self-financing strategies from `x` whose amount in the stock is
+square integrable and whose terminal wealth has the mean `z`, the least variance is `(z - x e^{rT})²
+/ (e^{θ² T} - 1)` (`isLeast_variance`). A strategy with the feedback rule of Zhou and Li attains it
+(`exists_feedback_strategy`). The density `exp(-θ B_T - θ² T / 2)` prices the terminal wealth of
+every such strategy (`integral_density_mul_wealth`), and the Cauchy-Schwarz inequality gives the
+lower bound (`sq_sub_le_mul_variance`).
 
 Not proved: uniqueness of the optimal strategy, several stocks, and time-dependent coefficients. The
 equilibrium control of the mean-variance investor (`def:equilibrium-control`,

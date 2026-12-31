@@ -133,7 +133,7 @@ private theorem callCellLossLp_sum_norm_sq (hB : IsPreBrownianReal B Q)
         hz.trans (indicator_of_notMem hi _)
   refine norm_sum_sq_of_pairwise_inner_eq_zero Finset.univ F fun i j hij ↦ ?_
   change inner ℝ (F i) (F j) = 0
-  rw [L2.inner_def]
+  rw [inner_eq_integral_mul]
   refine integral_eq_zero_of_ae ?_
   filter_upwards [hz i, hz j] with z hi hj
   by_cases h : z.1 ∈ I i

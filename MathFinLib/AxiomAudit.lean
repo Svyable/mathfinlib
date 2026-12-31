@@ -4151,18 +4151,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isLeast_superhedge_sSup
 
-/-- info: 'MathFinLib.Market.trim_eq_of_mem_localPricingLaws_of_pricePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Market.trim_eq_of_mem_localPricingLaws_of_pricePath
-
-/-- info: 'MathFinLib.Market.isLeast_superhedge_superReplicationPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Market.isLeast_superhedge_superReplicationPrice
-
-/-- info: 'MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
-
 /-- info: 'MathFinLib.isGreatest_iff_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isGreatest_iff_boundedReplication
@@ -12277,5 +12265,19 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov
+
+/-! ### One superhedging duality for the Brownian market (2027-01-01) -/
+
+/-- info: 'MathFinLib.Market.trim_eq_of_mem_localPricingLaws_of_pricePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.trim_eq_of_mem_localPricingLaws_of_pricePath
+
+/-- info: 'MathFinLib.Market.isLeast_superhedge_superReplicationPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isLeast_superhedge_superReplicationPrice
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
 
 end MathFinLib.AxiomAudit

@@ -18,16 +18,17 @@ stock almost surely at each fixed date through maturity. Its volatility gives th
 bracket measure for stock holdings. Under the same measure the superreplication
 cost over these holdings is the price, and the terminal delta hedge realizes it.
 All pricing measures agree on events known at maturity, so each gives the
-same canonical call value. For a bounded claim the admissible limits of trades in the stock
-give the same least capital as the square-integrable integrands.
+same canonical call value. For a bounded claim known at maturity the admissible limits of
+trades in the stock give the same least capital as the square-integrable integrands.
 
 ## Main results
 
 * `price_europeanCall_eq_superReplication_and_deltaHedge`: the canonical call price
   is the common market price, the stock superreplication cost, and the initial
   capital of the stock's terminal delta hedge.
-* `isLeast_superhedge_of_bounded`: for a bounded claim the least admissible superhedging capital
-  is the superreplication price over square-integrable integrands and the Girsanov mean.
+* `isLeast_superhedge_of_bounded`: for a bounded claim known at maturity the least admissible
+  superhedging capital is the superreplication price over square-integrable integrands and the
+  Girsanov mean.
 
 ## References
 

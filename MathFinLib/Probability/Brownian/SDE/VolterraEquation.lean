@@ -371,7 +371,8 @@ theorem measurable_volterra_convolution {Ω : Type*} [MeasurableSpace Ω] {K : �
         (hb.comp (measurable_snd.prodMk (measurable_snd.comp measurable_fst)))) measurable_const
   have he (p : ℝ≥0 × Ω) :
       (∫ s, f (p, s) ∂timeMeasure) = ∫ s in Ioc 0 p.1, K (p.1 - s) * b (s, p.2) ∂timeMeasure :=
-    integral_indicator (μ := timeMeasure) (f := fun s ↦ K (p.1 - s) * b (s, p.2)) measurableSet_Ioc
+    integral_indicator (μ := timeMeasure) (s := Ioc 0 p.1)
+      (f := fun s ↦ K (p.1 - s) * b (s, p.2)) measurableSet_Ioc
   simpa only [he] using (hm.stronglyMeasurable.integral_prod_right' (ν := timeMeasure)).measurable
 
 end MathFinLib.FilteredIto

@@ -166,3 +166,9 @@ name = "MathFinLib.integral_sum_comp_increment_equipartition"
 before = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "14350233213962855903", "umbrella"]
 after = ["MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap", "axiom", "11625687529209656021", "umbrella"]
 reason = "The equipartition is stated on the library's unifPart nodes. Rewrite with simp only [unifPart_eq_mul_div, Nat.cast_add_one] to recover the k * T / (n + 1) form."
+
+[[declaration]]
+name = "MathFinLib.Btheta_isBrownianOn_predictable"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta", "axiom", "6415164665459977437", "umbrella"]
+after = []
+reason = "Its conclusion did not depend on the approximating sequence `V`. Call `Btheta_isBrownianOn_predictable_of_bdd` with the same arguments, omitting `V` and `hV`."

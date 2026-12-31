@@ -18938,34 +18938,6 @@
       "input_hash": "801569d26db94f52b4cc925bcc76423a8fcdd9e0cab0da7a890f06e68d6a6f70",
       "verified_at_commit": "4323d24"
     },
-    "mf-stochastic-clock-consumption-investment-duality": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "portfolio_and_performance.json",
-      "build_hash": "7d0e63aa2982f8a8351a4f954ce3bf34edbc1eb6133f390a8d16cd4e501aea62",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "761baa214bb1310ba503dcadf5e2f0373e5f6095550f94bbc900354e7b3d6c20",
-      "date": "2026-12-31",
-      "dependencies": "972159a4bb36ff171e92d2c17d224479ba631e63b4755c31185f7edf8372b42b",
-      "elapsed_s": 2.319950207000147,
-      "id": "mf-stochastic-clock-consumption-investment-duality",
-      "input_hash": "b483ee4d46e9b09d2c025c7fc4d85657ca5133e09a1cd14b6f11796d8cd084d5",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "0a621d417032780942be1e5d00e35ed8c85edc473212b9522e4a876c0c59fc2b",
-      "schema": 2,
-      "snippet": "c11a04f20d2c2296102b1837f21fe15c29164be1945a81826b9b5348461e141f",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "16e729e18b9637b5e0df195aa596d2b498d8e312",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mf-stochastic-dominance-expected-utility": {
       "audit": {
         "anonymous": 0,

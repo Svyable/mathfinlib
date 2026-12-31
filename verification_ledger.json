@@ -15053,6 +15053,34 @@
       "verified_at_commit": "d54042bd981ae34f05c155136672db21c54758fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-ou-first-passage-mean": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "1bd55f05d2febff4175feeab00ff1d041edc51abda1e20c8a56c34923ed77a68",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "cde6da8a00b89982441b12589dcc23c3589201207e883bddceb6f8ad36a00247",
+      "date": "2026-12-31",
+      "dependencies": "4f0049adcb1c465e6a830fd84c648ab15881f9c3fb3d3d68765475fc833c3478",
+      "elapsed_s": 5.524167202000001,
+      "id": "mf-ou-first-passage-mean",
+      "input_hash": "a6f9e95a65c438a6bb98d8e282a0ee904dcf4886cb42ef10e61c70f2bdd88d6d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "24d3176fee399bf17ddbc1f94c3f221703c325b339b03bf49ca2a9841aeef900",
+      "schema": 2,
+      "snippet": "0450a17c42d1cd768317f5ab3daca95ae32749d2235d656a3cca8623b512d26e",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "577526061fb932bdd32e80286aa05b965924a165",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-overnight-cap-canonical-black": {
       "audit": {
         "anonymous": 0,

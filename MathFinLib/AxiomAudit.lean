@@ -12710,4 +12710,31 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.tendsto_integral_condVariance
 
+/-! ### The first passage of the mean by a Vasicek rate (2026-12-31) -/
+
+/-- info: 'MathFinLib.Rates.ae_hittingAfter_mean_ne_top' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.ae_hittingAfter_mean_ne_top
+
+/-- info: 'MathFinLib.Rates.integral_hittingAfter_mean' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.integral_hittingAfter_mean
+
+/-- info: 'MathFinLib.Rates.integral_hittingAfter_gaussRatePath' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.integral_hittingAfter_gaussRatePath
+
+/-- info: 'MathFinLib.Rates.strictMono_ouPassageMean' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.strictMono_ouPassageMean
+
+/-- info: 'MathFinLib.Rates.concaveOn_ouPassageMean' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.concaveOn_ouPassageMean
+
 end MathFinLib.AxiomAudit

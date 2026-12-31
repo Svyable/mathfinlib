@@ -998,6 +998,22 @@ the independence of the names given the market.
 Not proved: the case `κ = 0`; the closed form of joint survival at different dates; tranche prices
 under the law of the integrated factor; default contagion, which is another model.
 
+### The mean time for a Vasicek rate to reach its mean (2026-12-31)
+
+One `full` entry, `mf-ou-first-passage-mean`, in `MathFinLib/Models/Rates/VasicekFirstPassage.lean`.
+
+For every solution `X` of `dX = (κθ − κX) dt + σ dB`, `X_0 = r₀`, with `κ > 0`, `σ ≠ 0` and
+continuous Brownian paths, the first time `τ` at which `X = θ` is finite almost surely
+(`ae_hittingAfter_mean_ne_top`) and integrable, with mean `ouPassageMean z / κ`
+(`integral_hittingAfter_mean`). Here `z = |r₀ − θ| / √(σ² / (2κ))` and `ouPassageMean z` is
+`∫₀ᶻ (1 − Φ(y)) / φ(y) dy`, strictly increasing (`strictMono_ouPassageMean`) and concave
+(`concaveOn_ouPassageMean`) in `z`. For the explicit solution `gaussRatePath` the mean is the
+half-life times a number that depends on `z` alone (`integral_hittingAfter_gaussRatePath`). The
+proof applies Itô's formula up to the exit from a bounded interval and lets the interval grow.
+
+The corpus goes from 1691 to 1692 entries, and the full ones from 1654 to 1655. Not proved: the
+first passage to a level other than the mean, the law of `τ` and its higher moments.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

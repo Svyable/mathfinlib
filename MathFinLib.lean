@@ -1429,6 +1429,8 @@ public import MathFinLib.Models.Rates.VasicekMarketPDE
 public import MathFinLib.Models.Rates.VasicekMarketPriceOfRisk
 -- The Gaussian short rate solves its SDE, and the bond price satisfies dP/P = r dt - B sigma dB
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
+-- The mean time for a Vasicek rate to reach its mean, by Dynkin's formula
+public import MathFinLib.Models.Rates.VasicekFirstPassage
 -- Vasicek bond price as κ → 0⁺: the three-term cancellation limit to the driftless model
 public import MathFinLib.Models.Rates.VasicekZeroMeanReversionLimit
 -- The Nelson–Siegel/Svensson zero-rate at vanishing decay: the loading tends

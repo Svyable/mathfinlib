@@ -36,7 +36,7 @@ every pricing measure up to a horizon `U ≥ T`, with any constant dividend yiel
 * `integral_lowest_gbm`: the expected lowest price.
 * `value_floatingLookbackCall`: the value of the lookback call is `lookbackFloatingFormula`.
 * `price_exDividend_floatingLookbackCall_of_isPricingMeasure`: for continuous paths, its market
-  price with a dividend yield, under every pricing measure.
+  price with a dividend yield, under every pricing measure up to a horizon `U ≥ T`.
 * `price_floatingLookbackCall_of_isPricingMeasure`: the case without dividends.
 
 ## References

@@ -724,10 +724,10 @@ entries, with 1655 `full` (from 1654) and 17 reduced cores (from 18). The module
 
 `FloatingLookbackCall` pays `S_T − min(m, inf_{t ≤ T} S_t)` at `T`, with `m` the lowest price
 recorded before the valuation date. `price_floatingLookbackCall_of_isPricingMeasure` proves that in
-the Black–Scholes market with rate `r ≠ 0`, `σ, T > 0` and `0 < m ≤ S`, every pricing measure gives
-it the price `lookbackFloatingFormula 1 S m r 0 σ T`. The Brownian driver has continuous paths.
-`price_exDividend_floatingLookbackCall_of_isPricingMeasure` allows a constant dividend yield `q ≠
-r`, and `value_floatingLookbackCall` is the discounted expectation for any carry `b ≠ 0`.
+the Black–Scholes market with rate `r ≠ 0`, `σ, T > 0` and `0 < m ≤ S`, every pricing measure up
+to a horizon `U ≥ T` gives it the price `lookbackFloatingFormula 1 S m r 0 σ T`. The Brownian driver
+has continuous paths. `price_exDividend_floatingLookbackCall_of_isPricingMeasure` allows a constant
+dividend yield `q ≠ r`, and `value_floatingLookbackCall` is the discounted expectation for any carry `b ≠ 0`.
 
 The law of the running minimum is the Black–Cox first-passage probability
 (`prob_exists_pathAssets_lt_eq_blackCoxPD`). Its integral over the levels below `m` is the

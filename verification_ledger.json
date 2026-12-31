@@ -16509,6 +16509,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-permanent-impact-linear": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "1cad725c7a655dbb98ca4191bae622b6b7e08b1d17ff4f898d95ce20716e5643",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "c6e7bdfbc94dd2a3f258507a2dfef9b975487591402e938709b00297476aa7e5",
+      "date": "2026-12-31",
+      "dependencies": "10b320fea14bb5d8c0f51b032b4b2a3820d7aaedb556706e1d0c10ddba25f404",
+      "elapsed_s": 2.2187482009999826,
+      "id": "mf-permanent-impact-linear",
+      "input_hash": "79345691c1bdd85b96b51ffc87e5e85fb774463061acb19f6a450ca651409191",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "d95defcb686b3db4f371f81277b40d2b46f667f86c8be1c5c0763294cded2500",
+      "schema": 2,
+      "snippet": "19db5b1b0876dbc1b44e931fc64e31808f1a95254f5188ae204fd56ff2c0f17c",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "6467edd124e803ba585a1499e8e9567151c5e523",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-phi-le-one": {
       "audit": {
         "anonymous": 0,

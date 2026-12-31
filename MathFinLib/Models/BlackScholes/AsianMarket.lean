@@ -25,6 +25,9 @@ discounted mean absolute error, by the reverse triangle inequality. This estimat
 * `geomAsian_le_arithAsian_price` compares the geometric formula to a fixed-strike claim.
 * `averageStrike_price_one_fixing` identifies the single-fixing price with the bound.
 * `averageStrike_price_bounds` encloses the price of the floating-strike claim.
+* `averageStrike_price_condVar_bound` bounds twice the gap by the discounted root of the
+  expected conditional variance of the contrast, in the closed double-sum form
+  `condVarExpSum` — the L² form of the bounds' L¹ error.
 
 ## References
 
@@ -122,6 +125,58 @@ theorem averageStrike_price_bounds {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 
       mul_left_comm (2 : ℝ) D]
     exact mul_le_mul_of_nonneg_left
       (two_mul_integral_max_sub_le hX (integrable_expSum hlaw u d c) hmean.symm) hD
+
+/-- Twice the conditioning gap is at most the discounted root of the expected conditional
+variance of the contrast: with `X = S_T − A` and `Z` the standardized Brownian contrast,
+`2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`, and the conditional variance is the finite double
+sum `condVarExpSum` of conditional lognormal second moments at the fixing dates. This is the
+L² form of `averageStrike_price_bounds`' L¹ error, the Rogers-Shi gap bound through the
+conditional variance. -/
+theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 < σ)
+    {n : ℕ} (ts : Fin (n + 1) → ℝ≥0) (hle : ∀ i : Fin n, ts i.castSucc ≤ ts (Fin.last n))
+    (hlt : ∃ i : Fin n, ts i.castSucc < ts (Fin.last n)) :
+    let T := ts (Fin.last n)
+    let u := avgStrikeWeight n
+    let c := condRate σ (fun j ↦ (ts j : ℝ)) u
+    let d := condShift (fun k ↦ S * Real.exp (r * ts k)) c
+    let D := Real.exp (-r * T)
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    let V := (market μ hm S r r σ).price μ (averageStrikeCall T fun i : Fin n ↦ ts i.castSucc)
+    ∃ z, (∀ y, 0 < expSum u d c y ↔ z < y) ∧ condBoundCall D u d c z ≤ V ∧
+      2 * (V - condBoundCall D u d c z) ≤
+        D * Real.sqrt (∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ) := by
+  intro T u c d D sd Z V
+  obtain ⟨z, hz, hb1, hb2⟩ := averageStrike_price_bounds hW hm r hS hσ ts hle hlt
+  refine ⟨z, hz, hb1, ?_⟩
+  have hD : 0 ≤ D := (Real.exp_pos _).le
+  have hvar' := avgStrike_var_pos n ts σ hσ hle hlt
+  have hY : MemLp (fun ω ↦ (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+        + σ * W (ts k) ω))
+      - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
+          (condRate σ (fun k ↦ (ts k : ℝ)) u))
+        (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω))) 2 μ :=
+    memLp_residual_of_preBrownian hW hm S r σ hS ts u hvar'
+  have hres : ∫ ω, (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+          + σ * W (ts k) ω))
+        - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
+            (condRate σ (fun k ↦ (ts k : ℝ)) u))
+          (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ
+      = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ :=
+    integral_sq_residual_eq_condVarExpSum hW hm S r σ hS ts u hvar'
+  have hb2' : 2 * (V - condBoundCall D u d c z)
+      ≤ D * ∫ ω, |(∑ j, u j * pathAssets S r σ W () (ts j) ω)
+          - expSum u d c (Z ω)| ∂μ := hb2
+  refine hb2'.trans (mul_le_mul_of_nonneg_left ?_ hD)
+  calc ∫ ω, |(∑ j, u j * pathAssets S r σ W () (ts j) ω) - expSum u d c (Z ω)| ∂μ
+      ≤ Real.sqrt (∫ ω, (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+            + σ * W (ts k) ω))
+          - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
+              (condRate σ (fun k ↦ (ts k : ℝ)) u))
+            (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ) :=
+        integral_abs_le_sqrt_integral_sq hY
+    _ = Real.sqrt (∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ) := by
+        rw [hres]
 
 /-- With a single fixing the bound is exact. The contract then has precisely
 the payoff of a forward-start call with strike multiplier one. -/

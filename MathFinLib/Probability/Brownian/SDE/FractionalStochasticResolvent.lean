@@ -30,7 +30,7 @@ is still required; the equation here is in `L²` at a fixed time, not a process 
 
 ## Tags
 
-Volterra equation, fractional kernel, Itô integral, stochastic Fubini, MSC 60H20
+Volterra equation, fractional kernel, Itô integral, stochastic Fubini, MSC 60H05
 -/
 
 @[expose] public section

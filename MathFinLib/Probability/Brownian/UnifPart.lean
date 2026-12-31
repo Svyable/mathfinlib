@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -53,6 +53,10 @@ open scoped NNReal
 noncomputable def unifPart (T : ℝ≥0) (n k : ℕ) : ℝ≥0 := (k : ℝ≥0) / (n : ℝ≥0) * T
 
 @[simp] lemma unifPart_zero (T : ℝ≥0) (n : ℕ) : unifPart T n 0 = 0 := by simp [unifPart]
+
+/-- The node `unifPart T n k` as a single quotient, `k·T/n`. -/
+lemma unifPart_eq_mul_div (T : ℝ≥0) (n k : ℕ) : unifPart T n k = k * T / n :=
+  div_mul_eq_mul_div _ _ _
 
 /-- The last node of the uniform partition into `n ≠ 0` cells is `T`. -/
 lemma unifPart_self (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) : unifPart T n n = T := by

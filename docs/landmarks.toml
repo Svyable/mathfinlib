@@ -543,6 +543,17 @@ also = [
 ]
 
 [[landmark]]
+decl = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure"
+title = "Stochastic-clock consumption duality under NUPBR"
+summary = """If admissible terminal wealth is bounded in probability at every finite horizon, \
+then the finite primal and dual values are conjugate, a single strategy finances the unique \
+optimal consumption across all dates, and the matched optional dual optimizer exhausts its budget."""
+scope = """Finitely many semimartingale price integrators, usual filtration conditions, trivial \
+initial information, a nonzero bounded clock, and the one-sided finiteness conditions for optional \
+random Inada utility. No equivalent local pricing law is assumed. Deflators give the dual \
+infimum; attainment is asserted in their closed solid hull, not among the deflators themselves."""
+
+[[landmark]]
 decl = "MathFinLib.exists_replicating_holdings_ae_unique"
 title = "Martingale representation with several drivers"
 summary = """On the filtration of finitely many independent Brownian motions with continuous paths, \

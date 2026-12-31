@@ -100,3 +100,9 @@ name = "MathFinLib.isAB0_poissonMeasure"
 before = ["MathFinLib.Insurance.PanjerRecursion", "axiom", "1919884718781645303", "umbrella"]
 after = ["MathFinLib.Probability.Laws.SundtJewell", "axiom", "1919884718781645303", "umbrella"]
 reason = "The Poisson case moves with the characterization. Both `import MathFinLib` and `import MathFinLib.Insurance.PanjerRecursion` still expose it."
+
+[[declaration]]
+name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
+before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
+reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."

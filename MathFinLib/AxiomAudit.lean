@@ -12057,4 +12057,46 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ## The long-run growth of a constant fraction -/
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_log_fractionWealth_div' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_log_fractionWealth_div
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_atTop
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_zero
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_frequently_discounted_fractionWealth_twice' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.ae_frequently_discounted_fractionWealth_twice
+
+/-- info: 'MathFinLib.MertonPortfolio.quantile_fractionWealth_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MertonPortfolio.quantile_fractionWealth_half
+
 end MathFinLib.AxiomAudit

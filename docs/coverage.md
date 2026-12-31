@@ -681,6 +681,19 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Long-run growth of a constant fraction (2026-12-31)
+
+Entry `mf-constant-fraction-long-run-growth` (`benchmarks/portfolio_and_performance.json`, status
+`full`), module `MathFinLib/Choice/Portfolio/ConstantFractionLongRun.lean`. For the wealth of a
+constant fraction: the almost-sure growth rate (`ae_tendsto_log_fractionWealth_div`), a larger growth rate winning
+(`ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt`), the fraction
+`(m − r)/σ²` outgrows every other one (`ae_tendsto_fractionWealth_div_atTop`), the discounted wealth
+below, above and at twice that fraction (`ae_tendsto_discounted_fractionWealth_atTop`,
+`ae_tendsto_discounted_fractionWealth_zero`, `ae_frequently_discounted_fractionWealth_twice`), and
+the median (`quantile_fractionWealth_half`). Also new:
+`IsBrownianReal.ae_tendsto_div_atTop`, `B_t / t → 0`. Corpus 1686 → 1687 results, 1648 → 1649
+full. What is not proved: any comparison with time-varying or adapted strategies.
+
 ### Arrow's deductible optimal in convex order (2026-12-29)
 
 Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module

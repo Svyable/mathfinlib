@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2934 MathFinLib constants, 30 upstream). Citations
+corpus (2941 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -4649,9 +4649,33 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MertonPortfolio.IsWealth
 
+/-- info: 'MathFinLib.MertonPortfolio.ae_frequently_discounted_fractionWealth_twice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.ae_frequently_discounted_fractionWealth_twice
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_atTop
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_discounted_fractionWealth_zero
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_fractionWealth_div_atTop
+
+/-- info: 'MathFinLib.MertonPortfolio.ae_tendsto_log_fractionWealth_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.ae_tendsto_log_fractionWealth_div
+
 /-- info: 'MathFinLib.MertonPortfolio.fractionWealth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MertonPortfolio.fractionWealth
+
+/-- info: 'MathFinLib.MertonPortfolio.growthRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.growthRate
 
 /-- info: 'MathFinLib.MertonPortfolio.growthRate_mertonFraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4676,6 +4700,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.MertonPortfolio.mertonFraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MertonPortfolio.mertonFraction
+
+/-- info: 'MathFinLib.MertonPortfolio.quantile_fractionWealth_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MertonPortfolio.quantile_fractionWealth_half
 
 /-- info: 'MathFinLib.MonteCarlo.antithetic_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

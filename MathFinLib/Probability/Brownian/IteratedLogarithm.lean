@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -54,6 +54,7 @@ bounded below. So the values `1` and `−1` also say that the quotient is bounde
   `c √(2 t log log t)` at arbitrarily large times.
 * `IsBrownianReal.ae_limsup_div_sqrt_log_log`, `IsBrownianReal.ae_liminf_div_sqrt_log_log`: **the
   law of the iterated logarithm**.
+* `IsBrownianReal.ae_tendsto_div_atTop`: `X_t / t → 0`.
 * `IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`: the set of cluster points is `[−1, 1]`.
 * `IsBrownianReal.ae_frequently_eq_of_abs_le_sqrt_log_log`: the path meets every continuous boundary
   `g` with `|g(t)| ≤ c √(2 t log log t)`, `c < 1`, at arbitrarily large times. The boundary may
@@ -384,6 +385,28 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.ae_eventually_abs_div_sqrt_log_l
   have hpos : 0 < √(2 * t * log (log t)) :=
     pos_of_mul_pos_right ((abs_nonneg _).trans_lt h) (by linarith)
   rwa [abs_div, abs_of_pos hpos, div_lt_iff₀ hpos]
+
+/-- **A Brownian motion grows slower than time**: almost surely `X_t / t → 0` as `t → ∞`. -/
+theorem _root_.ProbabilityTheory.IsBrownianReal.ae_tendsto_div_atTop (hB : IsBrownianReal X P) :
+    ∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 ↦ X t ω / t) atTop (𝓝 0) := by
+  filter_upwards [hB.ae_eventually_abs_div_sqrt_log_log_lt] with ω hω
+  have hcoe : Tendsto (fun t : ℝ≥0 ↦ (t : ℝ)) atTop atTop := NNReal.tendsto_coe_atTop.2 tendsto_id
+  have hll : Tendsto (fun x : ℝ ↦ log (log x) / x) atTop (𝓝 0) :=
+    ((isLittleO_log_id_atTop.comp_tendsto tendsto_log_atTop).trans
+      isLittleO_log_id_atTop).tendsto_div_nhds_zero
+  have hψ : Tendsto (fun t : ℝ≥0 ↦ 2 * √(2 * (log (log t) / t))) atTop (𝓝 0) := by
+    simpa using (((hll.comp hcoe).const_mul 2).sqrt).const_mul 2
+  refine squeeze_zero_norm' ?_ hψ
+  filter_upwards [hω 2 one_lt_two, hcoe.eventually_gt_atTop 0,
+    (tendsto_log_atTop.comp (tendsto_log_atTop.comp hcoe)).eventually_gt_atTop 0] with t h ht hl
+  replace hl : 0 < log (log t) := hl
+  have hpos : 0 < √(2 * t * log (log t)) := by positivity
+  rw [abs_div, abs_of_pos hpos, div_lt_iff₀ hpos] at h
+  have hsqrt : √(2 * t * log (log t)) = √(2 * (log (log t) / t)) * t := by
+    rw [show 2 * (t : ℝ) * log (log t) = 2 * (log (log t) / t) * t ^ 2 by field_simp,
+      sqrt_mul' _ (sq_nonneg _), sqrt_sq ht.le]
+  rw [norm_div, Real.norm_of_nonneg ht.le, Real.norm_eq_abs, div_le_iff₀ ht, mul_assoc, ← hsqrt]
+  exact h.le
 
 /-- **The cluster points in the law of the iterated logarithm**: almost surely, the set of cluster
 points of `X_t / √(2 t log log t)` as `t → ∞` is the interval `[−1, 1]`. -/

@@ -2976,6 +2976,31 @@
         "formalization_status": "full",
         "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open simplex, a deterministic date."
       }
+    },
+    {
+      "id": "mf-constant-fraction-long-run-growth",
+      "name": "Long-Run Growth of a Constant Fraction and Ruin Beyond Twice Kelly",
+      "description": "In the Black-Scholes market with rate r, stock drift m > r and volatility σ ≠ 0, let X^π be the wealth of an investor who holds the constant fraction π of it in the stock, from the wealth w > 0 at the time t₀, and let g(π) = r + π(m − r) − σ²π²/2 and π* = (m − r)/σ². Almost surely, log X^π_t / t tends to g(π) for every π, and X^{π*}_t / X^π_t tends to infinity for every π ≠ π*. The discounted wealth tends to infinity for every 0 < π < 2π* and to zero for every π > 2π*; at π = 2π* it exceeds every bound and falls below every positive level at arbitrarily large times. The median of X^π_t is w exp(g(π)(t − t₀)) for t ≥ t₀.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.ConstantFractionLongRun\n\nopen MeasureTheory ProbabilityTheory Filter Topology MathFinLib MathFinLib.MertonPortfolio\nopen scoped NNReal\n\ntheorem verify_constant_fraction_long_run {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    {r m σ w k : ℝ} {t₀ : ℝ≥0} (hσ : σ ≠ 0) (hw : 0 < w) (hrm : r < m) (hk : k = (m - r) / σ ^ 2)\n    (X D : ℝ → ℝ≥0 → Ω → ℝ) (hX : X = fractionWealth r m σ t₀ w B)\n    (hD : D = fun π t ω ↦ Real.exp (-(r * (t - t₀ : ℝ≥0))) * X π t ω) :\n    (∀ᵐ ω ∂μ,\n      (∀ π, Tendsto (fun t : ℝ≥0 ↦ Real.log (X π t ω) / t) atTop\n        (𝓝 (r + π * (m - r) - σ ^ 2 * π ^ 2 / 2))) ∧\n      (∀ π, π ≠ k → Tendsto (fun t ↦ X k t ω / X π t ω) atTop atTop) ∧\n      (∀ π, 0 < π → π < 2 * k → Tendsto (fun t ↦ D π t ω) atTop atTop) ∧\n      (∀ π, 2 * k < π → Tendsto (fun t ↦ D π t ω) atTop (𝓝 0)) ∧\n      (∀ C : ℝ, ∃ᶠ t in atTop, C < D (2 * k) t ω) ∧\n      (∀ ε > 0, ∃ᶠ t in atTop, D (2 * k) t ω < ε)) ∧\n    ∀ π, ∀ t, t₀ ≤ t → quantile (MeasureTheory.Measure.map (X π t) μ) (1 / 2)\n      = w * Real.exp ((r + π * (m - r) - σ ^ 2 * π ^ 2 / 2) * (t - t₀)) := by\n  subst hD hX\n  have hk' : mertonFraction r m σ 1 = k := by simp [mertonFraction, hk]\n  have hg (π : ℝ) : growthRate r m σ 1 π = r + π * (m - r) - σ ^ 2 * π ^ 2 / 2 := by\n    simp [growthRate]\n  refine ⟨?_, fun π t ht ↦ hg π ▸ quantile_fractionWealth_half hB.toIsPreBrownianReal hw ht π⟩\n  filter_upwards [ae_tendsto_log_fractionWealth_div (r := r) (m := m) (σ := σ) (t₀ := t₀) hB hw,\n    ae_tendsto_fractionWealth_div_atTop (r := r) (m := m) (t₀ := t₀) hB hw hσ,\n    ae_tendsto_discounted_fractionWealth_atTop (r := r) (m := m) (t₀ := t₀) hB hw hσ,\n    ae_tendsto_discounted_fractionWealth_zero (t₀ := t₀) hB hw hσ hrm,\n    ae_frequently_discounted_fractionWealth_twice (t₀ := t₀) hB hw hσ hrm.ne]\n    with ω h1 h2 h3 h4 h5\n  simp only [hk', hg] at h1 h2 h3 h4 h5\n  exact ⟨h1, h2, h3, h4, h5.1, h5.2⟩\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (2026), section 22.13",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "§22.13"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Constant fractions only; no comparison with time-varying or adapted strategies. The wealth is the geometric Brownian motion of a constant fraction; that it solves the wealth equation is isWealth_fractionWealth. The source takes the rate zero; here the rate is r and the thresholds are stated for the wealth discounted at r. Lives in MathFinLib/Choice/Portfolio/ConstantFractionLongRun.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-sonnet-5-6",
+          "note": "Drafted by Claude (Sonnet 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

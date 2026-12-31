@@ -90,6 +90,7 @@ asset_dynamics = [
   "MathFinLib.bsLogPrice",
   "MathFinLib.poissonLogPrice",
   "MathFinLib.gbmValue",
+  "MathFinLib.DCF.ContinuousTCF.gbmValue",
   "MathFinLib.jumpDiffusionPrice",
   "MathFinLib.storageSpotPrice",
   "MathFinLib.rollPriceChange",

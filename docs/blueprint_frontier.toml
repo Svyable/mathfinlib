@@ -116,13 +116,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:novikov-density-martingale"
-title = "The Novikov density process is a martingale"
-statement = "For a predictable θ with E exp(½∫₀ᵀθ²) finite, the exponential density process Z satisfies E[Z_t | 𝓕_s] = Z_s for s ≤ t ≤ T."
-uses = ["thm:girsanov-brownian-characterisation", "def:continuous-doleans-exponential"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."
@@ -588,12 +581,12 @@ ground = "Mathlib: conditional expectation, positive definite matrices"
 
 [[node]]
 label = "thm:obizhaeva-wang"
-title = "Obizhaeva-Wang: the optimal schedule under exponential resilience"
-statement = "For the decay kernel G(s) = exp(−ρs), ρ > 0, the cheapest way to trade x over the N + 1 equally spaced times of [0, T] is x/((N − 1)(1 − a) + 2) at the first and the last time and (1 − a) times that at each other time, a = exp(−ρT/N); and among signed measures X on [0, T] of total mass x the cost ½∬G(|t − s|) dX dX is least exactly for blocks of x/(ρT + 2) at 0 and T and trading at the constant rate ρx/(ρT + 2) between."
-uses = ["thm:propagator-no-arbitrage"]
+title = "Obizhaeva–Wang: the continuous optimal schedule under exponential resilience"
+statement = "For G(s) = exp(−ρs) with ρ > 0, among signed measures X on [0, T] of total mass x the cost ½∬G(|t − s|) dX(s) dX(t) is least exactly for blocks of x/(ρT + 2) at 0 and T and trading at the constant rate ρx/(ρT + 2) between."
+uses = ["thm:obizhaeva-wang-grid", "thm:transient-impact-optimal"]
 area = "choice/trading"
 family = "mechanisms"
-core = ["mf-propagator-no-manipulation"]
+core = ["mf-propagator-no-manipulation", "mf-obizhaeva-wang-schedule"]
 
 [[node]]
 label = "thm:transient-impact-optimal"

@@ -10865,6 +10865,22 @@ quantity tending to zero. `libor_global_covariance` derives the conditional cova
 rate at every fixed date. The pair is constructed directly from Brownian drivers. Identifying
 it with the bond-implied forward pair and building a full tenor discount process remain open in #65.
 
+### The natural cubic spline as one C² function (2026-12-31)
+
+One `full` entry in `benchmarks/volatility_smile.json`. Corpus 1691 → 1692.
+
+- **`mf-cubic-spline-global-glue`** (`MathFinLib.CubicSpline.exists_contDiff_gluedSpline`,
+  `MathFinLib/Models/ModelFree/CubicSplineSmile.lean`): for at least three knots there are natural
+  moments for which one function on the line, `gluedSpline`, is `C²`, passes through every knot and
+  is the moment-form cubic on each interval; those moments are unique on `0, …, n`.
+  `momentMatrix_mulVec_eq_iff_contDiff` states that, with natural ends, the moment system holds
+  exactly when `gluedSpline` is `C²`. The continuation by tangent lines beyond the end nodes is a
+  convention of the definition.
+- Not proved: that every `C²` piecewise-cubic interpolant with natural ends is a `gluedSpline`, and
+  any no-arbitrage property of a spline through a smile.
+
+This closes the scope note of 2026-11-05 on the global function and its `C²` matching.
+
 ### Portfolios that need no model (2026-12-28)
 
 `mf-universal-portfolio-minimax` (`MathFinLib.universal_portfolio`) is the finite-horizon theory of

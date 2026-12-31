@@ -283,7 +283,7 @@
         "reference": "The nonsingularity (strict-diagonal-dominance) step is formalized on the normalized moment system of J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (Springer, 2002), section 2.4.2. Existence and uniqueness of the natural cubic spline itself is R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (Brooks/Cole, 2011), Theorem 3.11; the strict-diagonal-dominance step formalized here is the same nonsingularity argument that theorem's proof uses, run on the normalized system rather than on B&F's own unnormalized one.",
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal derivation that the moment system's coefficient matrix is a unit: strict row diagonal dominance (every row has diagonal entry 2 and at most two off-diagonal entries mu_i, lambda_i >= 0 summing to 1) proved from the gap positivity of a strictly increasing pillar sequence, then Mathlib's det_ne_zero_of_sum_row_lt_diag (LinearAlgebra/Matrix/Gershgorin.lean, a corollary of Gershgorin's circle theorem) gives nonzero determinant and hence invertibility; existence and uniqueness of the solution follow via Matrix.mulVec_injective_iff_isUnit and the inverse matrix. Lives in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_unique_moments), which also proves the piecewise-cubic formula interpSpline matches the pillar values exactly at both ends of each piece (interpSpline_left_eq, interpSpline_right_eq, for any candidate moment sequence) and connects the scheme to the repository's SVI smile (svi_pillar_interpSpline_eq): pillar values sampled from an SVI slice's total variance interpolate exactly at the pillars, and that the moment system for those SVI-sampled pillars also has exactly one solution (svi_pillar_moments_unique). Axioms-clean. SCOPE: this entry is the unique solvability of the defined system; its tie to interpSpline (the system is the C^1 slope-matching condition) is the companion entry mf-natural-cubic-spline-exists-unique. Does not construct a single global function glued across all pieces and does not prove global C^2 matching of one-sided derivatives at interior knots -- the first-derivative-continuity equations are exactly what the moment system encodes, but a two-sided HasDerivAt gluing statement is left to future work. Distinct from the parametric SVI functional form already in the repository: this is a pillar-interpolation scheme, not a model for the smile between pillars.",
+        "formalization_scope": "Full formal derivation that the moment system's coefficient matrix is a unit: strict row diagonal dominance (every row has diagonal entry 2 and at most two off-diagonal entries mu_i, lambda_i >= 0 summing to 1) proved from the gap positivity of a strictly increasing pillar sequence, then Mathlib's det_ne_zero_of_sum_row_lt_diag (LinearAlgebra/Matrix/Gershgorin.lean, a corollary of Gershgorin's circle theorem) gives nonzero determinant and hence invertibility; existence and uniqueness of the solution follow via Matrix.mulVec_injective_iff_isUnit and the inverse matrix. Lives in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_unique_moments), which also proves the piecewise-cubic formula interpSpline matches the pillar values exactly at both ends of each piece (interpSpline_left_eq, interpSpline_right_eq, for any candidate moment sequence) and connects the scheme to the repository's SVI smile (svi_pillar_interpSpline_eq): pillar values sampled from an SVI slice's total variance interpolate exactly at the pillars, and that the moment system for those SVI-sampled pillars also has exactly one solution (svi_pillar_moments_unique). Axioms-clean. SCOPE: this entry is the unique solvability of the defined system; its tie to interpSpline (the system is the C^1 slope-matching condition) is the companion entry mf-natural-cubic-spline-exists-unique. The single C^2 function glued from the pieces is the companion entry mf-cubic-spline-global-glue. Distinct from the parametric SVI functional form already in the repository: this is a pillar-interpolation scheme, not a model for the smile between pillars.",
         "citations": [
           {
             "key": "StoerBulirsch2002"
@@ -298,7 +298,7 @@
       "id": "mf-natural-cubic-spline-exists-unique",
       "name": "Natural Cubic Spline Exists and Is Unique (C^1 Matching of the Moment Form)",
       "domain": "mathematical_finance",
-      "description": "For strictly increasing pillars x_0 < ... < x_n (n >= 2) and any data y, there is exactly one moment sequence M_0, ..., M_n with natural ends M_0 = M_n = 0 for which the moment-form cubic pieces on consecutive pillar intervals have equal slopes (C^1 matching) at every interior pillar. In the module, not in the snippet, separate lemmas show each piece interpolates the data and has second derivative M_i at x_i and M_(i+1) at x_(i+1); there is no single glued function and no C^2 or ContDiff statement. Proved by showing the Stoer-Bulirsch moment system is exactly the slope-matching condition and is uniquely solvable by strict diagonal dominance. Scope: the spline is the family of pieces, not a single function on [x_0, x_n] with a ContDiff statement; the data are arbitrary and nothing says a spline of a smile is arbitrage-free.",
+      "description": "For strictly increasing pillars x_0 < ... < x_n (n >= 2) and any data y, there is exactly one moment sequence M_0, ..., M_n with natural ends M_0 = M_n = 0 for which the moment-form cubic pieces on consecutive pillar intervals have equal slopes (C^1 matching) at every interior pillar. In the module, not in the snippet, separate lemmas show each piece interpolates the data and has second derivative M_i at x_i and M_(i+1) at x_(i+1); the companion entry mf-cubic-spline-global-glue joins the pieces into one C^2 function. Proved by showing the Stoer-Bulirsch moment system is exactly the slope-matching condition and is uniquely solvable by strict diagonal dominance. Scope: this entry is about the family of pieces; the data are arbitrary and nothing says a spline of a smile is arbitrage-free.",
       "code": {
         "lean": "import MathFinLib.Models.ModelFree.CubicSplineSmile\nimport Mathlib.Order.Interval.Set.Monotone\n\nopen MathFinLib.CubicSpline\n\n/-- **The natural cubic spline exists and is unique.** For strictly increasing pillars and any\ndata there is one moment sequence with `M 0 = M n = 0` for which adjacent cubic pieces match in\nslope at every interior pillar. -/\ntheorem natural_cubic_spline_exists_unique {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)\n    (hgap : ∀ i < n, x i < x (i + 1)) :\n    ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧\n      (∀ i, i + 2 ≤ n → deriv (interpSpline x y M i) (x (i + 1)) =\n        deriv (interpSpline x y M (i + 1)) (x (i + 1))) ∧\n      ∀ M' : ℕ → ℝ, M' 0 = 0 → M' n = 0 →\n        (∀ i, i + 2 ≤ n → deriv (interpSpline x y M' i) (x (i + 1)) =\n          deriv (interpSpline x y M' (i + 1)) (x (i + 1))) → ∀ k ≤ n, M' k = M k :=\n  exists_unique_natural_spline_moments ⟨x, y, strictMonoOn_Iic_of_lt_succ fun i hi ↦ hgap i hi⟩ hn\n"
       },
@@ -306,7 +306,7 @@
         "reference": "J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (2002), section 2.4.2; R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (2011), Theorem 3.11",
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_unique_natural_spline_moments): the first and second derivatives of the moment-form piece are computed (hasDerivAt_interpSpline, hasDerivAt_deriv_interpSpline), the moment equation at a pillar is shown equivalent to slope matching of the two adjacent pieces (deriv_interpSpline_match_iff), the system with natural ends is the conjunction of these (momentMatrix_mulVec_eq_iff), and exists_unique_moments gives existence and uniqueness. Axioms-clean. SCOPE: pieces, not a single glued function with a ContDiff statement; arbitrary data.",
+        "formalization_scope": "Full formal proof in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_unique_natural_spline_moments): the first and second derivatives of the moment-form piece are computed (hasDerivAt_interpSpline, hasDerivAt_deriv_interpSpline), the moment equation at a pillar is shown equivalent to slope matching of the two adjacent pieces (deriv_interpSpline_match_iff), the system with natural ends is the conjunction of these (momentMatrix_mulVec_eq_iff), and exists_unique_moments gives existence and uniqueness. Axioms-clean. SCOPE: this entry states slope matching of the pieces; the single C^2 function is mf-cubic-spline-global-glue. Arbitrary data.",
         "citations": [
           {
             "key": "StoerBulirsch2002"
@@ -315,6 +315,34 @@
             "key": "BurdenFaires2011"
           }
         ]
+      }
+    },
+    {
+      "id": "mf-cubic-spline-global-glue",
+      "name": "The Natural Cubic Spline as One C^2 Function on the Line",
+      "domain": "mathematical_finance",
+      "description": "For n + 1 >= 3 knots with strictly increasing nodes and arbitrary values there is a moment sequence with natural ends M_0 = M_n = 0 for which one function on the real line, the glued spline, is twice continuously differentiable, takes the given value at every node, and equals the moment-form cubic on each closed interval between neighbouring nodes. These moments are the only ones on 0, ..., n with natural ends for which the glued spline is twice continuously differentiable. Beyond the first and the last node the glued spline is the tangent line there, by definition. Scope: uniqueness is of the moments, not among all C^2 piecewise-cubic interpolants; the values are arbitrary and nothing says a spline through a smile is free of arbitrage.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.CubicSplineSmile\n\nopen MathFinLib MathFinLib.CubicSpline\n\n/-- **The natural cubic spline is one `C²` function on the line.** -/\ntheorem natural_cubic_spline_contDiff {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :\n    ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧ ContDiff ℝ 2 (gluedSpline q M) ∧\n      (∀ i ≤ n, gluedSpline q M (q.node i) = q.value i) ∧\n      (∀ i < n, Set.EqOn (gluedSpline q M) (interpSpline q.node q.value M i)\n        (Set.Icc (q.node i) (q.node (i + 1)))) ∧\n      ∀ M' : ℕ → ℝ, M' 0 = 0 → M' n = 0 → ContDiff ℝ 2 (gluedSpline q M') →\n        ∀ k ≤ n, M' k = M k :=\n  exists_contDiff_gluedSpline q hn\n"
+      },
+      "metadata": {
+        "reference": "J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (2002), section 2.4.2; R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (2011), Theorem 3.11",
+        "citations": [
+          {
+            "key": "StoerBulirsch2002"
+          },
+          {
+            "key": "BurdenFaires2011"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof in MathFinLib/Models/ModelFree/CubicSplineSmile.lean (exists_contDiff_gluedSpline). The pieces are joined at the nodes; values, slopes and second derivatives agree there, so the two one-sided derivatives give a two-sided one at each order and the second derivative is continuous (contDiff_gluedSpline). The module also proves that the moment system holds exactly when the glued function is C^2 (momentMatrix_mulVec_eq_iff_contDiff). The straight-line continuation beyond the end nodes is a convention of the definition; the source defines the spline on [x_0, x_n] only. Not proved: that every C^2 piecewise-cubic interpolant with natural ends is the glued spline of some moments, and any no-arbitrage property of the curve.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude Opus 5.6",
+          "note": "Drafted by the model under the contributor's direction."
+        }
       }
     },
     {

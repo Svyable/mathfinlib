@@ -724,23 +724,26 @@ both `full`), module `MathFinLib/Models/Rates/HJMShortRate.lean`.
 `HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`: over a Brownian motion with continuous
 paths, if the initial curve, the drift and the volatility are absolutely continuous in the maturity
 with integrable derivatives, and the short rate `r_t = f(t,t)` has continuous paths, then
-`dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`. The derivative of the volatility is integrable
-as a family in `L²(dt ⊗ μ)` indexed by the maturity, with a jointly integrable representative.
-Under the drift condition `α(t,t) = 0` (`hasItoDifferential_shortRate_of_drift_eq`). The slope
+`dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`. The derivatives of the initial curve and
+of the drift are jointly measurable and integrable along almost every path; that of the volatility
+is integrable as a family in `L²(dt ⊗ μ)` indexed by the maturity, with a jointly integrable
+representative. Under the drift condition `α(t,t) = 0` (`hasItoDifferential_shortRate_of_drift_eq`). The slope
 `∂_T f` is a density in the maturity, given by `HJMModel.IsFwdDeriv`; it exists in a jointly
 measurable version, and `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du` (`fwd_eq_add_integral`). Deterministic
 coefficients with continuous derivatives satisfy the hypotheses (`exists_hasMaturityDeriv_of_det`),
 with the volatility `σ e^{-κ(u-s)}` as an instance (`expVol_exists_hasMaturityDeriv`).
 
 For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `θ` continuous, `f(t,t)` is the solution of
-`dr = θ(t) dt + σ dB` on every path (`hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`), and
-`HoLee.bondRate` is its integral almost surely (`hoLee_integratedRate_ae_eq_bondRate`). For any
+`dr = θ(t) dt + σ dB` on every path (`hoLee_shortRate_eq_gaussRatePath`,
+`hoLee_isScalarSDESolution_shortRate`), and `HoLee.bondRate` is its integral almost surely (`hoLee_integratedRate_ae_eq_bondRate`). For any
 initial curve with an integrable derivative, `dr = (f₀'(t) + σ² t) dt + σ dB`
 (`hoLee_hasItoDifferential_shortRate`).
 
 `HasItoDifferential.of_forall_ae_eq` (`Probability/Brownian/Ito/Filtered/ItoDifferentialDrift.lean`)
 gives an Itô differential from the equation at each date, for a drift that is only integrable in
-time: such a drift has a predictable version (`PredictableMemLp.of_driftPath`).
+time: such a drift has a predictable version (`PredictableMemLp.of_driftPath`). It uses Lebesgue's
+theorem for averages over the past, now stated for an integrable function
+(`ae_tendsto_average_past_of_integrable`).
 
 Not proved: a derivative of `f(t,·)` at the single point `T = t`; the continuity of the short rate
 from the hypotheses on the coefficients; several driving Brownian motions. The corpus goes from 1691

@@ -48,6 +48,7 @@ below carry the hypothesis that their dates lie in `[0, H]`.
 * `BlackScholes.isFilteredPreBrownian_girsanovDriver`,
   `BlackScholes.isPreBrownianReal_girsanovDriver`: the driver is a Brownian motion for the
   filtration of `W` under `Q`.
+* `BlackScholes.driftAssets_const`: with a constant drift the asset is `pathAssets`.
 * `BlackScholes.pathAssets_eq_girsanovDriver`: for `u ≤ H` and `θ = (m − r)/σ`, the physical asset
   at `u` is `pathAssets S₀ r σ W*` at `u`, on every path.
 * `BlackScholes.driftAssets_eq_pathAssets`: the same identity for a random drift `m`, with the

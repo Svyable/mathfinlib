@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib
+public import MathFinLibExamples.Applications.EquationOnlyCall
 
 /-!
 # A call on a stock whose expected return switches
@@ -47,14 +47,11 @@ open scoped NNReal
 
 namespace MathFinLib.Examples.RegimeDriftCall
 
+open EquationOnlyCall (isFilteredPreBrownian_brownian)
+
 /-- The expected return: 8%, and −10% after time 1 on the event that the driver is negative at 1. -/
 noncomputable def regimeDrift (u : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ :=
   0.08 - (Set.Ioi (1 : ℝ≥0) ×ˢ {ω | brownian 1 ω < 0}).indicator (fun _ ↦ 0.18) (u, ω)
-
-/-- The driver is a Brownian motion of its own filtration. -/
-theorem isFilteredPreBrownian_brownian :
-    IsFilteredPreBrownian brownian (natFiltration measurable_brownian) gaussianLimit :=
-  isBrownianReal_brownian.toIsPreBrownianReal.isFilteredPreBrownian measurable_brownian
 
 /-- The switch is decided at time 1 and acts strictly later, so the drift is predictable. -/
 theorem isStronglyPredictable_regimeDrift :

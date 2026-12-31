@@ -462,11 +462,12 @@ theorem supermartingale_snell (hZ : ∀ n, PathAdaptedAt n (Z n)) (N : ℕ) :
   · exact (condExp_congr_ae (key j)).trans_le ((hsuper.2.1 i j hij).trans_eq (key i).symm)
   · exact (hsuper.integrable k).congr (key k).symm
 
-/-- **Minimality of the tree's Snell envelope.** Let `0 < q < 1` and let `Z` be adapted to the flips. A Mathlib `Supermartingale` `U` for `flipFiltration` under
-`coinFlipMeasure q` that dominates `Z` almost surely at the horizon `N` and at the exercise times
-`k ≤ N` (those with `N - k ∈ E`) dominates `snell E q Z N k` at every `k ≤ N` and on **every** path.
-It is `snellEnvelope_le_supermartingale` for the flip filtration. The bound holds at every path
-because both sides depend on the first `k` flips only, and every node has positive probability. -/
+/-- **Minimality of the tree's Snell envelope.** Let `0 < q < 1` and let `Z` be adapted to the
+flips. A Mathlib `Supermartingale` `U` for `flipFiltration` under `coinFlipMeasure q` that dominates
+`Z` almost surely at the horizon `N` and at the exercise times `k ≤ N` (those with `N - k ∈ E`)
+dominates `snell E q Z N k` at every `k ≤ N` and on **every** path. It is
+`snellEnvelope_le_supermartingale` for the flip filtration. The bound holds at every path because
+both sides depend on the first `k` flips only, and every node has positive probability. -/
 theorem snell_le_of_supermartingale (hq0 : 0 < q) (hq1 : q < 1)
     (hZ : ∀ n, PathAdaptedAt n (Z n)) {N : ℕ} {U : ℕ → (ℕ → Bool) → ℝ}
     (hU : Supermartingale U flipFiltration (coinFlipMeasure q hq1.le))

@@ -56,8 +56,8 @@ comparable to `1` at all.
 * `trackingErrorSq`: `σ_p² − 2·cov + σ_b²`.
 * `gainToPain`: over a finite period set, the total of the positive parts of the returns over the
   total of the negative parts.
-* `upCapture`: over the up-market periods, the signed portfolio returns `∑ p` over the benchmark gains
-  `∑ b`.
+* `upCapture`: over the up-market periods, the signed portfolio returns `∑ p` divided by the
+  benchmark gains `∑ b`.
 
 ## Main results
 
@@ -190,8 +190,10 @@ theorem gainToPain_eq_omegaRatio (s : Finset ι) (r : ι → ℝ) (hs : s.Nonemp
     gainToPain s r = omegaRatio (fun _ : s ↦ (s.card : ℝ)⁻¹) (fun i ↦ r i) 0 := by
   have hc : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs.card_ne_zero
   simp only [omegaRatio, omegaUpside, omegaDownside, sub_zero, zero_sub, ← Finset.mul_sum,
-    mul_div_mul_left _ _ (inv_ne_zero hc), Finset.univ_eq_attach, Finset.sum_attach,
-    gainToPain, posPart_def, negPart_def]
+    mul_div_mul_left _ _ (inv_ne_zero hc), Finset.univ_eq_attach, gainToPain, posPart_def,
+    negPart_def]
+  rw [Finset.sum_attach s (fun i ↦ max (r i) 0),
+    Finset.sum_attach s (fun i ↦ max (-r i) 0)]
 
 /-- The empirical gain-to-pain ratio is the ratio of the undiscounted values of a
 zero-strike call and put on the sample returns. Each period in the nonempty sample

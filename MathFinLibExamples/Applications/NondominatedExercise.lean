@@ -29,14 +29,15 @@ The same `3/4` is the least capital to hedge all exercise dates with one initial
 ## Main results
 
 * `no_dominating_probability`, `calibrated_family_covers_priors`: genuine nondomination and the FTAP.
-* `calibrated_digital_value`, `least_digital_capital`, `least_dynamic_digital_capital`: exact prices.
+* `calibrated_digital_value`, `digital_replication`, `least_digital_capital`,
+  `least_dynamic_digital_capital`: exact prices and the attaining static trade.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`,
   `least_exercise_capital`, `least_augmented_exercise_capital`: exercise information gap.
 
 ## References
 
-* [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated discrete-time models*]
-  (https://arxiv.org/abs/1305.6008), §3.
+* [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated
+  discrete-time models*](https://arxiv.org/abs/1305.6008), §3.
 * [A. Aksamit, S. Deng, J. Obłój and X. Tan, *Robust pricing–hedging duality for American options
   in discrete time financial markets*][AksamitDengOblojTan2019], Example 0.1.
 
@@ -83,21 +84,15 @@ private theorem gain_eq (θ : WithLp 2 (ℝ × ℝ)) (ω : State) :
     inner ℝ θ (bookedReturns ω) = θ.ofLp.1 * move ω + θ.ofLp.2 * (digital ω - 1 / 2) := by
   simp [bookedReturns, WithLp.ofLp_toLp, Real.inner_apply, mul_comm]
 
-private def pointLaw (ω : State) : ProbabilityMeasure State := ⟨Measure.dirac ω, inferInstance⟩
-
-private noncomputable def mix (P Q : ProbabilityMeasure State) : ProbabilityMeasure State :=
-  ⟨(1 / 2 : ℝ≥0∞) • (P : Measure State) + (1 / 2 : ℝ≥0∞) • (Q : Measure State), ⟨by
-    simp only [Measure.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
-    exact ENNReal.add_halves 1⟩⟩
+private noncomputable def pointLaw (ω : State) : ProbabilityMeasure State :=
+  ⟨Measure.dirac ω, inferInstance⟩
 
 private theorem priorDirected : DirectedOn (fun P R : ProbabilityMeasure State ↦
     (P : Measure State) ≪ (R : Measure State)) priors := by
-  intro P _ R _
-  refine ⟨mix P R, mem_univ _, ?_, ?_⟩
-  · exact (Measure.absolutelyContinuous_smul (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0)).trans
-      (Measure.absolutelyContinuous_of_le (Measure.le_add_right le_rfl))
-  · exact (Measure.absolutelyContinuous_smul (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0)).trans
-      (Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl))
+  refine Nondominated.directedOn_of_convex (convex_iff_add_mem.2 ?_)
+  rintro _ ⟨P, -, rfl⟩ _ ⟨R, -, rfl⟩ a b _ _ hab
+  refine ⟨⟨a • (P : Measure State) + b • (R : Measure State), ⟨?_⟩⟩, mem_univ _, rfl⟩
+  simpa only [Measure.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one] using hab
 
 private theorem qs_iff_forall {p : State → Prop} :
     (∀ P ∈ priors, ∀ᵐ ω ∂(P : Measure State), p ω) ↔ ∀ ω, p ω := by
@@ -156,6 +151,11 @@ theorem calibrated_digital_value {Q : ProbabilityMeasure State}
   rw [integral_sub (integrable_digital Q) (integrable_const _), integral_const, probReal_univ,
     one_smul] at hz
   exact sub_eq_zero.mp hz
+
+/-- Cash equal to the quote and one booked digital position replicate the digital on every path. -/
+theorem digital_replication (ω : State) :
+    (1 / 2 : ℝ) + inner ℝ (WithLp.toLp 2 ((0 : ℝ), (1 : ℝ))) (bookedReturns ω) = digital ω := by
+  simp [gain_eq, WithLp.ofLp_toLp] <;> ring
 
 /-- The calibrated supremum is a maximum, and its level is the least quasi-sure semistatic
 superhedging capital. Buying the one digital attains the hedge. -/
@@ -287,11 +287,18 @@ theorem native_exercise_value {Q : ProbabilityMeasure State}
   rw [MeasurableSpace.measurableSet_bot_iff] at hset
   rcases hset with h | h
   · have ht (ω : State) : τ ω = 1 := by
-      have hn : τ ω ≠ 0 := fun he ↦ (show ω ∈ (∅ : Set State) from h ▸ he).elim
+      have hn : τ ω ≠ 0 := by
+        intro he
+        have hm : ω ∈ {z | τ z = 0} := he
+        rw [h] at hm
+        exact hm
       have hfin (d : Fin 2) : d ≠ 0 → d = 1 := by fin_cases d <;> decide
       exact hfin _ hn
     simpa [Exercise.terminalPayoff, ht, reward] using calibrated_digital_value hQ
-  · have ht (ω : State) : τ ω = 0 := h.symm ▸ mem_univ ω
+  · have ht (ω : State) : τ ω = 0 := by
+      change ω ∈ {z | τ z = 0}
+      rw [h]
+      exact mem_univ ω
     simp [Exercise.terminalPayoff, ht, reward, integral_const, probReal_univ]
 
 private def signalRule (ω : State) : Fin 2 := if flat ω then 1 else 0
@@ -303,14 +310,17 @@ private theorem signalRule_stopping :
   · subst n
     have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (0 : WithTop ℕ)} = ∅ := by
       ext ω
-      simp [Exercise.exerciseTime_le]
+      change Exercise.exerciseTime (ω, signalRule ω) ≤ ((0 : ℕ) : WithTop ℕ) ↔ False
+      exact (Exercise.exerciseTime_le (ω, signalRule ω) 0).trans (by omega)
     exact he.symm ▸ MeasurableSet.empty
   · by_cases h1 : n = 1
     · subst n
       change MeasurableSet[MeasurableSpace.comap flat inferInstance] _
       refine ⟨{false}, measurableSet_singleton _, ?_⟩
       ext ω
-      rw [mem_setOf_eq, early_iff]
+      change flat ω ∈ ({false} : Set Bool) ↔
+        Exercise.exerciseTime (ω, signalRule ω) ≤ ((1 : ℕ) : WithTop ℕ)
+      rw [early_iff]
       cases hf : flat ω <;> simp [signalRule, hf]
     · have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (n : WithTop ℕ)} = univ := by
         ext ω
@@ -383,6 +393,23 @@ theorem least_augmented_exercise_capital :
     ext fun _ ↦ Exercise.isSuperhedge_iff
   rw [← h]
   exact least_exercise_capital
+
+/-- The same `3/4` capital is least when the augmented hedge is required only quasi-surely under
+the projected family. In this particular market every state-date pair is tested by some prior. -/
+theorem least_quasiSure_augmented_exercise_capital :
+    IsLeast {x | ∃ g ∈ quotedGainsSubmodule (Exercise.filtration 2 nativeInformation)
+        (fun n ↦ Exercise.lift (stock n)) 2 (fun _ : Unit ↦ Exercise.lift digital) (fun _ ↦ 1 / 2),
+        ∀ Q ∈ Exercise.liftedPriors 2 priors,
+          ∀ᵐ z ∂(Q : Measure (State × Fin 2)), Exercise.terminalPayoff reward z ≤ x + g z}
+        (3 / 4) := by
+  have he (p : State × Fin 2 → Prop) :
+      (∀ Q ∈ Exercise.liftedPriors 2 priors, ∀ᵐ z ∂(Q : Measure (State × Fin 2)), p z) ↔
+        ∀ z, p z := by
+    rw [Exercise.ae_liftedPriors_iff]
+    exact ⟨fun h z ↦ qs_iff_forall.1 (fun P hP ↦ h P hP z.2) z.1,
+      fun h P _ d ↦ ae_of_all (P : Measure State) (fun ω ↦ h (ω, d))⟩
+  simp_rw [he]
+  exact least_augmented_exercise_capital
 
 end Exercise
 

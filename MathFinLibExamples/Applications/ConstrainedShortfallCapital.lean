@@ -93,7 +93,7 @@ private theorem lp_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) (X : Fin
 private theorem holding_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) (a : ℝ) :
     (∫ i, holding a i ∂law q) = a * (2 * q 0 + q 1 - q 2) := by
   change (∫ i, (a • finiteStateLossLp P move : Lp ℝ ∞ P) i ∂law q) = _
-  rw [← map_smul, lp_integral hq, Fin.sum_univ_three]
+  rw [← (finiteStateLossLp P).map_smul, lp_integral hq, Fin.sum_univ_three]
   simp [move, Pi.smul_apply, smul_eq_mul] <;> ring
 
 private theorem liability_integral {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i) :
@@ -110,8 +110,10 @@ private theorem stress_penalty {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i)
   have hstress : q ∈ representingSet (fun X : Fin 3 → ℝ ↦ expectedShortfall X P (1 / 2)) := by
     rw [representingSet_expectedShortfall P level]
     exact ⟨hq, h1, fun i ↦ (hcap i).trans_eq (half_cap i).symm⟩
-  refine le_antisymm (iSup_le fun X ↦ ?_) ?_
-  · rw [← EReal.coe_zero, EReal.coe_le_coe_iff, sub_nonpos, vec_integral hq]
+  refine le_antisymm ?_ ?_
+  · rw [leastPenalty]
+    refine iSup_le fun X ↦ ?_
+    rw [← EReal.coe_zero, EReal.coe_le_coe_iff, sub_nonpos, vec_integral hq]
     exact (expectedShortfall_isLUB_representingSet P level X).1 ⟨q, hstress, rfl⟩
   · have hzero : (∫ i, (0 : Lp ℝ ∞ P) i ∂law q) = 0 := by
       simpa only [Pi.zero_apply, integral_zero] using
@@ -134,7 +136,8 @@ private theorem stress_lower_bound {q : Fin 3 → ℝ} (hq : ∀ i, 0 ≤ q i)
   exact ⟨law q, ⟨inferInstance, law_ac q, by simp [hpen, hsup]⟩, by simp [hpen, hsup]⟩
 
 private theorem unrestricted_adjusted :
-    constrainedHedgedRisk risk (gains.map (finiteStateLossLp P)) liability = 0 := by
+    constrainedHedgedRisk risk (gains.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)) liability =
+      0 := by
   let q : Fin 3 → ℝ := ![0, 1 / 2, 1 / 2]
   have hq : ∀ i, 0 ≤ q i := by intro i; fin_cases i <;> norm_num [q]
   have hg : liability ∈ gains.map (finiteStateLossLp P) :=
@@ -148,9 +151,9 @@ private theorem unrestricted_adjusted :
     change (∫ i, holding a i ∂law q) ≤ 0
     rw [holding_integral hq]
     norm_num [q]
-  obtain ⟨hp, hlow⟩ := stress_lower_bound hq (by norm_num [q, Fin.sum_univ_three])
-    (by intro i; fin_cases i <;> norm_num [q]) (gains.map (finiteStateLossLp P)).convex
-    (gains.map (finiteStateLossLp P)).zero_mem hs
+  obtain ⟨hp, hlow⟩ := stress_lower_bound (C := (gains.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)))
+    hq (by norm_num [q, Fin.sum_univ_three]) (by intro i; fin_cases i <;> norm_num [q])
+    (gains.map (finiteStateLossLp P)).convex (gains.map (finiteStateLossLp P)).zero_mem hs
   refine le_antisymm ?_ ?_
   · simpa only [sub_self, risk_zero] using constrainedHedgedRisk_le hp hg
   · rw [liability_integral hq] at hlow

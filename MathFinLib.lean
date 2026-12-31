@@ -786,6 +786,7 @@ public import MathFinLib.Pricing.OvernightObservationRules
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
 public import MathFinLib.Pricing.CurrencyCashflows
+public import MathFinLib.Pricing.FixedCashCollateral
 public import MathFinLib.Pricing.ExerciseCashflows
 public import MathFinLib.Pricing.SampledExerciseRule
 public import MathFinLib.Pricing.BermudanCashflows
@@ -1214,6 +1215,7 @@ public import MathFinLib.Models.LocalVol.DupireDiscounted
 -- The Heston 2D affine transform at the generator/PDE level: the rho-shifted Riccati
 -- closed forms, the pricing PDE, and the gated real-moment profile
 public import MathFinLib.Models.StochVol.Heston
+public import MathFinLib.Models.StochVol.RoughHeston
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance
 public import MathFinLib.Models.StochVol.HestonSmallVolOfVol
@@ -1951,6 +1953,7 @@ public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
 public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
+public import MathFinLib.Markets.Microstructure.MarketMakingConnections
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
 public import MathFinLib.Markets.DeFi.ConstantProductAMM
 -- Constant-mean (Balancer) AMM: the weighted-product invariant generalizing the pool above

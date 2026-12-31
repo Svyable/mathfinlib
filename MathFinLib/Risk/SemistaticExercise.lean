@@ -21,11 +21,15 @@ The exercise reward is settled at `T`, so the hedge may continue trading after n
 * `Exercise.terminalPayoff` evaluates the reward at the chosen exercise date.
 * `Exercise.IsSuperhedge` describes predictable families of holdings on the original state space
   with a common static portfolio and no anticipation of an exercise notice.
+* `Exercise.liftedPriors` consists of the laws on state-date pairs with a given family of state
+  marginals; it does not introduce a reference probability.
 
 ## Main results
 
 * `Exercise.isStoppingTime_exerciseTime` gives the canonical exercise rule.
 * `Exercise.stronglyMeasurable_iff` characterizes the sections of an augmented holding.
+* `Exercise.ae_liftedPriors_iff` identifies quasi-sure events on the exercise-time product with
+  events that hold quasi-surely in every exercise-date section.
 * `Exercise.isSuperhedge_iff` identifies the pathwise exercise and European hedges.
 * `Exercise.superhedgingPrice_isLUB` and `Exercise.isLeast_superhedgingCapital` give the
   calibrated dual and attainment when the augmented market has a full-support reference and a
@@ -78,6 +82,34 @@ theorem exerciseTime_le (z : Ω × Fin T) (n : ℕ) :
 def terminalPayoff (Φ : ℕ → Ω → ℝ) (z : Ω × Fin T) : ℝ := Φ (z.2.val + 1) z.1
 
 variable [mΩ : MeasurableSpace Ω]
+
+/-- No restriction is placed on the choice of exercise date in a lifted prior. Its projection
+onto the original state space must be one of the native priors. -/
+def liftedPriors (T : ℕ) (priors : Set (ProbabilityMeasure Ω)) :
+    Set (ProbabilityMeasure (Ω × Fin T)) :=
+  {Q | Q.map Prod.fst ∈ priors}
+
+/-- An event holds quasi-surely in the exercise-time market exactly when each exercise-date
+section holds under all native priors. A lifted prior can concentrate on any eligible date. -/
+theorem ae_liftedPriors_iff (priors : Set (ProbabilityMeasure Ω)) {p : Ω × Fin T → Prop} :
+    (∀ Q ∈ liftedPriors T priors, ∀ᵐ z ∂(Q : Measure (Ω × Fin T)), p z) ↔
+      ∀ P ∈ priors, ∀ d : Fin T, ∀ᵐ ω ∂(P : Measure Ω), p (ω, d) := by
+  constructor
+  · intro h P hP d
+    let f : Ω → Ω × Fin T := fun ω ↦ (ω, d)
+    have hf : MeasurableEmbedding f := measurableEmbedding_prod_mk_right d
+    have hm : (P.map f).map Prod.fst = P := by
+      apply Subtype.ext
+      change Measure.map Prod.fst (Measure.map f (P : Measure Ω)) = (P : Measure Ω)
+      rw [Measure.map_map measurable_fst hf.measurable]
+      exact Measure.map_id
+    exact hf.ae_map_iff.1
+      (h (P.map f) (show (P.map f).map Prod.fst ∈ priors by rw [hm]; exact hP))
+  · intro h Q hQ
+    have hs (d : Fin T) : ∀ᵐ z ∂(Q : Measure (Ω × Fin T)), p (z.1, d) :=
+      ae_of_ae_map measurable_fst.aemeasurable (h (Q.map Prod.fst) hQ d)
+    filter_upwards [ae_all_iff.2 hs] with z hz
+    exact hz z.2
 
 /-- The state projection and the only visible part of the exercise coordinate at date `n`. -/
 def observation (n : ℕ) (z : Ω × Fin T) : Ω × Fin T := (z.1, notice n z.2)

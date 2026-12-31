@@ -101,6 +101,7 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ConstrainedShortfallCapital
 public import MathFinLibExamples.Applications.PerformanceAttribution
 public import MathFinLibExamples.Applications.HestonTwoDesks
+public import MathFinLibExamples.Applications.RoughHestonPricing
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
@@ -129,6 +130,7 @@ public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
 public import MathFinLibExamples.Applications.OrderFlow
+public import MathFinLibExamples.Applications.InventoryQuoteSkew
 public import MathFinLibExamples.Applications.OrthogonalCashShift
 public import MathFinLibExamples.Applications.ParallelPoolRouting
 public import MathFinLibExamples.Applications.PathwiseDelta
@@ -179,6 +181,7 @@ public import MathFinLibExamples.Applications.OvernightObservationRules
 public import MathFinLibExamples.Applications.InflationCashflows
 public import MathFinLibExamples.Applications.AccrualClockCaplet
 public import MathFinLibExamples.Applications.CrossCurrencyFunding
+public import MathFinLibExamples.Applications.CollateralBasisSwap
 public import MathFinLibExamples.Applications.LogStripPricing
 public import MathFinLibExamples.Applications.StableStraddleBound
 public import MathFinLibExamples.Applications.StopLossStartGain

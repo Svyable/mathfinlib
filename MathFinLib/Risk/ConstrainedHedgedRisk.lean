@@ -34,7 +34,7 @@ or attainment by an optimal hedge is assumed.
 * `isProperHedge_iff_exists_finite_penalty`: properness is equivalent to a common finite-penalty
   direction for the risk and the trading constraint.
 * `gainSupport_ne_top_iff_of_smul`, `gainSupport_ne_top_iff_submodule`,
-  `leastPenalty_constrainedHedgedRisk_ne_top_iff_of_isBounded`: the cone, subspace and bounded cases.
+  `leastPenalty_constrainedHedgedRisk_ne_top_iff_of_isBounded`: cone, subspace and bounded cases.
 * `constrainedHedgedRisk_map_eq_hedgedRisk`, `gainSupport_ne_top_iff_pricingProbVectorsForGains`:
   compatibility with the existing gains-subspace model and its pricing vectors.
 
@@ -114,7 +114,7 @@ theorem isConvexOnBoundedLosses_constrainedHedgedRisk [IsFiniteMeasure P]
     · exact le_constrainedHedgedRisk h0 fun g hg ↦ sub_le_iff_le_add.mpr
         ((constrainedHedgedRisk_le hp hg).trans_eq (hshift g))
     · rw [hshift]
-      exact add_le_add_right (constrainedHedgedRisk_le hp hg) m
+      exact add_le_add_left (constrainedHedgedRisk_le hp hg) m
   · intro X _ Y _ a b ha hb hab
     simp only [smul_eq_mul]
     apply _root_.le_of_forall_pos_le_add
@@ -142,7 +142,8 @@ section Support
 variable [IsProbabilityMeasure Q]
 
 private theorem integral_zero_of_ac (hQP : Q ≪ P) : (∫ ω, (0 : Lp ℝ ∞ P) ω ∂Q) = 0 := by
-  simpa only [Pi.zero_apply, integral_zero] using integral_congr_ae (hQP.ae_eq (Lp.coeFn_zero ℝ ∞ P))
+  simpa only [Pi.zero_apply, integral_zero] using
+    integral_congr_ae (hQP.ae_eq (Lp.coeFn_zero ℝ ∞ P))
 
 private theorem integral_sub_of_ac (hQP : Q ≪ P) (X g : Lp ℝ ∞ P) :
     (∫ ω, (X - g : Lp ℝ ∞ P) ω ∂Q) = (∫ ω, X ω ∂Q) - ∫ ω, g ω ∂Q :=
@@ -153,10 +154,16 @@ private theorem integral_smul_of_ac (hQP : Q ≪ P) (a : ℝ) (g : Lp ℝ ∞ P)
     (∫ ω, (a • g : Lp ℝ ∞ P) ω ∂Q) = a * ∫ ω, g ω ∂Q :=
   (integral_congr_ae (hQP.ae_eq (Lp.coeFn_smul a g))).trans (integral_smul a (g : Ω → ℝ))
 
+omit [IsProbabilityMeasure Q] in
+private theorem integral_le_gainSupport (g : C) :
+    ((∫ ω, (g : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal) ≤ gainSupport C Q := by
+  rw [gainSupport]
+  exact le_iSup (fun g : C ↦ ((∫ ω, (g : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal)) g
+
 /-- Because the zero gain is feasible, the support term is nonnegative. -/
 theorem gainSupport_nonneg (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) ∈ C) : 0 ≤ gainSupport C Q := by
-  simpa only [integral_zero_of_ac hQP, EReal.coe_zero] using
-    (le_iSup (fun g : C ↦ ((∫ ω, (g : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal)) ⟨0, h0⟩)
+  rw [← EReal.coe_zero, ← integral_zero_of_ac hQP]
+  exact integral_le_gainSupport ⟨0, h0⟩
 
 /-- The support term is zero exactly when every permitted gain has nonpositive mean. -/
 theorem gainSupport_eq_zero_iff (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) ∈ C) :
@@ -174,7 +181,7 @@ theorem gainSupport_ne_top_iff_of_smul (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) 
   by_contra! hpos
   have hs := EReal.coe_toReal ht (ne_bot_of_le_ne_bot EReal.zero_ne_bot (gainSupport_nonneg hQP h0))
   obtain ⟨n, hn⟩ := exists_nat_gt ((gainSupport C Q).toReal / (∫ ω, g ω ∂Q))
-  have hle := le_iSup (fun k : C ↦ ((∫ ω, (k : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal))
+  have hle := integral_le_gainSupport (Q := Q) (C := C)
     ⟨(n : ℝ) • g, hC g hg n n.cast_nonneg⟩
   change ((∫ ω, ((n : ℝ) • g : Lp ℝ ∞ P) ω ∂Q : ℝ) : EReal) ≤ gainSupport C Q at hle
   rw [integral_smul_of_ac hQP, ← hs, EReal.coe_le_coe_iff] at hle
@@ -209,7 +216,7 @@ private theorem risk_sub_gain_bound (hQP : Q ≪ P) (X : Lp ℝ ∞ P) (g : C) :
     rw [integral_sub_of_ac hQP]
     ring
   rw [hsplit, EReal.coe_add]
-  exact add_le_add (integral_sub_le_leastPenalty ρ Q (X - g)) (le_iSup _ g)
+  exact add_le_add (integral_sub_le_leastPenalty ρ Q (X - g)) (integral_le_gainSupport g)
 
 /-- A dual probability with finite original penalty and finite gain support certifies properness. -/
 theorem isProperHedge_of_finite_penalty (hQP : Q ≪ P) (h0 : (0 : Lp ℝ ∞ P) ∈ C)
@@ -288,14 +295,14 @@ theorem constrainedHedgedRisk_map_eq_hedgedRisk (G : Submodule ℝ (Ω → ℝ))
     constrainedHedgedRisk ρ (G.map (finiteStateLossLp P)) (finiteStateLossLp P H) =
       hedgedRisk (ρ ∘ finiteStateLossLp P) G H := by
   rw [constrainedHedgedRisk, hedgedRisk, Submodule.map_coe, Set.image_image]
-  exact congrArg sInf (Set.image_congr fun g _ ↦ by simp [Function.comp_def, map_sub])
+  exact congrArg sInf (Set.image_congr fun g _ ↦ by simp [map_sub])
 
 omit [Finite Ω] in
 /-- For a finite gains subspace, the dual probabilities with finite gain support are exactly those
 whose singleton masses are pricing vectors for the gains. -/
 theorem gainSupport_ne_top_iff_pricingProbVectorsForGains [Fintype Ω] [IsProbabilityMeasure Q]
     (hQP : Q ≪ P) (G : Submodule ℝ (Ω → ℝ)) :
-    gainSupport (G.map (finiteStateLossLp P)) Q ≠ ⊤ ↔
+    gainSupport (G.map (finiteStateLossLp P) : Set (Lp ℝ ∞ P)) Q ≠ ⊤ ↔
       (fun i ↦ Q.real {i}) ∈ pricingProbVectorsForGains G := by
   rw [gainSupport_ne_top_iff_submodule hQP, real_singleton_mem_pricingProbVectorsForGains_iff]
   have h (g : Ω → ℝ) : (∫ i, finiteStateLossLp P g i ∂Q) = ∫ i, g i ∂Q :=
@@ -339,7 +346,8 @@ variable [Finite Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure P]
 by the original least penalty plus the support of the admissible gains. -/
 theorem constrainedHedgedRisk_representation (hρ : IsConvexOnBoundedLosses ρ) (hC : Convex ℝ C)
     (h0 : (0 : Lp ℝ ∞ P) ∈ C) (hp : IsProperHedge ρ C) :
-    IsRepresentedByPenalty (constrainedHedgedRisk ρ C) (fun Q ↦ leastPenalty ρ Q + gainSupport C Q) := by
+    IsRepresentedByPenalty (constrainedHedgedRisk ρ C)
+      (fun Q ↦ leastPenalty ρ Q + gainSupport C Q) := by
   have h := isConvexOnBoundedLosses_constrainedHedgedRisk hρ hC h0 hp
   refine (convexRisk_representation h h.finite_hasFatouProperty).congr fun Q hQ hQP ↦ ?_
   letI := hQ
@@ -349,7 +357,8 @@ theorem constrainedHedgedRisk_representation (hρ : IsConvexOnBoundedLosses ρ) 
 finite. Neither penalty can be `⊥` at such a probability. -/
 theorem isProperHedge_iff_exists_finite_penalty (hρ : IsConvexOnBoundedLosses ρ) (hC : Convex ℝ C)
     (h0 : (0 : Lp ℝ ∞ P) ∈ C) : IsProperHedge ρ C ↔
-      ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ Q ≪ P ∧ leastPenalty ρ Q ≠ ⊤ ∧ gainSupport C Q ≠ ⊤ := by
+      ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ Q ≪ P ∧
+        leastPenalty ρ Q ≠ ⊤ ∧ gainSupport C Q ≠ ⊤ := by
   constructor
   · intro hp
     obtain ⟨_, Q, ⟨hQ, hQP, ht⟩, _⟩ :=

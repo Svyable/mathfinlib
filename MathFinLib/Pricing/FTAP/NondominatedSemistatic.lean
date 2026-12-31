@@ -32,17 +32,17 @@ only for individual priors.
 
 * `Nondominated.noArbitrage_iff`: quasi-sure no arbitrage iff the calibrated family covers the priors.
 * `Nondominated.superhedges_iff_forall_integral_le`: the real-capital duality, including its boundary.
- * `Nondominated.directedOn_of_convex`: the usual convex-family hypothesis implies directedness.
- * `Nondominated.isMeasurableAnalytic_localPricingGraph`: analyticity of the local pricing graph.
- * `Nondominated.superhedges_section_iff_upperExpectation_le`: its upper expectation prices a bounded
-   Borel continuation in the one-step market.
- * `Nondominated.exists_nearOptimalPricingKernel`: universally measurable, near-optimal pricing laws
+* `Nondominated.directedOn_of_convex`: the usual convex-family hypothesis implies directedness.
+* `Nondominated.isMeasurableAnalytic_localPricingGraph`: analyticity of the local pricing graph.
+* `Nondominated.superhedges_section_iff_upperExpectation_le`: its upper expectation prices a bounded
+  Borel continuation in the one-step market.
+* `Nondominated.exists_nearOptimalPricingKernel`: universally measurable, near-optimal pricing laws
   for one continuation step.
 
 ## References
 
-* [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated discrete-time models*]
-  (https://arxiv.org/abs/1305.6008), §§3–5 (one-period theorems, the local pricing graph and calibration).
+* [B. Bouchard and M. Nutz, *Arbitrage and duality in nondominated
+  discrete-time models*](https://arxiv.org/abs/1305.6008), §§3–5.
 * [H. Föllmer and A. Schied, *Stochastic Finance*][FollmerSchied], §§1.2 and 7.3.
 * [D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control*][BertsekasShreve1978], Proposition 7.50.
 
@@ -64,29 +64,30 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A constant holding with nonnegative gain under every prior has zero gain under every prior.
 The coordinates of `Y` may include centered static option payoffs. -/
-def NoArbitrage (𝒫 : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Prop :=
-  ∀ θ : F, (∀ P ∈ 𝒫, ∀ᵐ ω ∂(P : Measure Ω), 0 ≤ inner ℝ θ (Y ω)) →
-    ∀ P ∈ 𝒫, ∀ᵐ ω ∂(P : Measure Ω), inner ℝ θ (Y ω) = 0
+def NoArbitrage (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Prop :=
+  ∀ θ : F, (∀ P ∈ priors, ∀ᵐ ω ∂(P : Measure Ω), 0 ≤ inner ℝ θ (Y ω)) →
+    ∀ P ∈ priors, ∀ᵐ ω ∂(P : Measure Ω), inner ℝ θ (Y ω) = 0
 
 /-- A single constant portfolio and cash position cover the claim under every prior. -/
-def Superhedges (𝒫 : Set (ProbabilityMeasure Ω)) (Y : Ω → F) (f : Ω → ℝ) (x : ℝ) : Prop :=
-  ∃ θ : F, ∀ P ∈ 𝒫, ∀ᵐ ω ∂(P : Measure Ω), f ω ≤ x + inner ℝ θ (Y ω)
+def Superhedges (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) (f : Ω → ℝ) (x : ℝ) : Prop :=
+  ∃ θ : F, ∀ P ∈ priors, ∀ᵐ ω ∂(P : Measure Ω), f ω ≤ x + inner ℝ θ (Y ω)
 
 /-- Pricing laws have finite moments of the traded gains, center them, and are absolutely
 continuous with respect to some prior (not necessarily a common one). -/
-def pricingMeasures (𝒫 : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Set (ProbabilityMeasure Ω) :=
+def pricingMeasures (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) :
+    Set (ProbabilityMeasure Ω) :=
   {Q | Integrable Y (Q : Measure Ω) ∧ (∫ ω, Y ω ∂(Q : Measure Ω)) = 0 ∧
-    ∃ R ∈ 𝒫, (Q : Measure Ω) ≪ (R : Measure Ω)}
+    ∃ R ∈ priors, (Q : Measure Ω) ≪ (R : Measure Ω)}
 
 /-- Mixing two priors gives an allowed prior that dominates both when the family is convex. -/
-theorem directedOn_of_convex {𝒫 : Set (ProbabilityMeasure Ω)}
-    (h𝒫 : Convex ℝ≥0∞ ((fun P : ProbabilityMeasure Ω ↦ (P : Measure Ω)) '' 𝒫)) :
-    DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫 := by
+theorem directedOn_of_convex {priors : Set (ProbabilityMeasure Ω)}
+    (hconv : Convex ℝ≥0∞ ((fun P : ProbabilityMeasure Ω ↦ (P : Measure Ω)) '' priors)) :
+    DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors := by
   intro P hP Q hQ
   have hm : (1 / 2 : ℝ≥0∞) + 1 / 2 = 1 := ENNReal.add_halves 1
-  obtain ⟨R, hR, he⟩ := h𝒫 (show (P : Measure Ω) ∈ _ from ⟨P, hP, rfl⟩)
-    (show (Q : Measure Ω) ∈ _ from ⟨Q, hQ, rfl⟩) (α := 1 / 2) (β := 1 / 2)
-    zero_le zero_le hm
+  obtain ⟨R, hR, he⟩ := convex_iff_add_mem.1 hconv
+    (show (P : Measure Ω) ∈ _ from ⟨P, hP, rfl⟩)
+    (show (Q : Measure Ω) ∈ _ from ⟨Q, hQ, rfl⟩) zero_le zero_le hm
   have hhalf : (1 / 2 : ℝ≥0∞) ≠ 0 := by norm_num
   refine ⟨R, hR, ?_, ?_⟩ <;> rw [he]
   · exact (Measure.absolutelyContinuous_smul hhalf).trans
@@ -94,11 +95,11 @@ theorem directedOn_of_convex {𝒫 : Set (ProbabilityMeasure Ω)}
   · exact (Measure.absolutelyContinuous_smul hhalf).trans
       (Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl))
 
-private def nullPortfolios (𝒫 : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Submodule ℝ F :=
-  ⨅ P : 𝒫, OnePeriodVector.gainsKernel (P.1 : Measure Ω) Y
+private def nullPortfolios (priors : Set (ProbabilityMeasure Ω)) (Y : Ω → F) : Submodule ℝ F :=
+  ⨅ P : priors, OnePeriodVector.gainsKernel (P.1 : Measure Ω) Y
 
-private lemma mem_nullPortfolios {𝒫 : Set (ProbabilityMeasure Ω)} {Y : Ω → F} {θ : F} :
-    θ ∈ nullPortfolios 𝒫 Y ↔ ∀ P ∈ 𝒫, ∀ᵐ ω ∂(P : Measure Ω), inner ℝ θ (Y ω) = 0 := by
+private lemma mem_nullPortfolios {priors : Set (ProbabilityMeasure Ω)} {Y : Ω → F} {θ : F} :
+    θ ∈ nullPortfolios priors Y ↔ ∀ P ∈ priors, ∀ᵐ ω ∂(P : Measure Ω), inner ℝ θ (Y ω) = 0 := by
   simp only [nullPortfolios, Submodule.mem_iInf, OnePeriodVector.mem_gainsKernel,
     Subtype.forall, Filter.EventuallyEq, Pi.zero_apply]
 
@@ -113,18 +114,18 @@ private lemma isClosed_hedges (R : Measure Ω) (Y : Ω → F) (f : Ω → ℝ) (
 section FiniteDimensional
 
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
-  {𝒫 : Set (ProbabilityMeasure Ω)} {Y : Ω → F}
+  {priors : Set (ProbabilityMeasure Ω)} {Y : Ω → F}
 
 private lemma exists_reference
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫)
-    (hna : NoArbitrage 𝒫 Y) {P : ProbabilityMeasure Ω} (hP : P ∈ 𝒫) :
-    ∃ R ∈ 𝒫, (P : Measure Ω) ≪ (R : Measure Ω) ∧
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
+    (hna : NoArbitrage priors Y) {P : ProbabilityMeasure Ω} (hP : P ∈ priors) :
+    ∃ R ∈ priors, (P : Measure Ω) ≪ (R : Measure Ω) ∧
       OnePeriodVector.NoArbitrage (R : Measure Ω) Y ∧
-      OnePeriodVector.gainsKernel (R : Measure Ω) Y = nullPortfolios 𝒫 Y := by
-  let K := nullPortfolios 𝒫 Y
+      OnePeriodVector.gainsKernel (R : Measure Ω) Y = nullPortfolios priors Y := by
+  let K := nullPortfolios priors Y
   let C : Set F := (Kᗮ : Set F) ∩ Metric.sphere 0 1
-  let D (R : 𝒫) : Set F := {θ | ∀ᵐ ω ∂(R.1 : Measure Ω), 0 ≤ inner ℝ θ (Y ω)}
-  letI : Nonempty 𝒫 := ⟨⟨P, hP⟩⟩
+  let D (R : priors) : Set F := {θ | ∀ᵐ ω ∂(R.1 : Measure Ω), 0 ≤ inner ℝ θ (Y ω)}
+  let : Nonempty priors := ⟨⟨P, hP⟩⟩
   have hC : IsCompact C := (isCompact_sphere 0 1).inter_left
     (Submodule.isClosed_of_finiteDimensional _)
   have hd : Directed (· ⊇ ·) D := by
@@ -167,8 +168,9 @@ private lemma exists_reference
 (the usual convex family has this property by mixing two priors). The result applies to the joint
 vector of stock returns and finitely many centered option payoffs. -/
 theorem noArbitrage_iff (hY : Measurable Y)
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫) :
-    NoArbitrage 𝒫 Y ↔ ∀ P ∈ 𝒫, ∃ Q ∈ pricingMeasures 𝒫 Y, (P : Measure Ω) ≪ (Q : Measure Ω) := by
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors) :
+    NoArbitrage priors Y ↔ ∀ P ∈ priors, ∃ Q ∈ pricingMeasures priors Y,
+      (P : Measure Ω) ≪ (Q : Measure Ω) := by
   constructor
   · intro hna P hP
     obtain ⟨R, hR, hPR, hNA, -⟩ := exists_reference hdir hna hP
@@ -181,9 +183,9 @@ theorem noArbitrage_iff (hY : Measurable Y)
     exact hPQ.ae_le (OnePeriodVector.noArbitrage_of_isEMM _ _ hY hQ θ (hQR.ae_le (hθ R hR)))
 
 private lemma exists_finite_dominator
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫)
-    {P₀ : ProbabilityMeasure Ω} (hP₀ : P₀ ∈ 𝒫) (s : Finset 𝒫) :
-    ∃ R ∈ 𝒫, (P₀ : Measure Ω) ≪ (R : Measure Ω) ∧
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
+    {P₀ : ProbabilityMeasure Ω} (hP₀ : P₀ ∈ priors) (s : Finset priors) :
+    ∃ R ∈ priors, (P₀ : Measure Ω) ≪ (R : Measure Ω) ∧
       ∀ P ∈ s, (P.1 : Measure Ω) ≪ (R : Measure Ω) := by
   classical
   induction s using Finset.induction_on with
@@ -224,16 +226,17 @@ private lemma supervised_reference {R : ProbabilityMeasure Ω} (hY : Measurable 
   obtain ⟨φ, hφ, hhedge⟩ := (predictablySuperhedges_const_iff_forall_integral_le hs hT.noArbitrage hf).2
     (fun U hU hfU ↦ hx U ((hcemm U).1 hU) hfU)
   obtain ⟨θ, hθ⟩ := stronglyMeasurable_bot_iff.mp (h0 ▸ hφ 0 Nat.zero_lt_one)
-  exact ⟨⟨Q', (hcemm Q').1 hQ', hfQ'⟩, θ, by simpa [martingaleTransform, hS0, hS1, hθ] using hhedge⟩
+  exact ⟨⟨Q', (hcemm Q').1 hQ', hfQ'⟩, θ, by
+    simpa [martingaleTransform, hS0, hS1, hθ] using hhedge⟩
 
 /-- **One-period nondominated semistatic superhedging.** The same constant holdings cover the claim
 under all priors iff every calibrated pricing law integrating the claim values it at most at `x`.
 No boundedness assumption on the real Borel claim is needed. In particular, this is a hedge at the
 supremum whenever the integrable dual prices have a finite supremum. -/
-theorem superhedges_iff_forall_integral_le (h𝒫 : 𝒫.Nonempty) (hY : Measurable Y)
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫)
-    (hNA : NoArbitrage 𝒫 Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ} :
-    Superhedges 𝒫 Y f x ↔ ∀ Q ∈ pricingMeasures 𝒫 Y, Integrable f (Q : Measure Ω) →
+theorem superhedges_iff_forall_integral_le (hne : priors.Nonempty) (hY : Measurable Y)
+    (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors)
+    (hNA : NoArbitrage priors Y) {f : Ω → ℝ} (hf : Measurable f) {x : ℝ} :
+    Superhedges priors Y f x ↔ ∀ Q ∈ pricingMeasures priors Y, Integrable f (Q : Measure Ω) →
       ∫ ω, f ω ∂(Q : Measure Ω) ≤ x := by
   constructor
   · rintro ⟨θ, hθ⟩ Q ⟨hYQ, hfair, R, hR, hQR⟩ hfQ
@@ -244,11 +247,13 @@ theorem superhedges_iff_forall_integral_le (h𝒫 : 𝒫.Nonempty) (hY : Measura
       _ = x := by rw [integral_add (integrable_const _) hi, integral_inner hYQ, hfair,
         inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
   · intro hx
-    obtain ⟨P, hP⟩ := h𝒫
+    obtain ⟨P, hP⟩ := hne
     obtain ⟨R₀, hR₀, -, hNA₀, hK₀⟩ := exists_reference hdir hNA hP
-    let K := nullPortfolios 𝒫 Y
-    let D (R : ProbabilityMeasure Ω) : Set F := {θ | ∀ᵐ ω ∂(R : Measure Ω), f ω ≤ x + inner ℝ θ (Y ω)}
-    have hsolve (R : ProbabilityMeasure Ω) (hR : R ∈ 𝒫) (hNR : OnePeriodVector.NoArbitrage (R : Measure Ω) Y) :=
+    let K := nullPortfolios priors Y
+    let D (R : ProbabilityMeasure Ω) : Set F :=
+      {θ | ∀ᵐ ω ∂(R : Measure Ω), f ω ≤ x + inner ℝ θ (Y ω)}
+    have hsolve (R : ProbabilityMeasure Ω) (hR : R ∈ priors)
+        (hNR : OnePeriodVector.NoArbitrage (R : Measure Ω) Y) :=
       supervised_reference hY hNR hf (x := x) fun Q hQ hfQ ↦
         hx ⟨Q, hQ.isProb⟩ ⟨hQ.int, hQ.fair, R, hR, hQ.ac⟩ hfQ
     obtain ⟨U, hU, hfU⟩ := (hsolve R₀ hR₀ hNA₀).1
@@ -256,6 +261,7 @@ theorem superhedges_iff_forall_integral_le (h𝒫 : 𝒫.Nonempty) (hY : Measura
       (Q := U) ⟨⟨hU.isProb, Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩,
         hU.int, hU.fair⟩
     have hKU : OnePeriodVector.gainsKernel U Y = K := by
+      change OnePeriodVector.gainsKernel U Y = nullPortfolios priors Y
       rw [← hK₀]
       ext θ
       simp only [OnePeriodVector.mem_gainsKernel]
@@ -276,7 +282,7 @@ theorem superhedges_iff_forall_integral_le (h𝒫 : 𝒫.Nonempty) (hY : Measura
     let C : Set F := ((Kᗮ : Set F) ∩ Metric.closedBall 0 (B / m).toReal) ∩ D R₀
     have hC : IsCompact C := ((isCompact_closedBall 0 _).inter_left
       (Submodule.isClosed_of_finiteDimensional _)).inter_right (isClosed_hedges _ _ _ _)
-    obtain ⟨θ, hθ, hAll⟩ := hC.inter_iInter_nonempty (fun R : 𝒫 ↦ D R.1)
+    obtain ⟨θ, -, hAll⟩ := hC.inter_iInter_nonempty (fun R : priors ↦ D R.1)
       (fun R ↦ isClosed_hedges _ _ _ _) (fun s ↦ ?_)
     · exact ⟨θ, fun R hR ↦ mem_iInter.1 hAll ⟨R, hR⟩⟩
     · obtain ⟨R, hR, h₀, hdom⟩ := exists_finite_dominator hdir hR₀ s
@@ -289,7 +295,7 @@ theorem superhedges_iff_forall_integral_le (h𝒫 : 𝒫.Nonempty) (hY : Measura
         filter_upwards [ha, mem_nullPortfolios.1 hu V hV] with ω hω huω
         rwa [← he, inner_add_left, huω, zero_add] at hω
       have hz₀ : z ∈ D R₀ := (h₀.trans hRV).ae_le hzV
-      exact ⟨z, ⟨⟨⟨hz, by simpa using hbound ⟨hz, hz₀⟩⟩, hz₀⟩,
+      exact ⟨z, ⟨⟨⟨hz, mem_closedBall_zero_iff.2 (hbound ⟨hz, hz₀⟩)⟩, hz₀⟩,
         mem_iInter₂.2 fun P hP ↦ ((hdom P hP).trans hRV).ae_le hzV⟩⟩
 
 end FiniteDimensional
@@ -309,7 +315,8 @@ private def coordinateLaw (f : ProbabilityMeasure Ω × ProbabilityMeasure Ω �
     (hf : Measurable f) : Kernel (ProbabilityMeasure Ω × ProbabilityMeasure Ω) Ω :=
   ⟨fun p ↦ (f p : Measure Ω), measurable_subtype_coe.comp hf⟩
 
-private instance coordinateLaw_markov (f : ProbabilityMeasure Ω × ProbabilityMeasure Ω → ProbabilityMeasure Ω)
+private instance coordinateLaw_markov
+    (f : ProbabilityMeasure Ω × ProbabilityMeasure Ω → ProbabilityMeasure Ω)
     (hf : Measurable f) : IsMarkovKernel (coordinateLaw f hf) := ⟨fun p ↦ (f p).2⟩
 
 private lemma measurableSet_ac : MeasurableSet {p : ProbabilityMeasure Ω × ProbabilityMeasure Ω |
@@ -333,10 +340,11 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
   have hfair : MeasurableSet {p : X × ProbabilityMeasure Ω |
       ∫ ω, Y (p.1, ω) ∂(p.2 : Measure Ω) = 0} :=
     measurableSet_eq_fun hY.stronglyMeasurable.integral_probabilityMeasure.measurable measurable_const
-  have h := ((hint.inter hfair).preimage (measurable_fst (β := ProbabilityMeasure Ω))).isMeasurableAnalytic
+  have hm : Measurable (Prod.fst : A → X × ProbabilityMeasure Ω) := measurable_fst
+  have h := ((hint.inter hfair).preimage hm).isMeasurableAnalytic
   convert (h.inter (hprior.inter hac.isMeasurableAnalytic)).setOf_exists using 1
   ext ⟨a, Q⟩
-  change (_ ∧ _ ∧ ∃ R, _ ∧ _) ↔ ∃ R, (_ ∧ _) ∧ _ ∧ _
+  simp only [localPricingGraph, pricingMeasures, mem_setOf_eq, mem_inter_iff, mem_preimage]
   constructor
   · rintro ⟨hI, h0, R, hR, hQR⟩
     exact ⟨R, ⟨hI.2, h0⟩, hR, hQR⟩
@@ -348,18 +356,20 @@ history. This identifies the objective of the pricing-law selector with the loca
 it does not assert the holdings themselves have been chosen measurably in the history. -/
 theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × ProbabilityMeasure Ω)}
     {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → ℝ} (hf : Measurable f)
-    (a : X) (h𝒫 : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+    (a : X) (hne : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {R | (a, R) ∈ 𝒟})
     (hNA : NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω))) {C x : ℝ}
     (hC : ∀ ω, |f (a, ω)| ≤ C) :
     Superhedges {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) x ↔
       upperExpectation (localPricingGraph 𝒟 Y) (fun p ↦ (f p : EReal)) a ≤ (x : EReal) := by
-  have hfm := hf.comp (measurable_prodMk_left (x := a))
+  have hfm : Measurable (fun ω : Ω ↦ f (a, ω)) := hf.comp measurable_prodMk_left
+  have hYm : Measurable (fun ω : Ω ↦ Y (a, ω)) := hY.comp measurable_prodMk_left
   have hfi (Q : ProbabilityMeasure Ω) :
       Integrable (fun ω ↦ f (a, ω)) (Q : Measure Ω) :=
-    .of_bound hfm.aestronglyMeasurable C (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hC ω)
-  rw [superhedges_iff_forall_integral_le h𝒫 (hY.comp measurable_prodMk_left) hdir hNA hfm]
+    .of_bound hfm.aestronglyMeasurable C
+      (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hC ω)
+  rw [superhedges_iff_forall_integral_le hne hYm hdir hNA hfm]
   constructor
   · intro h
     change (⨆ Q, ⨆ (_ : (a, Q) ∈ localPricingGraph 𝒟 Y),
@@ -379,9 +389,9 @@ theorem exists_nearOptimalPricingKernel [Nonempty Ω] {𝒟 : Set (X × Probabil
     (h𝒟 : IsMeasurableAnalytic 𝒟) {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → EReal}
     (hf : IsUpperSemianalytic f) {ε : ℝ} (hε : 0 < ε) :
     ∃ Q : X → ProbabilityMeasure Ω, Measurable[universalCompletion X] Q ∧
-      ∀ a, (let 𝒫 := {R | (a, R) ∈ 𝒟}; 𝒫.Nonempty ∧
-        DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) 𝒫 ∧
-        NoArbitrage 𝒫 (fun ω ↦ Y (a, ω))) →
+      ∀ a, (let priors := {R | (a, R) ∈ 𝒟}; priors.Nonempty ∧
+        DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω)) priors ∧
+        NoArbitrage priors (fun ω ↦ Y (a, ω))) →
       Q a ∈ pricingMeasures {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) ∧
       (upperExpectation (localPricingGraph 𝒟 Y) f a ≠ ⊤ →
         upperExpectation (localPricingGraph 𝒟 Y) f a ≤

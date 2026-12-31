@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2959 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -76,6 +76,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.AdaptedRiemannStieltjes.tendsto_itoIntegralAgainst_stepσ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.AdaptedRiemannStieltjes.tendsto_itoIntegralAgainst_stepσ
+
+/-- info: 'MathFinLib.AffineShortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AffineShortRate
+
+/-- info: 'MathFinLib.AffineShortRate.IsSolution.bondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AffineShortRate.IsSolution.bondPrice_eq
+
+/-- info: 'MathFinLib.AffineShortRate.IsSolution.exists_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AffineShortRate.IsSolution.exists_isLocalMartingale
+
+/-- info: 'MathFinLib.AffineShortRate.exp_affine_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AffineShortRate.exp_affine_solves_pde
 
 /-- info: 'MathFinLib.AsianAverageStrike.avgStrikeWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5008,6 +5024,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.bondPrice_gaussRatePath
+
+/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath_hoLee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.bondPrice_gaussRatePath_hoLee
+
+/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath_of_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.bondPrice_gaussRatePath_of_ne_zero
+
+/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath_vasicek' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.bondPrice_gaussRatePath_vasicek
+
+/-- info: 'MathFinLib.Rates.cirBondPrice_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.cirBondPrice_condExp
 
 /-- info: 'MathFinLib.Rates.cirBondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -132,8 +132,8 @@ class = "linear"
 pays = "1 at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.zeroCouponBond"]
-library = ["MathFinLib.Contracts.bondPrice", "MathFinLib.Contracts.bondPrice_deflator_eq_priceAt", "MathFinLib.Contracts.value_zeroCouponBond", "MathFinLib.Rates.priceAt_pay_eq_zcbPrice", "MathFinLib.zcbPrice", "MathFinLib.Rates.price_zeroCouponBond_cir"]
-have = "`bondPrice` and its `priceAt` bridge, the flat-rate `zcbPrice` and its closed form, the Vasicek, Hull–White, Ho–Lee and GSR bond prices, and the CIR bond as a market price (`Rates.price_zeroCouponBond_cir`)"
+library = ["MathFinLib.Contracts.bondPrice", "MathFinLib.Contracts.bondPrice_deflator_eq_priceAt", "MathFinLib.Contracts.value_zeroCouponBond", "MathFinLib.Rates.priceAt_pay_eq_zcbPrice", "MathFinLib.zcbPrice", "MathFinLib.Rates.price_zeroCouponBond_cir", "MathFinLib.AffineShortRate.IsSolution.bondPrice_eq"]
+have = "`bondPrice` and its `priceAt` bridge, the bond price of an affine short rate with time-dependent coefficients (`AffineShortRate.IsSolution.bondPrice_eq`), the flat-rate `zcbPrice` and its closed form, the Vasicek, Hull–White, Ho–Lee and GSR bond prices, and the CIR bond as a market price (`Rates.price_zeroCouponBond_cir`)"
 targets = "Affine bond prices as `Market.price` theorems"
 nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "thm:cir-bond-loadings", "thm:cir-bond-expectation"]
 

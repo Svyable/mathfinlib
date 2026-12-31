@@ -701,6 +701,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Realised variance under observation noise (2026-12-31)
+
+Two `full` entries in `benchmarks/portfolio_and_performance.json`,
+`mf-two-scale-realised-variance-mean` and `mf-two-scale-realised-variance-consistency`, on
+`MathFinLib/Probability/Brownian/TwoScaleRealisedVariance.lean`. A Brownian path `σB` is observed at
+the dates `iT/n` with independent centred errors of variance `η²`. The two-scale estimator of Zhang,
+Mykland and Aït-Sahalia has mean `σ²T (n − K + 1)(K − 1)/(nK)` whatever `η` is
+(`integral_twoScaleVariance`), and the realised variance plus twice the products of adjacent
+returns has mean `σ²T + 2η²` (`integral_realisedVariance_add_adjacent`). With bounded fourth moments
+of the errors, the mean square error of the two-scale estimator about its mean is at most
+`96 (σ⁴T²K/n + 2σ²η²T/K + nM/K²)` (`integral_sq_twoScaleVariance_sub_le`), so it converges to `σ²T`
+in `L²` when `K/n → 0` and `n/K² → 0` (`tendsto_twoScaleVariance`), in particular for `K ~ c n^{2/3}`
+(`tendsto_twoScaleVariance_of_two_thirds`). The realised variance divided by `n` converges to `2η²`
+(`tendsto_realisedVariance_div`). The corpus moves from 1690 to 1692 results. Not proved: the
+central limit theorem at rate `n^{-1/6}`, a random volatility or a drift
+(`thm:realised-variance-two-scales` stays on the frontier), and realised kernels.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

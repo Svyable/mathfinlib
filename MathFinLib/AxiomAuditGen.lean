@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2946 MathFinLib constants, 30 upstream). Citations
+corpus (2950 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -8661,6 +8661,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_posPart_sub_mono_of_martingale
 
+/-- info: 'MathFinLib.integral_realisedVariance_add_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_realisedVariance_add_adjacent
+
 /-- info: 'MathFinLib.integral_scaledHermite_vasicekShortRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_scaledHermite_vasicekShortRate
@@ -8688,6 +8692,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_sub_cond_gpdMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_sub_cond_gpdMeasure
+
+/-- info: 'MathFinLib.integral_twoScaleVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_twoScaleVariance
 
 /-- info: 'MathFinLib.inverseMarginal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -11101,6 +11109,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_quantile_of_tendsto_ae
 
+/-- info: 'MathFinLib.tendsto_realisedVariance_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_realisedVariance_div
+
 /-- info: 'MathFinLib.tendsto_realizedVariance_gbm_L2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_realizedVariance_gbm_L2
@@ -11140,6 +11152,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendsto_stulzCallMax_zero_strike_betterOfTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_stulzCallMax_zero_strike_betterOfTwo
+
+/-- info: 'MathFinLib.tendsto_twoScaleVariance_of_two_thirds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_twoScaleVariance_of_two_thirds
 
 /-- info: 'MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

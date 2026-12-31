@@ -2064,6 +2064,7 @@ public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.PositiveLocalization
 public import MathFinLib.Probability.Brownian.UsualInitial
+public import MathFinLib.Probability.Brownian.TwoScaleRealisedVariance
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Analysis.CadlagStieltjes

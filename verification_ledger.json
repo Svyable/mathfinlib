@@ -11455,6 +11455,62 @@
       "verified_at_commit": "877d9ac465ce3dbecd2175437ef29fcf82ce98f0",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-common-jump-factor-curve-fit": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "credit.json",
+      "build_hash": "5e1df2925e3d4f21b0c306be8a0a31917844586243c3ad436236ba2db89da238",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "a98b2c99fb1ca173e4454987fc229a266b6809cd58995c123e68b20b4eba2ffc",
+      "date": "2026-12-31",
+      "dependencies": "e76cc5f31110100dc2b5a1a90bd3765bc0f22782e79fdaae1bf7e78631785667",
+      "elapsed_s": 5.8257675579999955,
+      "id": "mf-common-jump-factor-curve-fit",
+      "input_hash": "68208d5c399067e638c20c4e415010c358c05dfc6f2b81ad32a7bc1fbeacceba",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "68370a7870d2f61a9a7e09b6b35530dd12c29be588019b02ef71760c41e27f19",
+      "schema": 2,
+      "snippet": "d8700a5c0702399b657201712064ea5fd0a2dfd8033d5f84c35a445220bccb96",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "5acc2e5bdd4280e9d1b675a2c78838415a5f97e5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-common-jump-factor-joint-survival": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "credit.json",
+      "build_hash": "ed9b6fea56e23362067896e2cc40cafa118c7806bec5ee8c59a0c216cf0d6b35",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "a98b2c99fb1ca173e4454987fc229a266b6809cd58995c123e68b20b4eba2ffc",
+      "date": "2026-12-31",
+      "dependencies": "e76cc5f31110100dc2b5a1a90bd3765bc0f22782e79fdaae1bf7e78631785667",
+      "elapsed_s": 2.8731189169999993,
+      "id": "mf-common-jump-factor-joint-survival",
+      "input_hash": "c723e332044ad0d72c47a249bc08e757900c925ab500c6f15a81c95014faa3e9",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "48a0cd3e272109825521dd069573dbbffd4e55ba3cf1d4b8cc3bc16b730fae38",
+      "schema": 2,
+      "snippet": "7eae291e4483bb4d044807189df80814a1087201f5f5b0478b86156171c1a018",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "5acc2e5bdd4280e9d1b675a2c78838415a5f97e5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-comonotone-worst-case-expected-shortfall": {
       "audit": {
         "anonymous": 0,

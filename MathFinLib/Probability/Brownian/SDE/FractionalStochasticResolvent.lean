@@ -226,7 +226,8 @@ private theorem lintegral_sq_backward_kernel_ne_top (hK : IsVolterraKernel K γ)
   exact ne_top_of_le_ne_top
     (ENNReal.mul_ne_top hc (ENNReal.rpow_ne_top_of_nonneg hK.pos.le ENNReal.coe_ne_top)) h
 
-private theorem memLp_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
+/-- The kernel-weighted loading is square integrable on the common predictable time band. -/
+theorem memLp_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     (hg : Measurable[ℱ.predictable] g)
     (hM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖g (s, ω)‖ₑ ^ 2 ∂μ ≤ M) (u : ℝ≥0) :
     MemLp (fun z ↦ K (T - u - z.1) * g z) 2 (trimMeasureT (μ := μ) T ℱ) :=
@@ -276,10 +277,9 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     rw [Lp.edist_def, eLpNorm_congr_ae he,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm,
       show (2 : ℝ≥0∞).toReal = (2 : ℝ) by norm_num]
-    rw [ENNReal.rpow_two]
     refine ENNReal.rpow_le_rpow ((lintegral_sq_mul_loading_le hk hg hM).trans ?_) (by norm_num)
-    exact (mul_le_mul' le_rfl (lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self)).trans_eq
-      (by simp only [c, mul_assoc])
+    have hE := lintegral_sq_kernel_sub_on_band_le hK h0 hC huv tsub_le_self
+    exact (mul_le_mul' le_rfl hE).trans_eq (by simp only [c, mul_assoc])
   let d (u v : ℝ≥0) := max (T - u) (T - v) - min (T - u) (T - v)
   have hdist (u v : ℝ≥0) : edist (φ u) (φ v) ≤ (c * (d u v : ℝ≥0∞) ^ γ) ^ (1 / 2 : ℝ) := by
     rcases le_total (T - v) (T - u) with huv | huv

@@ -9028,6 +9028,38 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.isVolterraSolution_convCoeff_iff
 
+/-! ### The fractional kernel as a mixture of exponentials (2026-12-31) -/
+
+/-- info: 'MathFinLib.FractionalKernel.integral_exp_mixingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.integral_exp_mixingMeasure
+
+/-- info: 'MathFinLib.FractionalKernel.hasLaw_wienerIntegralLp_fractionalKernelLp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.hasLaw_wienerIntegralLp_fractionalKernelLp
+
+/-- info: 'MathFinLib.FractionalKernel.exists_ae_eq_integral_ouFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.exists_ae_eq_integral_ouFactor
+
+/-- info: 'MathFinLib.FractionalKernel.integral_sum_sub_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.integral_sum_sub_sq
+
+/-- info: 'MathFinLib.FractionalKernel.variance_sum_ouFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.variance_sum_ouFactor
+
+/-- info: 'MathFinLib.FractionalKernel.exists_sum_integral_sq_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FractionalKernel.exists_sum_integral_sq_le
+
 /-! ### The exponential ruin bound (2026-12-23) -/
 
 /-- info: 'MeasureTheory.Supermartingale.measure_exists_le_le' depends on axioms:

@@ -22375,6 +22375,62 @@
       "input_hash": "32fa9582d7a2ddb5106dcd38f7a3fcc9a3a5e9af6de7c30e8a5934f69eb95394",
       "verified_at_commit": "97efd05"
     },
+    "sc-fractional-finite-ou-approximation": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "cf11c82d192dcec85b5d2ae7907f4b218439a30f5d5789eb77a9559cdbdabf35",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "59178a5a74d725f188df718e90eb8a2536f88a3c6eeb14c22020278aeae7eb24",
+      "date": "2026-12-31",
+      "dependencies": "cfc74f646bade6474c6a60f0b6d1a2fb728c38ae3c81adb0a36f075cec0434f1",
+      "elapsed_s": 6.679910312000004,
+      "id": "sc-fractional-finite-ou-approximation",
+      "input_hash": "1524822927d6bb02fe7f5d42e331e91b999e92b3447f79c2596ad4c1b46b64ec",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "68c58216b2c0c919ed497d10b0c0281dc2ffc555b3ffac359861eb3eb66730f3",
+      "schema": 2,
+      "snippet": "4405db661db9bf49a9e2018a2eec49862cdb8d936862aec29688fb04137f6c94",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9264237b2145730e494aaf6a65cafa399ac27680",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "sc-fractional-kernel-ou-mixture": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "6e473d9b43a552feb4016854ce5443d77bd35c7ddabd9e3d8c193d569551de9a",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "59178a5a74d725f188df718e90eb8a2536f88a3c6eeb14c22020278aeae7eb24",
+      "date": "2026-12-31",
+      "dependencies": "cfc74f646bade6474c6a60f0b6d1a2fb728c38ae3c81adb0a36f075cec0434f1",
+      "elapsed_s": 2.671020989999988,
+      "id": "sc-fractional-kernel-ou-mixture",
+      "input_hash": "aec7c0673d53ffee9a026e93bd6788e0f1785082bfb86cd9a430bc3e42e08b1b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "a75eafc5227adc3ca3c8d86dc321971217ede783f494bc4965d1b36cb3326c0d",
+      "schema": 2,
+      "snippet": "38d05b964798f6f3421c60d30d44813ff0d9be05da4257d4484fa6ceaf09926d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "9264237b2145730e494aaf6a65cafa399ac27680",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "sc-levy-bilinear-pairing": {
       "audit": {
         "anonymous": 0,

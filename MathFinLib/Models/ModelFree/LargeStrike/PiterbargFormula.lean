@@ -321,19 +321,6 @@ theorem piterbargFormula_of_hasNoSharpRises {w I : ℝ → ℝ}
     (le_antisymm (expMomentIndex_le_tailExpMomentIndex hmono hw)
       (tailExpMomentIndex_le_expMomentIndex hmono hw hρ h57))
 
-/-- **Piterbarg's formula holds in the scale of exponential tails**, `w x = x`: the identity has
-no sharp rises (`hasNoSharpRises_id`). In a market with the money-market numéraire and a pricing
-measure up to `T > 0`, let the asset at `T` be nonnegative almost surely and let the asset
-delivered at `T` have a positive price. Then every implied volatility of the calls at large
-strikes has `limsup I K · √K / log K = 1 / √(2 T p̃)`, where `p̃` is the supremum of the `p` with
-`𝔼_Q[exp (p · S_T)] < ∞`. -/
-theorem piterbargFormula_id {I : ℝ → ℝ} (hN : M.IsMoneyMarket r)
-    (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
-    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
-    M.PiterbargFormula Q id T I :=
-  piterbargFormula_of_hasNoSharpRises hN hQ (monotone_id.monotoneOn _) tendsto_div_log_atTop
-    hasNoSharpRises_id hT hnn hS hI
-
 /-- **Piterbarg's formula holds in the scale `w x = x ^ γ`**, `γ > 0`: a power scale has no sharp
 rises (`hasNoSharpRises_rpow`) and dominates the logarithm (`tendsto_rpow_div_log_atTop`). The
 hypotheses on the market are those of `Market.piterbargFormula_id`, the case `γ = 1`. -/
@@ -344,6 +331,19 @@ theorem piterbargFormula_rpow {γ : ℝ} (hγ : 0 < γ) {I : ℝ → ℝ} (hN : 
   piterbargFormula_of_hasNoSharpRises hN hQ
     ((Real.monotoneOn_rpow_Ici_of_exponent_nonneg hγ.le).mono Ioi_subset_Ici_self)
     (tendsto_rpow_div_log_atTop hγ) (hasNoSharpRises_rpow hγ) hT hnn hS hI
+
+/-- **Piterbarg's formula holds in the scale of exponential tails**, `w x = x`: the identity has
+no sharp rises (`hasNoSharpRises_id`). In a market with the money-market numéraire and a pricing
+measure up to `T > 0`, let the asset at `T` be nonnegative almost surely and let the asset
+delivered at `T` have a positive price. Then every implied volatility of the calls at large
+strikes has `limsup I K · √K / log K = 1 / √(2 T p̃)`, where `p̃` is the supremum of the `p` with
+`𝔼_Q[exp (p · S_T)] < ∞`. -/
+theorem piterbargFormula_id {I : ℝ → ℝ} (hN : M.IsMoneyMarket r)
+    (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
+    M.PiterbargFormula Q id T I := by
+  simpa only [Real.rpow_one, Function.id_def] using
+    piterbargFormula_rpow one_pos hN hQ hT hnn hS hI
 
 end Market
 

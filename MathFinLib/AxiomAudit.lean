@@ -12161,6 +12161,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_bsCallFormula_totalVol_zero
 
+/-- info: 'MathFinLib.blackForm_le_exp_neg_dpl_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.blackForm_le_exp_neg_dpl_sq
+
 /-- info: 'MathFinLib.mul_gaussianPDFReal_le_blackForm' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

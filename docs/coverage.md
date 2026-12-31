@@ -734,8 +734,13 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 - `BlackFormTail.lean` has the two large-strike bounds in log-moneyness
   (`blackForm_le_exp_neg_dpl_sq`, `mul_gaussianPDFReal_le_blackForm`).
 
-Not proved: an error term for (22), such as the one in his Corollary 2.7. Formula (22) says nothing when the call decays like a power of
-the strike; that regime is Lee's moment formula (`mf-lee-moment-formula`).
+The worked market in `MathFinLibExamples/Applications/BlackScholesMarket.lean` reads the limit the
+other way: a flat volatility of `20%` gives the rate at which its call prices decay
+(`riskNeutralMarket_wing_decay`).
+
+Not proved: an error term for (22), such as the one in his Corollary 2.7. Formula (22) says nothing
+when the call decays like a power of the strike; that regime is Lee's moment formula
+(`mf-lee-moment-formula`).
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
@@ -8512,9 +8517,8 @@ Three new entries carry `formalization_status: full`, closing issue #317's first
 two acceptance criteria. (1) **The `σ → 0⁺` limit** (`mf-bsV-sigma-zero-limit`,
 `MathFinLib/Models/BlackScholes/ImpliedVolExistence.lean`,
 `MathFinLib.tendsto_bsCallFormula_sigma_zero`): for `S, K, T > 0` the call price tends to
-`max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, by three cases on the forward offset
-`log(S/K) + rT` — positive (both `Φ` terms tend to 1), negative (both tend to
-0), zero (both tend to `1/2`, and the price vanishes with the forward). This is
+`max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, because it exceeds that value by at most `S·σ√T`
+(`bsCallFormula_sub_intrinsic_le`). This is
 the missing piece the module docstring of `ImpliedVolatility.lean` and the
 `mf-implied-vol-exists-above-reference` entry named as unproved; both now scope
 the sentence to themselves and point here. `BisectionIV.lean`'s

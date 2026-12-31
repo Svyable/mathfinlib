@@ -9,8 +9,6 @@ public import MathFinLib.Models.BlackScholes.PriceGreeks
 public import MathFinLib.Models.BlackScholes.PriceLimits
 public import MathFinLib.Pricing.DeltaHedging
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
-public import MathFinLib.Probability.Gaussian.NormalQuantile
-public import MathFinLib.Probability.Gaussian.NormalTail
 
 /-!
 # The Black–Scholes delta hedge of a call

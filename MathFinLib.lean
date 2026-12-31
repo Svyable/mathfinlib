@@ -542,6 +542,7 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovHorizon
 -- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
@@ -1903,6 +1904,8 @@ public import MathFinLib.Insurance.SurvivalRelations
 public import MathFinLib.Insurance.LifeExpectancy
 public import MathFinLib.Insurance.SurvivalForce
 public import MathFinLib.Insurance.PolicyReserve
+-- The Sundt–Jewell theorem: the laws of the (a, b, 0) class of claim counts
+public import MathFinLib.Probability.Laws.SundtJewell
 public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
 public import MathFinLib.Insurance.Deductible
@@ -1940,6 +1943,7 @@ public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
+public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
@@ -2117,3 +2121,9 @@ public import MathFinLib.Pricing.ProportionalCosts
 -- Bid-ask matrices and solvency cones; integrable claims need not split into integrable trades, part
 -- of MF-OP-075
 public import MathFinLib.Pricing.BidAskDecomposition
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousTCF
+public import MathFinLib.Pricing.DCF.Continuous.ContinuousGains
+public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
+public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
+public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
+public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP

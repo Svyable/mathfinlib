@@ -89,6 +89,7 @@ import MathFinLib.Probability.Dependence.MarshallOlkin
 import MathFinLib.Models.Rates.KeyRateDuration
 import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.BackwardComparison
@@ -201,6 +202,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanAMM
 import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
+import MathFinLib.Markets.Execution.ObizhaevaWang
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -330,6 +332,7 @@ import MathFinLib.Pricing.DCF.MarketPricing
 import MathFinLib.Pricing.DCF.ContinuationValue
 import MathFinLib.Pricing.DCF.DeflatedTransversality
 import MathFinLib.Pricing.DCF.AdjustmentFormulas
+import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP
 import MathFinLib.Pricing.ForwardMeasure
 import MathFinLib.Pricing.Market
 import MathFinLib.Pricing.MonteCarlo
@@ -1084,16 +1087,25 @@ attribute [blueprint "thm:girsanov-brownian-characterisation"
   `Btheta_isFilteredPreBrownian_predictable_of_bdd`. -/)]
   MathFinLib.isFilteredPreBrownian_of_novikov
 
+attribute [blueprint "thm:novikov-density-martingale"
+  (title := "The Novikov density process is a martingale")
+  (statement := /-- Let $B$ be pre-Brownian for $\mathbb{F}$ and $\theta$ predictable with
+  almost surely finite energy on $(0,T]$. If $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$,
+  the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
+  almost surely for each deterministic pair $s\le t\le T$. -/)]
+  MathFinLib.novikovDensity_condExp_ae_eq
+
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
   (statement := /-- Let $\theta$ be a market price of risk, predictable for a filtration relative
-  to which $B$ is a Brownian motion, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
-  $Q = Z_T\,\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\theta$. Then
+  to which $B$ is a Brownian motion. Assume Novikov's condition and an $L^2$ integrand
+  agreeing with $\theta$ almost everywhere under the finite predictable measure.
+  For $Q = Z_T\,\mu$ built from that Itô integral, the Doléans density gives
   $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
   $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
   equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
   The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at
-  $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
+  $a = \sigma$. The density identity is in `thm:novikov-density-martingale`. -/)]
   MathFinLib.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:ito-integral-martingale"
@@ -3161,6 +3173,19 @@ attribute [blueprint "thm:dcf-miles-ezzell"
   gives the forward implication. -/)]
   MathFinLib.DCF.milesEzzell_from_unlevered
 
+attribute [blueprint "thm:dcf-continuous-wacc"
+  (title := "Continuous-time WACC valuation under market-value financing")
+  (statement := /-- Let the unlevered firm value follow a geometric Brownian motion
+  under $P$ with constant relative drift $\mu$ and constant payout yield $d$. The
+  levered firm maintains a constant debt ratio $l$ and pays the unlevered cash flow
+  plus $\tau r l V_s^L$ per unit of time, with constant tax rate $\tau$ and risk-free
+  rate $r$. Assume a common liquidation payment at $T$, a common equivalent martingale
+  measure for both discounted gains processes, and the stated integrability and
+  conditional expectation version hypotheses. At each fixed $t \le T$, the levered
+  value almost surely equals the conditional expected unlevered cash flows and
+  liquidation payment under $P$ discounted to $t$ at $\mu+d-\tau r l$. -/)]
+  MathFinLib.DCF.ContinuousTCF.gbmValue_wacc_from_gains
+
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")
   (statement := /-- The linear functional of Arrow–Debreu state prices $q$ on a finite set of
@@ -4877,16 +4902,48 @@ attribute [blueprint "thm:survival-model"
   life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
   MathFinLib.survive_eq_exp_neg_integral_force
 
+attribute [blueprint "def:ab0-class"
+  (title := "The (a, b, 0) class of claim counts")
+  (statement := /-- A mass function $p$ on $\mathbb N$ is in the $(a,b,0)$ class if
+  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$. The definition is the relation alone; that $p$ is
+  nonnegative and sums to one is a separate hypothesis where it is needed. -/)]
+  MathFinLib.IsAB0
+
+attribute [blueprint "def:negative-binomial-mass"
+  (title := "The negative binomial mass function")
+  (statement := /-- For shape $r > 0$ and $0 < a < 1$, the mass at $n$ is
+  $\frac{r(r+1)\cdots(r+n-1)}{n!}(1-a)^r a^n$, with the empty product equal to one. -/)]
+  MathFinLib.negBinomialMass
+
+attribute [blueprint "thm:negative-binomial-poisson-gamma-pgf"
+  (title := "The Poisson–Gamma mixture has the negative binomial generating function")
+  (statement := /-- For shape $r > 0$ and scale $\beta > 0$, set $a = \beta/(1+\beta)$.
+  For real $z$ with $|az| < 1$, the series $\sum_{n=0}^\infty p_n z^n$ for the negative binomial
+  mass function equals the generating function obtained by mixing Poisson rates against the
+  Gamma law of shape $r$ and scale $\beta$. -/)]
+  MathFinLib.tsum_negBinomialMass_mul_pow_eq_mixture
+
+attribute [blueprint "thm:sundt-jewell"
+  (title := "The Sundt–Jewell theorem")
+  (statement := /-- Let $p \ge 0$ on $\mathbb N$ sum to one. Then $p_n = (a + b/n)\,p_{n-1}$ for
+  $n \ge 1$ exactly if one of the following holds: $a + b = 0$ and $p$ is the point mass at $0$;
+  $a = 0 < b$ and $p$ is the Poisson law of rate $b$; $0 < a < 1$, $a + b > 0$ and $p$ is the
+  negative binomial law of shape $(a+b)/a$, $p_n = \binom{r+n-1}{n}(1-a)^r a^n$; $a < 0$,
+  $b = -a(m+1)$ for some $m \ge 1$ and $p$ is the binomial law of $m$ trials with success
+  probability $-a/(1-a)$. -/)]
+  MathFinLib.isAB0_iff
+
 attribute [blueprint "thm:panjer-recursion"
   (title := "Panjer recursion")
   (statement := /-- Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,
   $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, be independent of i.i.d. claims $X_i$ with values in
   $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the
-  aggregate loss $S = \sum_{i \le N} X_i$ (the library's compound sum) is
+  aggregate loss $S = \sum_{i < N} X_i$ (the library's compound sum) is
   $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
   $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
-  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
-  (`MathFinLib.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
+  the case $f(0) > 0$ is not covered. The counts in the class are the four laws of the
+  Sundt–Jewell theorem (`MathFinLib.isAB0_iff`); the Poisson case is written out
+  (`MathFinLib.measureReal_compoundSum_poisson`). -/)]
   MathFinLib.measureReal_compoundSum_panjer
 
 attribute [blueprint "thm:panjer-mean"
@@ -7530,6 +7587,17 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
   MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
+
+attribute [blueprint "thm:obizhaeva-wang-grid"
+  (title := "Obizhaeva–Wang execution on an equally spaced grid")
+  (uses := ["def:propagator-impact-cost", "thm:propagator-no-arbitrage"])
+  (statement := /-- With positive resilience $\rho$, horizon $T>0$, and $N\ge1$, there is
+  a unique impact-cost minimizer among signed schedules of total volume $x$ on $N+1$
+  equally spaced dates. The companion `owSchedule_isMinOn` proves that the explicit
+  schedule attains the minimum: endpoint blocks $x/((N-1)(1-a)+2)$ and interior blocks
+  $(1-a)$ times that, with $a=e^{-\rho T/N}$. This is not an optimum over continuous
+  signed measures. -/)]
+  MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
 attribute [blueprint "thm:longstaff-schwartz-population"
   (title := "Population Longstaff-Schwartz convergence")

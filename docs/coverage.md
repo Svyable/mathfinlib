@@ -10803,3 +10803,13 @@ Not proved: the universal portfolios of stochastic portfolio theory, short-time 
 and relative arbitrage from market diversity.
 
 Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).
+
+### The price of a jump diffusion has a density (2026-12-31)
+
+`mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a
+jump-diffusion process with `σ ≠ 0`, a date `t > 0` and `S > 0`,
+`JumpDiffusionProcess.hasPDF_mul_exp` gives the price `S e^{X_t}` a probability density function, and
+`JumpDiffusionProcess.pdf_mul_exp` identifies it almost everywhere: `f(log(K/S))/K` on `(0, ∞)` and
+`0` elsewhere, with `f` the density of the log-return
+(`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). Corpus 1686 to 1687. Not proved: a density
+without a Gaussian part (`σ = 0`), where the law of the log-return has an atom.

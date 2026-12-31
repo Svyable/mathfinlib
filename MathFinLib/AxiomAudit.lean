@@ -1111,6 +1111,14 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.martingale_iff
 
+/-- info: 'MathFinLib.JumpDiffusionProcess.hasPDF_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.JumpDiffusionProcess.hasPDF_mul_exp
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.pdf_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.JumpDiffusionProcess.pdf_mul_exp
+
 -- Prices at every date (2026-10-08): given 𝓕_t a payoff at T is the payoff averaged
 -- over the increment with X_t frozen (the conditional freezing lemma, also behind the
 -- American put's Brownian transitions); the put and the call are their price

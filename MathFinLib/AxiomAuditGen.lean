@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2954 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -7949,6 +7949,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsrShortRateN_hasLaw_forwardMeasure
 
+/-- info: 'MathFinLib.hasCovariationAlong_iteratedIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasCovariationAlong_iteratedIntegral
+
 /-- info: 'MathFinLib.hasDerivAt_S_deriv_bsCallPrice_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_S_deriv_bsCallPrice_sigma
@@ -10592,6 +10596,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.sigmaMartingaleLaws_subset_separatingLaws' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.sigmaMartingaleLaws_subset_separatingLaws
+
+/-- info: 'MathFinLib.signatureLevel_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.signatureLevel_linear
+
+/-- info: 'MathFinLib.signatureLevel_pathConcat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.signatureLevel_pathConcat
 
 /-- info: 'MathFinLib.snellContactOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

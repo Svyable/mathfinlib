@@ -716,6 +716,28 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The signature of an absolutely continuous path (2027-01-01)
+
+One new `full` entry, `sc-path-signature` (`benchmarks/stochastic_calculus.json`), in
+`MathFinLib/Probability/Martingales/Semimartingale/PathSignature.lean`. The corpus goes from 1691 to
+1692 entries, and from 1654 to 1655 `full` ones.
+
+`iteratedIntegral` is the coordinate of the signature at a word, and `signatureLevel` collects the
+words of length `n` in the tensor algebra. For paths with absolutely continuous coordinates, Chen's
+identity holds over adjacent intervals (`signatureLevel_eq_sum_mul`) and for the concatenation of two
+paths (`signatureLevel_pathConcat`), and also word by word (`iteratedIntegral_pathConcat`). The
+signature of a linear path is the tensor exponential of its increment, level by level
+(`signatureLevel_linear`). The coordinates of the signature, as functions of the end of the interval,
+have covariation zero along grids whose steps tend to `0` (`hasCovariationAlong_iteratedIntegral`), so
+Föllmer's formula has no term of second order for them. A continuous function with an integrable
+derivative off a countable set is absolutely continuous
+(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`), which covers piecewise `C¹` paths.
+
+Not proved: the signature of a path of bounded variation that is not absolutely continuous, the
+Stratonovich signature of Brownian motion, the shuffle product and the uniqueness of the signature.
+
+Worked example: [LeadLagGain](../MathFinLibExamples/Applications/LeadLagGain.lean).
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

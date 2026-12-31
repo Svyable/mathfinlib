@@ -263,6 +263,7 @@ label = "def:path-signature"
 title = "Signature of a path of bounded variation"
 statement = "The signature of a path of bounded variation: its iterated integrals, one in each tensor power, with Chen's identity for the concatenation of paths and the tensor exponential of the increment for a linear path."
 ground = "Mathlib: tensor powers, Riemann–Stieltjes integration against functions of bounded variation"
+core = ["sc-path-signature"]
 area = "probability/brownian"
 
 [[node]]

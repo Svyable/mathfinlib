@@ -58,6 +58,8 @@ of them and each pair. So the term of second order in Föllmer's formula
 * `iteratedIntegral_pathConcat`, `signatureLevel_pathConcat`: Chen's identity for the concatenation.
 * `signatureLevel_linear`: the signature of a linear path is the tensor exponential of its
   increment.
+* `absolutelyContinuousOnInterval_pathConcat`: a concatenation of absolutely continuous paths is
+  absolutely continuous.
 * `hasCovariationAlong_zero`: a continuous path of bounded variation has covariation zero.
 * `hasCovariationAlong_iteratedIntegral`: the coordinates of the signature have covariation zero.
 
@@ -85,16 +87,16 @@ namespace MathFinLib
 
 variable {ι : Type*} {x y : ℝ → ι → ℝ} {a b c t : ℝ} {w : List ι}
 
-private lemma absolutelyContinuousOnInterval_const (r a b : ℝ) :
-    AbsolutelyContinuousOnInterval (fun _ ↦ r) a b :=
-  (LipschitzWith.const r).lipschitzOnWith.absolutelyContinuousOnInterval
+/-! ### Absolutely continuous paths -/
 
-private lemma absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
+/-- A function that is absolutely continuous between `a` and `b` and between `b` and `c` is so
+between `a` and `c`. -/
+theorem absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
     (hab : AbsolutelyContinuousOnInterval f a b) (hbc : AbsolutelyContinuousOnInterval f b c) :
     AbsolutelyContinuousOnInterval f a c := by
   have h1 := hab.intervalIntegrable_deriv
   have h2 := hbc.intervalIntegrable_deriv
-  refine ((absolutelyContinuousOnInterval_const (f a) a c).add
+  refine ((LipschitzWith.const (f a)).lipschitzOnWith.absolutelyContinuousOnInterval.add
     ((h1.trans h2).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)).congr
     fun t ht ↦ ?_
   rw [Pi.add_apply]
@@ -104,6 +106,23 @@ private lemma absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
   · rw [← integral_add_adjacent_intervals h1 (h2.mono_set (uIcc_subset_uIcc_left h)),
       hab.integral_deriv_eq_sub, (hbc.mono (uIcc_subset_uIcc_left h)).integral_deriv_eq_sub]
     ring
+
+/-- A continuous function with a derivative off a countable set is absolutely continuous if the
+derivative is integrable. Piecewise `C¹` functions satisfy the hypotheses. -/
+theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
+    (hs : s.Countable) (hf : ContinuousOn f [[a, b]])
+    (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)
+    (hi : IntervalIntegrable f' volume a b) : AbsolutelyContinuousOnInterval f a b := by
+  have h := (LipschitzWith.const (f a)).lipschitzOnWith.absolutelyContinuousOnInterval.add
+    (hi.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
+  refine h.congr fun t ht ↦ ?_
+  have hsub := uIcc_subset_uIcc_left ht
+  rw [Pi.add_apply]
+  rw [integral_eq_of_hasDerivAt_off_countable f f' hs (hf.mono hsub)
+    (fun r hr ↦ hd r ⟨Ioo_subset_Ioo ?_ ?_ hr.1, hr.2⟩) (hi.mono_set hsub)]
+  · ring
+  · exact le_min (min_le_left _ _) ht.1
+  · exact max_le (le_max_left _ _) ht.2
 
 /-! ### Iterated integrals along words -/
 
@@ -127,7 +146,7 @@ theorem absolutelyContinuousOnInterval_iteratedIntegral
     (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) a b) (w : List ι) :
     AbsolutelyContinuousOnInterval (iteratedIntegral x a w) a b := by
   induction w using List.reverseRecOn with
-  | nil => exact absolutelyContinuousOnInterval_const 1 a b
+  | nil => exact (LipschitzWith.const 1).lipschitzOnWith.absolutelyContinuousOnInterval
   | append_singleton w i ih =>
     simp only [funext (iteratedIntegral_concat x a w i)]
     exact ((hx i).intervalIntegrable_deriv.continuousOn_mul
@@ -300,8 +319,8 @@ private lemma absolutelyContinuousOnInterval_pathConcat_left (hab : a ≤ b)
 private lemma absolutelyContinuousOnInterval_pathConcat_right (hbc : b ≤ c)
     (hy : ∀ i, AbsolutelyContinuousOnInterval (y · i) b c) (i : ι) :
     AbsolutelyContinuousOnInterval (pathConcat x y b · i) b c := by
-  refine ((absolutelyContinuousOnInterval_const (x b i - y b i) b c).add (hy i)).congr
-    fun s hs ↦ ?_
+  refine ((LipschitzWith.const (x b i - y b i)).lipschitzOnWith
+    |>.absolutelyContinuousOnInterval.add (hy i)).congr fun s hs ↦ ?_
   rw [uIcc_of_le hbc] at hs
   rcases hs.1.eq_or_lt with rfl | h
   · simp [pathConcat]
@@ -395,25 +414,6 @@ theorem signatureLevel_linear [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
     RingHom.id_apply, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
   ring
-
-/-! ### Piecewise `C¹` paths -/
-
-/-- A continuous function with a derivative off a countable set is absolutely continuous if the
-derivative is integrable. Piecewise `C¹` functions satisfy the hypotheses. -/
-theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
-    (hs : s.Countable) (hf : ContinuousOn f [[a, b]])
-    (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)
-    (hi : IntervalIntegrable f' volume a b) : AbsolutelyContinuousOnInterval f a b := by
-  have h := (absolutelyContinuousOnInterval_const (f a) a b).add
-    (hi.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
-  refine h.congr fun t ht ↦ ?_
-  have hsub := uIcc_subset_uIcc_left ht
-  rw [Pi.add_apply]
-  rw [integral_eq_of_hasDerivAt_off_countable f f' hs (hf.mono hsub)
-    (fun r hr ↦ hd r ⟨Ioo_subset_Ioo ?_ ?_ hr.1, hr.2⟩) (hi.mono_set hsub)]
-  · ring
-  · exact le_min (min_le_left _ _) ht.1
-  · exact max_le (le_max_left _ _) ht.2
 
 /-! ### Covariation -/
 

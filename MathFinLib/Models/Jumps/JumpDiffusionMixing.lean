@@ -198,10 +198,10 @@ private lemma integrable_frozen_payoff {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f 
     (hint : Integrable (fun ω ↦ rexp (-r * T)
       * f (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * Z ω + Y ω))) Q) :
     Integrable (fun p : ℝ × ℝ ↦ rexp (-r * T) * f (bsTerminal (S_0 * rexp p.1) r σ T p.2))
-      ((Q.map Y).prod (Q.map Z)) := by
+      ((Q.map Y).prod (gaussianReal 0 1)) := by
   have := hZ.isProbabilityMeasure
   simp_rw [mul_exp_add_eq_bsTerminal] at hint
-  exact (integrable_comp_prodMk_iff_of_indepFun hYZ ⟨hY, rfl⟩ ⟨hZ.aemeasurable, rfl⟩
+  exact (integrable_comp_prodMk_iff_of_indepFun hYZ ⟨hY, rfl⟩ hZ
     (measurable_const.mul (hf.comp (measurable_frozenTerminal S_0 r σ T))).aestronglyMeasurable).mp
     hint
 
@@ -230,12 +230,13 @@ theorem jumpDiffusion_eq_integral_of_bs {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f
   have hgy : Measurable fun y ↦ g (S_0 * rexp y) := hg.comp (by fun_prop)
   simp_rw [mul_exp_add_eq_bsTerminal]
   calc ∫ ω, rexp (-r * T) * f (bsTerminal (S_0 * rexp (Y ω)) r σ T (Z ω)) ∂Q
-      = ∫ y, ∫ z, rexp (-r * T) * f (bsTerminal (S_0 * rexp y) r σ T z) ∂(Q.map Z) ∂(Q.map Y) :=
-        integral_comp_prodMk_of_indepFun hYZ ⟨hY, rfl⟩ ⟨hZ.aemeasurable, rfl⟩ hprod
+      = ∫ y, ∫ z, rexp (-r * T) * f (bsTerminal (S_0 * rexp y) r σ T z)
+          ∂(gaussianReal 0 1) ∂(Q.map Y) :=
+        integral_comp_prodMk_of_indepFun hYZ ⟨hY, rfl⟩ hZ hprod
     _ = ∫ y, g (S_0 * rexp y) ∂(Q.map Y) := integral_congr_ae <| ae_of_all _ fun y ↦
-        (integral_map hZ.aemeasurable (measurable_const.mul (hf.comp
+        (hZ.integral_comp (measurable_const.mul (hf.comp
           ((measurable_frozenTerminal S_0 r σ T).comp measurable_prodMk_left))
-          ).aestronglyMeasurable).trans (hprice _ (mul_pos hS_0 (Real.exp_pos y)))
+          ).aestronglyMeasurable).symm.trans (hprice _ (mul_pos hS_0 (Real.exp_pos y)))
     _ = ∫ ω, g (S_0 * rexp (Y ω)) ∂Q := integral_map hY hgy.aestronglyMeasurable
 
 /-- The price `g(S₀e^Y)` of a payoff priced by Black–Scholes is integrable when the payoff of the
@@ -258,7 +259,7 @@ theorem jumpDiffusion_integrable_of_bs {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f 
   have hgy : Measurable fun y ↦ g (S_0 * rexp y) := hg.comp (by fun_prop)
   have h1 : Integrable (fun y ↦ g (S_0 * rexp y)) (Q.map Y) :=
     hprod.integral_prod_left.congr <| ae_of_all _ fun y ↦
-      (integral_map hZ.aemeasurable (hFy y).aestronglyMeasurable).trans
+      (hZ.integral_comp (hFy y).aestronglyMeasurable).symm.trans
         (hprice _ (mul_pos hS_0 (Real.exp_pos y)))
   exact (integrable_map_measure hgy.aestronglyMeasurable hY).mp h1
 

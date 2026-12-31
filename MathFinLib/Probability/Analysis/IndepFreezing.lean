@@ -188,10 +188,11 @@ theorem map_restrict_prodMk_of_indep (hm : m ≤ mΩ) (hX : Measurable[m] X) (hY
   exact (Indep_iff _ _ _).1 hi _ _ ⟨B, hB, rfl⟩ ((hX hA).inter hs)
 
 /-- **The conditional freezing lemma** (Shreve's independence lemma). If `X` is measurable for a
-σ-algebra `m` and `Y` is independent of `m`, then `𝔼[g(X, Y) | m] = G(X)` almost surely, with `G(x)
-= ∫ g(x, y) dμ(y)` for `μ` the law of `Y`, for `g` strongly measurable and `g(X, Y)` integrable:
-given `m`, `X` is known and `Y` keeps its law. On each event of `m` the joint law of `(X, Y)` is a
-product (`map_restrict_prodMk_of_indep`), so both sides have the same integral over it. -/
+σ-algebra `m` and `Y` is independent of `m`, then `𝔼[g(X, Y) | m] = G(X)` almost surely, with
+`G(x) = ∫ g(x, y) dμ(y)` for `μ` the law of `Y`, for `g` strongly measurable and `g(X, Y)`
+integrable: given `m`, `X` is known and `Y` keeps its law. On each event of `m` the joint law of
+`(X, Y)` is a product (`map_restrict_prodMk_of_indep`), so both sides have the same
+integral over it. -/
 theorem condExp_comp_prodMk_of_indep [NormedSpace ℝ E] [CompleteSpace E] (hm : m ≤ mΩ)
     (hX : Measurable[m] X) {μ : Measure β} (hY : HasLaw Y μ P)
     (hi : Indep (MeasurableSpace.comap Y mβ) m P) {g : α × β → E} (hg : StronglyMeasurable g)

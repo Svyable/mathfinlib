@@ -16,7 +16,8 @@ cover only. What is the second one worth?
 
 The reinsurer assumes no formula for the number of events. The events in disjoint periods are
 independent, the law of the number of events in a period depends only on its length, and two events
-do not arrive at once. Then the number of events is a Poisson process
+do not arrive at once, in the sense that the probability of two or more events in a period of length
+`h` is `o(h)`. Then the number of events is a Poisson process
 (`exists_isPoissonProcess_of_indepIncrements`), with one unknown number, its rate, and the first
 cover fixes it. If `S` is the probability of no event until `t`, the probability of at most one
 event is `S (1 - log S)`.
@@ -26,8 +27,9 @@ with probability `1 - 0.9 (1 - log 0.9)`, which is about `0.5%`. If the events c
 Poisson times, the first two properties would hold and the second cover would pay with probability
 `10%` too: the third property is needed.
 
-**Inputs.** The three properties, under the probability used for pricing, and the probability `S`
-from the price of the first cover.
+**Inputs.** A counting process, which starts at `0` and has nondecreasing right-continuous paths,
+with the three properties under the probability used for pricing, and the probability `S` from the
+price of the first cover.
 
 **Limits.** Both covers pay at the same date and the discount factor is known, so that prices and
 probabilities determine each other. The events have no sizes.

@@ -321,8 +321,8 @@ theorem IsPoissonProcess.isLittleO_two_le {r : ℝ≥0} (hN : IsPoissonProcess N
   exact (IsBigO.of_bound 1 <| .of_forall fun h ↦ by
     simpa [abs_of_nonneg measureReal_nonneg] using hbound h).trans_isLittleO hsq
 
-/-- **Poisson processes are the counting processes with stationary independent increments whose
-events arrive one at a time.** For `N` which starts at `0` with nondecreasing right-continuous
+/-- **Poisson processes are the counting processes with stationary independent increments and
+`P(N_h ≥ 2) = o(h)`.** For `N` which starts at `0` with nondecreasing right-continuous
 paths, `N` is a Poisson process of some rate if and only if its increments are independent and
 stationary and `P(N_h ≥ 2) = o(h)` as `h ↓ 0`. -/
 theorem exists_isPoissonProcess_iff_indepIncrements (hm : ∀ t, Measurable (N t))

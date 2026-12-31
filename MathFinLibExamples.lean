@@ -341,8 +341,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
-* `Applications.SecondEventCover`: for catastrophes with stationary independent increments, no two
-  at once, the probability of no event determines the probability of at most one.
+* `Applications.SecondEventCover`: for catastrophes with stationary independent increments and
+  `P(N_h ≥ 2) = o(h)`, the probability of no event determines the probability of at most one.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,

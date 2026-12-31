@@ -46,12 +46,14 @@ language writes it for each fixed date, but not for a date the holder chooses:
 
 ## Main definitions
 
-* `spotStruckPut`: the put struck at the spot of a fixed date.
+* `spotStruckPut`: the put struck at the spot of a fixed date, with payoff `spotStruckPutPayoff`.
 * `strikeResetPut`: the put whose strike is reset at a fixed date.
 * `BlackScholes.shoutFloorExercise`: the exercise right of the shout floor.
 
 ## Main results
 
+* `pathPV_strikeResetPut`: the reset put is a put struck at the larger of `K` and the spot at `t`.
+* `strikeResetPut_maturity_equiv`: a reset at maturity leaves the put struck at `K`.
 * `BlackScholes.priceAt_spotStruckPut`: the put struck at `S_t` is worth `S_t P(T − t)` at `t`,
   under every pricing measure.
 * `BlackScholes.integrable_exerciseValue_shoutFloor`: for `r ≤ q`, what a stopping rule pays has a

@@ -9902,6 +9902,33 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.mul_measure_holdingGain_le
 
+/-! ### The signature of an absolutely continuous path (2027-01-01) -/
+
+/-- info: 'MathFinLib.iteratedIntegral_pathConcat' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.iteratedIntegral_pathConcat
+
+/-- info: 'MathFinLib.signatureLevel_pathConcat' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.signatureLevel_pathConcat
+
+/-- info: 'MathFinLib.signatureLevel_linear' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.signatureLevel_linear
+
+/-- info: 'MathFinLib.absolutelyContinuousOnInterval_of_hasDerivAt_off_countable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.absolutelyContinuousOnInterval_of_hasDerivAt_off_countable
+
+/-- info: 'MathFinLib.hasCovariationAlong_iteratedIntegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasCovariationAlong_iteratedIntegral
+
 /-! ### Itô's formula for processes with jumps (2026-12-23) -/
 
 /-- info: 'MathFinLib.HasCovariationAlong' depends on axioms:

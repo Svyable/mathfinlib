@@ -16005,6 +16005,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "sc-path-signature": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "fd9313f67a0638653033a0371857770a2be199b9bf60064042ff7c28984d8b5c",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "81987ffa7d519058886e75fad359765fbd083bc3a8f21b9faf2db330c7b1ff8f",
+      "date": "2026-12-31",
+      "dependencies": "2721b78b4d13f47a1e1cef1d0715ab09ba0020ad60329d446a0e3e060e5d5102",
+      "elapsed_s": 3.9726598280001326,
+      "id": "sc-path-signature",
+      "input_hash": "556268b27f39e59d886b4440fb854a85383f124d13672878d7d3a9e5de5a8e29",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "27ce4f91536a9f633b3620af01a2945a2a21b94b99d80a5fbb884bda8894507e",
+      "schema": 2,
+      "snippet": "c1e12e71eb93b2ec58e5ef47f775191e4f1f5ff95204243bcf1be762c2746f51",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "1f66ceb191ba07122b6dbd755ec5a8e6a0d09100",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "sc-predictable-section": {
       "audit": {
         "anonymous": 0,

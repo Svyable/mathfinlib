@@ -599,6 +599,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.StochasticFubini
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import MathFinLib.Probability.Analysis.PartialDerivatives
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
+public import MathFinLib.Probability.Martingales.Semimartingale.PathSignature
 public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete

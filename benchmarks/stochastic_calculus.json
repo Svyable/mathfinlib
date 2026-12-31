@@ -3345,6 +3345,39 @@
       }
     },
     {
+      "id": "sc-path-signature",
+      "name": "Signature of an Absolutely Continuous Path: Chen's Identity",
+      "description": "The level n of the signature of a path x in ℝ^ι, ι finite, over [a, b] is the sum over the words i₁…iₙ of the iterated integral ∫_a^b x'_{iₙ}(sₙ) ∫_a^{sₙ} … ∫_a^{s₂} x'_{i₁}(s₁) ds₁ … dsₙ times e_{i₁} ⊗ … ⊗ e_{iₙ}, in the tensor algebra of ℝ^ι. (i) Chen's identity: let a ≤ b ≤ c, let the coordinates of x be absolutely continuous on [a, b] and those of y on [b, c]. Then the level n of the concatenation of x and y at b, over [a, c], is the sum over p + q = n of the level p of x over [a, b] times the level q of y over [b, c]. (ii) If x is linear on the interval between a and b, its level n is (x(b) − x(a))ⁿ / n!, so its signature is the tensor exponential of its increment. (iii) Let the coordinates of x be absolutely continuous on [0, T]. The iterated integrals of x over [0, s], for all words, as functions of s, have covariation zero on [0, T], each of them and each pair, along all grids from 0 whose steps tend to 0 on bounded intervals and whose last dates tend to infinity.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PathSignature\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal Interval\n\nvariable {ι : Type*} {x y : ℝ → ι → ℝ} {a b c : ℝ}\n\ntheorem path_signature_chen [Fintype ι] [DecidableEq ι] (hab : a ≤ b) (hbc : b ≤ c)\n    (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) a b)\n    (hy : ∀ i, AbsolutelyContinuousOnInterval (y · i) b c) (n : ℕ) :\n    signatureLevel (pathConcat x y b) a c n = ∑ p ∈ Finset.antidiagonal n,\n      signatureLevel x a b p.1 * signatureLevel y b c p.2 :=\n  signatureLevel_pathConcat hab hbc hx hy n\n\ntheorem path_signature_linear [Fintype ι] [DecidableEq ι] (v : ι → ℝ)\n    (h : ∀ s ∈ [[a, b]], x s = x a + (s - a) • v) (n : ℕ) :\n    signatureLevel x a b n = (n.factorial : ℝ)⁻¹ • TensorAlgebra.ι ℝ (x b - x a) ^ n :=\n  signatureLevel_linear v h n\n\ntheorem path_signature_covariation {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n)\n    {T : ℝ≥0} (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) :\n    HasCovariationAlong g n T (fun s (w : List ι) ↦ iteratedIntegral x 0 w s) 0 :=\n  hasCovariationAlong_iteratedIntegral hg hx id\n"
+      },
+      "metadata": {
+        "reference": "Chen (1957); Chevyrev & Kormilitzin (2025), Theorem 1.22 and Example 1.20",
+        "citations": [
+          {
+            "key": "ChevyrevKormilitzin2025",
+            "locator": "Definitions 1.4 and 1.21, Theorem 1.22 and Example 1.20, in the numbering of arXiv:1603.03788v2"
+          },
+          {
+            "key": "Chen1957",
+            "locator": "cited for the origin of the identity; the paper was not read"
+          },
+          {
+            "key": "Follmer1981",
+            "locator": "the covariation of a path along grids; cited for the definition, not for (iii)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Paths have finitely many real coordinates in (i) and (ii), any number in (iii), and are absolutely continuous, with dxᵢ(s) = xᵢ'(s) ds. A continuous function with an integrable derivative off a countable set is of this kind (absolutelyContinuousOnInterval_of_hasDerivAt_off_countable); piecewise C¹ paths are the standard case. Continuous paths of bounded variation that are not absolutely continuous are not covered, nor is the Stratonovich signature of Brownian motion. The signature is the sequence of its levels, each in the tensor algebra and homogeneous of its degree (signatureLevel_mem); no completed tensor algebra is defined, so the tensor exponential is stated level by level. The definition iterates one-dimensional integrals, and its equality with the integral over the simplex is not stated. Lives in MathFinLib/Probability/Martingales/Semimartingale/PathSignature.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-ito-formula-jumps",
       "name": "Itô's Formula for Finitely Many Processes with Jumps",
       "description": "Let P be a finite measure and 𝓕 any filtration. Let X₁, …, X_d be adapted càdlàg processes with integrals H ↦ ∫ H dXᵢ of the locally bounded predictable processes. Let all paths and their left limits stay in an open set D of ℝ^d, and let f(s, y) be once continuously differentiable in s and twice in y for s in [0, T] and y in D. (i) If the covariations [Xᵢ, Xⱼ] have integrals, then almost surely, for all t ≤ T at once, f(t, X_t) = f(0, X_0) + ∫₀ᵗ ∂ₛf(s, X_s) ds + ∑ᵢ ∫ ∂ᵢf(s, X_{s−}) dXᵢ + ½ ∑ᵢⱼ ∫ ∂ᵢⱼf(s, X_{s−}) d[Xᵢ, Xⱼ] + ∑_{0<s≤t} R_s, where R_s is the remainder of Taylor's formula of second order from X_{s−} to X_s. (ii) If the continuous parts [Xᵢ, Xⱼ]ᶜ have integrals, the same holds with them in place of [Xᵢ, Xⱼ] and with the remainder of first order. The sums over the jumps converge absolutely. (iii) The integrands are predictable and locally bounded.",

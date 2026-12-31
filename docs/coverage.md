@@ -1143,6 +1143,32 @@ price of the put struck at `S_θ` for a random `θ`; and the strike reset right 
 chooses, which needs a payoff that reads the asset at a stopping time or one that contains the
 normal distribution function.
 
+### The signature of an absolutely continuous path (2027-01-01)
+
+One new `full` entry, `sc-path-signature` (`benchmarks/stochastic_calculus.json`), in
+`MathFinLib/Probability/Martingales/Semimartingale/PathSignature.lean`. The corpus goes from 1691 to
+1692 entries, and from 1654 to 1655 `full` ones.
+
+`iteratedIntegral` is the coordinate of the signature at a word, and `signatureLevel` collects the
+words of length `n` in the tensor algebra. For paths with finitely many absolutely continuous
+coordinates, Chen's identity holds over adjacent intervals (`signatureLevel_eq_sum_mul`) and for the
+concatenation of two paths over `[a, b]` and `[b, c]`, `a ≤ b ≤ c` (`signatureLevel_pathConcat`),
+and also word by word (`iteratedIntegral_pathConcat`). The signature of a linear path is the tensor
+exponential of its increment, level by level (`signatureLevel_linear`). The coordinates of the
+signature, as functions of the end of the interval, have covariation zero along grids whose steps
+tend to `0` (`hasCovariationAlong_iteratedIntegral`). The covariation is what enters the term of
+second order in Föllmer's formula. A continuous function with an integrable derivative off a
+countable set is absolutely continuous
+(`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`). Piecewise `C¹` paths are the
+standard case.
+
+Not proved: the equality of `iteratedIntegral`, which iterates one-dimensional integrals, with the
+integral over the simplex; the signature of a path of bounded variation that is not absolutely
+continuous; the Stratonovich signature of Brownian motion; the shuffle product; and the uniqueness
+of the signature.
+
+Worked example: [LeadLagGain](../MathFinLibExamples/Applications/LeadLagGain.lean).
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

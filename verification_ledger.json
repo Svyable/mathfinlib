@@ -1074,34 +1074,6 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
-    "mc-finite-chain-ergodicity": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "markov_chains.json",
-      "build_hash": "e94833ea109a02111c6a9ac0934d3407a03f8fb39f8a2afaa4f552ba5eb7a690",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "1aaf2a8917bc232d936c5078d20149c02710f7cf3131ef681315fe4a2a22cd1e",
-      "date": "2026-12-29",
-      "dependencies": "94d0cd26a354344c9582f18d6843059de040f522090b8e98ba905dd2bf5e2816",
-      "elapsed_s": 2.5705902050000304,
-      "id": "mc-finite-chain-ergodicity",
-      "input_hash": "c6c5d8c676c5698db018f4cf3f780c447ff329324530d692546067f1979c0505",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "092bc62badb447fcaf402c5d0dedaaf192bdea99a22251a9dbe16acd76d674c3",
-      "schema": 2,
-      "snippet": "ff106777118db7d858a2284d721686634a52274206789a178456e2512b6e9e93",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
     "mc-prop-1.2.3": {
       "audit": {
         "anonymous": 0,
@@ -1265,34 +1237,6 @@
       "receipt_hash": "0b02cbc00f7e1b0a4629344f9a935a4e0251e339c4890af2842898bc22352ac2",
       "schema": 2,
       "snippet": "c608a7d78feb70900513159068fd067d6876e5ae35b681cc6ac7e229ea754652",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
-    },
-    "mc-thm-1.4.32": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "markov_chains.json",
-      "build_hash": "3c749ded939663f849d331f5386695999700c86b224402c4b9208f6cd2d58335",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "e76e6fb51ef0e8182f0b5b64d2e8ba1feaca882dad2af5a48c96986f1cbab6e5",
-      "date": "2026-12-29",
-      "dependencies": "a723aa47b44eed96db0d8c40225b9f83a18ca1e42ebd7544c7acedcdb402a0fb",
-      "elapsed_s": 2.669799250999972,
-      "id": "mc-thm-1.4.32",
-      "input_hash": "dfa9149d8e8594f362add07ec50da92ffce3df245d6e499fe55adff1467fcc95",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "7492bb3be26108da372104f81d4f306656b5037ae653a7a8a0fc2b292362bf01",
-      "schema": 2,
-      "snippet": "70d00108712ded03ccebba8189d54039e8d9da905c796e4ffd3b0f788544ac3a",
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
@@ -23522,34 +23466,6 @@
       "elapsed_s": 2.0,
       "input_hash": "32fa9582d7a2ddb5106dcd38f7a3fcc9a3a5e9af6de7c30e8a5934f69eb95394",
       "verified_at_commit": "97efd05"
-    },
-    "sc-finite-variation-local-martingale": {
-      "audit": {
-        "anonymous": 0,
-        "axioms": [
-          "propext",
-          "Classical.choice",
-          "Quot.sound"
-        ],
-        "declarations_checked": 1
-      },
-      "benchmark_file": "stochastic_calculus.json",
-      "build_hash": "527a50e55bbbaf8ac72dd5b7eed6f9bcd28cb0c31e89e732e8ff87278911c394",
-      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "c212206ebc2537c739d3d8908f864fe52e58bb3253f4cb458c7777200fe493f8",
-      "date": "2026-12-29",
-      "dependencies": "8e79128e5abb6c15c0285803091a6d7f4abba654543a617c5e5542b19d25aef9",
-      "elapsed_s": 2.2690797309999198,
-      "id": "sc-finite-variation-local-martingale",
-      "input_hash": "4578ecedb85eb446ebb2a2485f8bffd8f211b6e8e9323ec929aec50e33fe55af",
-      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "a45be2df5bf682ad9dd6eb1a09ff18ad6cc36e9247d097e0a23730fbf4c01a6e",
-      "schema": 2,
-      "snippet": "271c2eda5912e6c58a58cfa9bfe6e04f1e261ad6a220a879101c1a8c13aa0999",
-      "status": "passed",
-      "toolchain": "4.36.0",
-      "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
-      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "sc-levy-bilinear-pairing": {
       "audit": {

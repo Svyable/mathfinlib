@@ -37,7 +37,6 @@ filter (`MathFinLib.StateSpaceModel`), with `H` the past observations. No law is
 
 * `posSemidef_gaussianUpdateCov`: `P - K S Kᵀ` is positive semidefinite.
 * `posDef_innovationCov`: `S` is positive definite.
-* `integral_exp_inner_multivariateGaussian`: the characteristic function of a normal law.
 * `ProbabilityTheory.HasLaw.toLp_unique`: a real normal variable as a vector with one entry.
 * `map_prod_multivariateGaussian`: the law of `c + Φ X + W`, for an independent `W ~ N(0, Q)`.
 * `map_prod_multivariateGaussian_eq_compProd`: Bayes' rule, as the disintegration of the law of
@@ -165,7 +164,7 @@ end Matrix
 
 /-! ### The two laws -/
 
-/-- The characteristic function of a multivariate normal law, with inner products only. -/
+/-- Mathlib's `charFun_multivariateGaussian`, with inner products only. -/
 theorem integral_exp_inner_multivariateGaussian (m : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
     (hS : S.PosSemidef) (t : EuclideanSpace ℝ ι) :
     ∫ x, Complex.exp (⟪x, t⟫ * Complex.I) ∂multivariateGaussian m S

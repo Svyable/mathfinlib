@@ -314,22 +314,22 @@ theorem isBLPosteriorMean_gaussianGain (hS : Sg.PosDef) (hO : Om.PosDef)
 
 /-- **The gain form of the posterior covariance.** For positive definite prior covariance `Sg` and
 view covariance `Om`, the covariance `Sg - K (P Sg Pᵀ + Om) Kᵀ` left after the views is the inverse
-of the posterior precision `Sg⁻¹ + Pᵀ Om⁻¹ P`. -/
+of the posterior precision `Sg⁻¹ + Pᵀ Om⁻¹ P`. This is the Woodbury identity,
+`Matrix.add_mul_mul_inv_eq_sub`. -/
 theorem gaussianUpdateCov_eq_inv (hS : Sg.PosDef) (hO : Om.PosDef)
     (P : Matrix (Fin m) (Fin n) ℝ) :
     gaussianUpdateCov P Sg Om = (blPosteriorPrecision Sg⁻¹ P Om⁻¹)⁻¹ := by
-  have hSt : Sgᵀ = Sg := by simpa using hS.isHermitian.eq
   have hI := posDef_innovationCov hS.posSemidef hO P
+  have hOO : Om⁻¹⁻¹ = Om := nonsing_inv_nonsing_inv _ hO.det_pos.ne'.isUnit
+  have hSS : Sg⁻¹⁻¹ = Sg := nonsing_inv_nonsing_inv _ hS.det_pos.ne'.isUnit
+  have hSt : Sgᵀ = Sg := by simpa using hS.isHermitian.eq
   have hIt : (P * Sg * Pᵀ + Om)ᵀ = P * Sg * Pᵀ + Om := by simpa using hI.isHermitian.eq
-  have h : (P * Sg * Pᵀ + Om) * (gaussianGain P Sg Om)ᵀ = P * Sg := by
-    rw [gaussianGain, transpose_mul, transpose_nonsing_inv, hIt,
-      mul_nonsing_inv_cancel_left _ _ hI.det_pos.ne'.isUnit, transpose_mul, transpose_transpose,
-      hSt]
-  refine (inv_eq_right_inv ?_).symm
-  rw [gaussianUpdateCov, Matrix.mul_assoc (gaussianGain P Sg Om), h, Matrix.mul_sub,
-    ← Matrix.mul_assoc, blPosteriorPrecision_mul_gaussianGain hS hO, blPosteriorPrecision,
-    Matrix.add_mul, nonsing_inv_mul _ hS.det_pos.ne'.isUnit, Matrix.mul_assoc _ P,
-    add_sub_cancel_right]
+  rw [blPosteriorPrecision, add_mul_mul_inv_eq_sub _ _ _ _ hS.inv.isUnit hO.inv.isUnit
+    (by rw [hOO, hSS, add_comm]; exact hI.isUnit), hOO, hSS, add_comm Om, gaussianUpdateCov,
+    gaussianGain, transpose_mul, transpose_nonsing_inv, hIt, transpose_mul, transpose_transpose,
+    hSt, Matrix.mul_assoc (Sg * Pᵀ * (P * Sg * Pᵀ + Om)⁻¹),
+    mul_nonsing_inv_cancel_left _ _ hI.det_pos.ne'.isUnit]
+  simp only [Matrix.mul_assoc]
 
 end Gain
 

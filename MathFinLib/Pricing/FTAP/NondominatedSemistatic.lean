@@ -120,7 +120,7 @@ theorem directedOn_carriedBy (s : Set Ω) :
   refine directedOn_of_convex (convex_iff_add_mem.2 ?_)
   rintro _ ⟨P, hP, rfl⟩ _ ⟨R, hR, rfl⟩ a b _ _ hab
   have hprob : IsProbabilityMeasure (a • (P : Measure Ω) + b • (R : Measure Ω)) := ⟨by
-    simpa only [Measure.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one] using hab⟩
+    simpa only [_root_.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one] using hab⟩
   exact ⟨⟨_, hprob⟩, ae_add_measure_iff.2
     ⟨Measure.ae_smul_measure hP a, Measure.ae_smul_measure hR b⟩, rfl⟩
 

@@ -87,13 +87,13 @@ theorem exists_universallyMeasurable_holding_of_isUpperSemianalytic
       measurableSet_lt hcash measurable_const
     have heq : {a | good a n} = (⋃ q : ℚ, {a | c a + ε < (q : ℝ)} ∩ bad q)ᶜ := by
       ext a
-      simp only [mem_setOf_eq, mem_compl_iff, mem_iUnion, mem_inter_iff]
+      simp only [mem_ofPred_eq, mem_compl_iff, mem_iUnion, mem_inter_iff]
       constructor
       · rintro ha ⟨q, hq, P, hP, hpos⟩
         have hnull : (P : Measure Ω) {ω | (a, ω) ∈ B q} = 0 := by
           apply measure_eq_zero_iff_ae_notMem.mpr
           filter_upwards [ha P hP] with ω hω
-          exact not_lt_of_ge (hω.trans (add_le_add_right hq.le _))
+          exact not_lt_of_ge (hω.trans (add_le_add hq.le le_rfl))
         exact hpos.ne' hnull
       · intro ha P hP
         have hq (q : ℚ) : ∀ᵐ ω ∂(P : Measure Ω), c a + ε < (q : ℝ) → (a, ω) ∉ B q := by
@@ -109,7 +109,7 @@ theorem exists_universallyMeasurable_holding_of_isUpperSemianalytic
         obtain ⟨q, hqc, hqf⟩ := exists_rat_btwn (lt_sub_iff_add_lt.mpr hlt)
         exact hω q hqc (lt_sub_iff_add_lt.mp hqf)
     rw [heq]
-    exact (measurableSet_iUnion fun q ↦ (htest q).inter
+    exact (MeasurableSet.iUnion fun q ↦ (htest q).inter
       (hbad q).measurableSet_universalCompletion).compl
   have hsome (a : X) : ∃ n, good a n := by
     obtain ⟨θ, hθ⟩ := hexact a

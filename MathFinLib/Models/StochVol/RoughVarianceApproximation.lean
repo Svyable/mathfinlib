@@ -25,7 +25,7 @@ or a limiting weak solution.
 ## Main results
 
 * `roughVarianceApprox_boundary`: the values of both coefficients below the cutoff.
-* `roughVarianceDriftApprox_error`, `roughVarianceDiffusionApprox_error`: uniform coefficient errors.
+* `roughVarianceDriftApprox_error`, `roughVarianceDiffusionApprox_error`: uniform errors.
 * `lipschitzWith_roughVarianceDriftApprox`, `lipschitzWith_roughVarianceDiffusionApprox`:
   global Lipschitz bounds.
 * `exists_roughVarianceApprox`: a solution for the normalized variance kernel on the given
@@ -88,7 +88,7 @@ theorem roughVarianceDiffusionApprox_error (ξ v : ℝ) {δ : ℝ} (hδ : 0 ≤ 
   · have hv' := le_of_not_ge hv
     rw [roughVarianceDiffusionApprox, max_eq_right hv', max_eq_left (hδ.trans hv'),
       show ξ * (Real.sqrt v - Real.sqrt δ) - ξ * Real.sqrt v = -(ξ * Real.sqrt δ) by ring,
-      abs_neg, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)] <;> exact le_rfl
+      abs_neg, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- The drift approximation is globally Lipschitz with constant `|κ|`. -/
 theorem lipschitzWith_roughVarianceDriftApprox (κ θ δ : ℝ) :
@@ -153,7 +153,7 @@ theorem roughVarianceApprox_growth (κ θ ξ v : ℝ) {δ : ℝ} (hδ : 0 ≤ δ
   constructor
   · rw [roughVarianceDriftApprox, abs_mul, sub_eq_add_neg]
     apply mul_le_mul_of_nonneg_left _ (abs_nonneg κ)
-    refine (abs_add_le _ _).trans (add_le_add_left ?_ _)
+    refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
     rw [abs_neg, abs_of_nonneg (le_max_right (v - δ) 0)]
     exact (max_le_max (sub_le_self v hδ) le_rfl).trans hv
   · by_cases hvδ : v ≤ δ

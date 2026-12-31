@@ -11,10 +11,10 @@ public import MathFinLib
 # How long does a payoff on the short rate remember where the rate started?
 
 In the Vasicek model the gap between the rate and its mean halves, on average, every `log 2 / κ`
-years. Take a rate in its stationary law and a payoff that depends on it in a nonlinear way, such as
-a digital that pays one unit when the rate is more than `k` above its mean `θ`. The payoff could
-remember the start longer than the rate does. It does not: over any horizon of at least `log 2 / κ`, the covariance of
-the payoff at the two dates is between `0` and half of its variance
+years. Take a rate in its stationary law and a payoff that depends on it in a nonlinear way, such
+as a digital that pays one unit when the rate is more than `k` above its mean `θ`. The payoff could
+remember the start longer than the rate does. It does not: over any horizon of at least `log 2 /
+κ`, the covariance of the payoff at the two dates is between `0` and half of its variance
 (`autocovariance_le_half_variance`). For the digital the variance is at most `1/4`, so the
 covariance is at most `1/8` (`autocovariance_digital_le`).
 

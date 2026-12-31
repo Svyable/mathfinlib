@@ -34,8 +34,9 @@ is the least capital to hedge all exercise dates with one initial static portfol
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
 * `historySizedForward_holdings`: calibrated upper expectations supply measurable one-step
   hedges of both forward directions, but no constant holding works with cash slack below one.
-* `orderedForward_capital_iff`: zero is the least capital for the forward with the correct
-  conditional prior fibres. Pooling the fibres forces at least one unit of capital.
+* `orderedForward_capital_iff`, `orderedForward_pricing_bound_iff`: zero is the least capital and
+  the least bound on calibrated product values. Pooling the prior fibres instead forces at
+  least one unit of capital.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -446,6 +447,30 @@ theorem orderedForward_capital_iff {x : ℝ} :
     refine ⟨a, H, hm, fun P κ _ hk ↦ ?_⟩
     filter_upwards [hh P κ hk] with p hp
     exact hp.trans (add_le_add (le_add_of_nonneg_left hx) le_rfl)
+
+/-- Zero is the upper value over the forward's calibrated product laws, from the two-step dual
+and the computed primal capital. -/
+theorem orderedForward_pricing_bound_iff {x : ℝ} :
+    (∀ S ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize
+        (fun p ↦ move p.2), ∫ p, orderedForward p ∂(S : Measure (Bool × State)) ≤ x) ↔ 0 ≤ x := by
+  have hC (p : Bool × State) : |orderedForward p| ≤ (2 : ℝ) := by
+    have h₀ : |forwardSize p.1| = (1 : ℝ) := by cases p.1 <;> norm_num [forwardSize]
+    have h₁ : |noiseOrder p.2| = (1 : ℝ) := by unfold noiseOrder; split <;> norm_num
+    have h₂ : |move p.2| ≤ (1 : ℝ) := by unfold move; split_ifs <;> norm_num
+    calc
+      _ ≤ |forwardSize p.1| + |noiseOrder p.2 * move p.2| := abs_add_le _ _
+      _ = 1 + |move p.2| := by rw [abs_mul, h₀, h₁, one_mul]
+      _ ≤ 2 := by linarith only [h₂]
+  exact (Nondominated.twoStepSuperhedges_iff_forall_integral_le (priors := univ)
+    isMeasurableAnalytic_orderedPriors measurable_forwardSize (measurable_move.comp measurable_snd)
+    measurable_orderedForward.isUpperSemianalytic hC
+    ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩
+    directedOn_forwardPriors noArbitrage_forwardSize
+    (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors _ _⟩)
+    (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
+    (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl)).symm.trans
+    orderedForward_capital_iff
 
 section Exercise
 

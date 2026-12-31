@@ -29,15 +29,15 @@ the transition law directly. It does not identify the domain of the infinitesima
 
 When the starting rate is drawn from the stationary law `N(θ, s²)`, independently of the Brownian
 motion, the rate at `T` has that law again, and the Hermite expansion of
-`Probability/Brownian/SDE/OUHermiteExpansion.lean` gives the covariance of any two square-integrable
-functions of the rate at the two times.
+`Probability/Brownian/SDE/OUHermiteExpansion.lean` gives the covariance of a square-integrable
+function of the rate with its own value at the start.
 
 ## Main results
 
 * `integral_scaledHermite_vasicekShortRate` — `𝔼[q_n(r_T − θ)] = e^{−nκT}·q_n(r₀ − θ)` for
   every `n`, `κ > 0`, `s ≠ 0`, `2κs² = σ²`.
-* `hasLaw_vasicekShortRate_stationary` — a rate started from `N(θ, s²)` has the law `N(θ, s²)`
-  at `T`.
+* `hasLaw_vasicekShortRate_stationary` — a rate started from `N(θ, s²)`, independently of the
+  Brownian motion, has the law `N(θ, s²)` at `T`.
 * `hasSum_autocovariance_vasicekShortRate` — for the rate started from its stationary law,
   `Cov(f(r₀ − θ), f(r_T − θ)) = ∑_{n ≥ 1} e^{−nκT} c_n(f)²`, with `c_n` the Hermite coefficients.
 * `autocovariance_vasicekShortRate_mem_Icc` — that covariance lies between `0` and

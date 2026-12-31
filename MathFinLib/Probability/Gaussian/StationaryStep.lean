@@ -87,8 +87,8 @@ theorem map_gaussianStep_swap (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)) :
   push_cast
   ring
 
-/-- The step preserves the law: `aX + W ~ N(0, s²)` for `X ~ N(0, s²)` and an independent `W ~ N(0,
-v)` with `v = s²(1 − a²)`. -/
+/-- The step preserves the law: `aX + W ~ N(0, s²)` for `X ~ N(0, s²)` and an independent
+`W ~ N(0, v)` with `v = s²(1 − a²)`. -/
 theorem measurePreserving_gaussianStep (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)) :
     MeasurePreserving (fun p : ℝ × ℝ ↦ a * p.1 + p.2)
       ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)) (gaussianReal 0 (s ^ 2)) := by
@@ -112,8 +112,9 @@ theorem memLp_integral_gaussianStep (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   exact sub_nonneg.1 ((variance_eq_sub hL).symm ▸ variance_nonneg _ _)
 
-/-- `∫ g(x) ∫ f(a x + w) dN(0, v)(w) dN(0, s²)(x)` is the mean of `g(X) f(aX + W)`, for `X ~ N(0,
-s²)` and an independent `W ~ N(0, v)` with `v = s²(1 − a²)`, and `f`, `g` in `L²(N(0, s²))`. -/
+/-- `∫ g(x) ∫ f(a x + w) dN(0, v)(w) dN(0, s²)(x)` is the mean of `g(X) f(aX + W)`, for
+`X ~ N(0, s²)` and an independent `W ~ N(0, v)` with `v = s²(1 − a²)`, and `f`, `g` in
+`L²(N(0, s²))`. -/
 theorem integral_mul_integral_gaussianStep (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
     (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (hg : MemLp g 2 (gaussianReal 0 (s ^ 2))) :
     ∫ x, g x * ∫ w, f (a * x + w) ∂gaussianReal 0 v ∂gaussianReal 0 (s ^ 2)
@@ -123,9 +124,9 @@ theorem integral_mul_integral_gaussianStep (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)
     (hf.comp_measurePreserving (measurePreserving_gaussianStep hv)))).trans ?_).symm
   simp [integral_const_mul]
 
-/-- **The averaging operator is symmetric**: `f` and `g` can be exchanged in `∫ g(x) ∫ f(a x + w)
-dN(0, v)(w) dN(0, s²)(x)`, for `f`, `g` in `L²(N(0, s²))` and `v = s²(1 − a²)`: the stationary pair
-is exchangeable. -/
+/-- **The averaging operator is symmetric**: `f` and `g` can be exchanged in
+`∫ g(x) ∫ f(a x + w) dN(0, v)(w) dN(0, s²)(x)`, for `f`, `g` in `L²(N(0, s²))` and
+`v = s²(1 − a²)`: the stationary pair is exchangeable. -/
 theorem integral_mul_integral_gaussianStep_comm (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2))
     (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) (hg : MemLp g 2 (gaussianReal 0 (s ^ 2))) :
     ∫ x, g x * ∫ w, f (a * x + w) ∂gaussianReal 0 v ∂gaussianReal 0 (s ^ 2)

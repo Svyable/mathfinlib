@@ -19,13 +19,14 @@ public import MathFinLib.Probability.Brownian.SDE.LinearEquation
 # Mean-variance portfolio selection in continuous time
 
 An investor with the wealth `x` trades a stock `dS = m S dt + σ S dB` and a bank account with the
-rate `r` until the time `T`, and wants the expected terminal wealth `z` with the least variance. Let
-`θ = (m - r) / σ` be the market price of risk, `θ ≠ 0`. The answer (Zhou and Li) is
+rate `r` until the time `T > 0`, and wants the expected terminal wealth `z` with the least variance.
+The Brownian motion `B` has continuous paths, `S₀ ≠ 0` and `σ ≠ 0`. Let `θ = (m - r) / σ` be the
+market price of risk, `θ ≠ 0`. The answer (Zhou and Li) is
 
 `min Var X_T = (z - x e^{rT})² / (e^{θ² T} - 1)`,
 
-and it is attained by holding the amount `-(θ / σ) (X_t - g e^{-r (T - t)})` in the stock, where
-`g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`: the position is `(m - r) / σ²` times the
+and it is attained by a strategy that holds the amount `-(θ / σ) (X_t - g e^{-r (T - t)})` in the stock,
+where `g = (z - x e^{(r - θ²) T}) / (1 - e^{-θ² T})`: the position is `(m - r) / σ²` times the
 amount by which the wealth is below the discounted target `g e^{-r (T - t)}`.
 
 The strategies are the self-financing portfolios of shares and units of the bank account whose
@@ -179,7 +180,8 @@ private theorem memLp_gbm (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-! ### The price of a terminal wealth -/
 
-/-- The time integral of a square-integrable process is square integrable. -/
+/-- The integral over `(0, T]` of a predictable process that is square integrable over
+`(0, T] × Ω` is square integrable. -/
 private theorem memLp_driftPath {f : ℝ≥0 → Ω → ℝ} (hf : IsStronglyPredictable ℱ f)
     (hf2 : MemLp (Function.uncurry f) 2 ((timeMeasureT T).prod μ)) :
     MemLp (driftPath f T) 2 μ := by
@@ -195,8 +197,8 @@ private theorem memLp_driftPath {f : ℝ≥0 → Ω → ℝ} (hf : IsStronglyPre
   exact sq_integral_le_measureReal_mul ((memLp_two_iff_integrable_sq
     (hm.comp_measurable measurable_prodMk_right).aestronglyMeasurable).2 h)
 
-/-- The pairing of the terminal value of a martingale with an integrand is the pairing with the
-martingale at the running time. -/
+/-- For a martingale `Z` with `Z_T` square integrable and a predictable process `f` that is square
+integrable over `(0, T] × Ω`, with `Z f` integrable there, `E[Z_T ∫₀ᵀ f dt] = E ∫₀ᵀ Z f dt`. -/
 private theorem integral_terminal_mul_eq {Z f : ℝ≥0 → Ω → ℝ} (hZ : Martingale Z ℱ μ)
     (hZ2 : MemLp (Z T) 2 μ) (hf : IsStronglyPredictable ℱ f)
     (hf2 : MemLp (Function.uncurry f) 2 ((timeMeasureT T).prod μ))
@@ -219,7 +221,8 @@ private theorem integral_terminal_mul_eq {Z f : ℝ≥0 → Ω → ℝ} (hZ : Ma
     hZ.condExp_ae_eq hs.2] with ω h3 h4
   exact h3.trans (by rw [Pi.mul_apply, h4])
 
-/-- **The price of a terminal wealth.** Let `dX = (r X + a (m - r)) dt + σ a dB`, `X_0 = x`, with
+/-- **The price of a terminal wealth.** Let the Brownian motion have continuous paths, let `a` be
+predictable, and let `dX = (r X + a (m - r)) dt + σ a dB`, `X_0 = x`, with
 `E ∫₀ᵀ a² dt < ∞`, and let `σ θ = m - r`. Then `X_T` is square integrable and
 `E[Z_T X_T] = x e^{rT}` for the density `Z_T = exp(-θ B_T - θ² T / 2)`. -/
 private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
@@ -381,8 +384,9 @@ private theorem integral_density_mul (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-! ### The least variance -/
 
-/-- Shares `Δ` and units `ψ` of the bank account are self-financing exactly if they are predictable
-and their value solves `dX = (r X + Δ S (m - r)) dt + σ Δ S dB`. -/
+/-- For a Brownian motion with continuous paths, shares `Δ` and units `ψ` of the bank account are
+self-financing exactly if they are predictable and their value solves
+`dX = (r X + Δ S (m - r)) dt + σ Δ S dB`. -/
 private theorem isSelfFinancingPortfolio_iff_wealth (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) :
     IsSelfFinancingPortfolio (.singleton hB) T

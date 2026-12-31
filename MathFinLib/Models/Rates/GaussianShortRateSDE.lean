@@ -56,8 +56,10 @@ at the current short rate, the price is
 * `setIntegral_gaussRatePath_ae_eq_integratedRate`,
   `setIntegral_gaussRatePath_ae_eq_bondRate`: its integral over `[0, T]` is
   `HullWhite.integratedRate` for `κ > 0`, and `HoLee.bondRate` for `κ = 0`.
-* `isBondLoading_hullWhite`, `isBondLoading_hoLee`: the bond loadings in closed form, for `κ ≠ 0`
-  and for `κ = 0`.
+* `hasDerivAt_hullWhiteLoadings`, `hasDerivAt_hoLeeLoading`: the closed-form loadings solve the
+  Riccati equations at every real `t`, for `κ ≠ 0` and for `κ = 0`.
+* `isBondLoading_hullWhite`, `isBondLoading_hoLee`: they are the bond loadings of the affine model.
+* `hoLee_bondA_shift_mul_exp`: the Ho–Lee price as the exponential of an affine function of the rate.
 * `hullWhite_bondFormula_solves_pde`, `hoLee_bondFormula_solves_pde`: the bond prices solve the
   term-structure equation with the time-dependent forcing.
 * `isSolution_gaussRatePath`, `bondPrice_gaussRatePath_eq_exp`: the solution is an affine short

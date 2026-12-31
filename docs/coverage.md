@@ -725,9 +725,10 @@ One `full` entry, `mf-affine-term-structure-time-dependent` (`benchmarks/interes
 `AffineShortRate` holds the coefficients of `dr = (b₀(t) + b₁ r) dt + √(a₀(t) + a₁ r) dW`, and
 `IsBondLoading` says that `A`, `B` solve the Riccati system on `[0, T]` with `A(T) = B(T) = 0`. The
 Riccati equations give the term-structure equation (`AffineShortRate.exp_affine_solves_pde`), of which
-`affineBondPrice_solves_pde` is now the constant case. Along a solution, with `b₀` and `a₀` continuous
-on `[0, T]`, the discounted `exp(A(t) − B(t) r_t)` moves by a local martingale
-(`IsSolution.exists_isLocalMartingale`), and it is the bond price when the discounted process is
+`affineBondPrice_solves_pde` is now the constant case. Along a solution, for Brownian motions with
+continuous paths and `b₀`, `a₀` continuous on `[0, T]`, the discounted `exp(A(t) − B(t) r_t)` moves by
+a local martingale when the filtration contains the null sets at time zero
+(`IsSolution.exists_isLocalMartingale`), and `exp(A(t) − B(t) r_t)` is the bond price when the discounted process is
 dominated on `[0, T]` by an integrable variable (`IsSolution.bondPrice_eq`).
 
 | Model | Why the domination holds | Price |

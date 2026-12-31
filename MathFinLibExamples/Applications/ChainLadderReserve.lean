@@ -33,8 +33,9 @@ accident year. This file
   the prediction is the conditional expectation of the ultimate (`MathFinLib.IsMackRow.condExp_eq`).
 * `MathFinLib.chainVarianceFactor`, `MathFinLib.chainProcessVariance`: the estimator of Mack's
   variance parameter, which is unbiased (`MathFinLib.IsMackTriangle.condExp_chainVarianceFactor`),
-  and the conditional variance of the ultimate as a function of the parameters.
-* `MathFinLib.IsMackVarianceRow.condVar_eq`: the theorem that identifies the two.
+  and the process variance as a function of the parameters.
+* `MathFinLib.IsMackVarianceRow.condVar_eq`: under Mack's model that function is the conditional
+  variance of the ultimate.
 
 ## What it does not
 

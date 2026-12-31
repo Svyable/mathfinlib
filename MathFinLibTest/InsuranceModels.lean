@@ -61,7 +61,7 @@ noncomputable def shocked : ℕ → (ℕ → Bool) → ℝ
   | 0, _ => 1
   | j + 1, ω => 2 * shocked j ω + (if ω j then 1 else -1) * √(shocked j ω)
 
-lemma one_le_shocked (j : ℕ) (ω : ℕ → Bool) : 1 ≤ shocked j ω := by
+private lemma one_le_shocked (j : ℕ) (ω : ℕ → Bool) : 1 ≤ shocked j ω := by
   induction j with
   | zero => simp [shocked]
   | succ j ih =>
@@ -72,14 +72,14 @@ lemma one_le_shocked (j : ℕ) (ω : ℕ → Bool) : 1 ≤ shocked j ω := by
     simp only [shocked]
     split_ifs <;> linarith
 
-lemma pathAdaptedAt_shocked (j : ℕ) : PathAdaptedAt j (shocked j) := by
+private lemma pathAdaptedAt_shocked (j : ℕ) : PathAdaptedAt j (shocked j) := by
   induction j with
   | zero => exact fun _ _ _ ↦ rfl
   | succ j ih =>
     intro ω ω' h
     simp only [shocked, ih ω ω' fun i hi ↦ h i (by omega), h j j.lt_succ_self]
 
-lemma shocked_update (j : ℕ) (ω : ℕ → Bool) (b : Bool) :
+private lemma shocked_update (j : ℕ) (ω : ℕ → Bool) (b : Bool) :
     shocked (j + 1) (Function.update ω j b)
       = 2 * shocked j ω + (if b then 1 else -1) * √(shocked j ω) := by
   have h : shocked j (Function.update ω j b) = shocked j ω :=
@@ -87,7 +87,7 @@ lemma shocked_update (j : ℕ) (ω : ℕ → Bool) (b : Bool) :
   simp only [shocked, h, Function.update_self]
 
 /-- The conditional expectation of a pulled-back variable given the pulled-back information. -/
-lemma condExp_comp_measurePreserving {Ω Ω' : Type*} {m' mΩ' : MeasurableSpace Ω'}
+private lemma condExp_comp_measurePreserving {Ω Ω' : Type*} {m' mΩ' : MeasurableSpace Ω'}
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P]
     [IsProbabilityMeasure P'] {g : Ω → Ω'} (hg : MeasurePreserving g P P') (hm : m' ≤ mΩ')
     {X : Ω' → ℝ} (hX : Integrable X P') :
@@ -116,7 +116,7 @@ def yearFiltration (i : ℕ) : Filtration ℕ (inferInstance : MeasurableSpace (
   le' j := (MeasurableSpace.comap_mono (flipFiltration.le j)).trans
     (measurable_pi_apply i).comap_le
 
-lemma measurePreserving_year (i : ℕ) :
+private lemma measurePreserving_year (i : ℕ) :
     MeasurePreserving (fun ω : ℕ → ℕ → Bool ↦ ω i) flipsMeasure
       (coinFlipMeasure (1 / 2) half_le_one) :=
   measurePreserving_eval_infinitePi _ i
@@ -124,7 +124,7 @@ lemma measurePreserving_year (i : ℕ) :
 /-- The claims of accident year `i` at development year `j`. -/
 noncomputable def shockedTriangle (i j : ℕ) (ω : ℕ → ℕ → Bool) : ℝ := shocked j (ω i)
 
-lemma memLp_shocked (j : ℕ) : MemLp (shocked j) 2 (coinFlipMeasure (1 / 2) half_le_one) :=
+private lemma memLp_shocked (j : ℕ) : MemLp (shocked j) 2 (coinFlipMeasure (1 / 2) half_le_one) :=
   (memLp_two_iff_integrable_sq ((pathAdaptedAt_shocked j).integrable _).aestronglyMeasurable).2
     (PathAdaptedAt.integrable (fun ω ω' h ↦ by rw [pathAdaptedAt_shocked j ω ω' h]) _)
 

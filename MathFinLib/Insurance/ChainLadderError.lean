@@ -68,6 +68,8 @@ expectation carry the missing integrability as a hypothesis.
 * `IsMackTriangle.condExp_sum_sq`: the errors of different accident years are uncorrelated.
 * `IsMackTriangle.condExp_chainFactor`: `E[f̂_j | B_j] = f j`, with `B_j` the columns up to `j`.
 * `IsMackTriangle.integral_prod_chainFactor`: `E[∏ f̂_j] = ∏ f j` over distinct columns.
+* `IsMackTriangle.integral_mul_prod_chainFactor`: the same with a factor known from earlier columns,
+  and the integrability of the product.
 * `IsMackTriangle.integral_chainComplete`: the completed ultimate has the expectation of the
   ultimate.
 * `IsMackTriangle.condLExp_chainFactor_sub_sq`: the conditional mean squared error of `f̂_j` given
@@ -108,7 +110,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {f α : ℕ �
 /-- The **process variance** of the value at `N` of a development row `c` from its value at `m`:
 `c m · ∑_{k ∈ [m, N)} (∏_{j ∈ [m, k)} f j) · α k ^ 2 · ∏_{j ∈ [k + 1, N)} f j ^ 2`. The claims
 grow by the factors to year `k`, take the variance `α k ^ 2` per unit there, and the squared
-factors carry it to `N`. -/
+factors carry it to `N`. It is meant for `m ≤ N`; for `N < m` the sum is empty. -/
 noncomputable def chainProcessVariance (f α c : ℕ → ℝ) (N m : ℕ) : ℝ :=
   (∑ k ∈ Ico m N, (∏ j ∈ Ico m k, f j) * α k ^ 2 * ∏ j ∈ Ico (k + 1) N, f j ^ 2) * c m
 
@@ -497,7 +499,7 @@ theorem condExp_chainFactor (h : IsMackTriangle P 𝓕 C f) {j : ℕ} (hj : j < 
 /-- **Known claims times later factors**: for a nonnegative integrable `R` known from the columns
 up to `m` and a finite set `s` of columns `j` with `m ≤ j < n`, the product of `R` and the estimated
 factors of `s` is integrable, with expectation `E[R] · ∏ j ∈ s, f j`. -/
-private theorem integral_mul_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) {m : ℕ} {R : Ω → ℝ}
+theorem integral_mul_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) {m : ℕ} {R : Ω → ℝ}
     (hR : StronglyMeasurable[triangleInformation 𝓕 n m] R) (hR0 : 0 ≤ᵐ[P] R) (hRi : Integrable R P)
     (s : Finset ℕ) (hs : ∀ j ∈ s, m ≤ j ∧ j < n) :
     Integrable (fun ω ↦ R ω * ∏ j ∈ s, chainFactor n (C · · ω) j) P ∧
@@ -536,15 +538,17 @@ theorem integral_prod_chainFactor (h : IsMackTriangle P 𝓕 C f) (s : Finset �
     (.of_forall fun _ ↦ zero_le_one) (integrable_const 1) s fun j hj ↦ ⟨j.zero_le, hs j hj⟩).2
 
 /-- **The chain-ladder ultimate is unbiased** (Mack): for an accident year `i ≤ n` the completed
-ultimate has the expectation of the ultimate, so the predicted reserve has the expectation of the
-outstanding claims. -/
+ultimate is integrable and has the expectation of the ultimate, so the predicted reserve has the
+expectation of the outstanding claims. -/
 theorem integral_chainComplete (h : IsMackTriangle P 𝓕 C f) {i : ℕ} (hi : i ≤ n) :
-    ∫ ω, chainComplete n (C · · ω) i n ∂P = ∫ ω, C i n ω ∂P := by
+    Integrable (fun ω ↦ chainComplete n (C · · ω) i n) P ∧
+      ∫ ω, chainComplete n (C · · ω) i n ∂P = ∫ ω, C i n ω ∂P := by
   have h1 := (h.integral_mul_prod_chainFactor (n := n) (R := C i (n - i))
     (h.stronglyMeasurable_claims (by omega) le_rfl) ((h.pos i (n - i)).mono fun _ h ↦ h.le)
-    ((h.row i).integrable _) (Ico (n - i) n) fun j hj ↦ mem_Ico.1 hj).2
+    ((h.row i).integrable _) (Ico (n - i) n) fun j hj ↦ mem_Ico.1 hj)
   simp only [chainComplete_ultimate _ hi]
-  rw [h1, ← integral_condExp ((𝓕 i).le (n - i)) (f := C i n),
+  refine ⟨h1.1, ?_⟩
+  rw [h1.2, ← integral_condExp ((𝓕 i).le (n - i)) (f := C i n),
     integral_congr_ae ((h.row i).condExp_eq (Nat.sub_le n i))]
   simp only [chainPrediction]
   rw [integral_const_mul, mul_comm]

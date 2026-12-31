@@ -193,10 +193,8 @@ theorem least_dynamic_digital_capital :
 section Exercise
 
 /-- The intermediate information is revealed at date one, and the full state at date two. -/
-def information (M : MeasurableSpace State)
-    (hM : M ≤ (inferInstance : MeasurableSpace State)) :
-    Filtration ℕ (inferInstance : MeasurableSpace State) where
-  seq n := if n = 0 then ⊥ else if n = 1 then M else (inferInstance : MeasurableSpace State)
+def information (m M : MeasurableSpace State) (hM : M ≤ m) : Filtration ℕ m where
+  seq n := if n = 0 then ⊥ else if n = 1 then M else m
   mono' i j hij := by
     by_cases hi : i = 0
     · simp [hi]
@@ -208,17 +206,23 @@ def information (M : MeasurableSpace State)
   le' n := by by_cases h0 : n = 0 <;> by_cases h1 : n = 1 <;> simp [h0, h1, hM]
 
 /-- There is no native information before the terminal stock move. -/
-def nativeInformation : Filtration ℕ (inferInstance : MeasurableSpace State) := information ⊥ bot_le
+def nativeInformation : Filtration ℕ (inferInstance : MeasurableSpace State) :=
+  information Prod.instMeasurableSpace ⊥ bot_le
+
+private theorem nativeInformation_one : nativeInformation 1 = ⊥ := rfl
 
 /-- Whether the state lies on the zero stock-increment branch. -/
 def flat (ω : State) : Bool := decide (ω.1 = 1)
 
-private theorem measurable_flat : Measurable flat :=
-  (measurable_of_finite (fun s : Fin 3 ↦ decide (s = 1))).comp measurable_fst
-
 /-- Date-one information is the middle-branch signal, not the up/down sign. -/
 def signalInformation : Filtration ℕ (inferInstance : MeasurableSpace State) :=
-  information (MeasurableSpace.comap flat inferInstance) measurable_flat.comap_le
+  information Prod.instMeasurableSpace (MeasurableSpace.comap flat inferInstance) (by
+    have hm : Measurable flat :=
+      (measurable_of_finite (fun s : Fin 3 ↦ decide (s = 1))).comp measurable_fst
+    exact hm.comap_le)
+
+private theorem signalInformation_one :
+    signalInformation 1 = MeasurableSpace.comap flat inferInstance := rfl
 
 private theorem nativeInformation_le_signalInformation : nativeInformation ≤ signalInformation := by
   intro n
@@ -243,8 +247,11 @@ private theorem stock_native_adapted (n : ℕ) : StronglyMeasurable[nativeInform
     exact stronglyMeasurable_zero
   · have h0 : n ≠ 0 := by omega
     have h1 : n ≠ 1 := by omega
-    rw [stock_terminal n hn]
-    simpa [nativeInformation, information, h0, h1] using measurable_move.stronglyMeasurable
+    have hspace : nativeInformation n = (Prod.instMeasurableSpace : MeasurableSpace State) := by
+      change (if n = 0 then ⊥ else if n = 1 then ⊥ else Prod.instMeasurableSpace) = _
+      rw [if_neg h0, if_neg h1]
+    rw [stock_terminal n hn, hspace]
+    exact measurable_move.stronglyMeasurable
 
 private theorem stock_transform (φ : ℕ → State → ℝ) (ω : State) :
     martingaleTransform φ stock 2 ω = φ 2 ω * move ω := by
@@ -278,7 +285,7 @@ theorem signal_market_calibrated {Q : ProbabilityMeasure State}
   · rintro g ⟨φ, hφ, -, rfl⟩
     let b : State := (0, 0)
     have hsec := (hφ 1 (by omega)).measurable
-    change Measurable[MeasurableSpace.comap flat inferInstance] (φ 2) at hsec
+    rw [signalInformation_one] at hsec
     have hB := hsec (measurableSet_singleton (φ 2 b))
     obtain ⟨A, -, hA⟩ := MeasurableSpace.measurableSet_comap.mp hB
     have hb : b ∈ φ 2 ⁻¹' {φ 2 b} := mem_singleton _
@@ -311,7 +318,7 @@ theorem native_exercise_value {Q : ProbabilityMeasure State}
     (∫ ω, Exercise.terminalPayoff reward (ω, τ ω) ∂(Q : Measure State)) = 1 / 2 := by
   have hset : MeasurableSet[⊥] {ω : State | τ ω = 0} := by
     have h := hτ 1
-    change MeasurableSet[⊥] {ω : State | Exercise.exerciseTime (ω, τ ω) ≤ ((1 : ℕ) : WithTop ℕ)} at h
+    rw [nativeInformation_one] at h
     simpa only [early_iff] using h
   rw [MeasurableSpace.measurableSet_bot_iff] at hset
   rcases hset with h | h
@@ -335,31 +342,32 @@ private def signalRule (ω : State) : Fin 2 := if flat ω then 1 else 0
 private theorem signalRule_stopping :
     IsStoppingTime signalInformation (fun ω ↦ Exercise.exerciseTime (ω, signalRule ω)) := by
   intro n
+  let A (k : ℕ) : Set State := {ω | Exercise.exerciseTime (ω, signalRule ω) ≤ (k : WithTop ℕ)}
+  change MeasurableSet[signalInformation n] (A n)
   by_cases h0 : n = 0
   · subst n
-    have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (0 : WithTop ℕ)} = ∅ := by
+    have he : A 0 = ∅ := by
       ext ω
       change Exercise.exerciseTime (ω, signalRule ω) ≤ ((0 : ℕ) : WithTop ℕ) ↔ False
-      rw [Exercise.exerciseTime_le]
-      change (signalRule ω).val + 1 ≤ 0 ↔ False
-      omega
+      exact (Exercise.exerciseTime_le (ω, signalRule ω) 0).trans
+        (iff_false_intro (Nat.not_succ_le_zero (signalRule ω).val))
     rw [he]
     exact @MeasurableSet.empty State (signalInformation 0)
   · by_cases h1 : n = 1
     · subst n
-      change MeasurableSet[MeasurableSpace.comap flat inferInstance] _
-      refine ⟨{false}, measurableSet_singleton _, ?_⟩
+      rw [signalInformation_one]
+      refine MeasurableSpace.measurableSet_comap.mpr ⟨{false}, measurableSet_singleton _, ?_⟩
       ext ω
       change flat ω ∈ ({false} : Set Bool) ↔
         Exercise.exerciseTime (ω, signalRule ω) ≤ ((1 : ℕ) : WithTop ℕ)
       rw [early_iff]
       cases hf : flat ω <;> simp [signalRule, hf]
-    · have he : {ω : State | Exercise.exerciseTime (ω, signalRule ω) ≤ (n : WithTop ℕ)} = univ := by
+    · have hn : 2 ≤ n := by omega
+      have he : A n = univ := by
         ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, Exercise.exerciseTime_le]
-        change (signalRule ω).val + 1 ≤ n
-        have hd := (signalRule ω).isLt
-        omega
+        refine ⟨fun _ ↦ mem_univ _, fun _ ↦ ?_⟩
+        exact (Exercise.exerciseTime_le (ω, signalRule ω) n).mpr
+          ((Nat.succ_le_of_lt (signalRule ω).isLt).trans hn)
       rw [he]
       exact @MeasurableSet.univ State (signalInformation n)
 
@@ -386,7 +394,7 @@ theorem signal_exercise_value {Q : ProbabilityMeasure State}
 
 private theorem reward_le_envelope (z : State × Fin 2) :
     Exercise.terminalPayoff reward z ≤ 1 / 2 + (1 / 2 : ℝ) * Exercise.lift digital z := by
-  by_cases he : z.2.val + 1 = 1 <;> by_cases hf : z.1.1 = 1 <;>
+  by_cases he : z.2 = 0 <;> by_cases hf : z.1.1 = 1 <;>
     norm_num [Exercise.terminalPayoff, Exercise.lift, reward, digital, he, hf]
 
 /-- A single static position of one half of a digital superhedges every exercise date from `3/4`.
@@ -407,8 +415,8 @@ theorem least_exercise_capital :
     change reward (d.val + 1) ω ≤ 1 / 2 + (1 / 2 : ℝ) * digital ω at h
     linarith only [h]
   · rintro x ⟨φ, θ, hφ, -, -, hpay⟩
-    have hmeas := hφ (0 : Fin 2) 1 (by omega)
-    change StronglyMeasurable[⊥] (φ 0 (1 + 1)) at hmeas
+    have hmeas : StronglyMeasurable[nativeInformation 1] (φ 0 2) := hφ 0 1 (by omega)
+    rw [nativeInformation_one] at hmeas
     obtain ⟨a, ha⟩ := stronglyMeasurable_bot_iff.mp hmeas
     have hdown := hpay (0 : Fin 2) (0, 0)
     have hup := hpay (0 : Fin 2) (2, 0)
@@ -511,7 +519,7 @@ theorem greatest_calibrated_augmented_exercise_value :
       (measurable_digital.comp measurable_fst)
   have hi : Integrable (Exercise.terminalPayoff reward) (R : Measure (State × Fin 2)) :=
     .of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun z ↦ by
-      by_cases he : z.2.val + 1 = 1 <;> by_cases hf : z.1.1 = 1 <;>
+      by_cases he : z.2 = 0 <;> by_cases hf : z.1.1 = 1 <;>
         norm_num [Exercise.terminalPayoff, reward, digital, he, hf])
   calc
     _ ≤ ∫ z, (1 / 2 : ℝ) + (1 / 2 : ℝ) * Exercise.lift digital z

@@ -15,11 +15,18 @@ skew-scale `φ(θ) = η θ^(−γ)` with `η > 0`, Gatheral and Jacquier's Examp
 are free of calendar arbitrage?
 
 For `|ρ| < 1`, exactly `1 − (1 + √(1 − ρ²))/ρ² ≤ γ ≤ 1`, with no lower limit when `ρ = 0`
-(`calls_monotone_iff`). The paper takes `0 < γ < 1`, which lies inside the range for every `ρ`
+(`calls_monotone_iff`). The paper takes `0 < γ < 1`, which lies inside the range for every `|ρ| < 1`
 (`calls_monotone`). For `γ > 1` some call of longer maturity is cheaper than one of shorter maturity
-at the same strike (`exists_negative_calendar_spread`). The scale `η` and the rate `v` play no part.
+at the same strike (`exists_negative_calendar_spread`); there `θφ(θ)` has an infinite limit at `0`,
+which the paper's class of `φ` excludes. The scale `η` and the rate `v` play no part.
 
-**Inputs.** The variance rate `v`, the scale `η`, the exponent `γ` and the correlation `ρ`.
+Calendar-free is not arbitrage-free. For `γ < 1`, `θφ(θ) = ηθ^(1 − γ)` is unbounded, so the bound
+`θφ(θ)(1 + |ρ|) ≤ 4` that freedom from butterfly arbitrage requires (Gatheral and Jacquier,
+Lemma 4.2) fails at long maturities, and no market prices the whole surface; their Remark 4.4 allows
+such a surface only up to some maximum expiry. This paragraph is not formalised here.
+
+**Inputs.** The variance rate `v`, the scale `η`, the exponent `γ` and the correlation `ρ`,
+with `ρ² < 1`.
 
 **Assumed.** Calls are zero-rate Black–Scholes prices at forward one and the surface's total
 variance. Only calendar arbitrage is examined: butterfly arbitrage within one maturity is a separate
@@ -32,7 +39,7 @@ question, and no model realising the surface is constructed.
 ## Main results
 
 * `calls_monotone_iff`: the calendar-free range of exponents.
-* `calls_monotone`: every `γ` in `[0, 1]` is in the range, whatever `ρ`.
+* `calls_monotone`: every `γ` in `[0, 1]` is in the range, for every `ρ² < 1`.
 * `exists_negative_calendar_spread`: above `γ = 1` a calendar spread has a negative price.
 
 The library supplies `SVI.bsSmile_ssvi_calendar_free_iff`.
@@ -40,7 +47,7 @@ The library supplies `SVI.bsSmile_ssvi_calendar_free_iff`.
 ## References
 
 * [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], §4,
-  Theorem 4.1 and Example 4.2
+  Theorem 4.1, Example 4.2, Lemma 4.2 and Remark 4.4
 
 ## Tags
 
@@ -68,8 +75,8 @@ private theorem hasDerivAt_mul_powerLaw (η γ : ℝ) {ϑ : ℝ} (hϑ : 0 < ϑ) 
   rw [this]
   ring
 
-/-- **The calendar-free range of exponents.** Every call gains value with maturity exactly when
-`γ ≤ 1` and, for `ρ ≠ 0`, `1 − γ ≤ (1 + √(1 − ρ²))/ρ²`. -/
+/-- **The calendar-free range of exponents.** For `ρ² < 1`, every call gains value with
+maturity exactly when `γ ≤ 1` and, for `ρ ≠ 0`, `1 − γ ≤ (1 + √(1 − ρ²))/ρ²`. -/
 theorem calls_monotone_iff {v η γ ρ : ℝ} (hv : 0 < v) (hη : 0 < η) (hρ : ρ ^ 2 < 1) :
     (∀ K, 0 < K → MonotoneOn (callPrice v η γ ρ K) (Ioi 0)) ↔
       γ ≤ 1 ∧ (ρ ≠ 0 → 1 - γ ≤ 1 / ρ ^ 2 * (1 + Real.sqrt (1 - ρ ^ 2))) := by
@@ -97,7 +104,7 @@ theorem calls_monotone_iff {v η γ ρ : ℝ} (hv : 0 < v) (hη : 0 < η) (hρ :
   exact ((Real.hasDerivAt_rpow_const (.inl (ne_of_gt hϑ))).const_mul
     η).differentiableAt.differentiableWithinAt
 
-/-- **Every exponent in `[0, 1]` is calendar-free, whatever the correlation**, since
+/-- **Every exponent in `[0, 1]` is calendar-free, for every correlation `ρ² < 1`**, since
 `(1 + √(1 − ρ²))/ρ² ≥ 1`. -/
 theorem calls_monotone {v η γ ρ : ℝ} (hv : 0 < v) (hη : 0 < η) (hρ : ρ ^ 2 < 1) (h0 : 0 ≤ γ)
     (h1 : γ ≤ 1) {K : ℝ} (hK : 0 < K) : MonotoneOn (callPrice v η γ ρ K) (Ioi 0) := by

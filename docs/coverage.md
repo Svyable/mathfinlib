@@ -10814,13 +10814,14 @@ rising with maturity at every strike (`bsSmile_ssvi_calendar_free_iff`), and a m
 priced off the surface satisfies them (`ssvi_calendar_of_isPricingMeasure`). The derivative in `θ`
 factorises (`hasDerivAt_ssviVariance_atm`), which replaces the paper's two auxiliary functions.
 
-Not proved: the case of a bounded `θ`, where the paper restricts the conditions to the values `θ`
-takes; the price and derivative forms at `|ρ| = 1`, where a slice has a kink and vanishes on a
-half-line; butterfly conditions for the surface (the paper's Theorem 4.2); and a market realising an
-SSVI surface.
+Free of calendar arbitrage is not free of arbitrage. Not proved: the case of a bounded `θ`, where
+the paper restricts the conditions to the values `θ` takes; the price and derivative forms at `|ρ| =
+1`, where a slice has a kink and vanishes on a half-line; butterfly conditions for the surface (the
+paper's Theorem 4.2); and a market realising an SSVI surface.
 
 Worked example: [PowerLawSkewSurface](../MathFinLibExamples/Applications/PowerLawSkewSurface.lean),
-the exponents `γ` of `φ(θ) = ηθ^(−γ)` for which `θ_t = vt` gives a calendar-free surface.
+the exponents `γ` of `φ(θ) = ηθ^(−γ)` for which `θ_t = vt` gives a calendar-free surface when
+`ρ² < 1`.
 
 ## History
 

@@ -136,3 +136,15 @@ name = "MathFinLib.sum_pi_weight_mul_prod"
 before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "5663556118197304719", "umbrella"]
 after = []
 reason = "The finite mixture no longer sums product weights. Use Mathlib's `Fintype.prod_sum`, or `MeasureTheory.integral_fintype_prod_eq_prod` for a `Measure.pi`."
+
+[[declaration]]
+name = "MathFinLib.iidKernel"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "9671013015882980022", "umbrella"]
+after = []
+reason = "Replaced by the general kernel: use `MathFinLib.iidClaims n (MathFinLib.latentKernel w)`."
+
+[[declaration]]
+name = "MathFinLib.mixtureLaw_eq_compProd"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "16529875856721798803", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.mixtureLaw_eq_claimsLaw`, whose right side is the same kernel mixture with `MathFinLib.iidClaims`."

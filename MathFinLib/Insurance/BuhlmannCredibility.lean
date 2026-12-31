@@ -16,8 +16,9 @@ public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 A risk with latent parameter `Θ` (prior weights `p`) produces `n` observations that are iid given
 `Θ` with law `w Θ` on a finite alphabet (the finite mixture `mixtureLaw`). This is the credibility
 model `claimsLaw` of `Insurance/CredibilityModel.lean` with the prior `Measure.ofWeights p` and the
-kernel `latentKernel w` (`mixtureLaw_eq_claimsLaw`), and the results below are its results. With
-finite weights every observation has a second moment, so the integrability hypotheses drop out.
+kernel `latentKernel w` (`mixtureLaw_eq_claimsLaw`), and the moments, the regression coefficient and
+the optimality of the premium below are cases of its results. With finite weights every observation
+has a second moment, so the integrability hypotheses drop out.
 
 Write the observations as `Xᵢ = m(Θ) + εᵢ`: the hypothetical mean `m(Θ)` is the common factor with
 loading `1` and `εᵢ = Xᵢ - m(Θ)` are the idiosyncratic shocks. This is Sharpe's single-index model,
@@ -32,8 +33,6 @@ idiosyncratic term `s²/n` of `Var X̄` diversifies away and `Z → 1` (`tendsto
 
 * `MathFinLib.IsLatentModel`: `p` and each `w θ` are probability weights.
 * `MathFinLib.mixtureLaw`: the law on `Θ × (Fin n → Ξ)` with weight `p θ * ∏ i, w θ (x i)`.
-* `MathFinLib.iidKernel`: the kernel `θ ↦ Measure.pi fun _ : Fin n ↦ w θ` of `n` iid draws;
-  `MathFinLib.mixtureLaw_eq_compProd` shows `mixtureLaw` is the kernel mixture `Π ⊗ₘ iidKernel`.
 * `MathFinLib.latentKernel`: the kernel `θ ↦ w θ` of one observation.
 * `MathFinLib.condMean`, `MathFinLib.condVar`: the mean and variance of `v` under the weights `w θ`.
 * `MathFinLib.collectiveMean`, `MathFinLib.varianceHypotheticalMean`,
@@ -126,35 +125,6 @@ theorem isProbabilityMeasure_mixtureLaw (hm : IsLatentModel p w) :
     (fun ω _ ↦ mul_nonneg (hm.p_nonneg _) (Finset.prod_nonneg fun i _ ↦ hm.w_nonneg _ _))
     (by simp [Fintype.sum_prod_type, ← Finset.mul_sum, ← Fintype.prod_sum, hm.w_sum, hm.p_sum])
 
-omit [MeasurableSingletonClass Ξ] in
-/-- **The kernel of `n` iid draws**: the parameter `θ` goes to the product law
-`Measure.pi fun _ : Fin n ↦ w θ` of `n` observations iid with law `w θ`. -/
-noncomputable def iidKernel (n : ℕ) (w : Θ → Ξ → ℝ) : Kernel Θ (Fin n → Ξ) :=
-  Kernel.ofFunOfCountable fun θ ↦ Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ)
-
-/-- **The finite latent mixture is the kernel mixture**: `mixtureLaw n p w` is the prior
-`Measure.ofWeights Finset.univ p` composed with the kernel of `n` iid draws,
-`Π ⊗ₘ (θ ↦ Measure.pi fun _ : Fin n ↦ w θ)`, with Mathlib's `Measure.pi` carrying the iid
-structure. -/
-theorem mixtureLaw_eq_compProd (hm : IsLatentModel p w) :
-    mixtureLaw n p w = Measure.ofWeights Finset.univ p ⊗ₘ iidKernel n w := by
-  have : IsProbabilityMeasure (Measure.ofWeights Finset.univ p) :=
-    Measure.isProbabilityMeasure_ofWeights (fun θ _ ↦ hm.p_nonneg θ) hm.p_sum
-  have (θ : Θ) : IsProbabilityMeasure (Measure.ofWeights Finset.univ (w θ)) :=
-    Measure.isProbabilityMeasure_ofWeights (fun ξ _ ↦ hm.w_nonneg θ ξ) (hm.w_sum θ)
-  have : IsMarkovKernel (iidKernel n w) := ⟨fun θ ↦ by
-    change IsProbabilityMeasure (Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ))
-    infer_instance⟩
-  refine Measure.ext_of_singleton fun ⟨θ, x⟩ ↦ ?_
-  rw [← Set.singleton_prod_singleton,
-    Measure.compProd_apply_prod (measurableSet_singleton _) (measurableSet_singleton _),
-    lintegral_singleton, mixtureLaw, Set.singleton_prod_singleton, Measure.ofWeights_singleton,
-    Measure.ofWeights_singleton]
-  change _ = (Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ)) {x} * _
-  rw [Measure.pi_singleton, ENNReal.ofReal_mul (hm.p_nonneg θ),
-    ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hm.w_nonneg θ (x i), mul_comm]
-  simp only [Measure.ofWeights_singleton]
-
 /-! ### The finite mixture as an instance of the general model -/
 
 omit [Fintype Θ] [MeasurableSingletonClass Ξ] in
@@ -174,8 +144,17 @@ lemma IsLatentModel.isMarkovKernel (hm : IsLatentModel p w) : IsMarkovKernel (la
 /-- **The finite latent mixture is the credibility model** `claimsLaw` with the prior weights `p`
 and the kernel of the weights `w`. -/
 theorem mixtureLaw_eq_claimsLaw (hm : IsLatentModel p w) [IsMarkovKernel (latentKernel w)] :
-    mixtureLaw n p w = claimsLaw n (Measure.ofWeights Finset.univ p) (latentKernel w) :=
-  mixtureLaw_eq_compProd hm
+    mixtureLaw n p w = claimsLaw n (Measure.ofWeights Finset.univ p) (latentKernel w) := by
+  have := hm.isProbabilityMeasure_prior
+  refine Measure.ext_of_singleton fun ⟨θ, x⟩ ↦ ?_
+  rw [← Set.singleton_prod_singleton,
+    Measure.compProd_apply_prod (measurableSet_singleton _) (measurableSet_singleton _),
+    lintegral_singleton, mixtureLaw, Set.singleton_prod_singleton, Measure.ofWeights_singleton,
+    Measure.ofWeights_singleton, iidClaims_apply, Measure.pi_singleton,
+    ENNReal.ofReal_mul (hm.p_nonneg θ),
+    ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hm.w_nonneg θ (x i), mul_comm]
+  exact congrArg (· * _) (Finset.prod_congr rfl fun i _ ↦
+    (Measure.ofWeights_singleton (w θ) (x i)).symm)
 
 /-! ### The single-index structure -/
 

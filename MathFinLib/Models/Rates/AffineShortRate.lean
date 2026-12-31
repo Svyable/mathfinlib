@@ -35,8 +35,8 @@ nonnegative (`IsSolution.condExp_discount_of_nonneg`).
 
 Time is calendar time `t`, not the time to maturity `T − t`, because `b₀` and `a₀` depend on `t`.
 The variance of a solution is stated as `∑ⱼ σⱼ² = a₀(t) + a₁ r_t`, for any finite number of
-Brownian motions; so `a₀(t) + a₁ r_t ≥ 0` along the solution. The equation with the square root is
-the case of `isSolution_of_sqrt`.
+independent Brownian motions of the filtration; so `a₀(t) + a₁ r_t ≥ 0` along the solution. The
+equation with the square root is the case of `isSolution_of_sqrt`.
 
 The instances are in the modules of the models: Hull–White, Vasicek and Ho–Lee in
 `Models/Rates/GaussianShortRateSDE.lean`, and Cox–Ingersoll–Ross in
@@ -155,8 +155,9 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
   {m : AffineShortRate} {T : ℝ≥0} {r : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ} {A B : ℝ → ℝ}
 
 /-- **`r` is a short rate of the model on `[0, T]`**: it is adapted and continuous,
-`dr = (b₀(t) + b₁ r) dt + ∑ⱼ σⱼ dWʲ`, and almost surely `∑ⱼ σⱼ² = a₀(t) + a₁ r_t` for `t ≤ T`. The
-last equation makes the variance `a₀(t) + a₁ r_t` nonnegative along the solution. -/
+`dr = (b₀(t) + b₁ r) dt + ∑ⱼ σⱼ dWʲ` for independent Brownian motions `Wʲ`, and almost surely
+`∑ⱼ σⱼ² = a₀(t) + a₁ r_t` for `t ≤ T`. The last equation makes the variance `a₀(t) + a₁ r_t`
+nonnegative along the solution. -/
 structure IsSolution (m : AffineShortRate) (hW : IsBrownianFamily W ℱ μ) (T : ℝ≥0)
     (r : ℝ≥0 → Ω → ℝ) (σ : J → ℝ≥0 → Ω → ℝ) : Prop where
   adapted : StronglyAdapted ℱ r

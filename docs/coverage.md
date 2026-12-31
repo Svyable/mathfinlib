@@ -718,16 +718,17 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### Affine short rates with time-dependent coefficients (2026-12-31)
 
-One `full` entry, `mf-affine-term-structure-time-dependent` (`benchmarks/interest_rates.json`), module
-`MathFinLib/Models/Rates/AffineShortRate.lean`, with instances in `GaussianShortRateSDE.lean` and
-`CIRBondPrice.lean`. The corpus moves from 1691 entries (1654 `full`) to 1692 (1655 `full`).
+One `full` entry, `mf-affine-term-structure-time-dependent` (`benchmarks/interest_rates.json`),
+module `MathFinLib/Models/Rates/AffineShortRate.lean`, with instances in
+`GaussianShortRateSDE.lean` and `CIRBondPrice.lean`. The corpus moves from 1691 entries (1654
+`full`) to 1692 (1655 `full`).
 
 `AffineShortRate` holds the coefficients of `dr = (b₀(t) + b₁ r) dt + √(a₀(t) + a₁ r) dW`, and
-`IsBondLoading` says that `A`, `B` solve the Riccati system on `[0, T]` with `A(T) = B(T) = 0`. The
-Riccati equations give the term-structure equation (`AffineShortRate.exp_affine_solves_pde`), of which
-`affineBondPrice_solves_pde` is now the constant case. Along a solution, for Brownian motions with
-continuous paths and `b₀`, `a₀` continuous on `[0, T]`, the discounted `exp(A(t) − B(t) r_t)` moves by
-a local martingale when the filtration contains the null sets at time zero
+`IsBondLoading` says that `A`, `B` solve the Riccati system on `[0, T]` with `A(T) = B(T) = 0`.
+The Riccati equations give the term-structure equation (`AffineShortRate.exp_affine_solves_pde`),
+of which `affineBondPrice_solves_pde` is now the constant case. Along a solution, for
+independent Brownian motions with continuous paths and `b₀`, `a₀` continuous on `[0, T]`, the
+discounted `exp(A(t) − B(t) r_t)` moves by a local martingale when the filtration contains the null sets at time zero
 (`IsSolution.exists_isLocalMartingale`), and `exp(A(t) − B(t) r_t)` is the bond price when the
 discounted process is dominated on `[0, T]` by an integrable variable (`IsSolution.bondPrice_eq`).
 
@@ -738,9 +739,12 @@ discounted process is dominated on `[0, T]` by an integrable variable (`IsSoluti
 | Vasicek, `κ ≠ 0` | the same | `Rates.bondPrice_gaussRatePath_vasicek` |
 | Ho–Lee, continuous forcing | the same | `Rates.bondPrice_gaussRatePath_hoLee` |
 
-The moments come from `IsFilteredPreBrownian.exists_integrable_exp_mul_abs_le`. Not proved: existence
-of the loadings for general coefficients, time-dependent slopes, several factors, and that the
-domination is necessary.
+The moments come from `IsFilteredPreBrownian.exists_integrable_exp_mul_abs_le`. Not proved:
+existence of the loadings for general coefficients, time-dependent slopes, several factors, and
+that the domination is necessary.
+
+Worked example: [ShiftedCIRCurve](../MathFinLibExamples/Applications/ShiftedCIRCurve.lean), a
+Cox–Ingersoll–Ross rate plus a deterministic shift, whose two levels depend on time.
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 

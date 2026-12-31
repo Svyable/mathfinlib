@@ -733,6 +733,10 @@ The law of the running minimum is the Black–Cox first-passage probability
 (`prob_exists_pathAssets_lt_eq_blackCoxPD`). Its integral over the levels below `m` is the
 undiscounted put struck at `m` plus the carry term of the formula (`integral_lowest_gbm`).
 
+The entry compares the closed form with the Black–Scholes call formula struck at `m`. The version
+against the market price of that call, `lookbackFloatingCall_ge_marketPrice`, is no longer in the
+entry; it stays in the library under an axiom guard.
+
 Not proved: the limit at zero carry, where the formula divides by zero, the floating-strike put, and
 the fixed-strike and partial-time lookbacks. The closed form was not compared with the printed
 article or book.

@@ -28,15 +28,15 @@ this probability over `0 < x < m`. The first term integrates to the undiscounted
 struck at `m`, because `Φ(−d₂)`, discounted, is the strike derivative of that put. The second
 integrates by parts, which is where the factor `σ²/(2b)` and the condition `b ≠ 0` come from.
 
-In the market the price is the same under every pricing measure, with any constant dividend yield
-`q ≠ r`.
+In the market, for a Brownian driver all of whose paths are continuous, the price is the same under
+every pricing measure up to a horizon `U ≥ T`, with any constant dividend yield `q ≠ r`.
 
 ## Main results
 
 * `integral_lowest_gbm`: the expected lowest price.
 * `value_floatingLookbackCall`: the value of the lookback call is `lookbackFloatingFormula`.
-* `price_exDividend_floatingLookbackCall_of_isPricingMeasure`: its market price with a dividend
-  yield, under every pricing measure.
+* `price_exDividend_floatingLookbackCall_of_isPricingMeasure`: for continuous paths, its market
+  price with a dividend yield, under every pricing measure.
 * `price_floatingLookbackCall_of_isPricingMeasure`: the case without dividends.
 
 ## References

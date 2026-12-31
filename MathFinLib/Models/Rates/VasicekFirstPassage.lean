@@ -490,8 +490,9 @@ theorem integral_hittingAfter_mean (hBc : ∀ ω, Continuous fun t ↦ B t ω) (
 
 /-- **The mean first passage in half-lives.** For the Vasicek short rate, the explicit solution
 `gaussRatePath` with constant forcing `κθ`, on continuous Brownian paths with `κ > 0` and `σ ≠ 0`,
-the first passage of the mean is integrable, and its mean is the half-life `log 2 / κ` times a number
-that depends only on the distance `z = |r₀ − θ| / √(σ² / (2κ))` in stationary standard deviations. -/
+the first passage of the mean is integrable, and its mean is the half-life `log 2 / κ` times a
+number that depends only on the distance `z = |r₀ − θ| / √(σ² / (2κ))` in stationary standard
+deviations. -/
 theorem integral_hittingAfter_gaussRatePath (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hκ : 0 < κ) (hσ : σ ≠ 0) (r₀ θ : ℝ) :
     Integrable (fun ω ↦

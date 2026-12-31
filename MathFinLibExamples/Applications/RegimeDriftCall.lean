@@ -23,9 +23,15 @@ two years has the price given by a desk that uses 8% throughout.
 The inputs are illustrative. The driver is BrownianMotion's canonical Brownian motion with its
 natural filtration. Prices are those under the Girsanov measure of each market.
 
+## Main definitions
+
+* `regimeDrift`: the expected return that switches from 8% to −10%.
+* `regimeMarket`, `regimeMeasure`: the market with this drift and its Girsanov measure.
+
 ## Main results
 
 * `isStronglyPredictable_regimeDrift`: the switching drift is predictable.
+* `abs_regimeDrift_le`: it is at most 10% in absolute value.
 * `call_value`: the two-year call has its Black–Scholes value.
 * `desks_agree`: every fixed-dated contract read within two years has the price of the constant
   drift.

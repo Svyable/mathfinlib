@@ -154,7 +154,8 @@ theorem hasItoDifferential_driftAssets (hW : IsFilteredPreBrownian W 𝓕 μ)
 
 /-- **The Girsanov measure of a random drift** at the horizon `H`: the measure with density
 `exp(−∫₀ᴴ θ dW − ½∫₀ᴴ θ² ds)` for the market price of risk `θ = (m − r)/σ` of a drift `m` bounded
-by `C`. -/
+by `C`. For `σ = 0` there is no market price of risk; the quotient is then the junk value `0` and the
+measure is `μ`. -/
 noncomputable def driftGirsanovMeasure (hW : IsFilteredPreBrownian W 𝓕 μ)
     (hm : IsStronglyPredictable 𝓕 m) (hC : ∀ t ω, |m t ω| ≤ C) (r σ : ℝ) (H : ℝ≥0) : Measure Ω :=
   μ.withDensity fun ω ↦ ENNReal.ofReal
@@ -231,7 +232,8 @@ private lemma value_pathAssets_eq_of_isPreBrownianReal {Ω' : Type*} {mΩ' : Mea
 /-- **The price does not depend on the drift.** For `σ ≠ 0`, a bounded predictable drift `m` and a
 fixed-dated contract `c` whose observation dates lie in `[0, H]`, the price of `c` in the market
 with drift `m`, under its Girsanov measure, is the price of `c` in the Black–Scholes market with any
-constant drift `b`, under the Girsanov measure of that market. -/
+constant drift `b`, under the Girsanov measure of that market. Both are prices when the discounted
+payoff is integrable. -/
 theorem price_driftMarket_eq_market {S_0 r σ : ℝ} (hσ : σ ≠ 0) (b : ℝ) (H : ℝ≥0)
     (hWmeas : ∀ t, Measurable (W t)) (c : Contract Unit) (hc : c.FixedDated)
     (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :

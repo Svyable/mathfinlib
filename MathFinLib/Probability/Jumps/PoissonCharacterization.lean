@@ -43,7 +43,8 @@ hypothesis and is not concluded here; for a Poisson process it holds almost sure
   equation which tends to `1` at `0` is `e^{-rt}`.
 * `MathFinLib.measure_nat_ext_of_integral_pow`: the generating function on the unit circle
   determines a law on `ℕ`.
-* `MathFinLib.integral_pow_add_of_indepIncrements`: `E[z ^ N_t]` is multiplicative in `t`.
+* `MathFinLib.integral_pow_add_of_indepIncrements`: for a counting process with stationary
+  independent increments `E[z ^ N_t]` is multiplicative in `t`.
 * `MathFinLib.norm_integral_pow_sub_le_two_mul`: the first-order expansion of a generating function,
   with the error `2 P(X ≥ 2)`.
 
@@ -143,8 +144,8 @@ theorem measure_nat_ext_of_integral_pow {μ ν : Measure ℕ} [IsProbabilityMeas
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : ℝ≥0 → Ω → ℕ}
 
-/-- For stationary independent increments the generating function `E[z ^ N_t]` is multiplicative in
-the time `t`. -/
+/-- For a counting process that starts at `0`, has nondecreasing paths and stationary independent
+increments, the generating function `E[z ^ N_t]` is multiplicative in the time `t`. -/
 theorem integral_pow_add_of_indepIncrements {𝕜 : Type*} [RCLike 𝕜] (hm : ∀ t, Measurable (N t))
     (h0 : ∀ ω, N 0 ω = 0) (hmono : ∀ ω, Monotone fun t ↦ N t ω) (hind : HasIndepIncrements N μ)
     (hstat : ∀ s h, μ.map (fun ω ↦ N (s + h) ω - N s ω) = μ.map (N h)) (z : 𝕜) (s h : ℝ≥0) :

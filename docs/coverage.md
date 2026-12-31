@@ -729,8 +729,8 @@ paths (`signatureLevel_pathConcat`), and also word by word (`iteratedIntegral_pa
 signature of a linear path is the tensor exponential of its increment, level by level
 (`signatureLevel_linear`). The coordinates of the signature, as functions of the end of the interval,
 have covariation zero along grids whose steps tend to `0` (`hasCovariationAlong_iteratedIntegral`).
-The covariation is what enters the term of second order in Föllmer's formula. A continuous function with an integrable
-derivative off a countable set is absolutely continuous
+The covariation is what enters the term of second order in Föllmer's formula. A continuous function
+with an integrable derivative off a countable set is absolutely continuous
 (`absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`), which covers piecewise `C¹` paths.
 
 Not proved: the signature of a path of bounded variation that is not absolutely continuous, the

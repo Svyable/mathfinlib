@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
+public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
@@ -22,7 +23,9 @@ the family of its iterated integrals
 one for each word `i₁…iₙ` in the coordinates. The words of length `n` give one element of the tensor
 algebra, homogeneous of degree `n`: the level `n` of the signature. The signature is the sequence of
 its levels. All of them can be nonzero, so their sum is a formal series and not an element of the
-tensor algebra, which is a direct sum.
+tensor algebra, which is a direct sum. Here the iterated integral is defined by one-dimensional
+integrals, one letter at a time (`iteratedIntegral_concat`). Its equality with the integral over the
+simplex is not stated.
 
 The paths are absolutely continuous on `[a, b]`, coordinate by coordinate, and `dxᵢ(s)` is
 `xᵢ'(s) ds`. A piecewise `C¹` path is of this kind: it is continuous, and off a finite set it has a
@@ -32,9 +35,8 @@ signature of Brownian motion.
 
 **Chen's identity.** Over adjacent intervals the signature multiplies: the level `n` over `[a, c]`
 is the sum of the products of the levels `p` over `[a, b]` and `q` over `[b, c]`, `p + q = n`. The
-concatenation of two paths therefore has the product of their signatures. For a word this is the
-integral over the simplex, split at the number of times that lie before `b`. The proof is an
-induction on the word.
+concatenation of two paths therefore has the product of their signatures. The proof is an induction
+on the word.
 
 **Linear paths.** The level `n` of a linear path is `(x(b) - x(a))ⁿ / n!`, so its signature is the
 tensor exponential of its increment.
@@ -56,11 +58,18 @@ of them and each pair. The covariation is what enters the term of second order i
 * `iteratedIntegral_eq_sum_take_mul_drop`, `signatureLevel_eq_sum_mul`: Chen's identity over
   adjacent intervals, for words and for levels.
 * `iteratedIntegral_pathConcat`, `signatureLevel_pathConcat`: Chen's identity for the concatenation.
-* `signatureLevel_linear`: the signature of a linear path is the tensor exponential of its
-  increment.
-* `absolutelyContinuousOnInterval_pathConcat`: a concatenation of absolutely continuous paths is
-  absolutely continuous.
-* `hasCovariationAlong_zero`: a continuous path of bounded variation has covariation zero.
+* `signatureLevel_mem`, `signatureLevel_one`: the level `n` is homogeneous of degree `n`, and the
+  level `1` is the increment of the path.
+* `iteratedIntegral_of_deriv_eq_const`, `signatureLevel_linear`: the signature of a linear path is
+  the tensor exponential of its increment.
+* `absolutelyContinuousOnInterval_iteratedIntegral`, `absolutelyContinuousOnInterval_pathConcat`:
+  the iterated integrals and the concatenations of absolutely continuous paths are absolutely
+  continuous.
+* `absolutelyContinuousOnInterval_trans`,
+  `absolutelyContinuousOnInterval_of_hasDerivAt_off_countable`: absolute continuity over adjacent
+  intervals, and from an integrable derivative off a countable set.
+* `hasCovariationAlong_zero_of_boundedVariationOn`: a continuous path of bounded variation has
+  covariation zero.
 * `hasCovariationAlong_iteratedIntegral`: the coordinates of the signature have covariation zero.
 
 ## References
@@ -127,11 +136,13 @@ theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ �
 /-! ### Iterated integrals along words -/
 
 /-- The **iterated integral** of the path `x` along the word `w = i₁…iₙ`, from `a` to `t`:
-`∫_{a < s₁ < … < sₙ < t} x'_{i₁}(s₁) ⋯ x'_{iₙ}(sₙ) ds₁ ⋯ dsₙ`. It is built letter by letter from the
-left, starting from the constant `1` for the empty word, and for `t < a` the integrals are oriented.
-It is the integral against the path itself if the coordinates are absolutely continuous between `a`
-and `t`. Otherwise it can miss a part of the path: `deriv` is `0` where a coordinate has no
-derivative. -/
+
+  `∫_a^t x'_{iₙ}(sₙ) ∫_a^{sₙ} x'_{iₙ₋₁}(sₙ₋₁) ⋯ ∫_a^{s₂} x'_{i₁}(s₁) ds₁ ⋯ dsₙ`.
+
+It is built letter by letter from the left, starting from the constant `1` for the empty word, and
+for `t < a` the integrals are oriented. It is the integral against the path itself if the
+coordinates are absolutely continuous between `a` and `t`. Otherwise it can miss a part of the path:
+`deriv` is `0` where a coordinate has no derivative. -/
 noncomputable def iteratedIntegral (x : ℝ → ι → ℝ) (a : ℝ) (w : List ι) : ℝ → ℝ :=
   w.foldl (fun F i t ↦ ∫ s in a..t, F s * deriv (x · i) s) fun _ ↦ 1
 
@@ -423,44 +434,22 @@ theorem signatureLevel_linear [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
 
 /-- A path whose coordinates are continuous and of bounded variation on `[0, T]` has covariation
 zero along all grids whose steps tend to `0`. -/
-theorem hasCovariationAlong_zero {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) {T : ℝ≥0}
-    {z : ℝ≥0 → ι → ℝ} (hz : ∀ i, ContinuousOn (z · i) (Icc 0 T))
+theorem hasCovariationAlong_zero_of_boundedVariationOn {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
+    (hg : IsGridSequence g n) {T : ℝ≥0} {z : ℝ≥0 → ι → ℝ} (hz : ∀ i, ContinuousOn (z · i) (Icc 0 T))
     (hv : ∀ i, BoundedVariationOn (z · i) (Icc 0 T)) : HasCovariationAlong g n T z 0 := by
+  -- the paths stopped at `T` have no jumps
+  have hm : MapsTo (fun r : ℝ≥0 ↦ min r T) univ (Icc 0 T) := fun _ _ ↦ ⟨zero_le, min_le_right _ _⟩
+  have hc (i : ι) : Continuous fun r ↦ z (min r T) i := continuousOn_univ.1
+    ((hz i).comp (by fun_prop) hm)
+  have hb (i : ι) : LocallyBoundedVariationOn (fun r ↦ z (min r T) i) univ :=
+    BoundedVariationOn.locallyBoundedVariationOn (ne_top_of_le_ne_top (hv i)
+      (eVariationOn.comp_le_of_monotoneOn (z · i) _ (fun _ _ _ _ h ↦ min_le_min_right _ h) hm))
   refine ⟨fun i j s hs ↦ ?_, fun i t _ ↦ continuousWithinAt_const⟩
-  set V := (eVariationOn (z · j) (Icc 0 T)).toReal
-  have hV : 0 ≤ V := ENNReal.toReal_nonneg
-  refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-  have hη : 0 < ε / (V + 1) := by positivity
-  obtain ⟨δ, hδ, hu⟩ := Metric.uniformContinuousOn_iff_le.1
-    (isCompact_Icc.uniformContinuousOn_of_continuous (hz i)) _ hη
-  filter_upwards [hg.mesh T ⟨δ, hδ.le⟩ hδ] with m hm
-  have hmem (k : ℕ) : min (g m k) s ∈ Icc 0 T := ⟨zero_le, (min_le_right _ _).trans hs⟩
-  have hcell (k : ℕ) (hk : k ∈ Finset.range (n m)) :
-      |cellProduct (z · i) (z · j) (g m) s k|
-        ≤ ε / (V + 1) * |z (min (g m (k + 1)) s) j - z (min (g m k) s) j| := by
-    rcases le_total s (g m k) with h | h
-    · rw [cellProduct_eq_zero (hg.mono m) h, abs_zero]
-      positivity
-    · rw [cellProduct, abs_mul]
-      refine mul_le_mul_of_nonneg_right (hu _ (hmem _) _ (hmem _) ?_) (abs_nonneg _)
-      have h1 : min (g m k) s ≤ min (g m (k + 1)) s := min_le_min_right _ (hg.mono m k.le_succ)
-      have h2 : min (g m (k + 1)) s ≤ min (g m k) s + ⟨δ, hδ.le⟩ := by
-        rw [min_eq_left h]
-        exact (min_le_left _ _).trans (hm k (Finset.mem_range.1 hk) (h.trans hs))
-      rw [NNReal.dist_eq, abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 h1)), sub_le_iff_le_add']
-      exact_mod_cast h2
-  have hsum : ∑ k ∈ Finset.range (n m), |z (min (g m (k + 1)) s) j - z (min (g m k) s) j| ≤ V := by
-    have h := ENNReal.toReal_mono (hv j) (eVariationOn.sum_le (f := (z · j)) (n := n m)
-      (u := fun k ↦ min (g m k) s) (fun _ _ h ↦ min_le_min_right _ (hg.mono m h)) hmem)
-    rw [ENNReal.toReal_sum fun _ _ ↦ edist_ne_top _ _] at h
-    simpa only [← dist_edist, Real.dist_eq] using h
-  simp only [Pi.zero_apply, dist_zero_right, Real.norm_eq_abs]
-  calc |pathProductSum (z · i) (z · j) (g m) (n m) s|
-      ≤ ε / (V + 1) * V := (Finset.abs_sum_le_sum_abs _ _).trans
-        ((Finset.sum_le_sum hcell).trans (by rw [← Finset.mul_sum]; gcongr))
-    _ < ε := by
-      rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-      nlinarith
+  have h := (tendsto_pathProductSum_of_boundedVariation (hc j).isCadlag (hb i)
+    (hc i).isCadlag.isRightContinuous hg s).2
+  simp only [(hc _).continuousWithinAt.leftLim_eq, sub_self, mul_zero, tsum_zero] at h
+  refine h.congr fun m ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+  simp only [cellProduct, min_assoc, min_eq_left hs]
 
 /-- **The coordinates of the signature have covariation zero** on `[0, T]`, as functions of the end
 of the interval, along all grids whose steps tend to `0`. The family `w` picks the words, finitely
@@ -473,7 +462,7 @@ theorem hasCovariationAlong_iteratedIntegral {g : ℕ → ℕ → ℝ≥0} {n : 
   have hm : MapsTo ((↑) : ℝ≥0 → ℝ) (Icc 0 T) [[(0 : ℝ), T]] := fun s hs ↦ by
     rw [uIcc_of_le T.coe_nonneg]
     exact ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs.2⟩
-  refine hasCovariationAlong_zero hg (fun k ↦ (h (w k)).continuousOn.comp
+  refine hasCovariationAlong_zero_of_boundedVariationOn hg (fun k ↦ (h (w k)).continuousOn.comp
     NNReal.continuous_coe.continuousOn hm) fun k ↦ ne_top_of_le_ne_top (h (w k)).boundedVariationOn
       (eVariationOn.comp_le_of_monotoneOn _ _ (NNReal.coe_mono.monotoneOn _) hm)
 

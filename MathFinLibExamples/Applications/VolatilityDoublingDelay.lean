@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# A volatility that doubles takes more than eight returns to detect
+# The likelihood-ratio alarm for a doubled volatility needs more than eight returns on average
 
 A desk wants an alarm that sounds when the volatility of an asset is twice its usual level. In a
 calm market the alarm may ever sound with probability at most `1/1024`. If the volatility has

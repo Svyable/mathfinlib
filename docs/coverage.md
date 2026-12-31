@@ -731,13 +731,16 @@ the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law
   and an independent `W ~ N(0, s²(1 − a²))`, the pairs `(X, aX + W)` and `(aX + W, X)` have one law
   (`map_gaussianStep_swap`).
 - [OUHermiteExpansion.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteExpansion.lean): for
-  `t ≥ 0`, `P_t` is symmetric on `L²(π)` (`integral_ouSemigroup_mul_comm`), is the sum
-  `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and leaves at most
-  `e^{−2κt}` of the variance (`variance_ouSemigroup_le`), with equality at `f(x) = x` (`variance_ouSemigroup_id`).
+  `t ≥ 0` and `f` in `L²(π)`, `P_t` is symmetric on `L²(π)` (`integral_ouSemigroup_mul_comm`),
+  `P_t f` is the sum `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and
+  `Var_π(P_t f) ≤ e^{−2κt} Var_π(f)` (`variance_ouSemigroup_le`), with equality at `f(x) = x`
+  (`variance_ouSemigroup_id`).
 - [OUHermiteVasicek.lean](../MathFinLib/Models/Rates/OUHermiteVasicek.lean): for the Vasicek rate
-  started from `N(θ, s²)`, `Cov(f(r₀ − θ), f(r_T − θ)) = ∑_{n ≥ 1} e^{−nκT} c_n(f)²`
-  (`hasSum_autocovariance_vasicekShortRate`). The application `RateMemory.lean` bounds the
-  autocovariance of any payoff past the half-life `log 2 / κ` by half of its variance.
+  started from `r₀ ~ N(θ, s²)`, independent of a Brownian motion with measurable coordinates, and
+  `f` in `L²(π)`, `Cov(f(r₀ − θ), f(r_T − θ)) = ∑_{n ≥ 1} e^{−nκT} c_n(f)²`
+  (`hasSum_autocovariance_vasicekShortRate`). For the same rate, the application `RateMemory.lean`
+  bounds the autocovariance of a square-integrable payoff past the half-life `log 2 / κ` by half of
+  its variance.
 
 Not proved: the generator as an unbounded self-adjoint operator on `L²(π)`, its domain and its
 spectrum; symmetry for a general one-dimensional diffusion; the square-root and Jacobi cases.

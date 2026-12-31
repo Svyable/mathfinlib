@@ -695,8 +695,8 @@ Each application states what the library supplies and what it does not.
   one and is 5 rather than 7 quantiles at correlation zero.
 * `Applications.PriceWithoutMean`: a one-period price which may have no mean still has an equivalent
   martingale measure when it can move both ways.
-* `Applications.RateMemory`: past the half-life of a stationary Vasicek rate, the covariance of any
-  payoff on the rate with its starting value falls to at most half of the variance.
+* `Applications.RateMemory`: past the half-life of a stationary Vasicek rate, the covariance of a
+  square-integrable payoff on the rate with its starting value is at most half of its variance.
 * `Applications.RecursiveUtility`: the recursive utility of a constant consumption plan, and a plan
   which consumes at least as much is worth at least as much.
 * `Applications.RepairedCallQuotes`: call quotes of two dates that admit arbitrage, and the one law

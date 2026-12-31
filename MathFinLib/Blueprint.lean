@@ -507,6 +507,7 @@ import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
 import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
 import MathFinLib.Models.ModelFree.LogContractSettlement
 import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers
+import MathFinLib.Choice.Utility.StochasticClockUtilityAllDates
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Pricing.ProportionalCosts

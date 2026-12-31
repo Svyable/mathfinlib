@@ -716,6 +716,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The short rate of a Heath–Jarrow–Morton model (2027-01-01)
+
+Entries `mf-hjm-short-rate-sde` and `mf-hjm-holee-short-rate` (`benchmarks/interest_rates.json`,
+both `full`), module `MathFinLib/Models/Rates/HJMShortRate.lean`.
+
+`HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate`: if the initial curve, the drift and the
+volatility are absolutely continuous in the maturity with integrable derivatives, and the short rate
+`r_t = f(t,t)` has continuous paths, then `dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB` on `[0,H]`.
+Under the drift condition `α(t,t) = 0` (`hasItoDifferential_shortRate_of_drift_eq`). The slope
+`∂_T f` is a density in the maturity, given by `HJMModel.IsFwdDeriv`; it exists in a jointly
+measurable version, and `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du` (`fwd_eq_add_integral`). Deterministic
+coefficients with continuous derivatives satisfy the hypotheses (`exists_hasMaturityDeriv_of_det`),
+with the volatility `σ e^{-κ(u-s)}` as an instance (`expVol_exists_hasMaturityDeriv`).
+
+For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `f(t,t)` is the solution of `dr = θ(t) dt + σ dB` on
+every path (`hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`), and
+`HoLee.bondRate` is its integral almost surely (`hoLee_integratedRate_ae_eq_bondRate`). For any
+initial curve with an integrable derivative, `dr = (f₀'(t) + σ² t) dt + σ dB`
+(`hoLee_hasItoDifferential_shortRate`).
+
+`HasItoDifferential.of_forall_ae_eq` (`Probability/Brownian/Ito/Filtered/ItoDifferentialDrift.lean`)
+gives an Itô differential from the equation at each date, for a drift that is only integrable in
+time: such a drift has a predictable version (`PredictableMemLp.of_driftPath`).
+
+Not proved: a derivative of `f(t,·)` at the single point `T = t`; the continuity of the short rate
+from the hypotheses on the coefficients; several driving Brownian motions. The corpus goes from 1691
+to 1693 results.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in
@@ -5536,9 +5564,9 @@ holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫�
 (`Contracts.value_fixedFlows_hoLee`), with no integrability hypothesis.
 `hoLee_integral_discount_eq_shortRate` ties the model to `HoLee.bondPrice_eq`: for the initial
 curve `r₀ + ∫₀ᵘ θ − σ²u²/2` of the short-rate model the two bond prices at time `0` are equal, the
-short-rate one stated through the Wiener representation `HoLee.bondRate` of `∫₀ᵀ r`. Not proved:
-that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond prices, not of
-processes); random volatility; Vasicek and general affine HJM models.
+short-rate one stated through the Wiener representation `HoLee.bondRate` of `∫₀ᵀ r`. That
+the HJM short rate `f(t,t)` is the Ho–Lee short rate is `hoLee_shortRate_eq_gaussRatePath` (entry
+`mf-hjm-holee-short-rate`). Not proved: random volatility; Vasicek and general affine HJM models.
 
 For the same induced initial curve, `mf-hjm-holee-affine-bond` proves the pathwise price
 at every `t ≤ T`. In [HJMHoLee.lean](../MathFinLib/Models/Rates/HJMHoLee.lean),

@@ -307,8 +307,9 @@ theorem fwd_eq_add_integral {t T : ℝ≥0} (hD : M.IsFwdDeriv f₀' α' φ (fun
   filter_upwards [h.fwd_eq_of_deriv ht hT hD.1 (ae_mono (hle hT) hD.2),
     h.fwd_eq_of_deriv le_rfl (ht.trans hT) hD.1 (ae_mono (hle (ht.trans hT)) hD.2)]
     with ω ⟨h1, h2⟩ ⟨h3, h4⟩
-  rw [shortRate, h2, h4, ← Ioc_union_Ioc_eq_Ioc zero_le ht, setIntegral_union
-    (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc h3 (h1.mono_set (Ioc_subset_Ioc_left zero_le))]
+  rw [shortRate, h2, h4, ← Ioc_union_Ioc_eq_Ioc zero_le ht,
+    setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc h3
+      (h1.mono_set (Ioc_subset_Ioc_left zero_le))]
   ring
 
 /-- **The short rate of an HJM model has the differential**

@@ -32,7 +32,7 @@ is discounted and no price is computed.
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 14, §14.5 (the
-  half-life `log 2 / λ₁` of the slowest mode)
+  half-life of the slowest mode, here `log 2 / κ`)
 -/
 
 @[expose] public section

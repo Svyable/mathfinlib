@@ -885,6 +885,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.BrownianPortfolio
 public import MathFinLib.Pricing.FTAP.Continuous.BrownianHedge
 public import MathFinLib.Pricing.FTAP.Continuous.BrownianClaim
 public import MathFinLib.Pricing.FTAP.Continuous.BrownianCompleteness
+public import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging
 public import MathFinLib.Pricing.FTAP.Continuous.Claims
 public import MathFinLib.Pricing.FTAP.Continuous.Calibration
 public import MathFinLib.Pricing.FTAP.Continuous.ContractValue

@@ -10813,6 +10813,29 @@ whitepaper's fixed per-trade fee (it prints no fee formula), and the marginal-pr
 of the invariant surface, which needs the implicit differentiation of the level set and is
 left as future work.
 
+### One superhedging duality for the Brownian market (2027-01-01)
+
+`mf-brownian-superreplication-duality` in `benchmarks/no_arbitrage.json`, `full`
+([BrownianSuperhedging](../MathFinLib/Pricing/FTAP/Continuous/BrownianSuperhedging.lean)). The corpus
+goes from 1691 to 1692 entries. For one deflated price that is a version of `X₀ + ∫ σ dB` with
+continuous paths, and `σ` square-integrable and nonzero almost everywhere, three numbers agree for
+every bounded claim known at `T`:
+
+- the superreplication price over square-integrable predictable integrands against `B`;
+- the least capital from which admissible limits of trades in the price cover the claim;
+- the expectation under any equivalent local martingale law.
+
+`Market.trim_eq_of_mem_localPricingLaws_of_pricePath` shows that these laws agree on the information
+at `T`. The reference probability need only be equivalent to the law under which `B` is a Brownian
+motion, so the price can have a drift under it.
+`Contracts.BlackScholes.isLeast_superhedge_of_bounded` is the case of the physical Black–Scholes
+market.
+
+Not proved: volatilities that are not square-integrable, for which the price may be only a local
+martingale under the law of the driver; several assets; unbounded claims.
+
+Worked example: [PutCoverCapital](../MathFinLibExamples/Applications/PutCoverCapital.lean).
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

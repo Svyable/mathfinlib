@@ -143,7 +143,7 @@ theorem integrable_compoundPoisson [IsProbabilityMeasure μ] {Λ : ℝ≥0}
   have hS (n : ℕ) : Integrable (fun ω ↦ ∑ i ∈ Finset.range n, X i ω) μ :=
     integrable_finsetSum _ fun i _ ↦ (hident i).integrable_iff.mpr hX
   refine (integrable_comp_prodMk_iff_of_indepFun (g := fun p ↦ ∑ i ∈ Finset.range p.1, p.2 i)
-    hNX hN.aemeasurable hY
+    hNX ⟨hN.aemeasurable, rfl⟩ ⟨hY, rfl⟩
     (measurable_from_prod_countable_right hgm).aestronglyMeasurable).mpr
     (integrable_prod_map_of_countable hY hgm hS ?_)
   rw [hN.map_eq]

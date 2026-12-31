@@ -148,11 +148,10 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Merton (1976), eq. (16) — the λ′ = λ(1+k) form of the jump-diffusion series",
+        "reference": "Merton (1976), the λ′ = λ(1+k) form of the jump-diffusion series",
         "citations": [
           {
-            "key": "Merton1976",
-            "locator": "eq. (16)"
+            "key": "Merton1976"
           }
         ],
         "difficulty": "advanced",

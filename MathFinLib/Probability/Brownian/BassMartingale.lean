@@ -306,14 +306,13 @@ theorem exists_itoIntegralCLM_eq_comp_prodMk (hW : IsFilteredPreBrownian W ℱ P
           fun _ : Unit ↦ T).comp measurable_id (measurable_pi_apply ())
         exact (indep_of_indep_of_le_left h3
           fun s hs ↦ ⟨s, hs, rfl⟩).symm
-      have hfr := condExp_comp_prodMk_of_indep (P := P) (ℱ.le 0) hX hlaw.aemeasurable hind hg
+      have hfr := condExp_comp_prodMk_of_indep (P := P) (ℱ.le 0) hX hlaw hind hg
         ((hhΦ.integrable one_le_two).congr hgΦ)
       refine (condExp_congr_ae hgΦ).trans (hfr.trans ?_)
       have h0' : ∀ᵐ x ∂P.map X, ∫ z, g (x, z) ∂gaussianReal 0 T = 0 := by
         filter_upwards [h0, Measure.ae_ae_of_ae_prod hgh] with x hx hx'
         rwa [← integral_congr_ae hx']
-      filter_upwards [ae_of_ae_map hXm.aemeasurable h0'] with ω hω
-      rwa [hlaw.map_eq]
+      exact ae_of_ae_map hXm.aemeasurable h0'
     exact Lp.ext ((hE _).trans ((condExp_congr_ae hval).trans
       (hcond.trans (Lp.coeFn_zero ℝ 2 P).symm)))
   have hφ' : I φ = J (hh.toLp h) := by

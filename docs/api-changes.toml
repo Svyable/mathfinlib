@@ -82,3 +82,21 @@ name = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators"
 before = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "11799443760159425795", "umbrella"]
 after = ["MathFinLib.Choice.Utility.StochasticClockRandomOptimisers", "axiom", "5727281110989422965", "umbrella"]
 reason = "The finite-clock random utility theorem now allows càdlàg deflators and arbitrary price integrators. Omit the continuity and local boundedness arguments."
+
+[[declaration]]
+name = "MathFinLib.integrable_comp_prodMk_iff_of_indepFun"
+before = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "10620789658538610578", "umbrella"]
+after = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "17710256222944075865", "umbrella"]
+reason = "The laws are HasLaw hypotheses and the product is ν.prod μ. Pass ⟨hX, rfl⟩ and ⟨hY, rfl⟩ for the former statement."
+
+[[declaration]]
+name = "MathFinLib.integral_comp_prodMk_of_indepFun"
+before = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "14096451016943275765", "umbrella"]
+after = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "6736082846105512621", "umbrella"]
+reason = "The laws are HasLaw hypotheses and the right side is ∫ x, ∫ y, g (x, y) ∂μ ∂ν. Pass ⟨hX, rfl⟩ and ⟨hY, rfl⟩, then integral_map gives the former inner integral."
+
+[[declaration]]
+name = "MathFinLib.condExp_comp_prodMk_of_indep"
+before = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "518201685814610045", "umbrella"]
+after = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "7673532153888764640", "umbrella"]
+reason = "The law of Y is a HasLaw hypothesis and the inner integral is against it. Pass ⟨hY, rfl⟩ for the former statement."

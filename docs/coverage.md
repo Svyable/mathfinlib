@@ -681,6 +681,15 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Freezing lemma with `HasLaw` hypotheses (2026-12-31)
+
+Entries `ce-freezing-lemma` and `ce-conditional-freezing-lemma`
+(`benchmarks/conditional_expectation.json`), module
+`MathFinLib/Probability/Analysis/IndepFreezing.lean`. `integral_comp_prodMk_of_indepFun`,
+`condExp_comp_prodMk_of_indep` and `integrable_comp_prodMk_iff_of_indepFun` now take the laws as
+`HasLaw` hypotheses and integrate against them. `mf-merton-classic-display` no longer cites an
+equation number: it was not checked against the paper. Corpus counts are unchanged.
+
 ### Arrow's deductible optimal in convex order (2026-12-29)
 
 Entry `mf-arrow-deductible` (`benchmarks/actuarial.json`, status `full`), module

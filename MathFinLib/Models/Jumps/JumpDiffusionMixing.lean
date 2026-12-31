@@ -201,7 +201,7 @@ private lemma integrable_frozen_payoff {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f 
       ((Q.map Y).prod (Q.map Z)) := by
   have := hZ.isProbabilityMeasure
   simp_rw [mul_exp_add_eq_bsTerminal] at hint
-  exact (integrable_comp_prodMk_iff_of_indepFun hYZ hY hZ.aemeasurable
+  exact (integrable_comp_prodMk_iff_of_indepFun hYZ ⟨hY, rfl⟩ ⟨hZ.aemeasurable, rfl⟩
     (measurable_const.mul (hf.comp (measurable_frozenTerminal S_0 r σ T))).aestronglyMeasurable).mp
     hint
 
@@ -230,10 +230,12 @@ theorem jumpDiffusion_eq_integral_of_bs {S_0 r σ T : ℝ} {Z Y : Ω → ℝ} {f
   have hgy : Measurable fun y ↦ g (S_0 * rexp y) := hg.comp (by fun_prop)
   simp_rw [mul_exp_add_eq_bsTerminal]
   calc ∫ ω, rexp (-r * T) * f (bsTerminal (S_0 * rexp (Y ω)) r σ T (Z ω)) ∂Q
-      = ∫ y, ∫ ω, rexp (-r * T) * f (bsTerminal (S_0 * rexp y) r σ T (Z ω)) ∂Q ∂(Q.map Y) :=
-        integral_comp_prodMk_of_indepFun hYZ hY hZ.aemeasurable hprod
+      = ∫ y, ∫ z, rexp (-r * T) * f (bsTerminal (S_0 * rexp y) r σ T z) ∂(Q.map Z) ∂(Q.map Y) :=
+        integral_comp_prodMk_of_indepFun hYZ ⟨hY, rfl⟩ ⟨hZ.aemeasurable, rfl⟩ hprod
     _ = ∫ y, g (S_0 * rexp y) ∂(Q.map Y) := integral_congr_ae <| ae_of_all _ fun y ↦
-        hprice _ (mul_pos hS_0 (Real.exp_pos y))
+        (integral_map hZ.aemeasurable (measurable_const.mul (hf.comp
+          ((measurable_frozenTerminal S_0 r σ T).comp measurable_prodMk_left))
+          ).aestronglyMeasurable).trans (hprice _ (mul_pos hS_0 (Real.exp_pos y)))
     _ = ∫ ω, g (S_0 * rexp (Y ω)) ∂Q := integral_map hY hgy.aestronglyMeasurable
 
 /-- The price `g(S₀e^Y)` of a payoff priced by Black–Scholes is integrable when the payoff of the
@@ -580,10 +582,10 @@ theorem poisson_mixture_of_bs (h : JumpDiffusionHyp Q Λ Z N J) {S_0 r σ T : �
         jumpDiffusion_eq_integral_of_bs h.Z_law (h.aemeasurable_jumpPart κ)
           (h.indepFun_jumpPart κ) hf hg hS_0 hint hprice
     _ = _ := by
-      rw [← h.N_law.map_eq]
-      exact integral_comp_prodMk_of_indepFun h.N_indep_J h.N_law.aemeasurable hJm <|
-        (integrable_comp_prodMk_iff_of_indepFun h.N_indep_J h.N_law.aemeasurable hJm
-          hgm.aestronglyMeasurable).mp hgint
+      exact (integral_comp_prodMk_of_indepFun h.N_indep_J h.N_law ⟨hJm, rfl⟩ <|
+        (integrable_comp_prodMk_iff_of_indepFun h.N_indep_J h.N_law ⟨hJm, rfl⟩
+          hgm.aestronglyMeasurable).mp hgint).trans <| integral_congr_ae <| ae_of_all _ fun n ↦
+        integral_map hJm (hgm.comp measurable_prodMk_left).aestronglyMeasurable
 
 /-- **Merton's formula for a general jump law** (Merton 1976). The discounted expected call payoff
 of the jump-diffusion is the Poisson mixture, over the jump count `n`, of the Black–Scholes price

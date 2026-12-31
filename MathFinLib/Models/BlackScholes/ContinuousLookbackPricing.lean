@@ -44,8 +44,7 @@ the partial-time variants need the bivariate normal CDF's
 correlated-window machinery (as in `PartialTimeBarrierOption.lean`). Neither is built in this
 file. The floating-strike formula is a transcription here. `FloatingLookbackPrice.lean` proves that
 for `η = 1`, a nonzero carry and `0 < m ≤ S` it is the price of the lookback call, from the law of
-the running minimum. For `m > S` it is not: the payment no longer depends on `m`, the formula does.
-The put is not proved to be a price. The payoff dominance theorem in
+the running minimum. The put is not proved to be a price. The payoff dominance theorem in
 `Models/BlackScholes/Lookback.lean` uses only an almost surely dominating variable.
 
 ## Main definitions

@@ -12415,24 +12415,24 @@
           "Classical.choice",
           "Quot.sound"
         ],
-        "declarations_checked": 2
+        "declarations_checked": 3
       },
       "benchmark_file": "exotic_options.json",
-      "build_hash": "9a548635aed50be129e94c57cf52e9ef71587437a044da9ce110f0e9f08487d5",
+      "build_hash": "108922f013670cc0c9ab2bb223d6e12efd43bf05ae6adff0e71cf31591cf8dad",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "6d9c1f02d70c14612bd895abdf12f665131c87f2acaa3e37c56fe04ff7470334",
+      "compiled_hash": "93451d0067071f82a0c4ed37e8763a191d2cabea1d97a0868c3c0a17fe8f5774",
       "date": "2026-12-31",
-      "dependencies": "f34e17646c3dd7d525ef83b053ecb71bf06a62cee3a9fca541596080728ed52a",
-      "elapsed_s": 2.7201135550001254,
+      "dependencies": "7f77ce274ec32c1f37fc242ada1f196a596aeb5313e50a1565fa46559bb4d2d6",
+      "elapsed_s": 2.3193785199999866,
       "id": "mf-continuous-lookback-floating-strike",
-      "input_hash": "6eeb9ccd2ffd1bf1d5a8a8794ac8de7687c64b7e11fddb9cc7a50f574064788f",
+      "input_hash": "f59814787f9c9a2913bf7e46e02d74f72ebdbd7e69436213db0ab4db7d4d233b",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "4f3e7b80bdcbac6fe2d9c9d91a03acce7c5ee8792b88d9e29f5dc151fe7a1b27",
+      "receipt_hash": "8ac2791b29b7d39c27966728b6b2119bb00c941da7a3990c69a55fce33c34830",
       "schema": 2,
-      "snippet": "53f7a0588a67e00ccd68444a60de537197c198b6341fab3cc960c9f6026ed447",
+      "snippet": "f3fe855ccd1b6368788e842c4a5ad368065377042e4aac14dda4597c55099f9e",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "15228b82b40ffc2b8dac415d6929162920b416cb",
+      "verified_at_commit": "b8134370818ee5a0884e4aad9c6621e3f0e53cf9",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-continuous-martingale-exercise-dual": {

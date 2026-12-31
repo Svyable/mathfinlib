@@ -43,7 +43,8 @@ deterministic function of its supplied inputs.
 * `archVar_valueAtRisk`: the value-at-risk one day ahead under ARCH(m);
   `archVar_one_eq_garchVar`: ARCH(1) is GARCH(1,1) at `β = 0`.
 * `condVariance_eq_garchVar`: the GJR-GARCH variance without its leverage term is GARCH(1,1), and
-  `integral_condVariance_eq_garchForecast`: its mean is the multi-step forecast.
+  `integral_condVariance_eq_garchForecast`: its mean under independent standard normal shocks is the
+  multi-step forecast.
 * `exp_garchLogLik`: the exponential of the log-likelihood is the product of the conditional
   Gaussian densities, when the variances on the window are positive.
 * `dotProduct_ewmaCov_mulVec`: the portfolio variance under the EWMA covariance matrix is the

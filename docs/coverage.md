@@ -724,13 +724,13 @@ to 1655 `full` ones.
 
 Under a probability measure the model has measurable, independent standard normal shocks `ε`, the
 log return `r + λ√h − h/2 + √h ε` and the variance recursion
-`h' = β₀ + h (β₁ + β₂ ε² + β₃ max(0, −ε)²)` with nonnegative parameters (`GJRGarch`). For each horizon `n` the measure with density proportional to
-`exp(−λ (ε₁ + ⋯ + ε_n))` is proved equivalent to the physical one
-(`isEquivProbMeasure_pricingMeasure`). Under it the shocks `ε + λ` are independent
-(`iIndepFun_pricingMeasure`), the first `n` are standard normal (`hasLaw_pricingMeasure`), and the
-discounted price is a martingale up to `n`, so it is a pricing measure of the discrete market
-(`isPricingMeasure_pricingMeasure`). Up to the horizon the mean of the variance follows
-`𝔼[h'] = β₀ + φ 𝔼[h]` with `φ = β₁ + (β₂ + β₃ N(λ))(1 + λ²) + β₃ λ n(λ)`
+`h' = β₀ + h (β₁ + β₂ ε² + β₃ max(0, −ε)²)` with nonnegative parameters (`GJRGarch`). For each
+horizon `n` the measure with density proportional to `exp(−λ (ε₁ + ⋯ + ε_n))` is proved equivalent
+to the physical one (`isEquivProbMeasure_pricingMeasure`). Under it the shocks `ε + λ` are
+independent (`iIndepFun_pricingMeasure`), the first `n` are standard normal
+(`hasLaw_pricingMeasure`), and the discounted price is a martingale up to `n`, so it is a pricing
+measure of the discrete market (`isPricingMeasure_pricingMeasure`). Up to the horizon the mean of
+the variance follows `𝔼[h'] = β₀ + φ 𝔼[h]` with `φ = β₁ + (β₂ + β₃ N(λ))(1 + λ²) + β₃ λ n(λ)`
 (`integral_varianceFactor`, `integral_condVariance_succ`). For `φ < 1` its value at the horizon `n`
 converges to `β₀ / (1 − φ)` as `n → ∞` (`tendsto_integral_condVariance`). Under the physical measure
 the factor is `β₁ + β₂ + β₃/2` (`tendsto_integral_condVariance_physical`). Without the leverage term

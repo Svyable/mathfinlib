@@ -13,8 +13,8 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 # The Black–Scholes price under a random physical drift
 
 The physical drift of the stock is a bounded predictable process `m` instead of a constant:
-`dS = m S dt + σ S dW`, with a constant volatility `σ ≠ 0` and a constant rate `r`. The solution is
-`S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` (`driftAssets`). The filtration `𝓕` is any one for which
+`dS = m S dt + σ S dW`, with a constant volatility `σ ≠ 0` and a constant rate `r`. The stock
+`S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σ W_t)` solves this equation (`driftAssets`). The filtration `𝓕` is any one for which
 `W` is a Brownian motion, so the drift may depend on information other than the path of `W`.
 
 The market price of risk `θ_t = (m_t − r)/σ` is bounded and predictable. Under the measure `Q` with
@@ -38,6 +38,9 @@ not claimed.
 * `BlackScholes.hasItoDifferential_driftAssets`: the asset solves `dS = m S dt + σ S dW`.
 * `BlackScholes.driftMarket_const`, `BlackScholes.driftGirsanovMeasure_const`: with a constant drift
   and the filtration of `W` these are `market` and `constGirsanovMeasure`.
+* `BlackScholes.isMoneyMarket_driftMarket`: the numéraire is the bank account `e^{rt}`.
+* `BlackScholes.isStronglyPredictable_priceOfRisk`, `BlackScholes.abs_priceOfRisk_le`: `θ` is
+  predictable, and `|θ| ≤ (C + |r|)/|σ|` if `|m| ≤ C`.
 * `BlackScholes.isFilteredPreBrownian_driftDriver`: `B^θ` is a Brownian motion for `𝓕` under `Q`.
 * `BlackScholes.isEquivProbMeasure_driftGirsanovMeasure`: `Q` is equivalent to the physical measure.
 * `BlackScholes.isPricingMeasure_driftGirsanovMeasure`: `Q` is a pricing measure of the market at

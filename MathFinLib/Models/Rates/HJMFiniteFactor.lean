@@ -13,24 +13,26 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 /-!
 # The HJM volatilities that leave a finite state
 
-In a Heath–Jarrow–Morton model with a deterministic volatility `σ(u,T)`, the curve at the date `t`
-is a linear function of finitely many random variables exactly when the volatility is a finite sum
-of products `∑ᵢ ψᵢ(T) φᵢ(u)`, and the variables are then the Wiener integrals `∫₀ᵗ φᵢ dB`. The
-Wiener integral is an isometry, so it keeps the dimension of a span.
+In a Heath–Jarrow–Morton model with a deterministic volatility `σ(u,T)`, take the curve at the date
+`t` less the initial curve and the drift integral `∫₀ᵗ α(u,T) du`. It is a linear function of
+finitely many square integrable random variables exactly when the volatility is, for each maturity
+`T ≥ t` and almost every `u ∈ (0,t]`, a finite sum of products `∑ᵢ ψᵢ(T) φᵢ(u)`. The variables are
+then the Wiener integrals `∫₀ᵗ φᵢ dB`. The Wiener integral is an isometry, so it keeps the dimension
+of a span.
 
-When the volatility depends on the time to maturity only, `σ(u,T) = g(T - u)`, this leaves the
-solutions `g` of linear differential equations with constant coefficients. For one variable and
-`g 0 = 1` they are the exponentials, the Hull–White volatility. That the solutions of higher order
-are exponentials times polynomials and trigonometric functions is not proved here. The volatility
-`1/(1 + T - u)` has no finite state.
+Let the volatility depend on the time to maturity only, `σ(u,T) = g(T - u)`, with `g` continuous on
+`[0,∞)`, and let `t > 0`. This leaves the solutions `g` of linear differential equations with
+constant coefficients. For one variable and `g 0 = 1` they are the exponentials, the Hull–White
+volatility. That the solutions of higher order are exponentials times polynomials and trigonometric
+functions is not proved here. The volatility `1/(1 + T - u)` has no finite state.
 
 The dependence on the variables is linear, with deterministic loadings. A measurable dependence is
 not considered.
 
 ## Main definitions
 
-* `HJMModel.HasLinearState`: the curve at `t` is driven linearly by `n` square integrable
-  variables.
+* `HJMModel.HasLinearState`: the curve at `t`, less the initial curve and the drift integral, is
+  driven linearly by `n` square integrable variables.
 * `HJMModel.noise`: the random part `∫₀ᵗ σ(u,T) dB_u` of the forward rate.
 * `HJMModel.volSection`: the section `u ↦ σ(u,T)` of a deterministic volatility in `L²((0,t])`.
 
@@ -42,9 +44,11 @@ not considered.
   of the volatility and a sum of products are equivalent; `HJMModel.finrank_span_noise` is the
   equality of the two dimensions, and `HJMModel.hasLinearState_iff_sum_products` the product form.
 * `HJMModel.fwd_eq_of_sum_products`: the curve from the state variables `∫₀ᵗ φᵢ dB`.
-* `HJMModel.hasLinearState_iff_solvesLinearODE`: for `σ(u,T) = g(T - u)`, a state of `n` variables
-  at one date `0 < t ≤ H` is a linear differential equation of order `n` for `g`.
-* `HJMModel.hasLinearState_one_iff_exp`: one variable is the exponential volatility.
+* `HJMModel.hasLinearState_iff_solvesLinearODE`: for `σ(u,T) = g(T - u)` with `g` continuous on
+  `[0,∞)`, a state of `n` variables at one date `0 < t ≤ H` is a linear differential equation of
+  order `n` for `g`.
+* `HJMModel.hasLinearState_one_iff_exp`: for such a `g` with `g 0 = 1`, one variable is the
+  exponential volatility.
 * `HJMModel.not_hasLinearState_inv_one_add`: the volatility `1/(1 + T - u)` has no finite state at a
   date `0 < t ≤ H`.
 * `HJMModel.exists_forall_not_hasLinearState`: a model under the drift condition with volatility
@@ -77,8 +81,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **The curve at the date `t` is driven linearly by `n` variables**: there are `n` square
 integrable random variables `Xᵢ` and deterministic loadings `ψᵢ(T)` with
-`f(t,T) = f(0,T) + ∫₀ᵗ α(u,T) du + ∑ᵢ ψᵢ(T) Xᵢ` almost surely, for every maturity `T ≥ t`.
-The forward curve of the model is constrained only up to its horizon, so `t ≤ H` is meant. -/
+`f(t,T) = f(0,T) + ∫₀ᵗ α(u,T) du + ∑ᵢ ψᵢ(T) Xᵢ` almost surely, for every maturity `T ≥ t`. The
+initial curve and the drift integral stay outside the linear part and may be random. The forward
+curve of the model is constrained only up to its horizon, so `t ≤ H` is meant. -/
 def HasLinearState (t : ℝ≥0) (n : ℕ) : Prop :=
   ∃ (X : Fin n → Lp ℝ 2 μ) (ψ : Fin n → Ici t → ℝ), ∀ T : Ici t,
     M.fwd t T =ᵐ[μ] fun ω ↦ M.fwd 0 T ω + ∫ s in Ioc 0 t, M.drift s T ω ∂timeMeasure +

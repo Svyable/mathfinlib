@@ -12624,4 +12624,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.hasLinearState_one_of_maturity
 
+/-! ### The Ho–Lee futures–forward convexity adjustment (2026-12-31) -/
+
+/-- info: 'MathFinLib.HJM.hoLee_integral_termRate_sub_forward' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.hoLee_integral_termRate_sub_forward
+
 end MathFinLib.AxiomAudit

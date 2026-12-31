@@ -11609,6 +11609,34 @@
       "verified_at_commit": "b2b2cbf490338081af95b0e621607255c148a4dc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-ho-lee-futures-forward-convexity": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "250cde51beb688efb91564ebff6ae0fd30ff6ae5e158721d1a5f9df1b46e694b",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "3923aa1497439e1a9edae7aa4c1e76a3d8fcde83cffc3e50ca87a23b30a58d11",
+      "date": "2026-12-31",
+      "dependencies": "9a14793e055f2c24ec9f2928f0b19b8c92a6338f7729cec3cf27486bb7f25a53",
+      "elapsed_s": 5.023533973000042,
+      "id": "mf-ho-lee-futures-forward-convexity",
+      "input_hash": "0cc634c401d269cc95aa7c7677302871ce0f1d160d291e1993e3c18616eedda6",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "c839e233c516a3be422e97695ef4e223da72599960387397b76caaeca811daa4",
+      "schema": 2,
+      "snippet": "141251eba612da6db6d553e940507300ef7147aa029d629c9ed2c58ed4aa2b22",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "6bc1d382348644ccf4c5a5b22a27bac73c58f0fc",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-hoeffding-bivariate-normal": {
       "audit": {
         "anonymous": 0,

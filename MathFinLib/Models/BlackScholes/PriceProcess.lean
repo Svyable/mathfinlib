@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -60,6 +60,30 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
 
 include hW hWcont
 
+/-- A fixed-dated contract whose price at `t` is a function of the spot under the Girsanov
+measure has the same price at `t` under every pricing measure: the two measures agree on the
+events known at `T`. -/
+lemma priceAt_eq_of_constGirsanovMeasure (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
+    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q)
+    {c : Contract Unit} (hfix : c.FixedDated) (hobs : ∀ p ∈ c.obsList, p.2 ≤ T)
+    (hd : ∀ s ∈ c.dates, s ≤ T) {v : ℝ → ℝ} (hv : Measurable v)
+    (hp : (market μ hWmeas S_0 m r σ).priceAt (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) t c
+      =ᵐ[constGirsanovMeasure hW hWmeas ((m - r) / σ) T]
+        fun ω ↦ v ((market μ hWmeas S_0 m r σ).asset () t ω)) :
+    let M := market μ hWmeas S_0 m r σ
+    M.priceAt Q t c =ᵐ[Q] fun ω ↦ v (M.asset () t ω) := by
+  let M := market μ hWmeas S_0 m r σ
+  let G := constGirsanovMeasure hW hWmeas ((m - r) / σ) T
+  have := hQ.isProb
+  have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW hWmeas _ T
+  have h : Q.trim (M.𝓕.le T) = G.trim (M.𝓕.le T) :=
+    trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀.ne' hσ.ne' le_rfl hQ
+  refine (M.priceAt_contract_eq_of_trim_eq hfix hobs hd ht h.symm).symm.trans ?_
+  refine ae_eq_of_ae_eq_trim (hm := M.𝓕.le T) ?_
+  rw [h]
+  exact ae_eq_trim_of_measurable _ ((M.measurable_priceAt G t c).mono (M.𝓕.mono ht) le_rfl)
+    (hv.comp ((M.asset_adapted () t).mono (M.𝓕.mono ht)).measurable) hp
+
 /-- Transfer a conditional formula for a single payment under a Brownian
 pricing law to the physical market under an arbitrary pricing measure. -/
 lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
@@ -79,7 +103,6 @@ lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
   let B := girsanovDriver W θ T
   let Y (ω) := Real.exp (-r * (T - t : ℝ≥0)) * f (pathAssets S_0 r σ B () T ω)
   let F (ω) := c.pathPV (fun u ↦ M.deflator u ω) (scenarioAt M.asset ω)
-  have := hQ.isProb
   have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
   have hB : IsFilteredPreBrownian B M.𝓕 G :=
     isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas) θ T
@@ -101,13 +124,7 @@ lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
     rw [h₁, Pi.smul_apply, smul_eq_mul, h₂, hw,
       show M.deflator t ω = _ from deflator_market μ hWmeas S_0 m r σ t ω]
     exact mul_div_cancel_left₀ _ (Real.exp_pos _).ne'
-  have h : Q.trim (M.𝓕.le T) = G.trim (M.𝓕.le T) :=
-    trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀.ne' hσ.ne' le_rfl hQ
-  refine (M.priceAt_contract_eq_of_trim_eq hfix hobs hd ht h.symm).symm.trans ?_
-  refine ae_eq_of_ae_eq_trim (hm := M.𝓕.le T) ?_
-  rw [h]
-  exact ae_eq_trim_of_measurable _ ((M.measurable_priceAt G t c).mono (M.𝓕.mono ht) le_rfl)
-    (hv.comp ((M.asset_adapted () t).mono (M.𝓕.mono ht)).measurable) hp
+  exact priceAt_eq_of_constGirsanovMeasure hW hWmeas hWcont hS₀ hσ ht hQ hfix hobs hd hv hp
 
 /-- **Conditional call price.** The current spot and time remaining give
 the price at every fixed date before maturity, under every pricing measure. -/

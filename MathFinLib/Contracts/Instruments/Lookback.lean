@@ -75,7 +75,7 @@ theorem lowest_le_runningMin (c : FloatingLookbackCall) (s : Scenario Unit) :
     c.lowest s ≤ c.runningMin :=
   min_le_left _ _
 
-/-- On nonnegative prices the lowest price is nonnegative. -/
+/-- On nonnegative prices, with a nonnegative recorded minimum, the lowest price is nonnegative. -/
 theorem lowest_nonneg (c : FloatingLookbackCall) (hm : 0 ≤ c.runningMin) {s : Scenario Unit}
     (hs : ∀ t, 0 ≤ s () t) : 0 ≤ c.lowest s :=
   le_min hm (Real.iInf_nonneg fun t ↦ hs t)

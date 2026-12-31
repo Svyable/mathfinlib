@@ -15,9 +15,10 @@ public import MathFinLib.Models.Credit.BlackCox
 /-!
 # The Black–Scholes price of the floating-strike lookback call
 
-Let `S_t = S e^{(b − σ²/2)t + σ W_t}` be the Black–Scholes asset with carry `b ≠ 0`, and let
-`0 < m ≤ S` be the lowest price recorded so far. The call that pays `S_T − min(m, inf_{t ≤ T} S_t)`
-is worth the closed form of Goldman, Sosin and Gatto, in the cost-of-carry form
+Let `S_t = S e^{(b − σ²/2)t + σ W_t}` be the Black–Scholes asset with carry `b ≠ 0` and
+`σ > 0`, let `T > 0`, and let `0 < m ≤ S` be the lowest price recorded so far. The call that pays
+`S_T − min(m, inf_{t ≤ T} S_t)` is worth the closed form of Goldman, Sosin and Gatto, in the
+cost-of-carry form
 `lookbackFloatingFormula` (`Models/BlackScholes/ContinuousLookbackPricing.lean`). The value is
 derived here from the law of the running minimum.
 
@@ -204,8 +205,9 @@ private theorem integrable_lowest_gbm (hB : IsBrownianReal W Q) (hW : ∀ t, Mea
   rw [Real.norm_of_nonneg (c.lowest_nonneg hm (hX · ω))]
   exact c.lowest_le_runningMin _
 
-/-- **The expected lowest price** of the Black–Scholes asset with carry `b ≠ 0`, when the lowest
-price so far is `0 < m ≤ S`: `m` less the undiscounted put struck at `m` less the carry term. -/
+/-- **The expected lowest price** of the Black–Scholes asset with carry `b ≠ 0`, when `σ, T > 0`
+and the lowest price so far is `0 < m ≤ S`: `m` less the undiscounted put struck at `m` less the
+carry term. -/
 theorem integral_lowest_gbm (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t))
     {S m b σ : ℝ} (hb : b ≠ 0) (hm : 0 < m) (hmS : m ≤ S) (hσ : 0 < σ) {T : ℝ≥0} (hT : 0 < T) :
     ∫ ω, (FloatingLookbackCall.mk T m).lowest (scenarioAt (pathAssets S b σ W) ω) ∂Q =
@@ -245,8 +247,8 @@ theorem integral_lowest_gbm (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W
   simp only [intervalIntegral.integral_const, smul_eq_mul, minLawIntegral]
   ring
 
-/-- **The value of the floating-strike lookback call.** On the Black–Scholes asset with carry
-`b ≠ 0`, discounted at the rate `r`, with the lowest price so far `0 < m ≤ S` and `T > 0`, the call
+/-- **The value of the floating-strike lookback call.** On the Black–Scholes asset with carry `b ≠
+0`, discounted at the rate `r`, with the lowest price so far `0 < m ≤ S` and `σ, T > 0`, the call
 is worth the closed form of Goldman, Sosin and Gatto with the dividend yield `r − b`. At inception
 `m = S`. -/
 theorem value_floatingLookbackCall (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t))
@@ -292,7 +294,7 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {S r σ : ℝ}
 /-- **The market price of the floating-strike lookback call with dividends.** In the Black–Scholes
 market with physical drift `a` and rate `r`, on an asset with the dividend yield `q ≠ r`, every
 pricing measure up to a horizon `U ≥ T` gives the call the price `lookbackFloatingFormula`. All
-paths of `W` are continuous, `T > 0`, and the lowest price so far is `0 < m ≤ S`. -/
+paths of `W` are continuous, `σ, T > 0`, and the lowest price so far is `0 < m ≤ S`. -/
 theorem price_exDividend_floatingLookbackCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a q m : ℝ}
     {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S a r σ).IsPricingMeasure U R) (hq : q ≠ r)
@@ -337,7 +339,7 @@ theorem price_exDividend_floatingLookbackCall_of_isPricingMeasure (hW : IsPreBro
 /-- **The market price of the floating-strike lookback call.** In the Black–Scholes market with
 rate `r ≠ 0`, every pricing measure up to a horizon `U ≥ T` gives the call the price
 `lookbackFloatingFormula`, without dividends. The physical drift `a` does not enter. All paths of
-`W` are continuous, `T > 0`, and the lowest price so far is `0 < m ≤ S`, with `m = S` at
+`W` are continuous, `σ, T > 0`, and the lowest price so far is `0 < m ≤ S`, with `m = S` at
 inception. -/
 theorem price_floatingLookbackCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {a m : ℝ}

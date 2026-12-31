@@ -51,7 +51,7 @@ the running minimum. The put is not proved to be a price. The payoff dominance t
 
 * `lookbackFloatingFormula`: the transcribed closed form (`η = 1` call, `η = -1` put),
   cost-of-carry parametrization. `value_floatingLookbackCall` proves the call to be a value for
-  `b ≠ 0` and `0 < m ≤ S`.
+  `b ≠ 0`, `σ, T > 0` and `0 < m ≤ S`.
 * `lookbackTiltGap k d`: the one term of the closed form with a removable singularity at
   zero carry, written in the standardized pair `k = 2b√T/σ`, `d` the price's own `a₁`
   (`bsd1 S m b σ T`, the cost-of-carry `d1`), as

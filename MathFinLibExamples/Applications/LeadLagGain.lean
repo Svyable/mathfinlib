@@ -18,9 +18,9 @@ word `0 1`. Chen's identity and the signature of a linear path give it:
   `u₀ u₁ / 2 + u₀ v₁ + v₀ v₁ / 2`.
 
 The only term with both moves is `u₀ v₁`, the rise of the leader in the first period times the rise
-of the follower in the second. Let one asset rise by `10` and then the other by `5`. If asset `0`
-moves first, the gain is `50`. If asset `1` moves first, it is `0`. The prices at time `2` are the
-same in both cases, so the gain is not a function of the total moves.
+of the follower in the second. Let asset `0` rise by `10` and asset `1` by `5`, one after the other.
+If asset `0` moves first, the gain is `50`. If asset `1` moves first, it is `0`. The prices at time
+`2` are the same in both cases, so the gain is not a function of the total moves.
 
 The second level of the signature collects the four words in the two assets. It is
 `u² / 2 + u v + v² / 2` in the tensor algebra, where `u v` and `v u` can differ.

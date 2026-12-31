@@ -724,6 +724,9 @@ from 1691 results (1654 `full`) to 1693 (1656 `full`).
 
 The names have intensities `aᵢ Y + Zⁱ`, with `Y` the common factor `dY = −κY dt + dJ`, `J` compound
 Poisson with exponential jumps, and `Zⁱ` deterministic, and each has its own unit exponential clock.
+Throughout, `κ, m > 0` and `ℓ ≥ 0`; joint survival and the fit also take `y₀, aᵢ ≥ 0` and `Zⁱ ≥ 0`,
+integrable on bounded intervals.
+
 Proved: the integrated factor is a sum over the jumps (`driftPath_jumpFactor`), and the factor
 solves its equation (`jumpFactor_eq_sub_driftPath_add`); the transform of the integrated factor in
 closed form (`integral_exp_neg_mul_driftPath_jumpFactor`); joint survival at a common date
@@ -731,8 +734,8 @@ closed form (`integral_exp_neg_mul_driftPath_jumpFactor`); joint survival at a c
 (`condExp_forall_lt_commonJump`); and exactly one family of continuous nonnegative `Zⁱ` for given
 survival curves (`existsUnique_commonJump_survival_eq`), when each curve divided by the transform is
 nonincreasing. For any finite family of hazard processes, `measure_forall_lt_jointDefaultTime`
-gives joint survival and `condExp_forall_lt_jointDefaultTime_eq_prod` the independence of the names
-given the market.
+gives joint survival and, on a finite measure space, `condExp_forall_lt_jointDefaultTime_eq_prod`
+the independence of the names given the market.
 
 Not proved: the case `κ = 0`; the closed form of joint survival at different dates; tranche prices
 under the law of the integrated factor; default contagion, which is another model.

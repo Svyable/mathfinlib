@@ -20,7 +20,8 @@ The default intensities of several names share a factor `Y` that jumps and decay
 of rate `ℓ` with exponential jumps of mean `m`, and each `Zⁱ` is deterministic. A jump raises the
 intensity of every name with `aᵢ > 0` at once. Each name defaults when its integrated intensity
 reaches its own independent unit exponential clock, so given the market the names default
-independently. Write `Λ_T = ∫₀ᵀ Y dt`.
+independently. Write `Λ_T = ∫₀ᵀ Y dt`. Throughout, `κ, m > 0` and `ℓ ≥ 0`; joint survival and the
+fit also take finitely many names, `y₀, aᵢ ≥ 0`, and `Zⁱ ≥ 0` integrable on `(0, t]` for every `t`.
 
 * **The integrated factor is a sum over the jumps** (`driftPath_jumpFactor`). With
   `B(t) = (1 − e^{−κt})/κ`, the coefficient `vasicekBondB` of the Vasicek bond price,

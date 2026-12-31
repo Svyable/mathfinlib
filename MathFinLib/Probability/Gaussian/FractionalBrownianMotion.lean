@@ -400,7 +400,6 @@ theorem exists_isFractionalBrownianMotion (hH : 0 < H) (hH' : H < 1) :
   have hn1 : 1 < 2 * n * H := by
     rw [div_lt_iff₀ (by positivity)] at hn; linarith
   have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; norm_num at hn1)
-  -- the moment bound of Kolmogorov's criterion
   have hlaw (s t : ℝ≥0) : HasLaw (fun ω : ℝ≥0 → ℝ ↦ ω s - ω t)
       (gaussianReal 0 ((nndist s t ^ H) ^ 2)) μ := by
     have hL := hg.hasGaussianLaw_fun_sub (s := s) (t := t)

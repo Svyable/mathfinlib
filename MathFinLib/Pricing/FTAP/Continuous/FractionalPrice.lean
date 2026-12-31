@@ -55,12 +55,13 @@ variable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥
 be continuous on `[0, T]`, `T > 0`, and let one of them be a fractional Brownian motion with
 `0 < H < 1` and `H ≠ 1/2` under the law of the market. Then the elementary gains in the stopped
 prices do not satisfy no free lunch with vanishing risk on `[0, T]`. -/
-theorem not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion [IsProbabilityMeasure M.P]
+theorem not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
     (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T)) {i : ι}
     (hB : IsFractionalBrownianMotion H (M.deflated i) M.P) (hH : 0 < H) (hH' : H < 1)
     (hne : H ≠ 1 / 2) (hT : 0 < T) :
     ¬ NoFreeLunchVanishingRisk (M.intervalFiltration T) M.P (M.continuousGains T) := by
   intro h
+  have := hB.isGaussianProcess.isProbabilityMeasure
   have hI := (isIntegrator_priceGain_of_continuousOn hc
     ((localPricingLaws_nonempty_iff hc).2 h) i).isBoundedInProbability
   refine hB.not_isBoundedInProbability_of_simpleInt_eq hH hH' hne

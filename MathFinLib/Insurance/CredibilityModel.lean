@@ -29,9 +29,9 @@ sample mean has variance `a + s²/n`, and the regression coefficient of `m(Θ)` 
 `Z = n a / (n a + s²)`, which is `n / (n + s²/a)` when `a ≠ 0`.
 
 Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. It need not
-be affine in the sample mean `X̄`. The credibility premium `μ + Z (X̄ - μ)` is its `L²` projection
-onto the affine functions of `X̄`: the squared distance to any other affine function is the distance
-to the premium plus the distance between the two.
+be affine in the sample mean `X̄`. For `n ≥ 1` and `a ≠ 0`, the credibility premium `μ + Z (X̄ - μ)`
+is its `L²` projection onto the affine functions of `X̄`: the squared distance to any other affine
+function is the squared distance to the premium plus the squared distance between the two.
 
 ## Main definitions
 
@@ -100,7 +100,8 @@ noncomputable abbrev claimsLaw (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) [
     Measure (Θ × (Fin n → Ξ)) :=
   π ⊗ₘ iidClaims n κ
 
-/-- The hypothetical mean `m(θ) = ∫ v dκ(θ)`: the mean claim size given the parameter. -/
+/-- The hypothetical mean `m(θ) = ∫ v dκ(θ)`: the mean claim size given the parameter. It is `0`,
+without a meaning, at a `θ` where `v` is not integrable. -/
 noncomputable def hypotheticalMean (κ : Kernel Θ Ξ) (v : Ξ → ℝ) (θ : Θ) : ℝ := ∫ ξ, v ξ ∂κ θ
 
 /-- The sample mean `X̄ = n⁻¹ ∑ᵢ Xᵢ`. -/
@@ -108,7 +109,9 @@ noncomputable def sampleMean (n : ℕ) (v : Ξ → ℝ) (ω : Θ × (Fin n → �
   (n : ℝ)⁻¹ * ∑ i, v (ω.2 i)
 
 /-- The credibility weight `Z = n a / (n a + s²)`, with `s² = E[Var(v X | Θ)]` and `a = Var m(Θ)`.
-When the hypothetical means do not vary, `a = 0` and the weight is `0`. -/
+When the hypothetical means do not vary, `a = 0` and the weight is `0`. The value has a meaning only
+when the claim size has a second moment, `MemLp v 2 (κ ∘ₘ π)`: Lean reads an infinite variance
+as `0`. -/
 noncomputable def credibilityWeight (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) (v : Ξ → ℝ) : ℝ :=
   n * Var[hypotheticalMean κ v; π] / (n * Var[hypotheticalMean κ v; π] + ∫ θ, Var[v; κ θ] ∂π)
 

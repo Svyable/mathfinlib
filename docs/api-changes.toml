@@ -141,7 +141,7 @@ reason = "The finite mixture no longer sums product weights. Use Mathlib's `Fint
 name = "MathFinLib.iidKernel"
 before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "9671013015882980022", "umbrella"]
 after = []
-reason = "Replaced by the general kernel: use `MathFinLib.iidClaims n (MathFinLib.latentKernel w)`."
+reason = "Replaced by the general kernel: use `MathFinLib.iidClaims n (MathFinLib.latentKernel w)`, which needs `IsMarkovKernel (latentKernel w)`; `IsLatentModel.isMarkovKernel` gives it for probability weights."
 
 [[declaration]]
 name = "MathFinLib.mixtureLaw_eq_compProd"

@@ -1188,6 +1188,27 @@ are `22/3` and `8`. What is not proved: the price
 functional is modeled by the equal-expected-payment hypothesis, not derived from a premium
 principle; the layer-optimality of the upstream issue's item 2 is not touched.
 
+### The degenerate SABR parameters are Black-Scholes (2026-12-29)
+
+Corpus entry `mf-sabr-black-scholes-case`, module
+`MathFinLib/Models/StochVol/SABR/BlackScholesCase.lean`, benchmark
+`benchmarks/volatility_smile.json`. Delivers the missing endpoint of issue #544: at `ν = 0`,
+`β = 1` the volatility `sabrVol α 0 Z` is the constant `α`, the absorbed-SABR equation is the
+driftless linear equation `dF = αF dW` driven by `W = ρZ + √(1-ρ²)Z'`, the driftless
+Black-Scholes forward `bsForward ρ α f₀ Z Z'` has the property `IsAbsorbedSABR` at these
+parameters (`isAbsorbedSABR_bsForward`; it never reaches zero, so the absorption clause is
+empty), and it is the only one — every absorbed SABR forward at `ν = 0`, `β = 1` equals it
+almost surely at all times of `[0, T]` (`IsAbsorbedSABR.ae_eq_bsForward`). Uniqueness stops
+the forward at its exit from `(0, ∞)` — a stopping time (`isStop_exitCap`); after the first
+zero the integrand `αF` vanishes, so the stopped integrand is α times the stopped forward, and
+the uniqueness of the driftless linear equation (`HasItoDifferential.ae_forall_eq_geometric`,
+no moments assumed) forces the exit time to be the whole horizon because the Black-Scholes
+path never reaches zero. Consumes the existing SABR model, the linear equation and the
+exit-time machinery; no new probabilistic infrastructure. Not proved: any statement past `T`,
+the martingale property, prices, implied volatility, and the `β < 1` case (the companion entry
+`mf-sabr-absorbed-exists-unique`, unchanged). Corpus counts: 1691 → 1692 entries (1654 → 1655
+proved in full). Axioms standard-three on both headline theorems.
+
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
 No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`

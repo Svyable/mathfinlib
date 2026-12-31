@@ -11518,6 +11518,34 @@
       "verified_at_commit": "d54042bd981ae34f05c155136672db21c54758fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-sabr-black-scholes-case": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "volatility_smile.json",
+      "build_hash": "cf6b2c1dc8967c0fa5bae6ae3ce2243c7cb7588f61b921ca9041533dcb250986",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "ba5f2f31488cf694e00d9cb8269b33abbb808be160716d819623c4135b6d4942",
+      "date": "2026-12-31",
+      "dependencies": "e852b634ee37fa44195759a0b94bfe70bfc85f2ab586148007e8d7d7af77c8a0",
+      "elapsed_s": 7.8329033489999915,
+      "id": "mf-sabr-black-scholes-case",
+      "input_hash": "d0a37b123ed5c8cbac47eea1ba45a1ed767d17096d7663db6a214371729d2f4a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "176b899d3b008b01d36a6149a3e046d9bc89470dbbe9ae7ac10824344c5ef606",
+      "schema": 2,
+      "snippet": "24ea0814644371ddfd1effafefabfab1ade58f0c311461a70057287e076fa1fe",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "edc0b506aaaa6a218485c98c20c6e18c734694aa",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-sabr-fixed-strike-chain-rule": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",

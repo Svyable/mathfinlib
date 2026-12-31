@@ -1106,6 +1106,9 @@ public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
 -- the SABR model absorbed at zero: existence and pathwise uniqueness for beta in [0, 1), and the
 -- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
+-- the degenerate SABR parameters: at nu = 0 and beta = 1 the absorbed forward is the driftless
+-- Black-Scholes forward driven by the correlated noise, and it is the only one
+public import MathFinLib.Models.StochVol.SABR.BlackScholesCase
 public import MathFinLib.Models.StochVol.SABR.RightTail
 -- the CEV model absorbed at zero: existence, the law of the price and the European call through
 -- the noncentral chi-squared law

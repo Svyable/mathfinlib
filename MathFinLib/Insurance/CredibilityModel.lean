@@ -479,8 +479,9 @@ theorem condExp_nextClaim (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
     (condExp_congr_ae (condExp_nextClaim_of_parameter hvm hv))
 
 /-- **The credibility premium is the `L²` projection of the prediction of the next claim** onto the
-affine functions of the sample mean: the mean squared distance from `E[Xₙ₊₁ | X₁, …, Xₙ]` to
-`c + b X̄` is its distance to the premium plus the distance of the premium to `c + b X̄`. -/
+affine functions of the sample mean: the mean squared distance from `E[Xₙ₊₁ | X₁, …, Xₙ]` to `c + b
+X̄` is its squared distance to the premium plus the squared distance of the premium to `c + b X̄`.
+-/
 theorem integral_sq_condExp_nextClaim_sub_affine (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π))
     (hn : 0 < n) (ha : Var[hypotheticalMean κ v; π] ≠ 0) (c b : ℝ) :
     let P := claimsLaw (n + 1) π κ

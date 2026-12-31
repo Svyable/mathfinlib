@@ -469,8 +469,9 @@ theorem orderedForward_pricing_bound_iff {x : ℝ} :
     (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors _ _⟩)
     (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
     (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
-      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl)).symm.trans
-    orderedForward_capital_iff
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl)).symm.trans (by
+    simpa only [Nondominated.TwoStepSuperhedges, mem_univ, true_implies] using
+      (orderedForward_capital_iff (x := x)))
 
 section Exercise
 

@@ -180,7 +180,8 @@ theorem hasSum_covariance_ouSemigroup (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ 
 
 /-- **The variance decays at least at twice the mean-reversion rate**:
 `Var_π(P_t f) ≤ e^{−2κt} Var_π(f)` for `f` in `L²(π)`, `π = N(0, s²)`, for `κ > 0`, `s ≠ 0`,
-`2κs² = σ²` and `t ≥ 0`. The mean `n = 0` does not contribute, and every other mode decays at least as fast as `n = 1`. -/
+`2κs² = σ²` and `t ≥ 0`. The mean `n = 0` does not contribute, and every other mode
+decays at least as fast as `n = 1`. -/
 theorem variance_ouSemigroup_le (hκ : 0 < κ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (ht : 0 ≤ t) (hf : MemLp f 2 (gaussianReal 0 (s ^ 2))) :
     Var[ouSemigroup f σ κ t; gaussianReal 0 (s ^ 2)]

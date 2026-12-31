@@ -6909,7 +6909,8 @@ split by area. What each bridge proves, by area:
   Sraffa own rate derived from `forward_price_from_no_arbitrage`
   (`mf-storage-forward-convenience-yield`,
   `mf-sraffa-own-rate-from-forward`); the one-step AR(1) residual of the OU short rate
-  (`mf-ar1-ou-one-step-residual`; multi-step not formalized).
+  (`mf-ar1-ou-one-step-residual`; the multi-step
+  statement is in `mf-kalman-filter-vasicek-yields`).
 - **Credit** (`credit.json`; issues #286, #289). The bivariate normal is now on Mathlib's Gaussian
   API, with a characterisation hub (`mf-bivariate-normal-gaussian-characterization`). One
   parametrisation of the one-factor model: at a common default probability `π`, the model in the

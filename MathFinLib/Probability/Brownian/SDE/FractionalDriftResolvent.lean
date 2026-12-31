@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.SDE.FractionalResolventMeasure
+import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -21,6 +22,10 @@ Itô integral.
 
 * `integral_fractionalResolvent_drift_convolution`: exact recovery of the drift primitive,
   including at time zero.
+* `continuousOn_fractionalResolvent_path`: applying the resolvent to a continuous path
+  starting at zero preserves continuity on the same horizon.
+* `ae_forall_eq_fractionalResolvent_path`: for these paths, a fixed-time identity with a
+  continuous target holds simultaneously at all times almost surely.
 
 ## References
 
@@ -118,5 +123,54 @@ theorem integral_fractionalResolvent_drift_convolution {α : ℝ} (hα : 0 < α)
     _ = ∫ u, ∫ s, F s u ∂μ ∂ν := (integral_congr_ae hrow).symm
     _ = ∫ s, ∫ u, F s u ∂ν ∂μ := (integral_integral_swap hFi).symm
     _ = _ := integral_congr_ae (hcol.mono fun _ h ↦ h.2.1)
+
+/-- Applying the resolvent to a continuous path starting at zero preserves continuity on
+the closed horizon. Extend the integrand by zero above `t` on one fixed finite interval. -/
+theorem continuousOn_fractionalResolvent_path {α : ℝ} (hα : α < 1) {T : ℝ≥0}
+    {f : ℝ≥0 → ℝ} (hf : ContinuousOn f (Icc 0 T)) (hzero : f 0 = 0) :
+    ContinuousOn (fun t ↦ ∫ u in Ioc 0 t, f (t - u) ∂fractionalResolventMeasure α) (Icc 0 T) := by
+  let L := fractionalResolventMeasure α
+  let ν := L.restrict (Ioc 0 T)
+  letI : IsFiniteMeasure ν := ⟨by
+    rw [Measure.restrict_apply_univ]
+    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα T)⟩
+  let F (t : ℝ≥0) := f (min t T)
+  have hF : Continuous F := hf.comp_continuous (continuous_id.min continuous_const)
+    (fun {t} _ ↦ ⟨zero_le, min_le_right t T⟩)
+  have hc : Continuous (fun t ↦ ∫ u in Icc 0 T, F (t - u) ∂ν) :=
+    continuous_parametric_integral_of_continuous (f := fun (t u : ℝ≥0) ↦ F (t - u))
+      (hF.comp (continuous_fst.sub continuous_snd)) isCompact_Icc
+  refine hc.continuousOn.congr fun t ht ↦ ?_
+  have hν : ν.restrict (Icc 0 T) = ν := by
+    rw [ν, Measure.restrict_restrict measurableSet_Icc, inter_eq_right.mpr Ioc_subset_Icc_self]
+  change (∫ u, f (t - u) ∂L.restrict (Ioc 0 t)) = ∫ u, F (t - u) ∂ν.restrict (Icc 0 T)
+  rw [hν, ← Measure.restrict_restrict_of_subset (μ := L) (Ioc_subset_Ioc_right ht.2),
+    ← integral_indicator measurableSet_Ioc]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_restrict_mem (μ := L) (s := Ioc 0 T) measurableSet_Ioc] with u hu
+  simp only [F, min_eq_left (tsub_le_self.trans ht.2 : t - u ≤ T)]
+  by_cases hut : u ≤ t
+  · rw [indicator_of_mem ⟨hu.1, hut⟩]
+  · rw [indicator_of_notMem (fun h ↦ hut h.2), tsub_eq_zero_of_le (le_of_not_ge hut), hzero]
+
+/-- A fixed-time resolvent identity between continuous paths holds for all times on one
+full-measure event. This upgrades a fixed-time stochastic interchange, not its integrability
+hypotheses. It also covers the horizon consisting of time zero alone. -/
+theorem ae_forall_eq_fractionalResolvent_path {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {α : ℝ} (hα : α < 1) {T : ℝ≥0} {f g : ℝ≥0 → Ω → ℝ}
+    (hf : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ f t ω) (Icc 0 T) ∧ f 0 ω = 0)
+    (hg : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ g t ω) (Icc 0 T))
+    (hfix : ∀ t ≤ T, ∀ᵐ ω ∂μ,
+      (∫ u in Ioc 0 t, f (t - u) ω ∂fractionalResolventMeasure α) = g t ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      (∫ u in Ioc 0 t, f (t - u) ω ∂fractionalResolventMeasure α) = g t ω := by
+  by_cases hT : T = 0
+  · subst T
+    filter_upwards [hfix 0 le_rfl] with ω hω t ht
+    simpa only [le_antisymm ht zero_le] using hω
+  · obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense ℝ≥0
+    exact StochasticFubini.ae_forall_eq_of_countable_dense (pos_iff_ne_zero.mpr hT) hDc hDd
+      (hf.mono fun _ h ↦ continuousOn_fractionalResolvent_path hα h.1 h.2)
+      hg (fun t ht ↦ hfix t ht.2.2.le)
 
 end MathFinLib.FilteredIto

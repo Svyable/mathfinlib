@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.GaussianKernel
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 /-!
@@ -25,7 +25,7 @@ the likelihood of a sequence of observations is a sum of such logarithms.
 
 ## Main results
 
-* `stdGaussian_eq_withDensity`: the density of the standard normal law of `EuclideanSpace ℝ ι`.
+* `stdGaussian_eq_withDensity`: the density of the standard normal law is `heatKernel 1`.
 * `multivariateGaussian_eq_withDensity`: the density of `multivariateGaussian μ S`, for `S`
   positive definite.
 
@@ -62,54 +62,39 @@ theorem measurable_gaussianLogDensity {α : Type*} [MeasurableSpace α]
     (by fun_prop : Continuous fun z : EuclideanSpace ℝ ι ↦ z.ofLp ⬝ᵥ S⁻¹ *ᵥ z.ofLp).measurable
   exact ((h.comp (hf.sub hm)).const_add _).neg.div_const 2
 
-omit [DecidableEq ι] in
-/-- The standard normal law of `EuclideanSpace ℝ ι` has the density
-`exp(-(d log(2π) + ‖x‖²)/2)`. -/
-theorem stdGaussian_eq_withDensity :
-    stdGaussian (EuclideanSpace ℝ ι) = volume.withDensity fun x ↦
-      ENNReal.ofReal (Real.exp (-(Fintype.card ι * Real.log (2 * Real.pi) + ‖x‖ ^ 2) / 2)) := by
-  set c : ℝ := Fintype.card ι * Real.log (2 * Real.pi) with hc
-  have hexp (x : EuclideanSpace ℝ ι) : Real.exp (-(c + ‖x‖ ^ 2) / 2)
-      = Real.exp (-c / 2) * Real.exp (-(1 / 2) * ‖x‖ ^ 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hint (t : EuclideanSpace ℝ ι) : ∫ x : EuclideanSpace ℝ ι,
-      Complex.exp (-(1 / 2 : ℂ) * ‖x‖ ^ 2 + Complex.I * ⟪t, x⟫)
-        = Real.exp (c / 2) * Complex.exp (-‖t‖ ^ 2 / 2) := by
-    rw [GaussianFourier.integral_cexp_neg_mul_sq_norm_add (by norm_num) Complex.I t,
-      finrank_euclideanSpace]
-    congr 1
-    · rw [show (Real.pi : ℂ) / (1 / 2) = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring,
-        show (Fintype.card ι : ℂ) / 2 = ((Fintype.card ι / 2 : ℝ) : ℂ) by push_cast; ring,
-        ← Complex.ofReal_cpow (by positivity), Real.rpow_def_of_pos (by positivity)]
-      congr 2
-      ring
-    · rw [Complex.I_sq]
-      congr 1
-      ring
-  have hi : Integrable fun x : EuclideanSpace ℝ ι ↦ Real.exp (-(c + ‖x‖ ^ 2) / 2) := by
-    simp_rw [hexp]
-    refine Integrable.const_mul ?_ _
-    have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (b := 1 / 2) (by norm_num) 0
-      (0 : EuclideanSpace ℝ ι)).norm
-    simpa [Complex.norm_exp, ← Complex.ofReal_pow] using h
-  have : IsFiniteMeasure (volume.withDensity fun x : EuclideanSpace ℝ ι ↦
-      ENNReal.ofReal (Real.exp (-(c + ‖x‖ ^ 2) / 2))) :=
-    isFiniteMeasure_withDensity_ofReal hi.hasFiniteIntegral
+/-- The standard normal law of a finite-dimensional inner product space has the density
+`heatKernel 1`. -/
+theorem stdGaussian_eq_withDensity {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] :
+    stdGaussian E = volume.withDensity fun x ↦ ENNReal.ofReal (heatKernel 1 x) := by
+  have hm : Measurable (heatKernel 1 : E → ℝ) := (continuous_heatKernel 1).measurable
+  have : IsFiniteMeasure (volume.withDensity fun x : E ↦ ENNReal.ofReal (heatKernel 1 x)) :=
+    isFiniteMeasure_withDensity_ofReal (integrable_heatKernel one_pos).hasFiniteIntegral
   refine Measure.ext_of_charFun (funext fun t ↦ ?_)
   rw [charFun_stdGaussian, charFun_apply, integral_withDensity_eq_integral_toReal_smul
     (by fun_prop) (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have h (x : EuclideanSpace ℝ ι) : (ENNReal.ofReal (Real.exp (-(c + ‖x‖ ^ 2) / 2))).toReal
-      • Complex.exp (⟪x, t⟫ * Complex.I)
-      = Real.exp (-c / 2) * Complex.exp (-(1 / 2 : ℂ) * ‖x‖ ^ 2 + Complex.I * ⟪t, x⟫) := by
-    rw [ENNReal.toReal_ofReal (Real.exp_nonneg _), hexp, Complex.real_smul, Complex.ofReal_mul,
-      mul_assoc, Complex.exp_add, real_inner_comm, mul_comm Complex.I]
+  have h (x : E) : (ENNReal.ofReal (heatKernel 1 x)).toReal • Complex.exp (⟪x, t⟫ * Complex.I)
+      = ((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ) / 2) : ℝ)
+        * Complex.exp (-(1 / 2 : ℂ) * ‖x‖ ^ 2 + Complex.I * ⟪t, x⟫) := by
+    rw [ENNReal.toReal_ofReal (heatKernel_nonneg one_pos x), heatKernel, Complex.real_smul,
+      Complex.ofReal_mul, mul_assoc, Complex.exp_add, real_inner_comm, mul_comm Complex.I, mul_one]
     push_cast
-    rfl
+    ring_nf
   simp_rw [h]
-  rw [integral_const_mul, hint, ← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add,
-    show -c / 2 + c / 2 = 0 by ring, Real.exp_zero, Complex.ofReal_one, one_mul]
+  rw [integral_const_mul, GaussianFourier.integral_cexp_neg_mul_sq_norm_add (by norm_num),
+    show (Real.pi : ℂ) / (1 / 2) = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring,
+    show (Module.finrank ℝ E : ℂ) / 2 = ((Module.finrank ℝ E / 2 : ℝ) : ℂ) by push_cast; ring,
+    ← Complex.ofReal_cpow (by positivity), ← mul_assoc, ← Complex.ofReal_mul,
+    ← Real.rpow_add (by positivity), neg_div (2 : ℝ), neg_add_cancel, Real.rpow_zero,
+    Complex.ofReal_one, one_mul, Complex.I_sq]
+  congr 1
+  ring
+
+omit [DecidableEq ι] in
+private lemma heatKernel_one_eq_exp (x : EuclideanSpace ℝ ι) : heatKernel 1 x
+    = Real.exp (-(Fintype.card ι * Real.log (2 * Real.pi) + ‖x‖ ^ 2) / 2) := by
+  rw [heatKernel, finrank_euclideanSpace, Real.rpow_def_of_pos (by positivity), ← Real.exp_add]
+  ring_nf
 
 /-- **The density of the multivariate normal law**: for a positive definite `S`, the law
 `multivariateGaussian μ S` has the density `exp (gaussianLogDensity μ S y)` with respect to the
@@ -147,7 +132,9 @@ theorem multivariateGaussian_eq_withDensity (μ : EuclideanSpace ℝ ι) {S : Ma
   ext s hs
   have hm : Measurable fun x ↦ μ + L x := by fun_prop
   rw [multivariateGaussian, Measure.map_apply hm hs, stdGaussian_eq_withDensity,
-    withDensity_apply _ (hm hs), withDensity_apply _ hs, ← lintegral_indicator (hm hs),
+    withDensity_apply _ (hm hs), withDensity_apply _ hs]
+  simp_rw [heatKernel_one_eq_exp]
+  rw [← lintegral_indicator (hm hs),
     ← lintegral_indicator hs]
   conv_rhs => rw [← lintegral_add_left_eq_self _ μ]
   have hg : Measurable fun y ↦ ENNReal.ofReal

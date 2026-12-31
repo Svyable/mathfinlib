@@ -2890,7 +2890,7 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written, from isSolution_vasicekYieldModel (MathFinLib/Models/Rates/VasicekKalman.lean): the rate at equal steps is an autoregression on every path, its noise is normal and independent of the past, and the yield is affine in the rate. The filter is proved for every linear Gaussian state-space model with vector state and vector observation (MathFinLib/Probability/Filtering/KalmanFilter.lean); the snippet is its instance with a scalar state. The initial and state noise covariances may be singular and the observation noise covariance is positive definite. The observation y_k is made at the time (k+1) Delta. NARROWINGS: the parameters do not depend on time, the step Delta is constant, the same maturities are quoted at every date, the short rate starts at a known constant, and kappa and sigma are the same under the measure of the quotes and the pricing measure. Not proved: that the recursion gives the best linear estimate when the noise is not normal, smoothing, and any property of the maximum likelihood estimator. Axioms-clean.",
         "provenance": {
-          "model": "Claude Opus 5.6",
+          "model": "claude-opus-5-6",
           "note": "Statements and proofs written by Claude Opus 5.6 under the contributor's direction."
         }
       }

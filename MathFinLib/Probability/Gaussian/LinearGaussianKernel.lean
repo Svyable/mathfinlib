@@ -88,8 +88,7 @@ theorem measurable_toEuclideanLin [Finite κ] (A : Matrix κ ι ℝ) : Measurabl
   have := Fintype.ofFinite κ
   (toEuclideanLin A).continuous_of_finiteDimensional.measurable
 
-/-- A real matrix moves across the inner product as its transpose. -/
-theorem inner_toEuclideanLin_left (A : Matrix κ ι ℝ) (x : EuclideanSpace ℝ ι)
+private lemma inner_toEuclideanLin_left (A : Matrix κ ι ℝ) (x : EuclideanSpace ℝ ι)
     (y : EuclideanSpace ℝ κ) : ⟪toEuclideanLin A x, y⟫ = ⟪x, toEuclideanLin Aᵀ y⟫ := by
   rw [← conjTranspose_eq_transpose_of_trivial, toEuclideanLin_conjTranspose_eq_adjoint,
     LinearMap.adjoint_inner_right]

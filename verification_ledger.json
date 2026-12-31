@@ -4112,6 +4112,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-bs-european-put-hedge-is-delta": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "black_scholes.json",
+      "build_hash": "fda4f0d28ef6c8019e6bd428d2cd3f9102581177026d27f4092cd6aca7f01a1c",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "265dcce691fa5d7245ce6e83d3b57857968e344221c2207a0ea0cb2bab19743e",
+      "date": "2026-12-31",
+      "dependencies": "5f9e0e3548a856c833af674a1880b667a481a9c746a4a50f4fefb46a24238eca",
+      "elapsed_s": 2.3704042020000315,
+      "id": "mf-bs-european-put-hedge-is-delta",
+      "input_hash": "3285184587066275631ff1a92ecb0784863ce2cd8d81c5cc518ffc0bfc287b72",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f545f88ccc8362c8c81dc5e38e247e3c308433e6d5a46c3ae30caacd5cbf45d2",
+      "schema": 2,
+      "snippet": "4a182045c70e5b32770f87e21a4fbaefb20f06191a115dcf62f2288ce9d6cbfb",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "1b8daf84deae1e22f93b7b4447441151c705dc7e",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-bs-heat-equation-brownian-coordinate": {
       "audit": {
         "anonymous": 0,

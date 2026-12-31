@@ -2866,6 +2866,34 @@
       }
     },
     {
+      "id": "mf-bs-european-put-hedge-is-delta",
+      "name": "The Replicating Holding of the Black–Scholes Put in the Stock Is Its Delta Φ(d1) − 1",
+      "description": "For a continuous-path Brownian motion B and S0, K, σ, T > 0: there is a unique holding ψ in the price S0 + (stockVol·B), the discounted Black–Scholes stock, with the discounted payoff of europeanPut K T equal to bsPutPrice K r σ S0 T + ∫_0^T ψ dS̃ almost surely, and every such ψ is the delta of the put, Φ(d1(S_t, T − t)) − 1, almost everywhere for the bracket measure of the stock, the predictable measure weighted by (σ S̃)². The identification is as classes of L2 for that measure, not pathwise; wealth is in discounted units.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesStockDelta\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\n  MathFinLib.ItoIntegralAgainstMartingale MathFinLib.ItoIntegralL2\nopen scoped NNReal\n\n/-- In Black–Scholes, the put is replicated by a unique holding in the discounted stock, and every\nsuch holding is `Φ(d₁(S_t, T − t)) − 1` almost everywhere for the bracket measure of the stock. -/\ntheorem europeanPut_hedge_in_stock_eq_delta' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}\n    (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :\n    (∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),\n      (fun ω ↦ (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))\n          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]\n        fun ω ↦ bsPutPrice K r σ S_0 T\n          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T\n            (stockVol hB hBmeas hBcont T S_0 σ) ψ : Ω → ℝ) ω) ∧\n    ∀ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),\n      (fun ω ↦ (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))\n          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]\n        (fun ω ↦ bsPutPrice K r σ S_0 T\n          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T\n            (stockVol hB hBmeas hBcont T S_0 σ) ψ : Ω → ℝ) ω) →\n      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]\n        fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 - 1 :=\n  europeanPut_hedge_in_stock_eq_delta hB hBmeas hBcont hT hS₀ hK hσ\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Black and Scholes (1973); delta hedging and put–call parity after Shreve, Stochastic Calculus for Finance II, §4.5. Contract-reification framing after P. Bilokon (2026); no code copied.",
+        "citations": [
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written: BlackScholes.europeanPut_hedge_in_stock_eq_delta in MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean. It follows from the call (mf-bs-european-call-hedge-is-delta) and put–call parity. The constant holding of one share gains the increment of the discounted stock over [0, T], so a holding replicates the put from bsPutPrice exactly when the same holding plus one share replicates the call from bsCallPrice. Existence, uniqueness and the formula then transfer from the call. The identification holds almost everywhere for the bracket measure, not at every (t, ω); hedgeDelta is the process of MathFinLib/Models/BlackScholes/DeltaHedge.lean. Wealth in discounted units. Not a legal instrument."
+      }
+    },
+    {
       "id": "mf-bs-call-arbitrage-free-price",
       "name": "Black–Scholes Call Price, Stock Superreplication and Terminal Delta Hedge",
       "description": "In the Black–Scholes market driven by a continuous pre-Brownian motion, let spot, strike, volatility and maturity be positive, and maturity lie inside the Girsanov horizon. Every pricing measure gives the call its canonical Black–Scholes value. Write Q₀ for the Girsanov measure. At each date up to maturity the Itô price with volatility σ times the discounted stock agrees with the market's discounted stock Q₀-almost surely. The canonical value is the infimum of initial capitals for terminal superreplication by holdings square-integrable for the stock's bracket measure. It also funds the unique terminal replicating holding, which equals the delta almost everywhere for that bracket measure.",

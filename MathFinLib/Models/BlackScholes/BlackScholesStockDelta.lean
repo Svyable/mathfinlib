@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -9,7 +9,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 
 /-!
-# The holding that replicates the Black–Scholes call in the stock is the delta
+# The holdings that replicate the Black–Scholes call and put in the stock are their deltas
 
 `europeanCall_hedge_in_stock` (`BlackScholesStockHedge`) gives a unique holding `ψ` in the
 discounted stock, in the `L²` integral against `stockVol`, whose terminal wealth is the call's
@@ -27,6 +27,9 @@ gives the delta hedge as an Itô differential on `[0, T]`. This file joins the t
 * A holding `ψ` with the same terminal wealth has `ψ φ` and the class of `Δ σ S̃` equal, by
   injectivity of the Itô isometry, hence `ψ = Δ` wherever `φ = σ S̃ ≠ 0`
   (`ae_eq_hedgeDelta_of_replicates`).
+* The put's holding is the call's less one share, by put–call parity: one share held to `T` gains
+  the increment of the discounted stock, so the put is replicated from `bsPutPrice` by `Δ − 1`
+  (`europeanPut_hedge_in_stock_eq_delta`).
 
 ## Main definitions
 
@@ -40,6 +43,9 @@ gives the delta hedge as an Itô differential on `[0, T]`. This file joins the t
   discounted payoff of the contract.
 * `BlackScholes.europeanCall_hedge_in_stock_eq_delta`: the replicating holding in the stock exists,
   is unique, and is the delta `Φ(d₁(S_t, T − t))` almost everywhere for the bracket measure.
+* `BlackScholes.europeanPut_hedge_in_stock_eq_delta`: the holding that replicates the put in the
+  stock exists and is unique, and every replicating holding is `Φ(d₁(S_t, T − t)) − 1` almost
+  everywhere for the bracket measure.
 
 ## References
 
@@ -49,7 +55,7 @@ gives the delta hedge as an Itô differential on `[0, T]`. This file joins the t
 
 ## Tags
 
-delta hedging, replication, Black–Scholes model, stochastic integral against price,
+delta hedging, replication, put–call parity, Black–Scholes model, stochastic integral against price,
 bracket measure, MSC 91G20, MSC 60H05, JEL G13
 -/
 
@@ -59,7 +65,7 @@ open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm itoProcessCLM
   itoProcessCLM_terminal_eq trimMeasureT IsBrownianFamily)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Filter
 open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
   LpMulIsometry
 open scoped NNReal
@@ -231,5 +237,98 @@ theorem europeanCall_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
   obtain ⟨-, ψ, hψ, huniq⟩ := europeanCall_hedge_in_stock hB hBmeas hBcont hT hS₀ hK hσ
   exact ⟨ψ, ⟨hψ, ae_eq_hedgeDelta_of_replicates hB hBmeas hBcont hT hS₀ hK hσ ψ hψ⟩,
     fun ψ' h ↦ huniq ψ' h.1⟩
+
+/-! ### The put, by parity -/
+
+/-- The gain of one share held on `(0, T]` is the increment of the discounted stock. -/
+private theorem itoIntegralAgainstCLM_stockVol_one (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
+    (S_0 r σ : ℝ) :
+    (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ)
+        (Lp.const 2 _ (1 : ℝ)) : Ω → ℝ)
+      =ᵐ[μ] fun ω ↦ Real.exp (-r * T) * pathAssets S_0 r σ B () T ω - S_0 := by
+  have hone := (ae_withDensity_iff (measurable_sqDensity
+    (Lp.stronglyMeasurable (stockVol hB hBmeas hBcont T S_0 σ)).measurable)).1
+    (Lp.coeFn_const 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)) (1 : ℝ))
+  rw [itoIntegralAgainst_eq_itoIntegral T _ _ (stockVol hB hBmeas hBcont T S_0 σ) (by
+    filter_upwards [hone] with z hz
+    by_cases h : (stockVol hB hBmeas hBcont T S_0 σ : ℝ≥0 × Ω → ℝ) z = 0
+    · rw [h, zero_mul]
+    · rw [hz (sqDensity_ne_zero h), Function.const_apply, mul_one]),
+    ← itoProcessCLM_terminal_eq]
+  filter_upwards [pricePath_stockVol_ae_eq_discounted hB hBmeas hBcont T S_0 r σ le_rfl] with ω h
+  rw [← h, MarketCompletenessInPrice.pricePath, add_sub_cancel_left]
+
+/-- A holding replicates the put exactly when the holding with one more share replicates the call:
+`(S_T − K)⁺ − (K − S_T)⁺ = S_T − K` on the payoffs and `C − P = S₀ − K e^{−rT}` on the prices. -/
+private theorem replicates_europeanPut_iff (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
+    (S_0 K r σ : ℝ)
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ))) :
+    ((fun ω ↦ (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))
+          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
+        fun ω ↦ bsPutPrice K r σ S_0 T
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) ψ : Ω → ℝ) ω) ↔
+      (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
+          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
+        fun ω ↦ bsCallPrice K r σ S_0 T
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) (ψ + Lp.const 2 (bracketMeasure (μ := μ) T
+              (stockVol hB hBmeas hBcont T S_0 σ)) (1 : ℝ)) : Ω → ℝ) ω := by
+  have hprice := bsCallPrice_sub_bsPutPrice K r σ S_0 T
+  rw [Real.toNNReal_coe] at hprice
+  have hpay (ω : Ω) : (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
+        (scenarioAt (pathAssets S_0 r σ B) ω)
+      - (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))
+        (scenarioAt (pathAssets S_0 r σ B) ω)
+      = Real.exp (-r * T) * (pathAssets S_0 r σ B () T ω - K) := by
+    simp only [europeanCall, europeanPut, Contract.pathPV_pay, ← mul_sub]
+    exact congrArg _ (Payoff.eval_call_sub_put _ _ K)
+  rw [map_add]
+  refine eventually_congr ?_
+  filter_upwards [itoIntegralAgainstCLM_stockVol_one hB hBmeas hBcont T S_0 r σ,
+    Lp.coeFn_add (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+      (stockVol hB hBmeas hBcont T S_0 σ) ψ) (itoIntegralAgainstCLM
+        (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ)
+          (Lp.const 2 _ (1 : ℝ)))] with ω h1 h2
+  rw [h2, Pi.add_apply, h1]
+  constructor <;> intro h <;> linarith [hpay ω]
+
+/-- **In Black–Scholes the put is replicated by the delta minus one, held in the stock.** Under the
+hypotheses of `europeanCall_hedge_in_stock_eq_delta`,
+
+* there is a unique holding `ψ` in the price `S₀ + (stockVol●B)` — the discounted stock — such that
+  the discounted payoff of `europeanPut K T` is `bsPutPrice K r σ S₀ T + ∫₀ᵀ ψ dS̃` almost surely;
+* every such holding is the put's delta: `ψ_t = Φ(d₁(S_t, T − t)) − 1` almost everywhere for the
+  bracket measure of the stock.
+
+By put–call parity the holdings of the put are those of the call less one share, whose gain is the
+increment of the discounted stock. As for the call, the identification is one of `L²` classes. -/
+theorem europeanPut_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}
+    (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
+    (∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),
+      (fun ω ↦ (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))
+          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
+        fun ω ↦ bsPutPrice K r σ S_0 T
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) ψ : Ω → ℝ) ω) ∧
+    ∀ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),
+      (fun ω ↦ (europeanPut K T).pathPV (fun u ↦ Real.exp (-r * u))
+          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
+        (fun ω ↦ bsPutPrice K r σ S_0 T
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) ψ : Ω → ℝ) ω) →
+      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]
+        fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 - 1 := by
+  refine ⟨((Equiv.addRight (Lp.const 2 _ (1 : ℝ))).existsUnique_congr
+    (replicates_europeanPut_iff hB hBmeas hBcont T S_0 K r σ)).2
+    (europeanCall_hedge_in_stock hB hBmeas hBcont hT hS₀ hK hσ).2, fun ψ hψ ↦ ?_⟩
+  filter_upwards [ae_eq_hedgeDelta_of_replicates hB hBmeas hBcont hT hS₀ hK hσ _
+      ((replicates_europeanPut_iff hB hBmeas hBcont T S_0 K r σ ψ).1 hψ),
+    Lp.coeFn_add ψ (Lp.const 2 _ (1 : ℝ)), Lp.coeFn_const 2
+    (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)) (1 : ℝ)] with z h h1 h2
+  rw [← h, h1, Pi.add_apply, h2, Function.const_apply, add_sub_cancel_right]
 
 end MathFinLib.Contracts.BlackScholes

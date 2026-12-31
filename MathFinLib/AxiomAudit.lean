@@ -12256,6 +12256,16 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le
 
+/-- info: 'MathFinLib.Nondominated.exists_twoStep_superhedge'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.exists_twoStep_superhedge
+
+/-- info: 'MathFinLib.Heston.exists_roughVarianceApprox' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_roughVarianceApprox
+
 /-- info: 'MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

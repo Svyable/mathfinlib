@@ -31,11 +31,13 @@ coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_
 continuous adapted process has admissible integrands, and only the equation has to be checked.
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
+The cutoff `1/16` admits a stochastic approximation on a null-augmented Brownian filtration.
+On nonnegative variance states both errors against the actual Heston variance row are at most `1/8`.
 
 ## Scope
 
-For `H < 1/2` these are deterministic checks; neither existence nor uniqueness of the state is
-proved. Each desk takes the expectation under the measure for which its state solves the equation;
+For `H < 1/2` these checks do not give existence or uniqueness of a nonnegative uncut state.
+Each desk takes the expectation under the measure for which its state solves the equation;
 that the discounted asset is a martingale under it is not proved here. A payoff without a finite
 mean has the value `0` on both desks.
 
@@ -66,6 +68,7 @@ namespace MathFinLib.Examples.RoughHestonLimit
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal ENNReal
 
 /-- The parameters of the test. -/
@@ -131,6 +134,41 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
   · letI := hpoints
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
+
+/-- The example has a stochastic rough variance approximation at `H = 1/4` and cutoff `1/16`,
+starting at `0.09`. On nonnegative variance states both errors against the actual Heston
+variance row are at most `1/8`. The approximate path is not asserted to be nonnegative. -/
+theorem cutoff_variance_desk :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+      (hB : IsBrownianFamily B 𝓕 Q) (V : ℝ≥0 → Ω → Unit → ℝ),
+        (∀ T, IsVolterraSolution hB
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ ↦ roughVarianceDriftApprox params.kappa params.theta (1 / 16) (v ())))
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi (1 / 16) (v ())))
+          T (fun _ _ _ ↦ 0.09) V) ∧ ∀ᵐ ω ∂Q, V 0 ω () = 0.09) ∧
+    ∀ z : Fin 2 → ℝ, 0 ≤ z 1 →
+      |roughVarianceDriftApprox params.kappa params.theta (1 / 16) (z 1) -
+        hestonDrift params z 1| ≤ 1 / 8 ∧
+      |roughVarianceDiffusionApprox params.xi (1 / 16) (z 1) -
+        hestonDiffusion params z 1 0| ≤ 1 / 8 := by
+  constructor
+  · obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
+    obtain ⟨V, hV, hstart, -⟩ :=
+      exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right
+        (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)
+        params.kappa params.theta params.xi 0.09
+    exact ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart⟩
+  · intro z hz
+    have hs : Real.sqrt (1 / 16 : ℝ) = 1 / 4 := by
+      rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    have hb : |params.kappa| * (1 / 16) = (1 / 8 : ℝ) := by norm_num [params]
+    have hσ : |params.xi| * Real.sqrt (1 / 16) = (1 / 8 : ℝ) := by
+      rw [hs]
+      norm_num [params]
+    simpa only [hb, hσ] using
+      roughVarianceApprox_error_heston (δ := 1 / 16) params z (by norm_num) hz
 
 end Kernel
 

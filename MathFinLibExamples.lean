@@ -143,6 +143,7 @@ public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.PriceLevelTarget
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
+public import MathFinLibExamples.Applications.PutCoverCapital
 public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
@@ -548,6 +549,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.
+* `Applications.PutCoverCapital`: the least capital from which strategies with bounded losses cover
+  a sold put in the Black–Scholes market is the put formula, whatever the drift of the stock.
 * `Applications.PutPricingEquation`: a solution of the Black–Scholes pricing equation for a put,
   read at today's spot, is its expected discounted payoff: between 7.9 and 8 for a stock and strike
   at 100, no interest, a volatility of 20 % and one year.

@@ -2187,6 +2187,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-brownian-superreplication-duality": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "no_arbitrage.json",
+      "build_hash": "8c3fafc46d7bc277bed4d8f9b374bd6cecd1785a95140316adb3de3490f1ed84",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "9770aaac4a4181dd44236a1bfd3ffdff2b47cdfab9015f28dc4c164cb7398e39",
+      "date": "2026-12-31",
+      "dependencies": "899158627d4c61fbfec2d5acfca8d76c207ae0012fe7bde703d7ef99dd52ab18",
+      "elapsed_s": 2.219975301000005,
+      "id": "mf-brownian-superreplication-duality",
+      "input_hash": "ade74dab7532622fa4a7954e224cb22813b0dc2207ada901a9a83edacd1b8f22",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "38384534010a20594c2a6f1520ee54e7e5014513800879cb5a33223c92e21f08",
+      "schema": 2,
+      "snippet": "68152f935ba5ed5c814eeb0e3c37e4161bbde13e55d1a42cef05bd7d77b92d65",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "1c773e87f99dc82e06ad392f8c5b44ed808f63f7",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-brownian-usual-initial-information": {
       "audit": {
         "anonymous": 0,

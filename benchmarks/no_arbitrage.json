@@ -1813,6 +1813,35 @@
       }
     },
     {
+      "id": "mf-brownian-superreplication-duality",
+      "name": "One superhedging duality for the Brownian market",
+      "description": "Let B be a continuous Brownian motion under a probability equivalent to the market's, and let the information be that of B. For one asset whose deflated price has continuous paths and is a version of X₀ + ∫σ dB, with σ square-integrable and nonzero almost everywhere, and a bounded claim known at T, the superreplication price over square-integrable predictable integrands against B is the least capital from which admissible limits of trades in the price cover the claim. It is the expectation under every equivalent local martingale law, and these laws agree on the information at T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Market Set\nopen MathFinLib.ItoIntegralL2 (natFiltration)\nopen MathFinLib.FilteredIto (trimMeasureT)\nopen MathFinLib.MarketCompletenessInPrice\nopen scoped NNReal ENNReal\n\n/-- The square-integrable superreplication price is the least admissible superhedging capital, and\nthe expectation under every equivalent local martingale law. -/\ntheorem brownian_superreplication_duality {Ω : Type*} {m : MeasurableSpace Ω} {M : Market Unit Ω}\n    [IsProbabilityMeasure M.P] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hμ : IsEquivProbMeasure M.P μ) {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (h𝓕 : M.𝓕 = natFiltration hBmeas) {T : ℝ≥0}\n    (hc : ∀ ω, ContinuousOn (fun t ↦ M.deflated () t ω) (Icc 0 T)) {X₀ : ℝ}\n    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hs : ∀ t ≤ T, M.deflated () t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T X₀ σ t)\n    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), σ z ≠ 0)\n    {f : Ω → ℝ} (hm : Measurable[M.𝓕 T] f) (hf : MemLp f ⊤ M.P) :\n    IsLeast {b : ℝ | Covered (M.intervalFiltration T) M.P (M.continuousGains T)\n      (fun ω ↦ f ω - b)} (superReplicationPrice hB T hBmeas f) ∧\n    (∀ Q ∈ M.localPricingLaws T, superReplicationPrice hB T hBmeas f = ∫ ω, f ω ∂Q) ∧\n    ∀ Q ∈ M.localPricingLaws T, Q.trim (M.𝓕.le T) = μ.trim (M.𝓕.le T) :=\n  have h := isLeast_superhedge_superReplicationPrice hμ hB hBmeas hBc h𝓕 hc σ hs hσ hm hf\n  ⟨h.1, h.2, fun _ ↦ trim_eq_of_mem_localPricingLaws_of_pricePath hμ hB hBmeas hBc h𝓕 hc σ hs hσ⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "F. Delbaen and W. Schachermayer (1994), A general version of the fundamental theorem of asset pricing. I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus.",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One asset with continuous deflated paths on [0, T] that is at each date a version of X₀ + ∫σ dB. B is a continuous Brownian motion under a probability μ equivalent to the market's reference probability, and the information is the natural filtration of B. The volatility σ is in L²(dt ⊗ μ); a price that is only a local martingale under μ is not covered. The claim is essentially bounded and measurable at T. Admissible coverage uses limits of elementary trades in the localized price with a common lower bound on wealth. The local martingale laws are equivalent on the ambient σ-algebra and are compared only on the information at T.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Statement and proof drafted with the model; the proof composes existing library theorems."
+        }
+      }
+    },
+    {
       "id": "mf-brownian-unhedgeable-claim",
       "name": "One bounded claim witnesses failure of Brownian completeness",
       "description": "When no countable subfamily of the volatilities covers almost everywhere, a bounded centered terminal claim cannot be replicated at any initial cost. Two equivalent common martingale laws averaging to the Brownian probability give that claim strictly negative and strictly positive values.",

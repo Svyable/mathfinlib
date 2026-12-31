@@ -5253,8 +5253,9 @@ attribute [blueprint "thm:ssvi-slice-is-raw-svi"
   at-the-money variance $\theta$, $(\theta/2)(1 + \rho\varphi k + \sqrt{(\varphi k + \rho)^2 + 1 -
   \rho^2})$, is the raw SVI variance at $a = \theta(1-\rho^2)/2$, $b = \theta\varphi/2$, $\rho$,
   $m = -\rho/\varphi$, $\sigma = \sqrt{1-\rho^2}/\varphi$ (`ssviVariance_eq_variance`), so every
-  result for raw SVI slices applies to it. One slice at a time: the surface, the dependence of
-  $\varphi$ on $\theta$ and its calendar-spread conditions are not formalised. -/)]
+  result for raw SVI slices applies to it. This is one slice at a time. The calendar-spread
+  conditions of the surface, with $\varphi$ a function of $\theta$, are
+  `SVI.ssvi_calendar_free_iff`. -/)]
   MathFinLib.SVI.ssviVariance_eq_variance
 
 attribute [blueprint "thm:implied-vol-large-strike"

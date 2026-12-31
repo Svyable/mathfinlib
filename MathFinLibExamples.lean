@@ -210,6 +210,7 @@ public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
+public import MathFinLibExamples.Applications.PowerLawSkewSurface
 public import MathFinLibExamples.Applications.VannaVolgaWings
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
@@ -624,6 +625,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
   stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
   `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.
+* `Applications.PowerLawSkewSurface`: the exponents `γ` for which calls on the SSVI surface with
+  skew-scale `ηθ^(−γ)` and at-the-money variance `vt` rise with maturity.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the

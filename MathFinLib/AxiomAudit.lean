@@ -12311,4 +12311,22 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov
 
+/-! ### Calendar-spread arbitrage on the SSVI surface (2026-12-31) -/
+
+/-- info: 'MathFinLib.SVI.ssvi_calendar_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.ssvi_calendar_free_iff
+
+/-- info: 'MathFinLib.SVI.ssvi_calendar_free_iff_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.ssvi_calendar_free_iff_deriv
+
+/-- info: 'MathFinLib.SVI.bsSmile_ssvi_calendar_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.bsSmile_ssvi_calendar_free_iff
+
+/-- info: 'MathFinLib.SVI.ssvi_calendar_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.ssvi_calendar_of_isPricingMeasure
+
 end MathFinLib.AxiomAudit

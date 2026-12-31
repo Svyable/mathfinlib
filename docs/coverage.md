@@ -716,6 +716,27 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Default times that share a jumping factor (2026-12-31)
+
+Two `full` entries, `mf-common-jump-factor-joint-survival` and `mf-common-jump-factor-curve-fit`
+(`benchmarks/credit.json`), in `MathFinLib/Models/Credit/CommonJumpIntensity.lean`. The corpus goes
+from 1691 results (1654 `full`) to 1693 (1656 `full`).
+
+The names have intensities `aᵢ Y + Zⁱ`, with `Y` the common factor `dY = −κY dt + dJ`, `J` compound
+Poisson with exponential jumps, and `Zⁱ` deterministic, and each has its own unit exponential clock.
+Proved: the integrated factor is a sum over the jumps (`driftPath_jumpFactor`), and the factor
+solves its equation (`jumpFactor_eq_sub_driftPath_add`); the transform of the integrated factor in
+closed form (`integral_exp_neg_mul_driftPath_jumpFactor`); joint survival at a common date
+(`measure_forall_lt_commonJump`); joint survival given the market, each name to its own date
+(`condExp_forall_lt_commonJump`); and exactly one family of continuous nonnegative `Zⁱ` for given
+survival curves (`existsUnique_commonJump_survival_eq`), when each curve divided by the transform is
+nonincreasing. For any finite family of hazard processes, `measure_forall_lt_jointDefaultTime`
+gives joint survival and `condExp_forall_lt_jointDefaultTime_eq_prod` the independence of the names
+given the market.
+
+Not proved: the case `κ = 0`; the closed form of joint survival at different dates; tranche prices
+under the law of the integrated factor; default contagion, which is another model.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

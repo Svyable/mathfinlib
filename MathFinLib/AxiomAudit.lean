@@ -9283,6 +9283,63 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cir_condExp_survival
 
+/-! ### Default times that share a jumping factor (2026-12-31) -/
+
+/-- info: 'MathFinLib.Cox.jointDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.jointDefaultTime
+
+/-- info: 'MathFinLib.Cox.measure_forall_lt_jointDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.measure_forall_lt_jointDefaultTime
+
+/-- info: 'MathFinLib.Cox.condExp_forall_lt_jointDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.condExp_forall_lt_jointDefaultTime
+
+/-- info: 'MathFinLib.Cox.condExp_forall_lt_jointDefaultTime_eq_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.condExp_forall_lt_jointDefaultTime_eq_prod
+
+/-- info: 'MathFinLib.Cox.jumpFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.jumpFactor
+
+/-- info: 'MathFinLib.Cox.driftPath_jumpFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.driftPath_jumpFactor
+
+/-- info: 'MathFinLib.Cox.jumpFactor_eq_sub_driftPath_add' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.jumpFactor_eq_sub_driftPath_add
+
+/-- info: 'MathFinLib.Cox.integral_exp_neg_mul_driftPath_jumpFactor' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.integral_exp_neg_mul_driftPath_jumpFactor
+
+/-- info: 'MathFinLib.Cox.measure_forall_lt_commonJump' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.measure_forall_lt_commonJump
+
+/-- info: 'MathFinLib.Cox.condExp_forall_lt_commonJump' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.condExp_forall_lt_commonJump
+
+/-- info: 'MathFinLib.Cox.existsUnique_commonJump_survival_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.existsUnique_commonJump_survival_eq
+
 /-! ### Continuous local martingales given by their brackets (2026-12-23) -/
 
 /-- info: 'MathFinLib.isBrownianFamily_iff_isLocalMartingale' depends on axioms:

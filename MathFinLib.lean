@@ -1370,6 +1370,8 @@ public import MathFinLib.Models.Credit.CoxConstruction
 public import MathFinLib.Models.Credit.LiModel
 -- Survival with a Cox–Ingersoll–Ross intensity
 public import MathFinLib.Models.Credit.CIRIntensity
+-- Default times whose intensities share a factor that jumps and decays
+public import MathFinLib.Models.Credit.CommonJumpIntensity
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFinLib.Models.Credit.DefaultDensity
 -- Recovery is not identifiable from the CDS spread; the piecewise-constant hazard bootstrap

@@ -179,6 +179,7 @@ public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFinLib.Probability.Laws.Esscher
+public import MathFinLib.Probability.Laws.PolynomialCompleteness
 -- A measure on ℝ, not assumed finite, is fixed by its Laplace transform on (0, 2)
 public import MathFinLib.Probability.Laws.LaplaceUniqueness
 -- The noncentral chi-squared law: the Poisson mixture of gamma laws, its Laplace transform, and
@@ -658,8 +659,10 @@ public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFinLib.Probability.Brownian.SDE.OUSpectral
 public import MathFinLib.Probability.Brownian.SDE.OUHermite
+public import MathFinLib.Probability.Brownian.SDE.OUHermiteBasis
 -- OU semigroup: the heat flow in moving coordinates
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
+public import MathFinLib.Probability.Brownian.SDE.OUHermiteExpansion
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward

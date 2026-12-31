@@ -716,6 +716,29 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Hermite expansion of the Ornstein–Uhlenbeck semigroup (2026-12-31)
+
+One `full` entry, `mf-ou-hermite-expansion` (corpus 1691 → 1692, `full` 1654 → 1655). With `P_t`
+the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law (`2κs² = σ²`,
+`s ≠ 0`):
+
+- [PolynomialCompleteness.lean](../MathFinLib/Probability/Laws/PolynomialCompleteness.lean): a
+  function in `L²(μ)` orthogonal to every power of `x` is zero, for a finite measure `μ` on `ℝ`
+  with every exponential moment (`ae_eq_zero_of_forall_integral_pow_mul_eq_zero`).
+- [OUHermiteBasis.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteBasis.lean): the normalised
+  Hermite polynomials `He_n(x/s)/√n!` are a Hilbert basis of `L²(π)` (`hermiteBasis`).
+- [OUHermiteExpansion.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteExpansion.lean): for
+  `t ≥ 0`, `P_t` is symmetric on `L²(π)` (`integral_ouSemigroup_mul_comm`), is the sum
+  `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and contracts the variance by
+  `e^{−2κt}` (`variance_ouSemigroup_le`), with equality at `f(x) = x` (`variance_ouSemigroup_id`).
+- [OUHermiteVasicek.lean](../MathFinLib/Models/Rates/OUHermiteVasicek.lean): for the Vasicek rate
+  started from `N(θ, s²)`, `Cov(f(r₀ − θ), f(r_T − θ)) = ∑_{n ≥ 1} e^{−nκT} c_n(f)²`
+  (`hasSum_autocovariance_vasicekShortRate`). The application `RateMemory.lean` bounds the
+  autocovariance of any payoff past the half-life `log 2 / κ` by half of its variance.
+
+Not proved: the generator as an unbounded self-adjoint operator on `L²(π)`, its domain and its
+spectrum; symmetry for a general one-dimensional diffusion; the square-root and Jacobi cases.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

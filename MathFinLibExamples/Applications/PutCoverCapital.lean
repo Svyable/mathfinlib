@@ -49,10 +49,11 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}
 
-/-- **The least capital which covers a sold put.** In the Black–Scholes market with drift `m`, rate
-`r` and volatility `σ > 0`, the least capital from which admissible limits of trades in the
-discounted stock cover the discounted payoff of a put with strike `K > 0` and maturity `T > 0` is
-the Black–Scholes put formula. -/
+/-- **The least capital which covers a sold put.** In the Black–Scholes market with a
+continuous physical Brownian motion, spot `S_0 > 0`, drift `m`, rate `r` and volatility `σ > 0`,
+the least capital from which admissible limits of trades in the discounted stock cover the
+discounted payoff of a put with strike `K > 0` and maturity `T > 0` is the Black–Scholes put
+formula. -/
 theorem isLeast_capital_put (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {S_0 K m r σ : ℝ} {T : ℝ≥0} (hS₀ : 0 < S_0)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :

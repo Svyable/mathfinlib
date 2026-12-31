@@ -10,6 +10,7 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.Wiener.OUKernel
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
+public import MathFinLib.Probability.Gaussian.IsonormalProcess
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
@@ -53,6 +54,8 @@ of this Wiener integral is not proved here.
 * `integral_sum_sub_sq`: the mean square error of a finite sum.
 * `variance_sum_ouFactor`: the variance of a finite sum with positive rates.
 * `exists_sum_integral_sq_le`: finite sums approximate `X` in mean square, uniformly on `[0, T]`.
+* `memLp_fractionalKernel`: `s ↦ K(t - s)` is in `L²((0, t])` for `H > 0`.
+* `setIntegral_comp_sub`: `∫₀ᵗ f(t - s) ds = ∫₀ᵗ f(u) du`.
 
 ## References
 
@@ -294,7 +297,7 @@ theorem integral_wienerIntegralLp_ouKernelLp (hB : IsPreBrownianReal B μ) {H : 
     (ae_of_all _ fun x ↦ (ouKernel_memLp x t).coeFn_toLp) _ (fractionalKernelLp_ae_eq hH hH2 t)
 
 /-- **The mixture holds almost surely**, for `0 < H < 1/2` and a time `t`: there is a function
-`Y (x, ω)`, measurable in both variables, such that for almost every rate `x` the variable
+`Y (x, ω)`, jointly measurable, such that for almost every rate `x` the variable
 `Y (x, ·)` is a version of the factor `∫₀ᵗ e^(-x(t - s)) dB_s`, and almost surely `x ↦ Y (x, ·)` is
 integrable against `μ` with `∫₀ᵗ K(t - s) dB_s = ∫₀^∞ Y (x, ·) μ(dx)`. -/
 theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
@@ -314,32 +317,6 @@ theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (
 
 /-! ### Finite sums of exponentials -/
 
-private lemma sum_smul_ouKernelLp_ae_eq {ι : Type*} (s : Finset ι) (c x : ι → ℝ) (t : ℝ≥0) :
-    ⇑(∑ i ∈ s, c i • ouKernelLp (x i) t) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]
-      fun u ↦ ∑ i ∈ s, c i * ouKernel (x i) t u := by
-  have h : ∀ i ∈ s, ⇑(c i • ouKernelLp (x i) t) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]
-      fun u ↦ c i * ouKernel (x i) t u := fun i _ ↦ by
-    filter_upwards [Lp.coeFn_smul (c i) (ouKernelLp (x i) t), (ouKernel_memLp (x i) t).coeFn_toLp]
-      with u h1 h2
-    rw [h1, Pi.smul_apply, smul_eq_mul, ouKernelLp, h2]
-  filter_upwards [Lp.coeFn_finsetSum s fun i ↦ c i • ouKernelLp (x i) t,
-    (eventually_all_finset s).2 h] with u h1 h2
-  rw [h1, Finset.sum_apply]
-  exact Finset.sum_congr rfl h2
-
-omit [IsProbabilityMeasure μ] in
-private lemma wienerIntegralLp_sum_ae_eq (hB : IsPreBrownianReal B μ) {ι : Type*} (s : Finset ι)
-    (c x : ι → ℝ) (t : ℝ≥0) :
-    ⇑(wienerIntegralLp B hB t (∑ i ∈ s, c i • ouKernelLp (x i) t)) =ᵐ[μ]
-      fun ω ↦ ∑ i ∈ s, c i * wienerIntegralLp B hB t (ouKernelLp (x i) t) ω := by
-  rw [map_sum]
-  simp only [map_smul]
-  filter_upwards [Lp.coeFn_finsetSum s fun i ↦ c i • wienerIntegralLp B hB t (ouKernelLp (x i) t),
-    (eventually_all_finset s).2 fun i _ ↦
-      Lp.coeFn_smul (c i) (wienerIntegralLp B hB t (ouKernelLp (x i) t))] with ω h1 h2
-  rw [h1, Finset.sum_apply]
-  exact Finset.sum_congr rfl fun i hi ↦ by rw [h2 i hi, Pi.smul_apply, smul_eq_mul]
-
 private lemma norm_sum_sub_sq {H : ℝ} (hH : 0 < H) {ι : Type*} (s : Finset ι) (c x : ι → ℝ)
     (t : ℝ≥0) :
     ‖∑ i ∈ s, c i • ouKernelLp (x i) t - fractionalKernelLp hH t‖ ^ 2
@@ -349,9 +326,12 @@ private lemma norm_sum_sub_sq {H : ℝ} (hH : 0 < H) {ι : Type*} (s : Finset ι
     (∑ i ∈ s, c i * Real.exp (-(x i * u)) - fractionalKernel H u) ^ 2]
   refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_sub (∑ i ∈ s, c i • ouKernelLp (x i) t) (fractionalKernelLp hH t),
-    sum_smul_ouKernelLp_ae_eq s c x t, (memLp_fractionalKernel hH t).coeFn_toLp] with u h1 h2 h3
-  rw [h1, Pi.sub_apply, h2, fractionalKernelLp, h3]
-  rfl
+    coeFn_map_sum_smul LinearMap.id s c fun i ↦ ouKernelLp (x i) t,
+    (eventually_all_finset s).2 fun i _ ↦ (ouKernel_memLp (x i) t).coeFn_toLp,
+    (memLp_fractionalKernel hH t).coeFn_toLp] with u h1 h2 h3 h4
+  rw [h1, Pi.sub_apply, fractionalKernelLp, h4]
+  exact congrArg (fun a ↦ (a - _) ^ 2)
+    (h2.trans (Finset.sum_congr rfl fun i hi ↦ congrArg (c i * ·) (h3 i hi)))
 
 /-- **The mean square error of a finite sum of factors**, for `H > 0` and any weights and rates:
 `E (Σ cᵢ Y^(xᵢ)_t - X_t)² = ∫₀ᵗ (Σ cᵢ e^(-xᵢ u) - K(u))² du`. -/
@@ -363,7 +343,7 @@ theorem integral_sum_sub_sq (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H)
         (∑ i ∈ s, c i * Real.exp (-(x i * u)) - fractionalKernel H u) ^ 2 := by
   rw [← norm_sum_sub_sq hH s c x t, ← wienerIntegralLp_norm hB t, map_sub, lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [wienerIntegralLp_sum_ae_eq hB s c x t,
+  filter_upwards [coeFn_map_sum_smul (wienerIntegralLp B hB t) s c fun i ↦ ouKernelLp (x i) t,
     Lp.coeFn_sub (wienerIntegralLp B hB t (∑ i ∈ s, c i • ouKernelLp (x i) t))
       (wienerIntegralLp B hB t (fractionalKernelLp hH t))] with ω h1 h2
   rw [h2, Pi.sub_apply, h1]
@@ -387,7 +367,8 @@ theorem variance_sum_ouFactor (hB : IsPreBrownianReal B μ) {ι : Type*} (s : Fi
     (c : ι → ℝ) {x : ι → ℝ} (hx : ∀ i ∈ s, 0 < x i) (t : ℝ≥0) :
     Var[fun ω ↦ ∑ i ∈ s, c i * wienerIntegralLp B hB t (ouKernelLp (x i) t) ω; μ]
       = ∑ i ∈ s, ∑ j ∈ s, c i * c j * ((1 - Real.exp (-((x i + x j) * t))) / (x i + x j)) := by
-  rw [variance_congr (wienerIntegralLp_sum_ae_eq hB s c x t).symm,
+  rw [← variance_congr
+      (coeFn_map_sum_smul (wienerIntegralLp B hB t) s c fun i ↦ ouKernelLp (x i) t),
     ← covariance_self (Lp.aestronglyMeasurable _).aemeasurable, covariance_wienerIntegralLp hB,
     sum_inner]
   refine Finset.sum_congr rfl fun i hi ↦ ?_

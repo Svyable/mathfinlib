@@ -30,6 +30,9 @@ instance of `HasCashflows`. Its Black–Scholes price is in
 * `FloatingLookbackCall.lowest_lt_iff`: on nonnegative prices the lowest price is below a level
   `x ≤ m` exactly when some price on `[0, T]` is.
 * `FloatingLookbackCall.lowest_le`: on nonnegative prices the lowest price is at most `s_T`.
+* `FloatingLookbackCall.lowest_le_runningMin`: the lowest price is at most `m`.
+* `FloatingLookbackCall.lowest_nonneg`: on nonnegative prices with `0 ≤ m` it is nonnegative.
+* `FloatingLookbackCall.bddBelow_range`: nonnegative prices are bounded below on every window.
 
 ## References
 

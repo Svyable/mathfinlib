@@ -716,6 +716,29 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Kalman filter as a conditional law, for Vasicek yields (2026-12-31)
+
+One `full` entry, `mf-kalman-filter-vasicek-yields` (`benchmarks/interest_rates.json`), in
+`MathFinLib/Models/Rates/VasicekKalman.lean`. The corpus goes from 1691 results (1654 `full`) to
+1692 (1655 `full`).
+
+The model is `x_{t+1} = c + Φ x_t + w_t`, `y_t = a + B x_{t+1} + v_t` with independent normal noises
+and a normal `x_0`, in any finite dimensions. The covariance of `v_t` is positive definite. The
+others may be singular.
+
+Proved in `MathFinLib/Probability/Filtering/KalmanFilter.lean`: given `y_0, …, y_{t-1}` the state is
+normal with the mean and the covariance of the Kalman recursion (`IsSolution.hasCondDistrib_state`),
+and so is the next observation (`IsSolution.hasCondDistrib_obs`); the joint log density of the
+observations is the sum of the one-step log densities (`IsSolution.hasLaw_obs`). The
+steps are Bayes' rule for a normal prior and a linear observation
+(`map_prod_multivariateGaussian_eq_compProd`) and the density of a multivariate normal law
+(`multivariateGaussian_eq_withDensity`). For the Vasicek rate at equal steps, the yields of the
+market bond prices plus normal errors are such a model (`Rates.isSolution_vasicekYieldModel`).
+
+Not proved: optimality among linear estimates when the noise is not normal; smoothing; parameters
+that change with time; properties of the maximum likelihood estimator. The filter in continuous time
+is a different result.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

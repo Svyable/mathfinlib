@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
 public import MathFinLib.Models.Rates.VasicekMarketPDE
+public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian
 public import MathFinLib.Probability.Filtering.KalmanFilter
 
@@ -83,54 +84,23 @@ measure. -/
 noncomputable def vasicekYieldModel (κ θ θ' σ r₀ Δ : ℝ) (τ : ι → ℝ) (R : Matrix ι ι ℝ) :
     StateSpaceModel Unit ι where
   c := toLp 2 fun _ ↦ θ * (1 - Real.exp (-(κ * Δ)))
-  Φ := of fun _ _ ↦ Real.exp (-(κ * Δ))
-  Q := of fun _ _ ↦ vasicekSDEVariance σ κ Δ
+  Φ := Real.exp (-(κ * Δ)) • 1
+  Q := vasicekSDEVariance σ κ Δ • 1
   a := toLp 2 fun i ↦ -Real.log (vasicekBondA θ' σ κ (τ i)) / τ i
   B := of fun i _ ↦ (1 - Real.exp (-(κ * τ i))) / (κ * τ i)
   R := R
   m₀ := toLp 2 fun _ ↦ r₀
   P₀ := 0
 
-private lemma posSemidef_of_unit {q : ℝ} (hq : 0 ≤ q) :
-    (of fun _ _ ↦ q : Matrix Unit Unit ℝ).PosSemidef := by
-  have h : (of fun _ _ ↦ q : Matrix Unit Unit ℝ) = q • 1 := by
-    ext
-    simp
-  rw [h]
-  exact PosSemidef.one.smul hq
-
 omit [Fintype ι] [DecidableEq ι] in
 theorem isAdmissible_vasicekYieldModel (κ θ θ' σ r₀ : ℝ) {Δ : ℝ} (hΔ : 0 ≤ Δ) (τ : ι → ℝ)
     {R : Matrix ι ι ℝ} (hR : R.PosDef) :
     (vasicekYieldModel κ θ θ' σ r₀ Δ τ R).IsAdmissible where
   posSemidef_P₀ := .zero
-  posSemidef_Q := posSemidef_of_unit (vasicekSDEVariance_nonneg σ κ hΔ)
+  posSemidef_Q := .smul .one (vasicekSDEVariance_nonneg σ κ hΔ)
   posDef_R := hR
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-
-private lemma hasLaw_toLp_unit {X : Ω → ℝ} {m : ℝ} {q : ℝ≥0} (h : HasLaw X (gaussianReal m q) μ) :
-    HasLaw (fun ω ↦ (toLp 2 fun _ ↦ X ω : EuclideanSpace ℝ Unit))
-      (multivariateGaussian (toLp 2 fun _ ↦ m) (of fun _ _ ↦ (q : ℝ))) μ := by
-  have hX := h.aemeasurable
-  have hg : Measurable fun z : ℝ ↦ (toLp 2 fun _ ↦ z : EuclideanSpace ℝ Unit) := by fun_prop
-  refine ⟨by fun_prop, ?_⟩
-  have h1 : μ.map (fun ω ↦ (toLp 2 fun _ ↦ X ω : EuclideanSpace ℝ Unit))
-      = (gaussianReal m q).map fun z ↦ (toLp 2 fun _ ↦ z : EuclideanSpace ℝ Unit) := by
-    rw [← h.map_eq, AEMeasurable.map_map_of_aemeasurable (by fun_prop) hX]
-    rfl
-  rw [h1]
-  refine Measure.ext_of_charFun (funext fun (t : EuclideanSpace ℝ Unit) ↦ ?_)
-  rw [charFun_apply, integral_map hg.aemeasurable (by fun_prop),
-    charFun_multivariateGaussian (posSemidef_of_unit q.coe_nonneg)]
-  have h2 := charFun_gaussianReal (μ := m) (v := q) (t ())
-  rw [charFun_apply] at h2
-  simp only [RCLike.inner_apply, conj_trivial, PiLp.inner_apply, Finset.univ_unique,
-    Finset.sum_singleton, dotProduct, mulVec, of_apply, PUnit.default_eq_unit] at h2 ⊢
-  rw [h2]
-  congr 1
-  push_cast
-  ring
 
 /-- The noise that enters the short rate between `kΔ` and `(k+1)Δ`:
 `e^{-κ(k+1)Δ} ∫_{kΔ}^{(k+1)Δ} σ e^{κs} dB_s`. -/
@@ -247,21 +217,6 @@ theorem hasLaw_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ�
 
 end Noise
 
-/-- If `X` is independent of `(Y, Z)` and `Y` of `Z`, then `(X, Y)` is independent of `Z`. -/
-private lemma indepFun_prodMk_left {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] [IsProbabilityMeasure μ] {X : Ω → α} {Y : Ω → β} {Z : Ω → γ}
-    (hX : AEMeasurable X μ) (hY : AEMeasurable Y μ) (hZ : AEMeasurable Z μ)
-    (h : IndepFun X (fun ω ↦ (Y ω, Z ω)) μ) (h' : IndepFun Y Z μ) :
-    IndepFun (fun ω ↦ (X ω, Y ω)) Z μ := by
-  have hXY : IndepFun X Y μ := h.comp measurable_id measurable_fst
-  rw [indepFun_iff_map_prod_eq_prod_map_map (by fun_prop) hZ,
-    hXY.map_prod_eq_prod_map_map hX hY,
-    show (fun ω ↦ ((X ω, Y ω), Z ω)) = MeasurableEquiv.prodAssoc.symm ∘ fun ω ↦ (X ω, (Y ω, Z ω))
-      from rfl, ← AEMeasurable.map_map_of_aemeasurable (by fun_prop) (by fun_prop),
-    h.map_prod_eq_prod_map_map hX (by fun_prop), h'.map_prod_eq_prod_map_map hY hZ,
-    ← Measure.prodAssoc_prod, Measure.map_map (by fun_prop) (by fun_prop),
-    MeasurableEquiv.symm_comp_self, Measure.map_id]
-
 /-- **Vasicek yields quoted with errors are a linear Gaussian state-space model.** Let `r` solve
 `dr = κ(θ - r) dt + σ dB` from the constant `r₀`, with `κ > 0` and `B` a Brownian motion with
 continuous paths. Let `y k i` be the yield of maturity `τ i > 0` at the time `(k+1)Δ` plus the error
@@ -308,38 +263,40 @@ theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → 
   refine ⟨fun k ω ↦ ?_, fun k ω ↦ ?_, ?_, fun k ↦ ?_, hv, fun t ↦ ?_, fun t ↦ ?_⟩
   · ext
     rw [gaussRatePath_succ_mul θ σ r₀ hκ.ne']
-    simp [vasicekYieldModel, mulVec, dotProduct]
+    simp [vasicekYieldModel]
   · congr 1
     ext i
     simp [vasicekYieldModel, mulVec, dotProduct,
       neg_log_vasicekBondPrice_div hW hWm θ' σ hκ (hτ i).le]
-  · have h := hasLaw_toLp_unit (μ := μ) (X := fun _ ↦ r₀) (m := r₀) (q := 0)
+  · have h := HasLaw.toLp_unique (ι := Unit) (μ := μ) (X := fun _ ↦ r₀) (m := r₀) (q := 0)
       ⟨by fun_prop, by simp⟩
     simp only [hr0]
-    convert h using 2 <;> (ext; rfl)
-  · have h := hasLaw_toLp_unit (hasLaw_vasicekStepNoise hB hBm hBc hκ σ Δ k)
+    rw [NNReal.coe_zero, zero_smul] at h
+    exact h
+  · have h := (hasLaw_vasicekStepNoise hB hBm hBc hκ σ Δ k).toLp_unique (ι := Unit)
     rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ κ Δ.coe_nonneg)] at h
     exact h
-  · have h := indepFun_prodMk_left (X := fun ω (j : Fin t) ↦ v j ω)
-      (Y := fun ω (j : Fin t) ↦ vasicekStepNoise κ σ B Δ j ω) (Z := vasicekStepNoise κ σ B Δ t)
+  · have h := indepFun_prodMk_of_indepFun_prodMk (X := fun ω (j : Fin t) ↦ v j ω)
+      (Y := vasicekStepNoise κ σ B Δ t) (W := fun ω (j : Fin t) ↦ vasicekStepNoise κ σ B Δ j ω)
       (by fun_prop) (by fun_prop) (by fun_prop)
       (hNv.symm.comp (φ := fun (h : ℕ → EuclideanSpace ℝ ι) (j : Fin t) ↦ h j)
-        (ψ := fun h : ℕ → ℝ ↦ (fun j : Fin t ↦ h j, h t))
-        (by fun_prop) (by fun_prop)) (hw t)
+        (ψ := fun h : ℕ → ℝ ↦ (h t, fun j : Fin t ↦ h j))
+        (by fun_prop) (by fun_prop)) (hw t).symm
     simp only [hr0]
-    exact h.comp
+    exact h.symm.comp
       (φ := fun p : (Fin t → EuclideanSpace ℝ ι) × (Fin t → ℝ) ↦
         ((toLp 2 fun _ ↦ r₀ : EuclideanSpace ℝ Unit),
       fun j : Fin t ↦ ((toLp 2 fun _ ↦ p.2 j : EuclideanSpace ℝ Unit), p.1 j)))
       (ψ := fun z : ℝ ↦ (toLp 2 fun _ ↦ z : EuclideanSpace ℝ Unit)) (by fun_prop) (by fun_prop)
-  · have h := indepFun_prodMk_left (X := fun ω (j : Fin (t + 1)) ↦ vasicekStepNoise κ σ B Δ j ω)
-      (Y := fun ω (j : Fin t) ↦ v j ω) (Z := v t)
+  · have h := indepFun_prodMk_of_indepFun_prodMk
+      (X := fun ω (j : Fin (t + 1)) ↦ vasicekStepNoise κ σ B Δ j ω)
+      (Y := v t) (W := fun ω (j : Fin t) ↦ v j ω)
       (by fun_prop) (by fun_prop) (by fun_prop)
       (hNv.comp (φ := fun (h : ℕ → ℝ) (j : Fin (t + 1)) ↦ h j)
-        (ψ := fun h : ℕ → EuclideanSpace ℝ ι ↦ (fun j : Fin t ↦ h j, h t))
-        (by fun_prop) (by fun_prop)) (hvv t)
+        (ψ := fun h : ℕ → EuclideanSpace ℝ ι ↦ (h t, fun j : Fin t ↦ h j))
+        (by fun_prop) (by fun_prop)) (hvv t).symm
     simp only [hr0]
-    exact h.comp
+    exact h.symm.comp
       (φ := fun p : (Fin (t + 1) → ℝ) × (Fin t → EuclideanSpace ℝ ι) ↦
         (((toLp 2 fun _ ↦ r₀ : EuclideanSpace ℝ Unit),
       fun j : Fin t ↦ ((toLp 2 fun _ ↦ p.1 j.castSucc : EuclideanSpace ℝ Unit), p.2 j)),

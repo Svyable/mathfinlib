@@ -35,7 +35,7 @@ the likelihood of a sequence of observations is a sum of such logarithms.
 
 ## Tags
 
-multivariate normal law, density, log-likelihood, MSC 60E05, MSC 62H10
+multivariate normal law, density, log-likelihood, MSC 60E05
 -/
 
 @[expose] public section

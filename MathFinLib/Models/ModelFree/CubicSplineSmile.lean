@@ -567,9 +567,10 @@ noncomputable def splinePiece (x y M : ℕ → ℝ) (n : ℕ) : ℕ → ℝ → 
     else y n + deriv (interpSpline x y M (n - 1)) (x n) * (t - x n)
 
 /-- **The glued spline.** One function on the line: the cubic `interpSpline q.node q.value M i`
-between the nodes `i` and `i + 1`, continued beyond the first and the last node by the tangent lines
-there. The continuation is a convention, the one under which natural ends (`M 0 = M n = 0`) leave
-the second derivative continuous. For `n = 0` there is no cubic and the slope is junk. -/
+between the nodes `i` and `i + 1`, continued beyond the first and the last node by the tangent
+lines there. The continuation is a convention; its second derivative is `0`, so natural ends
+(`M 0 = M n = 0`) keep the second derivative continuous at the end nodes. For `n = 0` there is no
+cubic and the slope is junk. -/
 noncomputable def gluedSpline {n : ℕ} (q : Knots n) (M : ℕ → ℝ) : ℝ → ℝ :=
   glue q.node (splinePiece q.node q.value M n) (n + 1)
 
@@ -582,9 +583,16 @@ private theorem splinePiece_last (x y M : ℕ → ℝ) (n : ℕ) :
       fun t ↦ y n + deriv (interpSpline x y M (n - 1)) (x n) * (t - x n) :=
   funext fun _ ↦ ite_eq_right (lt_irrefl n)
 
-private theorem deriv_line (a b c : ℝ) : deriv (fun t : ℝ ↦ a + b * (t - c)) = fun _ ↦ b :=
-  funext fun t ↦ by
-    simp
+private theorem deriv_splinePiece_zero (x y M : ℕ → ℝ) (n : ℕ) :
+    deriv (splinePiece x y M n 0) = fun _ ↦ deriv (interpSpline x y M 0) (x 0) := by
+  funext t
+  change deriv (fun t ↦ y 0 + deriv (interpSpline x y M 0) (x 0) * (t - x 0)) t = _
+  simp
+
+private theorem deriv_splinePiece_last (x y M : ℕ → ℝ) (n : ℕ) :
+    deriv (splinePiece x y M n (n + 1)) = fun _ ↦ deriv (interpSpline x y M (n - 1)) (x n) := by
+  funext t
+  simp [splinePiece_last]
 
 private theorem node_lt {n : ℕ} (q : Knots n) {i : ℕ} (hi : i < n) :
     q.node i < q.node (i + 1) :=
@@ -680,25 +688,24 @@ theorem contDiff_gluedSpline {n : ℕ} (q : Knots n) (hn : 1 ≤ n) (M : ℕ →
     splinePiece_match q hn M hj
   have h1 (j : ℕ) (hj : j < n + 1) : deriv (P j) (q.node j) = deriv (P (j + 1)) (q.node j) := by
     rcases j with _ | j
-    · rw [hPdef, splinePiece_succ _ _ _ hn]
-      exact congrFun (deriv_line _ _ _) _
+    · rw [hPdef, splinePiece_succ _ _ _ hn, deriv_splinePiece_zero]
     · rw [hPdef, splinePiece_succ _ _ _ (by omega : j < n)]
       rcases (Nat.lt_succ_iff.1 hj).lt_or_eq with h | rfl
       · rw [splinePiece_succ _ _ _ h, hslope j h]
-      · rw [splinePiece_last, deriv_line, Nat.add_sub_cancel]
+      · rw [deriv_splinePiece_last, Nat.add_sub_cancel]
   have h2 (j : ℕ) (hj : j < n + 1) :
       deriv (deriv (P j)) (q.node j) = deriv (deriv (P (j + 1))) (q.node j) := by
     rcases j with _ | j
     · rw [hPdef, splinePiece_succ _ _ _ hn,
-        deriv_deriv_interpSpline_left _ _ _ (gap_pos q hn).ne', hM0]
-      exact (congrFun (congrArg deriv (deriv_line _ _ _)) _).trans (deriv_const _ _)
+        deriv_deriv_interpSpline_left _ _ _ (gap_pos q hn).ne', hM0, deriv_splinePiece_zero,
+        deriv_const]
     · rw [hPdef, splinePiece_succ _ _ _ (by omega : j < n),
         deriv_deriv_interpSpline_right _ _ _ (gap_pos q (by omega)).ne']
       rcases (Nat.lt_succ_iff.1 hj).lt_or_eq with h | rfl
       · rw [splinePiece_succ _ _ _ h, deriv_deriv_interpSpline_left _ _ _ (gap_pos q h).ne']
-      · rw [splinePiece_last, deriv_line, deriv_const, hMn]
+      · rw [deriv_splinePiece_last, deriv_const, hMn]
   have hP (j : ℕ) : ContDiff ℝ 2 (P j) := contDiff_splinePiece _ _ _ _ _
-  have hP' (j : ℕ) : ContDiff ℝ 1 (deriv (P j)) := 
+  have hP' (j : ℕ) : ContDiff ℝ 1 (deriv (P j)) :=
     ContDiff.deriv' (by simpa [one_add_one_eq_two] using hP j)
   have hd1 (t : ℝ) := hasDerivAt_glue (fun j ↦ (hP j).differentiable two_ne_zero) t hx h0 h1
   have hd2 (t : ℝ) := hasDerivAt_glue (fun j ↦ (hP' j).differentiable one_ne_zero) t hx h1 h2

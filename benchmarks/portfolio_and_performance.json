@@ -3022,7 +3022,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Constant volatility, no drift, equally spaced dates. The errors are independent and need not have the same law; the same sequence of errors is used for every n. The proof bounds the mean square error by 96(σ⁴T²K/n + 2σ²η²T/K + nM/K²), M a bound of the fourth moments. The paper's central limit theorem, with rate n^{−1/6} and an explicit asymptotic variance for a random volatility, is not covered.",
+        "formalization_scope": "Constant volatility, no drift, equally spaced dates. The errors are independent and need not have the same law; the same sequence of errors is used for every n. The proof bounds the mean square error about the estimator's mean, which itself tends to σ²T, by 96(σ⁴T²K/n + 2σ²η²T/K + nM/K²), M a bound of the fourth moments. The paper's central limit theorem, with rate n^{−1/6} and an explicit asymptotic variance for a random volatility, is not covered.",
         "provenance": {
           "model": "Claude Opus 5.6",
           "note": "Drafted with Claude Code under the contributor's direction: the statements, proofs and corpus entry."

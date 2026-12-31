@@ -49,12 +49,15 @@ the asymptotic variance of the two-scale estimator are not here. The constant `9
   `k` cells, and the mean of the two-scale estimator.
 * `integral_adjacent_returns`, `integral_realisedVariance_add_adjacent`: the mean of a product of
   adjacent returns, and the mean of the realised variance corrected by them.
+* `integral_sq_noisyObs_sub`: the mean of one squared return over `k` cells.
 * `integral_sq_sum_le_of_lag`: the second moment of a sum whose terms are orthogonal at lag `k`.
 * `integral_sq_laggedSqSum_sub_le`, `integral_sq_twoScaleVariance_sub_le`: the mean square errors.
 * `tendsto_twoScaleVariance`, `tendsto_twoScaleVariance_div`,
   `tendsto_twoScaleVariance_of_two_thirds`: convergence in `L²` of the estimator, of its unbiased
   version, and of the estimator at the scale `K ~ c n^{2/3}`.
 * `tendsto_realisedVariance_div`: `[Y,Y]⁽¹⁾/n → 2η²` in `L²`.
+* `memLp_two_sq_of_memLp_four`, `memLp_noisyObs`, `integrable_laggedSqSum`, `memLp_laggedSqSum`,
+  `memLp_twoScaleVariance`: the integrability of the observations and of the estimators.
 
 ## References
 
@@ -286,10 +289,6 @@ private lemma integral_mul_mul (h : IsObservationNoise ε B η P) {k i j : ℕ} 
     (((h.aesm _).mul (h.aesm _)).mul (h.aesm _)) (h.aesm _),
     h.integral_eq_zero, mul_zero]
 
-private lemma memLp_sq_sub (h4 : ∀ i, MemLp (ε i) 4 P) [IsFiniteMeasure P] (i : ℕ) :
-    MemLp (fun ω ↦ ε i ω ^ 2 - η ^ 2) 2 P :=
-  (memLp_two_sq_of_memLp_four (h4 i)).sub (memLp_const _)
-
 private lemma integral_sq_sub_sq (h : IsObservationNoise ε B η P) [IsProbabilityMeasure P]
     (h4 : ∀ i, MemLp (ε i) 4 P) (i : ℕ) :
     ∫ ω, (ε i ω ^ 2 - η ^ 2) ^ 2 ∂P = ∫ ω, ε i ω ^ 4 ∂P - η ^ 4 := by
@@ -389,11 +388,6 @@ theorem integral_sq_noisyObs_sub (hB : IsPreBrownianReal B P) (hε : IsObservati
   rw [h]
   ring
 
-private lemma cast_card_lag {n k : ℕ} (hkn : k ≤ n) : ((n + 1 - k : ℕ) : ℝ) = (n : ℝ) - k + 1 := by
-  rw [Nat.cast_sub (by omega)]
-  push_cast
-  ring
-
 private lemma integrable_sq_noisyObs_sub (hB : IsPreBrownianReal B P)
     (hε : IsObservationNoise ε B η P) (T : ℝ≥0) (n i j : ℕ) :
     Integrable (fun ω ↦ (noisyObs σ B ε T n j ω - noisyObs σ B ε T n i ω) ^ 2) P :=
@@ -413,7 +407,9 @@ theorem integral_laggedSqSum (hB : IsPreBrownianReal B P) (hε : IsObservationNo
   simp only [laggedSqSum]
   rw [integral_finsetSum _ fun i _ ↦ integrable_sq_noisyObs_sub hB hε T n i (i + k),
     sum_congr rfl fun i _ ↦ integral_sq_noisyObs_sub hB hε T n i hk, sum_const, card_range,
-    nsmul_eq_mul, cast_card_lag hkn]
+    nsmul_eq_mul, Nat.cast_sub (by omega)]
+  push_cast
+  ring
 
 /-- **The two-scale estimator has no noise in its mean.** For `1 ≤ K ≤ n`,
 `E[[Y,Y]⁽ᴷ⁾ − (n̄/n)[Y,Y]⁽¹⁾] = σ²T (n − K + 1)(K − 1)/(nK)`: the factor does not involve `η`, and
@@ -433,7 +429,9 @@ theorem integral_twoScaleVariance (hB : IsPreBrownianReal B P) (hε : IsObservat
   ring
 
 /-- **Adjacent returns are negatively correlated by the error they share**:
-`E[(Yᵢ₊₁ − Yᵢ)(Yᵢ₊₂ − Yᵢ₊₁)] = −η²`. -/
+`E[(Yᵢ₊₁ − Yᵢ)(Yᵢ₊₂ − Yᵢ₊₁)] = −η²`. Roll's model of the bid-ask bounce
+(`covariance_rollPriceChange` in `Markets/Microstructure/RollSpread.lean`) has the same effect with
+random signs of size `s/2` as the errors. -/
 theorem integral_adjacent_returns (hB : IsPreBrownianReal B P) (hε : IsObservationNoise ε B η P)
     (T : ℝ≥0) (n i : ℕ) :
     ∫ ω, (noisyObs σ B ε T n (i + 1) ω - noisyObs σ B ε T n i ω)
@@ -511,13 +509,17 @@ theorem integral_sq_laggedSqSum_sub_le (hB : IsPreBrownianReal B P)
     · exact memLp_increment_sq_centered_two hB _ _ _
     · exact hε.memLp_pathIncr_mul hB T n k i _
     · exact hε.memLp_pathIncr_mul hB T n k i _
-    · exact IsObservationNoise.memLp_sq_sub h4 _
-    · exact IsObservationNoise.memLp_sq_sub h4 _
+    · exact (memLp_two_sq_of_memLp_four (h4 _)).sub (memLp_const _)
+    · exact (memLp_two_sq_of_memLp_four (h4 _)).sub (memLp_const _)
     · exact hε.memLp_mul (by omega)
   have hdecomp : ∀ ω, laggedSqSum (noisyObs σ B ε T n · ω) n k
       - ((n : ℝ) - k + 1) * (σ ^ 2 * δ + 2 * η ^ 2) = ∑ j, a j * ∑ i ∈ range m, S j i ω := by
     intro ω
-    rw [← cast_card_lag hkn, ← hm, ← nsmul_eq_mul, ← card_range m, ← sum_const, card_range,
+    have hcast : (n : ℝ) - k + 1 = m := by
+      rw [hm, Nat.cast_sub (by omega)]
+      push_cast
+      ring
+    rw [hcast, ← nsmul_eq_mul, ← card_range m, ← sum_const, card_range,
       laggedSqSum, ← hm, ← sum_sub_distrib]
     simp_rw [mul_sum]
     rw [sum_comm]

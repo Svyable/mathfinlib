@@ -722,8 +722,8 @@ jump-diffusion process with `σ ≠ 0`, a date `t > 0` and `S > 0`,
 `JumpDiffusionProcess.hasPDF_mul_exp` gives the price `S e^{X_t}` a probability density function,
 and `JumpDiffusionProcess.pdf_mul_exp` identifies it almost everywhere: `f(log(K/S))/K` on `(0, ∞)`
 and `0` elsewhere, with `f` the density of the log-return
-(`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). Corpus 1690 to 1691. The condition `σ ≠ 0`
-cannot be dropped: at `σ = 0` the law of the log-return has an atom, so the price has no density.
+(`MathFinLib/Models/Jumps/JumpDiffusionDensity.lean`). The condition `σ ≠ 0` cannot be dropped: at
+`σ = 0` the law of the log-return has an atom, so the price has no density.
 
 ### The calibrated log-price drift is unique (2026-12-31)
 
@@ -731,9 +731,9 @@ The `full` entry `mf-calibrated-drift-unique` in `benchmarks/commodities.json` a
 `eqOn_levelTheta_of_expectedSpot_eq` to
 `MathFinLib/Models/Forwards/LogPriceFuturesCalibration.lean`. With a C¹ log futures curve `L` and
 positive mean-reversion speed, a continuous drift whose log spot, started at `L 0`, has expected
-spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpus moves from 1690 to
-1691 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
-or about identifying the speed and volatility from the curve.
+spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. Not proved: anything about the
+drift at negative times, about discontinuous drifts, or about identifying the speed and volatility
+from the curve.
 
 ### Freezing lemma with `HasLaw` hypotheses (2026-12-31)
 
@@ -748,13 +748,13 @@ equation number: it was not checked against the paper. Corpus counts are unchang
 
 Entry `mf-constant-fraction-long-run-growth` (`benchmarks/portfolio_and_performance.json`, status
 `full`), module `MathFinLib/Choice/Portfolio/ConstantFractionLongRun.lean`. For the wealth of a
-constant fraction: the almost-sure growth rate (`ae_tendsto_log_fractionWealth_div`), a larger growth
-rate winning (`ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt`), the fraction
+constant fraction: the almost-sure growth rate (`ae_tendsto_log_fractionWealth_div`), a larger
+growth rate winning (`ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt`), the fraction
 `(m − r)/σ²` outgrows every other one (`ae_tendsto_fractionWealth_div_atTop`), the discounted wealth
 below, above and at twice that fraction (`ae_tendsto_discounted_fractionWealth_atTop`,
 `ae_tendsto_discounted_fractionWealth_zero`, `ae_frequently_discounted_fractionWealth_twice`), and
-the median (`quantile_fractionWealth_half`). Corpus 1690 → 1691 results, 1653 → 1654
-full. What is not proved: any comparison with time-varying or adapted strategies.
+the median (`quantile_fractionWealth_half`). What is not proved: any comparison with time-varying or
+adapted strategies.
 
 ### Realised variance under observation noise (2026-12-31)
 
@@ -763,32 +763,30 @@ Two `full` entries in `benchmarks/portfolio_and_performance.json`,
 `MathFinLib/Probability/Brownian/TwoScaleRealisedVariance.lean`. A Brownian path `σB` is observed at
 the dates `iT/n` with independent centred errors of variance `η²`. The two-scale estimator of Zhang,
 Mykland and Aït-Sahalia has mean `σ²T (n − K + 1)(K − 1)/(nK)` whatever `η` is
-(`integral_twoScaleVariance`), and the realised variance plus twice the products of adjacent
-returns has mean `σ²T + 2η²` (`integral_realisedVariance_add_adjacent`). With bounded fourth moments
-of the errors, the mean square error of the two-scale estimator about its mean is at most
+(`integral_twoScaleVariance`), and the realised variance plus twice the products of adjacent returns
+has mean `σ²T + 2η²` (`integral_realisedVariance_add_adjacent`). With bounded fourth moments of the
+errors, the mean square error of the two-scale estimator about its mean is at most
 `96 (σ⁴T²K/n + 2σ²η²T/K + nM/K²)` (`integral_sq_twoScaleVariance_sub_le`), so it converges to `σ²T`
-in `L²` when `K/n → 0` and `n/K² → 0` (`tendsto_twoScaleVariance`), in particular for `K ~ c n^{2/3}`
-(`tendsto_twoScaleVariance_of_two_thirds`). The realised variance divided by `n` converges to `2η²`
-(`tendsto_realisedVariance_div`). The corpus moves from 1691 to 1693 results. Not proved: the
-central limit theorem at rate `n^{-1/6}`, a random volatility or a drift
-(`thm:realised-variance-two-scales` stays on the frontier), and realised kernels.
+in `L²` when `K/n → 0` and `n/K² → 0` (`tendsto_twoScaleVariance`), in particular for
+`K ~ c n^{2/3}` (`tendsto_twoScaleVariance_of_two_thirds`). The realised variance divided by `n`
+converges to `2η²` (`tendsto_realisedVariance_div`). Not proved: the central limit theorem at rate
+`n^{-1/6}`, a random volatility or a drift (`thm:realised-variance-two-scales` stays on the
+frontier), and realised kernels.
 
 ### The delta hedge of the Black–Scholes put (2026-12-31)
 
 Entry `mf-bs-european-put-hedge-is-delta` (`benchmarks/black_scholes.json`, status `full`), module
-`MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean`.
-`europeanPut_hedge_in_stock_eq_delta`: under the hypotheses of the call theorem there is a unique
-holding in the discounted stock that replicates the put from `bsPutPrice`, and every holding that
-does so is `Φ(d₁(S_t, T − t)) − 1` almost everywhere for the bracket measure of the stock. It comes
-from the call and put–call parity: one share held to `T` gains the increment of the discounted
-stock. The corpus goes from 1691 to 1692 entries, 1655 of them `full`. Not proved: an
-identification at every `(t, ω)`, or a formula for the holding of a general contract.
+`MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean`. `europeanPut_hedge_in_stock_eq_delta`:
+under the hypotheses of the call theorem there is a unique holding in the discounted stock that
+replicates the put from `bsPutPrice`, and every holding that does so is `Φ(d₁(S_t, T − t)) − 1`
+almost everywhere for the bracket measure of the stock. It comes from the call and put–call parity:
+one share held to `T` gains the increment of the discounted stock. Not proved: an identification at
+every `(t, ω)`, or a formula for the holding of a general contract.
 
 ### Poisson processes from their increments (2026-12-31)
 
 One `full` entry, `mf-poisson-from-independent-increments` (`benchmarks/poisson_processes.json`), in
-`MathFinLib/Probability/Jumps/PoissonCharacterization.lean`. The corpus goes from 1691 to 1692
-results, and from 1654 to 1655 `full` ones.
+`MathFinLib/Probability/Jumps/PoissonCharacterization.lean`.
 
 `exists_isPoissonProcess_of_indepIncrements`: a counting process that starts at `0`, has
 nondecreasing right-continuous paths and stationary independent increments, and has
@@ -826,17 +824,15 @@ the frontier with this entry in its core list.
 Entry `mf-merton-pide` (`benchmarks/jumps_and_variance_swaps.json`, status `full`), module
 `MathFinLib/Models/Jumps/MertonPIDE.lean`. The Merton call price solves the integro-differential
 equation at every date before expiry and every positive spot, for `K > 0`, `σ > 0` and `k > −1`
-(`mertonCallPrice_satisfies_pide`). The proof differentiates the Poisson series in the time to maturity
-(`hasDerivAt_mertonCallFormula_maturity`) and identifies the jump integral: the mean of the `n`-jump
-price over one more jump is the `(n + 1)`-jump price (`integral_mertonCallTerm_mul_exp`,
-`integral_mertonCallFormula_mul_exp`). Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the
-equation for other payoffs or jump laws, its derivation from the martingale property of the
-discounted price, and uniqueness of the solution.
+(`mertonCallPrice_satisfies_pide`). The proof differentiates the Poisson series in the time to
+maturity (`hasDerivAt_mertonCallFormula_maturity`) and identifies the jump integral: the mean of the
+`n`-jump price over one more jump is the `(n + 1)`-jump price (`integral_mertonCallTerm_mul_exp`,
+`integral_mertonCallFormula_mul_exp`). Not proved: the equation for other payoffs or jump laws, its
+derivation from the martingale property of the discounted price, and uniqueness of the solution.
 
 ### The floating-strike lookback call as a price (2026-12-31)
 
-`mf-continuous-lookback-floating-strike` moves from `reduced_core` to `full`. The corpus keeps 1691
-entries, with 1655 `full` (from 1654) and 17 reduced cores (from 18). The modules are
+`mf-continuous-lookback-floating-strike` moves from `reduced_core` to `full`. The modules are
 `MathFinLib/Contracts/Instruments/Lookback.lean` and
 `MathFinLib/Models/BlackScholes/FloatingLookbackPrice.lean`.
 
@@ -863,9 +859,8 @@ article or book.
 ### Affine short rates with time-dependent coefficients (2026-12-31)
 
 One `full` entry, `mf-affine-term-structure-time-dependent` (`benchmarks/interest_rates.json`),
-module `MathFinLib/Models/Rates/AffineShortRate.lean`, with instances in
-`GaussianShortRateSDE.lean` and `CIRBondPrice.lean`. The corpus moves from 1691 entries (1654
-`full`) to 1692 (1655 `full`).
+module `MathFinLib/Models/Rates/AffineShortRate.lean`, with instances in `GaussianShortRateSDE.lean`
+and `CIRBondPrice.lean`.
 
 `AffineShortRate` holds the coefficients of `dr = (b₀(t) + b₁ r) dt + √(a₀(t) + a₁ r) dW`, and
 `IsBondLoading` says that `A`, `B` solve the Riccati system on `[0, T]` with `A(T) = B(T) = 0`.
@@ -893,9 +888,8 @@ Cox–Ingersoll–Ross rate plus a deterministic shift, whose two levels depend 
 ### Mean-variance selection in continuous time (2026-12-31)
 
 One `full` entry, `mf-continuous-mean-variance`, in
-`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It proves the statement of the
-frontier node `thm:mean-variance-continuous`, whose `core` list now names it. The corpus goes from
-1691 to 1692 results.
+`MathFinLib/Choice/Portfolio/ContinuousMeanVariance.lean`. It proves the statement of the frontier
+node `thm:mean-variance-continuous`, whose `core` list now names it.
 
 In the Black-Scholes market with continuous Brownian paths, `S₀ ≠ 0`, `σ ≠ 0`, `θ = (m - r) / σ ≠ 0`
 and a horizon `T > 0`, among the self-financing strategies from `x` whose amount in the stock is
@@ -924,21 +918,20 @@ integral. `hasLinearState_iff_solvesLinearODE`: when `σ(u,T) = g(T - u)` with `
 differential equation of order `n` with constant coefficients; `hasLinearState_one_iff_exp` is the
 exponential for `n = 1` and `g(0) = 1`. `exists_forall_not_hasLinearState` builds a model under the
 drift condition with volatility `1/(1 + T - u)`, which has no such state at a date `0 < t ≤ H`, for
-any `n`. The corpus goes from 1691 to 1692 entries, 1655 of them `full`. Not proved: random
-volatilities, several Brownian motions, the Markov property or the dynamics of the state variables,
-and the general solution of the differential equation as exponentials times polynomials and
-trigonometric functions.
+any `n`. Not proved: random volatilities, several Brownian motions, the Markov property or the
+dynamics of the state variables, and the general solution of the differential equation as
+exponentials times polynomials and trigonometric functions.
 
 ### The futures–forward convexity adjustment for a term rate in Ho–Lee (2026-12-31)
 
 One `full` entry, `mf-ho-lee-futures-forward-convexity`, in
-[HoLeeFuturesForward.lean](../MathFinLib/Models/Rates/HoLeeFuturesForward.lean) (corpus 1691 → 1692,
-`full` 1654 → 1655). In the Ho–Lee model `HJM.hoLee` the continuously compounded rate over `[T₁, T₂]`
-is, on every path, today's forward rate plus `½σ²T₁T₂ + σ(B_{T₁} − B_0)` (`hoLee_termRate_eq`), so
-its mean exceeds the forward rate by `½σ²T₁T₂` (`hoLee_integral_termRate_sub_forward`). The node
-`thm:futures-forward-convexity` is not tagged yet and stays on the frontier.
-`halfYearRate_convexity` in the application `HJMBondFinancing.lean` evaluates the adjustment at
-0.25 basis points for the continuously compounded six-month rate six months ahead at volatility `0.01`.
+[HoLeeFuturesForward.lean](../MathFinLib/Models/Rates/HoLeeFuturesForward.lean). In the Ho–Lee model
+`HJM.hoLee` the continuously compounded rate over `[T₁, T₂]` is, on every path, today's forward rate
+plus `½σ²T₁T₂ + σ(B_{T₁} − B_0)` (`hoLee_termRate_eq`), so its mean exceeds the forward rate by
+`½σ²T₁T₂` (`hoLee_integral_termRate_sub_forward`). The node `thm:futures-forward-convexity` is not
+tagged yet and stays on the frontier. `halfYearRate_convexity` in the application
+`HJMBondFinancing.lean` evaluates the adjustment at 0.25 basis points for the continuously
+compounded six-month rate six months ahead at volatility `0.01`.
 
 Not proved: that the mean is the futures rate (daily margining is not modelled), and the adjustment
 for a simply compounded rate, which is different.
@@ -946,8 +939,7 @@ for a simply compounded rate, which is different.
 ### The GJR-GARCH model under its locally risk-neutral measure (2026-12-31)
 
 One new `full` entry, `mf-gjr-garch-pricing-measure` (`benchmarks/girsanov_finance.json`), in
-`MathFinLib/Models/StochVol/GJRGarch.lean`. The corpus goes from 1691 to 1692 entries, and from 1654
-to 1655 `full` ones.
+`MathFinLib/Models/StochVol/GJRGarch.lean`.
 
 Under a probability measure the model has measurable, independent standard normal shocks `ε`, the
 log return `r + λ√h − h/2 + √h ε` and the variance recursion
@@ -975,8 +967,7 @@ the same paper, and the paper's approximate option prices.
 ### Default times that share a jumping factor (2026-12-31)
 
 Two `full` entries, `mf-common-jump-factor-joint-survival` and `mf-common-jump-factor-curve-fit`
-(`benchmarks/credit.json`), in `MathFinLib/Models/Credit/CommonJumpIntensity.lean`. The corpus goes
-from 1691 results (1654 `full`) to 1693 (1656 `full`).
+(`benchmarks/credit.json`), in `MathFinLib/Models/Credit/CommonJumpIntensity.lean`.
 
 Finitely many names have intensities `aᵢ Y + Zⁱ`, with `Y` the common factor `dY = −κY dt + dJ`,
 `J` compound Poisson with exponential jumps, and `Zⁱ` deterministic, and each has its own
@@ -1011,15 +1002,13 @@ continuous Brownian paths, the first time `τ` at which `X = θ` is finite almos
 half-life times a number that depends on `z` alone (`integral_hittingAfter_gaussRatePath`). The
 proof applies Itô's formula up to the exit from a bounded interval and lets the interval grow.
 
-The corpus goes from 1691 to 1692 entries, and the full ones from 1654 to 1655. Not proved: the
-first passage to a level other than the mean, the law of `τ` and its higher moments.
+Not proved: the first passage to a level other than the mean, the law of `τ` and its higher moments.
 
 ### The delay of a sequential test for a new variance (2026-12-31)
 
 One `full` entry, `mf-sequential-variance-test-delay`
 (`benchmarks/quantitative_risk_management.json`), in
-`MathFinLib/Probability/Laws/SequentialVarianceTest.lean`. The corpus goes from 1691 to 1692
-results, and from 1654 to 1655 `full` ones.
+`MathFinLib/Probability/Laws/SequentialVarianceTest.lean`.
 
 Independent returns have law `N(0, v)` in the old regime and `N(0, r·v)` in the new one, with
 `v, r ≠ 0` and `r ≠ 1`. The test adds the logarithms of the density ratios and declares the new
@@ -1043,9 +1032,8 @@ false-alarm probability, and the size of `E[τ_α] − ln(1/α)/D`.
 
 ### The Hermite expansion of the Ornstein–Uhlenbeck semigroup (2026-12-31)
 
-One `full` entry, `mf-ou-hermite-expansion` (corpus 1691 → 1692, `full` 1654 → 1655). With `P_t`
-the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law (`2κs² = σ²`,
-`s ≠ 0`):
+One `full` entry, `mf-ou-hermite-expansion`. With `P_t` the semigroup `ouSemigroup` for `κ > 0` and
+`π = N(0, s²)` its stationary law (`2κs² = σ²`, `s ≠ 0`):
 
 - [PolynomialCompleteness.lean](../MathFinLib/Probability/Laws/PolynomialCompleteness.lean): a
   function in `L²(μ)` orthogonal to every power of `x` is zero, for a finite measure `μ` on `ℝ`
@@ -1096,11 +1084,10 @@ Not proved: an error term for (22), such as the one in his Corollary 2.7. Formul
 when the call decays like a power of the strike; that regime is Lee's moment formula
 (`mf-lee-moment-formula`).
 
-### Mack's chain ladder: unbiased factors and the error of the reserve (2027-01-01)
+### Mack's chain ladder: unbiased factors and the error of the reserve (2026-12-31)
 
 Two new `full` entries, `mf-mack-factors-unbiased` and `mf-mack-reserve-error`
-(`benchmarks/actuarial.json`), in `MathFinLib/Insurance/ChainLadderError.lean`. The corpus goes from
-1691 to 1693 entries, and from 1654 to 1656 `full` ones.
+(`benchmarks/actuarial.json`), in `MathFinLib/Insurance/ChainLadderError.lean`.
 
 `IsMackTriangle` is Mack's model for a whole triangle: one `IsMackRow` per accident year with common
 factors, independent accident years, positive claims. `IsMackVarianceRow` adds the variance
@@ -1127,27 +1114,25 @@ means of its terms and then puts the estimates in place of the parameters.
 
 Worked example: [ChainLadderReserve](../MathFinLibExamples/Applications/ChainLadderReserve.lean).
 
-### The value of the shout floor (2027-01-01)
+### The value of the shout floor (2026-12-31)
 
 Entry `mf-shout-floor-value` (`benchmarks/black_scholes.json`, status `full`), module
 `MathFinLib/Models/BlackScholes/ShoutFloorValue.lean`. For `r ≤ q`, the right to receive at a
 stopping time `θ ≤ T` the at-the-money put on the spot `S_θ` has the American price `S P(T)`, and
 shouting at once attains it (`americanPrice_shoutFloorExercise`,
 `integral_exerciseValue_shoutFloor_zero`). The reward `S_t P(T − t)` is the market price at each
-fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`).
-The bound joins the monotonicity of `e^{qτ} P(τ)` (`shoutFloor_g_strictMonoOn`) to optional
-stopping for the discounted asset, and what every stopping rule pays is integrable
+fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`). The
+bound joins the monotonicity of `e^{qτ} P(τ)` (`shoutFloor_g_strictMonoOn`) to optional stopping for
+the discounted asset, and what every stopping rule pays is integrable
 (`integrable_exerciseValue_shoutFloor`). `strikeResetPut` writes the put whose strike is reset at a
-fixed date. Corpus 1691 → 1692 results, 1654 → 1655 full. Not proved: the value for `r > q`; the
-price of the put struck at `S_θ` for a random `θ`; and the strike reset right at a date the holder
-chooses, which needs a payoff that reads the asset at a stopping time or one that contains the
-normal distribution function.
+fixed date. Not proved: the value for `r > q`; the price of the put struck at `S_θ` for a random
+`θ`; and the strike reset right at a date the holder chooses, which needs a payoff that reads the
+asset at a stopping time or one that contains the normal distribution function.
 
-### The signature of an absolutely continuous path (2027-01-01)
+### The signature of an absolutely continuous path (2026-12-31)
 
 One new `full` entry, `sc-path-signature` (`benchmarks/stochastic_calculus.json`), in
-`MathFinLib/Probability/Martingales/Semimartingale/PathSignature.lean`. The corpus goes from 1691 to
-1692 entries, and from 1654 to 1655 `full` ones.
+`MathFinLib/Probability/Martingales/Semimartingale/PathSignature.lean`.
 
 `iteratedIntegral` is the coordinate of the signature at a word, and `signatureLevel` collects the
 words of length `n` in the tensor algebra. For paths with finitely many absolutely continuous
@@ -1169,7 +1154,7 @@ of the signature.
 
 Worked example: [LeadLagGain](../MathFinLibExamples/Applications/LeadLagGain.lean).
 
-### The short rate of a Heath–Jarrow–Morton model (2027-01-01)
+### The short rate of a Heath–Jarrow–Morton model (2026-12-31)
 
 Entries `mf-hjm-short-rate-sde` and `mf-hjm-holee-short-rate` (`benchmarks/interest_rates.json`,
 both `full`), module `MathFinLib/Models/Rates/HJMShortRate.lean`.
@@ -1200,8 +1185,7 @@ theorem for averages over the past, now stated for an integrable function
 (`ae_tendsto_average_past_of_integrable`).
 
 Not proved: a derivative of `f(t,·)` at the single point `T = t`; the continuity of the short rate
-from the hypotheses on the coefficients; several driving Brownian motions. The corpus goes from 1691
-to 1693 results.
+from the hypotheses on the coefficients; several driving Brownian motions.
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
@@ -1252,22 +1236,21 @@ principle; the layer-optimality of the upstream issue's item 2 is not touched.
 
 Corpus entry `mf-sabr-black-scholes-case`, module
 `MathFinLib/Models/StochVol/SABR/BlackScholesCase.lean`, benchmark
-`benchmarks/volatility_smile.json`. Delivers the missing endpoint of issue #544: at `ν = 0`,
-`β = 1` the volatility `sabrVol α 0 Z` is the constant `α`, the absorbed-SABR equation is the
-driftless linear equation `dF = αF dW` driven by `W = ρZ + √(1-ρ²)Z'`, the driftless
-Black-Scholes forward `bsForward ρ α f₀ Z Z'` has the property `IsAbsorbedSABR` at these
-parameters (`isAbsorbedSABR_bsForward`; it never reaches zero, so the absorption clause is
-empty), and it is the only one — every absorbed SABR forward at `ν = 0`, `β = 1` equals it
-almost surely at all times of `[0, T]` (`IsAbsorbedSABR.ae_eq_bsForward`). Uniqueness stops
-the forward at its exit from `(0, ∞)` — a stopping time (`isStop_exitCap`); after the first
-zero the integrand `αF` vanishes, so the stopped integrand is α times the stopped forward, and
-the uniqueness of the driftless linear equation (`HasItoDifferential.ae_forall_eq_geometric`,
-no moments assumed) forces the exit time to be the whole horizon because the Black-Scholes
-path never reaches zero. Consumes the existing SABR model, the linear equation and the
-exit-time machinery; no new probabilistic infrastructure. Not proved: any statement past `T`,
-the martingale property, prices, implied volatility, and the `β < 1` case (the companion entry
-`mf-sabr-absorbed-exists-unique`, unchanged). Corpus counts: 1691 → 1692 entries (1654 → 1655
-proved in full). Axioms standard-three on both headline theorems.
+`benchmarks/volatility_smile.json`. Delivers the missing endpoint of issue #544: at `ν = 0`, `β = 1`
+the volatility `sabrVol α 0 Z` is the constant `α`, the absorbed-SABR equation is the driftless
+linear equation `dF = αF dW` driven by `W = ρZ + √(1-ρ²)Z'`, the driftless Black-Scholes forward
+`bsForward ρ α f₀ Z Z'` has the property `IsAbsorbedSABR` at these parameters
+(`isAbsorbedSABR_bsForward`; it never reaches zero, so the absorption clause is empty), and it is
+the only one — every absorbed SABR forward at `ν = 0`, `β = 1` equals it almost surely at all times
+of `[0, T]` (`IsAbsorbedSABR.ae_eq_bsForward`). Uniqueness stops the forward at its exit from
+`(0, ∞)` — a stopping time (`isStop_exitCap`); after the first zero the integrand `αF` vanishes, so
+the stopped integrand is α times the stopped forward, and the uniqueness of the driftless linear
+equation (`HasItoDifferential.ae_forall_eq_geometric`, no moments assumed) forces the exit time to
+be the whole horizon because the Black-Scholes path never reaches zero. Consumes the existing SABR
+model, the linear equation and the exit-time machinery; no new probabilistic infrastructure. Not
+proved: any statement past `T`, the martingale property, prices, implied volatility, and the `β < 1`
+case (the companion entry `mf-sabr-absorbed-exists-unique`, unchanged). Axioms standard-three on
+both headline theorems.
 
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
@@ -1537,8 +1520,7 @@ forward-start call when only the calls of two dates are quoted.
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, from
 [`VolterraExponentialMixture.lean`](../MathFinLib/Probability/Brownian/SDE/VolterraExponentialMixture.lean),
-for `0 < H < 1/2`, `K(t) = t^(H−1/2)/Γ(H+1/2)` and `X_t = ∫₀ᵗ K(t−s) dB_s`. The corpus goes from 1691
-to 1693 entries.
+for `0 < H < 1/2`, `K(t) = t^(H−1/2)/Γ(H+1/2)` and `X_t = ∫₀ᵗ K(t−s) dB_s`.
 
 - `sc-fractional-kernel-ou-mixture`: `K(t) = ∫ e^(−xt) μ(dx)` for `t > 0`, with
   `μ(dx) = x^(−H−1/2) dx/(Γ(H+1/2)Γ(1/2−H))` (`integral_exp_mixingMeasure`), and at each time `X_t` is
@@ -11368,7 +11350,7 @@ left as future work.
 
 One `full` entry, `mf-ssvi-calendar-free-iff`, in
 [SSVICalendar](../MathFinLib/Models/ModelFree/SVI/Market/SSVICalendar.lean): Gatheral and Jacquier's
-Theorem 4.1, both directions. The corpus goes from 1690 to 1691 results, 1653 to 1654 `full`.
+Theorem 4.1, both directions.
 
 For `φ` positive and differentiable on `(0, ∞)` and at-the-money total variance `θ` mapping
 maturities `(0, ∞)` onto `(0, ∞)`, total variance `w(k, θ_t)` is non-decreasing in maturity at every
@@ -11388,14 +11370,13 @@ Worked example: [PowerLawSkewSurface](../MathFinLibExamples/Applications/PowerLa
 the exponents `γ` of `φ(θ) = ηθ^(−γ)` for which `θ_t = vt` gives a calendar-free surface when
 `ρ² < 1`.
 
-### One superhedging duality for the Brownian market (2027-01-01)
+### One superhedging duality for the Brownian market (2026-12-31)
 
 `mf-brownian-superreplication-duality` in `benchmarks/no_arbitrage.json`, `full`
-([BrownianSuperhedging](../MathFinLib/Pricing/FTAP/Continuous/BrownianSuperhedging.lean)).
-The corpus goes from 1691 to 1692 entries. The information is that of a continuous Brownian motion
-`B`. For one deflated price that is a version of `X₀ + ∫ σ dB` with continuous paths, and `σ`
-square-integrable and nonzero almost everywhere, three numbers agree for every bounded claim known
-at `T`:
+([BrownianSuperhedging](../MathFinLib/Pricing/FTAP/Continuous/BrownianSuperhedging.lean)). The
+information is that of a continuous Brownian motion `B`. For one deflated price that is a version of
+`X₀ + ∫ σ dB` with continuous paths, and `σ` square-integrable and nonzero almost everywhere, three
+numbers agree for every bounded claim known at `T`:
 
 - the superreplication price over square-integrable predictable integrands against `B`;
 - the least capital from which admissible limits of trades in the price cover the claim;
@@ -11466,7 +11447,7 @@ it with the bond-implied forward pair and building a full tenor discount process
 
 ### The natural cubic spline as one C² function (2026-12-31)
 
-One `full` entry in `benchmarks/volatility_smile.json`. Corpus 1691 → 1692.
+One `full` entry in `benchmarks/volatility_smile.json`.
 
 - **`mf-cubic-spline-global-glue`** (`MathFinLib.CubicSpline.exists_contDiff_gluedSpline`,
   `MathFinLib/Models/ModelFree/CubicSplineSmile.lean`): for at least three knots there are natural

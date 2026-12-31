@@ -115,8 +115,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- `ψ ↦ 𝔼_Q[∫ψ dS]`, as a continuous linear functional on `L²(⟨S⟩)`: the integral against `S`
 is an isometry, and the `Q`-integral is an inner product against the density. -/
 noncomputable def gainsFunctional (hB : IsMeasurablePathPreBrownian B μ) (T : ℝ≥0)
-    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable))) (D : Lp ℝ 2 μ) : Lp ℝ 2
-    (bracketMeasure (μ := μ) T σ) →L[ℝ] ℝ :=
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable))) (D : Lp ℝ 2 μ) :
+    Lp ℝ 2 (bracketMeasure (μ := μ) T σ) →L[ℝ] ℝ :=
   (innerSL ℝ D).comp (itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T σ)
 
 theorem gainsFunctional_apply (T : ℝ≥0)

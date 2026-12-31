@@ -111,13 +111,13 @@ reason = "The initial budget follows from the dense-time construction without co
 name = "MathFinLib.Bachelier.superReplicationPrice_europeanCall"
 before = ["MathFinLib.Models.Bachelier.BachelierMarket", "axiom", "11809867103576898165", "umbrella"]
 after = ["MathFinLib.Models.Bachelier.BachelierMarket", "axiom", "4668874297098161540", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPut_stock_superhedge"
 before = ["MathFinLib.Models.BlackScholes.American.StockSuperhedge", "axiom", "6525628791333641720", "umbrella"]
 after = ["MathFinLib.Models.BlackScholes.American.StockSuperhedge", "axiom", "1712534574502937006", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.BrownianReflection.measure_inter_grid_increment_lt_neg_eq"
@@ -231,7 +231,7 @@ reason = "The law and the measurability of the driver are one hypothesis, `IsMea
 name = "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge"
 before = ["MathFinLib.Models.BlackScholes.ArbitrageFreePrice", "axiom", "3970556849623010158", "umbrella"]
 after = ["MathFinLib.Models.BlackScholes.ArbitrageFreePrice", "axiom", "8510610221466870244", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.Contracts.BlackScholes.stockVol"
@@ -285,43 +285,43 @@ reason = "The law and the measurability of the driver are one hypothesis, `IsMea
 name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_bankAccount"
 before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "14119801839262044481", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "5965023426674834476", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_bond"
 before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "5782190441247513205", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "12960711339128151570", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_discountedBond"
 before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "9531434595005979602", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "15562765039127915528", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_log_bond"
 before = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "496083272753505428", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMBondDynamics", "axiom", "13668770476505412082", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.HJMModel.IsRegular.isSelfFinancing_const"
 before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "522963422215481792", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "1177182949593467446", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.hoLee_bond_financed"
 before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "12231917290586907551", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "8872315558354017949", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.HJM.hoLee_hasItoDifferential_bond"
 before = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "10096274520360410535", "umbrella"]
 after = ["MathFinLib.Models.Rates.HJMTrading", "axiom", "209244860912693102", "umbrella"]
-reason = "The statement names a definition that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
+reason = "The statement names a declaration that now takes `IsMeasurablePathPreBrownian`. The hypotheses are unchanged; restate a written-out type with `⟨hB, hBmeas⟩`."
 
 [[declaration]]
 name = "MathFinLib.ItoIsometryAdapted.integral_eval_sq"

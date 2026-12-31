@@ -302,7 +302,7 @@ theorem ito_isometry_brownian_self
     (fun n ↦ hF.measurable_eval_of_le le_rfl)
     (fun n ↦ (hF.isGaussianProcess.hasGaussianLaw_eval (t n)).memLp_two)]
   exact Finset.sum_congr rfl
-    (fun k _ ↦ by rw [integral_eval_sq ⟨hF.toIsPreBrownianReal, hF.measurable_eval⟩])
+    (fun k _ ↦ by rw [integral_eval_sq hF.toIsMeasurablePathPreBrownian])
 
 /-! ### Pairing identity for predictable rectangles
 

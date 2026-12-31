@@ -14,9 +14,9 @@ public import BrownianMotion.Gaussian.BrownianMotion
 The Itô integral on the natural filtration of a driver `B` needs two facts: the
 finite-dimensional laws, `IsPreBrownianReal B μ`, and the measurability of each coordinate,
 `∀ t, Measurable (B t)`, without which the natural filtration is not defined. This file
-packages the pair as one class. The Wiener integral, martingale representation, the
-quadratic variation, the Markov property and Brownian market completeness take it; a
-statement that uses only one of the two facts keeps that hypothesis alone.
+packages the pair as one class. The bridge from the Wiener to the Itô integral, martingale
+representation, the quadratic variation, the Markov property and Brownian market
+completeness take it; a statement that uses only one of the two facts keeps that hypothesis alone.
 
 ## Main definitions
 

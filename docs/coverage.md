@@ -727,7 +727,8 @@ recorded before the valuation date. `price_floatingLookbackCall_of_isPricingMeas
 the Black–Scholes market with rate `r ≠ 0`, `σ, T > 0` and `0 < m ≤ S`, every pricing measure up
 to a horizon `U ≥ T` gives it the price `lookbackFloatingFormula 1 S m r 0 σ T`. The Brownian driver
 has continuous paths. `price_exDividend_floatingLookbackCall_of_isPricingMeasure` allows a constant
-dividend yield `q ≠ r`, and `value_floatingLookbackCall` is the discounted expectation for any carry `b ≠ 0`.
+dividend yield `q ≠ r`, and `value_floatingLookbackCall` is the discounted expectation for any
+carry `b ≠ 0`.
 
 The law of the running minimum is the Black–Cox first-passage probability
 (`prob_exists_pathAssets_lt_eq_blackCoxPD`). Its integral over the levels below `m` is the

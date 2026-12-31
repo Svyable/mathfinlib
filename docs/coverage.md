@@ -735,7 +735,7 @@ discounted process is dominated on `[0, T]` by an integrable variable (`IsSoluti
 | Model | Why the domination holds | Price |
 | --- | --- | --- |
 | Cox–Ingersoll–Ross, `ξ ≠ 0`, `κθ ≥ 0`, start `≥ 0` | rate and loading are nonnegative | `Rates.cirBondPrice_condExp` |
-| Hull–White, continuous forcing, `κ ≠ 0` | exponential moments of the maximum of `\|B\|` | `Rates.bondPrice_gaussRatePath_of_ne_zero` |
+| Hull–White, continuous forcing, `κ ≠ 0` | exponential moments of the maximum of the absolute Brownian path | `Rates.bondPrice_gaussRatePath_of_ne_zero` |
 | Vasicek, `κ ≠ 0` | the same | `Rates.bondPrice_gaussRatePath_vasicek` |
 | Ho–Lee, continuous forcing | the same | `Rates.bondPrice_gaussRatePath_hoLee` |
 
@@ -6133,8 +6133,8 @@ entry to the corpus.
   Brigo & Mercurio 2nd ed. §3.3.1. The integrated short rate is carried in its Wiener
   representation, as in the Vasicek and Hull–White files; for continuous Brownian paths it is almost
   surely the time integral of the solution of the Ho–Lee equation (`mf-hull-white-rate-equation` at
-  `κ = 0`). The bond price at `t > 0`, calibration of `θ` to an initial curve and a change of measure
-  are not treated.
+  `κ = 0`). The bond price at `t > 0` is `Rates.bondPrice_gaussRatePath_hoLee`; calibration of `θ` to
+  an initial curve and a change of measure are not treated.
   Axioms-clean, `full`.
 
   Follow-up additions in the same module: the constant-drift coefficient

@@ -286,23 +286,12 @@ private lemma ouVar_add {σ κ t s : ℝ} (hκ : κ ≠ 0) :
   field_simp
   ring
 
-/-- The normal laws compose along an affine map: averaging `N(β·z, v)` over `z ~ N(m, u)` gives
-`N(β·m, β²·u + v)`, on bounded measurable functions. This is the law of `β·Z + W` for
-independent `Z ~ N(m, u)` and `W ~ N(0, v)`, the convolution of the laws of `β·Z` and `W`. -/
-private lemma integral_integral_gaussianReal_mul {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f)
-    (hf : ∀ y, |f y| ≤ C) {β : ℝ} (hβ : β ≠ 0) (m : ℝ) (u v : ℝ≥0) :
-    ∫ z, ∫ y, f y ∂(gaussianReal (β * z) v) ∂(gaussianReal m u)
-      = ∫ y, f y ∂(gaussianReal (β * m) (.mk (β ^ 2) (sq_nonneg _) * u + v)) := by
-  have hinner (a : ℝ) : ∫ y, f y ∂(gaussianReal a v) = ∫ w, f (a + w) ∂(gaussianReal 0 v) := by
-    rw [← (measurableEmbedding_addLeft a).integral_map, gaussianReal_map_const_add, zero_add]
-  simp_rw [hinner]
-  rw [← add_zero (β * m), ← gaussianReal_conv_gaussianReal, ← gaussianReal_map_const_mul,
-    integral_conv (.of_bound hfc.aestronglyMeasurable C (ae_of_all _ hf)),
-    (measurableEmbedding_mulLeft₀ hβ).integral_map]
-
 /-- **The semigroup law** (proposition 3.5): `P_{t+s} f(x) = P_s (P_t f)(x)` for bounded
 measurable `f` and `s, t ≥ 0`. This is the source's `P_{t+s} = P_s P_t`, the Chapman–Kolmogorov
-identity of the OU kernel; no process appears in the statement. -/
+identity of the OU kernel; no process appears in the statement. For positive times both sides
+integrate `f` against the law of `e^{-κt}·Z + W`, with `Z` of the terminal law at `s` started at
+`x` and `W ~ N(0, ouVar σ κ t)` independent of `Z`: it is the convolution of two normal laws,
+and `ouVar_add` adds their variances. -/
 theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f) (hf : ∀ y, |f y| ≤ C)
     {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 ≤ t) (hs : 0 ≤ s) :
     ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x := by
@@ -312,10 +301,16 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f) (hf : 
   · simp only [add_zero, ouSemigroup_zero]
   have hvt := ouVar_pos hσ hκ ht
   have hvs := ouVar_pos hσ hκ hs
-  simp_rw [ouSemigroup_eq_integral_gaussianReal f _ hσ hκ ht]
+  have hcentre (a : ℝ) (v : ℝ≥0) :
+      ∫ y, f y ∂(gaussianReal a v) = ∫ w, f (a + w) ∂(gaussianReal 0 v) := by
+    rw [← (measurableEmbedding_addLeft a).integral_map, gaussianReal_map_const_add, zero_add]
+  simp_rw [ouSemigroup_eq_integral_gaussianReal f _ hσ hκ ht, hcentre]
   rw [ouSemigroup_eq_integral_gaussianReal f x hσ hκ (add_pos ht hs),
     ouSemigroup_eq_integral_gaussianReal _ x hσ hκ hs,
-    integral_integral_gaussianReal_mul hfc hf (Real.exp_pos _).ne']
+    ← (measurableEmbedding_mulLeft₀ (Real.exp_pos (-(κ * t))).ne').integral_map
+      (g := fun u ↦ ∫ w, f (u + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)),
+    ← integral_conv (.of_bound hfc.aestronglyMeasurable C (ae_of_all _ hf)),
+    gaussianReal_map_const_mul, gaussianReal_conv_gaussianReal, add_zero]
   congr 2
   · rw [← mul_assoc, ← Real.exp_add]
     ring_nf

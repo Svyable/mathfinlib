@@ -732,8 +732,8 @@ measurable version, and `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du` (`fwd_eq_add
 coefficients with continuous derivatives satisfy the hypotheses (`exists_hasMaturityDeriv_of_det`),
 with the volatility `σ e^{-κ(u-s)}` as an instance (`expVol_exists_hasMaturityDeriv`).
 
-For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `f(t,t)` is the solution of `dr = θ(t) dt + σ dB` on
-every path (`hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`), and
+For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `θ` continuous, `f(t,t)` is the solution of
+`dr = θ(t) dt + σ dB` on every path (`hoLee_shortRate_eq_gaussRatePath`, `hoLee_isScalarSDESolution_shortRate`), and
 `HoLee.bondRate` is its integral almost surely (`hoLee_integratedRate_ae_eq_bondRate`). For any
 initial curve with an integrable derivative, `dr = (f₀'(t) + σ² t) dt + σ dB`
 (`hoLee_hasItoDifferential_shortRate`).

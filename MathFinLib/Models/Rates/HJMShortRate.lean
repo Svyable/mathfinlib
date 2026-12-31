@@ -31,10 +31,12 @@ it, by its value `f₀'(u) + ∫ α'(s,u) ds + ∫ σ'(s,u) dB_s`. The model det
 a null set for each `t` and `T`, so the continuity of the short rate is a hypothesis.
 
 For the Ho–Lee model the identification needs no null set. On the initial curve
-`f₀(u) = r₀ + ∫₀ᵘ θ − σ² u²/2` the short rate of the HJM model is, on every path, the solution of
-`dr = θ(t) dt + σ dB`, and `HoLee.bondRate` is its integral almost surely.
+`f₀(u) = r₀ + ∫₀ᵘ θ − σ² u²/2`, with `θ` continuous, the short rate of the HJM model is, on every
+path, the solution of `dr = θ(t) dt + σ dB`, and `HoLee.bondRate` is its integral almost surely.
+For an exponential volatility with `κ > 0`, `HJMModel.HasExponentialVol.shortRate_sde` identifies
+the short rate with the Hull–White one, date by date.
 
-One Brownian motion drives the curve, and the measure is taken as given.
+One Brownian motion with continuous paths drives the curve, and the measure is taken as given.
 
 ## Main definitions
 

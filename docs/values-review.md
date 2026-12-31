@@ -5771,3 +5771,24 @@ of the verified financing budget alone.
    genuine consumption beyond a finite prefix without a separating law. [#1166]
 2. Carry the observation and integrability proofs into dynamic valuation inputs for nontraded
    feeds and multi-date obligations. [#1112]
+
+## 2026-12-31 — corpus 1690, modules 2070 — continuous valuation, count laws and grid execution
+
+Two independent readers matched the four contributions to their source statements, shared
+objects, and worked clients.
+
+- **Mathematics and scope.** The WACC statement uses a supplied common pricing law for
+  discounted gains and explicit conditional integrability hypotheses. Predictable Novikov
+  identifies the density at deterministic pairs of dates; it neither chooses a path
+  modification nor proves a stopping-time statement.
+- **Coherence and first principles.** The count classification separates normalization
+  from the recurrence and uses Mathlib's Poisson and binomial laws. The one negative
+  binomial mass drives both the Panjer client and the Poisson–Gamma generating function.
+- **Economy and architecture.** The execution proof uses the common propagator objective,
+  exponential positive-definite kernel and stationary-gap machinery. Its corpus proof
+  now states feasibility, equal marginal costs and uniqueness of the named schedule
+  together. It does not claim a solution over continuous signed measures.
+- **Idiomatic use and clarity.** The funded DCF client preserves its common-measure premise;
+  the triggered Novikov client computes a binary expected payoff under the tilt, not a
+  replication price. The count client evaluates the PGF from the classified count at
+  `1/2`; the execution client obtains the unique three-trade schedule from the grid theorem.

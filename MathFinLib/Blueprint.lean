@@ -1098,8 +1098,9 @@ attribute [blueprint "thm:novikov-density-martingale"
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
   (statement := /-- Let $\theta$ be a market price of risk, predictable for a filtration relative
-  to which $B$ is a Brownian motion, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
-  $Q = Z_T\,\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\theta$. Then
+  to which $B$ is a Brownian motion. Assume Novikov's condition and an $L^2$ integrand
+  agreeing with $\theta$ almost everywhere under the finite predictable measure.
+  For $Q = Z_T\,\mu$ built from that Itô integral, the Doléans density gives
   $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
   $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
   equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
@@ -7590,10 +7591,11 @@ attribute [blueprint "thm:propagator-no-arbitrage"
 attribute [blueprint "thm:obizhaeva-wang-grid"
   (title := "Obizhaeva–Wang execution on an equally spaced grid")
   (uses := ["def:propagator-impact-cost", "thm:propagator-no-arbitrage"])
-  (statement := /-- With positive resilience $\rho$, horizon $T>0$, and $N\ge1$, the unique
-  impact-cost minimizer among signed schedules of total volume $x$ on $N+1$ equally spaced
-  dates has endpoint blocks $x/((N-1)(1-a)+2)$ and interior trades $(1-a)$ times the block,
-  with $a=e^{-\rho T/N}$. This is a finite-grid result, not an optimum over continuous
+  (statement := /-- With positive resilience $\rho$, horizon $T>0$, and $N\ge1$, there is
+  a unique impact-cost minimizer among signed schedules of total volume $x$ on $N+1$
+  equally spaced dates. The companion `owSchedule_isMinOn` proves that the explicit
+  schedule attains the minimum: endpoint blocks $x/((N-1)(1-a)+2)$ and interior blocks
+  $(1-a)$ times that, with $a=e^{-\rho T/N}$. This is not an optimum over continuous
   signed measures. -/)]
   MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 

@@ -12211,6 +12211,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.superhedges_iff_forall_integral_le
 
+/-- info: 'MathFinLib.Exercise.filtration' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Exercise.filtration
+
 /-- info: 'MathFinLib.Exercise.ae_liftedPriors_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

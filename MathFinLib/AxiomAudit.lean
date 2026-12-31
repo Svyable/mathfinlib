@@ -4663,22 +4663,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cox_survival_timeVarying
 
-/-- info: 'MathFinLib.Cox.cox_mixingSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFinLib.Cox.cox_mixingSurvival_ge_expNeg_meanLIntegral
-
-/-- info: 'MathFinLib.Cox.cox_mixingSurvival_gt_or_lintegralConst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFinLib.Cox.cox_mixingSurvival_gt_or_lintegralConst
-
-/-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral
-
-/-- info: 'MathFinLib.MixingJensen.exp_jensen_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFinLib.MixingJensen.exp_jensen_lintegral
-
 /-- info: 'MathFinLib.Cox.cox_mixingSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cox_mixingSurvival_ge_meanIntensitySurvival
@@ -12154,5 +12138,23 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.deductible_convexOrder' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
+
+/-! ## Mixed-survival Jensen with an integrated intensity in `[0, ∞]` (2026-12-31) -/
+
+/-- info: 'MathFinLib.Cox.cox_mixingSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.Cox.cox_mixingSurvival_ge_expNeg_meanLIntegral
+
+/-- info: 'MathFinLib.Cox.cox_mixingSurvival_gt_or_lintegralConst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.Cox.cox_mixingSurvival_gt_or_lintegralConst
+
+/-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.Cox.cox_mixedSurvival_ge_expNeg_meanLIntegral
+
+/-- info: 'MathFinLib.MixingJensen.exp_jensen_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.MixingJensen.exp_jensen_lintegral
 
 end MathFinLib.AxiomAudit

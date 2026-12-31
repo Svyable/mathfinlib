@@ -5321,11 +5321,12 @@ strike zero, and `c/2` half its density there, when `C` prices a law; White's eq
 ### Mixed-survival Jensen with an integrated intensity in `[0, ∞]` (2026-12-31)
 
 The entry `mf-mixed-hazard-jensen` now states the integrated intensity as
-`∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)` and assumes no integrability
-(`cox_mixingSurvival_ge_expNeg_meanLIntegral`, `cox_mixingSurvival_gt_or_lintegralConst`,
-`cox_mixedSurvival_ge_expNeg_meanLIntegral`, on `MixingJensen.exp_jensen_lintegral`; Tonelli moves
-the mean inside the time integral). The three integrable statements below follow from these.
-Corpus counts are unchanged.
+`∫⁻ s in Ioc 0 T, ENNReal.ofReal (h s ω)`, and its three general statements assume no
+integrability (`cox_mixingSurvival_ge_expNeg_meanLIntegral`,
+`cox_mixingSurvival_gt_or_lintegralConst`, `cox_mixedSurvival_ge_expNeg_meanLIntegral`, on
+`MixingJensen.exp_jensen_lintegral`; Tonelli moves the mean inside the time integral). The three
+integrable statements below follow from these. A fourth statement in the entry keeps the
+hazard-curve bound under the integrability hypotheses. Corpus counts are unchanged.
 
 ### Jensen's inequality for the mixed survival (2026-11-28)
 

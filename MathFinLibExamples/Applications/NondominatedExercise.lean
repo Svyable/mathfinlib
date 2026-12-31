@@ -34,6 +34,8 @@ is the least capital to hedge all exercise dates with one initial static portfol
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
 * `historySizedForward_holdings`: calibrated upper expectations supply measurable one-step
   hedges of both forward directions, but no constant holding works with cash slack below one.
+* `orderedForward_twoStep_at_zero`: the forward is hedgeable at zero with the correct prior fibres;
+  pooling both fibres forces greater initial capital even with history-dependent holdings.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -192,7 +194,8 @@ theorem least_dynamic_digital_capital :
   · by_cases h : ω.1 = 1 <;> simp [digital, h]
   · simpa [move, digital] using qs_iff_forall.1 hθ (1, 0)
 
-private def forwardSize (long : Bool) : ℝ := if long then 1 else -1
+/-- A long or short order of one unit. -/
+def forwardSize (long : Bool) : ℝ := if long then 1 else -1
 
 /-- An order fixes the direction of a forward without revealing the terminal stock. Under the
 calibrated laws each order has value zero. Positive cash slack gives one measurable rule for
@@ -239,6 +242,141 @@ theorem historySizedForward_holdings {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
   have hshort := ha false (0, 0)
   norm_num [move] at hlong hshort
   linarith only [hlong, hshort, hε₁]
+
+/-- The untraded noise labels an order direction by which half of the interval it lies in. -/
+noncomputable def noiseOrder (ω : State) : ℝ :=
+  if (ω.2 : ℝ) < 1 / 2 then 1 else -1
+
+/-- Conditional priors allow either stock direction, but noise belongs to the observed order's
+half of the interval. -/
+def orderedPriors : Set (Bool × ProbabilityMeasure State) :=
+  {p | ∀ᵐ ω ∂(p.2 : Measure State), noiseOrder ω = forwardSize p.1}
+
+/-- One forward at each date. The second order depends on the noise label. -/
+noncomputable def orderedForward (p : Bool × State) : ℝ :=
+  forwardSize p.1 + noiseOrder p.2 * move p.2
+
+private def orderAtom (b : Bool) (i : Fin 3) : State := (i, if b then 0 else 1)
+
+private theorem noiseOrder_atom (b : Bool) (i : Fin 3) :
+    noiseOrder (orderAtom b i) = forwardSize b := by
+  cases b <;> norm_num [noiseOrder, forwardSize, orderAtom]
+
+private theorem atom_mem_orderedPriors (b : Bool) (i : Fin 3) :
+    (b, pointLaw (orderAtom b i)) ∈ orderedPriors := by
+  change ∀ᵐ ω ∂Measure.dirac (orderAtom b i), noiseOrder ω = forwardSize b
+  simpa only [ae_dirac_eq, Filter.eventually_pure] using noiseOrder_atom b i
+
+private theorem noArbitrage_of_opposite_atoms {A : Type*} [MeasurableSpace A]
+    [MeasurableSingletonClass A] {P : Set (ProbabilityMeasure A)} {Y : A → ℝ}
+    {u d : A} (hu : (⟨Measure.dirac u, inferInstance⟩ : ProbabilityMeasure A) ∈ P)
+    (hd : (⟨Measure.dirac d, inferInstance⟩ : ProbabilityMeasure A) ∈ P) (hyu : Y u = 1)
+    (hyd : Y d = -1) : Nondominated.NoArbitrage P Y := by
+  intro θ hθ
+  have h₁ := hθ ⟨Measure.dirac u, inferInstance⟩ hu
+  have h₂ := hθ ⟨Measure.dirac d, inferInstance⟩ hd
+  change ∀ᵐ a ∂Measure.dirac u, 0 ≤ inner ℝ θ (Y a) at h₁
+  change ∀ᵐ a ∂Measure.dirac d, 0 ≤ inner ℝ θ (Y a) at h₂
+  simp only [ae_dirac_eq, Filter.eventually_pure, Real.inner_apply, hyu, hyd, mul_one,
+    mul_neg, neg_nonneg] at h₁ h₂
+  exact fun _ _ ↦ ae_of_all _ fun _ ↦ by rw [le_antisymm h₂ h₁, inner_zero_left]
+
+/-- With the correct prior fibres the forward is hedgeable at zero under every allowed product
+law. Pooling the fibres forces capital of at least one, even with history-dependent holdings. -/
+theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
+    (∃ a : ℝ, ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
+      ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
+        (∀ᵐ b ∂(P : Measure Bool), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
+          orderedPriors) →
+        ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
+          orderedForward p ≤ inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) ∧
+    ¬ (∃ (a : ℝ) (H : Bool → ℝ),
+      ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
+        (∀ᵐ b ∂(P : Measure Bool), ∃ d,
+          (d, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors) →
+        ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
+          orderedForward p ≤ ε + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) := by
+  have hm : Measurable noiseOrder :=
+    Measurable.ite (measurableSet_lt (continuous_subtype_val.measurable.comp measurable_snd)
+      measurable_const) measurable_const measurable_const
+  have hf₀ : Measurable forwardSize := measurable_of_finite _
+  have hf : Measurable orderedForward := by
+    change Measurable (fun p : Bool × State ↦ forwardSize p.1 + noiseOrder p.2 * move p.2)
+    exact (hf₀.comp measurable_fst).add ((hm.comp measurable_snd).mul
+      (measurable_move.comp measurable_snd))
+  have hS : MeasurableSet {p : Bool × State | noiseOrder p.2 = forwardSize p.1} :=
+    measurableSet_eq_fun (hm.comp measurable_snd) (hf₀.comp measurable_fst)
+  have hD : IsMeasurableAnalytic orderedPriors := hS.setOf_ae_mem.isMeasurableAnalytic
+  have hdir₀ : DirectedOn (fun P R : ProbabilityMeasure Bool ↦
+      (P : Measure Bool) ≪ (R : Measure Bool)) univ := by
+    have hU : {P : ProbabilityMeasure Bool | ∀ᵐ b ∂(P : Measure Bool), b ∈ (univ : Set Bool)} =
+        univ := by
+      ext P
+      exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ae_of_all _ fun _ ↦ mem_univ _⟩
+    rw [← hU]
+    exact Nondominated.directedOn_carriedBy univ
+  have hvalue (b : Bool) :
+      upperExpectation (Nondominated.localPricingGraph orderedPriors (fun p ↦ move p.2))
+        (fun p ↦ (orderedForward p : EReal)) b ≤ (forwardSize b : EReal) := by
+    change (⨆ Q, ⨆ (_ : (b, Q) ∈ Nondominated.localPricingGraph orderedPriors
+      (fun p ↦ move p.2)), erealIntegral (Q : Measure State)
+        (fun ω ↦ (orderedForward (b, ω) : EReal))) ≤ _
+    refine iSup_le fun Q ↦ iSup_le fun hQ ↦ ?_
+    obtain ⟨hint, hfair, R, hR, hQR⟩ := (show Q ∈ Nondominated.pricingMeasures
+      {R | (b, R) ∈ orderedPriors} move from hQ)
+    have hq : ∀ᵐ ω ∂(Q : Measure State), noiseOrder ω = forwardSize b := hQR.ae_le hR
+    have he : (fun ω ↦ orderedForward (b, ω)) =ᵐ[(Q : Measure State)]
+        (fun ω ↦ forwardSize b + forwardSize b * move ω) := by
+      filter_upwards [hq] with ω hω
+      rw [orderedForward, hω]
+    have hmul := hint.const_mul (forwardSize b)
+    have hsum := (integrable_const (μ := (Q : Measure State)) (forwardSize b)).add hmul
+    rw [erealIntegral_coe ((integrable_congr he).2 hsum), integral_congr_ae he,
+      integral_add (integrable_const _) hmul, integral_const_mul, hfair, mul_zero,
+      add_zero, integral_const, probReal_univ, one_smul]
+  have ht := Nondominated.exists_twoStep_superhedge (priors := univ)
+    (Y₀ := forwardSize) (Y₁ := fun p ↦ move p.2) (c := forwardSize) (x := 0)
+    hD hf₀ (measurable_move.comp measurable_snd) hf.isUpperSemianalytic
+    (hf₀.mono le_universalCompletion le_rfl)
+    ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩ hdir₀
+    (noArbitrage_of_opposite_atoms (u := true) (d := false) (mem_univ _) (mem_univ _) rfl rfl)
+    (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors _ _⟩)
+    (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
+    (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl)
+    hvalue (fun Q hQ _ ↦ le_of_eq hQ.2.1)
+  refine ⟨?_, ?_⟩
+  · obtain ⟨a, H, hH, hpaste⟩ := ht
+    exact ⟨a, H, hH, fun P κ _ hκ ↦ by
+      simpa only [zero_add] using hpaste P (mem_univ _) κ hκ⟩
+  · rintro ⟨a, H, hall⟩
+    have h (b d : Bool) (i : Fin 3) :
+        orderedForward (b, orderAtom d i) ≤
+          ε + inner ℝ a (forwardSize b) + inner ℝ (H b) (move (orderAtom d i)) := by
+      let κ := Kernel.const Bool (Measure.dirac (orderAtom d i))
+      let : IsMarkovKernel κ := by dsimp only [κ]; infer_instance
+      have hκ : ∀ᵐ b' ∂Measure.dirac b, ∃ e,
+          (e, (⟨κ b', inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors := by
+        refine ae_of_all _ fun b' ↦ ⟨d, ?_⟩
+        have hpoint : (⟨κ b', inferInstance⟩ : ProbabilityMeasure State) =
+            pointLaw (orderAtom d i) :=
+          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _)
+        rw [hpoint]
+        exact atom_mem_orderedPriors d i
+      have hp := hall ⟨Measure.dirac b, inferInstance⟩ κ hκ
+      have hμ : (Measure.dirac b) ⊗ₘ κ = Measure.dirac (b, orderAtom d i) := by
+        dsimp only [κ]
+        rw [Measure.compProd_const, Measure.dirac_prod_dirac]
+      change ∀ᵐ p ∂((Measure.dirac b) ⊗ₘ κ), _ at hp
+      rw [hμ] at hp
+      simpa only [ae_dirac_eq, Filter.eventually_pure] using hp
+    have huu := h true true 2
+    have hud := h true false 0
+    have hdu := h false true 2
+    have hdd := h false false 0
+    simp only [orderedForward, noiseOrder_atom, Real.inner_apply] at huu hud hdu hdd
+    norm_num [forwardSize, move, orderAtom] at huu hud hdu hdd
+    linarith only [huu, hud, hdu, hdd, hε₁]
 
 section Exercise
 

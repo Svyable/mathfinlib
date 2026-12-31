@@ -17,7 +17,8 @@ positive semidefinite covariance matrix, which may be singular. This file
 
 1. records the book as data (a mean vector and a covariance matrix over a finite index), with where
    the numbers come from and what the report leaves out, and exhibits a realization of every book:
-   the coordinates under Mathlib's `multivariateGaussian` (`Book.isRealization_multivariateGaussian`);
+   the coordinates under Mathlib's `multivariateGaussian`
+   (`Book.isRealization_multivariateGaussian`);
 2. reports the value-at-risk and expected shortfall of each position and of the total loss in closed
    form at `z = Φ⁻¹(α)`, and, when the total loss is not constant, its expected shortfall as its
    average over its `α`-tail, a tail of mass exactly `1 − α` (`Book.IsRealization.riskReport`). The
@@ -25,8 +26,8 @@ positive semidefinite covariance matrix, which may be singular. This file
    (`Book.IsRealization.hasLaw_sum`);
 3. proves the diversification benefit for every such book: the total VaR at every level
    `α ∈ [1/2, 1)` is at most the sum of the standalone ones, because VaR is subadditive on the
-   portfolios of a Gaussian vector (`Book.IsRealization.valueAtRisk_add_le`); the total ES is, at every
-   level, because ES is subadditive for any integrable losses
+   portfolios of a Gaussian vector (`Book.IsRealization.valueAtRisk_add_le`); the total ES is, at
+   every level, because ES is subadditive for any integrable losses
    (`Book.IsRealization.expectedShortfall_add_le`);
 4. builds the book of two positions from their volatilities and a correlation in `[−1, 1]`, as the
    case `ι = Fin 2` (`Book.pair`), which the Cholesky pair also realizes

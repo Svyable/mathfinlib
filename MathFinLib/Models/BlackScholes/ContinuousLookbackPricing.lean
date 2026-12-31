@@ -43,14 +43,16 @@ running extremum per option type (`A(η) + C(η)` when the strike is on the extr
 the partial-time variants need the bivariate normal CDF's
 correlated-window machinery (as in `PartialTimeBarrierOption.lean`). Neither is built in this
 file. The floating-strike formula is a transcription here. `FloatingLookbackPrice.lean` proves that
-for `η = 1` and a nonzero carry it is the price of the lookback call, from the law of the running
-minimum. The put is not proved to be a price. The payoff dominance theorem in
+for `η = 1`, a nonzero carry and `0 < m ≤ S` it is the price of the lookback call, from the law of
+the running minimum. For `m > S` it is not: the payment no longer depends on `m`, the formula does.
+The put is not proved to be a price. The payoff dominance theorem in
 `Models/BlackScholes/Lookback.lean` uses only an almost surely dominating variable.
 
 ## Main definitions
 
 * `lookbackFloatingFormula`: the transcribed closed form (`η = 1` call, `η = -1` put),
-  cost-of-carry parametrization. `value_floatingLookbackCall` proves the call to be a value.
+  cost-of-carry parametrization. `value_floatingLookbackCall` proves the call to be a value for
+  `b ≠ 0` and `0 < m ≤ S`.
 * `lookbackTiltGap k d`: the one term of the closed form with a removable singularity at
   zero carry, written in the standardized pair `k = 2b√T/σ`, `d` the price's own `a₁`
   (`bsd1 S m b σ T`, the cost-of-carry `d1`), as

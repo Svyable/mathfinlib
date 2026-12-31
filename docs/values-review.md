@@ -5881,6 +5881,22 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
 
+## 2026-12-31 — corpus 1691, modules 2098 — fixed-time recovery of cutoff noise
+
+- **First principles and coherence.** Use normalized fractional weights and their first-kind
+  resolvent on the actual predictable \(L^2\) integrand. Each resolvent column integrates the
+  signed loading to itself, while the absolute column gives its absolute value.
+- **Economy and idiom.** One backward-kernel increment estimate controls both rough increments
+  and the continuity of the weighted integrands in \(L^2\). Use the existing Itô isometry,
+  zero extension of local integrands, and stochastic Fubini. No countable-generation assumption
+  is needed for the predictable sigma-algebra.
+- **Ingenuity and use.** The actual cutoff equation identifies its residual with the original
+  local Itô slices. Its state moment bound controls the loading's mean-square energy. The
+  first-anniversary desk example uses the same cutoff equation at `H = 1/4` and `δ = 1/16`.
+- **Architecture and clarity.** This recovers the unweighted stochastic integral at a fixed
+  horizon. It does not give a process identity on a single null set, a boundary argument,
+  weak limit identification, a transform, or a contract price.
+
 ## 2026-12-31 — corpus 1691, modules 2096 — cutoff path control and deterministic rough deconvolution
 
 - **First principles and coherence.** Subtract the actual Volterra equations at two times.

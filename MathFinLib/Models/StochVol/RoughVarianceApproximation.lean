@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Probability.Analysis.ContinuousPathTightness
 public import MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent
+public import MathFinLib.Probability.Brownian.SDE.FractionalLocalItoResolvent
 public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 
@@ -42,6 +43,8 @@ limiting weak solution.
   with a cutoff-independent bound proportional to `(t - s) ^ ((2 * H) * (p / 2))`.
 * `roughVarianceApprox_drift_recovery`: applying the first-kind resolvent to the drift term of
   an actual cutoff solution recovers the unweighted drift pathwise.
+* `roughVarianceApprox_noise_recovery`: the resolvent of the cutoff equation's residual after
+  subtracting its forcing and drift equals the unweighted Itô integral at a fixed time.
 * `roughVarianceApprox_family_tight`: the continuous path laws of the cutoff family are tight
   on every compact horizon.
 
@@ -64,6 +67,7 @@ namespace MathFinLib.Heston
 
 open MeasureTheory ProbabilityTheory FilteredIto Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.FilteredIto.LocalIto (localItoMod PathwiseSquareIntegrable)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
@@ -321,6 +325,76 @@ theorem roughVarianceApprox_drift_recovery (hB : IsBrownianFamily B ℱ μ)
   · exact integral_fractionalResolvent_drift_convolution (α := H + 1 / 2)
       (by linarith only [hH]) (by linarith only [hH₂]) hb.measurable
       ((hb.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self)
+
+/-- At a fixed time, resolving the residual of an actual cutoff variance equation recovers
+the unweighted Itô integral. The residual subtracts the initial variance and its actual
+Volterra drift. The mean-square bound is on the state, not on a supplied family of integrals. -/
+theorem roughVarianceApprox_noise_recovery (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B () t ω) {H δ : ℝ}
+    (hH : 0 < H) (hH₂ : H < 1 / 2) (hδ : 0 < δ) (κ θ ξ v₀ : ℝ)
+    {X : ℝ≥0 → Ω → Unit → ℝ} {T : ℝ≥0} {M : ℝ≥0}
+    (hX : IsVolterraSolution hB
+      (convCoeff (roughVarianceKernel H) (fun _ x _ ↦ roughVarianceDriftApprox κ θ δ (x ())))
+      (convCoeff (roughVarianceKernel H) (fun _ x _ _ ↦ roughVarianceDiffusionApprox ξ δ (x ())))
+      T (fun _ _ _ ↦ v₀) X)
+    (hM : ∀ s ≤ T, ∫⁻ ω, ‖X s ω ()‖ₑ ^ 2 ∂μ ≤ M) :
+    let α := H + 1 / 2
+    let b (s : ℝ≥0) (ω : Ω) := roughVarianceDriftApprox κ θ δ (X s ω ())
+    let Z (t : ℝ≥0) (ω : Ω) := X t ω () - v₀ -
+      ∫ s in Ioc 0 t, fractionalKernel α (t - s) * b s ω ∂timeMeasure
+    ∃ η : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+      ⇑η =ᵐ[trimMeasureT (μ := μ) T ℱ] (fun z ↦ roughVarianceDiffusionApprox ξ δ (X z.1 z.2 ())) ∧
+      (fun ω ↦ ∫ u in Ioc 0 T, Z (T - u) ω ∂fractionalResolventMeasure α) =ᵐ[μ]
+        ItoIntegralCovariation.itoIsometry (hB.filtered ()) T η := by
+  intro α b Z
+  let σ (z : ℝ≥0 × Ω) := roughVarianceDiffusionApprox ξ δ (X z.1 z.2 ())
+  have hα : 1 / 2 < α := by dsimp only [α]; linarith
+  have hα₁ : α < 1 := by dsimp only [α]; linarith
+  have hVm (s : ℝ≥0) : Measurable (fun ω ↦ X s ω ()) :=
+    (measurable_pi_apply ()).comp (((hX.adapted s).mono (ℱ.le s)).measurable)
+  have hVj : Measurable (Function.uncurry fun s ω ↦ X s ω ()) :=
+    measurable_uncurry_of_continuous_of_measurable
+      (fun ω ↦ (continuous_apply ()).comp (hX.continuous ω)) hVm
+  have hb : Measurable (Function.uncurry b) :=
+    (lipschitzWith_roughVarianceDriftApprox κ θ δ).continuous.measurable.comp hVj
+  have hσ : Measurable[ℱ.predictable] σ := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    have hP := hX.adapted.isStronglyPredictable_of_leftContinuous fun ω _ ↦
+      (hX.continuous ω).continuousWithinAt
+    exact (lipschitzWith_roughVarianceDiffusionApprox ξ hδ).continuous.measurable.comp
+      ((measurable_pi_apply ()).comp hP.measurable)
+  let L := ENNReal.ofReal |ξ|
+  let C : ℝ≥0∞ := L ^ 2 * 2 * ((M : ℝ≥0∞) + 1)
+  have hC : C ≠ ∞ := by dsimp [C, L]; finiteness
+  have hσM : ∀ s ∈ Ioc 0 T, ∫⁻ ω, ‖σ (s, ω)‖ₑ ^ 2 ∂μ ≤ C.toNNReal := by
+    intro s hs
+    rw [ENNReal.coe_toNNReal hC]
+    have hg (ω : Ω) : ‖σ (s, ω)‖ₑ ≤ L * (‖X s ω ()‖ₑ + 1) := by
+      have h : ‖σ (s, ω)‖ ≤ |ξ| * (‖X s ω ()‖ + 1) := by
+        simpa only [σ, Real.norm_eq_abs] using (roughVarianceApprox_growth κ θ ξ
+          (X s ω ()) hδ.le).2
+      simpa only [ENNReal.ofReal_mul (abs_nonneg ξ), ENNReal.ofReal_add (norm_nonneg _) zero_le_one,
+        ENNReal.ofReal_one, ofReal_norm, L] using ENNReal.ofReal_le_ofReal h
+    have hm := lintegral_rpow_le_of_eNorm_growth (μ := μ) (p := 2) (by norm_num) (hVm s) hg
+    simp only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] at hm
+    exact hm.trans (mul_le_mul' le_rfl (add_le_add (hM s hs.2) le_rfl))
+  have hZm : Measurable (Function.uncurry Z) := (hVj.sub measurable_const).sub
+    (measurable_volterra_convolution (measurable_fractionalKernel α) hb)
+  have hP (t : ℝ≥0) (ht : t ≤ T) : PathwiseSquareIntegrable ℱ t
+      fun s ω ↦ fractionalKernel α (t - s) * σ (s, ω) := hX.diffusion t ht () ()
+  have hZ (t : ℝ≥0) (ht : t ≤ T) : Z t =ᵐ[μ] localItoMod (hB.filtered ()) (hP t ht) t := by
+    filter_upwards [hX.equation t ht] with ω he
+    have he' := he ()
+    simp only [Finset.sum_unique, convCoeff, Pi.smul_apply, smul_eq_mul] at he'
+    change X t ω () = v₀ + (∫ s in Ioc 0 t, fractionalKernel α (t - s) * b s ω ∂timeMeasure) +
+      localItoMod (hB.filtered ()) (hP t ht) t ω at he'
+    change X t ω () - v₀ -
+      (∫ s in Ioc 0 t, fractionalKernel α (t - s) * b s ω ∂timeMeasure) = _
+    linarith only [he']
+  exact ⟨(memLp_loading_of_lintegral_sq_le hσ hσM).toLp σ,
+    (memLp_loading_of_lintegral_sq_le hσ hσM).coeFn_toLp,
+    ae_integral_fractionalResolvent_eq_ito_of_localIto (hB.filtered ()) hBc hα hα₁ hσ hσM
+      hZm hP hZ⟩
 
 /-- The laws of a family of cutoff variance solutions are tight on `C([0,T], ℝ)` if the
 family has uniform deterministic-time moments of order `2/H`. This order makes the common

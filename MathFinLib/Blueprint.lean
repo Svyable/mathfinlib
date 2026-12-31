@@ -9842,6 +9842,15 @@ attribute [blueprint "thm:default-event-indicator-covariance"
   common-shock covariance in terms of joint event probabilities. -/)]
   MathFinLib.covariance_indicator_one
 
+attribute [blueprint "thm:marshall-olkin-default-indicator-covariance"
+  (title := "Common-shock default covariance at two horizons")
+  (statement := /-- For idiosyncratic and common-shock rates $\lambda_0,\lambda_1,\lambda_2>0$,
+  the covariance of the two default indicators at $s,t\ge 0$ is
+  $e^{-(\lambda_0+\lambda_2)s-(\lambda_1+\lambda_2)t}
+  (e^{\lambda_2\min(s,t)}-1)$. The proof uses joint survival at the two horizons, not just
+  the first-to-default law on the diagonal. -/)]
+  MathFinLib.covariance_indicator_marshallOlkin
+
 attribute [blueprint "thm:martingale-third-moment-step"
   (title := "Third-moment increments of a discrete martingale")
   (statement := /-- For a discrete martingale bounded at date $k$, the expectation of

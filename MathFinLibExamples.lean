@@ -36,6 +36,7 @@ public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousDCF
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
+public import MathFinLibExamples.Applications.CubicPayoffPremium
 public import MathFinLibExamples.Applications.CompensatedSmallJumps
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
 public import MathFinLibExamples.Applications.ContinuousDriftHedge
@@ -325,6 +326,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CommonShockBasketSwap` prices a two-name first-to-default CDS. The shared
   shock gives one-year par spread `exp 3 − 1`, against `exp 4 − 1` for independent names
   with the same individual default laws.
+* `Applications.CubicPayoffPremium`: a symmetric stock increment with zero third moment still
+  gives a cubic payoff worth `260`, against `125` for the cube of the current price.
 * `Applications.ConstantJumpCumulants` recovers a constant log-price jump size from the ratio of
   consecutive cumulants starting at order three.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price

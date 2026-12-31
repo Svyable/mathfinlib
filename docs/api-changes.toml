@@ -106,3 +106,9 @@ name = "MathFinLib.exists_cadlag_deflated_fatou_majorant"
 before = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "18426201301504153815", "umbrella"]
 after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit", "axiom", "311472536651277542", "umbrella"]
 reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."
+
+[[declaration]]
+name = "MathFinLib.incrementFiltration"
+before = ["MathFinLib.Insurance.Lundberg", "def", "16540948697855299181", "umbrella"]
+after = ["MathFinLib.Probability.Dependence.IncrementFiltration", "def", "16540948697855299181", "umbrella"]
+reason = "The filtration of a sequence of increments is not specific to ruin theory, and the GJR-GARCH model uses it too. Both `import MathFinLib` and `import MathFinLib.Insurance.Lundberg` still expose it."

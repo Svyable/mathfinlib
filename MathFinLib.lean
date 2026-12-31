@@ -111,6 +111,7 @@ public import MathFinLib.Probability.Laws.GammaPoissonMixturePgf
 -- The freezing lemma: E[g(X, Y)] = ∫ x, E[g(x, Y)] d(law X) for independent X, Y
 public import MathFinLib.Probability.Analysis.IdentDistribSum
 public import MathFinLib.Probability.Dependence.IndepPast
+public import MathFinLib.Probability.Dependence.IncrementFiltration
 -- The laws of independent increments determine the law of the path
 public import MathFinLib.Probability.Dependence.PathLaw
 public import MathFinLib.Probability.Dependence.IndependentPairs

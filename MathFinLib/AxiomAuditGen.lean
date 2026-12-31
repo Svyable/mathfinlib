@@ -2605,10 +2605,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.pricingMeasure
 
-/-- info: 'MathFinLib.GJRGarch.shockFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GJRGarch.shockFiltration
-
 /-- info: 'MathFinLib.GJRGarch.stronglyMeasurable_discountedPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GJRGarch.stronglyMeasurable_discountedPrice
@@ -8488,6 +8484,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.implied_volatility_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.implied_volatility_unique
+
+/-- info: 'MathFinLib.incrementFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.incrementFiltration
 
 /-- info: 'MathFinLib.indepFun_of_purged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

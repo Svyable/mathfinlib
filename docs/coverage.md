@@ -729,12 +729,16 @@ variance recursion `h' = β₀ + h (β₁ + β₂ ε² + β₃ max(0, −ε)²)`
 (`isEquivProbMeasure_pricingMeasure`). Under it the shocks `ε + λ` are independent
 (`iIndepFun_pricingMeasure`), the first `n` are standard normal (`hasLaw_pricingMeasure`), and the
 discounted price is a martingale up to `n`, so it is a pricing measure of the discrete market
-(`isPricingMeasure_pricingMeasure`). Up to the horizon the mean of the variance
-follows `𝔼[h'] = β₀ + φ 𝔼[h]` with `φ = β₁ + (β₂ + β₃ N(λ))(1 + λ²) + β₃ λ n(λ)`
-(`integral_varianceFactor`, `integral_condVariance_succ`) and, for `φ < 1`, converges to
-`β₀ / (1 − φ)` (`tendsto_integral_condVariance`). Under the physical measure the factor is
-`β₁ + β₂ + β₃/2` (`tendsto_integral_condVariance_physical`). Without the leverage term the variance is the library's
-GARCH(1,1) recursion (`condVariance_eq_garchVar`).
+(`isPricingMeasure_pricingMeasure`). Up to the horizon the mean of the variance follows
+`𝔼[h'] = β₀ + φ 𝔼[h]` with `φ = β₁ + (β₂ + β₃ N(λ))(1 + λ²) + β₃ λ n(λ)`
+(`integral_varianceFactor`, `integral_condVariance_succ`). For `φ < 1` its value at the horizon `n`
+converges to `β₀ / (1 − φ)` as `n → ∞` (`tendsto_integral_condVariance`). Under the physical measure
+the factor is `β₁ + β₂ + β₃/2` (`tendsto_integral_condVariance_physical`). Without the leverage term
+the variance is the library's GARCH(1,1) recursion (`condVariance_eq_garchVar`).
+
+The information of the shocks is `incrementFiltration`, which moves unchanged from
+`Insurance/Lundberg.lean` to `Probability/Dependence/IncrementFiltration.lean`, with the adaptedness
+and the independence of the partial sums as lemmas used in both places.
 
 Not proved: weak stationarity of the variance or the return, any statement on an infinite horizon
 under one measure, uniqueness of the pricing measure (it is one choice, Duan's), the EGARCH model of

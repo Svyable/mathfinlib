@@ -674,7 +674,7 @@ pays = "S_T − m_T; (M_T − K)⁺"
 status = ["P"]
 library = ["MathFinLib.Contracts.BlackScholes.value_floatingLookbackCall", "MathFinLib.Contracts.BlackScholes.price_exDividend_floatingLookbackCall_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_floatingLookbackCall_of_isPricingMeasure", "MathFinLib.lookbackFloatingCall_ge_bsCallFormula"]
 modules = ["MathFinLib.Models.BlackScholes.FloatingLookbackPrice"]
-have = "The floating-strike call `S_T − min(m, inf S)` as a `FloatingLookbackCall`, with constant volatility, rate and dividend yield `q ≠ r`: the Goldman–Sosin–Gatto closed form under every pricing measure, and its comparison with the vanilla call struck at `m`"
+have = "The floating-strike call `S_T − min(m, inf S)` as a `FloatingLookbackCall`, with constant volatility, rate and dividend yield `q ≠ r`: the Goldman–Sosin–Gatto closed form under every pricing measure, and, without dividends, its comparison with the vanilla call struck at `m`"
 targets = "The floating-strike put and the fixed-strike lookbacks as prices; zero carry"
 nodes = ["frontier:thm:barrier-lookback-closed-forms"]
 

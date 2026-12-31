@@ -10,6 +10,7 @@ public import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 public import MathFinLib.Models.BlackScholes.ContinuousLookbackPricing
 public import MathFinLib.Models.BlackScholes.PriceLimits
 public import MathFinLib.Models.BlackScholes.StrikeGreeks
+public import MathFinLib.Models.Credit.BlackCox
 
 /-!
 # The Black–Scholes price of the floating-strike lookback call
@@ -21,18 +22,17 @@ is worth the closed form of Goldman, Sosin and Gatto, in the cost-of-carry form
 derived here from the law of the running minimum.
 
 For `0 < x < S` the asset goes below `x` by time `T` with probability
-`Φ(−d₂(S, x)) + (x/S)^{2b/σ² − 1} Φ(d₂(x, S))` (`measureReal_exists_gbmValue_lt`, from
-`measure_exists_drift_lt`). The expected lowest price is `m` less the integral of this probability
-over `0 < x < m`. The first term integrates to the undiscounted Black–Scholes put struck at `m`,
-because `Φ(−d₂)` is the strike derivative of that put. The second integrates by parts, which is
-where the factor `σ²/(2b)` and the condition `b ≠ 0` come from.
+`Φ(−d₂(S, x)) + (x/S)^{2b/σ² − 1} Φ(d₂(x, S))`, the Black–Cox first-passage probability
+(`prob_exists_pathAssets_lt_eq_blackCoxPD`). The expected lowest price is `m` less the integral of
+this probability over `0 < x < m`. The first term integrates to the undiscounted Black–Scholes put
+struck at `m`, because `Φ(−d₂)`, discounted, is the strike derivative of that put. The second
+integrates by parts, which is where the factor `σ²/(2b)` and the condition `b ≠ 0` come from.
 
 In the market the price is the same under every pricing measure, with any constant dividend yield
 `q ≠ r`.
 
 ## Main results
 
-* `measureReal_exists_gbmValue_lt`: the law of the running minimum of the Black–Scholes asset.
 * `integral_lowest_gbm`: the expected lowest price.
 * `value_floatingLookbackCall`: the value of the lookback call is `lookbackFloatingFormula`.
 * `price_exDividend_floatingLookbackCall_of_isPricingMeasure`: its market price with a dividend
@@ -76,31 +76,21 @@ private theorem neg_bsd2_eq (S x b : ℝ) {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < 
 
 /-! ### The law of the running minimum -/
 
-/-- **The running minimum of the Black–Scholes asset.** From the spot `S`, with carry `b`, the asset
-goes below a level `0 < x < S` by time `T > 0` with probability
-`Φ(−d₂(S, x)) + (x/S)^{2b/σ² − 1} Φ(d₂(x, S))`. -/
-theorem measureReal_exists_gbmValue_lt (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t))
-    {S x σ : ℝ} (b : ℝ) (hx : 0 < x) (hxS : x < S) (hσ : 0 < σ) {T : ℝ≥0} (hT : 0 < T) :
+/-- The law of the running minimum of the asset: the Black–Cox first-passage probability of a
+constant barrier `x`, with the reflection factor as a power of `x/S`. -/
+private theorem measureReal_exists_gbmValue_lt (hB : IsBrownianReal W Q)
+    (hW : ∀ t, Measurable (W t)) {S x σ : ℝ} (b : ℝ) (hx : 0 < x) (hxS : x < S) (hσ : 0 < σ)
+    {T : ℝ≥0} (hT : 0 < T) :
     Q.real {ω | ∃ t ≤ T, gbmValue S b σ t (W t ω) < x} =
       Phi (-bsd2 S x b σ T) + (x / S) ^ (2 * b / σ ^ 2 - 1) * Phi (bsd2 x S b σ T) := by
   have hS : 0 < S := hx.trans hxS
-  have hT' : (0 : ℝ) < T := hT
-  have hset : {ω | ∃ t ≤ T, gbmValue S b σ t (W t ω) < x} =
-      {ω | ∃ t : ℝ≥0, t ≤ T ∧ (b - σ ^ 2 / 2) * t + σ * W t ω < -Real.log (S / x)} := by
-    ext ω
-    refine exists_congr fun t ↦ and_congr_right fun _ ↦ ?_
-    rw [← inv_div x S, Real.log_inv, neg_neg, Real.lt_log_iff_exp_lt (div_pos hx hS),
-      lt_div_iff₀ hS, mul_comm, gbmValue]
-  rw [hset, measureReal_def, measure_exists_drift_lt hB hW hσ
-    (Real.log_pos ((one_lt_div hx).2 hxS)) hT.ne', ENNReal.toReal_ofReal (add_nonneg (Phi_nonneg _)
-      (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))),
-    bsd2_eq hσ hT', bsd2_eq hσ hT', ← inv_div x S, Real.log_inv,
-    Real.rpow_def_of_pos (div_pos hx hS)]
-  congr 2
-  · field_simp
-    ring
-  · field_simp
-  · rw [neg_neg]
+  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hW (m := b) (γ := 0) hT.ne' hσ hx hxS
+  simp only [zero_mul, Real.exp_zero, mul_one, sub_zero] at h
+  refine h.trans ?_
+  rw [blackCoxPD, kmvPD, kmvDistanceToDefault_eq_bsd2 _ _ _ _ _ hS hx,
+    barrierReflection_eq_rpow _ (div_pos hx hS)]
+  congr 3
+  field_simp
 
 /-! ### The integral of the law over the levels -/
 

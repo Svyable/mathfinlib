@@ -10195,10 +10195,10 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_exDividend_barrierOption_knockIn_of_isPricingMeasure
 
-/-- info: 'MathFinLib.Contracts.BlackScholes.measureReal_exists_gbmValue_lt' depends on axioms:
+/-- info: 'MathFinLib.lookbackFloatingCall_ge_marketPrice' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.measureReal_exists_gbmValue_lt
+#print axioms MathFinLib.lookbackFloatingCall_ge_marketPrice
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.integral_lowest_gbm' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

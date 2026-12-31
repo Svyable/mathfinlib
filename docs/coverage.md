@@ -729,8 +729,8 @@ the price `lookbackFloatingFormula 1 S m r 0 σ T`. The Brownian driver has cont
 `price_exDividend_floatingLookbackCall_of_isPricingMeasure` allows a constant dividend yield `q ≠ r`,
 and `value_floatingLookbackCall` is the discounted expectation for any carry `b ≠ 0`.
 
-The law of the running minimum (`measureReal_exists_gbmValue_lt`) comes from
-`measure_exists_drift_lt`. Its integral over the levels below `m` is the undiscounted put struck at
+The law of the running minimum is the Black–Cox first-passage probability
+(`prob_exists_pathAssets_lt_eq_blackCoxPD`). Its integral over the levels below `m` is the undiscounted put struck at
 `m` plus the carry term of the formula (`integral_lowest_gbm`).
 
 Not proved: the limit at zero carry, where the formula divides by zero, the floating-strike put, and

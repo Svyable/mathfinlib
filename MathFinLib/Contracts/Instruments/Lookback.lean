@@ -12,8 +12,8 @@ public import MathFinLib.Contracts.Claim
 
 The floating-strike lookback call pays, at its maturity `T`, the price of the underlying less the
 lowest price observed. The lowest price is the smaller of the minimum `m` recorded before the claim
-is valued and the infimum over `[0, T]`. The payment is never negative, because the price at `T` is
-itself observed.
+is valued and the infimum over `[0, T]`. On nonnegative prices the payment is never negative,
+because the price at `T` is itself observed.
 
 Nothing here assumes a model. The `Contract` syntax reads finitely many dates, so the claim is an
 instance of `HasCashflows`. Its Black–Scholes price is in
@@ -27,6 +27,8 @@ instance of `HasCashflows`. Its Black–Scholes price is in
 ## Main results
 
 * `FloatingLookbackCall.pathPV_eq`: the claim pays `s_T` less the lowest price, once.
+* `FloatingLookbackCall.lowest_lt_iff`: on nonnegative prices the lowest price is below a level
+  `x ≤ m` exactly when some price on `[0, T]` is.
 * `FloatingLookbackCall.lowest_le`: on nonnegative prices the lowest price is at most `s_T`.
 
 ## References

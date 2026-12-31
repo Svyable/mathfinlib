@@ -745,6 +745,18 @@ Entries `ce-freezing-lemma` and `ce-conditional-freezing-lemma`
 `HasLaw` hypotheses and integrate against them. `mf-merton-classic-display` no longer cites an
 equation number: it was not checked against the paper. Corpus counts are unchanged.
 
+### Long-run growth of a constant fraction (2026-12-31)
+
+Entry `mf-constant-fraction-long-run-growth` (`benchmarks/portfolio_and_performance.json`, status
+`full`), module `MathFinLib/Choice/Portfolio/ConstantFractionLongRun.lean`. For the wealth of a
+constant fraction: the almost-sure growth rate (`ae_tendsto_log_fractionWealth_div`), a larger growth
+rate winning (`ae_tendsto_fractionWealth_div_atTop_of_growthRate_lt`), the fraction
+`(m − r)/σ²` outgrows every other one (`ae_tendsto_fractionWealth_div_atTop`), the discounted wealth
+below, above and at twice that fraction (`ae_tendsto_discounted_fractionWealth_atTop`,
+`ae_tendsto_discounted_fractionWealth_zero`, `ae_frequently_discounted_fractionWealth_twice`), and
+the median (`quantile_fractionWealth_half`). Corpus 1690 → 1691 results, 1653 → 1654
+full. What is not proved: any comparison with time-varying or adapted strategies.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

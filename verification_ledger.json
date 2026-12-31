@@ -6583,6 +6583,34 @@
       "verified_at_commit": "ff71c22a0bd3b2ac02a6c40809b45800008e0f3a",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-constant-fraction-long-run-growth": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "9ea5b2861e1e1b9012376f460752479672da1bd63ee73b42848cb87891a40d07",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "562d1f88d8419711581a179f58b171c52b3d335f5eb6a3508d3e21dac223ca3a",
+      "date": "2026-12-31",
+      "dependencies": "fa4bf3e2eae9f83aa293f59eb5c128c922d5e09f40af86983ff5ec5bfd2e340f",
+      "elapsed_s": 2.2176384780000262,
+      "id": "mf-constant-fraction-long-run-growth",
+      "input_hash": "4fcf06769170404729ac141b689ea5783d16e74cb51f80aea79a2f7683f6fcb3",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "1319f72af62470055ce2f19b1d15ed7adfc3831b6ed3f1e65608ff170dc0f971",
+      "schema": 2,
+      "snippet": "ebeb82222cf460bee333a67002ef02e77270f0952a379ee1863e61036113fd60",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "68ba0f4e7dba48caa9351f916e4b29a4a68645c3",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-contango-basis-convergence": {
       "audit": {
         "anonymous": 0,

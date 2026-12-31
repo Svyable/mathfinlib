@@ -112,3 +112,15 @@ name = "MathFinLib.Nondominated.superhedges_section_iff_upperExpectation_le"
 before = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "13460349143863214477", "umbrella"]
 after = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "17365084907221982726", "umbrella"]
 reason = "The integrable hedge bounds the extended upper expectation without a bounded Borel payoff. Omit the former hC payoff-bound argument."
+
+[[declaration]]
+name = "MeasureTheory.Martingale.integral_stoppedValue_eq"
+before = ["MathFinLib.Probability.Discrete.SnellDuality", "axiom", "2905855811517619836", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.OptionalStopping", "axiom", "2905855811517619836", "umbrella"]
+reason = "Discrete optional stopping is a general martingale fact. The old module imports the new one publicly, so existing imports still expose it."
+
+[[declaration]]
+name = "MeasureTheory.Martingale.integral_stoppedValue_eq_zero"
+before = ["MathFinLib.Probability.Discrete.SnellDuality", "axiom", "2781526219500977453", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.OptionalStopping", "axiom", "2781526219500977453", "umbrella"]
+reason = "Discrete optional stopping is a general martingale fact. The old module imports the new one publicly, so existing imports still expose it."

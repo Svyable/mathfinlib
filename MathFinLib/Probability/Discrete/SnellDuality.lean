@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.DiscreteStoppingValue
+public import MathFinLib.Probability.Martingales.OptionalStopping
 public import Mathlib.MeasureTheory.Order.Lattice
 
 /-!
@@ -32,9 +33,6 @@ the value of stopping with perfect foresight.
   expected maximum of `Z k - M k` over martingales `M` with `M 0 = 0`; the proof attains it at the
   recentred Doob martingale of the Snell envelope.
 * `stoppingValue_le_integral_sup`: the perfect-foresight bound (`M ≡ 0`).
-* `MeasureTheory.Martingale.integral_stoppedValue_eq`: the expectation of a martingale at a bounded
-  stopping time is its expected initial value; `integral_stoppedValue_eq_zero` is the case
-  `M 0 = 0`.
 * `integrable_sup_sub_martingale`: the maximum of `Z k - M k` over `k ≤ N` is integrable.
 
 ## References
@@ -68,63 +66,20 @@ theorem stoppedValue_natCast (u : ℕ → Ω → ℝ) (τ : Ω → ℕ) :
   funext ω
   simp [stoppedValue]
 
+-- `ha` is part of the published statement; integrability of each `Z k` already suffices.
+set_option linter.unusedVariables false in
 omit [IsProbabilityMeasure P] in
-/-- The maximum of `Z k - M k` over `k ≤ N` is integrable: its absolute value is at most the
-sum of the absolute values, each integrable. -/
+/-- The maximum of `Z k - M k` over `k ≤ N` is integrable, as a finite maximum of integrable
+functions. -/
+@[nolint unusedArguments]
 theorem integrable_sup_sub_martingale (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (hM : Martingale M 𝓕 P) :
     Integrable (fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
       fun k ↦ Z k ω - M k ω) P := by
-  have hmeas (k : ℕ) : Measurable fun ω ↦ Z k ω - M k ω :=
-    ((ha k).mono (𝓕.le k) le_rfl).sub ((hM.1 k).measurable.mono (𝓕.le k) le_rfl)
-  have hsup : Measurable fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
-      fun k ↦ Z k ω - M k ω :=
-    Finset.measurable_range_sup'' fun k _ ↦ hmeas k
-  refine Integrable.mono'
-    (integrable_finsetSum (Finset.range (N + 1)) fun k _ ↦ ((hi k).sub (hM.integrable k)).abs)
-    hsup.aestronglyMeasurable ?_
-  filter_upwards with ω
-  change ‖(Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
-    (fun k ↦ Z k ω - M k ω)‖ ≤ ∑ j ∈ Finset.range (N + 1), |Z j ω - M j ω|
-  rw [Real.norm_eq_abs]
-  have hmem : ∀ k ∈ Finset.range (N + 1), |Z k ω - M k ω| ≤
-      ∑ j ∈ Finset.range (N + 1), |Z j ω - M j ω| := fun k hk ↦
-    Finset.single_le_sum (f := fun j ↦ |Z j ω - M j ω|) (fun j _ ↦ abs_nonneg _) hk
-  refine abs_le.2 ⟨?_, ?_⟩
-  · have hs0 : Z 0 ω - M 0 ω ≤ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
-        fun k ↦ Z k ω - M k ω :=
-      Finset.le_sup' (f := fun k ↦ Z k ω - M k ω) (Finset.mem_range.2 (Nat.succ_pos N))
-    have hneg0 := le_abs_self (-(Z 0 ω - M 0 ω))
-    calc -(∑ j ∈ Finset.range (N + 1), |Z j ω - M j ω|) ≤ -|Z 0 ω - M 0 ω| :=
-      neg_le_neg (hmem 0 (Finset.mem_range.2 (Nat.succ_pos N)))
-      _ ≤ Z 0 ω - M 0 ω := by simpa only [neg_neg, abs_neg] using neg_le_neg hneg0
-      _ ≤ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
-            fun k ↦ Z k ω - M k ω := hs0
-  · refine Finset.sup'_le (nonempty_range_add_one (n := N)) (fun k ↦ Z k ω - M k ω) fun k hk ↦ ?_
-    exact le_trans (le_abs_self _) (hmem k hk)
-
-/-- **Optional stopping in expectation.** The expected value of a martingale at a bounded stopping
-time is its expected initial value, from `expected_stoppedValue_mono` applied to `M` and to `-M`. -/
-theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq
-    (hM : Martingale M 𝓕 P)
-    {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
-    ∫ ω, M (τ ω) ω ∂P = ∫ ω, M 0 ω ∂P := by
-  have h1 := (hM.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
-    (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
-  have h2 := (hM.neg.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
-    (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
-  rw [stoppedValue_natCast M τ] at h1
-  rw [stoppedValue_natCast (-M) τ] at h2
-  simp only [stoppedValue_const, Pi.neg_apply, integral_neg] at h1 h2
-  linarith
-
-/-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`. -/
-theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq_zero
-    (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0)
-    {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
-    ∫ ω, M (τ ω) ω ∂P = 0 := by
-  rw [hM.integral_stoppedValue_eq hτ hb, hM0]
-  simp
+  refine (Finset.sup'_induction (nonempty_range_add_one (n := N)) (fun k ↦ Z k - M k)
+    (p := (Integrable · P)) (fun _ hf _ hg ↦ hf.sup hg)
+    fun k _ ↦ (hi k).sub (hM.integrable k)).congr (.of_forall fun ω ↦ ?_)
+  simp only [Finset.sup'_apply, Pi.sub_apply]
 
 end Aux
 

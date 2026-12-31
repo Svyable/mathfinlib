@@ -429,22 +429,24 @@ private theorem cashCollateral_weighted_increment_integral_eq_zero [IsFiniteMeas
   have hD0 : (∫ ω in B, D ω ∂Q) = 0 := hweighted le_rfl hst hKa hKb
   rw [integral_add hD.integrableOn hU, hD0, hU0, add_zero]
 
-private theorem integrable_cashCollateralWeight_mul {𝓕 : Filtration ℝ≥0 m}
-    {y : ℝ≥0 → Ω → ℝ}
-    (hLp : IsStronglyProgressive 𝓕 (fun v ω ↦ collateralFactor y v ω * y v ω))
-    {C : ℝ} (hLb : ∀ v ≤ T, ∀ ω, ‖collateralFactor y v ω * y v ω‖ ≤ C)
+/-- Multiplying a product-integrable function by a progressive weight bounded on the horizon
+preserves integrability on the time/state product. Truncating the weight's time argument
+first gives a measurable representative without assuming boundedness beyond the horizon. -/
+theorem integrable_mul_bounded_progressive_on_horizon {𝓕 : Filtration ℝ≥0 m}
+    {L : ℝ≥0 → Ω → ℝ} (hL : IsStronglyProgressive 𝓕 L)
+    {b : ℝ} (hb : ∀ v ≤ T, ∀ ω, ‖L v ω‖ ≤ b)
     {f : ℝ × Ω → ℝ} (hf : Integrable f ((volume.restrict (Ioc (0 : ℝ) T)).prod Q)) :
-    Integrable (fun z ↦ (collateralFactor y z.1.toNNReal z.2 * y z.1.toNNReal z.2) * f z)
+    Integrable (fun z ↦ L z.1.toNNReal z.2 * f z)
       ((volume.restrict (Ioc (0 : ℝ) T)).prod Q) := by
-  let L := fun v ω ↦ collateralFactor y v ω * y v ω
-  have hLm : StronglyMeasurable (fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2) :=
-    ((stronglyMeasurable_min_of_isStronglyProgressive hLp T).mono
+  let ν := volume.restrict (Ioc (0 : ℝ) (T : ℝ))
+  have hm : StronglyMeasurable (fun z : ℝ × Ω ↦ L (min z.1.toNNReal T) z.2) :=
+    ((stronglyMeasurable_min_of_isStronglyProgressive hL T).mono
       (sup_le_sup (MeasurableSpace.comap_mono (𝓕.le T)) le_rfl)).comp_measurable measurable_swap
-  refine (hf.bdd_mul hLm.aestronglyMeasurable
-    (.of_forall fun z ↦ hLb _ (min_le_right _ _) z.2)).congr ?_
-  filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
-    with z hz
-  change L (min z.1.toNNReal T) z.2 * f z = L z.1.toNNReal z.2 * f z
+  have hb' : ∀ᵐ z : ℝ × Ω ∂ν.prod Q, ‖L (min z.1.toNNReal T) z.2‖ ≤ b :=
+    .of_forall fun z ↦ hb _ (min_le_right _ _) z.2
+  refine (hf.bdd_mul hm.aestronglyMeasurable hb').congr ?_
+  have he : ∀ᵐ u ∂ν, u ∈ Ioc (0 : ℝ) T := ae_restrict_mem measurableSet_Ioc
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae he] with z hz
   rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hz.2)]
 
 /-- Removing the running cash collateral gain from a true discounted gains martingale gives
@@ -488,7 +490,7 @@ theorem cashCollateralGains_effective_martingale [IsFiniteMeasure Q]
   let ν := volume.restrict (Ioc (0 : ℝ) (T : ℝ))
   have hmul {f : ℝ × Ω → ℝ} (hf : Integrable f (ν.prod Q)) :
       Integrable (fun z ↦ L z.1.toNNReal z.2 * f z) (ν.prod Q) :=
-    integrable_cashCollateralWeight_mul hLp hLb hf
+    integrable_mul_bounded_progressive_on_horizon hLp hLb hf
   have hLG : Integrable (fun z ↦ L z.1.toNNReal z.2 * G z.1.toNNReal z.2) (ν.prod Q) :=
     hmul hGprod
   have hprod (v : ℝ≥0) (hv : v ≤ T) (ω : Ω) :

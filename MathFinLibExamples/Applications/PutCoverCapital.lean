@@ -14,10 +14,10 @@ A bank sells a put with strike `K > 0` and maturity `T > 0` on a Black–Scholes
 `m`. It starts with some capital, trades the stock, and accepts only strategies whose losses have
 a common bound. What is the least capital from which it covers the payoff almost surely?
 
-It is the Black–Scholes put formula. The formula is known as a mean under the pricing measure, and
-as the cost of a hedge with a square-integrable integrand. Neither says that no cheaper strategy
-with bounded losses exists, or that the cost is enough for one. The duality for bounded claims
-(`isLeast_superhedge_of_bounded`) says both, because a put pays at most its strike.
+It is the Black–Scholes put formula. A put pays at most its strike, so the duality for bounded
+claims (`isLeast_superhedge_of_bounded`) applies: the least capital with a common bound on losses is
+the least capital for a hedge with a square-integrable integrand, and both are the mean of the
+discounted payoff under the pricing measure.
 
 The strategies are limits of elementary trades in the discounted stock (`Covered`). Trading is free
 and the rate and the volatility are constant. A call is unbounded and is not treated here.

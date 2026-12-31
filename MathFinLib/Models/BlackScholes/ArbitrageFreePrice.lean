@@ -133,11 +133,13 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     exact ⟨ψ, hψ, ae_eq_hedgeDelta_of_replicates hB hBm hBc hT hS₀ hK hσ ψ hψ, huniq⟩
 
 open Set MathFinLib.Market in
-/-- **One superhedging price in the physical Black–Scholes market.** Let the claim `f`, in units of
-the bank account, be bounded and known at `T`. The least capital from which admissible limits of
-trades in the discounted stock cover `f` is the least capital from which a square-integrable
-integrand against the Girsanov driver dominates `f`, and it is the mean of `f` under the Girsanov
-measure. The drift `m` of the stock is arbitrary. -/
+/-- **One superhedging price in the physical Black–Scholes market.** Let the physical Brownian
+motion have continuous paths, `S_0 > 0` and `σ ≠ 0`, and let the claim `f`, in units of the bank
+account, be bounded and known at `T`. The least capital from which admissible limits of trades in
+the discounted stock cover `f` is the least capital from which a square-integrable integrand
+against the Girsanov driver dominates `f`, and it is the mean of `f` under the Girsanov measure.
+The drift `m` of the stock is arbitrary. For `σ > 0`, `boundedReplication_of_measurable` also
+gives a bounded replication from the mean. -/
 theorem isLeast_superhedge_of_bounded (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {S_0 m r σ : ℝ} {T : ℝ≥0} (hS₀ : 0 < S_0)
     (hσ : σ ≠ 0) {f : Ω → ℝ} (hm : Measurable[natFiltration hWmeas T] f) (hf : MemLp f ∞ μ) :

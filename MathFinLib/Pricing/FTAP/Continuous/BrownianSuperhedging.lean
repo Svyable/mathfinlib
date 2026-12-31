@@ -33,9 +33,9 @@ mean of the claim. The laws need not agree on events outside the information at 
 
 ## Main results
 
-* `isPricingMeasure_of_pricePath`: the law of the driver is a pricing measure.
+* `isPricingMeasure_of_pricePath`: the probability `μ` is a pricing measure.
 * `trim_eq_of_mem_localPricingLaws_of_pricePath`: every equivalent local martingale law agrees with
-  it on the information at `T`.
+  `μ` on the information at `T`.
 * `isLeast_superhedge_superReplicationPrice`: the superreplication price is the least admissible
   superhedging capital, and the mean of the claim under every equivalent local martingale law.
 
@@ -75,10 +75,11 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {M : Market Unit Ω}
     (hs : ∀ t ≤ T, M.deflated () t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T X₀ σ t)
 
 include hμ h𝓕 hs in
-/-- **The law of the driver is a pricing measure.** If the deflated price is at each date up to `T`
-a version of `X₀ + ∫ σ dB`, with `σ` square-integrable and `B` a Brownian motion under `μ`, then
-`μ` is a pricing measure up to `T`. The volatility may vanish and the paths need not be
-continuous. -/
+/-- **The probability of the driver is a pricing measure.** Let `B` be a Brownian motion under a
+probability `μ` equivalent to the reference probability, and let the market information be that
+of `B`. If the deflated price is at each date up to `T` a version of `X₀ + ∫ σ dB` with `σ`
+square-integrable, then `μ` is a pricing measure up to `T`. The volatility may vanish and the
+paths need not be continuous. -/
 theorem isPricingMeasure_of_pricePath : M.IsPricingMeasure T μ := by
   refine .of_isEquivProbMeasure hμ fun i ↦ ?_
   have ha : StronglyAdapted (natFiltration hBmeas) fun t ↦ M.deflated i (min t T) := fun t ↦
@@ -94,10 +95,12 @@ variable [IsProbabilityMeasure M.P]
 
 include hμ hBc h𝓕 hc hs hσ
 
-/-- **One local martingale law on the terminal information.** Let the deflated price have continuous
-paths on `[0, T]` and be a version of `X₀ + ∫ σ dB` with `σ` square-integrable and nonzero almost
-everywhere. Every equivalent law under which it is a local martingale up to `T` agrees with the
-law `μ` of the driver on the information at `T`. -/
+/-- **One local martingale law on the terminal information.** Let `B` be a continuous Brownian
+motion under a probability `μ` equivalent to the reference probability, and let the market
+information be that of `B`. Let the deflated price have continuous paths on `[0, T]` and be a
+version of `X₀ + ∫ σ dB` with `σ` square-integrable and nonzero almost everywhere. Every
+equivalent law under which the price is a local martingale up to `T` agrees with `μ` on the
+information at `T`. -/
 theorem trim_eq_of_mem_localPricingLaws_of_pricePath {Q : Measure Ω}
     (hQ : Q ∈ M.localPricingLaws T) : Q.trim (M.𝓕.le T) = μ.trim (M.𝓕.le T) := by
   have hP := isPricingMeasure_of_pricePath hμ hB hBmeas h𝓕 σ hs
@@ -112,20 +115,22 @@ theorem trim_eq_of_mem_localPricingLaws_of_pricePath {Q : Measure Ω}
       (Measure.absolutelyContinuous_of_le_smul hle) hm
   exact key M.𝓕 h𝓕 (hR.martingale ())
 
-/-- **One superhedging duality for the Brownian market.** Let the deflated price have continuous
-paths on `[0, T]` and be a version of `X₀ + ∫ σ dB` with `σ` square-integrable and nonzero almost
-everywhere, and let the claim `f`, in units of the numéraire, be bounded and known at `T`. The least
-capital from which a square-integrable integrand against `B` dominates `f` is the least capital
-from which admissible limits of trades in the price cover `f`. It is the mean of `f` under every
-equivalent local martingale law. By `superReplicationPrice_eq_sInf_in_price` it is also the
-infimum over holdings `φ / σ` in the price. -/
+/-- **One superhedging duality for the Brownian market.** Let `B` be a continuous Brownian motion
+under a probability `μ` equivalent to the reference probability, and let the market information
+be that of `B`. Let the deflated price have continuous paths on `[0, T]` and be a version of
+`X₀ + ∫ σ dB` with `σ` square-integrable and nonzero almost everywhere, and let the claim `f`, in
+units of the numéraire, be bounded and known at `T`. The least capital from which a
+square-integrable integrand against `B` dominates `f` is the least capital from which admissible
+limits of trades in the price cover `f`. It is the mean of `f` under every equivalent local
+martingale law. By `superReplicationPrice_eq_sInf_in_price` it is also the infimum over holdings
+`φ / σ` in the price. -/
 theorem isLeast_superhedge_superReplicationPrice {f : Ω → ℝ} (hm : Measurable[M.𝓕 T] f)
     (hf : MemLp f ∞ M.P) :
     IsLeast {b : ℝ | Covered (M.intervalFiltration T) M.P (M.continuousGains T)
       (fun ω ↦ f ω - b)} (superReplicationPrice hB T hBmeas f) ∧
     ∀ Q ∈ M.localPricingLaws T, superReplicationPrice hB T hBmeas f = ∫ ω, f ω ∂Q := by
   have hP := isPricingMeasure_of_pricePath hμ hB hBmeas h𝓕 σ hs
-  have hf2 : MemLp f 2 μ := 
+  have hf2 : MemLp f 2 μ :=
     MemLp.of_bound (hf.aestronglyMeasurable.mono_ac hμ.ac) (lpNorm f ∞ M.P)
       (hμ.ac.ae_le (ae_le_lpNorm_exponent_top hf))
   have hprice : superReplicationPrice hB T hBmeas f = ∫ ω, f ω ∂μ := by

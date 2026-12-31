@@ -10817,8 +10817,9 @@ left as future work.
 
 `mf-brownian-superreplication-duality` in `benchmarks/no_arbitrage.json`, `full`
 ([BrownianSuperhedging](../MathFinLib/Pricing/FTAP/Continuous/BrownianSuperhedging.lean)). The corpus
-goes from 1691 to 1692 entries. For one deflated price that is a version of `X₀ + ∫ σ dB` with
-continuous paths, and `σ` square-integrable and nonzero almost everywhere, three numbers agree for
+goes from 1691 to 1692 entries. The information is that of a continuous Brownian motion `B`. For one
+deflated price that is a version of `X₀ + ∫ σ dB` with continuous paths, and `σ` square-integrable and
+nonzero almost everywhere, three numbers agree for
 every bounded claim known at `T`:
 
 - the superreplication price over square-integrable predictable integrands against `B`;
@@ -10832,7 +10833,7 @@ motion, so the price can have a drift under it.
 market.
 
 Not proved: volatilities that are not square-integrable, for which the price may be only a local
-martingale under the law of the driver; several assets; unbounded claims.
+martingale under that law; several assets; unbounded claims.
 
 Worked example: [PutCoverCapital](../MathFinLibExamples/Applications/PutCoverCapital.lean).
 

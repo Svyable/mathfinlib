@@ -732,8 +732,8 @@ the semigroup `ouSemigroup` for `κ > 0` and `π = N(0, s²)` its stationary law
   (`map_gaussianStep_swap`).
 - [OUHermiteExpansion.lean](../MathFinLib/Probability/Brownian/SDE/OUHermiteExpansion.lean): for
   `t ≥ 0`, `P_t` is symmetric on `L²(π)` (`integral_ouSemigroup_mul_comm`), is the sum
-  `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and contracts the variance by
-  `e^{−2κt}` (`variance_ouSemigroup_le`), with equality at `f(x) = x` (`variance_ouSemigroup_id`).
+  `∑ₙ e^{−nκt} c_n(f) φ_n` in `L²(π)` (`hasSum_ouSemigroup`), and leaves at most
+  `e^{−2κt}` of the variance (`variance_ouSemigroup_le`), with equality at `f(x) = x` (`variance_ouSemigroup_id`).
 - [OUHermiteVasicek.lean](../MathFinLib/Models/Rates/OUHermiteVasicek.lean): for the Vasicek rate
   started from `N(θ, s²)`, `Cov(f(r₀ − θ), f(r_T − θ)) = ∑_{n ≥ 1} e^{−nκT} c_n(f)²`
   (`hasSum_autocovariance_vasicekShortRate`). The application `RateMemory.lean` bounds the

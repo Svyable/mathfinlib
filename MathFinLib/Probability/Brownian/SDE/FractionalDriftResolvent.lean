@@ -136,13 +136,14 @@ theorem continuousOn_fractionalResolvent_path {α : ℝ} (hα : α < 1) {T : ℝ
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα T)⟩
   let F (t : ℝ≥0) := f (min t T)
   have hF : Continuous F := hf.comp_continuous (continuous_id.min continuous_const)
-    (fun {t} _ ↦ ⟨zero_le, min_le_right t T⟩)
+    (fun t ↦ ⟨zero_le, min_le_right t T⟩)
   have hc : Continuous (fun t ↦ ∫ u in Icc 0 T, F (t - u) ∂ν) :=
     continuous_parametric_integral_of_continuous (f := fun (t u : ℝ≥0) ↦ F (t - u))
       (hF.comp (continuous_fst.sub continuous_snd)) isCompact_Icc
   refine hc.continuousOn.congr fun t ht ↦ ?_
   have hν : ν.restrict (Icc 0 T) = ν := by
-    rw [ν, Measure.restrict_restrict measurableSet_Icc, inter_eq_right.mpr Ioc_subset_Icc_self]
+    change (L.restrict (Ioc 0 T)).restrict (Icc 0 T) = L.restrict (Ioc 0 T)
+    rw [Measure.restrict_restrict measurableSet_Icc, inter_eq_right.mpr Ioc_subset_Icc_self]
   change (∫ u, f (t - u) ∂L.restrict (Ioc 0 t)) = ∫ u, F (t - u) ∂ν.restrict (Icc 0 T)
   rw [hν, ← Measure.restrict_restrict_of_subset (μ := L) (Ioc_subset_Ioc_right ht.2),
     ← integral_indicator measurableSet_Ioc]
@@ -150,8 +151,10 @@ theorem continuousOn_fractionalResolvent_path {α : ℝ} (hα : α < 1) {T : ℝ
   filter_upwards [ae_restrict_mem (μ := L) (s := Ioc 0 T) measurableSet_Ioc] with u hu
   simp only [F, min_eq_left (tsub_le_self.trans ht.2 : t - u ≤ T)]
   by_cases hut : u ≤ t
-  · rw [indicator_of_mem ⟨hu.1, hut⟩]
-  · rw [indicator_of_notMem (fun h ↦ hut h.2), tsub_eq_zero_of_le (le_of_not_ge hut), hzero]
+  · have hm : u ∈ Ioc 0 t := ⟨hu.1, hut⟩
+    rw [indicator_of_mem hm]
+  · have hm : u ∉ Ioc 0 t := fun h ↦ hut h.2
+    rw [indicator_of_notMem hm, tsub_eq_zero_of_le (le_of_not_ge hut), hzero]
 
 /-- A fixed-time resolvent identity between continuous paths holds for all times on one
 full-measure event. This upgrades a fixed-time stochastic interchange, not its integrability

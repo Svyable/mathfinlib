@@ -130,11 +130,9 @@ theorem condExp_shift_eq_integral_gaussianLimit (h : IsPreBrownianReal X P)
   have : IsProbabilityMeasure P := h.isGaussianProcess.isProbabilityMeasure
   have hshift : Measurable fun ω (t : ℝ≥0) ↦ X (t₀ + t) ω - X t₀ ω :=
     .of_eval fun t ↦ (hX _).sub (hX _)
-  have hlaw : P.map (fun ω (t : ℝ≥0) ↦ X (t₀ + t) ω - X t₀ ω) = gaussianLimit :=
-    ((h.shift t₀).hasLaw_gaussianLimit hshift.aemeasurable).map_eq
-  rw [← hlaw]
   exact condExp_comp_prodMk_of_indep
-    ((Filtration.natural X fun t ↦ (hX t).stronglyMeasurable).le t₀) hY hshift.aemeasurable
+    ((Filtration.natural X fun t ↦ (hX t).stronglyMeasurable).le t₀) hY
+    ((h.shift t₀).hasLaw_gaussianLimit hshift.aemeasurable)
     (shift_indep_natural h hX t₀) hg hgi
 
 /-- **The conditional expectation of a Brownian upper tail.** For a filtered pre-Brownian
@@ -161,8 +159,8 @@ theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
   have hi : Integrable ((C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ))) R :=
     (integrable_const 1).indicator (hCT measurableSet_Ioi)
   have h := condExp_comp_prodMk_of_indep (𝓕.le s) (hC.stronglyAdapted s).measurable
-    hY.aemeasurable (hC.indep s T hs.le) hg.stronglyMeasurable (heq ▸ hi)
-  rw [← heq, hY.map_eq] at h
+    hY (hC.indep s T hs.le) hg.stronglyMeasurable (heq ▸ hi)
+  rw [← heq] at h
   filter_upwards [h] with ω hw
   rw [hw]
   have hf : (fun y ↦ g (C s ω, y)) = (Ioi (k - C s ω)).indicator (fun _ ↦ 1) := by

@@ -82,16 +82,16 @@ theorem integral_compoundSum (h : IsCompoundPoisson μ Λ N X) (hX : Integrable 
     ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ := by
   have := h.isProbabilityMeasure
   have hg : Integrable (fun p : ℕ × (ℕ → ℝ) ↦ ∑ i ∈ Finset.range p.1, p.2 i)
-      ((μ.map N).prod (μ.map fun ω i ↦ X i ω)) :=
-    (integrable_comp_prodMk_iff_of_indepFun h.indepFun_N_X h.hasLaw_N.aemeasurable
-      h.aemeasurable_X measurable_sum_range_prod.aestronglyMeasurable).1
+      ((poissonMeasure Λ).prod (μ.map fun ω i ↦ X i ω)) :=
+    (integrable_comp_prodMk_iff_of_indepFun h.indepFun_N_X h.hasLaw_N
+      ⟨h.aemeasurable_X, rfl⟩ measurable_sum_range_prod.aestronglyMeasurable).1
       (integrable_compoundPoisson h.identDistrib_X hX h.hasLaw_N h.indepFun_N_X)
-  have hfreeze := integral_comp_prodMk_of_indepFun h.indepFun_N_X h.hasLaw_N.aemeasurable
-    h.aemeasurable_X hg
-  rw [h.hasLaw_N.map_eq] at hfreeze
-  refine hfreeze.trans ?_
+  refine (integral_comp_prodMk_of_indepFun h.indepFun_N_X h.hasLaw_N
+    ⟨h.aemeasurable_X, rfl⟩ hg).trans ?_
   calc _ = ∫ n : ℕ, (n : ℝ) * ∫ ω, X 0 ω ∂μ ∂(poissonMeasure Λ) :=
-        integral_congr_ae (ae_of_all _ (h.integral_sum_range hX))
+        integral_congr_ae (ae_of_all _ fun n ↦
+          (integral_map h.aemeasurable_X (f := fun y : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, y i)
+            (by fun_prop)).trans (h.integral_sum_range hX n))
     _ = _ := by rw [integral_mul_const, poissonMeasure_integral_id]
 
 /-- The second moment of the sum of `n` i.i.d. square-integrable claims is
@@ -134,8 +134,8 @@ lemma integrable_sq_compoundSum (h : IsCompoundPoisson μ Λ N X) (hX : MemLp (X
     exact ((PoissonPgf.integrable_natCast_poissonMeasure Λ).mul_const _).add
       ((integrable_natCast_sq_poissonMeasure Λ).mul_const _)
   exact (integrable_comp_prodMk_iff_of_indepFun (g := fun p : ℕ × (ℕ → ℝ) ↦
-      (∑ i ∈ Finset.range p.1, p.2 i) ^ 2) h.indepFun_N_X h.hasLaw_N.aemeasurable
-      h.aemeasurable_X (measurable_sum_range_prod.pow_const 2).aestronglyMeasurable).2
+      (∑ i ∈ Finset.range p.1, p.2 i) ^ 2) h.indepFun_N_X ⟨h.hasLaw_N.aemeasurable, rfl⟩
+      ⟨h.aemeasurable_X, rfl⟩ (measurable_sum_range_prod.pow_const 2).aestronglyMeasurable).2
     (integrable_prod_map_of_countable h.aemeasurable_X hgm hint hint')
 
 /-- **The compound sum is square-integrable** when the claims are. -/
@@ -155,18 +155,19 @@ theorem variance_compoundSum (h : IsCompoundPoisson μ Λ N X) (hX : MemLp (X 0)
   have := h.isProbabilityMeasure
   have hX1 := hX.integrable one_le_two
   have hg : Integrable (fun p : ℕ × (ℕ → ℝ) ↦ (∑ i ∈ Finset.range p.1, p.2 i) ^ 2)
-      ((μ.map N).prod (μ.map fun ω i ↦ X i ω)) :=
-    (integrable_comp_prodMk_iff_of_indepFun h.indepFun_N_X h.hasLaw_N.aemeasurable
-      h.aemeasurable_X (measurable_sum_range_prod.pow_const 2).aestronglyMeasurable).1
+      ((poissonMeasure Λ).prod (μ.map fun ω i ↦ X i ω)) :=
+    (integrable_comp_prodMk_iff_of_indepFun h.indepFun_N_X h.hasLaw_N ⟨h.aemeasurable_X, rfl⟩
+      (measurable_sum_range_prod.pow_const 2).aestronglyMeasurable).1
       (h.integrable_sq_compoundSum hX)
-  have hfreeze := integral_comp_prodMk_of_indepFun h.indepFun_N_X h.hasLaw_N.aemeasurable
-    h.aemeasurable_X hg
-  rw [h.hasLaw_N.map_eq] at hfreeze
+  have hfreeze := integral_comp_prodMk_of_indepFun h.indepFun_N_X h.hasLaw_N
+    ⟨h.aemeasurable_X, rfl⟩ hg
   have h2 : ∫ ω, compoundSum N X ω ^ 2 ∂μ
       = Λ * Var[X 0; μ] + ((Λ : ℝ) ^ 2 + Λ) * (∫ ω, X 0 ω ∂μ) ^ 2 := by
     refine hfreeze.trans ?_
     calc _ = ∫ n : ℕ, ((n : ℝ) * Var[X 0; μ] + (n : ℝ) ^ 2 * (∫ ω, X 0 ω ∂μ) ^ 2)
-          ∂(poissonMeasure Λ) := integral_congr_ae (ae_of_all _ fun n ↦ by
+          ∂(poissonMeasure Λ) := integral_congr_ae (ae_of_all _ fun n ↦
+            (integral_map h.aemeasurable_X
+              (f := fun y : ℕ → ℝ ↦ (∑ i ∈ Finset.range n, y i) ^ 2) (by fun_prop)).trans <| by
             rw [h.integral_sq_sum_range hX n, mul_pow])
       _ = _ := by
         rw [integral_add ((PoissonPgf.integrable_natCast_poissonMeasure Λ).mul_const _)

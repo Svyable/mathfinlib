@@ -736,6 +736,15 @@ spot `exp(L T)` for every `T ≥ 0` equals `levelTheta` on `[0, ∞)`. The corpu
 1691 results. Not proved: anything about the drift at negative times, about discontinuous drifts,
 or about identifying the speed and volatility from the curve.
 
+### Freezing lemma with `HasLaw` hypotheses (2026-12-31)
+
+Entries `ce-freezing-lemma` and `ce-conditional-freezing-lemma`
+(`benchmarks/conditional_expectation.json`), module
+`MathFinLib/Probability/Analysis/IndepFreezing.lean`. `integral_comp_prodMk_of_indepFun`,
+`condExp_comp_prodMk_of_indep` and `integrable_comp_prodMk_iff_of_indepFun` now take the laws as
+`HasLaw` hypotheses and integrate against them. `mf-merton-classic-display` no longer cites an
+equation number: it was not checked against the paper. Corpus counts are unchanged.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

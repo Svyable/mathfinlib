@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Adam Kiezun, Raphael Coelho, Yang Ye
 -/
 module
 
@@ -20,7 +20,8 @@ public import Mathlib.Probability.Kernel.Composition.Lemmas
 A risk has a parameter `Θ` with prior law `π`. Given `Θ = θ`, its claims `X₁, …, Xₙ` are
 independent with law `κ θ`, for a Markov kernel `κ`. The joint law is the kernel mixture
 `π ⊗ₘ (θ ↦ Measure.pi fun _ ↦ κ θ)` (`claimsLaw`). The parameter space and the claim space are
-arbitrary measurable spaces, and a claim has a size `v Xᵢ` with a second moment.
+arbitrary measurable spaces, and a claim has a size `v Xᵢ` with a second moment. The formulas in
+this module write `Xᵢ` for the size `v Xᵢ` where a number is meant.
 
 Write `m(θ) = ∫ v dκ(θ)` for the hypothetical mean, `μ = E[m(Θ)]`, `a = Var m(Θ)` and
 `s² = E[Var(v X | Θ)]`. The claim sizes are `m(Θ) + εᵢ`, where the shocks `εᵢ` are uncorrelated with

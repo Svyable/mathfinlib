@@ -51,6 +51,8 @@ namespace MeasureTheory
 open Filter Topology ProbabilityTheory
 open scoped NNReal ENNReal
 
+section Continuous
+
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {𝓕 : Filtration ℝ≥0 mΩ}
   {X : ℝ≥0 → Ω → E} {τ : Ω → WithTop ℝ≥0}
@@ -101,6 +103,8 @@ theorem Martingale.integral_stoppedValue_of_bounded (hX : Martingale X 𝓕 P)
     uniformIntegrable_of_dominated_singleton le_rfl ENNReal.one_ne_top (memLp_const C)
       (fun t ↦ ((hX.stoppedProcess hc hτ).integrable t).aestronglyMeasurable) hC
 
+end Continuous
+
 section Nat
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -116,7 +120,8 @@ theorem Martingale.integral_stoppedValue_eq
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
   have h2 := (hM.neg.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
-  simp [stoppedValue, integral_neg] at h1 h2
+  simp only [stoppedValue, WithTop.coe_zero, WithTop.untopD_zero, untopD_coe_enat, Pi.neg_apply,
+    integral_neg, neg_le_neg_iff] at h1 h2
   linarith
 
 /-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`. -/

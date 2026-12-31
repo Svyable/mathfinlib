@@ -517,8 +517,11 @@ For one asset and a direct view, `condExp_eq_posteriorMean1d` identifies the con
 mean given the noisy view by Gaussian regression. The prior and the centered noise
 are jointly Gaussian and uncorrelated, with positive variances. The resulting
 conditional mean minimizes the Theil–Goldberger loss almost surely by the matrix
-result (`isMinOn_blLoss_condExp`). The posterior variance formula is taken as given.
-For several views the normal equation remains the starting hypothesis.
+result (`isMinOn_blLoss_condExp`). The scalar variance entry takes its formula as given.
+For several views and positive definite covariances the normal equation follows from Bayes' rule for
+normal vectors (`map_prod_multivariateGaussian_eq_compProd`, `isBLPosteriorMean_gaussianGain`), and
+the posterior covariance is the inverse posterior precision (`gaussianUpdateCov_eq_inv`). The
+matrix optimality result itself starts from the normal equation.
 
 ## Counterparty loss on a netting set
 

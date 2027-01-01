@@ -845,7 +845,7 @@ Entry `mf-merton-pide` (`benchmarks/jumps_and_variance_swaps.json`, status `full
 `MathFinLib/Models/Jumps/MertonPIDE.lean`. The Merton call price solves the integro-differential
 equation at every date before expiry and every positive spot, for `K > 0`, `σ > 0` and `k > −1`
 (`mertonCallPrice_satisfies_pide`). The proof differentiates the Poisson series in the time to
-maturity (`hasDerivAt_mertonCallFormula_maturity`) and identifies the jump integral: the mean of the
+maturity (`hasDerivAt_mertonCallFormula_tau`) and identifies the jump integral: the mean of the
 `n`-jump price over one more jump is the `(n + 1)`-jump price (`integral_mertonCallTerm_mul_exp`,
 `integral_mertonCallFormula_mul_exp`). Not proved: the equation for other payoffs or jump laws, its
 derivation from the martingale property of the discounted price, and uniqueness of the solution.

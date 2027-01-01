@@ -337,33 +337,30 @@ theorem fractionWealth_mertonFraction_eq (hσ : σ ≠ 0) (t : ℝ≥0) (ω : Ω
   field_simp
   ring
 
-/-- **The wealth of the fraction `(m - r) / σ²` solves the equation of `N`**, on the filtration with
-the null sets added: `dN = N ((r + θ²) dt + θ dW)` with `θ = (m - r) / σ`. The Brownian motion has
-continuous paths. For `w > 0` the wealth is positive, and the results on Itô markets apply to it. -/
+/-- **The wealth of the fraction `(m - r) / σ²` solves the equation of `N`**: `dN = N ((r + θ²) dt +
+θ dW)` with `θ = (m - r) / σ`. The Brownian motion has continuous paths. For `w > 0` the wealth is
+positive, and the results on Itô markets apply to it once the null sets are added to the filtration
+(`HasItoDifferential.nullAugmentation`). -/
 theorem hasItoDifferential_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : σ ≠ 0) :
-    HasItoDifferential ((IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)) T
+    HasItoDifferential (.singleton hB) T
       (fractionWealth r m σ 0 w W (mertonFraction r m σ 1))
       (fun s ω ↦ fractionWealth r m σ 0 w W (mertonFraction r m σ 1) s ω
         * (r + ∑ _j : Unit, ((m - r) / σ) ^ 2))
       fun _ s ω ↦ fractionWealth r m σ 0 w W (mertonFraction r m σ 1) s ω * ((m - r) / σ) := by
-  have h := ((HasItoDifferential.drift_add_brownian
-    ((IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)) (fun _ ↦ hBc) T
-    (r + ((m - r) / σ) ^ 2 / 2) fun _ ↦ (m - r) / σ).congr
-      (b := fun _ _ ↦ (r + ∑ _j : Unit, ((m - r) / σ) ^ 2)
-        - 1 / 2 * ∑ _j : Unit, ((m - r) / σ) ^ 2)
-      (ae_of_all _ fun _ _ _ ↦ rfl)
-      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp only [Fintype.sum_unique]; ring)
-      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl).mul_exp (fun _ ↦ hBc) le_sup_right
-    (ξ := fun _ ↦ w) measurable_const
-  have h1 : ∀ᵐ ω ∂μ, ∀ t, w * Real.exp ((r + ((m - r) / σ) ^ 2 / 2) * t
-      + ∑ _j : Unit, (m - r) / σ * W t ω)
+  have h1 : ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, w * Real.exp ((r + ((m - r) / σ) ^ 2
+      - 1 / 2 * ∑ _j : Unit, ((m - r) / σ) ^ 2) * t + ∑ _j : Unit, (m - r) / σ * W t ω)
       = fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω := by
     filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω t
-    rw [fractionWealth_mertonFraction_eq hσ, hω (), sub_zero, Fintype.sum_unique]
-  refine h.congr (h1.mono fun ω h t _ ↦ h t) (h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_)
-    fun _ ↦ h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_
-  · rw [← h s, mul_comm]
+    rw [fractionWealth_mertonFraction_eq hσ, hω (), sub_zero, Fintype.sum_unique,
+      Fintype.sum_unique]
+    congr 3
+    ring
+  refine ((isScalarSDESolution_geometric (.singleton hB) (fun _ ↦ hBc) (ξ := fun _ ↦ w)
+    measurable_const (r + ((m - r) / σ) ^ 2) (fun _ ↦ (m - r) / σ) T).hasItoDifferential
+      (fun _ ↦ hBc) (measurable_snd.const_mul _)).congr (h1.mono fun ω h t _ ↦ h t)
+      (h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_) fun _ ↦ h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_
+  · rw [← h s, Fintype.sum_unique, mul_comm]
   · rw [← h s, mul_comm]
 
 omit [IsProbabilityMeasure μ] in

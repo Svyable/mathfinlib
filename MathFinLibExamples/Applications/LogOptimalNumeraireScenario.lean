@@ -92,7 +92,7 @@ theorem measure_exists_mul_le_buyAndHold_le (hB : IsFilteredPreBrownian W ℱ μ
     simp only [N, fractionWealth_mertonFraction_eq hσ, pathAssets, hω ()]
     simp [add_comm y, mul_comm S₀, hxy, hw.ne']
   obtain ⟨Y, -, hY, hYc, he⟩ := exists_supermartingale_wealth_div (fun _ ↦ hBc) le_sup_right
-    (hasItoDifferential_fractionWealth hB hBc hσ) hS hθ
+    ((hasItoDifferential_fractionWealth hB hBc hσ).nullAugmentation fun _ ↦ hBc) hS hθ
     (isSelfFinancingPortfolio_const (fun _ ↦ hBc) hS c) (ae_of_all _ fun ω t _ ↦ hN t ω)
     (ae_of_all _ fun ω t _ ↦ hV0 t ω) ((integrable_congr h1).2 (integrable_const 1))
   have hY1 : ∫ ω, Y 0 ω ∂μ = 1 := by

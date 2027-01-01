@@ -333,7 +333,7 @@ title = "The Itô integral of a continuous integrand on every horizon at once"
 statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."
 uses = ["def:ito-integral-clm", "thm:ito-formula-c2", "thm:ito-formula-jumps"]
 area = "probability/brownian"
-core = ["sc-local-ito-integral-operator"]
+core = ["sc-local-ito-integral-operator", "mf-horizon-free-ito-formula"]
 
 [[node]]
 label = "thm:weak-forward-flow-gaussian"

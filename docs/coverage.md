@@ -46,6 +46,20 @@ mixtures of `mf-buhlmann-credibility-best-affine-predictor` are a case (`mixture
 Limits: whether the prediction is itself affine in the sample mean, unequal exposures, and estimated
 parameters are not treated.
 
+## Itô's formula on the half-line (2027-01-01)
+
+- `mf-horizon-free-ito-formula`: if finitely many processes have Itô differentials on `[0, T]` for
+  every `T` with the same coefficients, then for `f` of class `C^{1,2}` on an open set that
+  `(t, X_t)` never leaves, `f(t, X_t)` is its start, the integral of its drift and one continuous
+  local martingale on `[0, ∞)` (`HasItoDifferential.exists_isLocalMartingale_comp_time`). On each
+  `[0, T]` this martingale is the sum of the local Itô integrals. For the processes themselves this
+  is `HasItoDifferential.exists_isLocalMartingale_forall`. Both are in
+  `MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean`.
+- The Brownian paths are continuous and the filtration contains the null sets at time zero. No
+  second integral is defined.
+- Not changed: self-financing and the hedge of a call are stated on `[0, T]`. For the stock `T` is
+  free; for the call it is the maturity.
+
 ## Prose read against the statements (2026-12-31)
 
 Every corpus entry, every blueprint node, the 819 docstrings that use strong wording (an equivalence,

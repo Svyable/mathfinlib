@@ -4076,9 +4076,10 @@ attribute [blueprint "def:black-scholes-law"
 
 attribute [blueprint "def:quanto-forward"
   (title := "The quanto forward")
-  (statement := /-- $S_0\,e^{(r_d - \rho\sigma_S\sigma_{FX})T}$: the forward of a foreign asset paid
-  in domestic currency at a fixed exchange rate, when the foreign rate equals the domestic rate
-  $r_d$, with the drift correction for the correlation $\rho$ between the asset and the exchange rate. -/)]
+  (statement := /-- $S_0\,e^{(r_f - \rho\sigma_S\sigma_{FX})T}$: the forward of a foreign asset paid
+  in domestic currency at a fixed exchange rate. Here $r_f$ is the foreign interest rate, equal to
+  the domestic one in a model with one rate, and $\rho$ is the correlation between the asset and the
+  exchange rate. -/)]
   MathFinLib.quantoForward
 
 attribute [blueprint "thm:quanto-call"

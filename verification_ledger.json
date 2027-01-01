@@ -3678,6 +3678,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-quanto-two-currency-market": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "exotic_options.json",
+      "build_hash": "452488604828c61e0a3244264438c2b5d6f7e64ffaeb9c4b4feda4b79f11c09f",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "a7378997fa2d33e4e2c14c491f7b18d39997d0e1385a7e394c5156003d349619",
+      "date": "2027-01-01",
+      "dependencies": "13ec44288ff0e94fe3a3e824b8ae9b8f6e15c236d9aa3d13f691b54cfe9eab37",
+      "elapsed_s": 2.1687394049999966,
+      "id": "mf-quanto-two-currency-market",
+      "input_hash": "bea87920eb7f14f40c8e9f5bd4dbe06cfd2c42c05b974cc4bebce2769bb2b10a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "77d1b91fc35a25174b03746ff5b4df74693e9ad0f3bf5229b53683ee1d28c507",
+      "schema": 2,
+      "snippet": "4230ca680c02d2783f45d1cc8702496c4d5af7d198e8e02f32b6119ecd2261f0",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "8cafd238c9b50e8a1a571214bbf5fa48958eab90",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-random-physical-drift": {
       "audit": {
         "anonymous": 0,

@@ -230,6 +230,7 @@ public import MathFinLib.Probability.Martingales.ExtremeMartingaleLaw
 public import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFinLib.Probability.Brownian.LevyCharacterization
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta
+public import MathFinLib.Probability.Brownian.Girsanov.FamilyConstantTheta
 public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 -- The uniform partition of [0, T] (and [s, t]): the one equipartition of the Itô stack

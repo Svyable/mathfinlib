@@ -1472,6 +1472,26 @@ Corpus counts: 1691 to 1692 entries, 1654 to 1655 full. Not proved: any
 continuous-time analogue, and the buyer's side beyond the negation identity already on
 `main`.
 
+### The quanto call in a two-currency market (2027-01-01)
+
+One `full` entry, `mf-quanto-two-currency-market`; the corpus goes from 1691 to 1692 entries and the
+full count from 1654 to 1655. Two Brownian motions of one family drive a foreign stock and an
+exchange rate with correlation `ρ`. `QuantoParameters.market`
+(`MathFinLib/Models/BlackScholes/QuantoGrounding.lean`) is the market of a domestic investor: the
+foreign account and the foreign stock, both converted at the exchange rate, against the domestic
+account. The coefficients are constant, with `σS ≠ 0`, `σX ≠ 0` and `ρ² < 1`.
+`isPricingMeasure_pricingMeasure` proves that the Girsanov measure of the market price of risk
+prices it. `foreignAsset_eq` and `isBrownianOn_driver` give the foreign stock the drift `rf − ρ σS
+σX` under that measure, and `integral_foreignAsset_eq_quantoForward` gives its mean, `quantoForward`
+at the foreign rate. In `QuantoOption.lean`, `quantoCall` is the claim on the two traded assets and
+`price_quantoCall` its `Market.price`: Black's formula on the quanto forward, discounted at the
+domestic rate. The change of measure is Girsanov's theorem for a finite Brownian family and a
+constant vector (`Probability/Brownian/Girsanov/FamilyConstantTheta.lean`). The entry
+`mf-quanto-option`, with one rate and a posited density, keeps its statement. The one-driver results
+of `GirsanovConstantTheta` are now the case of one member. Not proved: uniqueness of the pricing
+measure, path continuity of the corrected drivers, and independence of the two corrected drivers
+under it.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

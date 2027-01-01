@@ -15627,6 +15627,34 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-critical-cost-not-convex": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "59aa12f935c1724df85b0a9529249736c782ffb4623115ba21320ce367b9c0a5",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "d758bdc3c73bc24fb33d86d2d71078524d5b0970496cf590791d155adec953d9",
+      "date": "2027-01-01",
+      "dependencies": "c58a7bf39278905be4cd5c52e1ee9fee5a40c45d8cb9b13f8b6c26d4db1113e1",
+      "elapsed_s": 2.42091532500001,
+      "id": "mf-critical-cost-not-convex",
+      "input_hash": "90f0db541d390e321dc138d81e5c8d7845bf681254e5ea84ef06ebe81d9b564d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "de216bdcefd3850b2cf10cf54c65a246945669dbe4136cea3b5697ade79ad4ec",
+      "schema": 2,
+      "snippet": "2d80797d6a0ba3c203c61094346c3266174af4576e60d755a59a46f410efa923",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "24915975af8fe8724ae22263f17f1fef7897effb",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-cross-currency-settlement-price": {
       "audit": {
         "anonymous": 0,
@@ -20825,21 +20853,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "market_microstructure.json",
-      "build_hash": "eeb80e9e7b1373fc2d5dab163b007081d37957bab4ef82aa077d9608a8e3bb93",
+      "build_hash": "64327ae702ec2fe3eac41b07670532ce0eaeb97bbccbd4970dbb52d580517427",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "9e2da30e3e7f2a86f2c27c56c7734ad7b8da65984b1d82a86284a50370335232",
+      "compiled_hash": "d71284dfde8cab39221d7e529460bc1cb533561b8a611aee2146be197cae29ce",
       "date": "2027-01-01",
-      "dependencies": "102aa62d1f20124c494b0f8656c9454310df1bf520c17f0e8c396080461e9110",
-      "elapsed_s": 2.4202633460000698,
+      "dependencies": "847242e6809c8c7f3a5c95fcc06b4f9e0dc96a20e0f11f7b1212882857194e6d",
+      "elapsed_s": 2.470248217000062,
       "id": "mf-flat-decay-fine-grids",
-      "input_hash": "713ee370b7d93d5842ab2421ba0ec2b49db7cf3b96404f411b6357f33b195e76",
+      "input_hash": "369b8b78d25a78aeb04185b57cbbbdc24cb84dff871d8a5da9b54e753c15ee7e",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "da1235726054bf6f91f373e8c89719b1552836e2dc7820388b879aa636e3c67c",
+      "receipt_hash": "5ade2a464f424b0441013ca484934906ba3d7ab84416bf373c77c2041e2dd544",
       "schema": 2,
       "snippet": "bb8e83339fc88299d3b21d8d5470fa03e742d709f78813ba09a157aed4e8c52d",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "accc1ef3064b4639036ec8a53190516ddb737998",
+      "verified_at_commit": "24915975af8fe8724ae22263f17f1fef7897effb",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-flat-decay-no-critical-cost": {
@@ -20853,21 +20881,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "market_microstructure.json",
-      "build_hash": "77f66ffe1b040ea13922a59b2474692106aa1536fbaf2335207d369422a2f759",
+      "build_hash": "78b2965e22979084f8ef26947d75e420e53de9897cacf8b4ecb33c9163cf367f",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "52d5f66271005e0c50de80d6b93d4d76547897c7cddfebf2b0b75e7643d3c0af",
+      "compiled_hash": "441cb7e850c000a24b4c2780cb1ae951aa1ee666a69f31ee8bb63ff59b513162",
       "date": "2027-01-01",
-      "dependencies": "9837478ebf5188a738e0feeb7d12754d7063efd06d7afd39beecf06ca31e99c7",
-      "elapsed_s": 2.370588911000027,
+      "dependencies": "76e0fe5683f73570a7a4a33d39fb90c10bb9cddba088fbd173c23371eb88dc77",
+      "elapsed_s": 2.420953571000041,
       "id": "mf-flat-decay-no-critical-cost",
-      "input_hash": "3578bf37ffa3d5ee5814792fe029e41d76b34ce5130e62ded076fdf6b8c549ad",
+      "input_hash": "64f407897a4758e66aaa3115f591dab71b23e540902f10c061dfe40e54ad4a2b",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "ffc6a55f091805be5978c726ff3421fc987f07623c46a222c18abff9546cd408",
+      "receipt_hash": "790c4fa5c4ff1ba002c26a9c25a24144c18c7ec443c396feec2ce201918c3d69",
       "schema": 2,
       "snippet": "4712ed6a4eaa47c538aa712d310624124cafe62395c36a7b9328431650e5702d",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "accc1ef3064b4639036ec8a53190516ddb737998",
+      "verified_at_commit": "24915975af8fe8724ae22263f17f1fef7897effb",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-force-of-mortality-hazard-rate": {
@@ -28906,6 +28934,34 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-market-impact-nash-equilibrium": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "068f6bca478b3e936ab5890b89ce6f31550d620473520f8519b6203fead93264",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "10f69c852e49b76140f47f874f7814111ce97aa8473b68a61931c8cbfa31ccbf",
+      "date": "2027-01-01",
+      "dependencies": "8947fd4cfd3ce30484fbd2559775eace5751d31ebbf8c119aded1f7a03323f30",
+      "elapsed_s": 2.4205953809999983,
+      "id": "mf-market-impact-nash-equilibrium",
+      "input_hash": "02e238991f6b6dc838d2d521b025cc68e7ecc271a06fc45252be7cadf07eef00",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "ec2d3b4fadfdde39d69b6298168318036be8839a516b9a389ed2af75559bab23",
+      "schema": 2,
+      "snippet": "24b55552cce4b2b60be57a1beb41df045a130c8f33ca9c0a36b599e16ccaeb80",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "24915975af8fe8724ae22263f17f1fef7897effb",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-market-kernel-hedged-expected-shortfall": {
       "audit": {
         "anonymous": 0,
@@ -32236,6 +32292,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-oscillating-kernel-no-critical-cost": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "c3d5cb35d6b3657a5c27e0f381d2bf3be1ad61c8e533fb098547a139a2a2298d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "d758bdc3c73bc24fb33d86d2d71078524d5b0970496cf590791d155adec953d9",
+      "date": "2027-01-01",
+      "dependencies": "c58a7bf39278905be4cd5c52e1ee9fee5a40c45d8cb9b13f8b6c26d4db1113e1",
+      "elapsed_s": 2.3708795439999903,
+      "id": "mf-oscillating-kernel-no-critical-cost",
+      "input_hash": "49324390a14d0902108b19173406657db7f60bd9e5ccff4a5ec7e1aa9a72c271",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "c81eeb516502b601a452d685bb5eb15172ca78ebbb33d269b84d0e3de57bc836",
+      "schema": 2,
+      "snippet": "3db62f9f27a0df14f59e569e8d120f8aedb68618316f5c7d9a3f845c2c19b324",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "24915975af8fe8724ae22263f17f1fef7897effb",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-ou-first-passage-mean": {

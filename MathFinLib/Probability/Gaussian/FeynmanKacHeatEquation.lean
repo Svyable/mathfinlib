@@ -67,8 +67,7 @@ Statements about it assume `0 < t`.
   `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
   `ε → 0⁺` for bounded continuous `g`, the kernel's `y`-derivative and, by the chain rule
   through `x ↦ z − x`, the first two derivatives of the shifted kernel, and the mass of the
-  shifted kernel, `∫ K(v, ·−m) = 1` at every centre: kernel facts that other heat flows build
-  on.
+  shifted kernel, `∫ K(v, ·−m) = 1` at every centre.
 
 ## References
 
@@ -206,8 +205,7 @@ lemma hasDerivAt_heatKernel_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
 
 /-- **Kernel `x`-derivative of the shifted heat kernel** `x ↦ K(t, z − x)`:
 `∂_x K(t, z − x) = ((z − x)/t)·K(t, z − x)`. Chain rule on `hasDerivAt_heatKernel_y`
-through the inner map `x ↦ z − x`. Building block for the shifted-integral heat
-equation `∂_t u = ½ ∂_xx u` (benchmark `sc-thm-9.2.1`). -/
+through the inner map `x ↦ z − x`. The second derivative is `hasDerivAt_heatKernel_x_x`. -/
 lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
     HasDerivAt (fun x' ↦ heatKernel t (z - x'))
       ((z - x) / t * heatKernel t (z - x)) x := by
@@ -466,8 +464,8 @@ near `x` is dominated by a *wider* kernel centred at the fixed `x₀`:
 `(z−x)² ≥ ½(z−x₀)² − (x−x₀)² ≥ ½(z−x₀)² − δ²`), so
 `exp(−(z−x)²/(2t)) ≤ e^{δ²/(2t)}·exp(−(z−x₀)²/(4t))`, and
 `exp(−(z−x₀)²/(4t)) = √2·√(2πt)·K(2t,z−x₀)`. This is the spatial analogue of the temporal bound
-`K(s,·) ≤ √3·K(3t/2,·)` (`heatKernel_temporal_le`); it makes the `x`-derivatives' dominating
-function independent of `x` over `Metric.ball x₀ δ`. -/
+`K(s,·) ≤ √3·K(3t/2,·)` (`heatKernel_temporal_le`); it makes a dominating function independent
+of `x` over `Metric.ball x₀ δ`. -/
 lemma heatKernel_shift_le {t : ℝ} (ht : 0 < t) {x x₀ δ : ℝ}
     (hx : |x - x₀| < δ) (z : ℝ) :
     heatKernel t (z - x)
@@ -1167,8 +1165,9 @@ theorem hasDerivAt_feynmanU_x {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Co
     (fun z ↦ (hh z).trans ((Real.exp_le_exp.2 (le_abs_self z)).trans_eq (by simp [one_mul]))) x
 
 /-- **Second space-derivative of the Feynman–Kac function**. The derivative of the first-space-
-derivative integral is `∫ z, h z · K(t, z−x)·((z−x)²−t)/t² dz`. Same template, now differentiating
-`hasDerivAt_heatKernel_x_x`; dominated over `x' ∈ ball x 1` by the envelope at `σ=2t, d=3+t`
+derivative integral is `∫ z, h z · K(t, z−x)·((z−x)²−t)/t² dz`. From
+`hasDerivAt_integral_mul_kernelFamily` and `hasDerivAt_heatKernel_x_x`;
+dominated over `x' ∈ ball x 1` by the envelope at `σ=2t, d=3+t`
 (using `|(z−x')²−t| ≤ 3((z−x)²+(3+t))`). -/
 theorem hasDerivAt_feynmanU_xx {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
     (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :

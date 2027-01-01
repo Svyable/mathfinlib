@@ -20814,6 +20814,62 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-flat-decay-fine-grids": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "eeb80e9e7b1373fc2d5dab163b007081d37957bab4ef82aa077d9608a8e3bb93",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "9e2da30e3e7f2a86f2c27c56c7734ad7b8da65984b1d82a86284a50370335232",
+      "date": "2027-01-01",
+      "dependencies": "102aa62d1f20124c494b0f8656c9454310df1bf520c17f0e8c396080461e9110",
+      "elapsed_s": 2.4202633460000698,
+      "id": "mf-flat-decay-fine-grids",
+      "input_hash": "713ee370b7d93d5842ab2421ba0ec2b49db7cf3b96404f411b6357f33b195e76",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "da1235726054bf6f91f373e8c89719b1552836e2dc7820388b879aa636e3c67c",
+      "schema": 2,
+      "snippet": "bb8e83339fc88299d3b21d8d5470fa03e742d709f78813ba09a157aed4e8c52d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "accc1ef3064b4639036ec8a53190516ddb737998",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-flat-decay-no-critical-cost": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "77f66ffe1b040ea13922a59b2474692106aa1536fbaf2335207d369422a2f759",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "52d5f66271005e0c50de80d6b93d4d76547897c7cddfebf2b0b75e7643d3c0af",
+      "date": "2027-01-01",
+      "dependencies": "9837478ebf5188a738e0feeb7d12754d7063efd06d7afd39beecf06ca31e99c7",
+      "elapsed_s": 2.370588911000027,
+      "id": "mf-flat-decay-no-critical-cost",
+      "input_hash": "3578bf37ffa3d5ee5814792fe029e41d76b34ce5130e62ded076fdf6b8c549ad",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "ffc6a55f091805be5978c726ff3421fc987f07623c46a222c18abff9546cd408",
+      "schema": 2,
+      "snippet": "4712ed6a4eaa47c538aa712d310624124cafe62395c36a7b9328431650e5702d",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "accc1ef3064b4639036ec8a53190516ddb737998",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-force-of-mortality-hazard-rate": {
       "audit": {
         "anonymous": 0,

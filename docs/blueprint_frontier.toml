@@ -1026,6 +1026,7 @@ title = "Nonnegative solutions of stochastic Volterra equations"
 statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the scalar kernel K is completely monotone and not zero, and ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and that the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
 uses = ["thm:stochastic-volterra-lipschitz"]
 area = "probability/brownian"
+core = ["sc-rough-heston-variance-existence"]
 
 [[node]]
 label = "thm:rough-heston-cf"
@@ -1034,7 +1035,7 @@ statement = "Let K(t) = t^(α−1)/Γ(α) with α in (1/2, 1], let κ, θ, ξ �
 uses = ["thm:stochastic-volterra-existence", "def:stochastic-volterra-equation", "thm:girsanov-brownian-characterisation"]
 area = "valuation/volatility"
 family = "volatility"
-core = ["mf-heston-characteristic-function"]
+core = ["mf-heston-characteristic-function", "sc-rough-heston-variance-existence"]
 
 [[node]]
 label = "thm:stochastic-vol-martingality"

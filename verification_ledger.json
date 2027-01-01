@@ -46805,6 +46805,34 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "sc-rough-heston-variance-existence": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "2cbe14a888c7de667bcabe42a6698d07116fad0bf74f0539a9761d3a32a7357e",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "b47792072152d9cfcb77c843aba009cd813eec8e9296cfed3409be9380fa7002",
+      "date": "2027-01-01",
+      "dependencies": "052946b739b342c3c680252576640b0f0982399f3ab3d644c06b91df4fda6d21",
+      "elapsed_s": 7.685700531001203,
+      "id": "sc-rough-heston-variance-existence",
+      "input_hash": "9fffc69d1c1948b922115f9bc3925637f2aa199612dc7cdfc749bf7798ae0ac7",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "11cf228124482329a78245bd4a717ebafc84869b552efa0639b5f655e5687452",
+      "schema": 2,
+      "snippet": "212d9bc69a3d05b1cdd7d2d57b1528ba6e1c7bc6691bf1b2bfb2947c59624335",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "93b1cf8130b6763cab3ba60a13ffad72c8c104e9",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "sc-sde-flow-derivative": {
       "audit": {
         "anonymous": 0,

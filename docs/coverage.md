@@ -846,6 +846,32 @@ Not proved: the statement for absolutely continuous strategies, temporary impact
 and impact that depends on the position. Blueprint: `thm:permanent-impact-linear`, which was a
 frontier node.
 
+### The rough Heston variance exists (2027-01-01)
+
+One `full` entry, `sc-rough-heston-variance-existence` (`benchmarks/stochastic_calculus.json`), on the
+node `thm:rough-heston-variance-existence`. Module `Models/StochVol/RoughVarianceExistence.lean`.
+
+For `0 < H < 1/2`, `0 ≤ κθ`, `0 ≤ v₀` and a horizon `T`,
+`Heston.exists_isVolterraSolution_roughVariance` gives a probability space, a Brownian motion and a
+continuous adapted solution of `V_t = v₀ + ∫₀ᵗ K(t−s) κ(θ − V_s) ds + ∫₀ᵗ K(t−s) ξ √V_s dW_s` with the
+fractional kernel of Hurst index `H`, nonnegative at all times almost surely and with bounded fourth
+moments.
+
+The coefficients cut off near zero are Lipschitz. Their solutions are nonnegative
+(`roughVarianceApprox_nonneg`) and have tight laws. Under a limit law the process resolved by the
+first-kind resolvent of `K`, and its square minus the bracket, are martingales
+(`Heston.exists_isSquareRootLaw`). That martingale problem gives a Brownian motion and the equation,
+for any fractional kernel of order between `1/2` and `1`
+(`Volterra.IsSquareRootLaw.exists_isVolterraSolution`).
+
+Not proved: uniqueness in law or pathwise, a log-price driven with the variance, the characteristic
+function, any price, and general completely monotone kernels or several dimensions. These keep
+`thm:stochastic-volterra-existence` and `thm:rough-heston-cf` on the frontier.
+
+Worked example: [RoughHestonLimit](../MathFinLibExamples/Applications/RoughHestonLimit.lean). The fair
+strike of a one-year variance swap depends on `κ`, `θ`, `v₀` and `H`, and not on the volatility of
+variance.
+
 ### Superhedging over many dates without a dominating law (2027-01-01)
 
 Two `full` entries, on the nodes `thm:nondominated-finite-horizon-duality` and

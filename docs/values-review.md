@@ -139,6 +139,36 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1727, modules 2155 — the rough Heston variance exists
+
+Three independent readers read the change with the lenses split among them: prose against statement and
+first principles; coherence and architecture; proofs, idiom and the application.
+
+- **Prose against statement.** The theorem is about the variance alone, on a fixed horizon, and the
+  solution is weak. The module, the entry and the node say so, and none calls it existence of the
+  rough Heston model. Two lemmas on the cutoff solutions now name the moment bound they ask for.
+- **Coherence.** The path space, its filtration and the stopped paths moved out of the Wasserstein
+  module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. The martingale
+  problem of the square-root equation is stochastic calculus, for a fractional kernel of any order
+  between `1/2` and `1`. It sits beside the square-root diffusion, in
+  `Probability/Brownian/SDE/SquareRootVolterraLaw.lean`, and the rough variance is its case
+  `α = H + 1/2`. The chain-reach count found it filed under the Heston model, where no statement tied
+  it to a price. Continuity of translation in `Lᵖ` and the elementary moment bounds are general
+  lemmas now.
+- **First principles.** One identity for square-root noise (`integral_eq_volterra_of_sqrt_noise`) gives
+  the mean equation of a full rough Heston state and of the variance alone.
+- **Economy.** Two recovery lemmas at a fixed time that nothing used any more are gone.
+- **Use.** Exemplar: `variance_swap_strike_of_solution`, the strike for every solution with bounded
+  fourth moments. Existence makes it a statement about something.
+
+### Ranked backlog
+
+1. Uniqueness in law, through the Riccati–Volterra equation, and then the characteristic function.
+   [#1124]
+2. Existence for a completely monotone kernel and coefficients of linear growth. [#1124]
+3. Shorter proofs of the cutoff error and of nonnegativity after deconvolution, each split at its
+   middle step. [#1580]
+
 ## 2027-01-01 — corpus 1726, modules 2144 — American exercise without a dominating law
 
 Three independent readers read the change with the lenses split among them: prose against statement and
@@ -5960,6 +5990,22 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   not a moment of the path maximum. It does not give a time-increment bound or nonnegative paths.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
+
+## 2026-12-31 — corpus 1691, modules 2098 — fixed-time recovery of cutoff noise
+
+- **First principles and coherence.** Use normalized fractional weights and their first-kind
+  resolvent on the actual predictable \(L^2\) integrand. Each resolvent column integrates the
+  signed loading to itself, while the absolute column gives its absolute value.
+- **Economy and idiom.** One backward-kernel increment estimate controls both rough increments
+  and the continuity of the weighted integrands in \(L^2\). Use the existing Itô isometry,
+  zero extension of local integrands, and stochastic Fubini. No countable-generation assumption
+  is needed for the predictable sigma-algebra.
+- **Ingenuity and use.** The actual cutoff equation identifies its residual with the original
+  local Itô slices. Its state moment bound controls the loading's mean-square energy. The
+  first-anniversary desk example uses the same cutoff equation at `H = 1/4` and `δ = 1/16`.
+- **Architecture and clarity.** This recovers the unweighted stochastic integral at a fixed
+  horizon. It does not give a process identity on a single null set, a boundary argument,
+  weak limit identification, a transform, or a contract price.
 
 ## 2026-12-31 — corpus 1691, modules 2096 — cutoff path control and deterministic rough deconvolution
 

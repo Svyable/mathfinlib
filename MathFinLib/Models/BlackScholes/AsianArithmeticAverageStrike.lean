@@ -9,7 +9,9 @@ public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Models.BlackScholes.ForwardStart
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
+public import MathFinLib.Probability.Dependence.LognormalCorrelation
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Gaussian.StandardNormal
@@ -75,10 +77,8 @@ derived here. Rogers and Shi's paper itself was not read.
   conditional variance of the basket is almost surely `condVarExpSum … (Z ω)`.
 * `integral_sq_residual_eq_condVarExpSum`: hence `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the
   `E[Var(X | Z)]` of the gap bound.
-* `memLp_residual_of_preBrownian`: the residual `X − g(Z)` composed with `Z` is
-  square-integrable, the Cauchy-Schwarz input the market bound consumes.
-* `integrable_exp_add_smul_of_gaussianLaw`: an affine exponential of a Gaussian variable is
-  integrable.
+* `memLp_residual_of_preBrownian`: the residual `X − g(Z)` is square-integrable, the
+  Cauchy-Schwarz input the market bound consumes.
 * `avgStrike_var_pos`, `avgStrike_rate_lt`, `avgStrike_rate_le`, `exists_root_avgStrike`: for the
   weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
   are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
@@ -772,13 +772,10 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
       - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)]
   exact congrArg Real.exp (by ring)
 
-/-- Any affine exponential `exp(α + βX)` of a Gaussian variable `X` is integrable. -/
-lemma integrable_exp_add_smul_of_gaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P)
-    (α β : ℝ) : Integrable (fun ω ↦ Real.exp (α + β * X ω)) P := by
-  refine (integrable_exp_of_hasGaussianLaw (hX.fun_smul β)).const_mul (Real.exp α) |>.congr
-    (Filter.Eventually.of_forall fun ω ↦ by
-      beta_reduce
-      rw [smul_eq_mul, ← Real.exp_add])
+/-- `exp(cZ)` is square-integrable for a standard normal `Z`. -/
+private lemma memLp_exp_comp_stdNormal {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (c : ℝ) :
+    MemLp (fun ω ↦ Real.exp (c * Z ω)) 2 P :=
+  (hZ.map_eq ▸ memLp_exp_gaussianReal c).comp_of_map hZ.aemeasurable
 
 /-- Under the regression data of `brownian_regression`, each fixing and the conditional mean of
 the basket are square-integrable: both are built from affine exponentials of Gaussian variables. -/
@@ -793,62 +790,12 @@ private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
     (∀ k, MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P)
       ∧ MemLp G 2 P := by
   intro sd Z G
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
-  have hmeasS : ∀ k : Fin m, Measurable fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-      + σ * W (ts k) ω) := fun k ↦
-    (Real.measurable_exp.comp
-      (measurable_const.add ((hWmeas (ts k)).const_mul σ))).const_mul S
-  have hS2int : ∀ k : Fin m, Integrable (fun ω ↦
-      (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) ^ 2) P := fun k ↦
-    (integrable_exp_add_smul_of_gaussianLaw (hk k).1.fst
-        (2 * (Real.log S + (r - σ ^ 2 / 2) * (ts k : ℝ))) 2).congr
-      (Filter.Eventually.of_forall fun ω ↦ by
-        beta_reduce
-        rw [pow_two (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)),
-          mul_mul_mul_comm,
-          show (S : ℝ) * S = Real.exp (2 * Real.log S) from by
-            rw [show (2 : ℝ) * Real.log S = Real.log S + Real.log S from by ring,
-              Real.exp_add, Real.exp_log hS], ← Real.exp_add, ← Real.exp_add]
-        exact congrArg Real.exp (by ring))
-  have hM2S : ∀ k : Fin m, MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-      + σ * W (ts k) ω)) 2 P := fun k ↦
-    (memLp_two_iff_integrable_sq (hmeasS k).aestronglyMeasurable).2 (hS2int k)
-  refine ⟨hM2S, ?_⟩
-  have hGsum : G = fun ω ↦ ∑ k, u k * Real.exp (condShift (fun l ↦
-      S * Real.exp (r * (ts l : ℝ))) (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-      + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω) := by
-    simp only [G, expSum]
-  rw [hGsum]
-  have hterm : ∀ k : Fin m, MemLp (fun ω ↦ Real.exp (condShift (fun l ↦
-      S * Real.exp (r * (ts l : ℝ))) (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-      + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω)) 2 P := by
-    intro k
-    have hmeasExp : Measurable fun ω ↦ Real.exp (condShift (fun l ↦
-        S * Real.exp (r * (ts l : ℝ))) (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-        + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω) :=
-      Real.measurable_exp.comp (measurable_const.add (measurable_const.mul hZm))
-    exact (memLp_two_iff_integrable_sq hmeasExp.aestronglyMeasurable).2
-      ((integrable_exp_add_smul_of_gaussianLaw hlaw.hasGaussianLaw
-        (2 * (condShift (fun l ↦ S * Real.exp (r * (ts l : ℝ)))
-          (condRate σ (fun j ↦ (ts j : ℝ)) u) k))
-        (2 * (condRate σ (fun j ↦ (ts j : ℝ)) u k))).congr
-        (Filter.Eventually.of_forall fun ω ↦ by
-          beta_reduce
-          rw [show Real.exp (condShift (fun l ↦ S * Real.exp (r * (ts l : ℝ)))
-                (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-                + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω) ^ 2
-              = Real.exp (condShift (fun l ↦ S * Real.exp (r * (ts l : ℝ)))
-                  (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-                + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω)
-              * Real.exp (condShift (fun l ↦ S * Real.exp (r * (ts l : ℝ)))
-                  (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-                + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω) from by
-            rw [sq (Real.exp (condShift (fun l ↦
-                S * Real.exp (r * (ts l : ℝ))) (condRate σ (fun j ↦ (ts j : ℝ)) u) k
-              + condRate σ (fun j ↦ (ts j : ℝ)) u k * Z ω))],
-            ← Real.exp_add]
-          exact congrArg Real.exp (by ring)))
-  exact memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hterm k).const_mul (u k)
+  obtain ⟨hlaw, -, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  refine ⟨fun k ↦ ((memLp_exp_mul_eval hW (ts k) σ).const_mul
+    (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
+      simp only [Real.exp_add]; ring), ?_⟩
+  simp only [G, expSum, Real.exp_add]
+  exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_comp_stdNormal hlaw _).const_mul _).const_mul _
 
 /-- The exponential sum at the contrast is the conditional mean of the basket given `σ(Z)`. -/
 private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
@@ -904,13 +851,14 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
   have hEi : ∀ i j, Integrable (E i j) P := fun i j ↦
     ((hM2S i).integrable_mul (hM2S j)).congr (.of_forall fun ω ↦ (hE i j ω).symm)
   have hMi : ∀ i j, Integrable (M i j) P := fun i j ↦
-    ((integrable_exp_add_smul_of_gaussianLaw hlaw.hasGaussianLaw
-      (r * ((ts i : ℝ) + ts j) + σ ^ 2 * min (ts i : ℝ) (ts j)
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)
-      (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j)).const_mul
-        (S ^ 2)).congr (.of_forall fun ω ↦ by
-          simp only [M, condSecondMoment]
-          exact congrArg (S ^ 2 * Real.exp ·) (by ring))
+    (((memLp_exp_comp_stdNormal hlaw (condRate σ (fun k ↦ (ts k : ℝ)) u i
+      + condRate σ (fun k ↦ (ts k : ℝ)) u j)).integrable one_le_two).const_mul
+      (S ^ 2 * Real.exp (r * ((ts i : ℝ) + ts j) + σ ^ 2 * min (ts i : ℝ) (ts j)
+        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2
+          / 2))).congr (.of_forall fun ω ↦ by
+        simp only [M, condSecondMoment]
+        rw [mul_assoc, ← Real.exp_add]
+        exact congrArg (S ^ 2 * Real.exp ·) (by ring))
   have hXsq : ∀ ω, (X ^ 2) ω = ∑ i, ∑ j, u i * u j * E i j ω := fun ω ↦ by
     simp only [Pi.pow_apply, X, sq, Finset.sum_mul_sum, hE]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring

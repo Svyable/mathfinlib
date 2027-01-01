@@ -3551,8 +3551,9 @@ attribute [blueprint "thm:asian-one-fixing"
 attribute [blueprint "thm:asian-conditioning-bound"
   (title := "Conditional variance of the average-strike payoff difference")
   (uses := ["thm:asian-price-bounds"])
-  (statement := /-- For the Black–Scholes discrete average-strike call write $X = S_T - A$
-  and condition on the standardized Brownian contrast $Z$. Twice the gap between the price
+  (statement := /-- For the Black–Scholes discrete average-strike call with positive spot
+  and volatility, fixings up to $T$ and at least one before $T$, write $X = S_T - A$ and
+  condition on the standardized Brownian contrast $Z$. Twice the gap between the price
   and the Gaussian conditioning lower bound is at most the discounted square root of
   $E[\mathrm{Var}(X \mid Z)]$, and that conditional variance is the finite double sum of
   conditional lognormal second moments at the fixing dates minus the squared conditional

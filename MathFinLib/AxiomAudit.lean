@@ -7430,6 +7430,21 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds
 
+/-- info: 'MathFinLib.Propagator.oscillatingKernel_critical_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.oscillatingKernel_critical_iff
+
+/-- info: 'MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg
+
+/-- info: 'MathFinLib.Propagator.isNashEquilibrium_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.isNashEquilibrium_iff
+
 /-- info: 'MathFinLib.lagrangian_FOC_of_variance_isMin' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

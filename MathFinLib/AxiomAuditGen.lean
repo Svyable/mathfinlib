@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3076 MathFinLib constants, 30 upstream). Citations
+corpus (3082 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5049,6 +5049,18 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MonteCarlo.sampleMean_tendsto_ae
 
+/-- info: 'MathFinLib.NearExponential.not_convexOn_oscillatingKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.NearExponential.not_convexOn_oscillatingKernel
+
+/-- info: 'MathFinLib.NearExponential.oscillatingKernel_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.NearExponential.oscillatingKernel_zero
+
+/-- info: 'MathFinLib.NearExponential.strictAntiOn_oscillatingKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.NearExponential.strictAntiOn_oscillatingKernel
+
 /-- info: 'MathFinLib.NoFreeLunchWithQuotes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.NoFreeLunchWithQuotes
@@ -5265,6 +5277,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.exists_equilibriumFractions_neg
 
+/-- info: 'MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg
+
 /-- info: 'MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff
@@ -5277,6 +5293,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.impactCost_indicator_roundTrip
 
+/-- info: 'MathFinLib.Propagator.isNashEquilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.isNashEquilibrium_iff
+
 /-- info: 'MathFinLib.Propagator.noPriceManipulation_iff_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
@@ -5284,6 +5304,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Propagator.noPriceManipulation_of_convexOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.noPriceManipulation_of_convexOn
+
+/-- info: 'MathFinLib.Propagator.oscillatingKernel_critical_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.oscillatingKernel_critical_iff
 
 /-- info: 'MathFinLib.Propagator.owSchedule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

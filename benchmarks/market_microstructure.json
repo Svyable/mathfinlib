@@ -212,7 +212,7 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The dates depend on θ and lie close together; for equidistant dates see mf-flat-decay-fine-grids.",
+        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; for c = 1 they are the cheapest schedule of one trader, and that they are the orders in the Nash equilibrium is mf-market-impact-nash-equilibrium. The dates depend on θ and lie close together; for equidistant dates see mf-flat-decay-fine-grids.",
         "provenance": {
           "source": "mathfinlib",
           "model": "Claude",
@@ -243,7 +243,92 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The best constants κ and K are not computed. Kernels whose slope vanishes again after 0 are not treated.",
+        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; for c = 1 they are the cheapest schedule of one trader, and that they are the orders in the Nash equilibrium is mf-market-impact-nash-equilibrium. The best constants κ and K are not computed. Kernels whose slope vanishes again after 0 are not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-critical-cost-not-convex",
+      "name": "A critical transaction cost does not need a convex decay kernel",
+      "description": "The kernel G(s) = e^(-s) (1 + cos(100 s)/2000) is positive definite and strictly decreasing but not convex on [0, ∞). For every weight c ≥ 2 of the earlier orders and every quadratic transaction cost θ ≥ 0, the equilibrium fractions of the market impact game without risk aversion are nonnegative at all trading dates if and only if θ ≥ (c - 1)/4 · G(0).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex\n\nopen Set MathFinLib.Propagator MathFinLib.NearExponential\n\ntheorem critical_cost_not_convex :\n    StrictAntiOn (fun s ↦ Real.exp (-s) * (1 + 1 / 2000 * Real.cos (100 * s))) (Ici 0) ∧\n    ¬ ConvexOn ℝ (Ici 0) (fun s ↦ Real.exp (-s) * (1 + 1 / 2000 * Real.cos (100 * s))) ∧\n    ∀ c θ : ℝ, 2 ≤ c → 0 ≤ θ →\n      ((∀ (n : ℕ) (t : Fin n → ℝ), StrictMono t → (∀ i, 0 ≤ t i) → ∀ i, 0 ≤ equilibriumFractions\n        (fun s ↦ Real.exp (-s) * (1 + 1 / 2000 * Real.cos (100 * s))) θ c t i) ↔\n        (c - 1) / 4 * (1 + 1 / 2000) ≤ θ) := by\n  refine ⟨strictAntiOn_oscillatingKernel (by norm_num) (by norm_num) (by norm_num),\n    not_convexOn_oscillatingKernel (by norm_num) (by norm_num) (by norm_num), fun c θ hc hθ ↦ ?_⟩\n  have h := MathFinLib.Propagator.oscillatingKernel_critical_iff hc hθ\n  rw [oscillatingKernel_zero] at h\n  exact h\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Theorem 2.1 (convex kernels) and Question 4.4. A. Schied and T. Zhang, A market impact game under transient price impact (2013).",
+        "citations": [
+          {
+            "key": "DeepRachev2026",
+            "locator": "Theorem 2.1, Question 4.4"
+          },
+          {
+            "key": "SchiedZhang2013",
+            "locator": "Theorem 2.5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "One kernel. The module also proves a sufficient condition for kernels near an exponential. Which kernels have a critical cost is not characterized, and weights 1 < c < 2 are not treated for this kernel.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-oscillating-kernel-no-critical-cost",
+      "name": "A positive definite kernel with a larger oscillation has no critical transaction cost",
+      "description": "For the decay kernel G(s) = e^(-s) (1 + 0.15 cos(10 s)), two traders with equal positions and every quadratic transaction cost θ ≥ 0, there are finitely many trading dates at which one of the equilibrium fractions of the market impact game without risk aversion is negative.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex\n\nopen MathFinLib.Propagator\n\ntheorem oscillating_kernel_no_critical_cost {θ : ℝ} (hθ : 0 ≤ θ) :\n    ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧\n      ∃ i, equilibriumFractions\n        (fun s ↦ Real.exp (-s) * (1 + 3 / 20 * Real.cos (10 * s))) θ 2 t i < 0 :=\n  MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg hθ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Question 4.4, where the kernel is tried on evenly spaced grids.",
+        "citations": [
+          {
+            "key": "DeepRachev2026",
+            "locator": "Question 4.4"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "One kernel and two traders. The dates are not evenly spaced and depend on θ; evenly spaced dates are not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-market-impact-nash-equilibrium",
+      "name": "The Nash equilibrium of the market impact game",
+      "description": "Let m traders with any positions send deterministic orders at the same n ≥ 1 dates under linear transient impact, where orders at the same date bear half of each other's impact, and a quadratic cost θ x² with θ ≥ 0. If the impact matrix is positive definite there is exactly one Nash equilibrium: each trader splits the mean position by the equilibrium fractions of weight m and the difference between the own and the mean position by the fractions of weight 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.MarketImpactGame\n\nopen MathFinLib.Propagator\n\ntheorem market_impact_nash_equilibrium {n m : ℕ} {G : ℝ → ℝ} {θ : ℝ} {t : Fin n → ℝ}\n    (ht : StrictMono t) (hn : 0 < n) (hΓ : (propagatorMatrix G t).PosDef) (hθ : 0 ≤ θ)\n    {X : Fin m → ℝ} {x : Fin m → Fin n → ℝ} :\n    IsNashEquilibrium G θ t X x ↔ ∀ k, x k =\n      ((∑ l, X l) / m) • equilibriumFractions G θ m t +\n        (X k - (∑ l, X l) / m) • equilibriumFractions G θ 0 t :=\n  MathFinLib.Propagator.isNashEquilibrium_iff ht hn hΓ hθ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Schied and T. Zhang, A market impact game under transient price impact (2013), Theorem 2.5.",
+        "citations": [
+          {
+            "key": "SchiedZhang2013",
+            "locator": "Theorem 2.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Deterministic orders and no risk aversion. Strategies that react to the price are not treated.",
         "provenance": {
           "source": "mathfinlib",
           "model": "Claude",

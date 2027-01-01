@@ -205,6 +205,8 @@ import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.CriticalTransactionCost
 import MathFinLib.Markets.Execution.CriticalTransactionCostFineGrid
+import MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex
+import MathFinLib.Markets.Execution.MarketImpactGame
 import MathFinLib.Markets.Execution.ObizhaevaWang
 import MathFinLib.Markets.Execution.PropagatorConvexDecay
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
@@ -7792,9 +7794,9 @@ attribute [blueprint "thm:flat-decay-no-critical-cost"
   $c>0$ and $\theta\ge0$ let $A$ have the entries $c\,G(|t_i-t_j|)$ for $j<i$, $G(|t_i-t_j|)$ for
   $j>i$ and $\frac{c+1}2G(0)+2\theta$ for $j=i$. Then there are times $0\le t_1<\dots<t_n$ for
   which the solution of $Ax=\mathbf 1$, scaled to total one, has a negative entry. For $c=1$ the
-  solution is the only schedule of least cost of one trader (`isMinOn_impactCost_add_iff`). That
-  for two traders with equal positions ($c=2$) it gives the Nash equilibrium is a theorem of Schied
-  and Zhang, not proved here. -/)]
+  solution is the only schedule of least cost of one trader (`isMinOn_impactCost_add_iff`), and for
+  $c=m$ it gives the orders of $m$ traders with equal positions in the Nash equilibrium
+  (`isNashEquilibrium_const_iff`). -/)]
   MathFinLib.Propagator.exists_equilibriumFractions_neg
 
 attribute [blueprint "thm:flat-decay-fine-grids"
@@ -7809,6 +7811,38 @@ attribute [blueprint "thm:flat-decay-fine-grids"
   of $[0,T]$ that is fine enough (`exists_rate_forall_equilibriumFractions_neg`). The best constants
   are not stated. -/)]
   MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds
+
+attribute [blueprint "thm:critical-cost-not-convex"
+  (title := "A critical transaction cost does not need a convex kernel")
+  (uses := ["thm:flat-decay-no-critical-cost"])
+  (statement := /-- The kernel $G(s)=e^{-s}(1+\tfrac1{2000}\cos 100s)$ is strictly decreasing but not
+  convex on $[0,\infty)$. For every $c\ge2$ and $\theta\ge0$, the solution of $Ax=\mathbf 1$ for the
+  matrix $A$ of `thm:flat-decay-no-critical-cost` has no negative entry at any times
+  $0\le t_1<\dots<t_n$ if and only if $\theta\ge\frac{c-1}4G(0)$. The bound is the one that Deep and
+  Rachev proved for convex kernels. A sufficient condition on general kernels near an exponential is
+  `equilibriumFractions_pos_of_slow`; a characterization of these kernels is not known. -/)]
+  MathFinLib.Propagator.oscillatingKernel_critical_iff
+
+attribute [blueprint "thm:oscillating-kernel-no-critical-cost"
+  (title := "A positive definite kernel with a larger oscillation has no critical transaction cost")
+  (uses := ["thm:flat-decay-no-critical-cost"])
+  (statement := /-- For $G(s)=e^{-s}(1+0.15\cos 10s)$, $c=2$ and every $\theta\ge0$ there are times
+  $0\le t_1<\dots<t_n$ for which the solution of $Ax=\mathbf 1$ for the matrix $A$ of
+  `thm:flat-decay-no-critical-cost` has a negative entry. Deep and Rachev found none on evenly spaced
+  grids at $\theta=G(0)/4$ in floating-point arithmetic; the times here are not evenly spaced. -/)]
+  MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg
+
+attribute [blueprint "thm:market-impact-nash-equilibrium"
+  (title := "The Nash equilibrium of the market impact game")
+  (uses := ["def:propagator-impact-cost", "thm:flat-decay-no-critical-cost"])
+  (statement := /-- Let $m$ traders with the positions $X_1,\dots,X_m$ trade at the times
+  $t_1<\dots<t_n$ under the impact of all orders, with a kernel $G$ for which $(G(|t_i-t_j|))_{ij}$
+  is positive definite and a cost $\theta x^2$ of an order $x$, $\theta\ge0$; orders at the same time
+  bear half of each other's impact. Among deterministic orders there is exactly one Nash equilibrium.
+  Trader $k$ sends $\bar X v+(X_k-\bar X)w$, where $\bar X$ is the mean position and $v$, $w$ are the
+  solutions of $Ax=\mathbf 1$ for the matrix $A$ of `thm:flat-decay-no-critical-cost` with $c=m$ and
+  $c=0$, scaled to total one. This is a theorem of Schied and Zhang, here without risk aversion. -/)]
+  MathFinLib.Propagator.isNashEquilibrium_iff
 
 attribute [blueprint "thm:obizhaeva-wang-grid"
   (title := "Obizhaeva–Wang execution on an equally spaced grid")

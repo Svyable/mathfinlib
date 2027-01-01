@@ -11541,8 +11541,8 @@ to `|c - 1| / 4 · G 0`, for every strictly positive definite kernel and `c ≥ 
 The matrix statements are in `MathFinLib/Probability/Analysis/FlatDecayKernel.lean`, without finance,
 with the positive definiteness of the Gaussian kernel (`posDefKernel_gaussian`).
 
-Not proved: that the fractions are the Nash equilibrium of the game (Schied and Zhang), risk
-aversion, and which kernels have a critical cost.
+Not proved: risk aversion, and which kernels have a critical cost. That the fractions are the Nash
+equilibrium of the game is `mf-market-impact-nash-equilibrium`.
 
 Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean).
 
@@ -11566,3 +11566,41 @@ finance; they do not need the kernel to be positive definite.
 
 Not proved: the best constants `κ` and `K`, and kernels whose slope vanishes again after `0`. The
 other implications of MF-OP-085 are not treated.
+
+### The critical transaction cost without a convex kernel (2027-01-01)
+
+`mf-critical-cost-not-convex` (`MathFinLib.Propagator.oscillatingKernel_critical_iff`,
+`MathFinLib/Markets/Execution/CriticalTransactionCostNonconvex.lean`): the kernel
+`e^(-s) (1 + cos (100 s) / 2000)` is positive definite and strictly decreasing but not convex, and for
+every weight `c ≥ 2` the cost `(c - 1) / 4 · G 0` is critical: the equilibrium fractions are
+nonnegative on every grid exactly from there on. So convexity is not necessary in Theorem 2.1 of Deep
+and Rachev, who ask in Question 4.4 for which kernels it holds. The general sufficient condition is
+`equilibriumFractions_pos_of_slow`: the kernel is an exponential times a factor that varies slowly
+against the exponential. Blueprint: `thm:critical-cost-not-convex`.
+
+`mf-oscillating-kernel-no-critical-cost`
+(`MathFinLib.Propagator.exists_equilibriumFractions_oscillatingKernel_neg`): for
+`e^(-s) (1 + 0.15 cos (10 s))` and two traders no cost is enough. Deep and Rachev tried this kernel on
+evenly spaced grids in double precision and found no negative fraction at `θ = G 0 / 4`; seven dates
+with uneven gaps have one. Blueprint: `thm:oscillating-kernel-no-critical-cost`.
+
+The matrix statements are in `MathFinLib/Probability/Analysis/NearExponentialKernel.lean` and
+`MathFinLib/Probability/Analysis/OscillatingKernel.lean`, without finance.
+
+Not proved: a condition on the kernel that is both necessary and sufficient, and the weights
+`1 < c < 2` for the first kernel.
+
+### The Nash equilibrium of the market impact game (2027-01-01)
+
+`mf-market-impact-nash-equilibrium` (`MathFinLib.Propagator.isNashEquilibrium_iff`,
+`MathFinLib/Markets/Execution/MarketImpactGame.lean`): `m` traders with any positions trade at the
+same dates under transient impact and a quadratic cost. For a positive definite impact matrix there
+is exactly one Nash equilibrium of deterministic orders. Each trader splits the mean position by
+`equilibriumFractions G θ m t` and the difference to it by `equilibriumFractions G θ 0 t`. This is the
+theorem of Schied and Zhang without risk aversion. Equal positions and two opposite positions are
+`isNashEquilibrium_const_iff` and `isNashEquilibrium_opposite_iff`. Blueprint:
+`thm:market-impact-nash-equilibrium`.
+
+Not proved: risk aversion, and strategies that react to the price.
+
+Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean).

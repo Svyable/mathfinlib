@@ -307,6 +307,14 @@ with almost surely finite energy and Novikov’s condition at T. The result adva
 The [binary payoff example](../MathFinLibExamples/Applications/NovikovDigital.lean)
 uses the natural Brownian filtration to evaluate the same event at two density dates.
 
+For a driver with continuous paths,
+[`exists_continuous_novikovDensity`](../MathFinLib/Probability/Brownian/Girsanov/NovikovContinuousDensity.lean)
+gives a strictly positive continuous martingale on the filtration augmented by measurable
+null sets. It starts at one, stays constant after T and agrees with the explicit density
+almost surely at each fixed time up to T. The exceptional set may depend on the time.
+In the switched-drift example, `triggered_density_doubling` bounds the probability that
+this version reaches two by time 4 by one half under the original law.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can

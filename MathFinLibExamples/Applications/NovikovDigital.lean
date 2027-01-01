@@ -17,7 +17,8 @@ changes after s. In the worked example, a negative Brownian observation at time 
 unit drift after time 1. The event observed at time 2 is a negative Brownian observation, and
 the payoff is due at time 4. The density also satisfies the conditional identity from time 3
 to time 2, both strictly before maturity. The tilt defines an equivalent probability law;
-no traded asset or replication assumption is used.
+no traded asset or replication assumption is used. For a continuous driver, the chance
+under the original law that the continuous density reaches two by time 4 is at most one half.
 -/
 
 @[expose] public section
@@ -156,5 +157,33 @@ theorem triggered_digital (hB : IsPreBrownianReal B P) (hBm : ∀ t, Measurable 
         ((natFiltration hBm).le 2 A hA)
     _ = ∫ ω in A, Z 2 ω ∂P :=
       value_at_observation hB hBm (by norm_num) hA hθ hslice hNov
+
+/-- Under the original Brownian law the continuous likelihood ratio for the triggered
+drift reaches twice its initial value by time 4 with probability at most one half.
+The barrier is monitored over the whole interval, including between observation dates. -/
+theorem triggered_density_doubling (hB : IsPreBrownianReal B P) (hBm : ∀ t, Measurable (B t))
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) :
+    let θ := triggeredDrift B
+    let φ := (memLp_trim_of_novikov 4 (triggeredDrift_predictable hB hBm)
+      (ae_of_all P (triggeredDrift_integrable_sq hB hBm 4))
+      (triggeredDrift_novikov hB hBm 4)).toLp (Function.uncurry θ)
+    ∃ Z : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous (Z · ω)) ∧ (∀ ω, Z 0 ω = 1) ∧
+      (∀ t ≤ 4, Z t =ᵐ[P]
+        contDoleansExp (⇑(itoProcessCLM (hB.isFilteredPreBrownian hBm) 4 t φ)) θ t) ∧
+      P {ω | ∃ t ≤ 4, 2 ≤ Z t ω} ≤ ENNReal.ofReal (1 / 2) := by
+  obtain ⟨Z, hZ, hc, hp, h0, _, heq⟩ := exists_continuous_novikovDensity
+    (hB.isFilteredPreBrownian hBm) hBc 4 (triggeredDrift_predictable hB hBm)
+    (ae_of_all P (triggeredDrift_integrable_sq hB hBm 4)) (triggeredDrift_novikov hB hBm 4)
+  refine ⟨Z, hc, h0, heq, ?_⟩
+  have hmax := hZ.supermartingale.measure_exists_le_le
+    (fun t ↦ ae_of_all P fun ω ↦ (hp t ω).le)
+    (ae_of_all P fun ω ↦ (hc ω).isRightContinuous) (show (0 : ℝ) < 2 by norm_num)
+  have hi : (∫ ω, Z ⊥ ω ∂P) = 1 := by
+    change (∫ ω, Z 0 ω ∂P) = 1
+    simp [h0]
+  rw [hi] at hmax
+  refine (measure_mono ?_).trans hmax
+  rintro ω ⟨t, _, ht⟩
+  exact ⟨t, ht⟩
 
 end MathFinLib.Examples.NovikovDigital

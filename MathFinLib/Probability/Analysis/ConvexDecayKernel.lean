@@ -492,7 +492,8 @@ theorem exists_weights_potential_eq [Nonempty ι] (hG : ConvexOn ℝ (Set.Ici 0)
   have hle (f g : ι → ℝ) (h : ∀ j, 0 < y j → f j ≤ g j) : ∑ j, f j * y j ≤ ∑ j, g j * y j :=
     sum_le_sum fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
       fun hj ↦ mul_le_mul_of_nonneg_right (h j hj) hj.le
-  rcases exists_abs_sub_eq_combination_or_lt hex (fun j hj h ↦ hk (ht h ▸ hj)) with
+  rcases exists_abs_sub_eq_combination_or_lt (t := t) hex (k := k)
+      (fun j hj h ↦ hk (ht h ▸ hj)) with
     ⟨a, b, ha, hb, θ, η, hθ, hη, hsum, hcomb⟩ | ⟨r, hr, hfar⟩
   · calc ∑ j, G |t k - t j| * y j
         ≤ ∑ j, (θ * G |t a - t j| + η * G |t b - t j|) * y j :=
@@ -535,7 +536,8 @@ theorem exists_pos_weights_potential_eq [Nonempty ι] (hG : StrictConvexOn ℝ (
       (fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
         fun hj ↦ mul_le_mul_of_nonneg_right (h j hj).le hj.le)
       ⟨j, mem_univ j, mul_lt_mul_of_pos_right (h j hj) hj⟩
-  rcases exists_abs_sub_eq_combination_or_lt hex (fun j hj h ↦ hk (ht h ▸ hj)) with
+  rcases exists_abs_sub_eq_combination_or_lt (t := t) hex (k := k)
+      (fun j hj h ↦ hk (ht h ▸ hj)) with
     ⟨a, b, ha, hb, θ, η, hθ, hη, hsum, hcomb⟩ | ⟨r, hr, hfar⟩
   · calc ∑ j, G |t k - t j| * y j
         < ∑ j, (θ * G |t a - t j| + η * G |t b - t j|) * y j :=

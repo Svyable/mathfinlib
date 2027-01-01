@@ -167,7 +167,7 @@ once for any continuous linear map, and each integral is an instance.
 | [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | Musiela parametrization |
 
 The Itô-jump consumer of the Lévy instance is
-[#133](https://github.com/formal-applied-math/mathfinlib/issues/133) (the Merton PIDE). The Itô–Lévy
+[#1582](https://github.com/formal-applied-math/mathfinlib/issues/1582) (the Merton equation from the martingale property). The Itô–Lévy
 formula for jumps of finite variation is proved without it (`IsItoLevyProcess.ito_levy_formula`).
 The model bundle (#139) and the tower-agnostic primitive (#141) are closed.
 

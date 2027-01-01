@@ -72,7 +72,7 @@ The next rungs, each carried by an open issue; the blueprint's
   general form covers infinitely many jumps of finite variation (`IsItoLevyProcess.ito_levy_formula`). The
   Merton call price solves the pricing PIDE, by differentiation of its Poisson series
   (`mertonCallPrice_satisfies_pide`). Next is the PIDE from the martingale property of the discounted price
-  ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)). The formula
+  ([#1582](https://github.com/formal-applied-math/mathfinlib/issues/1582)). The formula
   with compensated small jumps is open.
 * **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
   price in the audited inventory to the shared pricing functional. Connect corpus results to

@@ -226,7 +226,8 @@ clients across the library using `import MathFinLib`.
 
 For an intentional compatibility change, record the exact transition shown by CI and its reason
 in [`docs/api-changes.toml`](docs/api-changes.toml). Describe the change and how callers migrate in
-the pull request. If the exact base has no retained artifact, run the `build` workflow for that
+the pull request. A pull request opened while `main` is still building waits for that build, up to
+two hours. If the exact base has no retained artifact, run the `build` workflow for that
 revision to regenerate it. Generate an inventory with
 `MATHFINLIB_INDEX_REVISION=$(git rev-parse HEAD) lake exe mathfinlib_index --public-api api-index.json`.
 Compare two inventories with `python3 -m tools.verify.public_api base/api-index.json api-index.json`

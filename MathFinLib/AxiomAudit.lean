@@ -5964,9 +5964,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_sq_condExp_nextClaim_sub_affine
 
-/-- info: 'MathFinLib.buhlmann_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.condExp_eq_of_normal_equations' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.buhlmann_mse_le
+#print axioms MathFinLib.condExp_eq_of_normal_equations
 
 /-- info: 'MathFinLib.IsMackRow.isEMM_chainPrediction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

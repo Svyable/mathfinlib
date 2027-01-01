@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3148 MathFinLib constants, 30 upstream). Citations
+corpus (3152 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -4713,10 +4713,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_integralGains
 
-/-- info: 'MathFinLib.Market.exists_isFractionalBrownianMotion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Market.exists_isFractionalBrownianMotion
-
 /-- info: 'MathFinLib.Market.exists_isLeast_isGreatest_exponentialHedge_of_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_isLeast_isGreatest_exponentialHedge_of_continuousOn
@@ -4736,6 +4732,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.exists_isStockPriceModel_map_asset_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_isStockPriceModel_map_asset_eq
+
+/-- info: 'MathFinLib.Market.exists_market_isFractionalBrownianMotion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_market_isFractionalBrownianMotion
 
 /-- info: 'MathFinLib.Market.exists_priceAt_of_boundedReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6481,6 +6481,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.betSize_sqrt_mul_zScore
 
+/-- info: 'MathFinLib.beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.beta
+
 /-- info: 'MathFinLib.beta_cash_mix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.beta_cash_mix
@@ -6493,9 +6497,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.beta_covariance_two
 
-/-- info: 'MathFinLib.beta_latentMean_sampleMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.beta_hypotheticalMean_sampleMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.beta_latentMean_sampleMean
+#print axioms MathFinLib.beta_hypotheticalMean_sampleMean
 
 /-- info: 'MathFinLib.beta_singleIndex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6784,10 +6788,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.bsd2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bsd2
-
-/-- info: 'MathFinLib.buhlmann_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.buhlmann_mse_le
 
 /-- info: 'MathFinLib.cagr_eq_log_form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7193,6 +7193,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covTwo_mulVec_minVarWeightTwo
 
+/-- info: 'MathFinLib.covariance_claim_shock_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.covariance_claim_shock_shock
+
 /-- info: 'MathFinLib.covariance_eq_integral_cdf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covariance_eq_integral_cdf
@@ -7200,6 +7204,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.covariance_gaussianPair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covariance_gaussianPair
+
+/-- info: 'MathFinLib.covariance_hypotheticalMean_sampleMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.covariance_hypotheticalMean_sampleMean
+
+/-- info: 'MathFinLib.covariance_hypotheticalMean_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.covariance_hypotheticalMean_shock
 
 /-- info: 'MathFinLib.covariance_indicator_default_gaussianThresholds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7212,14 +7224,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.covariance_indicator_one_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covariance_indicator_one_le
-
-/-- info: 'MathFinLib.covariance_latentMean_sampleMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.covariance_latentMean_sampleMean
-
-/-- info: 'MathFinLib.covariance_latentMean_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.covariance_latentMean_shock
 
 /-- info: 'MathFinLib.covariance_le_covariance_of_cdf_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7241,10 +7245,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covariance_rollPriceChange
 
-/-- info: 'MathFinLib.covariance_shock_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.covariance_shock_shock
-
 /-- info: 'MathFinLib.covered_eq_uncovered_interest_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covered_eq_uncovered_interest_parity
@@ -7260,6 +7260,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.credibilityPremium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.credibilityPremium
+
+/-- info: 'MathFinLib.credibilityPremium_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.credibilityPremium_mse_le
+
+/-- info: 'MathFinLib.credibilityWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.credibilityWeight
+
+/-- info: 'MathFinLib.credibilityWeight_eq_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.credibilityWeight_eq_div
 
 /-- info: 'MathFinLib.creditOnePeriodPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9392,6 +9404,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_sq_jumpDiffusionIncrementLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_sq_jumpDiffusionIncrementLaw
+
+/-- info: 'MathFinLib.integral_sq_nextClaim_sub_credibilityPremium_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sq_nextClaim_sub_credibilityPremium_le
 
 /-- info: 'MathFinLib.integral_sqrt_lognormalVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -12237,6 +12253,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.varianceSwap_log_eq_QV_limit_value
 
+/-- info: 'MathFinLib.variance_claim_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.variance_claim_shock
+
 /-- info: 'MathFinLib.variance_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.variance_compoundSum_of_poissonCount
@@ -12261,13 +12281,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.variance_le_of_lagrangian_FOC
 
-/-- info: 'MathFinLib.variance_sampleMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.variance_sampleMean_claimsLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.variance_sampleMean
-
-/-- info: 'MathFinLib.variance_shock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.variance_shock
+#print axioms MathFinLib.variance_sampleMean_claimsLaw
 
 /-- info: 'MathFinLib.variance_singleIndex_portfolio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -161,7 +161,6 @@ import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 import MathFinLib.Risk.ThinRiskSharing
 import MathFinLib.Choice.Portfolio.CAPM
 import MathFinLib.Insurance.CredibilityModel
-import MathFinLib.Insurance.BuhlmannCredibility
 import MathFinLib.Insurance.SplitCredibility
 import MathFinLib.Insurance.ChainLadder
 import MathFinLib.Choice.Utility.StatePriceDensity
@@ -306,6 +305,7 @@ import MathFinLib.Probability.Filtering.KalmanFilter
 import MathFinLib.Pricing.FTAP.Continuous.FractionalPrice
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine
 import MathFinLib.Probability.Gaussian.FractionalBrownianMotion
+import MathFinLib.Probability.Gaussian.GaussianRegression
 import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
@@ -4104,13 +4104,12 @@ attribute [blueprint "thm:quanto-call"
   (title := "The quanto call is Black on the quanto forward")
   (statement := /-- Two independent Brownian motions drive a foreign stock $S$, with spot
   $S_0 > 0$ and volatility $\sigma_S > 0$, and an exchange rate with nonzero spot, volatility
-  $\sigma_X$ and correlation $\rho$ with the stock. The domestic rate is $r_d$, the foreign rate
-  $r_f$. Under the Girsanov measure of the market price of risk with horizon $H$, the claim
-  paying $(S_T - K)^+$ in domestic currency at $0 < T \le H$, with $K > 0$, is worth
+  $\sigma_X \ne 0$ and correlation $\rho$ with the stock, $\rho^2 < 1$. The domestic rate is $r_d$,
+  the foreign rate $r_f$. The Girsanov measure of the market price of risk with horizon $H$ prices
+  this market (`isPricingMeasure_pricingMeasure`). Under it the claim paying $(S_T - K)^+$ in
+  domestic currency at $0 < T \le H$, with $K > 0$, is worth
   $e^{-r_d T}(F\,\Phi(d_1) - K\,\Phi(d_2))$, where $F = S_0 e^{(r_f - \rho\sigma_S\sigma_X)T}$,
-  $d_1 = (\log(F/K) + \sigma_S^2 T/2)/(\sigma_S\sqrt T)$ and $d_2 = d_1 - \sigma_S\sqrt T$.
-  For $\sigma_X \ne 0$ and $\rho^2 < 1$ that measure prices the market
-  (`isPricingMeasure_pricingMeasure`). -/)]
+  $d_1 = (\log(F/K) + \sigma_S^2 T/2)/(\sigma_S\sqrt T)$ and $d_2 = d_1 - \sigma_S\sqrt T$. -/)]
   MathFinLib.QuantoParameters.price_quantoCall
 
 -- ===== valuation/volatility: Volatility =====
@@ -5610,6 +5609,15 @@ attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   $\alpha\in(0,1)$. -/)]
   MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
 
+attribute [blueprint "thm:gaussian-regression"
+  (title := "The normal equations give the Gaussian conditional expectation")
+  (statement := /-- Let $X,Y_1,\dots,Y_n$ be jointly Gaussian and let $b$ solve the normal equations
+  $\mathrm{Cov}(X,Y_i)=\sum_j b_j\,\mathrm{Cov}(Y_j,Y_i)$. Then
+  $\mathbb E[X\mid Y_1,\dots,Y_n]=\mathbb E X+\sum_j b_j(Y_j-\mathbb E Y_j)$ almost surely: the best
+  affine predictor is the best predictor. The covariance matrix of the $Y_i$ may be singular. For one
+  $Y$ the coefficient is $\mathrm{Cov}(X,Y)/\mathrm{Var}\,Y$. -/)]
+  MathFinLib.condExp_eq_of_normal_equations
+
 attribute [blueprint "def:latent-mixture"
   (title := "Claims that are independent given a risk parameter")
   (statement := /-- The law $\pi(d\theta)\prod_i\kappa_\theta(dx_i)$ on $\Theta \times \Xi^n$, for a
@@ -5933,17 +5941,25 @@ attribute [blueprint "thm:finite-dynamic-log-numeraire"
 
 attribute [blueprint "thm:log-optimal-numeraire"
   (title := "Log-optimal portfolio is the numéraire in continuous time")
-  (statement := /-- In an Itô market let $\theta$ be a market price of risk and let $N>0$ solve
-  $dN=N((\rho+|\theta|^2)\,dt+\theta\cdot dB)$, with $\rho$ the interest rate. A nonnegative
-  self-financing wealth divided by $N$ is a local martingale and, if integrable at time zero, a
-  supermartingale (`ContinuousMarket.exists_supermartingale_wealth_div`). If $\theta$ and the
-  volatilities are predictable and bounded, the prices divided by $N$ are martingales when
-  integrable at time zero, and the measure with density $(\beta_T/N_T)/(\beta_0/N_0)$, $\beta$ the
-  bank account, is an equivalent martingale measure on $[0,T]$. When $\theta$ is a combination of the
-  volatilities, $N$ is the wealth of a portfolio and has the greatest expected logarithm
-  (`LogOptimalNumeraire.isSelfFinancingPortfolio_numeraire`,
-  `LogOptimalNumeraire.integral_log_wealth_le`, which ask in addition for nonzero prices,
-  predictable data and integrable logarithms). The case of finitely many dates and states is
+  (statement := /-- Let finitely many Brownian motions have continuous paths and let the filtration
+  contain the null sets at time zero. In an Itô market with interest rate $\rho$ let $\theta$ be a
+  market price of risk, and let $N>0$ solve $dN=N((\rho+|\theta|^2)\,dt+\theta\cdot dB)$ on $[0,T]$.
+  A nonnegative self-financing wealth divided by $N$ is a local martingale and, if its initial value
+  is integrable, a supermartingale (`ContinuousMarket.exists_supermartingale_wealth_div`). Let
+  $\theta$ and the volatilities be predictable and bounded. Then a price $S$ divided by $N$ is a
+  martingale when $S_0/N_0$ is integrable (`ContinuousMarket.exists_martingale_asset_div`). Let
+  moreover $\beta$ be the bank account, $\beta_0\ne0$, $\beta$ and the prices adapted, and $S_0/\beta_0$
+  integrable for every price. Then the measure with density $(\beta_T/N_T)/(\beta_0/N_0)$ is an
+  equivalent martingale measure: every $S/\beta$ is a martingale on $[0,T]$ under it. When $\theta$
+  is a predictable combination of the volatilities, and the account and the prices are predictable
+  without zeros, $N$ is the wealth of a self-financing portfolio
+  (`LogOptimalNumeraire.isSelfFinancingPortfolio_numeraire`). Its expected logarithm at $T$ is the
+  greatest among the nonnegative self-financing wealths that start from $N_0$, are positive at $T$
+  and have an integrable logarithm there, if its own logarithm is integrable
+  (`LogOptimalNumeraire.integral_log_wealth_le`). In the Black–Scholes market $N$ is the wealth of
+  the constant fraction $(m-r)/\sigma^2$, and the account and the stock divided by it are martingales
+  (`LogOptimalNumeraire.martingale_bank_div_fractionWealth`,
+  `LogOptimalNumeraire.martingale_stock_div_fractionWealth`). Finitely many dates and states are
   \ref{thm:finite-dynamic-log-numeraire}. -/)]
   MathFinLib.ContinuousMarket.isEMM_asset_div_bank
 
@@ -8864,7 +8880,7 @@ attribute [blueprint "def:fractional-brownian-motion"
   MathFinLib.IsFractionalBrownianMotion
 
 attribute [blueprint "thm:fbm-not-semimartingale"
-  (title := "Fractional Brownian motion as a price gives a free lunch")
+  (title := "Fractional Brownian motion with H ≠ 1/2 as a price gives a free lunch")
   (uses := ["def:fractional-brownian-motion", "def:nflvr", "thm:bichteler-dellacherie"])
   (statement := /-- Let $0<H<1$, $H\ne1/2$. A fractional Brownian motion is a semimartingale for no
   filtration (`IsFractionalBrownianMotion.not_isSemimartingale`). A market whose prices in units of

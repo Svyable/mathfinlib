@@ -51,11 +51,12 @@ The two statements on the Itô market that give an equivalent martingale measure
 price divided by `N` is a martingale under a bounded mean oscillation condition
 (`ContinuousMarket.exists_martingale_asset_div`), and for predictable bounded volatilities and market
 price of risk the measure with density `(β_T/N_T)/(β_0/N_0)`, `β` the bank account, is an equivalent
-martingale measure (`ContinuousMarket.isEMM_asset_div_bank`, tagged `thm:log-optimal-numeraire`). No
-entry states these two.
+martingale measure (`ContinuousMarket.isEMM_asset_div_bank`, tagged `thm:log-optimal-numeraire`). The
+entry `mf-ito-market-log-optimal-numeraire` states both.
 
-Not proved: that a bounded market price of risk in the span of the volatilities exists and is
-predictable. It is a hypothesis of the log-optimality.
+Not proved: that a market price of risk with these properties exists. The equivalent martingale
+measure assumes a bounded predictable one, and the portfolio with wealth `N` assumes that it is a
+predictable combination of the volatilities.
 
 ## The quanto call in a two-currency market (2027-01-01)
 
@@ -114,11 +115,17 @@ One `full` entry, `mf-normal-normal-credibility` (`benchmarks/actuarial.json`), 
 The claims are `Xᵢ = Θ + εᵢ` with `Θ ~ N(m, a)`, `εᵢ ~ N(0, s)`, all independent.
 `condExp_latent_gaussian`: `E[Θ | X₁, …, Xₙ] = m + Z (X̄ − m)` with `Z = n a / (n a + s)`.
 `condExp_nextClaim_gaussian`: the next claim `Θ + ε'`, for a noise `ε' ~ N(0, s)` independent of the
-claims, has the same conditional expectation. The covariances of the claims come from
-`covariance_singleIndex`, with `Θ` as the factor and unit loadings. In the general model `claimsLaw` with
+claims, has the same conditional expectation. The proof is Gaussian regression
+(`condExp_eq_of_normal_equations`, `Probability/Gaussian/GaussianRegression.lean`): coefficients that
+solve the normal equations give the conditional expectation of one of finitely many jointly Gaussian
+variables given the others. The bivariate formula (`dist-thm-B.1.3-conditional`) and the posterior mean of
+Black and Litterman (`condExp_eq_posteriorMean1d`) are cases of it too, and the premium is that posterior
+mean with the sample mean as the one view (`credibilityPremium_gaussian_eq_posteriorMean1d`). In the general model `claimsLaw` with
 the prior `N(m, a)` and the claim laws `N(θ, s)`, the conditional expectations of the risk parameter
 and of the next claim given the past claims are `credibilityPremium`
-(`condExp_parameter_claimsLaw_gaussian`, `condExp_nextClaim_claimsLaw_gaussian`).
+(`condExp_parameter_claimsLaw_gaussian`, `condExp_nextClaim_claimsLaw_gaussian`), so the premium has the
+least mean squared error among the square-integrable functions of the past claims
+(`integral_sq_nextClaim_sub_credibilityPremium_le`).
 
 Not proved: the theorem for exponential families with conjugate priors
 (`thm:exact-credibility`, still on the frontier, with this entry in its core list), and claims with
@@ -143,10 +150,15 @@ and a finite second moment. The prediction of the next claim given the past ones
 the hypothetical mean (`condExp_nextClaim`). With at least one past claim and hypothetical means that
 vary (`Var m(Θ) ≠ 0`), the credibility premium is its `L²` projection onto the affine functions of
 the sample mean (`integral_sq_condExp_nextClaim_sub_affine`). The premium is
-also the best affine predictor of the hypothetical mean (`credibilityPremium_mse_le`), and the finite
-mixtures of `mf-buhlmann-credibility-best-affine-predictor` are a case (`mixtureLaw_eq_claimsLaw`).
-Limits: whether the prediction is itself affine in the sample mean, unequal exposures, and estimated
-parameters are not treated.
+also the best affine predictor of the hypothetical mean (`credibilityPremium_mse_le`).
+
+The three entries `mf-buhlmann-single-index-shocks`, `mf-buhlmann-sample-mean-variance-covariance` and
+`mf-buhlmann-credibility-best-affine-predictor` were stated on finite spaces and are now stated for this
+model. The finite mixture keeps its law and the theorem that it is a case (`mixtureLaw_eq_claimsLaw`,
+`Insurance/LatentMixture.lean`); its own copies of the definitions and theorems are gone.
+
+Limits: unequal exposures and estimated parameters are not treated. Whether the prediction is itself
+affine in the sample mean is treated for normal claims only (`mf-normal-normal-credibility`).
 
 ## Itô's formula on the half-line (2027-01-01)
 
@@ -225,7 +237,7 @@ the continuous-fixing limit.
   market in units of the numéraire are continuous on `[0, T]`, `T > 0`, and one of them is such a
   process, the market has a free lunch with vanishing risk on `[0, T]`
   (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`). For each `0 < H < 1` there
-  is a market with a fractional Brownian price (`Market.exists_isFractionalBrownianMotion`); at
+  is a market with a fractional Brownian price (`Market.exists_market_isFractionalBrownianMotion`); at
   `H = 1/2` no free lunch is claimed. The mean of the sum of the squared increments over `n ≥ 1`
   equal steps of `[0, T]` is `T^(2H) n^(1 - 2H)`.
 - Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
@@ -359,7 +371,7 @@ probability spaces, in the setting of `isGreatest_exponentialSellerPrice`, the a
 almost-sure order and convex (`exponentialSellerPrice_mono_of_ae_le`,
 `convexOn_exponentialSellerPrice_of_integrable_exp`); no entry states these. The proof of
 `exponentialSellerPrice_le_superhedgingPriceForGains` uses the monotonicity and the price of an
-attainable payoff. Not proved: any continuous-time analogue.
+attainable payoff.
 
 ## The expected exercise values of the dividend call are at most the spot (2026-12-26)
 
@@ -367,7 +379,7 @@ One `full` entry updated, `mf-american-call-dividends`, in
 `MathFinLib/Models/BlackScholes/American/AmericanCallDividends.lean`.
 `expectedExercise_le_spot` proves that in the Black–Scholes market under its Girsanov pricing
 measure every expected exercise value of the dividend-call family is at most the spot `S0`. It is an
-instance of a general fact: under a pricing measure, an exercise right that is worth at most a
+instance of a general fact: under a pricing measure, an exercise right whose value stays between `0` and a
 right-continuous asset until the horizon has expected exercise values of at most the initial price of
 the asset (`Market.IsPricingMeasure.integral_exerciseValue_le`, optional sampling). Here the exercise
 value is a call at a nonnegative strike, the plain one before the ex-date and the shifted one after
@@ -7793,7 +7805,8 @@ split by area. What each bridge proves, by area:
   (`mf-storage-forward-convenience-yield`,
   `mf-sraffa-own-rate-from-forward`); the one-step AR(1) residual of the OU short rate
   (`mf-ar1-ou-one-step-residual`; the multi-step
-  statement is in `mf-kalman-filter-vasicek-yields`).
+  statement is `Rates.gaussRatePath_succ_mul` with `Rates.iIndepFun_vasicekStepNoise`, and no entry
+  states it).
 - **Credit** (`credit.json`; issues #286, #289). The bivariate normal is now on Mathlib's Gaussian
   API, with a characterisation hub (`mf-bivariate-normal-gaussian-characterization`). One
   parametrisation of the one-factor model: at a common default probability `π`, the model in the

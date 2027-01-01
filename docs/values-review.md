@@ -139,6 +139,51 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1742, modules 2177 — fourteen contributions and the joints between them
+
+Fourteen pull requests by one contributor (#1569–#1578, #1584, #1585, #1586, #1589): credibility,
+filtering, fractional Brownian motion, Itô's formula on the half-line, the information of a Gaussian
+signal, exercise values, the quanto, a random drift, the log-optimal numéraire, and two risk measures.
+Four independent readers read them as one change, with the lenses split: prose against statement and
+first principles on the probability side; the same on the finance side; coherence and architecture;
+proofs, idiom and the applications.
+
+- **First principles.** The change-of-measure engine assumed that `D_u Z_T` is integrable. That follows
+  from the other hypotheses, so the callers lost it, and the lemmas that fed it are gone.
+- **Coherence.** That coefficients solving the normal equations give the Gaussian conditional expectation
+  was proved three times: for a pair, for the posterior mean of Black and Litterman, and for exact
+  credibility. It is one theorem now (`condExp_eq_of_normal_equations`), for any number of variables and
+  a covariance matrix that may be singular. The credibility premium is that posterior mean with the
+  sample mean as its one view.
+- **Generality.** The general credibility model had left its finite copy standing, with eight definitions
+  and eight theorems that only restated it. They are gone, and the three entries that used them are
+  stated for any prior and any kernel.
+- **Architecture.** General facts moved out of the files that first needed them: the history
+  equivalence, the inequality of Paley and Zygmund, a Gaussian process with a given covariance, the
+  mutual information of a Gaussian signal, an exercise right worth at most an asset. The indifference ask
+  is a convex risk measure by the theorem that was there for constrained hedges.
+- **Prose against statement.** The title of the fractional node claimed a free lunch at `H = 1/2`. The
+  note on the Kalman filter claimed the best linear estimate for any noise. The quanto forward called the
+  foreign rate domestic. The credibility constant did not say what it reads when nothing varies. Three
+  passages still listed as open what the same change proves.
+- **Use.** The yield example posed a question and had no numbers. It has a quote now: ten basis points of
+  error take the standard deviation of the rate from more than 77 to less than 29 basis points. Exemplar:
+  `Market.IsPricingMeasure.integral_exerciseValue_le`, a bound of one call lifted to the pricing layer
+  and used from there.
+
+### Ranked backlog
+
+1. The premium of the normal model as the Kalman filter of a state that does not move, so that the
+   conditional law comes with the mean. [#1580]
+2. `constGirsanovMeasure` and `market` as the constant cases of `driftGirsanovMeasure` and `driftMarket`.
+   [#1580]
+3. One step-`k` residual of the Vasicek rate, of which `ouStepResidual` is the first. [#1580]
+4. The joint law in `LinearGaussianKernel` by independence of the residual, in place of ninety lines of
+   characteristic functions. [#1580]
+5. Names for the basket and the contrast that the four statements of `AsianConditionalVariance` write
+   out. [#1580]
+6. Under a random drift: uniqueness of the pricing measure for the natural filtration. [#1580]
+
 ## 2027-01-01 — corpus 1729, modules 2156 — two contributions joined to what was there
 
 #1579 (the continuous density under Novikov's condition) and #1568 (terminal information in a complete

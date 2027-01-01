@@ -434,6 +434,7 @@ theorem americanSuperhedges_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
           fun k ↦ ∑ d, if exerciseDate m k = d then H d t (marketPath k) else 0 := by
         funext k
         rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
+      dsimp only
       rw [he]
       have hdate : Measurable[universalCompletion (Fin t → Ω × Bool)]
           (exerciseDate m : (Fin t → Ω × Bool) → Fin (m + 1)) :=
@@ -484,7 +485,7 @@ theorem NoSemistaticArbitrage.notice (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     gain (noticeGain Y) H n (fun i ↦ (a i, b i)) + ∑ i, h i * g i a = 0)).2 fun P hP b ↦ ?_
   let b' (k : ℕ) : Bool := if hk : k < n then b ⟨k, hk⟩ else false
   have hb (a : Fin n → Ω) : (fun i ↦ (a i, b i)) = markedPath b' a :=
-    funext fun i ↦ Prod.ext rfl (dite_eq_left i.isLt).symm
+    funext fun i ↦ Prod.ext rfl (by simp [markedPath, b', i.isLt])
   have h0 := hNA h (fun t a ↦ H t (markedPath b' a))
     (fun t ↦ (hH t).comp (measurable_universalCompletion (measurable_markedPath b')))
     (fun Q hQ ↦ (hsec Q hQ b).mono fun a ha ↦ by rwa [hb, gain_markedPath] at ha) P hP
@@ -521,7 +522,7 @@ theorem isLeast_american_capital (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     have hs : {ω : Fin (m + 1) → Ω × Bool | c < americanClaim Φ ω} =
         ⋃ d, (exerciseDate m ⁻¹' {d}) ∩ (marketPath ⁻¹' {a | c < Φ d a}) := by
       ext ω
-      simp only [americanClaim, mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage,
+      simp only [americanClaim, mem_ofPred_eq, mem_iUnion, mem_inter_iff, mem_preimage,
         mem_singleton_iff, exists_eq_left']
     rw [hs]
     exact .iUnion fun d ↦ ((measurable_exerciseDate m _)

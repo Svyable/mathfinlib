@@ -3725,6 +3725,30 @@ before = ["MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath", "axiom"
 after = ["MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath", "axiom", "14101244346694791646", "umbrella"]
 reason = "`IsMeasurablePathPreBrownian` is a structure and no longer a class. Apply the field to the hypothesis, `hB.measurable t` or `hB.toIsPreBrownianReal`."
 
+[[declaration]]
+name = "MathFinLib.Exercise.absolutelyContinuous_prod_of_date_atoms"
+before = ["MathFinLib.Risk.NondominatedExerciseProducts", "axiom", "9656821261220656321", "umbrella"]
+after = []
+reason = "The same statement is `MeasureTheory.Measure.absolutelyContinuous_prod_of_map_fst` in `Probability/Analysis/DominatedMeasure.lean`."
+
+[[declaration]]
+name = "MathFinLib.Exercise.directedOn_liftedPriors"
+before = ["MathFinLib.Risk.NondominatedExerciseProducts", "axiom", "2473579780004663381", "umbrella"]
+after = ["MathFinLib.Risk.NondominatedExerciseProducts", "axiom", "7857222539008369932", "umbrella"]
+reason = "The statement holds for any finite nonempty set of dates and names the lifted family as a set. For `Fin T` with `0 < T`, provide `Nonempty (Fin T)` in place of the inequality; the set is `Exercise.liftedPriors T priors` by definition."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.convex_twoStepPricingMeasures"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMixture", "axiom", "14405287958129501586", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "8283737783150029595", "umbrella"]
+reason = "The declaration moves to `Pricing/FTAP/NondominatedProductMarket.lean` beside the mixture lemma that proves it. The umbrella import still exposes it."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.exists_twoStepPricingMeasures_smul_add"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMixture", "axiom", "14536669661317340583", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "10408859162661309789", "umbrella"]
+reason = "The declaration moves to `Pricing/FTAP/NondominatedProductMarket.lean` and is now a case of `Nondominated.exists_extendPricing_smul_add`. The umbrella import still exposes it."
+
 [[reexport]]
 module = "MathFinLib.Insurance.Lundberg"
 dependency = "MathFinLib.Probability.Jumps.CompoundPoissonMGF"

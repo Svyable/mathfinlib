@@ -139,6 +139,33 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1726, modules 2144 — American exercise without a dominating law
+
+Three independent readers read the change with the lenses split among them: prose against statement and
+first principles; coherence and architecture; proofs, idiom and the application.
+
+- **Prose against statement.** The texts left out two limits: the laws allowed at a history are
+  directed under absolute continuity, and the pricing laws are products of conditional laws. Both are
+  stated now, with what follows: equality with the sources' supremum over martingale laws is not
+  proved.
+- **Coherence.** Each fact is proved once. Mixtures of extended pricing laws are one lemma
+  (`exists_extendPricing_smul_add`), used for two dates and for many. `directedOn_liftedPriors` holds
+  for any finite set of marks, and domination by a product whose second factor charges every point is
+  a fact about measures (`Measure.absolutelyContinuous_prod_of_map_fst`).
+- **Architecture.** The American problem with notices is the European problem of a market with one more
+  mark in its state, so the European duality proves it (`americanSuperhedges_iff`).
+- **Use.** Exemplar: `isGreatest_notice_pricing_value`. The application showed the least capital `3/4`;
+  it now builds a law worth `3/4`, which marks the first date with probability `1/2` and lets the last
+  move depend on the mark.
+
+### Ranked backlog
+
+1. The product pricing laws against the martingale laws dominated by a prior, which would give the
+   supremum of the sources. [#1245]
+2. Claims that are not bounded. [#1245]
+3. One bundle for the three hypotheses on the allowed laws, and `gain` as a martingale transform.
+   [#1580]
+
 ## 2026-12-31 — corpus 1724, modules 2139 — forty contributions read as one change
 
 The change brings 33 entries and the worked applications of #1514–#1540, #1545, #1546, #1548–#1551,

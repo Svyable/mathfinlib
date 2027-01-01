@@ -31566,6 +31566,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-nondominated-finite-horizon-duality": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "no_arbitrage.json",
+      "build_hash": "35214df41d73c8c44aaf26b3ba0d78b864556e97c1a3824365baca92d9f8ed28",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "aaefb845e8eded2aa203e7e0192e96972e5d9b26b3aa2d4991235c50f88710fe",
+      "date": "2027-01-01",
+      "dependencies": "2e1b1517390c6ad4b3a050ceeeaa3b30256303cce2b7a01e466081c100bf14c7",
+      "elapsed_s": 6.377345775006688,
+      "id": "mf-nondominated-finite-horizon-duality",
+      "input_hash": "259c8ad426b47c903a61036e398b0cc549ee9ea7422d191cde8cb4d80e245aaf",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "e7a6cbd4c5a6f6245052a1158bd1f31922e4addbfa7d4b8eb378b26e9f9aea5c",
+      "schema": 2,
+      "snippet": "10aa6d4ae6470d85fd5d6cd50831b0a321742f60c132c69d5d14e8185c6447b3",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "e05bb6f8904cfcab90fe37a72a805c2e3ec967b8",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-nondominated-linfty-duality": {
       "audit": {
         "anonymous": 0,
@@ -31592,6 +31620,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-nondominated-semistatic-exercise-duality": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "american_options.json",
+      "build_hash": "55a109474a1bdc7a520f6dba199018d890671e3205bd2447c1c5ee89190a6408",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "a2ac74a4a86a3d901f5764decb7706c21aeb1d0797a3e5d5f3600d7e7293272c",
+      "date": "2027-01-01",
+      "dependencies": "4111dd91ad21fe954a56991b1e7c0139af3c2cf9fabe6e61ac7b53156c974971",
+      "elapsed_s": 2.570452150001074,
+      "id": "mf-nondominated-semistatic-exercise-duality",
+      "input_hash": "89f09f0853eb4614892120603ffdecb50843d1313225e4ee2afad893048bed2d",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "bd8d6a1254289899310c7f07bfa67b6c9b15dc0cd784978d0ca8ff2ace39cda6",
+      "schema": 2,
+      "snippet": "5b295624d3971711340bed7a95b1215887547b5cc1a8ce83d44b4e95963b2b07",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "e05bb6f8904cfcab90fe37a72a805c2e3ec967b8",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-nth-moment-terminal": {

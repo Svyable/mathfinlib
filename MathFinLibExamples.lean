@@ -209,6 +209,7 @@ public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.UnboundedExercise
 public import MathFinLibExamples.Applications.ExerciseInformationGap
 public import MathFinLibExamples.Applications.NondominatedExercise
+public import MathFinLibExamples.Applications.NondominatedAmericanHorizon
 public import MathFinLibExamples.Applications.UnderfundedBinomialPut
 public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney

@@ -2437,6 +2437,27 @@
       }
     },
     {
+      "id": "mf-nondominated-finite-horizon-duality",
+      "name": "Superhedging Duality over Finitely Many Dates without a Dominating Law",
+      "domain": "mathematical_finance",
+      "description": "A market over n dates on a standard Borel state space, with traded increments in a finite-dimensional space. At each history the next state may have any law of a nonempty set; these sets have an analytic graph and are directed under absolute continuity, as convex sets are. No single law need dominate the priors, which are the products of the allowed laws. If no strategy has a gain that is nonnegative under every prior and positive with positive probability under some prior, then a capital x superhedges a bounded upper semianalytic claim under every prior, with universally measurable holdings, exactly when the claim has expectation at most x under every product pricing law: a product of conditional laws that centre each increment, each dominated by an allowed law. Part of Bouchard and Nutz, Theorem 5.1: the claim is bounded, and the pricing laws are not shown to be all the martingale laws dominated by a prior.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.NondominatedFiniteHorizon\n\nopen MeasureTheory MathFinLib MathFinLib.Nondominated\n\n/-- **Superhedging duality over `n` dates without a dominating law**, for a bounded upper\nsemianalytic claim. -/\ntheorem nondominated_finite_horizon_duality_thm\n    {Ω F : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    [MeasurableSpace F] [BorelSpace F] {𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω)}\n    {Y : ∀ t, (Fin t → Ω) × Ω → F}\n    (hD : ∀ t, IsMeasurableAnalytic (𝒟 t)) (hY : ∀ t, Measurable (Y t))\n    (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty)\n    (hdir : ∀ t a, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))\n      {R | (a, R) ∈ 𝒟 t})\n    {n : ℕ} (hNA : NoDynamicArbitrage 𝒟 Y n) {f : (Fin n → Ω) → ℝ} (hf : IsUpperSemianalytic f)\n    {C : ℝ} (hC : ∀ ω, |f ω| ≤ C) {x : ℝ} :\n    PathSuperhedges 𝒟 Y n f x ↔\n      ∀ S ∈ productPricing 𝒟 Y n, ∫ ω, f ω ∂(S : Measure (Fin n → Ω)) ≤ x :=\n  MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le hD hY hne hdir hNA hf hC\n"
+      },
+      "metadata": {
+        "reference": "BouchardNutz2015",
+        "citations": [
+          {
+            "key": "BouchardNutz2015",
+            "locator": "Theorem 5.1, bounded claims"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Standard Borel states and finitely many dates. The allowed laws at each history are directed under absolute continuity, which convexity implies. The claim is bounded and upper semianalytic; the increments are Borel and may be unbounded. The pricing laws are products of conditional laws under which each increment is integrable and centred; they are not identified with the martingale laws dominated by a prior, and the increments need not be integrable on the path space. Attainment of the least capital is the entry on static quotes with an empty book."
+      }
+    },
+    {
       "id": "mf-self-financing-numeraire-invariance",
       "name": "Self-Financing Does Not Depend on the Numéraire",
       "description": "Let finitely many prices Sⁱ and a process N, positive on [0, T], be Itô processes, with predictable coefficients, of a finite Brownian family with continuous paths on a filtration that contains the null sets at time zero. Predictable holdings φ are self-financing in the prices Sⁱ, that is, d(Σᵢ φⁱSⁱ) = Σᵢ φⁱ dSⁱ, if and only if they are self-financing in the prices Sⁱ/N. For a bank account dN = rN dt, positive on [0, T], predictable holdings φ of the assets and ψ of the account are self-financing if and only if the discounted wealth V/N satisfies d(V/N) = Σᵢ φⁱ (bⁱ − rSⁱ)/N dt + Σⱼ Σᵢ φⁱ σⁱʲ/N dBʲ, where dSⁱ = bⁱ dt + Σⱼ σⁱʲ dBʲ.",

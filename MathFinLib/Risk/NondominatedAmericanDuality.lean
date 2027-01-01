@@ -218,14 +218,13 @@ theorem map_markedPath_mem_productPriors (b : ℕ → Bool) {n : ℕ}
     refine ⟨⟨(Q' : Measure (Fin n → Ω × Bool)) ⊗ₘ κ', inferInstance⟩,
       ⟨Q', ih hQ, κ', inferInstance, ?_, rfl⟩, ?_⟩
     · refine hi.ae_map_iff.2 (hκ.mono fun a ha ↦ ?_)
-      have he : (⟨κ' (markedPath b a), inferInstance⟩ : ProbabilityMeasure (Ω × Bool)).map
-          Prod.fst = ⟨κ a, inferInstance⟩ := by
+      let T : ProbabilityMeasure (Ω × Bool) := ⟨κ' (markedPath b a), inferInstance⟩
+      have he : T.map Prod.fst = ⟨κ a, inferInstance⟩ := by
         apply ProbabilityMeasure.toMeasure_injective
         change (κ' (markedPath b a)).map Prod.fst = κ a
         rw [hκ', Measure.map_map measurable_fst hpair]
         exact Measure.map_id
-      change (a, (⟨κ' (markedPath b a), inferInstance⟩ : ProbabilityMeasure (Ω × Bool)).map
-        Prod.fst) ∈ 𝒟 n
+      change (a, T.map Prod.fst) ∈ 𝒟 n
       rwa [he]
     · apply ProbabilityMeasure.toMeasure_injective
       change (Measure.map (markedPath b) (Q : Measure (Fin n → Ω)) ⊗ₘ κ').map
@@ -284,7 +283,8 @@ theorem exists_prior_of_marketPath (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
       have h := ae_restrict_of_ae (s := E b) hκ
       rw [← hμj b] at h
       filter_upwards [(hje b).ae_map_iff.1 h] with a ha
-      refine ⟨(⟨κ (j b a), inferInstance⟩ : ProbabilityMeasure (Ω × Bool)).map Prod.fst, ha, ?_⟩
+      let T : ProbabilityMeasure (Ω × Bool) := ⟨κ (j b a), inferInstance⟩
+      refine ⟨T.map Prod.fst, ha, ?_⟩
       rw [hκ']
       exact Measure.AbsolutelyContinuous.rfl
     obtain ⟨η, _, hη, hdom⟩ :=

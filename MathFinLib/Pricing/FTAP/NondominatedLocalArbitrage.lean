@@ -133,6 +133,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
       refine (Metric.isBounded_closedBall (x := (0 : F)) (r := ‖u j‖ + η m + 1)).subset ?_
       rintro _ ⟨n, rfl⟩
       rw [Metric.mem_closedBall, dist_zero_right]
+      change ‖w n a‖ ≤ ‖u j‖ + η m + 1
       by_cases ha : a ∈ A
       · obtain ⟨⟨hd, -⟩, he⟩ := hwA n a ha
         rw [he]
@@ -290,7 +291,7 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
         simp
       rw [he]
       exact hW.setOf_exists
-    exact (himg.nullMeasurableSet μ).congr
+    exact (nullMeasurableSet_of_universalCompletion himg.measurableSet_universalCompletion).congr
       (show Prod.fst '' W =ᵐ[μ] B k from hBW.mono fun _ h ↦ propext h.symm)
   refine ⟨heq ▸ (MeasurableSet.iUnion hBm).compl, fun P hP ↦ ?_⟩
   have hnull : ∀ᵐ a ∂(P : Measure X), ∀ k, a ∉ B k := by
@@ -460,9 +461,10 @@ theorem NoDynamicArbitrage.localNoArbitrage (hD : ∀ t, IsMeasurableAnalytic (�
     filter_upwards [h] with p hp
     rw [snocEquiv_apply, hg]
     exact hp
-  have hR : (⟨(P : Measure (Fin t → Ω)) ⊗ₘ κ, inferInstance⟩ :
-      ProbabilityMeasure ((Fin t → Ω) × Ω)).map (snocEquiv Ω t) ∈ productPriors 𝒟 (t + 1) :=
-    ⟨_, ⟨P, hP, κ, inferInstance, hκ, rfl⟩, rfl⟩
+  let S : ProbabilityMeasure ((Fin t → Ω) × Ω) :=
+    ⟨(P : Measure (Fin t → Ω)) ⊗ₘ κ, inferInstance⟩
+  have hR : S.map (snocEquiv Ω t) ∈ productPriors 𝒟 (t + 1) :=
+    ⟨S, ⟨P, hP, κ, inferInstance, hκ, rfl⟩, rfl⟩
   have h0 := hsucc H' hH' hpos _ hR
   filter_upwards [(snocEquiv Ω t).measurableEmbedding.ae_map_iff.1 h0] with p hp
   rwa [snocEquiv_apply, hg] at hp

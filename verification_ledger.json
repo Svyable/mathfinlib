@@ -1095,6 +1095,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-asian-avgstrike-conditional-variance": {
+      "audit": {
+        "anonymous": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "exotic_options.json",
+      "build_hash": "f886028cdb5ca607deee0f42806e604d64242f770f6e6a301f2f79936a9c4ae1",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "5ae8f782591ea83c8de3eb4b8431e6970c14f305c7c878202c1b7329553cac66",
+      "date": "2027-01-01",
+      "dependencies": "66503635cdecc733b7295b4adefbb63bc1da4ae5042e5ea79d5decbb8c45dfa0",
+      "elapsed_s": 2.110731203996693,
+      "id": "mf-asian-avgstrike-conditional-variance",
+      "input_hash": "da4c2dfe4f07e1c60bfd64e7d9b4a4a9e8693555812fcb0cf25289f8aa0e0465",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "a5bb2a392bc5be4108ae39f86ca6acddd8b432667cb0a463b0b691acdfacd31b",
+      "schema": 2,
+      "snippet": "2fae83dd5bcc6979b74497c111eb3217f9fa2b1d3073557939cd3c83b83b7dfb",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "0614ceea78d33a5e7b22cde0a4a67ffbea56be6d",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-bet-size-sigmoid-zscore-kelly": {
       "audit": {
         "anonymous": 0,

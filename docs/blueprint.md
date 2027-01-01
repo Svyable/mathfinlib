@@ -555,6 +555,7 @@ graph TD
   spxVixPotentials["Joint SPX/VIX calibration and its Schrödinger potentials"]:::proved
   americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
   americanPutPremium["American put early-exercise premium"]:::proved
+  asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::proved
   attainableClaim["Attainability of a claim in a finite-state market"]:::proved
   binomialAmericanHedge["The binomial exercise value is the least hedging capital"]:::proved
   boundedSemistaticFtap["Bounded Fatou FTAP with a quoted terminal law"]:::proved
@@ -1453,7 +1454,6 @@ graph TD
     stefanUniqueness["Stefan uniqueness with accumulating jumps"]:::frontier
   end
   subgraph frontier_valuationDiffusions["⏳ frontier · Valuation · Black–Scholes and Bachelier"]
-    asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::frontier
     asianShortMaturity["Short-maturity Asian options in local volatility"]:::frontier
     bismutElworthyLi["Greeks as weighted expectations (Bismut-Elworthy-Li)"]:::frontier
     discreteHedgingErrorRate["The exact rate of the discrete hedging error: calls and digitals"]:::frontier
@@ -2617,6 +2617,15 @@ graph TD
   statePricePricing --> americanPutPremium
   binomialAmericanMarket --> americanPutPremium
   productPathConditioning --> americanPutPremium
+  brownianMotion --> asianConditioningBound
+  brownianNaturalFiltration --> asianConditioningBound
+  contract --> asianConditioningBound
+  covariance --> asianConditioningBound
+  gbm --> asianConditioningBound
+  market --> asianConditioningBound
+  pricingFunctional --> asianConditioningBound
+  standardNormalCdf --> asianConditioningBound
+  asianPriceBounds --> asianConditioningBound
   emm --> attainableClaim
   finiteGainPricing --> attainableClaim
   martingale --> attainableClaim
@@ -7305,7 +7314,6 @@ graph TD
   optimalRelativeArbitrage --> arbitrageHorizonThreeAssets
   paretoRiskSharing --> arrowDebreuEquilibrium
   expectedUtility --> arrowDebreuEquilibrium
-  asianPriceBounds --> asianConditioningBound
   freidlinWentzell --> asianShortMaturity
   impliedVolPriceAsymptotics --> asianShortMaturity
   sdeLipschitzSolution --> asianShortMaturity
@@ -8710,6 +8718,7 @@ graph TD
 | `def:spx-vix-potentials` Joint SPX/VIX calibration and its Schrödinger potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aspx-vix-potentials%22%20in%3Abody) |
 | `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
+| `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:attainable-claim` Attainability of a claim in a finite-state market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aattainable-claim%22%20in%3Abody) |
 | `thm:binomial-american-hedge` The binomial exercise value is the least hedging capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:bounded-semistatic-ftap` Bounded Fatou FTAP with a quoted terminal law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-semistatic-ftap%22%20in%3Abody) |
@@ -9259,7 +9268,6 @@ graph TD
 | `thm:annuity-stopping-region-shape` Shape of the annuity-purchase stopping region before the sign change | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aannuity-stopping-region-shape%22%20in%3Abody) |
 | `thm:arbitrage-horizon-three-assets` Sharp horizon for relative arbitrage with three stocks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarbitrage-horizon-three-assets%22%20in%3Abody) |
 | `thm:arrow-debreu-equilibrium` Existence and uniqueness of an Arrow–Debreu equilibrium with additive utilities | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarrow-debreu-equilibrium%22%20in%3Abody) |
-| `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:asian-short-maturity` Short-maturity Asian options in local volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-short-maturity%22%20in%3Abody) |
 | `thm:asian-two-date-optimiser-dominates` The two-date Asian optimiser and earlier averaging dates | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-two-date-optimiser-dominates%22%20in%3Abody) |
 | `thm:asymptotic-exponential-arbitrage` A large mean-variance trade-off gives asymptotic exponential arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasymptotic-exponential-arbitrage%22%20in%3Abody) |

@@ -58,6 +58,7 @@ statement = "In the variance-gamma model with interest rate r, the price at T un
 uses = ["thm:bs-call"]
 area = "valuation/jumps"
 family = "jumps"
+
 [[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
@@ -116,6 +117,7 @@ title = "Kusuoka representation"
 statement = "On an atomless probability space, every law-invariant coherent risk measure ρ of bounded losses is a supremum ρ(X) = sup_{μ ∈ M} ∫_[0,1] ES_α(X) μ(dα) over a set M of probability measures on the levels, where ES_α is expected shortfall at level α, ES_0(X) = E[X] and ES_1(X) is the essential supremum of X. No continuity is assumed: the Fatou property follows from law invariance."
 uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:law-invariant-fatou", "thm:quantile-transform", "def:expected-shortfall"]
 area = "risk/measures"
+
 [[node]]
 label = "thm:life-table-fractional-ages"
 title = "Life tables at fractional ages"
@@ -157,6 +159,7 @@ statement = "Open (MF-OP-001): whether, for H ∈ (0, 1/2), v₀ > 0, ν > 0 and
 uses = ["def:stochastic-volterra-equation", "thm:stochastic-volterra-existence"]
 area = "valuation/volatility"
 family = "volatility"
+
 [[node]]
 label = "thm:sabr-hagan"
 title = "SABR at-the-money implied volatility at small maturity"
@@ -183,6 +186,7 @@ uses = ["thm:american-superhedging-duality", "def:american-put-value", "thm:bs-a
 core = ["mf-american-put-stock-hedge", "mf-american-put-admissible-stock-hedge"]
 area = "valuation/american"
 family = "diffusions"
+
 [[node]]
 label = "thm:ito-market-fundamental-theorems"
 title = "No arbitrage and completeness of an Itô market"
@@ -317,15 +321,6 @@ uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zer
 core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
-
-[[node]]
-label = "thm:asian-conditioning-bound"
-title = "Conditional variance of the average-strike payoff difference"
-statement = "For the Black–Scholes discrete average-strike call write X = S_T − A and condition on the standardized Brownian contrast Z. Bound the price gap by the discounted square root of E[Var(X | Z)] and express that variance using conditional lognormal second moments."
-uses = ["thm:asian-price-bounds"]
-core = ["mf-asian-avgstrike-expsum-gaussian-positive-part", "mf-asian-avgstrike-conditioning-lower-bound", "mf-asian-avgstrike-one-fixing-market-price", "mf-asian-avgstrike-bs-conditioning-bound"]
-area = "valuation/diffusions"
-family = "diffusions"
 
 [[node]]
 label = "thm:ito-integral-horizon-free"

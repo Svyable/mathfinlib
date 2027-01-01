@@ -7756,7 +7756,8 @@ split by area. What each bridge proves, by area:
   market price at the given spot. The entries are `mf-asian-avgstrike-expsum-gaussian-positive-part`,
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`
   and `mf-asian-avgstrike-bs-conditioning-bound`. The conditional-variance estimate
-  remains open in #606.
+  is `mf-asian-avgstrike-conditional-variance`; the Rogers–Shi form
+  `E[√Var(X | Z)]` and the continuous-fixing limit are not treated.
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; strictness is proved on a
   deep-in-the-money strip); its value is unchanged by null-set horizon changes
@@ -11753,3 +11754,25 @@ Not proved: the universal portfolios of stochastic portfolio theory, short-time 
 and relative arbitrage from market diversity.
 
 Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).
+
+### Conditional variance of the average-strike payoff difference (2026-12-31)
+
+`mf-asian-avgstrike-conditional-variance`
+(`MathFinLib/Models/BlackScholes/AsianMarket.lean`,
+`MathFinLib/Models/BlackScholes/AsianArithmeticAverageStrike.lean`) is an L² estimate of the
+conditioning gap for the discrete average-strike call. It is weaker than the L¹ estimate of
+`mf-asian-avgstrike-bs-conditioning-bound` by Cauchy–Schwarz, and its integrand is explicit.
+`MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound` bounds twice the shortfall
+of the conditioning lower bound by the discounted square root of `E[Var(X | Z)]`, with `X = S_T − A`
+the signed payoff before its positive part and `Z` the standardized Brownian contrast.
+`MathFinLib.AsianAverageStrike.condVar_ae_eq_condVarExpSum` proves that the conditional variance of
+the basket given `σ(Z)` is almost surely `MathFinLib.AsianAverageStrike.condVarExpSum` at `Z`: the
+finite double sum of conditional lognormal second moments
+(`MathFinLib.AsianAverageStrike.condSecondMoment`, derived over every `σ(Z)`-measurable set by
+`MathFinLib.AsianAverageStrike.setIntegral_condSecondMoment_eq`) minus the squared conditional mean.
+`MathFinLib.AsianAverageStrike.integral_sq_residual_eq_condVarExpSum` takes its expectation,
+`E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`.
+
+Not proved: the price itself in closed form for more than one fixing; a uniform accuracy guarantee
+for the bound; the sharper Rogers–Shi form `E[√Var(X | Z)]`, with the root inside the expectation;
+the continuous-fixing limit.

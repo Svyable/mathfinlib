@@ -42,7 +42,7 @@ None.
 ## Tags
 
 Gaussian regression, conditional expectation, normal equations, best affine predictor, MSC 60E05,
-MSC 62J05
+MSC 62H05
 -/
 
 @[expose] public section

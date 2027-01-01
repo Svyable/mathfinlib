@@ -30,8 +30,8 @@ other direction a bound of the density gives a bound of the entropy.
   other than `Q'` as a difference of two entropies.
 * **Density.** If `dQ/dP ≤ D`, then `H(Q | P)` is at most the mean of `log⁺ D` under `Q`. If
   `dQ/dQ'` is bounded and `H(Q' | R)` is finite, then `H(Q | R)` is finite.
-* **Invariance.** A measurable function of an observation does not increase the entropy, and one that
-  can be undone by a measurable function does not change it.
+* **Invariance.** A measurable function of an observation does not increase the entropy, and one
+  that can be undone by a measurable function does not change it.
 
 ## Main results
 

@@ -517,6 +517,7 @@ import MathFinLib.Choice.Performance.RatiosExtended
 import MathFinLib.Choice.Performance.RelativeDrawdown
 import MathFinLib.Markets.Microstructure.MarketMakingConnections
 import MathFinLib.Models.StochVol.RoughHeston
+import MathFinLib.Models.StochVol.RoughVarianceExistence
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
@@ -10125,6 +10126,19 @@ attribute [blueprint "thm:fractional-volterra-variance-mean"
   first absolute moment bound, taking expectations removes the stochastic integral and gives
   a deterministic Volterra mean equation with the same fractional kernel. -/)]
   MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra
+
+attribute [blueprint "thm:rough-heston-variance-existence"
+  (title := "Weak existence of the rough Heston variance")
+  (statement := /-- For $0 < H < \tfrac12$, $\kappa\theta \ge 0$, $v_0 \ge 0$ and a horizon $T$ there
+  are a probability space, a Brownian motion $W$ and a continuous adapted $V$ with
+  $V_t = v_0 + \int_0^t K(t-s)\,\kappa(\theta - V_s)\,ds + \int_0^t K(t-s)\,\xi\sqrt{V_s}\,dW_s$
+  on $[0,T]$, $K(t) = t^{H-1/2}/\Gamma(H+\tfrac12)$. Almost surely $V$ is nonnegative at all times,
+  and its fourth moments are bounded. Cutting the coefficients off near zero makes them Lipschitz;
+  the laws of those solutions are tight, and a limit law solves the martingale problem that gives
+  the equation back. Uniqueness is not proved, and there is no log-price: this is the
+  one-dimensional rough case of `thm:stochastic-volterra-existence` and the first step of
+  `thm:rough-heston-cf`. -/)]
+  MathFinLib.Heston.exists_isVolterraSolution_roughVariance
 
 attribute [blueprint "thm:rough-heston-novikov-stock"
   (title := "The carry-adjusted rough Heston stock is a martingale under Novikov's condition")

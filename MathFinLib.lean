@@ -2126,6 +2126,7 @@ public import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
 public import MathFinLib.Models.ModelFree.LogContractSettlement
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
+public import MathFinLib.Models.StochVol.RoughVariancePositivity
 
 -- continuous local martingales given by their brackets, markets given by covariance rates
 public import MathFinLib.Probability.Brownian.LevyFamily
@@ -2145,3 +2146,5 @@ public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
 public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
 public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
 public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoWindow
+public import MathFinLib.Probability.Brownian.SDE.FractionalDeconvolution

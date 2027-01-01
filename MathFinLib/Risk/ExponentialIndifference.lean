@@ -170,9 +170,7 @@ theorem convexOn_exponentialSellerPrice (hP : ∀ ω, 0 < P {ω})
     rw [hmix] at hle
     have hcv := entropicRisk_convex (P := P) hγ ha hb hab (H₁ - g₁) (H₂ - g₂)
     rw [hmin₁, hmin₂] at hcv
-    calc hedgedEntropicRisk P G (a • H₁ + b • H₂) γ
-        ≤ entropicRisk (fun ω ↦ a * (H₁ - g₁) ω + b * (H₂ - g₂) ω) P γ := hle
-      _ ≤ a * hedgedEntropicRisk P G H₁ γ + b * hedgedEntropicRisk P G H₂ γ := hcv
+    exact hle.trans hcv
   calc exponentialSellerPrice P G (a • H₁ + b • H₂) γ
       = hedgedEntropicRisk P G (a • H₁ + b • H₂) γ - hedgedEntropicRisk P G 0 γ := rfl
     _ ≤ a * hedgedEntropicRisk P G H₁ γ + b * hedgedEntropicRisk P G H₂ γ
@@ -250,16 +248,9 @@ theorem exponentialSellerPrice_le_superhedgingPriceForGains
     (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
     exponentialSellerPrice P G H γ ≤ superhedgingPriceForGains G H := by
   obtain ⟨k, hk, hdom⟩ := exists_gain_at_superhedgingPriceForGains hq hpos H
-  have hK : (fun ω ↦ superhedgingPriceForGains G H + k ω) ∈
-      wealthsFromGains G (superhedgingPriceForGains G H) :=
-    mem_wealthsFromGains_iff.2 ⟨k, hk, rfl⟩
-  have hle : H ≤ fun ω ↦ superhedgingPriceForGains G H + k ω := fun ω ↦ hdom ω
-  have hmono : exponentialSellerPrice P G H γ ≤
-      exponentialSellerPrice P G (fun ω ↦ superhedgingPriceForGains G H + k ω) γ :=
-    monotone_exponentialSellerPrice hP hq hpos hγ hle
-  have hprice := (exponentialIndifferencePrices_of_mem_wealthsFromGains hP hq hpos hγ hK).2
-  rw [hprice] at hmono
-  exact hmono
+  exact (monotone_exponentialSellerPrice hP hq hpos hγ hdom).trans_eq
+    (exponentialIndifferencePrices_of_mem_wealthsFromGains hP hq hpos hγ
+      (mem_wealthsFromGains_iff.2 ⟨k, hk, rfl⟩)).2
 
 /-- The subhedging capital obtained from the negative claim is a lower bound on the bid. -/
 theorem neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice

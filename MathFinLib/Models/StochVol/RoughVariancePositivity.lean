@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoWindow
 public import MathFinLib.Probability.Brownian.SDE.FractionalDeconvolution
+public import MathFinLib.Probability.Brownian.SDE.FractionalLocalItoResolvent
 
 /-!
 # Nonnegative paths of the cutoff rough variance

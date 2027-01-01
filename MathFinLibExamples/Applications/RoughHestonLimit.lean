@@ -37,8 +37,7 @@ A null-augmented Brownian filtration carries the cutoff approximations with one 
 fourth-moment bound and one sixth-moment increment estimate proportional to `(t - s) ^ (3 / 2)`.
 The first-year variance path laws are tight in uniform topology.
 At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states
-are at most `1/8`. At the first year, applying the resolvent to the cutoff solution after
-subtracting the forcing and the Volterra drift recovers its unweighted noise integral.
+are at most `1/8`.
 The uncut variance equation has a weak nonnegative solution on the first year, whose integrated
 variance has a finite mean (`first_year_integrated_variance`).
 
@@ -261,43 +260,6 @@ theorem uniform_cutoff_variance_desk_with_increments :
   refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart,
     hmoment 4 (by norm_num) 1, by norm_num, C, fun δ s t hst ht ↦ ?_⟩
   simpa only [show (2 : ℝ) * (1 / 4) * (6 / 2) = 3 / 2 by norm_num] using hC δ s t hst ht
-
-/-- At the first anniversary, the residual of the actual desk solution at cutoff `1/16`
-resolves to the Brownian integral with the desk's unweighted diffusion. -/
-theorem rough_cutoff_noise_first_year :
-    ∃ (Ω : Type) (m : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
-      (𝓕 : Filtration ℝ≥0 m) (B : Unit → ℝ≥0 → Ω → ℝ)
-      (hB : IsBrownianFamily B 𝓕 Q) (V : ℝ≥0 → Ω → Unit → ℝ),
-      IsVolterraSolution hB
-        (convCoeff (roughVarianceKernel (1 / 4))
-          (fun _ v _ ↦ roughVarianceDriftApprox params.kappa params.theta (1 / 16) (v ())))
-        (convCoeff (roughVarianceKernel (1 / 4))
-          (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi (1 / 16) (v ())))
-        1 (fun _ _ _ ↦ 0.09) V ∧
-      ∃ η : Lp ℝ 2 (trimMeasureT (μ := Q) 1 𝓕),
-        (∀ᵐ z ∂trimMeasureT (μ := Q) 1 𝓕,
-          η z = roughVarianceDiffusionApprox params.xi (1 / 16) (V z.1 z.2 ())) ∧
-        (fun ω ↦ ∫ u in Set.Ioc 0 1, (V (1 - u) ω () - 0.09 - ∫ s in Set.Ioc 0 (1 - u),
-            fractionalKernel (1 / 4 + 1 / 2) (1 - u - s) *
-              roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure)
-          ∂fractionalResolventMeasure (1 / 4 + 1 / 2))
-          =ᵐ[Q]
-            (ItoIntegralCovariation.itoIsometry (hB.filtered ()) 1 :
-              Lp ℝ 2 (trimMeasureT (μ := Q) 1 𝓕) →ₗᵢ[ℝ] Lp ℝ 2 Q) η := by
-  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
-  obtain ⟨V, hV, -, hmom⟩ := exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right
-    (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)
-    params.kappa params.theta params.xi 0.09
-  obtain ⟨M, hMf, hM⟩ := hmom 2 (by norm_num) 1
-  have hM2 : ∀ s ≤ (1 : ℝ≥0), ∫⁻ ω, ‖V s ω ()‖ₑ ^ 2 ∂Q ≤ (M.toNNReal : ℝ≥0∞) := by
-    intro s hs
-    rw [ENNReal.coe_toNNReal hMf]
-    simpa only [ENNReal.rpow_two] using hM s hs
-  obtain ⟨η, hη, heq⟩ := roughVarianceApprox_noise_recovery (H := 1 / 4) (δ := 1 / 16)
-    (X := V) (T := 1) (M := M.toNNReal) hB.nullAugmentation (hBc ()) (by norm_num)
-    (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09 (hV 1) hM2
-  exact ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV 1,
-    η, hη, heq⟩
 
 /-- All cutoffs of the desk variance share a fourth-moment bound at deterministic times in the
 first year on the same Brownian filtration. The bound is not a fourth moment of the path maximum. -/

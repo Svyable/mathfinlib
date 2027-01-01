@@ -1813,7 +1813,7 @@ a local martingale for every predictable, locally bounded volatility.
 Not proved: the formula for compensated small jumps, `∫ ∫ γ (dN − dt ν(dy))` with only `∫ γ² dν`
 finite, so that processes whose jumps have infinite variation are not covered; the formula for several
 such processes at once with their generator; and the pricing equation of a jump-diffusion from its
-generator ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133); the Merton call has
+generator ([#1582](https://github.com/formal-applied-math/mathfinlib/issues/1582); the Merton call has
 it from the Poisson series, `mertonCallPrice_satisfies_pide`).
 
 ### Local time (2026-12-25)

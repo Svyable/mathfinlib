@@ -34,6 +34,7 @@ futures–forward convexity adjustment, when the mean is read as the futures rat
 * `discountedBonds_isLocalMartingale`: every maturity up to a year, by the drift condition.
 * `halfYearRate_convexity`: the excess of the mean continuously compounded six-month rate six
   months ahead over today's forward rate.
+* `integral_shortRate`: the mean short rate exceeds today's forward rate by `σ² t² / 2`.
 
 ## References
 
@@ -194,5 +195,22 @@ theorem halfYearRate_convexity (ω₀ : ℝ≥0 → ℝ) :
   refine (hoLee_integral_termRate_sub_forward hBrownian continuous_brownian 1
     0.01 initialCurve continuous_initialCurve one_half_lt_one ω₀).trans ?_
   norm_num
+
+/-- **The mean short rate exceeds today's forward rate by `σ² t² / 2`**, at every date `t` and
+volatility `σ`, under the model's measure: on every path the short rate is
+`f₀(t) + σ² t² / 2 + σ (B_t - B_0)`. This says nothing about the mean under any other measure. -/
+theorem integral_shortRate (σ : ℝ) (t : ℝ≥0) :
+    ∫ ω, (model σ).shortRate t ω ∂gaussianLimit = initialCurve t + σ ^ 2 * (t : ℝ) ^ 2 / 2 := by
+  have hr (ω : ℝ≥0 → ℝ) : (model σ).shortRate t ω
+      = initialCurve t + σ ^ 2 * (t : ℝ) ^ 2 / 2 + σ * (brownian t ω - brownian 0 ω) := by
+    change initialCurve t + σ ^ 2 * (t : ℝ) * ((t : ℝ) - t / 2)
+      + σ * (brownian t ω - brownian 0 ω) = _
+    ring
+  have hB (s : ℝ≥0) : Integrable (brownian s) gaussianLimit := (hBrownian).integrable_eval s
+  have hd : Integrable (fun ω ↦ brownian t ω - brownian 0 ω) gaussianLimit := (hB t).sub (hB 0)
+  simp only [hr]
+  rw [integral_add (integrable_const _) (hd.const_mul σ), integral_const_mul,
+    integral_sub (hB t) (hB 0), (hBrownian).integral_eval, (hBrownian).integral_eval,
+    integral_const, probReal_univ, one_smul, sub_self, mul_zero, add_zero]
 
 end MathFinLib.Examples.HJMBondFinancing

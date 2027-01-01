@@ -443,7 +443,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
         (∀ t ≤ T, 0 ≤ X d t ω ()) ∧ X d 0 ω () = v₀ := by
     filter_upwards [roughVarianceApprox_deconvolution hB hBc hH hH₂ d.2 (hX d T)
         (hXsq d) (hσp d),
-      roughVarianceApprox_nonneg hB hBc hH hH₂ d.2 hv₀ hκθ (hX d T) (hXsq d) (hσp d),
+      roughVarianceApprox_nonneg hB hBc hH hH₂ d.2 hv₀ hκθ (hX d T) (hXsq d),
       hX0 d] with ω h1 h2 h3
     exact ⟨h1, h2, h3⟩
   -- the Itô term in `L²`
@@ -1148,7 +1148,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     have h : StronglyMeasurable[𝒢 t] fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ w (clampT T t) :=
       stronglyMeasurable_pathFiltration (continuous_eval_const _).measurable fun w ↦
         ext_stopPath le_rfl w
-    exact (h.measurable.comp (hmeas t)).stronglyMeasurable
+    exact h.comp_measurable (hmeas t)
   have hVm (t : ℝ≥0) : Measurable (V t) :=
     (continuous_eval_const (clampT T t)).measurable.comp hπ.measurable
   have hVF : ∀ᵐ z ∂P₁, π z ∈ F := hπ.quasiMeasurePreserving.ae hPF

@@ -1,33 +1,50 @@
 /-
 Copyright (c) 2026 Félix Alfonso Camacho Moya. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Félix Alfonso Camacho Moya
+Authors: Félix Alfonso Camacho Moya, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
+public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
+public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 
 /-!
-# A continuous version of the Novikov density
+# The continuous density process under Novikov's condition
 
 The Itô integral has a continuous martingale version on the null augmentation. On a
-single full-measure set the accumulated energy is continuous up to T. Setting the
+single full-measure set the accumulated energy is continuous up to `T`. Setting the
 energy to zero on the exceptional set preserves adaptedness on the same augmentation.
-Exponentiation gives positive paths, and freezing at T extends the martingale to all times.
+Exponentiation gives positive paths, and freezing at `T` extends the martingale to all times.
+
+This version is the density process (`IsDensityProcess`) of the measure `Q` of Girsanov's theorem
+under Novikov's condition (`isFilteredPreBrownian_of_novikov`). So the theory of a change of measure
+applies to `Q`: an adapted càdlàg `X` is a local martingale for `Q` if and only if `X Z` is one for
+`P` (`IsDensityProcess.isLocalMartingale_iff`), `1 / Z` is a supermartingale for `Q`
+(`IsDensityProcess.supermartingale_inv`), and an integral operator for `P` is one for `Q`
+(`IsIntegralOperator.of_absolutelyContinuous`). The drift `θ` need not be locally bounded and the
+filtration need not be right-continuous.
 
 ## Main results
 
 * `exists_continuous_novikovDensity` identifies the version with the explicit exponential
   almost surely at each fixed time, including the terminal tilt.
+* `exists_isDensityProcess_of_novikov`: the terminal tilt is an equivalent probability measure and
+  the continuous version is its density process.
 
 ## References
 
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorem 9.1.7 (Novikov condition)
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  section 3.5
+* [J. Jacod and A. N. Shiryaev, *Limit Theorems for Stochastic Processes*][JacodShiryaev2003],
+  section III.3
 
 ## Tags
 
-Novikov condition, continuous martingale, stochastic exponential, MSC 60H05, 60G44
+Novikov condition, density process, continuous martingale, stochastic exponential, Girsanov theorem,
+MSC 60H05, MSC 60G44
 -/
 
 @[expose] public section
@@ -99,5 +116,40 @@ theorem exists_continuous_novikovDensity (hB : IsFilteredPreBrownian B ℱ P)
     simp only [min_eq_right ht, min_self]
   · intro t ht
     simpa only [min_eq_left ht] using heq t
+
+/-- **The density process under Novikov's condition.** For a continuous driver `B` and a predictable
+`θ` with almost surely finite energy and `E exp (½∫₀ᵀ θ² ds) < ∞`, let `Q` be the measure with the
+density `exp (-∫₀ᵀ θ dB - ½ ∫₀ᵀ θ² ds)`. Then `Q` is a probability measure equivalent to `P`. Its
+density process on the null augmentation has a version `Z` with positive continuous paths started at
+one, equal to `exp (-∫₀ᵗ θ dB - ½ ∫₀ᵗ θ² ds)` almost surely at each time `t ≤ T`. -/
+theorem exists_isDensityProcess_of_novikov (hB : IsFilteredPreBrownian B ℱ P)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hθ : IsStronglyPredictable ℱ θ)
+    (hslice : ∀ᵐ ω ∂P, Integrable (fun u ↦ θ u ω ^ 2) (timeMeasureT T))
+    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
+      ∫ u in Set.Ioc (0 : ℝ≥0) T, θ u ω ^ 2 ∂timeMeasure)) ∂P ≠ ⊤) :
+    let φ := (memLp_trim_of_novikov T hθ hslice hNov).toLp (Function.uncurry θ)
+    let Q := P.withDensity fun ω ↦
+      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω)
+    IsEquivProbMeasure P Q ∧ ∃ Z : ℝ≥0 → Ω → ℝ,
+      IsDensityProcess (nullAugmentation ℱ P) P Q Z ∧ (∀ ω, Continuous (Z · ω)) ∧
+      (∀ t ω, 0 < Z t ω) ∧ (∀ ω, Z 0 ω = 1) ∧
+      ∀ t ≤ T, Z t =ᵐ[P] contDoleansExp (⇑(itoProcessCLM hB T t φ)) θ t := by
+  intro φ Q
+  obtain ⟨Z, hZ, hc, hp, h0, hT, he⟩ := exists_continuous_novikovDensity hB hBc T hθ hslice hNov
+  refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure P
+    (measurable_contDoleansExp hB T hθ φ).aemeasurable
+    (ae_of_all _ fun ω ↦ contDoleansExp_pos _ _ _ ω)
+    (isProbabilityMeasure_withDensity_of_novikov hB T hθ φ (MemLp.coeFn_toLp _) hNov),
+    Z, ?_, hc, hp, h0, he⟩
+  have hfrozen : (fun t ↦ Z (min t T)) = Z := funext fun t ↦ by
+    rcases le_total t T with h | h
+    · rw [min_eq_left h]
+    · rw [min_eq_right h, hT t h]
+  have hQ : P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω)) = Q := withDensity_congr_ae <| by
+    filter_upwards [he T le_rfl] with ω h
+    rw [h, itoProcessCLM_terminal_eq hB T φ]
+  simpa only [hfrozen, hQ] using
+    isDensityProcess_min hZ (fun ω ↦ (hc ω).isCadlag) (fun t ω ↦ (hp t ω).le) T
 
 end MathFinLib

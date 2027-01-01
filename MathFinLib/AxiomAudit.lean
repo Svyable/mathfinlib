@@ -7048,6 +7048,11 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_continuous_novikovDensity
 
+/-- info: 'MathFinLib.exists_isDensityProcess_of_novikov' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isDensityProcess_of_novikov
+
 /-- info: 'MathFinLib.discounted_isEMM_of_novikov' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -7490,7 +7490,7 @@
    "def:covariance"],
   "title": "The Novikov density process is a martingale",
   "text":
-  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$.",
+  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$. If $B$ has continuous paths, $Z$ has a\n  positive continuous version on the filtration augmented by the null events. It is the density\n  process (`def:density-process`) of the measure $Z_T\\,P$\n  (`exists_isDensityProcess_of_novikov`).",
   "name": "MathFinLib.novikovDensity_condExp_ae_eq",
   "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale",
   "line": 180,
@@ -12594,7 +12594,7 @@
    "thm:dmw-multi-asset"],
   "title": "The second fundamental theorem on a general probability space",
   "text":
-  "For a finite horizon $T$ and an adapted price process in a finite-dimensional\n  real inner product space, no arbitrage and completeness hold exactly when the equivalent\n  martingale measures induce a unique law on $\\mathcal F_T$. The underlying probability\n  space can be infinite. The price need not be integrable under the reference measure.\n  Uniqueness yields a bounded predictable strategy for every measurable terminal claim.",
+  "For a finite horizon $T$ and an adapted price process in a finite-dimensional\n  real inner product space, no arbitrage and completeness hold exactly when the equivalent\n  martingale measures induce a unique law on $\\mathcal F_T$. The underlying probability\n  space can be infinite. The price need not be integrable under the reference measure.\n  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$\n  traded risks it also makes $\\mathcal F_T$, up to null events, a partition into at most\n  $(d+1)^T$ events of positive probability (`exists_partition_of_existsUnique_isEMM`).",
   "name":
   "MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM",
   "module": "MathFinLib.Pricing.FTAP.MartingaleRepresentation",

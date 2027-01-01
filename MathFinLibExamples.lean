@@ -538,8 +538,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.NovikovDigital`: a negative Brownian observation switches on a drift. The
   terminal Novikov tilt values an observed digital using the earlier density, and the same
   density satisfies the conditional martingale identity between two interior dates.
-  For continuous paths, the probability of reaching twice the initial density by time 4
-  is at most one half under the original law.
+  For continuous paths the density is a likelihood ratio watched at every moment: it reaches
+  twice its initial value by time 4 with probability at most one half under the original law, and
+  falls to half of it with probability at most one half under the tilted law.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond

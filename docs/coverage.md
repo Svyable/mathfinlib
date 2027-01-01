@@ -334,13 +334,9 @@ with almost surely finite energy and Novikov’s condition at T. The result adva
 The [binary payoff example](../MathFinLibExamples/Applications/NovikovDigital.lean)
 uses the natural Brownian filtration to evaluate the same event at two density dates.
 
-For a driver with continuous paths,
-[`exists_continuous_novikovDensity`](../MathFinLib/Probability/Brownian/Girsanov/NovikovContinuousDensity.lean)
-gives a strictly positive continuous martingale on the filtration augmented by measurable
-null sets. It starts at one, stays constant after T and agrees with the explicit density
-almost surely at each fixed time up to T. The exceptional set may depend on the time.
-In the switched-drift example, `triggered_density_doubling` bounds the probability that
-this version reaches two by time 4 by one half under the original law.
+For a driver with continuous paths the density also has a continuous version, which is the density
+process of the new measure: see
+[the entry of 2027-01-01](#the-density-process-under-novikovs-condition-2027-01-01).
 
 ## Remaining reduced cores
 
@@ -853,6 +849,45 @@ manipulation (`not_noPermanentImpactManipulation_sqrt`).
 Not proved: the statement for absolutely continuous strategies, temporary impact, random schedules,
 and impact that depends on the position. Blueprint: `thm:permanent-impact-linear`, which was a
 frontier node.
+
+### The density process under Novikov's condition (2027-01-01)
+
+One `full` entry, `gir-novikov-density-process` (`benchmarks/girsanov_finance.json`), on the nodes
+`thm:novikov-density-martingale` and `def:density-process`. Module
+`Probability/Brownian/Girsanov/NovikovContinuousDensity.lean`, contributed by Félix Alfonso Camacho
+Moya (#1579).
+
+For a Brownian motion with continuous paths and a predictable `θ` under Novikov's condition at `T`,
+`exists_continuous_novikovDensity` gives a positive continuous martingale on the filtration augmented
+by the null events. It starts at one, is constant after `T`, and equals the explicit exponential
+almost surely at each time up to `T`. `exists_isDensityProcess_of_novikov` identifies it: it is the
+density process (`IsDensityProcess`) of the measure of `isFilteredPreBrownian_of_novikov`. So the
+theorems on a change of measure hold for this measure. An adapted càdlàg `X` is a local martingale
+for it if and only if `XZ` is one for the original law, and an integral operator for one law is one
+for the other.
+
+Worked example: [NovikovDigital](../MathFinLibExamples/Applications/NovikovDigital.lean). Watched up
+to time 4, the likelihood ratio of a triggered drift doubles with probability at most one half if
+there is no drift, and halves with probability at most one half if there is.
+
+### Terminal information in a complete market is a finite partition (2027-01-01)
+
+One `full` entry, `mf-complete-market-atoms` (`benchmarks/no_arbitrage.json`), on the node
+`thm:second-ftap-converse`, contributed by Graham Bertele and Aditya Viswanathan (#1568, which
+answers #1099).
+
+With `d` traded risks over `T` periods, if the equivalent martingale measures induce a unique law on
+a σ-algebra containing the terminal information, then at most `(d + 1) ^ T` disjoint events of
+positive probability generate that σ-algebra up to null events
+(`exists_partition_of_existsUnique_isEMM`). `Probability/Analysis/FiniteSpanning.lean` proves it for
+any finite spanning family: a disjoint family of maximal size covers almost every outcome, and no
+event cuts a member into two parts of positive probability. Hence no event is arbitrarily unlikely:
+some `ε > 0` bounds the probability of every event of positive probability from below
+(`exists_pos_forall_le_measure_of_existsUnique_isEMM`).
+
+Worked example: [UniformFactor](../MathFinLibExamples/Applications/UniformFactor.lean). If the
+terminal information shows whether a uniform factor lies in `[0, 1/(n+1)]` for every `n`, no finite
+set of assets traded at finitely many dates gives a market that is complete and free of arbitrage.
 
 ### The rough Heston variance exists (2027-01-01)
 
@@ -5098,14 +5133,13 @@ family; their statements did not change.
 
 ### The second fundamental theorem on general probability spaces (2026-12-16)
 
-Five `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
+Four `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
 The blueprint nodes are `thm:second-ftap-converse` and `thm:grid-replication`.
 
 | Entry | Statement |
 |---|---|
 | `mf-second-ftap-general` | Over finitely many dates with adapted prices in a finite-dimensional real inner product space, no arbitrage and completeness hold exactly when the equivalent martingale measures induce a unique law on terminal information. |
 | `mf-complete-market-support` | If those measures induce a unique law on a σ-algebra containing terminal information, the law of each observation measurable there has at most `(d + 1) ^ T` support points in a Hausdorff space with measurable open sets. |
-| `mf-complete-market-atoms` | If the equivalent martingale measures induce a unique law on terminal information, the terminal σ-algebra is, up to null sets, a partition into at most `(d + 1) ^ T` disjoint events of positive probability: every terminal event agrees almost surely with the union of some of them. |
 | `mf-market-second-ftap` | The criterion applies to the deflated asset vector of `Market.onGrid`, comparing pricing measures on the events observable at the last grid date. |
 | `mf-replicate-terminal-claim-grid` | For a market with finite reference measure, finitely many assets and a complete finite grid, a pricing measure through the last date gives an integrable discounted payoff and a bounded predictable hedge at `Market.price` for every measurable payoff of the terminal asset vector. |
 
@@ -5114,10 +5148,7 @@ measure and reconstructs the observable claims one date at a time. Counting the 
 family bounds the support of each observable law, even when the sample space is infinite.
 In particular the proof of replication needs no payoff bound. The price process need not
 be integrable under the reference probability. The trading strategies are bounded through
-maturity, as in `IsCompleteMarket`. `Probability/Analysis/FiniteSpanning.lean` turns the
-counting into a partition: a disjoint family of maximal size among events of positive
-probability has full probability, and no event cuts a member into two parts of positive
-probability.
+maturity, as in `IsCompleteMarket`.
 
 `Pricing/FTAP/GridCompleteness.lean` extends the terminal restriction of a pricing measure
 to a globally equivalent law for the discrete theorem, then transfers the value back.

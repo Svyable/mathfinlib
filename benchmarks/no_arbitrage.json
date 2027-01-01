@@ -1305,6 +1305,9 @@
         "reference": "J. Jacod and A. N. Shiryaev, Local martingales and the fundamental asset pricing theorems in the discrete-time case, Finance and Stochastics 2 (1998). H. Föllmer and A. Schied, Stochastic Finance, Chapter 5.",
         "citations": [
           {
+            "key": "JacodShiryaev1998"
+          },
+          {
             "key": "FollmerSchied",
             "locator": "Chapter 5"
           }

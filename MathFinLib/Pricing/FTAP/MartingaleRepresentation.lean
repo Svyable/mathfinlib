@@ -42,7 +42,8 @@ observable. A real claim therefore agrees almost surely with a bounded one.
 * `encard_support_map_le_of_existsUnique_isEMM` bounds the support of any observable law by
   `(d + 1) ^ T` for `d` risky assets over `T` periods.
 * `exists_partition_of_existsUnique_isEMM` generates the information itself, modulo null sets,
-  from at most `(d + 1) ^ T` disjoint events.
+  from at most `(d + 1) ^ T` disjoint events. So the events of positive probability have
+  probability at least some `ε > 0` (`exists_pos_forall_le_measure_of_existsUnique_isEMM`).
 * `exists_replicatingStrategy_of_existsUnique_isEMM` represents every measurable real claim
   by a constant and a member of `tradedGains`.
 * `IsEMM.exists_gain_of_isCompleteMarket` gives integrability and replication at the expectation.
@@ -55,6 +56,8 @@ observable. A real claim therefore agrees almost surely with a bounded one.
 * [H. Föllmer and A. Schied, *Stochastic Finance*][FollmerSchied], Chapter 5
 * [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
   continuous trading*][HarrisonPliska1981]
+* [J. Jacod and A. N. Shiryaev, *Local martingales and the fundamental asset pricing theorems in the
+  discrete-time case*][JacodShiryaev1998]
 
 ## Tags
 
@@ -112,6 +115,13 @@ structure Signals (P : @Measure Ω m0) (m : MeasurableSpace Ω) where
     ∃ a : ι → ℝ, y =ᵐ[P] fun ω ↦ ∑ i, a i * f i ω
 
 attribute [local instance] Signals.fin
+
+/-- The indicator of an event is a bounded observable, so the family spans it. -/
+theorem Signals.exists_indicator_ae_eq {P : @Measure Ω m0} {m : MeasurableSpace Ω}
+    (D : Signals P m) {A : Set Ω} (hA : MeasurableSet[m] A) :
+    ∃ a : D.ι → ℝ, A.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[P] fun ω ↦ ∑ i, a i * D.f i ω :=
+  D.span _ (stronglyMeasurable_const.indicator hA)
+    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
 
 variable {n : ℕ} (G : ∀ s : Fin n, Signals P (𝓕 s))
     {J : Type} (b : Basis J ℝ F)
@@ -327,10 +337,8 @@ theorem encard_support_map_le_of_existsUnique_isEMM
     (P.map Y).support.encard ≤ ↑((Module.finrank ℝ F + 1) ^ T) := by
   obtain ⟨D, hD⟩ := (span_reference hI hT hu).1
   rw [← hD]
-  apply encard_support_map_le_of_indicator_mem_span_ae hI D.f _ hY
-  intro A hA
-  exact D.span _ (stronglyMeasurable_const.indicator hA)
-    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
+  exact encard_support_map_le_of_indicator_mem_span_ae hI D.f
+    (fun _ ↦ D.exists_indicator_ae_eq) hY
 
 /-- **Finite information.** With `d` traded risks over `T` periods, uniqueness of the martingale
 law on `I` forces at most `(d + 1) ^ T` disjoint events of positive probability to generate `I`
@@ -344,9 +352,17 @@ theorem exists_partition_of_existsUnique_isEMM
       ∀ B, MeasurableSet[I] B → ∃ s : Set (Fin n), B =ᵐ[P] ⋃ i ∈ s, A i := by
   obtain ⟨D, hD⟩ := (span_reference hI hT hu).1
   rw [← hD]
-  refine exists_partition_of_indicator_mem_span_ae D.f fun A hA ↦ ?_
-  exact D.span _ (stronglyMeasurable_const.indicator hA)
-    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
+  exact exists_partition_of_indicator_mem_span_ae D.f fun _ ↦ D.exists_indicator_ae_eq
+
+/-- **No event is arbitrarily unlikely.** If the martingale law on `I` is unique, the `I`-events of
+positive probability have probability at least some `ε > 0`. So a market whose information holds
+events of arbitrarily small positive probability, such as an observed factor with a density, has
+more than one martingale law or none. -/
+theorem exists_pos_forall_le_measure_of_existsUnique_isEMM
+    (hI : I ≤ m0) (hT : 𝓕 T ≤ I) (hu : ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim hI = ν) :
+    ∃ ε > 0, ∀ B, MeasurableSet[I] B → P B ≠ 0 → ε ≤ P B := by
+  obtain ⟨D, -⟩ := (span_reference hI hT hu).1
+  exact exists_pos_forall_le_measure_of_indicator_mem_span_ae D.f fun _ ↦ D.exists_indicator_ae_eq
 
 /-- **Representation from uniqueness.** Every `I`-measurable real claim, with no initial
 bound or integrability hypothesis, can be replicated almost surely by deterministic cash

@@ -32,10 +32,12 @@ the underlying set of outcomes can be infinite.
   support points. The codomain need not be second countable.
 * `exists_partition_of_indicator_mem_span_ae` takes a disjoint family of maximal size as the
   partition. Every event is almost surely a union of its members.
+* `exists_pos_forall_le_measure_of_indicator_mem_span_ae`: the events of positive measure have
+  measure at least some `ε > 0`, the measure of the least likely member.
 
 ## Tags
 
-measure support, finite spanning, linear independence, MSC 60G42
+measure support, finite spanning, linear independence, atoms, partition, MSC 60G42
 -/
 
 @[expose] public section
@@ -146,5 +148,20 @@ theorem exists_partition_of_indicator_mem_span_ae
   rintro ⟨j, hj, h⟩
   obtain rfl := hd.eq (Set.not_disjoint_iff.2 ⟨ω, hCA i hi, h⟩)
   exact hj hi
+
+/-- If every `I`-event indicator has a representation using a fixed finite family, then the
+`I`-events of positive measure have measure at least some `ε > 0`. -/
+theorem exists_pos_forall_le_measure_of_indicator_mem_span_ae
+    (g : ι → Ω → ℝ) (hs : ∀ A : Set Ω, MeasurableSet[I] A → ∃ a : ι → ℝ,
+      A.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[P] fun ω ↦ ∑ k, a k * g k ω) :
+    ∃ ε > 0, ∀ B, MeasurableSet[I] B → P B ≠ 0 → ε ≤ P B := by
+  obtain ⟨n, -, A, hA, -, -, hunion⟩ := exists_partition_of_indicator_mem_span_ae g hs
+  refine ⟨Finset.univ.inf fun i ↦ P (A i),
+    (Finset.lt_inf_iff ENNReal.zero_lt_top).2 fun i _ ↦ (hA i).2, fun B hB h ↦ ?_⟩
+  obtain ⟨s, hs⟩ := hunion B hB
+  obtain ⟨j, hj⟩ : s.Nonempty := Set.nonempty_iff_ne_empty.2 fun h0 ↦ h <| by
+    simp [measure_congr hs, h0]
+  exact (Finset.inf_le (Finset.mem_univ j)).trans
+    ((measure_mono (Set.subset_biUnion_of_mem hj)).trans_eq (measure_congr hs).symm)
 
 end MeasureTheory

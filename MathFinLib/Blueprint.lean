@@ -1142,7 +1142,10 @@ attribute [blueprint "thm:novikov-density-martingale"
   (statement := /-- Let $B$ be pre-Brownian for $\mathbb{F}$ and $\theta$ predictable with
   almost surely finite energy on $(0,T]$. If $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$,
   the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
-  almost surely for each deterministic pair $s\le t\le T$. -/)]
+  almost surely for each deterministic pair $s\le t\le T$. If $B$ has continuous paths, $Z$ has a
+  positive continuous version on the filtration augmented by the null events. It is the density
+  process (`def:density-process`) of the measure $Z_T\,P$
+  (`exists_isDensityProcess_of_novikov`). -/)]
   MathFinLib.novikovDensity_condExp_ae_eq
 
 attribute [blueprint "thm:girsanov-continuous-emm"
@@ -2735,7 +2738,9 @@ attribute [blueprint "thm:second-ftap-converse"
   real inner product space, no arbitrage and completeness hold exactly when the equivalent
   martingale measures induce a unique law on $\mathcal F_T$. The underlying probability
   space can be infinite. The price need not be integrable under the reference measure.
-  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. -/)]
+  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$
+  traded risks it also makes $\mathcal F_T$, up to null events, a partition into at most
+  $(d+1)^T$ events of positive probability (`exists_partition_of_existsUnique_isEMM`). -/)]
   MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
 
 attribute [blueprint "thm:grid-replication"

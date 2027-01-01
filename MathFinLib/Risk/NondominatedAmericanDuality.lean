@@ -152,38 +152,15 @@ theorem isMeasurableAnalytic_noticeGraph (hD : ∀ t, IsMeasurableAnalytic (𝒟
 theorem noticeGraph_nonempty
     (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty) (t : ℕ)
     (h : Fin t → Ω × Bool) :
-    ({R | (h, R) ∈ noticeGraph 𝒟 t} : Set (ProbabilityMeasure (Ω × Bool))).Nonempty := by
-  obtain ⟨R, hR⟩ := hne t (marketPath h)
-  refine ⟨R.map fun w ↦ (w, false), ?_⟩
-  have he : (R.map fun w ↦ (w, false)).map Prod.fst = R := by
-    apply ProbabilityMeasure.toMeasure_injective
-    change Measure.map Prod.fst (Measure.map (fun w ↦ (w, false)) (R : Measure Ω)) = R
-    rw [Measure.map_map measurable_fst measurable_prodMk_right]
-    exact Measure.map_id
-  change (marketPath h, (R.map fun w ↦ (w, false)).map Prod.fst) ∈ 𝒟 t
-  rwa [he]
+    ({R | (h, R) ∈ noticeGraph 𝒟 t} : Set (ProbabilityMeasure (Ω × Bool))).Nonempty :=
+  Exercise.nonempty_liftedPriors (hne t (marketPath h))
 
 theorem noticeGraph_directed
     (hdir : ∀ t a, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {R | (a, R) ∈ 𝒟 t}) (t : ℕ) (h : Fin t → Ω × Bool) :
     DirectedOn (fun P R : ProbabilityMeasure (Ω × Bool) ↦
-      (P : Measure (Ω × Bool)) ≪ (R : Measure (Ω × Bool))) {R | (h, R) ∈ noticeGraph 𝒟 t} := by
-  intro P hP Q hQ
-  obtain ⟨R, hR, hPR, hQR⟩ := hdir t (marketPath h) _ hP _ hQ
-  let U : Measure Bool :=
-    (2 : ℝ≥0∞)⁻¹ • Measure.dirac false + (2 : ℝ≥0∞)⁻¹ • Measure.dirac true
-  let : IsProbabilityMeasure U :=
-    Measure.isProbabilityMeasure_smul_add ENNReal.inv_two_add_inv_two
-  have hU (d : Bool) : U {d} ≠ 0 := by cases d <;> simp [U]
-  let S : ProbabilityMeasure (Ω × Bool) := ⟨(R : Measure Ω).prod U, inferInstance⟩
-  have hS : S.map Prod.fst = R := by
-    apply ProbabilityMeasure.toMeasure_injective
-    change ((R : Measure Ω).prod U).fst = _
-    exact Measure.fst_prod
-  refine ⟨S, ?_, Exercise.absolutelyContinuous_prod_of_date_atoms hPR hU,
-    Exercise.absolutelyContinuous_prod_of_date_atoms hQR hU⟩
-  change (marketPath h, S.map Prod.fst) ∈ 𝒟 t
-  rwa [hS]
+      (P : Measure (Ω × Bool)) ≪ (R : Measure (Ω × Bool))) {R | (h, R) ∈ noticeGraph 𝒟 t} :=
+  Exercise.directedOn_liftedPriors (hdir t (marketPath h))
 
 /-! ### Priors of the exercise-time market -/
 

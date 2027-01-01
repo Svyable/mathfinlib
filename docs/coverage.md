@@ -10947,9 +10947,8 @@ half its own instantaneous impact `G 0 · xᵢ / 2`) equals `½ x ⬝ᵥ Γ x`, 
 `ρ ≥ 0`, is positive semidefinite (`posSemidef_propagatorMatrix_exp`), and the nonincreasing kernel
 `1_{[0,1]}` admits a round trip of three trades with cost `-1`
 (`not_noRoundTripManipulation_indicator`). Blueprint: `thm:propagator-no-arbitrage` tagged. Not
-here: the continuous-time Bochner form, the Alfonsi–Schied theorem that a nonincreasing convex
-kernel admits no transaction-triggered manipulation, and the nonlinear and cross-impact cases of
-issue #176. Positive semidefiniteness is shown equivalent to nonnegative cost of every schedule,
+here: the continuous-time Bochner form, and the nonlinear and cross-impact cases of issue #176.
+Nonincreasing convex kernels were added on 2027-01-01, see below. Positive semidefiniteness is shown equivalent to nonnegative cost of every schedule,
 not of round trips only.
 
 ### The running minimum with drift, Black–Cox first passage, liquidation before maturity (2026-12-10)
@@ -11498,3 +11497,26 @@ Not proved: the universal portfolios of stochastic portfolio theory, short-time 
 and relative arbitrage from market diversity.
 
 Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).
+
+### Convex decay of price impact (2027-01-01)
+
+`mf-convex-decay-no-manipulation`
+(`MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff`,
+`MathFinLib/Markets/Execution/PropagatorConvexDecay.lean`): for a convex, nonincreasing, nonconstant
+decay kernel and distinct dates there is one vector of nonnegative fractions such that the schedule
+trading those fractions of `V` is the only one of least impact cost among all signed schedules of
+total `V`. Round trips never have negative cost (`noRoundTripManipulation_of_convexOn`), and the
+propagator matrix is positive definite when the kernel is also nonnegative
+(`posDef_propagatorMatrix_of_convexOn`). For a strictly convex kernel every fraction is positive.
+Positive definiteness is not enough for one-signed orders: under the kernel `hingeKernel` the only
+least-cost purchase of one unit at the dates `0, 1, 2` is `1, -1, 1` (`hingeKernel_isMinOn_iff`), and
+at three equally spaced dates the sign condition is `2 G h ≤ G 0 + G (2h)`
+(`three_dates_nonneg_iff`). The theorem is due to Alfonsi, Schied and Slynko. Blueprint:
+`thm:convex-decay-no-manipulation` tagged and removed from the frontier.
+
+The quadratic forms are in `MathFinLib/Probability/Analysis/ConvexDecayKernel.lean`, for any finite
+index type and without finance.
+
+Not proved: the choice of the dates, the continuous-time limit, and nonlinear or cross impact.
+
+Worked example: [PowerLawExecution](../MathFinLibExamples/Applications/PowerLawExecution.lean).

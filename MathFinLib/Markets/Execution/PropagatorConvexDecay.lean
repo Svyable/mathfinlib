@@ -170,7 +170,7 @@ private theorem sum_three_dates (G : ℝ → ℝ) {h : ℝ} (hh : 0 < h) (x : Fi
   have h1 : |h - 2 * h| = h := by rw [abs_of_neg (by linarith)]; ring
   have h2 : |2 * h - h| = h := by rw [abs_of_pos (by linarith)]; ring
   have h3 : |2 * h| = 2 * h := abs_of_pos (by linarith)
-  simp only [Fin.sum_univ_three, cons_val_zero, cons_val_one, cons_val, sub_self, abs_zero,
+  simp only [Fin.sum_univ_three, cons_val_zero, cons_val_one, Matrix.cons_val, sub_self, abs_zero,
     zero_sub, sub_zero, abs_neg, h1, h2, h3, abs_of_pos hh]
   ring
 
@@ -194,7 +194,7 @@ theorem isMinOn_impactCost_three_dates_iff {h : ℝ} (hh : 0 < h)
     have := hpos' ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
       (fun h0 ↦ by simpa using congrFun h0 0)
     rw [sum_three_dates G hh] at this
-    simp only [cons_val_zero, cons_val_one, cons_val] at this
+    simp only [cons_val_zero, cons_val_one, Matrix.cons_val] at this
     linarith
   set D := 3 * G 0 + G (2 * h) - 4 * G h with hDdef
   have h1 : |h - 2 * h| = h := by rw [abs_of_neg (by linarith)]; ring
@@ -205,12 +205,12 @@ theorem isMinOn_impactCost_three_dates_iff {h : ℝ} (hh : 0 < h)
     (l := D⁻¹ * (G 0 * (G 0 - G h) + G h * (G 0 + G (2 * h) - 2 * G h) +
       G (2 * h) * (G 0 - G h))) hpos' ?_ (fun k ↦ ?_) V x
   · simp only [Fin.sum_univ_three, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one,
-      cons_val, ← mul_add]
+      Matrix.cons_val, ← mul_add]
     rw [inv_mul_eq_one₀ hD.ne', hDdef]
     ring
   · fin_cases k <;>
       simp only [Fin.sum_univ_three, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.mk_one,
-        Fin.reduceFinMk, cons_val_zero, cons_val_one, cons_val, sub_self, abs_zero, zero_sub,
+        Fin.reduceFinMk, cons_val_zero, cons_val_one, Matrix.cons_val, sub_self, abs_zero, zero_sub,
         sub_zero, abs_neg, h1, h2, h3, abs_of_pos hh] <;>
       ring
 
@@ -232,7 +232,7 @@ theorem three_dates_nonneg_iff {h : ℝ} (hh : 0 < h)
     (fun h0 ↦ by simpa using congrFun h0 0)
   have h2 := hform ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
     (fun h0 ↦ by simpa using congrFun h0 0)
-  simp only [cons_val_zero, cons_val_one, cons_val] at h1 h2
+  simp only [cons_val_zero, cons_val_one, Matrix.cons_val] at h1 h2
   have hD : 0 < 1 / (3 * G 0 + G (2 * h) - 4 * G h) := one_div_pos.2 (by linarith)
   have hend : 0 ≤ G 0 - G h := by linarith
   rw [(isMinOn_impactCost_three_dates_iff hh hpos 1 x).1 ⟨hx, hmin⟩]
@@ -288,7 +288,8 @@ theorem hingeKernel_isMinOn_iff (V : ℝ) (x : Fin 3 → ℝ) :
     linarith
   have h := isMinOn_impactCost_three_dates_iff one_pos hpos V x
   rw [mul_one, hingeKernel_zero, hingeKernel_one, hingeKernel_two] at h
-  norm_num at h
-  exact h
+  have hV : (V / (3 * 3 + 0 - 4 * 2)) • (![3 - 2, 3 + 0 - 2 * 2, 3 - 2] : Fin 3 → ℝ) =
+      V • ![1, -1, 1] := by norm_num
+  rwa [hV] at h
 
 end MathFinLib.Propagator

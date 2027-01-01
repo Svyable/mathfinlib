@@ -2176,6 +2176,8 @@ public import MathFinLib.Probability.Filtering.ZakaiUniqueness
 public import MathFinLib.Probability.Analysis.SeparatedLimits
 public import MathFinLib.Probability.Analysis.PrescribedMean
 public import MathFinLib.Probability.Analysis.SuperlinearWeight
+-- continuity in `Lᵖ` from a higher moment, through uniform integrability
+public import MathFinLib.Probability.Analysis.LpContinuity
 public import MathFinLib.Probability.Analysis.MarginalIntegrals
 public import MathFinLib.Pricing.Calibration.Problem
 public import MathFinLib.Pricing.Calibration.CalibratedLaws

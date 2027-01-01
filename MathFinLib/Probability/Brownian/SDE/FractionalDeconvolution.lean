@@ -22,6 +22,8 @@ restarted path.
 ## Main results
 
 * `integral_fractionalKernel_mul_resolvent_convolution`: `K * (L * f) = 1 * f`.
+* `eq_zero_of_integral_fractionalResolvent_eq_zero`: the resolvent convolution determines a
+  continuous path that starts at zero.
 * `nonneg_of_monotone_fractionalDeconvolution`: the sign criterion.
 
 ## References
@@ -115,6 +117,61 @@ theorem integral_fractionalKernel_mul_resolvent_convolution {α : ℝ} (hα : 0 
       ← hmove.integral_comp hemb]
     simp only [add_tsub_cancel_left, tsub_add_eq_tsub_tsub]
   exact hleft.symm.trans (hsw.trans hright)
+
+/-- A continuous path in a Banach space which starts at zero and whose integrals against the
+resolvent vanish up to every time `r ≤ t₀` is zero at `t₀`. -/
+theorem eq_zero_of_integral_fractionalResolvent_eq_zero {α : ℝ} (hα : 0 < α) (hα₁ : α < 1)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {R : ℝ≥0 → E}
+    (hR : Continuous R) (h0 : R 0 = 0) {t₀ : ℝ≥0}
+    (hzero : ∀ r ≤ t₀, (∫ u in Ioc 0 r, R (r - u) ∂fractionalResolventMeasure α) = 0) :
+    R t₀ = 0 := by
+  rcases eq_zero_or_pos t₀ with rfl | ht₀
+  · exact h0
+  refine SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℝ) fun φ ↦ ?_
+  let f (u : ℝ≥0) : ℝ := φ (R (min u t₀))
+  have hfc : Continuous f := φ.continuous.comp (hR.comp (continuous_id.min continuous_const))
+  obtain ⟨N, hN⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t₀)).exists_bound_of_continuousOn
+    hfc.continuousOn
+  have hfN (u : ℝ≥0) : |f u| ≤ N := by
+    have h := hN (min u t₀) ⟨zero_le, min_le_right _ _⟩
+    simpa only [f, Real.norm_eq_abs, min_eq_left (min_le_right u t₀)] using h
+  have hF (h : ℝ≥0) (hh : h ≤ t₀) : (∫ s in Ioc 0 h, f s ∂timeMeasure) = 0 := by
+    rw [← integral_fractionalKernel_mul_resolvent_convolution hα hα₁ hfc.measurable hfN h]
+    refine setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ ?_
+    have hs' : s ≤ t₀ := hs.2.trans hh
+    have := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ s
+    have hint : Integrable (fun u ↦ R (s - u))
+        ((fractionalResolventMeasure α).restrict (Ioc 0 s)) := by
+      obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := s)).exists_bound_of_continuousOn
+        hR.continuousOn
+      exact .of_bound (hR.comp (continuous_const.sub continuous_id)).aestronglyMeasurable M
+        (ae_of_all _ fun u ↦ hM _ ⟨zero_le, tsub_le_self⟩)
+    have h₁ : (fun u ↦ f (s - u)) = fun u ↦ φ (R (s - u)) := by
+      funext u
+      simp only [f, min_eq_left (tsub_le_self.trans hs' : s - u ≤ t₀)]
+    rw [h₁, φ.integral_comp_comm hint, hzero s hs', map_zero, mul_zero]
+  have hfi (r : ℝ≥0) : IntegrableOn f (Ioc 0 r) timeMeasure :=
+    (hfc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  by_contra hne
+  have hf : f t₀ = φ (R t₀) := by simp only [f, min_self]
+  have hc : Continuous fun u ↦ f t₀ * f u := continuous_const.mul hfc
+  obtain ⟨a, hat, hsub⟩ := exists_Ioc_subset_of_mem_nhds
+    ((isOpen_lt continuous_const hc).mem_nhds (mul_self_pos.2 (hf ▸ hne))) ⟨0, ht₀⟩
+  have hp : 0 < ∫ s in Ioc a t₀, f t₀ * f s ∂timeMeasure := by
+    rw [setIntegral_pos_iff_support_of_nonneg_ae
+      ((ae_restrict_mem measurableSet_Ioc).mono fun w hw ↦ (hsub hw).le)
+      (((hfi t₀).mono_set (Ioc_subset_Ioc_left zero_le)).const_mul _)]
+    refine lt_of_lt_of_le ?_ (measure_mono fun w (hw : w ∈ Ioc a t₀) ↦ ⟨(hsub hw).ne', hw⟩)
+    rw [timeMeasure_Ioc]
+    exact ENNReal.ofReal_pos.2 (sub_pos.2 (NNReal.coe_lt_coe.2 hat))
+  have hsplit : (∫ s in Ioc 0 t₀, f s ∂timeMeasure) =
+      (∫ s in Ioc 0 a, f s ∂timeMeasure) + ∫ s in Ioc a t₀, f s ∂timeMeasure := by
+    rw [← Ioc_union_Ioc_eq_Ioc zero_le hat.le,
+      setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc (hfi a)
+        ((hfi t₀).mono_set (Ioc_subset_Ioc_left zero_le))]
+  rw [hF t₀ le_rfl, hF a hat.le, zero_add] at hsplit
+  rw [integral_const_mul, ← hsplit, mul_zero] at hp
+  exact lt_irrefl _ hp
 
 /-- **A path stays nonnegative if its deconvolution increases near the boundary.** Let `x` be
 continuous with `0 ≤ x 0`, let `δ > 0`, and let

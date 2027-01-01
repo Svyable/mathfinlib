@@ -374,8 +374,8 @@ theorem integral_exerciseValue_shoutFloor_zero (hW : IsMeasurablePathPreBrownian
 
 omit [IsProbabilityMeasure μ] in
 /-- **The American price of the shout-floor reward.** For `r ≤ q`, the American price of the right
-to receive `S_θ P(T − θ)` at a stopping time `θ ≤ T` of the holder's choosing is `S P(T)`, under every
-pricing measure up to `T`. By `integral_exerciseValue_shoutFloor_zero`, `θ = 0` attains it. -/
+to receive `S_θ P(T − θ)` at a stopping time `θ ≤ T` of the holder's choosing is `S P(T)`, under
+every pricing measure up to `T`. By `integral_exerciseValue_shoutFloor_zero`, `θ = 0` attains it. -/
 theorem americanPrice_shoutFloorExercise (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS : 0 ≤ S)
     (hσ : 0 < σ) (hrq : r ≤ q) (hQ : (market μ hW.measurable S m r σ).IsPricingMeasure T Q) :

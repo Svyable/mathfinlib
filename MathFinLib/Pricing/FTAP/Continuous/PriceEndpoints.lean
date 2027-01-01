@@ -12,8 +12,8 @@ public import MathFinLib.Pricing.FTAP.Continuous.IntegrableClaims
 # The endpoints of the price interval for claims bounded below
 
 When the upper price of a bounded claim is attained, it is the only price.
-A lower bound on the payoff still suffices to draw this conclusion from
-attainment of the minimum. The proof uses two pricing laws whose average
+For a claim bounded below and integrable under every equivalent local martingale law, attainment of
+the minimum still gives this conclusion. The proof uses two pricing laws whose average
 is the minimizing law and whose valuations would lie on opposite sides of
 the minimum if approximation failed.
 

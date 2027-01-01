@@ -40,8 +40,9 @@ proved. The two that misread a result:
 `mf-fx-smile-quotes` had the opposite fault. Its identities for the risk reversal and the butterfly
 were stated only for even smiles, and now hold for every smile.
 
-Of 330 other docstrings drawn at random, 17 left out a hypothesis or a restriction (corrected). The
-remaining 14,530 public docstrings have not been read this way.
+Of 330 other docstrings drawn at random, 17 left out a hypothesis or a restriction. Of 70 module
+headers drawn at random, 10 did. All are corrected. The remaining 14,530 public docstrings and 2,065
+headers have not been read this way.
 
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 

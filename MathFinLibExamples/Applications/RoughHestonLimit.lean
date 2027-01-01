@@ -49,8 +49,8 @@ nonnegative solution with this strike for every such volatility
 ## Scope
 
 For `H < 1/2` existence is for the variance alone, and weak: nothing gives the log-price with it,
-and no uniqueness of the solution is proved. The strike is proved for the solutions whose fourth moments
-are bounded, and `m` is not computed in closed form or numerically.
+and no uniqueness of the solution is proved. The strike is proved for the solutions whose fourth
+moments are bounded, and `m` is not computed in closed form or numerically.
 Each desk takes the expectation under the measure for which its state solves the equation;
 that the discounted asset is a martingale under it is not proved here. A payoff without a finite
 mean has the value `0` on both desks.

@@ -112,3 +112,81 @@ name = "MathFinLib.Nondominated.superhedges_section_iff_upperExpectation_le"
 before = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "13460349143863214477", "umbrella"]
 after = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "17365084907221982726", "umbrella"]
 reason = "The integrable hedge bounds the extended upper expectation without a bounded Borel payoff. Omit the former hC payoff-bound argument."
+
+[[declaration]]
+name = "MathFinLib.Btheta_increment_map_eq_gaussianReal"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "11124977834400727948", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "3983636223600842432", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Btheta_isBrownianOn"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "2745036266300159390", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "12202939282650065898", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Btheta_map_eq_gaussianReal"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "3113808048865600150", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "7011033034059623427", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_abs_moment_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "8847542319805426136", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "7581670331112244563", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_discounted_gains_isEMM_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "5027211776684611019", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "15195791117634665861", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_discounted_gains_isEMM_Q_of_continuous_paths"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "11903833288106913435", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "13468276714802187393", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_reinvested_martingale_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "9892185507050949376", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "13618522502368656412", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Inflation.JarrowYildirim.jyRealDriver_brownian"
+before = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "7766404031253333619", "umbrella"]
+after = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "8036922567694226724", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance argument on the measure."
+
+[[declaration]]
+name = "MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift"
+before = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "5710965187338912164", "umbrella"]
+after = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "10815482441523324650", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance argument on the measure."
+
+[[declaration]]
+name = "MathFinLib.bs_discounted_isEMM"
+before = ["MathFinLib.Pricing.Girsanov", "axiom", "9425414521997837646", "umbrella"]
+after = ["MathFinLib.Pricing.Girsanov", "axiom", "3462474557720815253", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.bs_discounted_isQMartingale"
+before = ["MathFinLib.Pricing.Girsanov", "axiom", "5519759752599356187", "umbrella"]
+after = ["MathFinLib.Pricing.Girsanov", "axiom", "4326986234195671531", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.expBtheta_isQMartingale"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "10326902221984842788", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "5938951637929620063", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.girsanovMeasure_isProbabilityMeasure"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "17233164413245122841", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "11854136852340535187", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."

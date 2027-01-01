@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Pricing.FTAP.NondominatedBellman
 public import MathFinLib.Risk.SemistaticExercise
+import MathFinLib.Probability.Analysis.DominatedMeasure
 import Mathlib.Probability.Distributions.Uniform
 
 /-!
@@ -57,24 +58,6 @@ open scoped ENNReal InnerProductSpace
 
 variable {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
 
-/-- A law on state-date pairs is dominated by a product if its state marginal is dominated by
-that product's state marginal and every date has positive mass in the product. The state and date
-under the law need not be independent. -/
-theorem absolutelyContinuous_prod_of_date_atoms {E : Type*} [MeasurableSpace E]
-    {ρ : Measure (X × E)} {P : Measure X} {U : Measure E} [SFinite U]
-    (hP : ρ.map Prod.fst ≪ P) (hU : ∀ d, U {d} ≠ 0) : ρ ≪ P.prod U := by
-  refine Measure.AbsolutelyContinuous.mk fun A hA hnull ↦ ?_
-  have hsec : ∀ᵐ a ∂P, ∀ d, (a, d) ∉ A := by
-    filter_upwards [(Measure.measure_prod_null hA).1 hnull] with a ha d hd
-    refine hU d (measure_mono_null ?_ ha)
-    intro e he
-    have h : e = d := mem_singleton_iff.1 he
-    subst e
-    exact hd
-  have h : ∀ᵐ z ∂ρ, z ∉ A :=
-    (ae_of_ae_map measurable_fst.aemeasurable (hP.ae_le hsec)).mono fun z hz ↦ hz z.2
-  simpa only [ae_iff, not_not, setOf_mem_eq] using h
-
 /-- Some lifted prior exists whenever a native prior does. -/
 theorem nonempty_liftedPriors {E : Type*} [MeasurableSpace E] [Nonempty E]
     {priors : Set (ProbabilityMeasure X)} (hne : priors.Nonempty) :
@@ -116,8 +99,8 @@ theorem directedOn_liftedPriors {E : Type*} [MeasurableSpace E] [MeasurableSingl
     apply ProbabilityMeasure.toMeasure_injective
     change ((R : Measure X).prod U).fst = _
     exact Measure.fst_prod
-  refine ⟨S, ?_, absolutelyContinuous_prod_of_date_atoms hPR hpos,
-    absolutelyContinuous_prod_of_date_atoms hQR hpos⟩
+  refine ⟨S, ?_, Measure.absolutelyContinuous_prod_of_map_fst hPR hpos,
+    Measure.absolutelyContinuous_prod_of_map_fst hQR hpos⟩
   change S.map Prod.fst ∈ priors
   rwa [hS]
 

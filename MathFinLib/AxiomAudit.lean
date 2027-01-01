@@ -12401,9 +12401,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughVarianceLaw.exists_isVolterraSolution
 
-/-- info: 'MathFinLib.martingale_pathFiltration_of_tendsto' depends on axioms:
+/-- info: 'MathFinLib.martingale_horizonPathFiltration_of_tendsto' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.martingale_pathFiltration_of_tendsto
+#print axioms MathFinLib.martingale_horizonPathFiltration_of_tendsto
 
 end MathFinLib.AxiomAudit

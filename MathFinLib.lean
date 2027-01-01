@@ -318,6 +318,7 @@ public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CondExpPullOut
 public import MathFinLib.Probability.Analysis.CylinderApproximation
+public import MathFinLib.Probability.Analysis.ContinuousPathTightness
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
 public import MathFinLib.Probability.Laws.WeakConvergenceBorel
@@ -459,6 +460,7 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
+public import MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture
 -- geometric Brownian motion as the solution of its equation, and its drift as an L² integrand
 public import MathFinLib.Probability.Brownian.SDE.GeometricBrownianMotion

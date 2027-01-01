@@ -276,10 +276,10 @@ theorem rough_cutoff_noise_first_year :
       ∃ η : Lp ℝ 2 (trimMeasureT (μ := Q) 1 𝓕),
         ⇑η =ᵐ[trimMeasureT (μ := Q) 1 𝓕]
           (fun z ↦ roughVarianceDiffusionApprox params.xi (1 / 16) (V z.1 z.2 ())) ∧
-        let Z (t : ℝ≥0) (ω : Ω) := V t ω () - 0.09 - ∫ s in Set.Ioc 0 t,
-          fractionalKernel (1 / 4 + 1 / 2) (t - s) *
-            roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure
-        (fun ω ↦ ∫ u in Set.Ioc 0 1, Z (1 - u) ω ∂fractionalResolventMeasure (1 / 4 + 1 / 2))
+        (fun ω ↦ ∫ u in Set.Ioc 0 1, (V (1 - u) ω () - 0.09 - ∫ s in Set.Ioc 0 (1 - u),
+            fractionalKernel (1 / 4 + 1 / 2) (1 - u - s) *
+              roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure)
+          ∂fractionalResolventMeasure (1 / 4 + 1 / 2))
           =ᵐ[Q] ItoIntegralCovariation.itoIsometry (hB.filtered ()) 1 η := by
   obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
   obtain ⟨V, hV, -, hmom⟩ := exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right

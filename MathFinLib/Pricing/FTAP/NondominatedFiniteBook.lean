@@ -305,6 +305,7 @@ private theorem viable_of_noSemistaticArbitrage
           gain Y (fun t a ↦ -H t a) m ω = -gain Y H m ω := by
         simp only [gain_eq_sum, inner_neg_left, Finset.sum_neg_distrib]
       rw [hsum] at hω
+      change (∑ j, h j * g (c j) ω) + σ * g i ω ≤ 0 + gain Y (fun t a ↦ -H t a) n ω
       rw [hneg]
       linarith only [hω]
     have hprevzero : ∫ ω, ∑ j, h j * g (c j) ω ∂(Q : Measure (Fin n → Ω)) = 0 := by

@@ -26,7 +26,8 @@ martingale.
 
 Itô's formula holds on every horizon, so it is such an equation on `[0, ∞)` too. The Brownian paths
 are continuous and the filtration contains the measurable null sets from time zero on. It need not
-be right-continuous.
+be right-continuous. `IsFilteredPreBrownian.isLocalMartingale_ito` is the case of one Brownian
+motion and a function on the whole plane, for a filtration that need not contain the null sets.
 
 ## Main results
 

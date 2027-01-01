@@ -1587,6 +1587,7 @@ public import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
 public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
 public import MathFinLib.Probability.Analysis.RealRoots.Companion
 public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Probability.Analysis.ConvexDecayKernel
 public import MathFinLib.Probability.Analysis.ConvexSequences
 public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
 public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram
@@ -2011,6 +2012,7 @@ public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 -- Markets
 public import MathFinLib.Markets.Execution.AlmgrenChriss
 public import MathFinLib.Markets.Execution.PropagatorNoManipulation
+public import MathFinLib.Markets.Execution.PropagatorConvexDecay
 public import MathFinLib.Markets.Execution.PermanentImpact
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
 public import MathFinLib.Markets.Execution.ObizhaevaWang

@@ -129,5 +129,7 @@ the [bibliography](references.bib) credits the mathematical sources.
   Novikov density identity and its application to a binary payoff with AI assistance.
 - [Amadeo Rodríguez Ribas](https://github.com/amadeorr5): the Sundt–Jewell characterization of the
   `(a, b, 0)` class of claim counts.
+- [Sven Hardy Benson](https://github.com/Svyable) proved that convex decay of price impact admits no
+  transaction-triggered manipulation, with the least-cost schedules, with AI assistance.
 
 Each module's header names its authors.

@@ -18,7 +18,7 @@ studies the quadratic form `∑ᵢ ∑ⱼ xᵢ xⱼ G |tᵢ - tⱼ|`.
 
 On finitely many distances `G` is a constant plus a nonnegative combination of the tents
 `d ↦ max (c - d) 0` (`exists_eq_add_sum_tent`), and the form of a tent is the integral of a square
-(`sum_tent_eq_integral`). So the form is nonnegative on vectors of zero sum, strictly positive
+(`sum_tent_nonneg`). So the form is nonnegative on vectors of zero sum, strictly positive
 there when `G` is not constant and the dates are distinct, and positive on every nonzero vector
 when `G` is nonnegative as well.
 
@@ -406,7 +406,7 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
           have h3 := mul_nonneg h0 ((hvertex k).1 i)
           simp only [d, Pi.zero_apply, Pi.sub_apply] at h2 h3 ⊢
           linarith
-        · simp only [Set.mem_setOf_eq, d, Pi.sub_apply, sum_add_distrib, ← mul_sum,
+        · simp only [Set.mem_ofPred_eq, d, Pi.sub_apply, sum_add_distrib, ← mul_sum,
             sum_sub_distrib, hy1]
           simp [Pi.single_apply]
       have h := isMinOn_iff.1 hmin _ hmem
@@ -627,7 +627,7 @@ theorem isMinOn_quadForm_iff_eq_smul {t y : ι → ℝ}
     by_cases hne : z = V • y
     · simp [hne]
     have hd : ∑ i, (z - V • y) i = 0 := by
-      simp only [Pi.sub_apply, sum_sub_distrib, Set.mem_setOf_eq.1 hz]
+      simp only [Pi.sub_apply, sum_sub_distrib, show ∑ i, z i = V from hz]
       rw [hVy, sub_self]
     exact le_add_of_nonneg_right (hpos _ hd (sub_ne_zero.2 hne)).le
 

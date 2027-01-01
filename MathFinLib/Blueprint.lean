@@ -204,6 +204,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.ObizhaevaWang
+import MathFinLib.Markets.Execution.PropagatorConvexDecay
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -7768,6 +7769,18 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
   MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
+
+attribute [blueprint "thm:convex-decay-no-manipulation"
+  (title := "Convex decay kernels admit no transaction-triggered manipulation")
+  (uses := ["thm:propagator-no-arbitrage"])
+  (statement := /-- Let $G$ be convex, nonincreasing and not constant on $[0,\infty)$ and let
+  $t_1, \dots, t_n$ be distinct times, $n\ge1$. There are fractions $y_i\ge0$ with $\sum_i y_i=1$
+  such that, for every $V$, the schedule $Vy$ is the only one of least impact cost among all
+  signed schedules of total $V$. So no least-cost schedule both buys and sells. If $G$ is also
+  nonnegative, the matrix $(G(|t_i-t_j|))_{ij}$ is positive definite
+  (`posDef_propagatorMatrix_of_convexOn`); a constant $G\ge0$ gives a positive semidefinite one
+  (`noPriceManipulation_of_convexOn`). The dates are fixed and the schedules deterministic. -/)]
+  MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff
 
 attribute [blueprint "thm:obizhaeva-wang-grid"
   (title := "Obizhaeva–Wang execution on an equally spaced grid")

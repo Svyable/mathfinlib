@@ -57,10 +57,10 @@ of three trades (`impactCost_indicator_roundTrip`).
 The model is discrete: finitely many distinct trading times, deterministic schedules, an
 unaffected price that is a martingale (only its mean enters), linear impact. Not proved: the
 continuous-time Bochner form (`G` positive definite as a function on `ℝ` iff its Fourier transform
-is a positive measure), the Alfonsi–Schied theorem that a nonincreasing convex kernel admits no
-transaction-triggered manipulation, the converse of `NoPriceManipulation.noRoundTripManipulation`
-(round trips alone only force `Γ` to be positive semidefinite on `∑ xᵢ = 0`), and the nonlinear
-and cross-impact cases.
+is a positive measure), the converse of `NoPriceManipulation.noRoundTripManipulation` (round trips
+alone only force `Γ` to be positive semidefinite on `∑ xᵢ = 0`), and the nonlinear and cross-impact
+cases. Nonincreasing convex kernels are treated in
+`MathFinLib.Markets.Execution.PropagatorConvexDecay`.
 
 ## References
 

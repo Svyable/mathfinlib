@@ -1587,6 +1587,7 @@ public import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
 public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
 public import MathFinLib.Probability.Analysis.RealRoots.Companion
 public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Probability.Analysis.ConvexDecayKernel
 public import MathFinLib.Probability.Analysis.ConvexSequences
 public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
 public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram

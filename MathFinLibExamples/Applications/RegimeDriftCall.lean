@@ -94,8 +94,8 @@ dates and reads the stock within the two years. -/
 theorem desks_agree (c : Contract Unit) (hc : c.FixedDated) (h : ∀ p ∈ c.obsList, p.2 ≤ 2) :
     regimeMarket.price regimeMeasure c
       = (market gaussianLimit measurable_brownian 100 0.08 0.03 0.2).price
-          (constGirsanovMeasure isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
+          (constGirsanovMeasure isMeasurablePathPreBrownian_brownian
             ((0.08 - 0.03) / 0.2) 2) c :=
-  price_driftMarket_eq_market _ _ _ (by norm_num) 0.08 2 measurable_brownian c hc h
+  price_driftMarket_eq_market _ _ _ (by norm_num) 0.08 2 c hc h
 
 end MathFinLib.Examples.RegimeDriftCall

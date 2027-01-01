@@ -168,11 +168,11 @@ noncomputable def driftGirsanovMeasure (hW : IsFilteredPreBrownian W 𝓕 μ)
     (ZTpred hW H (isStronglyPredictable_priceOfRisk hm r σ) (abs_priceOfRisk_le hC r σ) ω)
 
 /-- With a constant drift and the filtration of `W` the measure is `constGirsanovMeasure`. -/
-theorem driftGirsanovMeasure_const (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
+theorem driftGirsanovMeasure_const (hW : IsMeasurablePathPreBrownian W μ)
     (b r σ : ℝ) (H : ℝ≥0) :
-    driftGirsanovMeasure (hW.isFilteredPreBrownian hWmeas) (isStronglyPredictable_const b)
+    driftGirsanovMeasure hW.isFilteredPreBrownian_natural (isStronglyPredictable_const b)
         (fun _ _ ↦ le_rfl) r σ H
-      = constGirsanovMeasure hW hWmeas ((b - r) / σ) H := rfl
+      = constGirsanovMeasure hW ((b - r) / σ) H := rfl
 
 section Pricing
 
@@ -217,10 +217,10 @@ private lemma measurable_pathAssets {B : ℝ≥0 → Ω → ℝ} (hB : ∀ t, Me
 
 /-- The driver of any Black–Scholes asset enters a contract value through its law only: two
 Brownian motions, on two spaces, give a fixed-dated contract the same value on `pathAssets`. -/
-private lemma value_pathAssets_eq_of_isPreBrownianReal {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
-    {Q : Measure Ω} {Q' : Measure Ω'} {B : ℝ≥0 → Ω → ℝ} {B' : ℝ≥0 → Ω' → ℝ}
-    (hB : IsPreBrownianReal B Q) (hBm : ∀ t, Measurable (B t))
-    (hB' : IsPreBrownianReal B' Q') (hBm' : ∀ t, Measurable (B' t)) (S_0 r σ : ℝ)
+private lemma value_pathAssets_eq_of_isMeasurablePathPreBrownian {Ω' : Type*}
+    {mΩ' : MeasurableSpace Ω'} {Q : Measure Ω} {Q' : Measure Ω'} {B : ℝ≥0 → Ω → ℝ}
+    {B' : ℝ≥0 → Ω' → ℝ}
+    (hB : IsMeasurablePathPreBrownian B Q) (hB' : IsMeasurablePathPreBrownian B' Q') (S_0 r σ : ℝ)
     {D : ℝ≥0 → ℝ} (c : Contract Unit) (hc : c.FixedDated) :
     c.value Q (fun t _ ↦ D t) (pathAssets S_0 r σ B)
       = c.value Q' (fun t _ ↦ D t) (pathAssets S_0 r σ B') := by
@@ -228,12 +228,12 @@ private lemma value_pathAssets_eq_of_isPreBrownianReal {Ω' : Type*} {mΩ' : Mea
     (fun _ ↦ measurable_const)
       (measurable_pathAssets (B := fun t (x : ℝ≥0 → ℝ) ↦ x t) measurable_pi_apply S_0 r σ)
   refine c.value_eq_of_map_observation_eq hc (fun _ ↦ measurable_const)
-    (measurable_pathAssets hBm S_0 r σ)
-    (fun _ ↦ measurable_const) (measurable_pathAssets hBm' S_0 r σ) ?_
-  have h := (hB.hasLaw_gaussianLimit (Measurable.of_eval hBm).aemeasurable).map_eq.trans
-    (hB'.hasLaw_gaussianLimit (Measurable.of_eval hBm').aemeasurable).map_eq.symm
-  exact (Measure.map_map hobs (Measurable.of_eval hBm)).symm.trans <|
-    (congrArg (Measure.map _) h).trans (Measure.map_map hobs (Measurable.of_eval hBm'))
+    (measurable_pathAssets hB.measurable S_0 r σ)
+    (fun _ ↦ measurable_const) (measurable_pathAssets hB'.measurable S_0 r σ) ?_
+  have h := (hB.hasLaw_gaussianLimit (Measurable.of_eval hB.measurable).aemeasurable).map_eq.trans
+    (hB'.hasLaw_gaussianLimit (Measurable.of_eval hB'.measurable).aemeasurable).map_eq.symm
+  exact (Measure.map_map hobs (Measurable.of_eval hB.measurable)).symm.trans <|
+    (congrArg (Measure.map _) h).trans (Measure.map_map hobs (Measurable.of_eval hB'.measurable))
 
 /-- **The price does not depend on the drift.** For `σ ≠ 0`, a bounded predictable drift `m` and a
 fixed-dated contract `c` whose observation dates lie in `[0, H]`, the price of `c` in the market
@@ -241,17 +241,15 @@ with drift `m`, under its Girsanov measure, is the price of `c` in the Black–S
 constant drift `b`, under the Girsanov measure of that market. Both are prices when the discounted
 payoff is integrable. -/
 theorem price_driftMarket_eq_market {S_0 r σ : ℝ} (hσ : σ ≠ 0) (b : ℝ) (H : ℝ≥0)
-    (hWmeas : ∀ t, Measurable (W t)) (c : Contract Unit) (hc : c.FixedDated)
-    (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
+    (c : Contract Unit) (hc : c.FixedDated) (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
     (driftMarket μ hW.stronglyAdapted hm S_0 r σ).price (driftGirsanovMeasure hW hm hC r σ H) c
-      = (market μ hWmeas S_0 b r σ).price
-          (constGirsanovMeasure hW.toIsPreBrownianReal hWmeas ((b - r) / σ) H) c := by
+      = (market μ hW.toIsMeasurablePathPreBrownian.measurable S_0 b r σ).price
+          (constGirsanovMeasure hW.toIsMeasurablePathPreBrownian ((b - r) / σ) H) c := by
   have hB := isFilteredPreBrownian_driftDriver hW hm hC r σ H
-  rw [price_market, value_physical_eq_riskNeutral hW.toIsPreBrownianReal hWmeas hσ H c hc hH,
-    ← value_pathAssets_eq_of_isPreBrownianReal hB.toIsPreBrownianReal
-      (fun t ↦ ((hB.stronglyAdapted t).mono (𝓕.le t)).measurable)
-      (isPreBrownianReal_girsanovDriver hW.toIsPreBrownianReal hWmeas ((b - r) / σ) H)
-      (measurable_girsanovDriver hWmeas _ H) S_0 r σ c hc,
+  rw [price_market, value_physical_eq_riskNeutral hW.toIsMeasurablePathPreBrownian hσ H c hc hH,
+    ← value_pathAssets_eq_of_isMeasurablePathPreBrownian hB.toIsMeasurablePathPreBrownian
+      (isMeasurablePathPreBrownian_girsanovDriver hW.toIsMeasurablePathPreBrownian ((b - r) / σ) H)
+      S_0 r σ c hc,
     ← value_driftAssets_eq_riskNeutral hσ H (ae_of_all _ fun ω ↦ integrableOn_drift hm hC H ω)
       c hc hH, Market.price_contract]
   exact congrArg (fun D ↦ c.value _ D _) (funext₂ (Market.deflator_of_numeraire_exp
@@ -286,10 +284,9 @@ theorem price_europeanCall_driftMarket {S_0 K r σ : ℝ} (hσ : σ ≠ 0) {T H 
     (hT : 0 < (T : ℝ)) :
     (driftMarket μ hW.stronglyAdapted hm S_0 r σ).price (driftGirsanovMeasure hW hm hC r σ H)
         (europeanCall K T) = bsCallPrice K r σ S_0 T := by
-  have hWmeas (t : ℝ≥0) : Measurable (W t) := ((hW.stronglyAdapted t).mono (𝓕.le t)).measurable
-  rw [price_driftMarket_eq_market hW hm hC hσ 0 H hWmeas _ (by simp [europeanCall,
+  rw [price_driftMarket_eq_market hW hm hC hσ 0 H _ (by simp [europeanCall,
     Contract.FixedDated]) (by simp [obsList_europeanCall, hTH])]
-  exact price_europeanCall_eq_bsCallPrice hW.toIsPreBrownianReal hWmeas hTH hσ hT
+  exact price_europeanCall_eq_bsCallPrice hW.toIsMeasurablePathPreBrownian hTH hσ hT
 
 /-- **The put under a random drift has the Black–Scholes value**, for `σ ≠ 0` and a maturity
 `0 < T ≤ H`. -/
@@ -297,11 +294,10 @@ theorem price_europeanPut_driftMarket {S_0 K r σ : ℝ} (hσ : σ ≠ 0) {T H :
     (hT : 0 < (T : ℝ)) :
     (driftMarket μ hW.stronglyAdapted hm S_0 r σ).price (driftGirsanovMeasure hW hm hC r σ H)
         (europeanPut K T) = bsPutPrice K r σ S_0 T := by
-  have hWmeas (t : ℝ≥0) : Measurable (W t) := ((hW.stronglyAdapted t).mono (𝓕.le t)).measurable
-  rw [price_driftMarket_eq_market hW hm hC hσ 0 H hWmeas _ (by simp [europeanPut,
+  rw [price_driftMarket_eq_market hW hm hC hσ 0 H _ (by simp [europeanPut,
     Contract.FixedDated]) (by simp [europeanPut, europeanPutPayoff, Contract.obsList,
       Payoff.obsList, hTH])]
-  exact price_europeanPut_eq_bsPutPrice hW.toIsPreBrownianReal hWmeas hTH hσ hT
+  exact price_europeanPut_eq_bsPutPrice hW.toIsMeasurablePathPreBrownian hTH hσ hT
 
 end Pricing
 

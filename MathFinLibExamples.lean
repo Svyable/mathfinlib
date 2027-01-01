@@ -119,6 +119,7 @@ public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.ObizhaevaWangExecution
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PowerLawExecution
+public import MathFinLibExamples.Applications.TwoSellers
 public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LargestLoss
 public import MathFinLibExamples.Applications.LeveragedCrash
@@ -753,6 +754,8 @@ Each application states what the library supplies and what it does not.
   `5/36` against equal orders on a three-date grid with transient impact.
 * `Applications.PowerLawExecution`: when impact decays like a power of time, a least-cost purchase
   program buys at every date; eight units at three dates are bought as `3, 2, 3`.
+* `Applications.TwoSellers`: two traders who both sell, under price impact that starts to decay
+  slowly, each buy some shares back at the middle date although every order has a quadratic cost.
 * `Applications.VolatilityDoublingDelay`: the likelihood-ratio alarm for a doubled volatility,
   with false-alarm probability at most 1/1024, needs more than eight returns on average.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is

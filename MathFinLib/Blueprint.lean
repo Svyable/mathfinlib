@@ -203,6 +203,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanAMM
 import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
+import MathFinLib.Markets.Execution.CriticalTransactionCost
 import MathFinLib.Markets.Execution.ObizhaevaWang
 import MathFinLib.Markets.Execution.PropagatorConvexDecay
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
@@ -7781,6 +7782,19 @@ attribute [blueprint "thm:convex-decay-no-manipulation"
   (`posDef_propagatorMatrix_of_convexOn`); a constant $G\ge0$ gives a positive semidefinite one
   (`noPriceManipulation_of_convexOn`). The dates are fixed and the schedules deterministic. -/)]
   MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff
+
+attribute [blueprint "thm:flat-decay-no-critical-cost"
+  (title := "A kernel flat at zero has no critical transaction cost")
+  (uses := ["thm:propagator-no-arbitrage"])
+  (statement := /-- Let $G\ge0$ be nonincreasing and not constant on $[0,\infty)$, with right
+  derivative $G'(0+)=0$ and with $(G(|t_i-t_j|))_{ij}$ positive definite for distinct times. For
+  $c>0$ and $\theta\ge0$ let $A$ have the entries $c\,G(|t_i-t_j|)$ for $j<i$, $G(|t_i-t_j|)$ for
+  $j>i$ and $\frac{c+1}2G(0)+2\theta$ for $j=i$. Then there are times $0\le t_1<\dots<t_n$ for
+  which the solution of $Ax=\mathbf 1$, scaled to total one, has a negative entry. For $c=1$ the
+  solution is the only schedule of least cost of one trader (`isMinOn_impactCost_add_iff`). That
+  for two traders with equal positions ($c=2$) it gives the Nash equilibrium is a theorem of Schied
+  and Zhang, not proved here; equidistant grids are not treated. -/)]
+  MathFinLib.Propagator.exists_equilibriumFractions_neg
 
 attribute [blueprint "thm:obizhaeva-wang-grid"
   (title := "Obizhaeva–Wang execution on an equally spaced grid")

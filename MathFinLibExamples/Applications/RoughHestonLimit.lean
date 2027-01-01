@@ -65,7 +65,6 @@ mean has the value `0` on both desks.
   its solutions are those of the stochastic differential equation.
 * `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in
   two markets whose assets follow the Heston equation with the same parameters and the same start.
-
 * `MathFinLib.Heston.exists_isVolterraSolution_roughVariance`: weak existence of a nonnegative
   rough variance for `0 < H < 1/2`.
 * `MathFinLib.FilteredIto.IsVolterraSolution.mean_roughVariance_volterra`: the linear Volterra

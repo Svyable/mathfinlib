@@ -370,7 +370,7 @@ theorem ae_noticePriors_iff_liftedPriors (hD : ∀ t, IsMeasurableAnalytic (𝒟
 
 /-! ### Gains and hedges -/
 
-omit [StandardBorelSpace Ω] [Nonempty Ω] in
+omit [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω] in
 /-- On a marked path the gain is that of the holdings read along the marks. -/
 theorem gain_markedPath (H : ∀ t, (Fin t → Ω × Bool) → F) (b : ℕ → Bool) (n : ℕ)
     (a : Fin n → Ω) :
@@ -379,7 +379,7 @@ theorem gain_markedPath (H : ∀ t, (Fin t → Ω × Bool) → F) (b : ℕ → B
   | zero => rfl
   | succ n ih => exact congrArg (· + _) (ih (Fin.init a))
 
-omit [StandardBorelSpace Ω] [Nonempty Ω] in
+omit [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω] in
 /-- Holdings which agree until exercise give, on a marked path, the gain of the family of the
 exercise date of that path. -/
 theorem gain_noticeStrategy {m : ℕ} {H : Fin (m + 1) → ∀ t, (Fin t → Ω) → F}

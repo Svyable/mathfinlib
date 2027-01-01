@@ -12301,6 +12301,36 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.twoStepSuperhedges_iff_forall_integral_le
 
+/-- info: 'MathFinLib.Nondominated.NoDynamicArbitrage.localNoArbitrage'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.NoDynamicArbitrage.localNoArbitrage
+
+/-- info: 'MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le
+
+/-- info: 'MathFinLib.Nondominated.isLeast_semistatic_capital'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.isLeast_semistatic_capital
+
+/-- info: 'MathFinLib.Nondominated.ae_noticePriors_iff_liftedPriors'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.ae_noticePriors_iff_liftedPriors
+
+/-- info: 'MathFinLib.Nondominated.americanSuperhedges_iff'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.americanSuperhedges_iff
+
+/-- info: 'MathFinLib.Nondominated.isLeast_american_capital'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.isLeast_american_capital
+
 /-- info: 'MathFinLib.Heston.exists_roughVarianceApprox' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

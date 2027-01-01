@@ -71,7 +71,7 @@ private theorem measurableSet_forall_ae_nonneg (hD : IsMeasurableAnalytic 𝒟) 
       {a | ∃ R : ProbabilityMeasure Ω, (a, R) ∈ 𝒟 ∧
         0 < (R : Measure Ω) {w | g (a, w) < 0}}ᶜ := by
     ext a
-    simp only [mem_setOf_eq, mem_compl_iff, not_exists, not_and, ae_iff, not_le,
+    simp only [mem_ofPred_eq, mem_compl_iff, not_exists, not_and, ae_iff, not_le,
       pos_iff_ne_zero, not_not]
   rw [he]
   exact hbad.measurableSet_universalCompletion.compl
@@ -108,7 +108,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
     have hA : MeasurableSet[universalCompletion X] A := by
       have he : A = ⋂ n, ⋃ i, {a | good a n i} := by
         ext a
-        simp only [A, mem_setOf_eq, mem_iInter, mem_iUnion]
+        simp only [A, mem_ofPred_eq, mem_iInter, mem_iUnion]
       rw [he]
       exact .iInter fun n ↦ .iUnion fun i ↦ hgood n i
     have hex (a : X) (n : ℕ) : ∃ i, a ∈ A → good a n i := by
@@ -121,7 +121,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
         (fun a ↦ hex a n) fun i ↦ ?_
       have he : {a | a ∈ A → good a n i} = Aᶜ ∪ {a | good a n i} := by
         ext a
-        simp only [mem_setOf_eq, mem_union, mem_compl_iff, imp_iff_not_or]
+        simp only [mem_ofPred_eq, mem_union, mem_compl_iff, imp_iff_not_or]
       rw [he]
       exact hA.compl.union (hgood n i)
     let w (n : ℕ) (a : X) : F := if a ∈ A then u (Nat.find (hex a n)) else 0
@@ -208,6 +208,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
     _ < η m + η m := add_lt_add_of_lt_of_le hzj (by rw [norm_sub_rev]; exact hyj)
     _ < ε := by linarith only [hm]
 
+omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- A positive gain on a set of positive mass survives a small change of the holding. -/
 private theorem exists_pos_measure_of_mem_closure {E : Type*} [MeasurableSpace E] {μ : Measure E}
     {Z : E → F} {z : F} {y : ℕ → F} (hz : z ∈ closure (range y))
@@ -220,7 +221,7 @@ private theorem exists_pos_measure_of_mem_closure {E : Type*} [MeasurableSpace E
   have ht : Tendsto (fun n ↦ inner ℝ (s n) (Z w)) atTop (𝓝 (inner ℝ z (Z w))) :=
     hlim.inner tendsto_const_nhds
   obtain ⟨n, hn⟩ := (ht.eventually (lt_mem_nhds hw)).exists
-  exact mem_iUnion.2 ⟨n, by simpa only [mem_setOf_eq, hk n] using hn⟩
+  exact mem_iUnion.2 ⟨n, by simpa only [mem_ofPred_eq, hk n] using hn⟩
 
 /-- Suppose every universally measurable holding in the no-loss cone has no gain under the priors
 extended by one date. Then the histories with local no arbitrage form a universally measurable set
@@ -242,7 +243,7 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
     0 < (R : Measure Ω) {w | 0 < inner ℝ (y k a) (Y (a, w))}}
   have heq : {a | NoArbitrage {R | (a, R) ∈ 𝒟} (fun w ↦ Y (a, w))} = (⋃ k, B k)ᶜ := by
     ext a
-    simp only [mem_setOf_eq, mem_compl_iff, mem_iUnion, not_exists]
+    simp only [mem_ofPred_eq, mem_compl_iff, mem_iUnion, not_exists]
     constructor
     · rintro h k ⟨R, hR, hpos⟩
       have h0 := h (y k a) (fun R hR ↦ hyc k a R hR) R hR
@@ -358,6 +359,7 @@ def NoDynamicArbitrage (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure 
 
 variable [Nonempty Ω]
 
+omit [FiniteDimensional ℝ F] [BorelSpace F] in
 /-- No arbitrage over `n + 1` dates implies no arbitrage over the first `n`. -/
 theorem NoDynamicArbitrage.of_succ (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty) {n : ℕ}

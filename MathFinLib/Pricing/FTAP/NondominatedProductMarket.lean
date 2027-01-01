@@ -112,7 +112,7 @@ theorem exists_dominating_kernel [StandardBorelSpace Ω] [Nonempty Ω] {ι : Typ
   have hG : IsMeasurableAnalytic G := by
     have h : G = 𝒟 ∩ ⋂ i, ((Prod.fst ⁻¹' A i)ᶜ ∪ {p | κ i p.1 ≪ (p.2 : Measure Ω)}) := by
       ext p
-      simp only [G, mem_setOf_eq, mem_inter_iff, mem_iInter, mem_union, mem_compl_iff,
+      simp only [G, mem_ofPred_eq, mem_inter_iff, mem_iInter, mem_union, mem_compl_iff,
         mem_preimage, imp_iff_not_or]
     rw [h]
     refine hD.inter (MeasurableSet.iInter fun i ↦ ?_).isMeasurableAnalytic

@@ -287,7 +287,7 @@ private theorem viable_of_noSemistaticArbitrage
         ∑ l, h' l * g l ω = (∑ j, h j * g (c j) ω) + σ * g i ω := by
       simp only [h', add_mul, Finset.sum_add_distrib, Finset.sum_mul, ite_mul, zero_mul]
       rw [Finset.sum_comm]
-      simp only [Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      simp only [Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     have hzeroGain := hNA h' H hH fun P hP ↦ (hhedge P hP).mono fun ω hω ↦ by
       rw [hsum]
       linarith only [hω]

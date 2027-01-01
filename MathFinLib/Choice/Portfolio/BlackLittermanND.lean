@@ -36,8 +36,8 @@ In the Gaussian prior/view model, the Bayesian-conjugate update gives
   `posterior_precision · μ_post = Sg_inv · π + Pᵀ · Om_inv · Q`. (normal equation)
 
 The matrix result takes the normal equation as the definition of the posterior mean
-(`IsBLPosteriorMean`). For one asset and one direct view, `isMinOn_blLoss_condExp`
-derives the conditional mean from the Gaussian model and proves its optimality. For positive definite
+(`IsBLPosteriorMean`). For one asset and one direct view, `isMinOn_blLoss_condExp` derives the
+conditional mean from the Gaussian model and proves its optimality. For positive definite
 covariances, `isBLPosteriorMean_gaussianGain` and `gaussianUpdateCov_eq_inv` identify the
 solution and the inverse posterior precision with the conditional mean and covariance of
 `map_prod_multivariateGaussian_eq_compProd`, Bayes' rule for normal vectors.

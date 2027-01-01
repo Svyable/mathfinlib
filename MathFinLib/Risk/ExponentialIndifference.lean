@@ -28,7 +28,8 @@ indifference price at their replication cost.
 * `exponentialSellerPrice_le_superhedgingPriceForGains` and
   `neg_superhedgingPriceForGains_neg_le_exponentialBuyerPrice`: hedge-capital bounds.
 * `monotone_exponentialSellerPrice`, `convexOn_exponentialSellerPrice`: the ask is monotone
-  and convex in the claim, and the superhedging bound follows from the monotonicity.
+  and convex in the claim. The superhedging bound follows from the monotonicity and the price
+  of an attainable payoff.
 * `exponentialIndifferencePrices_of_mem_wealthsFromGains`: both sides equal the
   replication capital for an attainable payoff.
 * `exists_tendsto_exponentialIndifferencePrices_zero`: both sides tend to the minimal-entropy
@@ -145,8 +146,9 @@ theorem monotone_exponentialSellerPrice (hP : ∀ ω, 0 < P {ω})
 
 /-- **The seller's price is convex in the claim.** Mixing the optimal hedges of two claims
 hedges their mixture: the gains are a subspace, and Hölder's inequality bounds the mixed
-residual risk by the mixture of the two hedged risks, which the cash-splitting identity
-turns into the mixture of the two prices. -/
+residual risk by the mixture of the two hedged risks. The no-claim risk cancels because the
+weights sum to one. `isConvexOnBoundedLosses_constrainedHedgedRisk` is the analogue for
+bounded losses, under the hypothesis that the hedged risk is bounded below. -/
 theorem convexOn_exponentialSellerPrice (hP : ∀ ω, 0 < P {ω})
     (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
     ConvexOn ℝ Set.univ fun H ↦ exponentialSellerPrice P G H γ := by

@@ -57,6 +57,7 @@ public import MathFinLib.Probability.Laws.SemimartingaleWasserstein
 public import MathFinLib.Probability.Martingales.Immersion
 public import MathFinLib.Probability.Martingales.OptionalStopping
 public import MathFinLib.Probability.Brownian.ExitInterval
+public import MathFinLib.Probability.Brownian.InformationDrift
 public import MathFinLib.Probability.Brownian.IteratedLogarithm
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple

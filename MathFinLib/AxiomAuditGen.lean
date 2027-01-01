@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2959 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -48,6 +48,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'ConvexOn.ae_exists_hasFDerivAt_subgradient' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConvexOn.ae_exists_hasFDerivAt_subgradient
+
+/-- info: 'MathFinLib.AdaptedDrift.driftPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AdaptedDrift.driftPath
 
 /-- info: 'MathFinLib.AdaptedQuadraticVariation.tendsto_qv_adapted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3388,6 +3392,30 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsMinEntropy.klDiv_add_klDiv_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
+
+/-- info: 'MathFinLib.IsNoisySignal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal
+
+/-- info: 'MathFinLib.IsNoisySignal.ae_continuous_sub_driftPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.ae_continuous_sub_driftPath
+
+/-- info: 'MathFinLib.IsNoisySignal.half_integral_sq_informationDrift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.half_integral_sq_informationDrift
+
+/-- info: 'MathFinLib.IsNoisySignal.indepFun_sub_driftPath_signal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.indepFun_sub_driftPath_signal
+
+/-- info: 'MathFinLib.IsNoisySignal.isFilteredPreBrownian_sub_driftPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.isFilteredPreBrownian_sub_driftPath
+
+/-- info: 'MathFinLib.IsNoisySignal.klDiv_path_signal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.klDiv_path_signal
 
 /-- info: 'MathFinLib.IsNormalizedCallPrice.putRatioSq_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -8456,6 +8484,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.indexVar_impliedCorrelation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.indexVar_impliedCorrelation
+
+/-- info: 'MathFinLib.informationDrift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.informationDrift
 
 /-- info: 'MathFinLib.informationRatio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

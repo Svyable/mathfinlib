@@ -24,6 +24,19 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The information drift of a Gaussian signal (2027-01-01)
+
+- `sc-gaussian-initial-enlargement-information-drift`
+  (`MathFinLib/Probability/Brownian/InformationDrift.lean`): an observer who knows `L = B_T + N`
+  from the start, with noise `N ~ N(0, v)` independent of the filtration, sees `B` with the drift
+  `(L − B_s)/(T + v − s)` before `T`. Without it `B` is a Brownian motion on `𝓕 ∨ σ(L)`, for all
+  times and independent of `L`. The mutual information between the path up to `t` and `L` is half
+  the mean of the integrated square of the drift, `½ log((T + v)/(T + v − t))`. The exact value
+  `L = B_T` is the case `v = 0`. This is the Gaussian case of `thm:jacod-initial-enlargement`, and
+  the information formula in `thm:insider-log-utility` for the future value with the path of `B` in
+  place of `𝓕_t`; the general signal and the utility gain are not proved. The corpus goes from 1691
+  to 1692 entries, 1655 of them `full`.
+
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 
 - `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional

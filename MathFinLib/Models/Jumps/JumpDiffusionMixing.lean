@@ -317,7 +317,8 @@ theorem jumpDiffusion_call_eq_integral_bsCallPrice {S_0 K r σ T : ℝ} {Z Y : �
     _ = _ := integral_congr_ae (ae_of_all _ fun ω ↦
       (bsCallPrice_eq_formula (mul_pos hS_0 (Real.exp_pos _)) hK hσ hT).symm)
 
-/-- The jump-diffusion put integrates the canonical vanilla value at the jump-adjusted spot. -/
+/-- For a log-jump independent of the diffusion draw and with a finite exponential moment, the
+jump-diffusion put integrates the canonical vanilla value at the jump-adjusted spot. -/
 theorem jumpDiffusion_put_eq_integral_bsPutPrice {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) Q) (hY : AEMeasurable Y Q) (hYZ : IndepFun Y Z Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
@@ -473,7 +474,7 @@ lemma indepFun_jumpPart (h : JumpDiffusionHyp Q Λ Z N J) (κ : ℝ) :
     IndepFun (fun ω ↦ -κ + compoundSum N J ω) Z Q :=
   h.Z_indep_jumps.symm.comp (measurable_neg_add_sum_range κ) measurable_id
 
-/-- **The exponential moment of the jump part**,
+/-- **The exponential moment of the jump part**, for `e^J` integrable,
 `𝔼[e^{−κ + ∑_{i<N} Jᵢ}] = e^{−κ + Λ(𝔼[e^J] − 1)}`: `e^{−κ}` times the compound-Poisson moment
 generating function at `1`. -/
 lemma integral_exp_jumpPart (h : JumpDiffusionHyp Q Λ Z N J)

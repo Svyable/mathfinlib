@@ -205,9 +205,9 @@ theorem SolvesSDE.condExp_prodMk_pathAfter {E α : Type*} [NormedAddCommGroup E]
   dsimp only
   rw [← hκ, integral_map hFx.aemeasurable hGz.aestronglyMeasurable]
 
-/-- **The Markov property for paths.** Given `ℱ s`, the path of a solution after `s` has the law of
-the solution from `X s`, for the coefficients moved by `s`. The filtration is any filtration on
-which `B` is a Brownian family; no null sets are needed. -/
+/-- **The Markov property for paths.** For Lipschitz coefficients, given `ℱ s`, the path of a
+solution after `s` has the law of the solution from `X s`, for the coefficients moved by `s`. The
+filtration is any filtration on which `B` is a Brownian family; no null sets are needed. -/
 theorem SolvesSDE.condExp_pathAfter {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (hc : IsLipschitzCoeff b σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hX : SolvesSDE hB b σ X) (s : ℝ≥0) {G : C(ℝ≥0, ι → ℝ) → E} (hG : StronglyMeasurable G)

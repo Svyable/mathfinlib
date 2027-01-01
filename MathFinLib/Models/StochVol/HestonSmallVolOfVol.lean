@@ -155,7 +155,7 @@ discontinuous at `ξ = 0`, which is the formal shape of the missing small-`ξ` b
 theorem hestonA_zero_volOfVol (r κ θ ρ u τ : ℝ) : hestonA r κ θ 0 ρ u τ = r * u * τ := by
   simp [hestonA]
 
-/-- **The `A`-flow as an integral of the `Bv`-flow** (`ξ ≠ 0`):
+/-- **The `A`-flow as an integral of the `Bv`-flow** (`ξ ≠ 0`, `0 < u < 1`):
 `â(τ) = ∫₀^τ (ru + κθ·b̂(s)) ds` — the fundamental theorem of calculus on
 `hasDerivAt_hestonA` with `â(0) = 0`. This form carries no `1/ξ²` and is the route to the
 `ξ → 0` limit. -/

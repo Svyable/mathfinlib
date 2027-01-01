@@ -86,9 +86,9 @@ variable (hi : ∀ R ∈ localMartingaleLaws 𝓕 P S, Integrable f R)
 
 include hi
 
-/-- **An attained minimum forces a single valuation.** At a minimizing law,
-a failure of approximation would produce a still lower price. Approximation
-makes that same law a maximizing law. -/
+/-- **An attained minimum forces a single valuation**, for continuous prices and a claim bounded
+below and integrable under every local martingale law. At a minimizing law, a failure of
+approximation would produce a still lower price. Approximation makes that law maximizing. -/
 theorem isLeast_localMartingaleValues_iff_singleton :
     IsLeast (localMartingaleValues 𝓕 P S f) a ↔
       localMartingaleValues 𝓕 P S f = {a} := by

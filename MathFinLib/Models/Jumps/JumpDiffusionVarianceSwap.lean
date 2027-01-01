@@ -483,10 +483,11 @@ theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : Measurable
   simp
 
 /-- **The variance of the realized variance along an equipartition**: over `n + 1` equal steps of
-`[0, T]`, the increments of a jump-diffusion are independent with one law, so the variance of
-`∑ₖ (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²` is `n + 1` times the variance of the square of the
-log-return over one step (`variance_sq_jumpDiffusionIncrementLaw`, the sum of the variances of
-independent terms, `variance_sum_comp_increment_equipartition`). -/
+`[0, T]`, for a jump law with exponential moments near `0`, the increments of a jump-diffusion are
+independent with one law, so the variance of `∑ₖ (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²` is `n + 1`
+times the variance of the square of the log-return over one step
+(`variance_sq_jumpDiffusionIncrementLaw`, the sum of the variances of independent terms,
+`variance_sum_comp_increment_equipartition`). -/
 theorem variance_sum_sq_increment_equipartition (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     [IsProbabilityMeasure ν] (hν : 0 ∈ interior (integrableExpSet id ν)) (T : ℝ≥0) (n : ℕ) :
     Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),

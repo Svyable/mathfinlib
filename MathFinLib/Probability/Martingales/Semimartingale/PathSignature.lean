@@ -148,8 +148,9 @@ theorem iteratedIntegral_congr
     filter_upwards [h i] with s hs hst
     rw [ih s (uIoc_subset_uIcc (hsub hst)), hs (hsub hst)]
 
-/-- **Chen's identity for words**: the integral over adjacent intervals is the sum, over all ways to
-cut the word in two, of the products of the integrals of the two parts. -/
+/-- **Chen's identity for words**: for an absolutely continuous path, the integral over adjacent
+intervals is the sum, over all ways to cut the word in two, of the products of the integrals of the
+two parts. -/
 theorem iteratedIntegral_eq_sum_take_mul_drop
     (hab : ∀ i, AbsolutelyContinuousOnInterval (x · i) a b)
     (hbc : ∀ i, AbsolutelyContinuousOnInterval (x · i) b c) (w : List ι) :

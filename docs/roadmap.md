@@ -123,8 +123,8 @@ theorem.
 * Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
   `thm:merton-consumption` → `thm:davis-norman`, the first one proved.
 * Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer`,
-  and → `thm:robust-utility-duality`, all four proved. The same abstract theorem gives
-  `thm:transaction-cost-duality`.
+  and → `thm:robust-utility-duality`, all four proved. The same abstract theorem should give
+  `thm:transaction-cost-duality`, which is not proved yet.
 * Exponential utility: `thm:minimal-entropy-martingale-measure` → `thm:exponential-entropy-duality`
   → `thm:indifference-price-superhedging-limit`, all three proved.
 * Backward equations: `thm:bsde-lipschitz` → `thm:bsde-comparison`, and `thm:bsde-quadratic` →
@@ -290,14 +290,16 @@ bounds when the calls are known exactly. The results below say what happens arou
 * Slightly wrong call prices: on the line the bounds change little
   (`thm:martingale-transport-stability`, proved). In two or more dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
 * A slightly wrong model: a distance between laws of price paths that respects what is known at each
-  date bounds the change of the hedging error, for finitely many dates
+  date bounds the change of the hedging error of a Lipschitz claim with bounded holdings, for
+  finitely many dates
   (`thm:adapted-wasserstein-hedging`, proved). It adds up the differences of the prices, so the bound
   gets worse with more trading dates. The version that compares martingale
   parts by their quadratic variation holds in continuous time
   (`thm:adapted-wasserstein-semimartingale`, proved).
 * Costs that depend on the conditional law of the next price: existence and duality are proved
-  (`thm:weak-transport-duality`). They give the martingale with given laws at two dates
-  that has the greatest mean exposure `E ∫ σ dt` to a Brownian motion
+  (`thm:weak-transport-duality`). For two laws with second moments that
+  are in convex order and irreducible on an interval, they give the martingale with these laws at
+  two dates that has the greatest mean exposure `E ∫ σ dt` to a Brownian motion
   (`thm:bass-martingale`, proved).
 
 ## What stays out

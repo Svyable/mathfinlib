@@ -1423,7 +1423,7 @@
     {
       "id": "qrm-one-factor-default-covariance",
       "name": "Default Covariance in the One-Factor Gaussian Threshold Model",
-      "description": "In the one-factor Gaussian threshold model (F and ε₁, …, εₙ independent standard normals, asset correlation ρ < 1, default when √ρ F + √(1 − ρ) εᵢ ≤ Φ⁻¹(π)), two distinct obligors satisfy P(Dᵢ ∩ Dⱼ) − P(Dᵢ)P(Dⱼ) = Var(p(F)), with p(f) = Φ((Φ⁻¹(π) − √ρ f)/√(1 − ρ)) the default probability given the factor.",
+      "description": "In the one-factor Gaussian threshold model (F and ε₁, …, εₙ independent standard normals, a parameter ρ < 1 (the asset correlation for ρ ≥ 0), default when √ρ F + √(1 − ρ) εᵢ ≤ Φ⁻¹(π)), two distinct obligors satisfy P(Dᵢ ∩ Dⱼ) − P(Dᵢ)P(Dⱼ) = Var(p(F)), with p(f) = Φ((Φ⁻¹(π) − √ρ f)/√(1 − ρ)) the default probability given the factor.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.Credit.BernoulliMixture\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem oneFactor_measureReal_inter_default_sub_mul_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {ι : Type*} [Fintype ι] {π ρ : ℝ} {F : Ω → ℝ} {ε : ι → Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) {i j : ι} (hij : i ≠ j) :\n    P.real ({ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ PhiInv π} ∩ {ω | √ρ * F ω + √(1 - ρ) * ε j ω ≤ PhiInv π}) - P.real {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ PhiInv π} * P.real {ω | √ρ * F ω + √(1 - ρ) * ε j ω ≤ PhiInv π} = Var[fun ω ↦ oneFactorPD π ρ (F ω); P] :=\n  MathFinLib.oneFactor_measureReal_inter_default_sub_mul hF hε hεind hFε hρ hij\n"
@@ -1467,7 +1467,7 @@
     {
       "id": "qrm-large-portfolio-lln",
       "name": "Large-Portfolio Loss Fraction Converges to the Conditional PD",
-      "description": "In the one-factor Gaussian threshold model with pairwise independent N(0, 1) idiosyncratic terms (any factor F, any π, ρ < 1), the default fraction of the first m obligors converges almost surely to p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)).",
+      "description": "In the one-factor Gaussian threshold model with pairwise independent N(0, 1) idiosyncratic terms (any factor F, ρ < 1; π is a default probability in (0, 1) and ρ ≥ 0 in the model), the default fraction of the first m obligors converges almost surely to p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.Credit.VasicekIRB\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem tendsto_oneFactorLossFraction_ae_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ} {ρ : ℝ} {ε : ℕ → Ω → ℝ} (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) (hρ : ρ < 1) (F : Ω → ℝ) :\n    ∀ᵐ ω ∂P, Tendsto (fun m ↦ oneFactorLossFraction π ρ F ε m ω) atTop (𝓝 (oneFactorPD π ρ (F ω))) :=\n  MathFinLib.tendsto_oneFactorLossFraction_ae hε hind hρ F\n\n"
@@ -1496,7 +1496,7 @@
     {
       "id": "qrm-basel-irb-formula",
       "name": "The ASRF Quantile Is the Limit of Portfolio VaR",
-      "description": "In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled.",
+      "description": "In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1; the formula is the supervisory one for ρ ≥ 0), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.Credit.VasicekIRB\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem tendsto_valueAtRisk_oneFactorLossFraction_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ} {ρ : ℝ} {α : ℝ} {F : Ω → ℝ} {ε : ℕ → Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) (hρ : ρ < 1) (hα : α ∈ Ioo 0 1) :\n    Tendsto (fun m ↦ valueAtRisk (oneFactorLossFraction π ρ F ε m) P α) atTop (𝓝 (asrfQuantile π ρ α)) :=\n  MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction hF hε hind hρ hα\n\n"

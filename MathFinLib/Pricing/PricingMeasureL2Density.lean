@@ -160,7 +160,8 @@ theorem gainsFunctional_bandLp (T : ℝ≥0)
   simp only [pricePath_sub, RCLike.inner_apply, conj_trivial]
   ring
 
-/-- **The functional vanishes on every simple process**, being the finite sum of its bands. -/
+/-- **The functional vanishes on every simple process**, being the finite sum of its bands, if the
+price is a martingale under the law with density `D`. -/
 theorem gainsFunctional_simpleAssembly (T : ℝ≥0)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable))) {S₀ : ℝ}
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)

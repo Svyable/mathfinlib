@@ -972,19 +972,21 @@ attribute [blueprint "thm:reflection-principle"
 attribute [blueprint "thm:donsker-invariance"
   (title := "Donsker's invariance principle")
   (uses := ["def:brownian-motion", "thm:lindeberg-clt"])
-  (statement := /-- For each $n$ let $\xi_{n,0}, \dots, \xi_{n,n-1}$ be independent real steps
-  with mean $0$ and variance $1$, on a probability space which may change with $n$, and let the
-  squares of all steps be uniformly integrable. The random walks of $n$ steps, divided by
-  $\sqrt n$ and linearly interpolated, converge in law in $C([0,1])$ to Brownian motion. The steps
-  of a row need not have the same law. By the reflection principle
+  (statement := /-- For each $n$ let $\xi_{n,0}, \dots, \xi_{n,n-1}$ be independent real steps with
+  mean $0$ and variance $1$, on a probability space which may change with $n$, and let the squares
+  of all steps be uniformly integrable. The random walks of $n$ steps, divided by $\sqrt n$ and
+  linearly interpolated, converge in law in $C([0,1])$ to Brownian motion. The steps of a row need
+  not have the same law. By the reflection principle
   $P(\max_{k \le n} S_k \ge a\sqrt n) \to 2P(N \ge a)$ for $a > 0$ and $N$ standard normal
   (`tendsto_measure_exists_le_sum`). The general form is for rows of independent steps, real or in
-  $\mathbb R^d$, under the condition of Lindeberg, in $C([0,\infty))$ with uniform convergence on
-  compact time intervals; the limit is a continuous Gaussian process with independent increments
+  $\mathbb R^d$, with square-integrable steps under the condition of Lindeberg, in $C([0,\infty))$
+  with uniform convergence on compact time intervals: the limit is a given continuous Gaussian
+  process with independent increments, and the interpolated means and the sums of the variances
+  (covariances) up to each time are assumed to converge to its mean and covariance
   (`tendstoInDistribution_interpolatedWalk_of_lindeberg`,
-  `tendstoInDistribution_interpolatedWalk_pi_of_lindeberg`). The finite-dimensional laws converge
-  by Lindeberg's theorem, and Ottaviani's inequality bounds the oscillation between the points of
-  a grid. No rate of convergence is proved. -/)]
+  `tendstoInDistribution_interpolatedWalk_pi_of_lindeberg`). The finite-dimensional laws converge by
+  Lindeberg's theorem, and Ottaviani's inequality bounds the oscillation between the points of a
+  grid. No rate of convergence is proved. -/)]
   MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval
 
 attribute [blueprint "thm:strong-markov"
@@ -1173,7 +1175,7 @@ attribute [blueprint "thm:bracket-quadratic-variation"
   sums of squared increments of $M$ along the dyadic grids of $[0,S]$
   converge to $\int_0^{S\wedge T}\varphi^2\,ds$ in $L^1$. With $A$ the continuous version of
   $t\mapsto\int_0^{t\wedge T}\varphi^2\,ds$, the process $M^2-A$ is a martingale
-  for the completed filtration of $B$
+  for the given filtration with the null sets added
   (`exists_isBracket_itoProcess`). -/)]
   MathFinLib.tendsto_integral_abs_sqSum_itoProcess
 
@@ -1225,7 +1227,7 @@ attribute [blueprint "thm:unit-integrand-brownian"
   (statement := /-- If $\varphi$ is predictable with $\varphi^2=1$ almost everywhere on $[0,T]$,
   the Itô integral $\int\varphi\,dB$ against a Brownian motion with continuous paths has a
   continuous version on $[0,T]$ that extends to a filtered pre-Brownian motion for the
-  null-augmented filtration of $B$. -/)]
+  filtration of $B$ with the null sets added. -/)]
   MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
 
 attribute [blueprint "thm:local-martingale-iff-zero-drift"
@@ -1338,9 +1340,10 @@ attribute [blueprint "thm:brownian-simple-markov"
 
 attribute [blueprint "thm:compound-poisson-mgf"
   (title := "Compound Poisson moment generating function")
-  (statement := /-- For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n
-  \sim \mathrm{Poisson}(\lambda)$ is $\exp(\lambda(M_X(t) - 1))$. The statement is in this
-  mixture form; no claim-count process is constructed. -/)]
+  (statement := /-- For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over
+  $n \sim \mathrm{Poisson}(\lambda)$ is $\exp(\lambda(M_X(t) - 1))$. The statement is in this
+  mixture form; no claim-count process is constructed. Finiteness of $M_X(t)$ is not assumed; where
+  the exponential moment diverges, $M_X(t)$ is Lean's default value $0$. -/)]
   MathFinLib.compoundPoisson_mgf
 
 attribute [blueprint "thm:compound-poisson-wald"
@@ -1354,12 +1357,12 @@ attribute [blueprint "thm:compound-poisson-wald"
 attribute [blueprint "def:poisson-random-measure"
   (title := "Poisson random measure")
   (statement := /-- A random measure $N$ on a measurable space $S$ with intensity $m$: the count
-  $N(B)$ of every set of finite intensity is $\mathrm{Poisson}(m(B))$, and the counts on all the
-  sets disjoint from $D$ are jointly independent of $N(D)$. Equivalently, the counts of finitely
-  many pairwise disjoint sets are independent (`isPoissonRandomMeasure_iff_iIndepFun_count`). On
-  $\mathbb R \times E$ with the intensity $\mathrm{Leb}|_{[0,\infty)} \otimes \nu$
-  (`PoissonRandomMeasure`) it is the jump object of the compensated-Poisson integral and of its
-  martingales. -/)]
+  $N(B)$ of every set of finite intensity is $\mathrm{Poisson}(m(B))$, a set of infinite intensity
+  almost surely has infinitely many points, and the counts on all the sets disjoint from $D$ are
+  jointly independent of $N(D)$. Equivalently, the counts of finitely many pairwise disjoint sets
+  are independent (`isPoissonRandomMeasure_iff_iIndepFun_count`). On $\mathbb R \times E$ with the
+  intensity $\mathrm{Leb}|_{[0,\infty)} \otimes \nu$ (`PoissonRandomMeasure`) it is the jump object
+  of the compensated-Poisson integral and of its martingales. -/)]
   MathFinLib.IsPoissonRandomMeasure
 
 attribute [blueprint "thm:poisson-random-measure-exists"
@@ -2303,11 +2306,12 @@ attribute [blueprint "def:continuous-self-financing"
   (title := "Self-financing trading in a market with a numéraire")
   (uses := ["def:self-financing-portfolio", "def:market"])
   (statement := /-- In a market with finitely many assets and a numéraire $N$, whose prices are Itô
-  processes of a finite Brownian family, holdings $\varphi$ of the assets and $\psi$ units of the
-  numéraire are self-financing on $[0,T]$ if they are self-financing in the prices $N, S^i$: the value
-  $V=\psi N+\sum_i\varphi^iS^i$ satisfies $dV=\psi\,dN+\sum_i\varphi^i\,dS^i$. They are admissible
-  if $V/N$ is bounded below by a constant. Elementary trades that are paid from the numéraire are
-  self-financing. -/)]
+  processes of a finite Brownian family, on a filtration containing the market's and under a measure
+  with the same null events on $\mathcal F_T$ as the reference measure, holdings $\varphi$ of the
+  assets and $\psi$ units of the numéraire are self-financing on $[0,T]$ if they are self-financing
+  in the prices $N, S^i$: the value $V=\psi N+\sum_i\varphi^iS^i$ satisfies
+  $dV=\psi\,dN+\sum_i\varphi^i\,dS^i$. They are admissible if $V/N$ is bounded below by a constant.
+  Elementary trades that are paid from the numéraire are self-financing. -/)]
   MathFinLib.ContinuousMarket.IsSelfFinancing
 
 attribute [blueprint "def:self-financing-portfolio"
@@ -3136,12 +3140,12 @@ attribute [blueprint "thm:dcf-deflated-transversality"
 attribute [blueprint "thm:dcf-transversality-uniform-integrability"
   (title := "Uniform integrability and subjective conditional transversality")
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
-  (statement := /-- Assume absolute continuity of the subjective law relative to the
-  pricing law. A nonnegative subjective deflated value is dominated by an integrable
-  pricing-law sequence that satisfies conditional transversality. In the subjective
-  supermartingale class, subjective conditional transversality is equivalent to uniform
-  integrability of the subjective deflated values. Ordered positive discount accounts
-  for one nonnegative firm value give the required comparison. -/)]
+  (statement := /-- Assume absolute continuity of the subjective law relative to the pricing law.
+  Let a nonnegative subjective deflated value be dominated by an integrable pricing-law sequence
+  that satisfies conditional transversality. In the subjective supermartingale class, subjective
+  conditional transversality is equivalent to uniform integrability of the subjective deflated
+  values. Ordered positive discount accounts for one nonnegative firm value give the required
+  comparison. -/)]
   MathFinLib.DCF.subjective_transversality_iff_unifIntegrable
 
 attribute [blueprint "def:dcf-fundamental-deflated-value"
@@ -3811,14 +3815,14 @@ attribute [blueprint "thm:american-put-boundary-hypertranscendental"
 
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")
-  (statement := /-- For $\sigma \ne 0$ and $T \le H$, at the Girsanov pricing measure of $\theta =
-  (m - r)/\sigma$ the price of the European put in the Black–Scholes market is at most the American
-  put value without dividends over the natural filtration of $W$. If moreover $K, r, \sigma, S_0, T
-  > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict
-  (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses
-  on the driver stated there. For a driver with continuous paths the difference is the integral of
-  `thm:american-put-premium-integral`. The superhedging characterisation is
-  `thm:american-put-superhedging-price`. -/)]
+  (statement := /-- For $\sigma \ne 0$, $T \le H$, nonnegative $K$, $r$, $S_0$ and a jointly
+  measurable driver, at the Girsanov pricing measure of $\theta = (m - r)/\sigma$ the price of the
+  European put in the Black–Scholes market is at most the American put value without dividends over
+  the natural filtration of $W$. If moreover $K, r, \sigma, S_0, T > 0$ and $S_0 < K(1-e^{-rT})$,
+  the inequality is strict (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the
+  measurability hypotheses on the driver stated there. For a driver with continuous paths the
+  difference is the integral of `thm:american-put-premium-integral`. The superhedging
+  characterisation is `thm:american-put-superhedging-price`. -/)]
   MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
 
 attribute [blueprint "thm:american-put-premium-integral"
@@ -4042,17 +4046,17 @@ attribute [blueprint "def:black-scholes-law"
 attribute [blueprint "def:quanto-forward"
   (title := "The quanto forward")
   (statement := /-- $S_0\,e^{(r_d - \rho\sigma_S\sigma_{FX})T}$: the forward of a foreign asset paid
-  in domestic currency at a fixed exchange rate, with the drift correction for the correlation
-  $\rho$ between the asset and the exchange rate. -/)]
+  in domestic currency at a fixed exchange rate, when the foreign rate equals the domestic rate
+  $r_d$, with the drift correction for the correlation $\rho$ between the asset and the exchange rate. -/)]
   MathFinLib.quantoForward
 
 attribute [blueprint "thm:quanto-call"
   (title := "The quanto call is Black on the quanto forward")
   (statement := /-- Let $Z_S$ and $Z_\perp$ be independent standard normals, $S_T$ the
   Black--Scholes price driven by $Z_S$, and weight outcomes by the density of the exchange rate,
-  whose noise has correlation $\rho$ with $Z_S$. The discounted weighted mean of $(S_T - K)^+$ is
-  Black's formula on the quanto forward at the volatility $\sigma_S$; the volatility of the exchange
-  rate enters only through the forward. -/)]
+  whose noise has correlation $\rho$ with $Z_S$. Foreign and domestic rates are both $r_d$. The
+  discounted weighted mean of $(S_T - K)^+$ is Black's formula on the quanto forward at the
+  volatility $\sigma_S$; the volatility of the exchange rate enters only through the forward. -/)]
   MathFinLib.quantoOption_eq_blackOnQuantoForward
 
 -- ===== valuation/volatility: Volatility =====
@@ -4142,11 +4146,12 @@ attribute [blueprint "thm:bates-terminal-cf"
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
-  (statement := /-- For an Itô process whose local variance $\sigma_{loc}(K)^2 K^2$ is a
-  continuous version of $E[\sum_j \delta_j(t)^2 \mid X_t = K]$ on a window of strikes, at every
-  strike
-  of the window with $\partial_K^2 C > 0$: $\sigma_{loc}(K)^2 = 2\,\partial_T C / (K^2
-  \partial_K^2 C)$. Zero interest rate. -/)]
+  (statement := /-- For a driftless Itô process with bounded, path-continuous diffusion coefficients
+  $\delta_j$, whose local variance $\sigma_{loc}(K)^2 K^2$ is a continuous version of
+  $E[\sum_j \delta_j(t)^2 \mid X_t = K]$ on a window of strikes, and whose call surface is assumed
+  to have continuous derivatives $\partial_K^2 C$ and $\partial_T C$ there, at every strike of the
+  window with $\partial_K^2 C > 0$: $\sigma_{loc}(K)^2 = 2\,\partial_T C / (K^2 \partial_K^2 C)$.
+  Zero interest rate. -/)]
   MathFinLib.Dupire.dupire_pointwise
 
 attribute [blueprint "thm:breeden-litzenberger"
@@ -4211,8 +4216,10 @@ attribute [blueprint "def:sabr-backbone"
 attribute [blueprint "def:sabr-implied-vol"
   (title := "The SABR implied volatility formula")
   (statement := /-- The closed formula of Hagan, Kumar, Lesniewski and Woodward for the Black
-  volatility of a SABR model at strike $K$, with the higher-order terms of the expansion dropped. It
-  is a formula: its distance to the implied volatility of the model is not estimated here. -/)]
+  volatility of a SABR model at strike $K$, with the higher-order terms of the expansion dropped. At
+  $K = f$ it reads $0/0$, which Lean evaluates to $0$, so the at-the-money volatility is not this
+  expression but its limit. It is a formula: its distance to the implied volatility of the model is
+  not estimated here. -/)]
   MathFinLib.sabrImpliedVol
 
 attribute [blueprint "thm:sabr-atm-price"
@@ -4247,21 +4254,23 @@ attribute [blueprint "thm:variance-swap-jump-bias"
 attribute [blueprint "thm:jump-diffusion-mixing"
   (title := "Merton's formula")
   (uses := ["thm:jump-diffusion-market"])
-  (statement := /-- In the one-date jump-diffusion market with any physical drift, the Merton
-  pricing measure (compensated drift) prices the European call at the Poisson mixture of
-  Black--Scholes prices for the jump law, and the discounted expected payoff of every realisation
-  of the model (the mixing formula) is that price. The Esscher measures of
-  \ref{thm:jump-diffusion-price} give the same mixture for tilted characteristics. -/)]
+  (statement := /-- In the one-date jump-diffusion market with positive volatility, spot, strike and
+  maturity, $\mathbb E[e^J] < \infty$ and any physical drift, the Merton pricing measure
+  (compensated drift) prices the European call at the Poisson mixture of Black--Scholes prices for
+  the jump law, and the discounted expected payoff of every realisation of the model (the mixing
+  formula) is that price. The Esscher measures of \ref{thm:jump-diffusion-price} give the same
+  mixture for tilted characteristics. -/)]
   MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market
 
 attribute [blueprint "thm:jump-diffusion-incompleteness"
   (title := "Incompleteness of jump-diffusion markets")
-  (statement := /-- For a jump-diffusion with $\sigma \ne 0$, nontrivial jumps ($\Lambda > 0$,
-  $\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical
-  drift is not the compensated drift, then at every date $\tau > 0$ the Esscher law and the
-  Merton law of the log return are both equivalent to the physical law and both compensated,
-  and for positive spot there is a positive strike at which the discounted call prices under
-  them differ. The conclusion concerns the log-return laws at that date. -/)]
+  (statement := /-- For a jump-diffusion with $\sigma \ne 0$, nontrivial jumps ($\Lambda > 0$, $\nu$
+  not the point mass at $0$) and exponential moments of the jump law, if the Esscher equation
+  $\kappa(1+\theta) - \kappa(\theta) = r$ has a solution $\theta$ and the physical drift is not the
+  compensated drift, then at every date $\tau > 0$ the Esscher law and the Merton law of the log
+  return are both equivalent to the physical law and both compensated, and for positive spot there
+  is a positive strike at which the discounted call prices under them differ. The conclusion
+  concerns the log-return laws at that date. -/)]
   MathFinLib.exists_call_esscher_ne_merton
 
 attribute [blueprint "thm:jump-diffusion-market"
@@ -4285,10 +4294,11 @@ attribute [blueprint "thm:jump-diffusion-price"
 
 attribute [blueprint "thm:jump-diffusion-market-incomplete"
   (title := "The jump-diffusion market has two pricing measures")
-  (statement := /-- For $\sigma \ne 0$, nontrivial jumps, exponential moments of the jump law
-  and a physical drift that is not the compensated drift, the Esscher law and the Merton law
-  are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
-  at positive spot there is a positive strike with different European call prices. -/)]
+  (statement := /-- For $\sigma \ne 0$, nontrivial jumps, exponential moments of the jump law, a
+  solution $\theta$ of the Esscher equation $\kappa(1+\theta) - \kappa(\theta) = r$ and a physical
+  drift that is not the compensated drift, the Esscher law and the Merton law are two pricing
+  measures of the one-date jump-diffusion market at every date $\tau > 0$, and at positive spot
+  there is a positive strike with different European call prices. -/)]
   MathFinLib.JumpDiffusion.exists_isPricingMeasure_price_call_ne
 
 attribute [blueprint "thm:esscher-emm-levy"
@@ -4554,8 +4564,8 @@ attribute [blueprint "thm:immunization-market-price"
 attribute [blueprint "thm:key-rate-market-price"
   (title := "Key-rate durations for market prices")
   (statement := /-- In a family of markets $M_y$ with numéraire $(1+y)^{\lfloor t\rfloor}$, at a
-  flat curve $y$ with $1 + y \ne 0$ the key-rate partials of a coupon bond sum to the derivative
-  in $y$ of the market price of its cash-flow schedule. -/)]
+  flat curve $y$ with $1 + y > 0$ the key-rate partials of a coupon bond sum to the derivative in
+  $y$ of the market price of its cash-flow schedule. -/)]
   MathFinLib.Rates.sum_deriv_keyRate_eq_deriv_price
 
 attribute [blueprint "thm:lmm-forward-martingale"
@@ -4990,16 +5000,18 @@ attribute [blueprint "thm:thiele-reserve"
 
 attribute [blueprint "thm:survival-model"
   (title := "Survival model and life tables")
-  (statement := /-- For a lifetime random variable $X$ with survival function $S(t) = P(X > t)$ and a
-  life that can reach age $x$, the conditional survival probability $_tp_x = P(X > x + t \mid X > x)$
-  is $S(x+t)/S(x)$ and composes, $_{s+t}p_x = {}_sp_x\,{}_tp_{x+s}$; the curtate future lifetime
-  $K(x) = \lfloor X - x \rfloor$ has $P(K(x) \ge k) = {}_kp_x$ and mass ${}_kp_x q_{x+k}$ when
-  $X$ has no atoms; the complete, curtate and temporary expectations of life are $\int_0^\infty
-  {}_tp_x\,dt$, $\sum_{k \ge 1} {}_kp_x$ and $\int_0^n {}_tp_x\,dt$ (given integrability); and the
-  force of mortality $\mu = -(\log S)'$ rebuilds the survival function,
-  ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is the last, `MathFinLib.survive_eq_exp_neg_integral_force`;
-  the others are in `Insurance/SurvivalRelations.lean` and `Insurance/LifeExpectancy.lean`). The
-  life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
+  (statement := /-- For a lifetime random variable $X$ with survival function $S(t) = P(X > t)$ and
+  a life that can reach age $x$, the conditional survival probability
+  $_tp_x = P(X > x + t \mid X > x)$ is $S(x+t)/S(x)$ and composes,
+  $_{s+t}p_x = {}_sp_x\,{}_tp_{x+s}$; the curtate future lifetime $K(x) = \lfloor X - x \rfloor$ has
+  $P(K(x) \ge k) = {}_kp_x$ and mass ${}_kp_x q_{x+k}$ when $X$ has no atoms; the complete, curtate
+  and temporary expectations of life are $\int_0^\infty {}_tp_x\,dt$, $\sum_{k \ge 1} {}_kp_x$ and
+  $\int_0^n {}_tp_x\,dt$ (given integrability); and, if $X > 0$ and $S$ is positive at $x+t$,
+  continuous on $[0,x+t]$ and differentiable inside, with $\mu = -(\log S)'$ integrable, the force
+  of mortality $\mu$ rebuilds the survival function, ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is
+  the last, `MathFinLib.survive_eq_exp_neg_integral_force`; the others are in
+  `Insurance/SurvivalRelations.lean` and `Insurance/LifeExpectancy.lean`). The life-table quantities
+  $l_x$, $e_x$ of a general table are not covered. -/)]
   MathFinLib.survive_eq_exp_neg_integral_force
 
 attribute [blueprint "def:ab0-class"
@@ -5058,9 +5070,10 @@ attribute [blueprint "thm:panjer-mean"
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
-  (statement := /-- In a market with the unit numéraire, the claim paying the asset at $T$ is
-  worth, under the Esscher tilt of the reference measure with parameter $h$ (density
-  $e^{hX}/E[e^{hX}]$), the Esscher premium $E[Xe^{hX}]/E[e^{hX}]$ of the asset at $T$. -/)]
+  (statement := /-- In a market with the unit numéraire, the claim paying the asset at $T$ is worth,
+  under the Esscher tilt of the reference measure with parameter $h$ (density $e^{hX}/E[e^{hX}]$),
+  the Esscher premium $E[Xe^{hX}]/E[e^{hX}]$ of the asset at $T$. That the tilt is a pricing measure
+  of the market is not claimed. -/)]
   MathFinLib.esscherPremium_eq_price
 
 attribute [blueprint "thm:insured-market"
@@ -5105,24 +5118,24 @@ attribute [blueprint "thm:loss-versus-rebalancing"
 
 attribute [blueprint "thm:balancer-invariant"
   (title := "Balancer constant-mean AMM")
-  (statement := /-- In a constant-mean pool with reserves $B_k > 0$ and weights $w_k > 0$, a
-  swap of $\Delta$ of token $i$ in for the out-amount of token $j$ out preserves the weighted
-  product $\prod_k B_k^{w_k}$ of the reserves (`swap_preserves_constantMean`), and the spot
-  price of token $i$ in terms of token $j$ is the ratio of reserve-to-weight ratios
-  $(B_j/w_j)/(B_i/w_i)$, derived as the marginal rate of the out-amount at zero trade
-  (`hasDerivAt_swapOut_zero`). At two tokens with equal weights the invariant squared is the
-  constant product $x \cdot y$, the spot price is the reserve ratio $y/x$ and the out-amount
-  is $y\Delta/(x+\Delta)$ (`constantMeanInvariant_two_sq_eq`, `spotPrice_two_eq_internalPrice`,
-  `swapOut_two_eq_swapOutput`). Priced: the two-token position of invariant $V$ and weight $w$
-  on $X$, marked at the price $P$ of $X$ in $Y$, is worth $V P^w/(w^w (1-w)^{1-w})$ in $Y$
-  (`constantMeanPayoff`, `eval_constantMeanPayoff`); at the pool's own spot price the mark is
-  the reserves $xP + y$, the constant value distribution $B_Y/W_Y$
-  (`eval_constantMeanPayoff_eq_reserves`); paying it at $T$ is worth the discounted
-  expectation of the mark (`price_constantMeanPayoff`, the market's price of a payment
-  unfolded); in a market whose price of $X$ in $Y$ at $T$ is the pool's own spot price almost
-  surely, the position is priced as its reserves, the claim paying $xP_T + y$
-  (`price_constantMeanPayoff_eq_hodl`, the tagged statement); and at $w = 1/2$ the position is
-  the constant-product payoff of invariant $V^2$
+  (statement := /-- In a constant-mean pool with reserves $B_k > 0$ and weights $w_k > 0$, a swap of
+  $\Delta$ of token $i$ in for the out-amount of token $j$ out preserves the weighted product
+  $\prod_k B_k^{w_k}$ of the reserves (`swap_preserves_constantMean`), and the spot price of token
+  $i$ in terms of token $j$ is the ratio of reserve-to-weight ratios $(B_j/w_j)/(B_i/w_i)$, derived
+  as the marginal rate of the out-amount at zero trade (`hasDerivAt_swapOut_zero`). At two tokens
+  with equal weights the invariant squared is the constant product $x \cdot y$, the spot price is
+  the reserve ratio $y/x$ and the out-amount is $y\Delta/(x+\Delta)$
+  (`constantMeanInvariant_two_sq_eq`, `spotPrice_two_eq_internalPrice`,
+  `swapOut_two_eq_swapOutput`). Priced: the two-token position of invariant $V$ and weight $w$ on
+  $X$, marked at the price $P$ of $X$ in $Y$, is worth $V P^w/(w^w (1-w)^{1-w})$ in $Y$
+  (`constantMeanPayoff`, `eval_constantMeanPayoff`); at the pool's own spot price the mark is the
+  reserves $xP + y$, the constant value distribution $B_Y/W_Y$
+  (`eval_constantMeanPayoff_eq_reserves`); paying it at $T$ is worth the discounted expectation of
+  the mark (`price_constantMeanPayoff`, the market's price of a payment unfolded); in a market whose
+  price of $X$ in $Y$ at $T$ is almost surely the spot price of the given reserves $(x, y)$, a
+  constant, the position is priced as its reserves, the claim paying $xP_T + y$
+  (`price_constantMeanPayoff_eq_hodl`, the tagged statement); and at $w = 1/2$ the position is the
+  constant-product payoff of invariant $V^2$
   (`constantMeanPayoff_one_half_eq_constantProductPayoff`, for $V > 0$). -/)]
   MathFinLib.DeFi.price_constantMeanPayoff_eq_hodl
 
@@ -5324,10 +5337,10 @@ attribute [blueprint "thm:svi-sigma-zero-certificate"
   (statement := /-- The extended sign formula, the smooth formula or the zero-scale branch (two
   quadratic sign tests on each wing, for the piecewise-linear variance at $\sigma = 0$), holds if
   and only if $\sigma \ge 0$, $b \ge 0$, $\rho^2 \le 1$, the total variance is positive and
-  `bsSmile` is convex on $(0,\infty)$ (`extendedCertificateFormula_iff_bsSmile_convex`). At
-  $\sigma = 0$ the Black call has a kink at $\log K = m$, with a nonnegative jump of the first
-  derivative and no smoothness assumed there, and convexity is equivalent to $g(k) \ge 0$ for $k
-  \ne m$. -/)]
+  `bsSmile` is convex on $(0,\infty)$ (`extendedCertificateFormula_iff_bsSmile_convex`). For
+  $b \ge 0$ and positive total variance, at $\sigma = 0$ the Black call has a kink at $\log K = m$,
+  with a nonnegative jump of the first derivative and no smoothness assumed there, and convexity is
+  equivalent to $g(k) \ge 0$ for $k \ne m$. -/)]
   MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex
 
 attribute [blueprint "thm:svi-tail-condition"
@@ -5541,8 +5554,8 @@ attribute [blueprint "def:split-loss"
 attribute [blueprint "thm:split-loss-correlation"
   (title := "The primary loss of one claim and the excess loss of another")
   (statement := /-- For claims that are independent given a risk parameter, the correlation of the
-  primary loss of one claim with the excess loss of another is in general monotone neither in the cap
-  $C$ nor in the split point $K$. With two classes of risk and three sizes of a claim it is $9/11$ at
+  primary loss of one claim with the excess loss of another can fall when the cap $C$ or the split
+  point $K$ rises. With two classes of risk and three sizes of a claim it is $9/11$ at
   $(K, C) = (1, 2)$, below $1/5$ at $(1, 10)$ and $0$ at $(2, 10)$. This refutes the monotonicity in
   Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)]
   MathFinLib.exists_primaryExcessCorrelation_not_monotone
@@ -6562,9 +6575,9 @@ attribute [blueprint "thm:lambda-var-constant-level"
 attribute [blueprint "thm:lambda-var-inf-convolution"
   (title := "Sharing a loss between two Lambda values at risk need not give a third")
   (statement := /-- The inf-convolution of $\rho_1$ and $\rho_2$ at $X$ is
-  $\inf\{\rho_1(X_1) + \rho_2(X_2) \mid X_1 + X_2 = X\}$. There are two probabilities with bounded
-  densities and two functions $\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution
-  of the two Lambda values at risk is $\Lambda\mathrm{VaR}^w$ for no set function $w$ and no $\Lambda$.
+  $\inf\{\rho_1(X_1) + \rho_2(X_2) \mid X_1 + X_2 = X\}$. There are two probabilities with densities
+  and two functions $\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution of the
+  two Lambda values at risk is $\Lambda\mathrm{VaR}^w$ for no set function $w$ and no $\Lambda$.
   This answers a question of Liu and Schied (MF-OP-101): they prove that it is one when both
   $\Lambda_i$ are increasing, or both decreasing. -/)]
   MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne
@@ -7653,11 +7666,12 @@ attribute [blueprint "def:stochastic-volterra-equation"
 attribute [blueprint "thm:stochastic-volterra-lipschitz"
   (title := "Lipschitz stochastic Volterra equations with a singular kernel")
   (uses := ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"])
-  (statement := /-- For $X_t=g(t)+\int_0^tK(t-s)b(s,X_s)\,ds+\int_0^tK(t-s)\sigma(s,X_s)\,dB_s$ with $b,\sigma$
-  Lipschitz in the state, $g$ continuous and $\int_0^hK^2$ and $\int_0^T(K(t+h)-K(t))^2dt$ at most
-  $Ch^\gamma$ for some $\gamma>0$, there is a continuous adapted solution on $[0,\infty)$ with all
-  moments, on a filtration that contains the null sets at time zero. The kernel $t^{H-1/2}$ with
-  $0<H\le1/2$ is one of these (`isVolterraKernel_rpow`). Two solutions agree at all times
+  (statement := /-- For $X_t=g(t)+\int_0^tK(t-s)b(s,X_s)\,ds+\int_0^tK(t-s)\sigma(s,X_s)\,dB_s$ with
+  $b,\sigma$ measurable, Lipschitz in the state and bounded at $x=0$ on each $[0,T]$, $g$ continuous
+  and $\int_0^hK^2$ and $\int_0^T(K(t+h)-K(t))^2dt$ at most $Ch^\gamma$ for some $\gamma>0$, there
+  is a continuous adapted solution on $[0,\infty)$ with all moments, on a filtration that contains
+  the null sets at time zero. The kernel $t^{H-1/2}$ with $0<H\le1/2$ is one of these
+  (`isVolterraKernel_rpow`). Two solutions agree at all times
   (`IsVolterraSolution.ae_forall_eq_of_lipschitzWith`), with no condition on their moments. -/)]
   MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
 
@@ -8189,11 +8203,12 @@ attribute [blueprint "thm:spx-vix-positive-bid-certificate"
 attribute [blueprint "thm:spx-vix-priced-tail-certificate"
   (title := "A priced log-tail hedge removes the terminal support restriction")
   (uses := ["def:spx-vix-potentials", "thm:spx-vix-positive-bid-certificate"])
-  (statement := /-- With positive terminal index levels and finite log and first moments,
-  buy the positive excess of the scaled negative log over its affine chord. The combined
-  seller hedge pays nonnegatively even outside the chord interval. A bid whose proceeds
-  exceed the tail hedge ask rules out joint calibration. The tail price is a separate
-  input, not a bound recovered from finite vanilla strikes. -/)]
+  (statement := /-- With positive terminal index levels and finite log and first moments, buy the
+  positive excess of the scaled negative log over its affine chord. The combined seller hedge pays
+  nonnegatively even outside the chord interval. Let the variance bound of the chord be at most
+  $K^2$ on the first-date region. A bid for the VIX call struck at $K$ whose proceeds
+  $2K\cdot\mathrm{bid}$ exceed the ask of the tail hedge rules out joint calibration. The tail price
+  is a separate input, not a bound recovered from finite vanilla strikes. -/)]
   MathFinLib.SpxVix.not_exists_calibratedLaw_of_logChordTailAsk_lt_callBid
 
 attribute [blueprint "thm:spx-vix-settlement-bid-certificate"
@@ -9083,19 +9098,19 @@ attribute [blueprint "thm:vector-follmer-schweizer-small-energy"
   MathFinLib.exists_follmerSchweizer_of_smallEnergy
 
 attribute [blueprint "thm:follmer-schweizer-decomposition"
-  (title := "The Föllmer–Schweizer decomposition and local risk minimisation")
+  (title := "The Föllmer–Schweizer decomposition")
   (uses := ["thm:vector-follmer-schweizer-small-energy", "thm:bounded-continuous-clock-partition",
     "thm:kunita-watanabe-decomposition"])
-  (statement := /-- Under the usual conditions, let $S=S_0+M+\langle M,L\rangle$ for finitely
-  many continuous local martingales $M^i$, with $L=\int\lambda\,dM$ continuous from zero and
-  bounded risk energy $\langle L\rangle_T$. Every $\xi\in L^2(\mathcal F_T)$ has a predictable
-  Föllmer–Schweizer hedge with an $L^2$ martingale gain and an $L^2$ cost martingale orthogonal
-  to the traded risks. The initial capital, gain processes and residual cost are unique up to
-  indistinguishability on $[0,T]$ (`IsFollmerSchweizerHedge.ae_eq_of_boundedEnergy`).
-  The normalized density $\mathcal E(-L)_T$ defines the law keeping the stopped assets and
-  stopped orthogonal locally square-integrable martingales local martingales
-  (`exists_boundedEnergyMinimalLaw`).
-  The value process is its conditional expectation of $\xi$ at every $t\le T$. -/)]
+  (statement := /-- Under the usual conditions, let $S=S_0+M+\langle M,L\rangle$ for finitely many
+  continuous local martingales $M^i$, with $L=\int\lambda\,dM$ continuous from zero and bounded risk
+  energy $\langle L\rangle_T$. Every $\xi\in L^2(\mathcal F_T)$ has a predictable Föllmer–Schweizer
+  hedge with an $L^2$ martingale gain and an $L^2$ cost martingale orthogonal to the traded risks.
+  The initial capital, gain processes and residual cost are unique up to indistinguishability on
+  $[0,T]$ (`IsFollmerSchweizerHedge.ae_eq_of_boundedEnergy`). The normalized density
+  $\mathcal E(-L)_T$ defines the law keeping the stopped assets and stopped orthogonal locally
+  square-integrable martingales local martingales (`exists_boundedEnergyMinimalLaw`). The value
+  process is its conditional expectation of $\xi$ at every $t\le T$. That the hedge minimises the
+  local risk is not proved. -/)]
   MathFinLib.exists_follmerSchweizer_condExp_of_boundedEnergy
 
 attribute [blueprint "thm:variance-optimal-hedge-jumps"
@@ -9682,10 +9697,11 @@ attribute [blueprint "thm:m-stable-time-consistency"
 attribute [blueprint "thm:bounded-continuous-snell-envelope"
   (title := "Bounded continuous-time exercise has a common Snell envelope")
   (uses := ["def:robust-snell-envelope", "thm:robust-snell-aggregation", "thm:compensator"])
-  (statement := /-- For a bounded nonnegative strongly adapted right-continuous reward under
-  equivalent laws satisfying the stated continuation-pasting and directedness conditions, the
-  conditional exercise values at deterministic times have a càdlàg common supermartingale
-  envelope. It dominates the reward through the horizon on one full-measure set. -/)]
+  (statement := /-- Under the usual conditions, for a bounded nonnegative strongly adapted
+  right-continuous reward under equivalent laws satisfying the stated continuation-pasting and
+  directedness conditions, the conditional exercise values at deterministic times have a càdlàg
+  common supermartingale envelope. It dominates the reward through the horizon on one full-measure
+  set. -/)]
   MathFinLib.exists_bounded_exercise_majorant
 
 attribute [blueprint "thm:bounded-continuous-exercise-dual"
@@ -9745,14 +9761,14 @@ attribute [blueprint "thm:finite-clock-local-deflator-utility"
   (title := "Finite stochastic-clock utility duality under local martingale deflators")
   (uses := ["thm:random-inada-utility-duality", "thm:optional-decomposition-jumps",
     "thm:bipolar-l0"])
-  (statement := /-- With the usual conditions, trivial initial information, one positive
-  càdlàg reference deflator, and a nonzero finite-horizon clock with mass at most one, take an
-  optional random Inada utility with finite upper dual and lower primal
-  values at positive arguments. The primal and dual values are finite and conjugate, their
-  real values have Inada derivative limits, and actual optional consumption and its bipolar
-  dual rate are optimal and unique on the clock measure. They satisfy the marginal identity
-  and exhaust the budget. The dual infimum is unchanged over bare local deflators. An
-  equivalent separating law for the original prices is not assumed. -/)]
+  (statement := /-- For semimartingale prices, with the usual conditions, trivial initial
+  information, one positive càdlàg reference deflator, and a nonzero finite-horizon clock with mass
+  at most one, take an optional random Inada utility with finite upper dual and lower primal values
+  at positive arguments. The primal and dual values are finite and conjugate, their real values have
+  Inada derivative limits, and actual optional consumption and its bipolar dual rate are optimal and
+  unique on the clock measure. They satisfy the marginal identity and exhaust the budget. The dual
+  infimum is unchanged over bare local deflators. An equivalent separating law for the original
+  prices is not assumed. -/)]
   MathFinLib.IsCadlagIncreasing.randomUtilityDuality_of_localDeflators
 
 attribute [blueprint "thm:consumption-investment-duality"
@@ -9794,8 +9810,8 @@ attribute [blueprint "thm:cashflow-cancellation-notice-lag"
 attribute [blueprint "thm:overnight-coupon-rollover"
   (title := "Funding-matched overnight leg as a bond difference")
   (uses := ["thm:cashflow-fixing-settlement", "thm:zero-coupon-bond-price"])
-  (statement := /-- For contiguous accrual periods, each measured fixing produces the actual
-  funding account growth on its subperiod. If the coupons settle at their accrual ends, their
+  (statement := /-- For contiguous accrual periods, assume that each measured fixing is the actual
+  growth of the funding account on its subperiod. If the coupons settle at their accrual ends, their
   combined discounted value is the start bond less the end bond. The endpoint discounts are
   integrable. -/)]
   MathFinLib.Market.price_overnightLeg_eq_bond_difference
@@ -9829,10 +9845,10 @@ attribute [blueprint "thm:log-contract-canonical-strip"
 attribute [blueprint "thm:spx-vix-normalized-log-ask"
   (title := "The normalized log ask bounds the dated log claim in present-value units")
   (uses := ["thm:log-contract-canonical-strip", "thm:spx-vix-rational-book-certificate"])
-  (statement := /-- Under constant-rate funding and a pricing law with positive log-integrable
-  stock at the pricing forward, an upper log quote in the normalized terminal asset's forward
-  units bounds the canonical present value exactly when the quote, after discounting to time
-  zero, bounds the price of the same dated scaled log claim. -/)]
+  (statement := /-- Under constant-rate funding and a pricing law with positive log-integrable stock
+  at the pricing forward, an upper log quote in the normalized terminal asset's forward units bounds
+  the mean of the scaled negative logarithm of the normalized asset exactly when the quote, after
+  discounting to time zero, bounds the price of the same dated scaled log claim. -/)]
   MathFinLib.SpxVix.RationalQuoteBook.logAsk_iff_price_shortLog
 
 attribute [blueprint "thm:cross-currency-settlement-price"
@@ -9867,11 +9883,11 @@ attribute [blueprint "thm:tight-wealth-maximal"
 attribute [blueprint "thm:terminal-deflator-log-rate"
   (title := "The optimal log rate at a terminal payment can come from a local deflator")
   (uses := ["thm:finite-clock-local-deflator-utility"])
-  (statement := /-- At a single clock atom of mass $c$ at time $T$, suppose the traded stock
-  is $1/Z$ for a normalized local martingale deflator $Z$ with deterministic terminal value
-  $z$ strictly between zero and one. The buy-and-hold rate $x/(cz)$ is financed and optimal,
-  with value $c\log(x/(cz))$ and marginal value $c/x$. The dual optimum on the clock equals the
-  reference density, and an equivalent pricing law is not required. -/)]
+  (statement := /-- At a single clock atom of mass $c \in (0,1]$ at time $T$, suppose the traded
+  stock is $1/Z$ for a normalized local martingale deflator $Z$ with deterministic terminal value
+  $z$ strictly between zero and one. The buy-and-hold rate $x/(cz)$ is financed and optimal, with
+  value $c\log(x/(cz))$ and marginal value $c/x$. The dual optimum on the clock equals the reference
+  density, and an equivalent pricing law is not required. -/)]
   MathFinLib.TerminalDeflatorLog.logUtility_of_terminalDeflator
 
 attribute [blueprint "thm:universal-portfolio"
@@ -9954,11 +9970,12 @@ attribute [blueprint "thm:market-calibrated-path-bounds"
 
 attribute [blueprint "thm:completed-market-american-hedge"
   (title := "The robust Snell value is hedge capital for a compatible market")
-  (statement := /-- For the completed right-continuous filtration, assume the market's local
-  pricing laws equal the completed family, its deflated assets are continuous, and initial
-  information gives only almost surely constant values. For a reward in the domain of the
-  conditional laws, right-continuous under the family and bounded below under the reference
-  law, the robust exercise value is the least admissible hedge capital. -/)]
+  (statement := /-- Let every information $\sigma$-algebra be countably generated. For the completed
+  right-continuous filtration, assume the market's local pricing laws equal the completed family,
+  its deflated assets are continuous, and initial information gives only almost surely constant
+  values. For a reward in the domain of the conditional laws, right-continuous under the family and
+  bounded below under the reference law, the robust exercise value is the least admissible hedge
+  capital. -/)]
   MathFinLib.Market.robustAmericanPrice_isLeast_admissible_hedge
 
 attribute [blueprint "thm:independent-exponential-minimum"
@@ -10028,9 +10045,9 @@ attribute [blueprint "thm:discounted-fractional-weights"
 
 attribute [blueprint "thm:one-asset-market-making-hj"
   (title := "The one-asset matrix Riccati verifies the quadratic approximate HJ equation")
-  (statement := /-- In a one-asset market with a constant covariance rate, the scalar
-  projection of the matrix inventory coefficient supplies the quadratic coefficient for the
-  approximate HJ equation. The linear and constant coefficients satisfy their own derivative
+  (statement := /-- In a one-asset market with a constant covariance rate, the scalar projection of
+  the matrix inventory coefficient supplies the quadratic coefficient for the approximate HJ
+  equation. The linear and constant coefficients are assumed to satisfy their own derivative
   equations. The bid and ask inputs are the signed inventory differences of the quadratic value. -/)]
   MathFinLib.Market.HasCovarianceRate.valueFunction_satisfies_approxHJ_fin_one
 
@@ -10061,10 +10078,10 @@ attribute [blueprint "thm:nondominated-one-period-ftap"
 
 attribute [blueprint "thm:nondominated-one-period-semistatic"
   (title := "One-period superhedging across priors with static option quotes")
-  (statement := /-- Under the one-period nondominated FTAP hypotheses, include the centered
-  static quote payoffs as gain coordinates. A measurable real claim can be hedged with cash
-  $x$ and a single portfolio under every prior exactly when each calibrated pricing law
-  integrating the claim values it at most at $x$. -/)]
+  (statement := /-- Under quasi-sure no arbitrage, for a nonempty family of priors directed under
+  absolute continuity, include the centered static quote payoffs as gain coordinates. A measurable
+  real claim can be hedged with cash $x$ and a single portfolio under every prior exactly when each
+  calibrated pricing law integrating the claim values it at most at $x$. -/)]
   MathFinLib.Nondominated.superhedges_iff_forall_integral_le
 
 attribute [blueprint "thm:exercise-product-polarity"

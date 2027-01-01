@@ -333,7 +333,7 @@ theorem hasDerivAt_cpPoolHedge (L p : ℝ) (hp : 0 < p) :
     ring] at h0
   exact h0
 
-/-- The value of the constant-product pool is smooth on `(0, ∞)`. -/
+/-- The value of the constant-product pool is twice continuously differentiable on `(0, ∞)`. -/
 theorem contDiffOn_cpPoolValue (L : ℝ) : ContDiffOn ℝ 2 (cpPoolValue L) (Ioi 0) :=
   contDiffOn_const.mul (contDiffOn_id.sqrt fun _ hp ↦ (mem_Ioi.1 hp).ne')
 

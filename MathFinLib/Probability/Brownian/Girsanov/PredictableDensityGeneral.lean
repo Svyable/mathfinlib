@@ -81,7 +81,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-! ### The bracket weight -/
 
 omit [IsProbabilityMeasure μ] in
-/-- `f²·trim_T` is a finite measure exactly when `f ∈ L²(trim_T)`: its total mass is `‖f‖²`. -/
+/-- `f²·trim_T` is a finite measure when `f ∈ L²(trim_T)`: its total mass is `‖f‖²`. -/
 lemma isFiniteMeasure_sqWeight (T : ℝ≥0)
     {f : ℝ≥0 × Ω → ℝ} (hfL2 : MemLp f 2 (trimMeasureT (μ := μ) T ℱ)) :
     IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T ℱ) f) := by

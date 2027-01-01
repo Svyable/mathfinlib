@@ -279,8 +279,9 @@ theorem walkStoppingValue_le_integral_convPow_add (hZ : ∀ i, Measurable (Z i))
 
 variable {k : ℕ → ℕ}
 
-/-- **Fewer dates, a smaller value.** Let `k` be a nondecreasing sequence of dates. Stopping only at
-the dates `k i, …, k (i + m)` is worth at most as much as stopping at any date between them. -/
+/-- **Fewer dates, a smaller value**, for bounded rewards. Let `k` be a nondecreasing sequence of
+dates. Stopping only at the dates `k i, …, k (i + m)` is worth at most as much as stopping at any
+date between them. -/
 theorem walkStoppingValue_convPow_le (hk : Monotone k) (hZ : ∀ i, Measurable (Z i))
     (hC : ∀ i x, |Z i x| ≤ C) (m i : ℕ) (x : ℝ) :
     walkStoppingValue (fun i ↦ convPow ν (k (i + 1) - k i)) (fun i ↦ Z (k i)) m i x ≤

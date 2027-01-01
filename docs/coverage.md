@@ -24,6 +24,25 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Prose read against the statements (2026-12-31)
+
+Every corpus entry, every blueprint node, the 819 docstrings that use strong wording (an equivalence,
+"every", "unique", "attained") and the outward pages were read against their Lean statements. No
+theorem was wrong. The prose of 106 entries or scopes, 34 nodes, 32 docstrings and 20 passages of the
+pages claimed more than the statement, nearly always by leaving out a hypothesis. They now say what is
+proved. The two that misread a result:
+
+- `mf-pool-protocol-share-mint`: the minted claim is the fraction `φ` of the fee growth, not of the
+  pool value.
+- `mf-glosten-milgrom-spread-positive`: the entry proves a positive spread. It does not prove that a
+  buy moves the belief more than a sell.
+
+`mf-fx-smile-quotes` had the opposite fault. Its identities for the risk reversal and the butterfly
+were stated only for even smiles, and now hold for every smile.
+
+Of 330 other docstrings drawn at random, 17 left out a hypothesis or a restriction (corrected). The
+remaining 14,530 public docstrings have not been read this way.
+
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 
 - `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional

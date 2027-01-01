@@ -177,13 +177,6 @@ theorem NoPriceManipulation.noRoundTripManipulation {G : ℝ → ℝ} (h : NoPri
     NoRoundTripManipulation G :=
   fun n t ht x _ ↦ h n t ht x
 
-/-- The cost of a schedule that closes the position, in expectation, with `S₀` the mean of the
-(martingale) unaffected price: the unaffected-price term `S₀ ∑ xᵢ` vanishes, leaving the impact
-cost. -/
-theorem expected_roundTrip_cost (G : ℝ → ℝ) (t x : Fin n → ℝ) (S₀ : ℝ) (hx : ∑ i, x i = 0) :
-    S₀ * ∑ i, x i + impactCost G t x = impactCost G t x := by
-  rw [hx, mul_zero, zero_add]
-
 /-! ### The exponential kernel is positive semidefinite -/
 
 /-- The quadratic form of the exponential kernel is nonnegative, and strictly positive for

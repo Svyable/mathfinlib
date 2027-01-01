@@ -775,7 +775,8 @@ variable [IsFiniteMeasure Q] (hN : ∀ t ω, 0 < N t ω) (hNa : StronglyAdapted 
   (hmart : Martingale (fun t ω ↦ N (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q)
 include hN hB₀ hN₀ hmart
 
-/-- On the information at `t ≤ T` the numéraire measures of the dates `t` and `T` agree. -/
+/-- If the new numéraire in units of the old one is a `Q`-martingale up to `T`, the numéraire
+measures of the dates `t ≤ T` and `T` agree on the information at `t`. -/
 theorem trim_numeraireMeasure (ht : t ≤ T) :
     (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀).trim (M.𝓕.le t) =
       (numeraireMeasure Q (M.numeraire t) (N t) b₀ n₀).trim (M.𝓕.le t) := by

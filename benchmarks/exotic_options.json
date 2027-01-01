@@ -5,7 +5,7 @@
     {
       "id": "mf-barrier-inout-parity",
       "name": "Knock-in / Knock-out Barrier Parity (in-out parity)",
-      "description": "V_in + V_out = V_vanilla: the barrier-hit event A and its complement partition every path, so the discounted expected payoffs add to the vanilla price. Pure linearity of expectation; needs no barrier density.",
+      "description": "V_in + V_out = V_vanilla: the barrier-hit event A and its complement partition every path, so for an integrable payoff the discounted expected payoffs add to the vanilla price. Pure linearity of expectation; needs no barrier density.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.BarrierParity\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem knockIn_add_knockOut_eq_vanilla_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (D : ℝ) (Q : Measure Ω) (A : Set Ω) (f : Ω → ℝ)\n    (hA : MeasurableSet A) (hf : Integrable f Q) :\n    knockInValue D Q A f + knockOutValue D Q A f = discountedValue D Q f :=\n  MathFinLib.knockIn_add_knockOut_eq_vanilla D Q A f hA hf\n"
@@ -455,7 +455,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.stulz_call_max_price (MathFinLib/Models/BlackScholes/StulzDerivation.lean): the payoff splits over closed events (inside integral_stulz_payoff; no tie needs a null set); the asset terms are Esscher shifts of the standard bivariate normal law (integral_esscher_bivariateNormalLaw) followed by quadrants of unit-variance linear forms (real_quadrant_bivariateNormalLaw); the second asset is the first by swap invariance (bivariateNormalLaw_map_swap); the sign-flip and survival identities of BivariateNormalCDF.lean assemble Stulz's signs. The second theorem (MathFinLib.Contracts.BlackScholes.value_callOnMax) states it as the value of the contract callOnMax K T on BlackScholes.assets₂ (Contract.value_pay). SCOPE: all costs of carry equal the rate r (no dividends); K > 0; positive spread volatility; joint Gaussianity of the two standard-normal drivers is a hypothesis. The Heynen–Kat barrier formula is not derived; the call on the minimum is mf-stulz-call-min-expected-payoff."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.stulz_call_max_price (MathFinLib/Models/BlackScholes/StulzDerivation.lean): the payoff splits over closed events (inside integral_stulz_payoff; no tie needs a null set); the asset terms are Esscher shifts of the standard bivariate normal law (integral_esscher_bivariateNormalLaw) followed by quadrants of unit-variance linear forms (real_quadrant_bivariateNormalLaw); the second asset is the first by swap invariance (bivariateNormalLaw_map_swap); the sign-flip and survival identities of BivariateNormalCDF.lean assemble Stulz's signs. The second theorem (MathFinLib.Contracts.BlackScholes.value_callOnMax) states it as the value of the contract callOnMax K T on BlackScholes.assets₂ (Contract.value_pay). SCOPE: all costs of carry equal the rate r (no dividends); K > 0; positive spread volatility; joint Gaussianity of the two standard-normal drivers is a hypothesis. The Heynen–Kat barrier formula is derived at zero correlation only (mf-heynen-kat-independent-bs-factor); the call on the minimum is mf-stulz-call-min-expected-payoff."
       }
     },
     {

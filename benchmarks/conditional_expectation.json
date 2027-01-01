@@ -4,7 +4,7 @@
     {
       "id": "ce-prop-2.1.5-linearity",
       "name": "Linearity of Conditional Expectation",
-      "description": "Proposition 2.1.5(2): E[αX + Y | G] = αE[X|G] + E[Y|G] a.s.",
+      "description": "Proposition 2.1.5(2): for integrable X and Y, E[αX + Y | G] = αE[X|G] + E[Y|G] a.s.",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic\n\nopen MeasureTheory\n\n-- Linearity of conditional expectation: μ[c•f + g | m] =ᵐ[μ] c•μ[f|m] + μ[g|m]\n-- Uses Mathlib's `condExp_add` and `condExp_smul`.\ntheorem condexp_linear {α : Type*} {m m₀ : MeasurableSpace α} {μ : Measure α}\n    (f g : α → ℝ) (c : ℝ)\n    (hf : Integrable f μ) (hg : Integrable g μ) :\n    μ[c • f + g | m] =ᵐ[μ] c • μ[f | m] + μ[g | m] := by\n  have h1 : μ[c • f + g | m] =ᵐ[μ] μ[c • f | m] + μ[g | m] :=\n    condExp_add (hf.smul c) hg m\n  have h2 : μ[c • f | m] =ᵐ[μ] c • μ[f | m] := condExp_smul c f m\n  filter_upwards [h1, h2] with x hx1 hx2\n  rw [hx1, Pi.add_apply, hx2]\n  rfl"
@@ -48,7 +48,7 @@
     {
       "id": "ce-prop-2.1.11-pull-out",
       "name": "Pulling Out What's Known",
-      "description": "Proposition 2.1.11(7): If Y is G-measurable and XY ∈ L¹, then E[XY | G] = Y · E[X | G]",
+      "description": "Proposition 2.1.11(7): If X ∈ L¹, Y is G-measurable and XY ∈ L¹, then E[XY | G] = Y · E[X | G]",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib\n\nopen MeasureTheory\n\n-- Pulling out a known factor: μ[f * g | m] =ᵐ[μ] f * μ[g | m]\n-- when f is m-strongly-measurable. Uses Mathlib's `condExp_mul_of_stronglyMeasurable_left`.\ntheorem condexp_pull_out {α : Type*} {m m₀ : MeasurableSpace α} {μ : Measure α}\n    {f g : α → ℝ}\n    (hf : StronglyMeasurable[m] f) (hfg : Integrable (f * g) μ) (hg : Integrable g μ) :\n    μ[f * g | m] =ᵐ[μ] f * μ[g | m] :=\n  condExp_mul_of_stronglyMeasurable_left hf hfg hg"
@@ -92,7 +92,7 @@
     {
       "id": "ce-prop-2.1.11-jensen",
       "name": "Conditional Jensen's Inequality",
-      "description": "Proposition 2.1.11(9): For convex φ: ℝ → ℝ, E[φ(X) | G] ≥ φ(E[X | G]) a.s.",
+      "description": "Proposition 2.1.11(9): For convex φ: ℝ → ℝ with X and φ(X) integrable, E[φ(X) | G] ≥ φ(E[X | G]) a.s.",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Proposition 2.1.11(9), conditional Jensen's inequality: for convex\n    `φ : ℝ → ℝ` with `X` and `φ ∘ X` integrable,\n    `φ(E[X | m]) ≤ᵐ E[φ(X) | m]`. Direct invocation of Mathlib's\n    `ConvexOn.map_condExp_le_of_finiteDimensional` at `E = ℝ` — bare convexity\n    suffices (convex functions on a finite-dimensional space are continuous,\n    hence lower-semicontinuous); Mathlib does the real work. -/\ntheorem conditional_jensen_inequality\n    {α : Type*} {m₀ : MeasurableSpace α} {μ : Measure α} [IsFiniteMeasure μ]\n    {m : MeasurableSpace α} (hm : m ≤ m₀) {φ : ℝ → ℝ} {X : α → ℝ}\n    (hφ_cvx : ConvexOn ℝ Set.univ φ)\n    (hX_int : Integrable X μ)\n    (hφX_int : Integrable (φ ∘ X) μ) :\n    φ ∘ μ[X | m] ≤ᵐ[μ] μ[φ ∘ X | m] := by\n  have : SigmaFinite (μ.trim hm) := inferInstance\n  exact hφ_cvx.map_condExp_le_of_finiteDimensional hm hX_int hφX_int\n"

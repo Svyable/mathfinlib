@@ -74,9 +74,9 @@ variable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 include hBc hx hs
 
-/-- **Joint failure of uniqueness and replication.** One bounded claim
-has opposite valuations under two equivalent common martingale laws and
-cannot be hedged even by an unconditional `L²` sum at arbitrary initial cost. -/
+/-- **Joint failure of uniqueness and replication**, when no countable set of prices has a nonzero
+volatility almost everywhere. One bounded claim has opposite valuations under two equivalent common
+martingale laws and cannot be hedged even by an unconditional `L²` sum at arbitrary initial cost. -/
 theorem exists_unhedgeable_claim_of_not_covered
     (hmiss : ¬ (∃ C : Set J, C.Countable ∧
       ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hB.measurable), ∃ j ∈ C, σ j z ≠ 0)) :

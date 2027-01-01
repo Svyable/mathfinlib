@@ -405,7 +405,7 @@
       "id": "mf-routed-swap-exact-input",
       "name": "Input threshold for a two-pool swap",
       "domain": "mathematical_finance",
-      "description": "A rebate triggered by the backwards input quote pays the agreed discounted cash exactly when a two-pool route actually reaches its output target.",
+      "description": "Let the target be below the second pool's output reserve, and the input it needs there below the first pool's. A rebate triggered by the backwards input quote pays the agreed discounted cash exactly when a two-pool route actually reaches its output target.",
       "code": {
         "lean": "import MathFinLib.Markets.DeFi.ExecutionContracts\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\n\nopen MathFinLib.Contracts\nvariable {ι : Type*}\ntheorem routeFillRebate_settlement_benchmark (offer : Payoff ι) (T : ℝ≥0) (s : Scenario ι) (D : ℝ≥0 → ℝ)\n    (cash : ℝ) {x y u v target γ η : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hu : 0 < u)\n    (ha : 0 ≤ offer.eval s) (ht : target < v) (hγ : 0 < γ) (hη : 0 < η)\n    (hm : swapInputForOutput u v target η < y) :\n    (routeFillRebate offer T cash x y u v target γ η).pathPV D s =\n      if target ≤ swapOutputWithFee u v (swapOutputWithFee x y (offer.eval s) γ) η\n      then D T * cash else 0 :=\n  MathFinLib.DeFi.routeFillRebate_settlement offer T s D cash hx hy hu ha ht hγ hη hm\n"
       },
@@ -445,7 +445,7 @@
       "id": "mf-pool-protocol-share-mint",
       "name": "Treasury dilution for constant-product fee growth",
       "domain": "mathematical_finance",
-      "description": "Treasury shares minted from square-root invariant growth receive exactly the agreed fraction of the terminal pool value, after dilution.",
+      "description": "Treasury shares minted from square-root invariant growth receive, after dilution, exactly the fraction φ(1 − √(k₀/k₁)) of the terminal pool value, where φ is the agreed share of the growth and k₀ ≤ k₁ are the invariants at the two collections.",
       "code": {
         "lean": "import MathFinLib.Markets.DeFi.ExecutionContracts\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.DeFi\n\nopen MathFinLib.Contracts\nvariable {ι : Type*}\ntheorem treasuryLPClaim_settlement_benchmark (poolNAV : Payoff ι) (T : ℝ≥0) (D : ℝ≥0 → ℝ)\n    (s : Scenario ι) {supply k₀ k₁ φ : ℝ} (hs : 0 < supply) (h0 : 0 < k₀)\n    (hk : k₀ ≤ k₁) (hφ : φ ∈ Set.Icc 0 1) :\n    (treasuryLPClaim poolNAV T supply k₀ k₁ φ).pathPV D s =\n      (φ * lpFeeShare k₀ k₁) * (D T * poolNAV.eval s) :=\n  MathFinLib.DeFi.treasuryLPClaim_settlement poolNAV T D s hs h0 hk hφ\n"
       },

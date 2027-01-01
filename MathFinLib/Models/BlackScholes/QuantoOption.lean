@@ -244,7 +244,11 @@ omit [IsProbabilityMeasure μ] in
 Restating `quantoOption_of_gaussian`'s closed form with the `d`'s evaluated on the quanto
 forward itself (`quantoBsds_eq_blackOnQuantoForward`): the FX-density-weighted discounted
 expectation of the quanto call payoff equals `e^{−r_dom·T}·(F_quanto·Φ(d₁) − K·Φ(d₂))` with
-`d₁ = (log(F_quanto/K) + σ_S²T/2)/(σ_S√T)` and `d₂ = d₁ − σ_S√T` — no FX volatility in the `d`'s. -/
+`d₁ = (log(F_quanto/K) + σ_S²T/2)/(σ_S√T)` and `d₂ = d₁ − σ_S√T` — no FX volatility in the `d`'s.
+
+This is a statement at one date with one rate, about a density that is written down.
+`QuantoParameters.price_quantoCall` is the formula in a market: two rates, and the Girsanov measure
+of the two physical drifts in place of the posited density. -/
 theorem quantoOption_eq_blackOnQuantoForward
     (S₀ r_dom K σ_S σ_FX ρ T : ℝ) (hT : 0 < T) (hρ : ρ ^ 2 ≤ 1)
     (hS₀ : 0 < S₀) (hK : 0 < K) (hσ_S : 0 < σ_S)

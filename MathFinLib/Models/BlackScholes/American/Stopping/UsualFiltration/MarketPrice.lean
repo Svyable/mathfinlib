@@ -94,7 +94,7 @@ theorem brownianUsualAmericanPut_market (K r q σ S : ℝ) (T : ℝ≥0) :
   · exact BlackScholes.isPricingMeasure_of_isFilteredPreBrownian
       (show IsEquivProbMeasure Wiener Wiener from ⟨inferInstance, .rfl, .rfl⟩)
       brownian_usual_filtered (isMoneyMarket_brownianUsualTotalReturnMarket S r σ)
-      fun t _ ω ↦ (BlackScholes.pathAssets_eq_gbmValue ..).symm
+      fun t _ ↦ .of_forall fun ω ↦ (BlackScholes.pathAssets_eq_gbmValue ..).symm
   · change M.americanPrice M.P (dividendPutExercisePayoff K q) T = _
     rw [Market.americanPrice_eq_stoppingValue, brownianUsualAmericanPut, americanPutValue]
     apply stoppingValue_congr

@@ -364,9 +364,10 @@ private theorem stronglyAdapted_fractionWealth (hB : IsFilteredPreBrownian W ℱ
 
 /-- **The bank account in units of the log-optimal wealth is a martingale under the physical
 measure.** For `w > 0` and `θ = (m - r) / σ` the ratio is `w⁻¹ exp(-θ W_t - θ² t / 2)`. The sign of
-`σ` and the size of the fraction are free. -/
+`σ` and the size of the fraction are free. At `w = 0` the wealth is zero and so is the ratio, by
+the convention `x / 0 = 0`: the statement then says nothing about a market. -/
 theorem martingale_bank_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
-    (hσ : σ ≠ 0) (_hw : 0 < w) : Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (r * t)
+    (hσ : σ ≠ 0) : Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (r * t)
       / fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω) ℱ μ := by
   refine ((hB.waldExponential_isMartingale (-((m - r) / σ))).smul w⁻¹).congr
     (fun t ↦ stronglyMeasurable_const.div (stronglyAdapted_fractionWealth hB _ t)) fun t ↦ ?_
@@ -377,9 +378,10 @@ theorem martingale_bank_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
   ring
 
 /-- **The stock in units of the log-optimal wealth is a martingale under the physical measure.**
-For `w > 0` and `θ = (m - r) / σ` the ratio is `(S₀ / w) exp((σ - θ) W_t - (σ - θ)² t / 2)`. -/
+For `w > 0` and `θ = (m - r) / σ` the ratio is `(S₀ / w) exp((σ - θ) W_t - (σ - θ)² t / 2)`.
+At `w = 0` the ratio is zero by convention, as for the bank account. -/
 theorem martingale_stock_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ) (hσ : σ ≠ 0)
-    (_hw : 0 < w) (S₀ : ℝ) :
+    (S₀ : ℝ) :
     Martingale (fun (t : ℝ≥0) ω ↦ gbmValue S₀ m σ t (W t ω)
       / fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω) ℱ μ := by
   refine ((hB.waldExponential_isMartingale (σ - (m - r) / σ)).smul (S₀ / w)).congr
@@ -395,8 +397,8 @@ theorem martingale_stock_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ
 
 /-- **The measure with the log-optimal wealth as numéraire is the physical measure.** Start from
 the Girsanov measure of `θ = (m - r) / σ` on `[0, T]`, the pricing measure of the bank account
-`e^{rt}`. Changing the numéraire from the bank account to the wealth `N` has the density `N_T / (w
-e^{rT})`, and this is the reciprocal of the Girsanov density. -/
+`e^{rt}`. Changing the numéraire from the bank account to the wealth `N` has the density
+`N_T / (w e^{rT})`, and this is the reciprocal of the Girsanov density. -/
 theorem numeraireMeasure_fractionWealth_eq (hB : IsFilteredPreBrownian W ℱ μ) (hσ : σ ≠ 0)
     (hw : 0 < w) (T : ℝ≥0) :
     numeraireMeasure (μ.withDensity fun ω ↦ ENNReal.ofReal

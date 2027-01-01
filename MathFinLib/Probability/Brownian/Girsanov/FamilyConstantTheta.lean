@@ -40,7 +40,6 @@ martingale. The results for one driver in `GirsanovConstantTheta` are the case o
 * `IsBrownianFamily.setIntegral_exp_familyGirsanovMeasure`,
   `IsBrownianFamily.martingale_exp_familyGirsanovMeasure`: the exponential `Q`-martingales.
 * `IsBrownianFamily.isBrownianOn_familyGirsanovMeasure`: the `Q`-Brownian motions on `[0, H]`.
-* `IsBrownianOn.map_eq_gaussianReal`: the marginal law of a Brownian motion on `[0, H]`.
 
 ## References
 
@@ -62,13 +61,6 @@ open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   {𝓕 : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
-
-/-- The marginal law `N(0, t)` for `t ≤ T`: it is the increment law from the zero start. -/
-theorem IsBrownianOn.map_eq_gaussianReal {Q : Measure Ω} {T t : ℝ≥0}
-    {Y : ℝ≥0 → Ω → ℝ}
-    (h : IsBrownianOn Q T Y) (htT : t ≤ T) : Q.map (Y t) = gaussianReal 0 t := by
-  rw [← tsub_zero t, ← h.2.1 zero_le htT, tsub_zero]
-  exact Measure.map_congr (h.1.mono fun ω hω ↦ by simp [hω])
 
 /-- **The Girsanov measure of a constant vector** `θ` with horizon `H`, for the drivers `B`:
 the density with respect to `P` is `exp(−∑ⱼ θⱼ Bʲ_H − |θ|² H/2)`. -/
@@ -124,45 +116,37 @@ theorem setIntegral_exp_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P) (�
         = ∫ ω in A, Real.exp (∑ j, a j * (B j s ω + θ j * s) - (∑ j, a j ^ 2) * (s : ℝ) / 2)
           ∂familyGirsanovMeasure P B θ H := by
   have : IsProbabilityMeasure P := h.paths_independent.isProbabilityMeasure
-  have hm (j : J) (t : ℝ≥0) : Measurable (B j t) := ((h.adapted j t).mono (𝓕.le t)).measurable
   have hZ := h.martingale_exp_linearCombination (-θ)
   simp only [Pi.neg_apply, neg_sq] at hZ
-  have hZm : Measurable fun ω ↦ Real.exp
-      (∑ j, -θ j * B j H ω - (∑ j, θ j ^ 2) * (H : ℝ) / 2) := by fun_prop
-  have h2 (c : J → ℝ) (t : ℝ≥0) : Integrable (fun ω ↦ Real.exp (2 * ∑ j, c j * B j t ω)) P := by
-    refine (((h.martingale_exp_linearCombination (2 • c)).integrable t).const_mul
-      (Real.exp ((∑ j, (2 • c) j ^ 2) * (t : ℝ) / 2))).congr (.of_forall fun ω ↦ ?_)
-    simp [← Real.exp_add, Finset.mul_sum, mul_assoc]
-  have hmix (t : ℝ≥0) : Integrable (fun ω ↦
-      Real.exp (∑ j, a j * (B j t ω + θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2)
-        * Real.exp (∑ j, -θ j * B j H ω - (∑ j, θ j ^ 2) * (H : ℝ) / 2)) P := by
-    refine ((integrable_exp_mul_exp (by fun_prop) (by fun_prop) (h2 a t) (h2 (-θ) H)).const_mul
-      (Real.exp (∑ j, a j * (θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2
-        - (∑ j, θ j ^ 2) * (H : ℝ) / 2))).congr (.of_forall fun ω ↦ ?_)
-    simp only [Pi.neg_apply, ← Real.exp_add, mul_add, Finset.sum_add_distrib]
+  have hM := h.martingale_exp_linearCombination (a - θ)
+  have hD (u : ℝ≥0) : StronglyMeasurable[𝓕 u] fun ω ↦
+      Real.exp (∑ j, a j * (B j u ω + θ j * u) - (∑ j, a j ^ 2) * (u : ℝ) / 2) := by
+    have hmu (j : J) : Measurable[𝓕 u] (B j u) := (h.adapted j u).measurable
+    exact Measurable.stronglyMeasurable (by fun_prop)
+  -- the exponential times the density is the exponential martingale of `a - θ`
+  have hZD (u : ℝ≥0) (ω : Ω) :
+      Real.exp (∑ j, -θ j * B j u ω - (∑ j, θ j ^ 2) * (u : ℝ) / 2)
+          * Real.exp (∑ j, a j * (B j u ω + θ j * u) - (∑ j, a j ^ 2) * (u : ℝ) / 2)
+        = Real.exp (∑ j, (a - θ) j * B j u ω - (∑ j, (a - θ) j ^ 2) * (u : ℝ) / 2) := by
+    simp only [← Real.exp_add, Pi.sub_apply]
     congr 1
+    have e : ∑ j, (a j - θ j) ^ 2 = ∑ j, a j ^ 2 - 2 * ∑ j, a j * θ j + ∑ j, θ j ^ 2 := by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
+    have e' : ∑ j, a j * (θ j * (u : ℝ)) = (∑ j, a j * θ j) * u := by
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
+    simp only [mul_add, sub_mul, neg_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      Finset.sum_neg_distrib, e, e']
     ring
-  refine ⟨fun t _ ↦ ?_, fun s t hst ht A hA ↦ ?_⟩
-  · refine (integrable_withDensity_iff hZm.ennreal_ofReal
-      (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)).2 ?_
-    simpa only [ENNReal.toReal_ofReal (Real.exp_pos _).le] using hmix t
-  · refine changeOfMeasure_setIntegral_eq_of_ae_martingale H hZm (fun _ ↦ (Real.exp_pos _).le)
-      (D := fun t ω ↦ Real.exp (∑ j, a j * (B j t ω + θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2))
-      (fun u ↦ ?_) hZ (h.martingale_exp_linearCombination (a - θ))
-      (fun u _ ↦ .of_forall fun ω ↦ ?_) (fun u _ ↦ hmix u) hst ht hA
-    · have hmu (j : J) : Measurable[𝓕 u] (B j u) := (h.adapted j u).measurable
-      exact Measurable.stronglyMeasurable (by fun_prop)
-    · simp only [← Real.exp_add, Pi.sub_apply]
-      congr 1
-      have e : ∑ j, (a j - θ j) ^ 2 = ∑ j, a j ^ 2 - 2 * ∑ j, a j * θ j + ∑ j, θ j ^ 2 := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun j _ ↦ by ring
-      have e' : ∑ j, a j * (θ j * (u : ℝ)) = (∑ j, a j * θ j) * u := by
-        rw [Finset.sum_mul]
-        exact Finset.sum_congr rfl fun j _ ↦ by ring
-      simp only [mul_add, sub_mul, neg_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-        Finset.sum_neg_distrib, e, e']
-      ring
+  refine ⟨fun t ht ↦ ?_, fun s t hst ht A hA ↦ changeOfMeasure_setIntegral_eq_of_ae_martingale H
+    (fun _ ↦ (Real.exp_pos _).le) hD hZ hM (fun u _ ↦ .of_forall (hZD u)) hst ht hA⟩
+  refine (integrable_withDensity_iff
+    ((hZ.stronglyAdapted H).mono (𝓕.le H)).measurable.ennreal_ofReal
+    (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)).2 ?_
+  simpa only [ENNReal.toReal_ofReal (Real.exp_pos _).le] using
+    hZ.integrable_mul_of_le ht (.of_forall fun _ ↦ (Real.exp_pos _).le) (hD t)
+      ((hM.integrable t).congr (.of_forall fun ω ↦ (hZD t ω).symm.trans (mul_comm _ _)))
 
 /-- **Girsanov's theorem for a family, exponential form.** For every direction `a`, the
 exponential `exp(∑ⱼ aⱼ (Bʲ_t + θⱼ t) − |a|² t/2)`, frozen at the horizon `H`, is a martingale under

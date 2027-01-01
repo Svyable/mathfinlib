@@ -17906,21 +17906,21 @@
         "declarations_checked": 4
       },
       "benchmark_file": "risk_measures.json",
-      "build_hash": "7e892392ae1bee6e3d497def3022fd29fcaca430c180e1aa43fd1adca70c2988",
+      "build_hash": "989c36c0fd4b51e81e7f605c762b3008849f0543c12ced4a0e58aaa73c57af1d",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "d7a5ea7b4b97c47000190114fd30bd36f99b7047d7bb3831b74a72f6b2285ffd",
+      "compiled_hash": "ac72e1ebcad39dbcf9535ff7982c9dff516c3ea2179597ec6913a0634035f5c9",
       "date": "2027-01-01",
-      "dependencies": "6935438aabbf54710f1ef01a04e0c7d925919b3d5c9cbb913ba72e1e9f4566d6",
-      "elapsed_s": 2.970932074000018,
+      "dependencies": "51883eb74f9559df05f43fa13a937ee01c8624f20e86ec00faa2800277486459",
+      "elapsed_s": 1.9538254970029811,
       "id": "mf-distortion-risk-wang",
-      "input_hash": "f23d5a69c3afd8e3245014e19ab1128cb19118101df75d63290c628c2d106acd",
+      "input_hash": "c03360af81e756f39a39c0271b3b7787c8bc818d562e55965f4da5ddb8b7701e",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "414bd9bccf0ad5ce0a2b4731ccdabe68c4f5d8c6c56fbb1724188a449cf0fce7",
+      "receipt_hash": "87b00da0a28ebd872deb5d24e5d20e54ef8f620342b96b26881a1818c53a94e5",
       "schema": 2,
       "snippet": "91ce90d2080811858d43d29e5da12a44afcc05eb7d9c51f04f8fb6b5ab5a22d0",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
+      "verified_at_commit": "f193cedb63960d73f116445d7e20ba43dc2c620d",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-dividend-boundary-waiting": {
@@ -18966,6 +18966,34 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-expected-shortfall-distortion": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "risk_measures.json",
+      "build_hash": "49916d7fd54ab384612fe26ffbd2d8b4c6ffa1adb8e122a963b62b51901b081a",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "ac72e1ebcad39dbcf9535ff7982c9dff516c3ea2179597ec6913a0634035f5c9",
+      "date": "2027-01-01",
+      "dependencies": "51883eb74f9559df05f43fa13a937ee01c8624f20e86ec00faa2800277486459",
+      "elapsed_s": 1.8566830800045864,
+      "id": "mf-expected-shortfall-distortion",
+      "input_hash": "9086605beb9377192aed0761e0b0cafe07a89155f596f59082dd5d71d996878c",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f58799b023dc4ac401d0ed01ff0cf98da8adb01ecfc894401a086254bcdb2c02",
+      "schema": 2,
+      "snippet": "300a2d8f8c75184cb518d43f12476e5a90e1512b4fee1e3d1c6396491364cf57",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "f193cedb63960d73f116445d7e20ba43dc2c620d",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-expected-shortfall-representing-set": {
       "audit": {
         "anonymous": 0,
@@ -19733,21 +19761,21 @@
         "declarations_checked": 1
       },
       "benchmark_file": "actuarial.json",
-      "build_hash": "912f4e2dd115202c7ba1da0198b160783765710d054a76720b285eb8b589c5b9",
+      "build_hash": "4ba5449c1c28cce246918e0c68a5419d5ab60439aa64b059d785b32d9ad2e7b5",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "e81b48840a116247aa9a208878dd78a68db091297bf1fdade6ab62577079634a",
+      "compiled_hash": "b404143956e8a944f48a7a5279b92bd6c506ca70dc840927d55c038ac89b91ad",
       "date": "2027-01-01",
-      "dependencies": "6676aa1646e306847c5142eef3478e25d2ae08df062fddd0091c090cfee10104",
-      "elapsed_s": 2.3193112650000103,
+      "dependencies": "b56a495dbed01c0a6a7cd297ea73b5180c23b5171e42bd8859a3eb1c42ad4b4f",
+      "elapsed_s": 1.9104320230035228,
       "id": "mf-finite-expected-shortfall-reinsurance-minimum",
-      "input_hash": "0954b31825e6c8a846ef4b734d2110fa836c3c0f3ea6f0749f2fd93179e5da89",
+      "input_hash": "098e1873b1098f7ff9fbd92dc982311c739899aa6852fa5aa13b9df71359f2d9",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "bd0c03f6097738e2e681f128e1fb3262caac3ba244213d5ecfaea46a64797625",
+      "receipt_hash": "2bf0885aa412670dd136490410ee334adc706c4249faa27c609535a332e7026d",
       "schema": 2,
       "snippet": "afba46cc286cd0a54a05b840111299c0c0b322456796e5f86f17456c79dd265a",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
+      "verified_at_commit": "f193cedb63960d73f116445d7e20ba43dc2c620d",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-finite-exponential-hedge-bounds": {

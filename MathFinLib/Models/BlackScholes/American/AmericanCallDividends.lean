@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -10,8 +10,6 @@ public import MathFinLib.Models.BlackScholes.DiscreteDividends
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.ModelFree.CalendarArbitrage
 public import MathFinLib.Pricing.AmericanPrice
-public import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
-public import MathFinLib.Probability.Martingales.OptionalStopping
 
 /-!
 # The American call with a cash dividend: the ex-date threshold and Black's bound
@@ -34,10 +32,9 @@ dividend above the threshold can make stopping at the ex-date the better of the 
 
 **Black's approximation** is the maximum of the two European values, and it is a proved lower
 bound: both candidates are stopping rules of the exercise right, and for a driver with
-continuous paths every expected exercise value is at most the spot — the exercise value is at
-most the deflated asset, and optional stopping at a rule bounded by the maturity returns the
-deflated-asset martingale's mean (`expectedExercise_le_spot`) — so the maximum is at most the
-market's American price (`blackApproximation_le_americanPrice`). Under the threshold the
+continuous paths every expected exercise value is at most the spot (`expectedExercise_le_spot`),
+so the maximum is at most the market's American price (`blackApproximation_le_americanPrice`),
+which is itself at most the spot. Under the threshold the
 maximum collapses to the shifted-strike European value
 (`blackApproximation_eq_expiry_of_dividend_le_threshold`).
 
@@ -63,8 +60,9 @@ exercise value on each side of the ex-date; for `r < 0` it is false.
   European call values, at the unshifted and the shifted strike.
 * `MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry`: the
   ex-date threshold.
-* `MathFinLib.Contracts.BlackScholes.expectedExercise_le_spot`: for a driver with continuous
-  paths, every expected exercise value of the call is at most the spot.
+* `MathFinLib.Contracts.BlackScholes.expectedExercise_le_spot`,
+  `americanPrice_dividendCallExercise_le_spot`: for a driver with continuous paths, every expected
+  exercise value of the call, and hence its American price, is at most the spot.
 * `MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice`: the maximum of the two
   European values bounds the American price from below, for a driver with continuous paths
   (`expectedExercise_le_spot`).
@@ -210,137 +208,50 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     fun ω ↦ posPart_mono (sub_le_sub_left hlevel _)).trans hJ
 
 /-- **Every expected exercise value of the dividend call is at most the spot.** At each time the
-exercise value is the call on the deflated asset at a nonnegative strike, so it is at most the
-deflated asset; the deflated asset, frozen at `T`, is a martingale under the Girsanov pricing
-measure, and optional stopping at a rule bounded by `T`
-(`Martingale.integral_stoppedProcess`) makes its mean `S₀`. This is the bound
-`blackApproximation_le_americanPrice` consumes; the driver's paths are assumed
-continuous at every point, which is what the optional-stopping theorem consumes (an
-`IsBrownianReal` driver has them only almost surely). The strike and the spot are taken
-strictly positive, the family's convention; at a zero strike and no dividend the statement
-degenerates to the martingale's optional-stopping equality. -/
+exercise value is a call on the deflated asset at a nonnegative strike, so it lies between `0` and
+the deflated asset, whose mean at a stopping rule bounded by `T` is `S₀`
+(`Market.IsPricingMeasure.integral_exerciseValue_le`). The driver's paths are assumed continuous
+at every point. -/
 theorem expectedExercise_le_spot
     (hW : IsMeasurablePathPreBrownian W μ)
     (hcont : ∀ ω, Continuous (W · ω))
-    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 ≤ K)
     (hσ : σ ≠ 0) (hD : 0 ≤ D)
     (θ : StoppingRule (market μ hW.measurable S₀ m r σ).𝓕 T) :
     ∫ ω, (market μ hW.measurable S₀ m r σ).exerciseValue
         (dividendCallExercise D K r t₁) (θ.time ω) ω
         ∂ (constGirsanovMeasure hW ((m - r) / σ) H) ≤ S₀ := by
-  set Q := constGirsanovMeasure hW ((m - r) / σ) H
-  set X : ℝ≥0 → Ω → ℝ := fun t ↦ (market μ hW.measurable S₀ m r σ).deflated () (min t T) with hX
-  have hQprob := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have hQμ := (isEquivProbMeasure_constGirsanovMeasure hW ((m - r) / σ) H).ac
-  have hmg := (isPricingMeasure_constGirsanovMeasure hW (S_0 := S₀) (m := m) (r := r)
-    hσ hTH).martingale ()
-  have hrc : ∀ ω, IsRightContinuous (X · ω) := fun ω ↦
-    (Market.continuous_deflated_min
-      (continuousOn_deflated_market (T := T) hW.measurable hcont) () ω).isRightContinuous
-  have hsp : ∀ ω : Ω, MeasureTheory.stoppedProcess X
-      (fun ω ↦ ((θ.time ω : ℝ≥0) : WithTop ℝ≥0)) T ω = X (θ.time ω) ω := by
-    intro ω
-    have h2 : MeasureTheory.stoppedProcess X
-        (fun ω ↦ ((θ.time ω : ℝ≥0) : WithTop ℝ≥0)) T ω
-        = X ((↑(θ.time ω) : WithTop ℝ≥0).untopA) ω :=
-      MeasureTheory.stoppedProcess_eq_of_ge (WithTop.coe_le_coe.2 (θ.le_horizon ω))
-    rw [h2]
-    rfl
-  have hintT : Integrable (fun ω ↦ X (θ.time ω) ω) Q := by
-    rw [← funext hsp]
-    exact hmg.stoppedProcess hrc θ.stopping |>.integrable T
-  have hint : ∫ ω, X (θ.time ω) ω ∂Q = ∫ ω, X 0 ω ∂Q := by
-    rw [← funext hsp]
-    exact hmg.integral_stoppedProcess hrc θ.stopping T
-  have hx0 : ∀ᵐ ω ∂Q, X 0 ω = S₀ := by
-    filter_upwards [ae_asset_zero_eq hW hQμ] with ω hω
-    have h1 : (market μ hW.measurable S₀ m r σ).numeraire 0 ω = 1 := by
-      simp [market]
-    have hd0 : (market μ hW.measurable S₀ m r σ).deflated () (min (0 : ℝ≥0) T) ω
-        = (market μ hW.measurable S₀ m r σ).asset () 0 ω := by
-      simp only [Market.deflated, min_eq_left zero_le, h1, div_one]
-    simpa [hX] using hd0.trans hω
-  have hint0 : ∫ ω, X 0 ω ∂Q = S₀ := by
-    rw [integral_congr_ae hx0, integral_const]
-    simp
-  have hdom : ∀ (t : ℝ≥0), t ≤ T → ∀ ω : Ω,
-      (market μ hW.measurable S₀ m r σ).exerciseValue (dividendCallExercise D K r t₁) t ω
-        ≤ X t ω := by
-    intro t ht ω
-    have hx : 0 ≤ (market μ hW.measurable S₀ m r σ).deflated () t ω := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
+  have hpay (t : ℝ≥0) (ω : Ω) := exerciseValue_eq_posPart (μ := μ) (S₀ := S₀) (m := m) (r := r)
+    (σ := σ) (g := dividendCallExercise D K r t₁) (t := t) hW.measurable rfl ω
+  refine ((isPricingMeasure_constGirsanovMeasure hW (S_0 := S₀) (m := m) (r := r)
+    hσ hTH).integral_exerciseValue_le ()
+    (fun ω ↦ ((continuousOn_deflated_market (T := T) hW.measurable hcont () ω).comp_continuous
+      (continuous_id.min continuous_const)
+      fun _ ↦ ⟨zero_le, min_le_right _ _⟩).isRightContinuous)
+    (fun t _ ω ↦ (hpay t ω).symm ▸ posPart_nonneg _) (fun t _ ω ↦ ?_) θ).trans_eq ?_
+  · have hx : 0 ≤ (market μ hW.measurable S₀ m r σ).deflated () t ω := by
       rw [deflated_market μ hW.measurable S₀ m r σ]
       exact mul_nonneg hS₀.le (Real.exp_nonneg _)
-    have hk : 0 ≤ K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0 := by
-      split_ifs with h
-      · exact add_nonneg hK.le (mul_nonneg hD (Real.exp_nonneg _))
-      · linarith [hK.le]
-    have hgx : dividendCallExercise D K r t₁ t
-        = europeanCallPayoff (K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0) t := by
-      simp [dividendCallExercise]
-    have h := exerciseValue_eq_posPart (μ := μ) (S₀ := S₀) (m := m) (r := r) (σ := σ)
-      hW.measurable hgx ω
-    rw [h]
-    simp only [hX, min_eq_left ht]
-    rcases le_total (Real.exp (-r * (t : ℝ))
-        * (K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0))
-        ((market μ hW.measurable S₀ m r σ).deflated () t ω) with hcx | hcx
-    · rw [posPart_of_nonneg (by linarith [hx, hcx])]
-      exact sub_le_self _ (mul_nonneg (Real.exp_nonneg _) hk)
-    · rw [posPart_of_nonpos (by linarith)]
-      exact hx
-  have hmeasθ : Measurable (fun ω ↦ (market μ hW.measurable S₀ m r σ).exerciseValue
-      (dividendCallExercise D K r t₁) (θ.time ω) ω) := by
-    have hθr : Measurable (fun ω ↦ ((θ.time ω : ℝ≥0) : ℝ)) :=
-      measurable_coe_nnreal_real.comp θ.measurable_time
-    have hif : Measurable fun ω : Ω ↦
-        (if t₁ < θ.time ω then D * Real.exp (r * ((θ.time ω : ℝ) - t₁)) else 0) := by
-      refine Measurable.ite ?_
-        (measurable_const.mul (Real.measurable_exp.comp
-          ((hθr.sub measurable_const).const_mul r))) measurable_const
-      exact measurableSet_lt measurable_const θ.measurable_time
-    have hstopm : StronglyMeasurable (fun ω ↦ X (θ.time ω) ω) := by
-      rw [← funext hsp]
-      exact ((hmg.stoppedProcess hrc θ.stopping).1 T).mono
-        ((market μ hW.measurable S₀ m r σ).𝓕.le T)
-    have hXt : ∀ ω : Ω, X (θ.time ω) ω
-        = (market μ hW.measurable S₀ m r σ).deflated () (θ.time ω) ω := fun ω ↦ by
-      simp only [hX, min_eq_left (θ.le_horizon ω)]
-    have heq : (fun ω : Ω ↦ (market μ hW.measurable S₀ m r σ).exerciseValue
-        (dividendCallExercise D K r t₁) (θ.time ω) ω)
-        = fun ω : Ω ↦ max (X (θ.time ω) ω - Real.exp (-r * ((θ.time ω : ℝ≥0) : ℝ))
-            * (K + if t₁ < θ.time ω then D * Real.exp (r * ((θ.time ω : ℝ) - t₁)) else 0))
-          (0 : ℝ) := by
-      funext ω
-      have hgx : dividendCallExercise D K r t₁ (θ.time ω)
-          = europeanCallPayoff
-              (K + if t₁ < θ.time ω then D * Real.exp (r * ((θ.time ω : ℝ) - t₁)) else 0)
-              (θ.time ω) := by
-        simp [dividendCallExercise]
-      rw [exerciseValue_eq_posPart hW.measurable hgx (t := θ.time ω) ω, hXt ω, posPart_def, max_def]
-    rw [heq]
-    exact (hstopm.measurable.sub ((Real.measurable_exp.comp
-      (hθr.const_mul (-r))).mul (measurable_const.add hif))).max measurable_const
-  have hinteg : Integrable (fun ω ↦ (market μ hW.measurable S₀ m r σ).exerciseValue
-      (dividendCallExercise D K r t₁) (θ.time ω) ω) Q := by
-    have hgx : ∀ ω : Ω, dividendCallExercise D K r t₁ (θ.time ω)
-        = europeanCallPayoff
-            (K + if t₁ < θ.time ω then D * Real.exp (r * ((θ.time ω : ℝ) - t₁)) else 0)
-            (θ.time ω) := fun ω ↦ by
-      simp [dividendCallExercise]
-    have hpos : ∀ ω : Ω, 0 ≤ (market μ hW.measurable S₀ m r σ).exerciseValue
-        (dividendCallExercise D K r t₁) (θ.time ω) ω := fun ω ↦ by
-      rw [exerciseValue_eq_posPart (μ := μ) (S₀ := S₀) (m := m) (r := r) (σ := σ) hW.measurable
-        (hgx ω) (t := θ.time ω) ω]
-      exact posPart_nonneg _
-    have hXpos : ∀ ω : Ω, 0 ≤ X (θ.time ω) ω := fun ω ↦ by
-      simp only [hX, min_eq_left (θ.le_horizon ω), deflated_market μ hW.measurable S₀ m r σ]
-      exact mul_nonneg hS₀.le (Real.exp_nonneg _)
-    exact hintT.mono hmeasθ.aestronglyMeasurable
-      (Filter.Eventually.of_forall fun ω ↦ by
-        rw [Real.norm_of_nonneg (hpos ω), Real.norm_of_nonneg (hXpos ω)]
-        exact hdom (θ.time ω) (θ.le_horizon ω) ω)
-  exact le_trans (integral_mono hinteg hintT
-    fun ω ↦ hdom (θ.time ω) (θ.le_horizon ω) ω) (le_of_eq (hint.trans hint0))
+    have hk : 0 ≤ K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0 :=
+      add_nonneg hK (by split_ifs <;> positivity)
+    rw [hpay, posPart_def]
+    exact sup_le (sub_le_self _ (mul_nonneg (Real.exp_nonneg _) hk)) hx
+  · rw [integral_congr_ae (g := fun _ ↦ S₀), integral_const, probReal_univ, one_smul]
+    filter_upwards [ae_asset_zero_eq (S_0 := S₀) (m := m) (r := r) (σ := σ) hW
+      (isEquivProbMeasure_constGirsanovMeasure hW ((m - r) / σ) H).ac] with ω hω
+    simpa [Market.deflated, market] using hω
+
+/-- **The American price of the dividend call is at most the spot**, for a driver whose paths are
+continuous at every point. -/
+theorem americanPrice_dividendCallExercise_le_spot
+    (hW : IsMeasurablePathPreBrownian W μ)
+    (hcont : ∀ ω, Continuous (W · ω))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 ≤ K)
+    (hσ : σ ≠ 0) (hD : 0 ≤ D) :
+    (market μ hW.measurable S₀ m r σ).americanPrice (constGirsanovMeasure hW ((m - r) / σ) H)
+      (dividendCallExercise D K r t₁) T ≤ S₀ :=
+  Market.americanPrice_le (expectedExercise_le_spot hW hcont hTH hS₀ hK hσ hD)
 
 /-- **Black's approximation bounds the American price from below.** Both candidate exercises —
 waiting to the horizon (the European call at the strike shifted by the dividend grown at the
@@ -363,7 +274,7 @@ theorem blackApproximation_le_americanPrice
       ∫ ω, (market μ hW.measurable S₀ m r σ).exerciseValue
           (dividendCallExercise D K r t₁) (θ.time ω) ω
           ∂ (constGirsanovMeasure hW ((m - r) / σ) H) ≤ S₀ := fun θ ↦
-    expectedExercise_le_spot hW hcont hTH hS₀ hK hσ.ne' hD θ
+    expectedExercise_le_spot hW hcont hTH hS₀ hK.le hσ.ne' hD θ
   have hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁)) := by positivity
   have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW (D := D) (r := r) (m := m)
     (ht₁T.le.trans hTH) hS₀ hK hσ ht₁

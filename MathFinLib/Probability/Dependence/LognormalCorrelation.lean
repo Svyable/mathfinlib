@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Gaussian.GaussianMoments
-public import MathFinLib.Probability.Gaussian.StandardNormal
+public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 
 /-!
 # Attainable correlations of two lognormals
@@ -64,7 +64,6 @@ the correlation bounds divide by the standard deviations, positive for positive 
   extremal couplings of two standard normals, the laws of `(Z, Z)` and `(Z, -Z)`.
 * `real_quadrant_le_min`, `max_le_real_quadrant`: the Fréchet–Hoeffding bounds in coordinates,
   $\min(\Phi(c), \Phi(d))$ and $\max(\Phi(c) + \Phi(d) - 1, 0)$ on every quadrant.
-* `memLp_exp_of_hasLaw_stdNormal`: `exp(c·Z)` is square-integrable for a standard normal `Z`.
 * `memLp_exp_fst_of_margin`, `integral_exp_fst_of_margin`, `variance_exp_fst_of_margin` and the
   second-coordinate variants: the lognormal margin moments — square-integrability, mean
   $e^{\sigma^2/2}$, second moment $e^{2\sigma^2}$, variance $e^{\sigma^2}(e^{\sigma^2} - 1)$ —
@@ -98,39 +97,21 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal
 
-/-! ### Lognormal square-integrability -/
-
-/-- `exp(c·z)` is square-integrable against the standard normal, for every `c`: the lognormal
-is in every $L^p$. -/
-lemma memLp_exp_gaussianReal (c : ℝ) :
-    MemLp (fun z : ℝ ↦ Real.exp (c * z)) 2 (gaussianReal 0 1) := by
-  rw [memLp_two_iff_integrable_sq (by fun_prop)]
-  have hsq : (fun z : ℝ ↦ (Real.exp (c * z)) ^ 2) = fun z : ℝ ↦ Real.exp ((2 * c) * z) := by
-    funext z
-    rw [sq, ← Real.exp_add, two_mul]
-    ring
-  rw [hsq]
-  exact integrable_exp_mul_gaussianReal (μ := 0) (v := 1) (2 * c)
-
-/-- `exp(c·Z)` is square-integrable for every random variable `Z` of standard normal law. -/
-lemma memLp_exp_of_hasLaw_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (c : ℝ) :
-    MemLp (fun ω ↦ Real.exp (c * Z ω)) 2 P :=
-  (hZ.map_eq ▸ memLp_exp_gaussianReal c).comp_of_map hZ.aemeasurable
-
 /-! ### Moments along a coupling with standard-normal margins -/
 
 /-- `exp(σ·X)` is square-integrable whenever the margin of `X` is standard normal. -/
 lemma memLp_exp_fst_of_margin {P : Measure (ℝ × ℝ)}
     (h : P.map Prod.fst = gaussianReal 0 1) (σ : ℝ) :
     MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.1)) 2 P :=
-  memLp_exp_of_hasLaw_stdNormal ⟨by fun_prop, h⟩ σ
+  have hX : HasLaw Prod.fst (gaussianReal 0 1) P := ⟨by fun_prop, h⟩
+  memLp_exp_of_hasGaussianLaw (hX.hasGaussianLaw.fun_smul σ)
 
 /-- `exp(σ·Y)` is square-integrable whenever the margin of `Y` is standard normal. -/
 lemma memLp_exp_snd_of_margin {P : Measure (ℝ × ℝ)}
     (h : P.map Prod.snd = gaussianReal 0 1) (σ : ℝ) :
     MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.2)) 2 P :=
-  memLp_exp_of_hasLaw_stdNormal ⟨by fun_prop, h⟩ σ
+  have hY : HasLaw Prod.snd (gaussianReal 0 1) P := ⟨by fun_prop, h⟩
+  memLp_exp_of_hasGaussianLaw (hY.hasGaussianLaw.fun_smul σ)
 
 /-- The lognormal mean along a coupling: `E[exp(σ·X)] = exp(σ²/2)` whenever the margin of `X`
 is standard normal. -/

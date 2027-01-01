@@ -6,7 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFinLib.Contracts.Instruments.Asian
-public import MathFinLib.Models.BlackScholes.AsianArithmeticAverageStrike
+public import MathFinLib.Models.BlackScholes.AsianConditionalVariance
 public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Pricing.FTAP.ContinuousFTAP
 
@@ -26,8 +26,8 @@ discounted mean absolute error, by the reverse triangle inequality. This estimat
 * `averageStrike_price_one_fixing` identifies the single-fixing price with the bound.
 * `averageStrike_price_bounds` encloses the price of the floating-strike claim.
 * `averageStrike_price_condVar_bound` bounds twice the gap by the discounted root of the
-  expected conditional variance of `S_T − A` given the contrast, in the closed double-sum form
-  `condVarExpSum`. It is weaker than the L¹ estimate and has an explicit integrand.
+  expected conditional variance of `S_T − A` given the contrast, a finite double sum in the
+  forwards and the conditional rates. It is weaker than the L¹ estimate.
 
 ## References
 
@@ -62,7 +62,8 @@ include hW
 theorem isPricingMeasure_riskNeutral (S r σ : ℝ) (T : ℝ≥0) :
     (market μ hW.measurable S r r σ).IsPricingMeasure T μ :=
   isPricingMeasure_of_isFilteredPreBrownian ⟨inferInstance, .rfl, .rfl⟩
-    hW.isFilteredPreBrownian_natural (isMoneyMarket μ hW.measurable S r r σ) fun _ _ _ ↦ rfl
+    hW.isFilteredPreBrownian_natural (isMoneyMarket μ hW.measurable S r r σ)
+    fun _ _ ↦ .of_forall fun _ ↦ rfl
 
 /-- AM–GM lower bound in the pricing measure, with the same maturity in both prices. -/
 theorem geomAsian_le_arithAsian_price {T : ℝ≥0} {n : ℕ} (hn : 0 < n) (τ : Fin n → ℝ≥0)
@@ -121,28 +122,30 @@ theorem averageStrike_price_bounds {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 
       (two_mul_integral_max_sub_le hX (integrable_expSum hlaw u d c) hmean.symm) hD
 
 /-- Twice the conditioning gap is at most the discounted root of an expected conditional
-variance: with `X = S_T − A` and `Z` the standardized Brownian contrast,
-`2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`. The conditional variance enters in its closed form
-`condVarExpSum`, by `AsianAverageStrike.condVar_ae_eq_condVarExpSum`. By
-Cauchy-Schwarz this right-hand side is at least the L¹ error of `averageStrike_price_bounds`; its
-gain is that the integrand is explicit. It also relaxes the Rogers–Shi form `D E[√Var(X | Z)]`,
-which is not proved here. -/
+variance: with `X = S_T − A`, `Z` the standardized Brownian contrast, `Fₖ = S e^{r tₖ}` and
+`cₖ` the conditional rates, `2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`, where
+`E[Var(X | Z)] = ∑ᵢ∑ⱼ uᵢuⱼ FᵢFⱼ (exp(σ² min(tᵢ, tⱼ)) − exp(cᵢcⱼ))`
+(`AsianAverageStrike.integral_condVarExpSum_eq`). By Cauchy-Schwarz this right-hand side is at
+least the L¹ error of `averageStrike_price_bounds`. It also relaxes the Rogers–Shi form
+`D E[√Var(X | Z)]`, which is not proved here. -/
 theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     {n : ℕ} (ts : Fin (n + 1) → ℝ≥0) (hle : ∀ i : Fin n, ts i.castSucc ≤ ts (Fin.last n))
     (hlt : ∃ i : Fin n, ts i.castSucc < ts (Fin.last n)) :
     let T := ts (Fin.last n)
     let u := avgStrikeWeight n
     let c := condRate σ (fun j ↦ (ts j : ℝ)) u
-    let d := condShift (fun k ↦ S * Real.exp (r * ts k)) c
+    let F := fun k ↦ S * Real.exp (r * ts k)
+    let d := condShift F c
     let D := Real.exp (-r * T)
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
     let V := (market μ hW.measurable S r r σ).price μ
       (averageStrikeCall T fun i : Fin n ↦ ts i.castSucc)
     ∃ z, (∀ y, 0 < expSum u d c y ↔ z < y) ∧ condBoundCall D u d c z ≤ V ∧
       2 * (V - condBoundCall D u d c z) ≤
-        D * Real.sqrt (∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ) := by
-  intro T u c d D sd Z V
+        D * Real.sqrt (∑ i, ∑ j, u i * u j * F i * F j
+          * (Real.exp (σ ^ 2 * min (ts i : ℝ) (ts j)) - Real.exp (c i * c j))) := by
+  intro T u c F d D V
+  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+  set Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
   obtain ⟨z, hz, hb1, hb2⟩ := averageStrike_price_bounds hW r hS hσ ts hle hlt
   refine ⟨z, hz, hb1, ?_⟩
   have hD : 0 ≤ D := (Real.exp_pos _).le
@@ -158,8 +161,10 @@ theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (h
         - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
             (condRate σ (fun k ↦ (ts k : ℝ)) u))
           (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ
-      = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ :=
-    integral_sq_residual_eq_condVarExpSum hW S r σ hS ts u hvar'
+      = ∑ i, ∑ j, u i * u j * F i * F j
+          * (Real.exp (σ ^ 2 * min (ts i : ℝ) (ts j)) - Real.exp (c i * c j)) :=
+    (integral_sq_residual_eq_condVarExpSum hW S r σ hS ts u hvar').trans
+      (integral_condVarExpSum_eq hW S r σ ts u hvar')
   have hb2' : 2 * (V - condBoundCall D u d c z)
       ≤ D * ∫ ω, |(∑ j, u j * pathAssets S r σ W () (ts j) ω)
           - expSum u d c (Z ω)| ∂μ := hb2
@@ -171,8 +176,7 @@ theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (h
               (condRate σ (fun k ↦ (ts k : ℝ)) u))
             (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ) :=
         integral_abs_le_sqrt_integral_sq hY
-    _ = Real.sqrt (∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂μ) := by
-        rw [hres]
+    _ = _ := by rw [hres]
 
 /-- With a single fixing the bound is exact. The contract then has precisely
 the payoff of a forward-start call with strike multiplier one. -/

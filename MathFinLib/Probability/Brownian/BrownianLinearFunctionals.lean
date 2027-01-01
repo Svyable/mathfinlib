@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -18,6 +18,7 @@ its coordinates is Gaussian, jointly with any single coordinate, and its covaria
 * `brownian_pair_gaussian`: `(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian.
 * `brownian_pair_sum_gaussian`: a pair of scaled finite linear combinations
   `(β ∑ⱼ uⱼ W_{tⱼ}, γ ∑ⱼ vⱼ W_{tⱼ})` is jointly Gaussian.
+* `brownian_add_pair_gaussian`: `(α W_{tᵢ} + α W_{tⱼ}, β ∑ₖ uₖ W_{tₖ})` is jointly Gaussian.
 * `brownian_cov_sum`: `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`.
 * `brownian_var_sum`: `Var[∑ⱼ uⱼ W_{tⱼ}] = ∑ᵢ ∑ⱼ uᵢ uⱼ min(tᵢ, tⱼ)`.
 
@@ -58,6 +59,14 @@ lemma brownian_pair_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianRea
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (α β : ℝ) (k : Fin m) :
     HasGaussianLaw (fun ω ↦ (α * W (ts k) ω, β * ∑ j, u j * W (ts j) ω)) P := by
   simpa [Pi.single_apply] using brownian_pair_sum_gaussian hW ts (Pi.single k 1) u α β
+
+/-- `(α W_{tᵢ} + α W_{tⱼ}, β ∑ₖ uₖ W_{tₖ})` is jointly Gaussian. -/
+lemma brownian_add_pair_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) {m : ℕ}
+    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (α β : ℝ) (i j : Fin m) :
+    HasGaussianLaw (fun ω ↦
+      (α * W (ts i) ω + α * W (ts j) ω, β * ∑ k, u k * W (ts k) ω)) P := by
+  convert brownian_pair_sum_gaussian hW ts (Pi.single i 1 + Pi.single j 1) u α β using 3 with ω
+  simp [Pi.single_apply, add_mul, Finset.sum_add_distrib, mul_add]
 
 /-- `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`, from `cov[W_s, W_t] = min(s, t)`. -/
 lemma brownian_cov_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) [IsProbabilityMeasure P]

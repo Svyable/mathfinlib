@@ -11,11 +11,9 @@ public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.PDE
 public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
-public import MathFinLib.Probability.Dependence.LognormalCorrelation
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Gaussian.StandardNormal
-public import Mathlib.Probability.CondVar
 public import MathFinLib.Probability.Martingales.CondExpCallJensen
 
 /-!
@@ -40,11 +38,6 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condBoundCall`: the closed form `D · ∑ₖ aₖ exp(dₖ + cₖ²/2) · Φ(cₖ − z*)`.
 * `condRate`: the rate `cₖ` of the conditional mean of `ln Sₖ` given `Z`, junk `0` at zero variance.
 * `condShift`: the log-shift `dₖ = ln Fₖ − cₖ²/2`, junk for `Fₖ ≤ 0`.
-* `condSecondMoment`: the conditional lognormal second moment
-  `E[S_{tᵢ} S_{tⱼ} | Z = z] = S² exp(r(tᵢ+tⱼ) + σ² min(tᵢ,tⱼ) + (cᵢ+cⱼ)z − (cᵢ+cⱼ)²/2)`.
-* `condVarExpSum`: the conditional variance `Var(X | Z = z)` of the basket `X = ∑ₖ uₖ S_{tₖ}`:
-  the double sum of conditional lognormal second moments minus the square of the conditional
-  mean (`condVar_ae_eq_condVarExpSum`).
 * `avgStrikeWeight`: the weights `(−1/N, …, −1/N, 1)` of the fixings and `S_T` in `S_T − A`.
 
 ## Main results
@@ -70,15 +63,6 @@ derived here. Rogers and Shi's paper itself was not read.
 * `brownian_regression`, `condBoundCall_le_integral_max_of_preBrownian`: for a pre-Brownian `W`
   the data above are `Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}`, `cₖ = condRate σ t u k`, and the bound holds
   for any weights `u` with `uᵀCu > 0`, given the single crossing.
-* `setIntegral_condSecondMoment_eq`: **the conditional second moment, derived.** Under the same
-  regression data, over every `σ(Z)`-measurable set the integral of the product `S_{tᵢ} S_{tⱼ}`
-  equals the integral of `condSecondMoment … (Z ω)`.
-* `condVar_ae_eq_condVarExpSum`: **the conditional variance in closed form.** Given `σ(Z)`, the
-  conditional variance of the basket is almost surely `condVarExpSum … (Z ω)`.
-* `integral_sq_residual_eq_condVarExpSum`: hence `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the
-  `E[Var(X | Z)]` of the gap bound.
-* `memLp_residual_of_preBrownian`: the residual `X − g(Z)` is square-integrable, the
-  Cauchy-Schwarz input the market bound consumes.
 * `avgStrike_var_pos`, `avgStrike_rate_lt`, `avgStrike_rate_le`, `exists_root_avgStrike`: for the
   weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
   are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
@@ -102,7 +86,8 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
-For the corresponding market prices see `AsianMarket.lean`. The single-fixing bound is
+The conditional variance of the basket given `Z` is in `AsianConditionalVariance.lean`, and the
+corresponding market prices are in `AsianMarket.lean`. The single-fixing bound is
 exact at a positive reset date before maturity. For multiple fixings, the discounted mean
 absolute regression error bounds the gap.
 
@@ -444,27 +429,6 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
   rw [sub_self, zero_div] at key
   rw [key, (condBoundCall_one_fixing S r σ t₁ T hS hσ htT).2, one_mul]
 
-/-- The closed form of the conditional second moment of the lognormal factors at two dates:
-under the regression data of `brownian_regression` (`Z ~ N(0,1)` jointly Gaussian with each
-`Vₖ = σ W_{tₖ}` of variance `σ²tₖ`, `cₖ = cov[Vₖ, Z]`), this is the function of `z` whose
-integral over every `σ(Z)`-set equals that of `S_{tᵢ} S_{tⱼ}`
-(`setIntegral_condSecondMoment_eq`). As a function it is finite everywhere, with no junk
-value. -/
-noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → ℝ) (i j : Fin m) (z : ℝ) :
-    ℝ :=
-  S ^ 2 * Real.exp (r * (ts i + ts j) + σ ^ 2 * min (ts i) (ts j)
-    + (c i + c j) * z - (c i + c j) ^ 2 / 2)
-
-/-- The conditional variance `Var(X | Z = z)` of the weighted lognormal basket
-`X = ∑ₖ uₖ S_{tₖ}` given the standardized contrast `Z` (`condVar_ae_eq_condVarExpSum`): the double
-sum of the conditional lognormal second moments `condSecondMoment` at the fixing dates, weighted
-by `uᵢuⱼ`, minus the square of the conditional mean `expSum u d c z`. It is junk at `S = 0`,
-through the logarithm in `condShift`. -/
-noncomputable def condVarExpSum (S r σ : ℝ) {m : ℕ} (ts u : Fin m → ℝ) (z : ℝ) : ℝ :=
-  (∑ i, ∑ j, u i * u j * condSecondMoment S r σ ts (condRate σ ts u) i j z)
-    - expSum u (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ ts u))
-        (condRate σ ts u) z ^ 2
-
 /-! ### The conditional mean from Gaussian regression -/
 
 section Discharge
@@ -672,266 +636,6 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
 end Brownian
 
 end Discharge
-
-/-! ### The conditional variance of the weighted lognormal basket -/
-
-section ConditionalVariance
-
-variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
-
-/-- **The conditional second moment, derived.** Under the regression data of
-`brownian_regression`, over every `σ(Z)`-measurable set the integral of `S_{tᵢ} S_{tⱼ}`, written
-as one exponential with `S_t = exp(ln S + (r − σ²/2)t + σ W_t)`, equals the integral of
-`condSecondMoment … (Z ω)`. That is, `condSecondMoment … (Z ω)` is the conditional mean of the
-product given the standardized contrast. -/
-theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
-    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) (i j : Fin m) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    ∀ s : Set Ω, MeasurableSet[MeasurableSpace.comap Z inferInstance] s →
-      ∫ ω in s,
-        Real.exp (Real.log S + (r - σ ^ 2 / 2) * ts i + Real.log S + (r - σ ^ 2 / 2) * ts j
-          + σ * W (ts i) ω + σ * W (ts j) ω) ∂P
-        = ∫ ω in s, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
-  intro sd Z s hs
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW ts u σ hvar
-  obtain ⟨B, hB, rfl⟩ := hs
-  have hs0 : MeasurableSet (Z ⁻¹' B) := hZm hB
-  set u₂ : Fin m → ℝ := fun k ↦ (if k = i then 1 else 0) + (if k = j then 1 else 0) with hu₂
-  have hsum : ∀ ω, ∑ k, u₂ k * W (ts k) ω = W (ts i) ω + W (ts j) ω := fun ω ↦ by
-    simp only [hu₂, add_mul, Finset.sum_add_distrib, ite_mul, one_mul, zero_mul]
-    rw [Finset.sum_ite_eq' Finset.univ i (fun k ↦ W (ts k) ω),
-      Finset.sum_ite_eq' Finset.univ j (fun k ↦ W (ts k) ω)]
-    simp
-  have hVZ : HasGaussianLaw (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) P := by
-    have hp := brownian_pair_sum_gaussian hW.toIsPreBrownianReal ts u₂ u σ (σ / sd)
-    have hfun : (fun ω ↦ (σ * ∑ k, u₂ k * W (ts k) ω, σ / sd * ∑ k, u k * W (ts k) ω))
-        = (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) := by
-      funext ω
-      refine Prod.ext ?_ ?_
-      · rw [hsum ω]
-      · rfl
-    rw [hfun] at hp
-    exact hp
-  have hV1 : MemLp (fun ω ↦ σ * W (ts i) ω) 2 P := (hk i).1.fst.memLp_two
-  have hV2 : MemLp (fun ω ↦ σ * W (ts j) ω) 2 P := (hk j).1.fst.memLp_two
-  have hZ2 : MemLp Z 2 P := hlaw.hasGaussianLaw.memLp_two
-  have hsplit : (fun ω ↦ σ * W (ts i) ω + σ * W (ts j) ω)
-      = fun ω ↦ σ * (W (ts i) ω + W (ts j) ω) := by
-    funext ω
-    rw [mul_add]
-  have hcov : cov[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω), Z; P]
-      = condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j := by
-    rw [← hsplit, covariance_fun_add_left hV1 hV2 hZ2, (hk i).2.1, (hk j).2.1]
-  have hmean : P[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω)] = 0 := by
-    rw [← hsplit, integral_add (hV1.integrable one_le_two) (hV2.integrable one_le_two),
-      (hk i).2.2.1, (hk j).2.2.1, add_zero]
-  have hcv2 : cov[fun ω ↦ σ * W (ts i) ω, fun ω ↦ σ * W (ts j) ω; P]
-      = σ ^ 2 * min (ts i : ℝ) (ts j) := by
-    rw [covariance_const_mul_left, covariance_const_mul_right]
-    have heval := hW.covariance_eval (ts i) (ts j)
-    simp only [NNReal.coe_min] at heval ⊢
-    rw [heval]
-    ring
-  have hvarV : Var[fun ω ↦ σ * (W (ts i) ω + W (ts j) ω); P]
-      = σ ^ 2 * ((ts i : ℝ) + (ts j : ℝ) + 2 * min (ts i : ℝ) (ts j)) := by
-    rw [← hsplit, variance_fun_add hV1 hV2, (hk i).2.2.2, (hk j).2.2.2, hcv2]
-    ring
-  have hpt : ∀ ω : Ω, Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ)
-        + Real.log S + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω)
-      = Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-          + (r - σ ^ 2 / 2) * (ts j : ℝ))
-        * Real.exp (σ * (W (ts i) ω + W (ts j) ω)) := fun ω ↦ by
-    rw [show Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-          + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω
-        = (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-            + (r - σ ^ 2 / 2) * (ts j : ℝ)) + σ * (W (ts i) ω + W (ts j) ω) from by ring,
-      Real.exp_add]
-  have hfac : ∫ ω in Z ⁻¹' B, Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ)
-        + Real.log S + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω) ∂P
-      = Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-          + (r - σ ^ 2 / 2) * (ts j : ℝ))
-        * ∫ ω in Z ⁻¹' B, Real.exp (σ * (W (ts i) ω + W (ts j) ω)) ∂P := by
-    rw [setIntegral_congr_ae hs0 (Filter.Eventually.of_forall fun ω _ ↦ hpt ω), integral_const_mul]
-  rw [hfac, setIntegral_exp_eq_of_gaussianPair
-    hVZ hlaw hZm ⟨B, hB, rfl⟩, hmean, hcov, hvarV]
-  refine Eq.trans (integral_const_mul _ _).symm ?_
-  refine setIntegral_congr_ae hs0 (Filter.Eventually.of_forall fun ω _ ↦ ?_)
-  have hS2 : S ^ 2 = Real.exp (Real.log S + Real.log S) := by
-    rw [Real.exp_add, Real.exp_log hS, sq]
-  rw [← Real.exp_add (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-      + (r - σ ^ 2 / 2) * (ts j : ℝ))
-    (0 + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω
-      + (σ ^ 2 * ((ts i : ℝ) + (ts j : ℝ) + 2 * min (ts i : ℝ) (ts j))
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2) / 2)]
-  simp only [condSecondMoment]
-  rw [hS2, ← Real.exp_add (Real.log S + Real.log S)
-    (r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
-      + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω
-      - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)]
-  exact congrArg Real.exp (by ring)
-
-/-- Under the regression data of `brownian_regression`, each fixing, the basket and its
-conditional mean are square-integrable: all are built from exponentials of Gaussian variables. -/
-private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
-    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
-    (∀ k, MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P)
-      ∧ MemLp (fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))) 2 P
-      ∧ MemLp G 2 P := by
-  intro sd Z G
-  obtain ⟨hlaw, -, -⟩ := brownian_regression hW ts u σ hvar
-  have hS (k) : MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P :=
-    ((memLp_exp_mul_eval hW.toIsPreBrownianReal (ts k) σ).const_mul
-      (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
-        simp only [Real.exp_add]; ring)
-  refine ⟨hS, memLp_finsetSum _ fun k _ ↦ (hS k).const_mul (u k), ?_⟩
-  simp only [G, expSum, Real.exp_add]
-  exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_of_hasLaw_stdNormal hlaw _).const_mul _).const_mul _
-
-/-- The exponential sum at the contrast is the conditional mean of the basket given `σ(Z)`. -/
-private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
-    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))
-    let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
-    G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] := by
-  intro sd Z X G
-  obtain ⟨-, hZm, -⟩ := brownian_regression hW ts u σ hvar
-  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
-  exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le (hX.integrable one_le_two)
-    (fun _ _ _ ↦ (hG.integrable one_le_two).integrableOn)
-    (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW S r σ hS ts u hvar s hs)
-    (((continuous_expSum _ _ _).measurable.comp (comap_measurable Z)).aestronglyMeasurable)
-
-/-- **The conditional variance in closed form.** Under the regression data of
-`brownian_regression`, the conditional variance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` given
-`σ(Z)` is almost surely `condVarExpSum … (Z ω)`: the finite double sum of conditional lognormal
-second moments minus the squared conditional mean. -/
-theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
-    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))
-    Var[X; P | MeasurableSpace.comap Z inferInstance]
-      =ᵐ[P] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) := by
-  intro sd Z X
-  obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW ts u σ hvar
-  obtain ⟨hM2S, hM2X, -⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
-  let M : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-    (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)
-  let E : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ Real.exp (Real.log S
-    + (r - σ ^ 2 / 2) * ts i + Real.log S + (r - σ ^ 2 / 2) * ts j
-    + σ * W (ts i) ω + σ * W (ts j) ω)
-  have hE : ∀ i j ω, E i j ω = (S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-      * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)) := fun i j ω ↦ by
-    nth_rewrite 1 2 [← Real.exp_log hS]
-    simp only [E, ← Real.exp_add]
-    exact congrArg Real.exp (by ring)
-  have hEi : ∀ i j, Integrable (E i j) P := fun i j ↦
-    ((hM2S i).integrable_mul (hM2S j)).congr (.of_forall fun ω ↦ (hE i j ω).symm)
-  have hMi : ∀ i j, Integrable (M i j) P := fun i j ↦
-    (((memLp_exp_of_hasLaw_stdNormal hlaw (condRate σ (fun k ↦ (ts k : ℝ)) u i
-      + condRate σ (fun k ↦ (ts k : ℝ)) u j)).integrable one_le_two).const_mul
-      (S ^ 2 * Real.exp (r * ((ts i : ℝ) + ts j) + σ ^ 2 * min (ts i : ℝ) (ts j)
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2
-          / 2))).congr (.of_forall fun ω ↦ by
-        simp only [M, condSecondMoment]
-        rw [mul_assoc, ← Real.exp_add]
-        exact congrArg (S ^ 2 * Real.exp ·) (by ring))
-  have hXsq : ∀ ω, (X ^ 2) ω = ∑ i, ∑ j, u i * u j * E i j ω := fun ω ↦ by
-    simp only [Pi.pow_apply, X, sq, Finset.sum_mul_sum, hE]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  have hsum : ∀ (F : Fin m → Fin m → Ω → ℝ), (∀ i j, Integrable (F i j) P) → ∀ s : Set Ω,
-      ∫ ω in s, ∑ i, ∑ j, u i * u j * F i j ω ∂P
-        = ∑ i, ∑ j, u i * u j * ∫ ω in s, F i j ω ∂P := fun F hF s ↦ by
-    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-      ((hF i j).const_mul _).integrableOn]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun j _ ↦ ((hF i j).const_mul _).integrableOn]
-    exact Finset.sum_congr rfl fun j _ ↦ integral_const_mul _ _
-  have hsq : (fun ω ↦ ∑ i, ∑ j, u i * u j * M i j ω)
-      =ᵐ[P] P[X ^ 2 | MeasurableSpace.comap Z inferInstance] := by
-    refine ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hM2X.integrable_sq
-      (fun _ _ _ ↦ (integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-        (hMi i j).const_mul _).integrableOn) (fun s hs _ ↦ ?_) ?_
-    · rw [hsum M hMi, integral_congr_ae (.of_forall hXsq), hsum E hEi]
-      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ congrArg _
-        (setIntegral_condSecondMoment_eq hW S r σ hS ts u hvar i j s hs).symm
-    · have hc : Continuous fun z ↦ ∑ i, ∑ j, u i * u j * condSecondMoment S r σ
-          (fun k ↦ (ts k : ℝ)) (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z := by
-        unfold condSecondMoment
-        fun_prop
-      exact (hc.measurable.comp (comap_measurable Z)).aestronglyMeasurable
-  filter_upwards [condVar_ae_eq_condExp_sq_sub_sq_condExp hZm.comap_le hM2X, hsq,
-    expSum_ae_eq_condExp hW S r σ hS ts u hvar] with ω hv h2 h1
-  rw [hv, Pi.sub_apply, Pi.pow_apply, ← h2, ← h1]
-  rfl
-
-/-- **The mean squared residual is the expected conditional variance.** Under the regression data
-of `brownian_regression`, the squared distance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` from its
-conditional mean `expSum u d c (Z ω)` has expectation `E[condVarExpSum … (Z ω)]`, the
-`E[Var(X | Z)]` of the conditioning bound. -/
-theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ}
-    (hW : IsMeasurablePathPreBrownian W P) [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))
-    let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
-    ∫ ω, (X ω - G ω) ^ 2 ∂P
-      = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂P := by
-  intro sd Z X G
-  obtain ⟨-, hZm, -⟩ := brownian_regression hW ts u σ hvar
-  calc ∫ ω, (X ω - G ω) ^ 2 ∂P
-      = ∫ ω, ((X - P[X | MeasurableSpace.comap Z inferInstance]) ^ 2) ω ∂P :=
-        integral_congr_ae ((expSum_ae_eq_condExp hW S r σ hS ts u hvar).mono
-          fun ω h ↦ congrArg (fun y ↦ (X ω - y) ^ 2) h)
-    _ = ∫ ω, (Var[X; P | MeasurableSpace.comap Z inferInstance]) ω ∂P :=
-        (integral_condExp hZm.comap_le).symm
-    _ = _ := integral_congr_ae (condVar_ae_eq_condVarExpSum hW S r σ hS ts u hvar)
-
-/-- **The conditional residual is square-integrable.** Under the regression data of
-`brownian_regression`, the weighted lognormal basket minus its conditional mean given the
-standardized contrast is in `L²`: each fixing is a Gaussian-affine exponential, and so is the
-conditional mean. This is the square-integrability the conditioning bound's Cauchy-Schwarz
-step consumes. -/
-theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
-    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ)
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
-    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
-    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
-    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
-    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))
-    let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
-    MemLp (fun ω ↦ X ω - G ω) 2 P := by
-  intro sd Z X G
-  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
-  exact hX.sub hG
-
-end ConditionalVariance
 
 /-- The weights of `S_T − A`: `−1/N` at each of the `N` fixings and `1` at the last date `T`. -/
 noncomputable def avgStrikeWeight (N : ℕ) (k : Fin (N + 1)) : ℝ :=

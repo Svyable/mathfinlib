@@ -67,15 +67,11 @@ open MathFinLib.FilteredIto (IsBrownianFamily)
 namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
-    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
-    {S_0 m r σ : ℝ} {T : ℝ≥0} {Q : Measure Ω}
+    {μ : Measure Ω} {S_0 m r σ : ℝ} {T : ℝ≥0} {Q : Measure Ω}
 
-include hWcont
-
-omit [IsProbabilityMeasure μ] in
 /-- Continuity of the physical paths gives continuity after deflation. -/
-lemma continuousOn_deflated_market (hWmeas : ∀ t, Measurable (W t)) (i : Unit) (ω : Ω) :
+lemma continuousOn_deflated_market (hWmeas : ∀ t, Measurable (W t))
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (i : Unit) (ω : Ω) :
     ContinuousOn (fun t ↦ (market μ hWmeas S_0 m r σ).deflated i t ω) (Icc 0 T) := by
   cases i
   simp only [deflated_market]
@@ -83,7 +79,10 @@ lemma continuousOn_deflated_market (hWmeas : ∀ t, Measurable (W t)) (i : Unit)
   have h := hWcont ω
   fun_prop
 
-include hW
+variable [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
+  (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
+
+include hW hWcont
 
 /-- The physical Black–Scholes market satisfies NFLVR for localized trading
 on every compact horizon. -/

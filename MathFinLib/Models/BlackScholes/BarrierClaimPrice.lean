@@ -679,8 +679,8 @@ theorem value_barrierOption_knockOut (hB : IsBrownianReal W Q) (hW : ∀ t, Meas
         (S * Real.exp ((b - r) * T) *
             barrierSurvival (exerciseSide isCall) d S K H (b + σ ^ 2) σ t₁ T -
           K * Real.exp (-r * T) * barrierSurvival (exerciseSide isCall) d S K H b σ t₁ T) := by
-  have hi (n : ℕ) := (integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall
-    n K T).integrableOn (s := {ω | ¬ ∃ s ≤ t₁, d.Beyond H (gbmValue S b σ s (W s ω))})
+  have hi (n : ℕ) := (integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ
+    isCall n K T).integrableOn (s := {ω | ¬ ∃ s ≤ t₁, d.Beyond H (gbmValue S b σ s (W s ω))})
   have h : ∫ ω in {ω | ¬ ∃ s ≤ t₁, d.Beyond H (gbmValue S b σ s (W s ω))},
       max ((exerciseSide isCall).eta * (gbmValue S b σ T (W T ω) - K)) 0 ∂Q =
         (exerciseSide isCall).eta * (S * Real.exp (b * T) *
@@ -735,8 +735,8 @@ theorem value_barrierOption_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
           K * Real.exp (-r * T) * (Phi ((exerciseSide isCall).eta * bsd2 S K b σ T) -
             barrierSurvival (exerciseSide isCall) d S K H b σ t₁ T)) := by
   have hT := ht.trans_le htT
-  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall n
-    K T
+  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall
+    n K T
   have h : HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
         (barrierOption d .knockIn isCall K H htT) +
       HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)

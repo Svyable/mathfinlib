@@ -1216,6 +1216,7 @@ title = "Two time scales under microstructure noise"
 statement = "Observe Y_i = X_{iT/n} + ε_i, i = 0, …, n, where dX = b dt + σ dW for a Brownian motion W, with b, σ adapted to its filtration, continuous and bounded, σ bounded away from zero, and the noise variables ε_i are independent of each other and of the σ-algebra F of (W, b, σ, X_0), with one law, mean zero and finite fourth moment. For integers K = K_n let RV_n(K) = (1/K) Σ_{i=K}^n (Y_i − Y_{i−K})², n̄ = (n − K + 1)/K and TS_n = RV_n(K) − (n̄/n) RV_n(1). If K/n^{2/3} → c > 0, then n^{1/6} (TS_n − ∫₀ᵀ σ_s² ds) converges stably in law to Z (8 c^{−2} (E ε²)² + c (4T/3) ∫₀ᵀ σ_s⁴ ds)^{1/2}, stably with respect to F, with Z standard normal independent of F."
 uses = ["thm:realised-variance-clt"]
 area = "statistics"
+core = ["mf-two-scale-realised-variance-mean", "mf-two-scale-realised-variance-consistency"]
 
 [[node]]
 label = "thm:garch-stationarity"

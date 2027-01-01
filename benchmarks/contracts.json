@@ -3,6 +3,54 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-lagged-swap-notice-cost",
+      "name": "Least expected cost of cancellation with a notice-to-effective-date lag",
+      "description": "A stopping rule elects one of the branches on a strict notice grid. The swap continues to pay signed settlements strictly before its effective date, including those after notice, and then pays the cancellation fee instead of the effective-date and later ordinary payments. With integrable discounted branches, the least expected cost is attained and equals the straight swap value less the Snell value of the cancellation savings assessed on the notice filtration.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CancellableCashflowsWithLag\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem swap_notice_lag_value {Ω ι : Type*} {m : MeasurableSpace Ω} (M : Market ι Ω)\n    (Q : Measure Ω) [IsProbabilityMeasure Q] {N : ℕ} {notice : Fin (N + 1) → ℝ≥0}\n    (hnotice : StrictMono notice) (effective : Fin (N + 1) → ℝ≥0)\n    (hle : ∀ k, notice k ≤ effective k) (fee : Fin (N + 1) → ℝ)\n    (settle : ℕ → ℝ≥0) (net : ℕ → Payoff ι) (n : ℕ)\n    (hc : Integrable (M.cashflowPV (payFlows settle net n)) Q)\n    (hi : ∀ k, Integrable\n      (M.cumDividendPV (notice k) (laggedCancellationSavings settle net n (effective k) (fee k))) Q) :\n    IsLeast (range (M.laggedCancellationCostOf Q hnotice.monotone effective fee settle net n))\n      (M.price Q (payFlows settle net n) - ∫ ω, snellEnvelope Q\n        (ContinuousMarket.sampledFiltration M.𝓕 (monotone_sampleTimes hnotice.monotone)) univ\n        (M.cashflowExerciseReward Q notice\n          (fun k ↦ laggedCancellationSavings settle net n (effective k) (fee k))) N 0 ω ∂Q) :=\n  M.isLeast_laggedCancellationCost Q hnotice effective hle fee settle net n hc hi\n"
+      },
+      "metadata": {
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice, §3.3, for callable swap structures.",
+        "citations": [{"key": "BrigoMercurio2006", "locator": "§3.3"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite notice grids with specified effective dates and fee paid at effectiveness. This is a discounted expected cost under a fixed law, a price when that law prices the market. A zero-fee lapse is included only if the grid supplies such a branch."
+      }
+    },
+    {
+      "id": "mf-issuer-signed-cashflow-cancellation",
+      "name": "Optimal actual cancellation of a signed liability on a finite notice grid",
+      "description": "The issuer pays all original amounts strictly before the adapted notice, and a fee instead of all current and later payments. For a fixed probability law and integrable cashflows, the least discounted expected cost is the straight liability value less the Snell value of conditional cancellation savings. An adapted notice attains it. This is a price when the law prices the market; a post-settlement zero-fee lapse makes no cancellation admissible.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CancellableCashflows\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem signed_cashflow_cancellation_export {ι Ω : Type*} [MeasurableSpace Ω]\n    (M : Market ι Ω) (Q : Measure Ω) [IsProbabilityMeasure Q] {N : ℕ}\n    {date : Fin (N + 1) → ℝ≥0} (hdate : StrictMono date) (fee : Fin (N + 1) → ℝ)\n    (c : Contract ι) (hc : Integrable (M.cashflowPV c) Q)\n    (hi : ∀ k, Integrable (M.cumDividendPV (date k) (buyCashflowsAt (date k) (fee k) c)) Q) :\n    IsLeast (range (M.cancellationCostOf Q hdate.monotone fee c))\n      (M.price Q c - ∫ ω, snellEnvelope Q\n        (ContinuousMarket.sampledFiltration M.𝓕 (monotone_sampleTimes hdate.monotone)) univ\n        (M.cashflowExerciseReward Q date (fun k ↦ buyCashflowsAt (date k) (fee k) c)) N 0 ω ∂Q) :=\n  M.isLeast_cancellationCost Q hdate fee c hc hi\n"
+      },
+      "metadata": {
+        "reference": "Finite-grid Snell recursion applied to the actual exchanged cashflows.",
+        "citations": [],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One cancellation right, fixed finite notice grid, integrable signed streams and fees, fixed probability law. The notice date is the effective cancellation date. No rate model or hedging completeness is assumed."
+      }
+    },
+    {
+      "id": "mf-physical-coupon-bond-election",
+      "name": "Physical exercise value of an option on a coupon bond",
+      "description": "At a fixed election date and under a selected finite pricing measure, the greatest value of buying a fixed coupon schedule for a strike payable at election, or lapsing, is the expected deflated positive part of the bond's cum-dividend mark less the strike. Election is measurable at that date. A payment due at election is delivered and earlier payments are excluded.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.PhysicalCashflowOption\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem physical_coupon_bond_election {ι Ω : Type*} {m : MeasurableSpace Ω}\n    (M : Market ι Ω) {Q : Measure Ω} [IsFiniteMeasure Q] (t : ℝ≥0) (K : ℝ)\n    (dates : ℕ → ℝ≥0) (amounts : ℕ → ℝ) (n : ℕ)\n    (hc : Integrable (M.cumDividendPV t (fixedFlows dates amounts n : Contract ι)) Q)\n    (hK : Integrable (fun ω ↦ M.deflator t ω * K) Q) :\n    IsGreatest (M.cashflowChoiceValuesAt Q t (buyCouponBondAt t K dates amounts n) .zero)\n      (∫ ω, M.deflator t ω *\n        max (M.cumDividendPriceAt Q t (fixedFlows dates amounts n : Contract ι) ω - K) 0 ∂Q) :=\n  M.isGreatest_couponBondPurchaseAt t K dates amounts n hc hK\n"
+      },
+      "metadata": {
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice (2006), Section 3.3.",
+        "citations": [{"key": "BrigoMercurio2006", "locator": "Section 3.3"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite coupon schedule, one physical exercise date, and integrable deflated payments and strike. The conditional market price under the given measure is used, without assuming or constructing a term-structure model."
+      }
+    },
+    {
       "id": "mf-contract-pathpv-both",
       "name": "Contract Pathwise PV is Additive Over both",
       "description": "pathPV is additive over Contract.both: the pathwise present value of two combined contracts along one fixed scenario is the sum of their pathwise present values, for any discount curve D. Purely a finite-list-sum fact about pathPV -- no integral, measure or integrability hypothesis is involved yet.",
@@ -2758,6 +2806,60 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "One stock with constant drift, rate and volatility, driven by a Brownian motion with continuous paths, without dividends or costs. The identities are almost sure at each fixed date."
+      }
+    },
+    {
+      "id": "mf-funded-note-market-prices",
+      "name": "Market Prices of Funded Option Notes",
+      "domain": "mathematical_finance",
+      "description": "In a market with integrable maturity deflator and discounted stock, the participation note costs face times the bond price plus the call participation, and the reverse convertible deducts the price of the written puts. The buffered note combines face, one call and one lower-strike put; selling a further call caps the upside and deducts that call price.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.StructuredNotes\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory\nopen scoped NNReal\n\ntheorem funded_note_market_prices {Ω : Type*} {m : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {T : ℝ≥0}\n    (hD : Integrable (M.deflator T) Q)\n    (hS : Integrable (fun ω ↦ M.deflator T ω * M.asset () T ω) Q)\n    (face coupon q L K U : ℝ) :\n    M.price Q (participationNote face q K T) =\n      face * M.price Q (zeroCouponBond T) + q * M.price Q (europeanCall K T) ∧\n    M.price Q (reverseConvertible face coupon q K T) =\n      (face + coupon) * M.price Q (zeroCouponBond T) - q * M.price Q (europeanPut K T) ∧\n    M.price Q (bufferedNote face L K T) = face * M.price Q (zeroCouponBond T) +\n      M.price Q (europeanCall K T) - M.price Q (europeanPut L T) ∧\n    M.price Q (cappedBufferedNote face L K U T) = face * M.price Q (zeroCouponBond T) +\n      M.price Q (europeanCall K T) - M.price Q (europeanCall U T) - M.price Q (europeanPut L T) :=\n  ⟨Market.price_participationNote hD hS face q K,\n    Market.price_reverseConvertible hD hS face coupon q K,\n    Market.price_bufferedNote hD hS face L K,\n    Market.price_cappedBufferedNote hD hS face L K U⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Hull, Options, Futures, and Other Derivatives, option portfolios",
+        "citations": [{"key": "Hull"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Fixed-date single-currency option portfolios on one stock. The identities hold for any measure with the stated integrability and are prices when it is a pricing measure; no default or funding spread is modeled.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
+      "id": "mf-funded-note-static-parity",
+      "name": "Participation note and reverse convertible static parity",
+      "domain": "mathematical_finance",
+      "description": "Combining a participation note and a reverse convertible at matching strikes and notionals leaves fixed cash and a forward, for every scenario and discount curve.",
+      "code": {
+        "lean": "import MathFinLib.Contracts.Instruments.StructuredNotes\n\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.Contracts\n\ntheorem participation_reverse_equiv_benchmark (P coupon q K : ℝ) (T : ℝ≥0) :\n    (participationNote P q K T).both (reverseConvertible P coupon q K T) ≈\n      (.pay T (.const (2 * P + coupon)) : Contract Unit).both ((forward K T).scale q) :=\n  MathFinLib.Contracts.participation_reverse_equiv P coupon q K T\n"
+      },
+      "metadata": {
+        "reference": "Hull",
+        "citations": [
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Single-currency fixed-date cash flows. Structural pathwise identity, valid for signed notionals."
+      }
+    },
+    {
+      "id": "mf-fixing-settlement-call-price",
+      "name": "Delayed cash calls price at the settlement bond",
+      "domain": "mathematical_finance",
+      "description": "The price of a call fixed before cash settlement is the expected deflated product of the fixed call payoff and the fixing-date price of the settlement bond.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CashSettlement\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem delayed_cash_call_price {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {Q : Measure Ω} [IsFiniteMeasure Q] {s t : ℝ≥0} (K : ℝ)\n    (hD : Integrable (M.deflator t) Q)\n    (hS : Integrable (fun ω ↦ M.deflator t ω * M.asset () s ω) Q) :\n    M.price Q (delayedCashCall K s t) = ∫ ω, max (M.asset () s ω - K) 0 *\n      (M.deflator s ω * M.priceAt Q s (zeroCouponBond t) ω) ∂Q :=\n  MathFinLib.Market.price_delayedCashCall K hD hS\n"
+      },
+      "metadata": {
+        "reference": "Hull",
+        "citations": [{"key": "Hull"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Finite-measure pricing identity with integrable settlement deflator and discounted fixing. The financial convention is that the fixing is no later than settlement; the identity needs no ordering assumption. Rates and the fixing need not be independent.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
       }
     }
   ]

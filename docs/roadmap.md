@@ -8,10 +8,10 @@ the live backlog is the issue tracker, indexed in [`status.md`](status.md).
 
 A place to learn, use and extend mathematical finance in Lean, on Mathlib and Degenne's
 BrownianMotion and nothing else, organized as the field organizes itself
-([`organization.md`](organization.md)): one object, a price system; three questions asked of it,
-valuation, risk and choice; the model families as a second axis; probability and statistics as
-the tools. A result is worth adding when it turns a hypothesis somewhere in the library into a
-theorem, or when it connects two parts of the library that were apart.
+([`organization.md`](organization.md)): dated payoffs and trading gains at the center; valuation,
+risk and choice with distinct dual domains; the model families as a second axis; probability and
+statistics as the tools. A result is worth adding when it turns a hypothesis somewhere in the
+library into a theorem, or when it connects two parts of the library that were apart.
 
 What the library is not trying to be: the largest theorem count, or a catalogue of closed forms.
 
@@ -34,8 +34,7 @@ Every module connects to the library (`tests/test_architecture.py`):
 * A formula the library can derive is derived, not posited. A cost-of-carry forward comes from
   `forward_price_from_no_arbitrage`; a bond price comes from a pricing measure the library
   constructs.
-* A module is imported by another module or cited by a corpus entry. A result that nothing uses
-  and nothing cites is a claim nobody checks.
+* A module has a [consumer](architecture.md#module-consumers). An import alone does not count.
 * Imports follow the layers of [`architecture.md`](architecture.md), and a join lives in the module
   that consumes it.
 
@@ -283,19 +282,20 @@ issues of their own, one for each area.
 ## Transport and the stability of model-free bounds (2026-12-26)
 
 The duality for marginals at several dates (`thm:martingale-transport-duality`) gives the price
-bounds when the calls are known exactly. Five planned results say what happens around it. An arrow
-means that the second result is proved with the first.
+bounds when the calls are known exactly. The results below say what happens around it.
 
-* Slightly wrong call prices: `thm:martingale-transport-stability`, on the line. In two or more
-  dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
-* A slightly wrong model: `thm:adapted-wasserstein-hedging` →
-  `thm:adapted-wasserstein-semimartingale`, a distance between laws of price paths that respects
-  what is known at each date. The first adds up the differences of the prices, so its bound gets
-  worse with more trading dates. The second compares martingale parts by their quadratic variation
-  and holds in continuous time.
-* Costs that depend on the conditional law of the next price: `thm:weak-transport-duality` →
-  `thm:bass-martingale`, the martingale with given laws at two dates that is closest to Brownian
-  motion.
+* Slightly wrong call prices: on the line the bounds change little
+  (`thm:martingale-transport-stability`, proved). In two or more dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
+* A slightly wrong model: a distance between laws of price paths that respects what is known at each
+  date bounds the change of the hedging error, for finitely many dates
+  (`thm:adapted-wasserstein-hedging`, proved). It adds up the differences of the prices, so the bound
+  gets worse with more trading dates. The version that compares martingale
+  parts by their quadratic variation holds in continuous time
+  (`thm:adapted-wasserstein-semimartingale`, proved).
+* Costs that depend on the conditional law of the next price: existence and duality are proved
+  (`thm:weak-transport-duality`). They give the martingale with given laws at two dates
+  that has the greatest mean exposure `E ∫ σ dt` to a Brownian motion
+  (`thm:bass-martingale`, proved).
 
 ## What stays out
 

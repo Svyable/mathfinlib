@@ -72,11 +72,12 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 the market price `P(τ, r)` of one unit paid after `τ > 0`, when the short rate is `r`, is
 `-log A(τ) / τ` plus `r` times the loading `(1 - e^{-κτ})/(κτ)`. -/
 theorem neg_log_vasicekBondPrice_div {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {ν : Measure Ω'}
-    [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ} (hW : IsPreBrownianReal W ν)
-    (hWm : ∀ s, Measurable (W s)) (θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {τ : ℝ} (hτ : 0 < τ) (r : ℝ) :
-    -Real.log (vasicekBondPrice hW hWm θ σ hκ τ r) / τ = -Real.log (vasicekBondA θ σ κ τ) / τ
+    [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ}
+    (hW : IsMeasurablePathPreBrownian W ν) (θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {τ : ℝ} (hτ : 0 < τ)
+    (r : ℝ) :
+    -Real.log (vasicekBondPrice hW θ σ hκ τ r) / τ = -Real.log (vasicekBondA θ σ κ τ) / τ
       + (1 - Real.exp (-(κ * τ))) / (κ * τ) * r := by
-  rw [vasicekBondPrice_eq_formula hW hWm θ σ hκ hτ.le, vasicekBondFormula,
+  rw [vasicekBondPrice_eq_formula hW θ σ hκ hτ.le, vasicekBondFormula,
     Real.log_mul (by rw [vasicekBondA]; positivity) (Real.exp_ne_zero _), Real.log_exp,
     vasicekBondB, ← div_div]
   ring
@@ -133,18 +134,18 @@ theorem gaussRatePath_succ_mul (θ σ r₀ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (B
 
 section Noise
 
-variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-  (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
-include hB hBm hBc
+variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)
+  (hBc : ∀ ω, Continuous fun s ↦ B s ω)
+include hB hBc
 
 /-- The noise of a step is independent of the Wiener integral at the earlier grid times. -/
 private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ≥0) (k : ℕ) :
     IndepFun (fun ω (j : Fin (k + 1)) ↦ expWienerIntegral κ σ B (j * Δ) ω)
       (vasicekStepNoise κ σ B Δ k) μ := by
-  have hG := isGaussianProcess_expWienerIntegral hB hBm hBc κ σ
+  have hG := isGaussianProcess_expWienerIntegral hB hBc κ σ
   have hL (t) := (hG.hasGaussianLaw_eval t).memLp_two
   have hm (t) : Measurable (expWienerIntegral κ σ B t) :=
-    measurable_expWienerIntegral (fun s _ ↦ hBm s) hBc κ σ
+    measurable_expWienerIntegral (fun s _ ↦ hB.measurable s) hBc κ σ
   have hN : Measurable (vasicekStepNoise κ σ B Δ k) :=
     ((hm _).sub (hm _)).const_mul _
   have hS : IsGaussianProcess (Sum.elim (fun (j : Fin (k + 1)) ↦ expWienerIntegral κ σ B (j * Δ))
@@ -166,15 +167,15 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
   have h2 : (j * Δ : ℝ≥0) ≤ k * Δ := by gcongr
   unfold vasicekStepNoise
   rw [covariance_const_mul_right, covariance_fun_sub_right (hL _) (hL _) (hL _),
-    ReflectedOU.covariance_expWienerIntegral hB hBm hBc hκ,
-    ReflectedOU.covariance_expWienerIntegral hB hBm hBc hκ, min_eq_left (by exact_mod_cast h1),
+    ReflectedOU.covariance_expWienerIntegral hB hBc hκ,
+    ReflectedOU.covariance_expWienerIntegral hB hBc hκ, min_eq_left (by exact_mod_cast h1),
     min_eq_left (by exact_mod_cast h2), sub_self, mul_zero]
 
 /-- For a Brownian motion `B` with continuous paths, the noise of the first step is almost surely
 the residual `ouStepResidual` of one step from a constant start. -/
 theorem vasicekStepNoise_zero_ae_eq (r₀ θ σ κ : ℝ) (Δ : ℝ≥0) :
     vasicekStepNoise κ σ B Δ 0 =ᵐ[μ] ouStepResidual hB r₀ θ σ κ Δ := by
-  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc κ σ Δ] with ω h
+  filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBc κ σ Δ] with ω h
   have h0 : expWienerIntegral κ σ B 0 ω = 0 := by simp [expWienerIntegral]
   have hK : ouKernelLp κ Δ = kernelLp (continuous_exp_neg_mul_sub κ Δ) Δ := rfl
   simp only [vasicekStepNoise, ouStepResidual, vasicekSDEMean, ouPhiFromK, hK, Nat.cast_zero,
@@ -187,7 +188,7 @@ is what the rate at `(k+1)Δ` adds to a constant and the decayed rate `e^{-κΔ}
 independent of `r_{kΔ}`, so the variances add. -/
 theorem hasLaw_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ≥0) (k : ℕ) :
     HasLaw (vasicekStepNoise κ σ B Δ k) (gaussianReal 0 (vasicekSDEVariance σ κ Δ).toNNReal) μ := by
-  have hG := isGaussianProcess_expWienerIntegral hB hBm hBc κ σ
+  have hG := isGaussianProcess_expWienerIntegral hB hBc κ σ
   have hL (t) := (hG.hasGaussianLaw_eval t).memLp_two
   have hN : HasGaussianLaw (vasicekStepNoise κ σ B Δ k) μ :=
     (hG.hasGaussianLaw_fun_sub (s := (k + 1 : ℕ) * Δ) (t := k * Δ)).map (.lsmul ℝ ℝ _)
@@ -196,16 +197,16 @@ theorem hasLaw_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ�
   congr 2
   · simp only [vasicekStepNoise]
     rw [integral_const_mul, integral_sub ((hL _).integrable one_le_two)
-      ((hL _).integrable one_le_two), integral_expWienerIntegral hB hBm hBc,
-      integral_expWienerIntegral hB hBm hBc, sub_zero, mul_zero]
+      ((hL _).integrable one_le_two), integral_expWienerIntegral hB hBc,
+      integral_expWienerIntegral hB hBc, sub_zero, mul_zero]
   · let r (j : ℕ) := gaussRatePath (fun _ ↦ κ * 0) κ σ 0 B (j * Δ)
-    have hr (j : ℕ) := hasLaw_gaussRatePath hB hBm hBc (fun _ ↦ κ * 0) κ σ 0 hκ.ne' (j * Δ)
+    have hr (j : ℕ) := hasLaw_gaussRatePath hB hBc (fun _ ↦ κ * 0) κ σ 0 hκ.ne' (j * Δ)
     have hV (j : ℕ) : Var[r j; μ] = vasicekSDEVariance σ κ (j * Δ : ℝ≥0) := by
       rw [(hr j).variance_eq, variance_id_gaussianReal,
         Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ κ (NNReal.coe_nonneg _))]
     have hrL : MemLp (r k) 2 μ := (hr k).hasGaussianLaw.memLp_two
     have hi : IndepFun (fun ω ↦ Real.exp (-(κ * Δ)) * r k ω) (vasicekStepNoise κ σ B Δ k) μ :=
-      (indepFun_vasicekStepNoise hB hBm hBc hκ σ Δ k).comp
+      (indepFun_vasicekStepNoise hB hBc hκ σ Δ k).comp
         (φ := fun h : Fin (k + 1) → ℝ ↦ Real.exp (-(κ * Δ))
           * (HullWhite.deterministic (fun _ ↦ κ * 0) κ 0 (k * Δ : ℝ≥0)
             + Real.exp (-(κ * (k * Δ : ℝ≥0))) * h (Fin.last k))) (by fun_prop) measurable_id
@@ -241,16 +242,16 @@ the pricing measure `ν` may differ from `θ`. The errors `v 0, v 1, …` are `N
 each other and of the path of `B`. Then the rate at the times `kΔ` and the quotes `y` follow
 `vasicekYieldModel`. -/
 theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+    (hB : IsMeasurablePathPreBrownian B μ)
     (hBc : ∀ ω, Continuous fun s ↦ B s ω) {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
-    {ν : Measure Ω'} [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ} (hW : IsPreBrownianReal W ν)
-    (hWm : ∀ s, Measurable (W s)) {κ : ℝ} (hκ : 0 < κ) (θ θ' σ r₀ : ℝ) (Δ : ℝ≥0)
+    {ν : Measure Ω'} [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ}
+    (hW : IsMeasurablePathPreBrownian W ν) {κ : ℝ} (hκ : 0 < κ) (θ θ' σ r₀ : ℝ) (Δ : ℝ≥0)
     {τ : ι → ℝ} (hτ : ∀ i, 0 < τ i) (R : Matrix ι ι ℝ) {v : ℕ → Ω → EuclideanSpace ℝ ι}
     (hvm : ∀ k, Measurable (v k)) (hv : ∀ k, HasLaw (v k) (multivariateGaussian 0 R) μ)
     (hvi : iIndepFun v μ) (hBv : IndepFun (fun ω t ↦ B t ω) (fun ω k ↦ v k ω) μ) :
     (vasicekYieldModel κ θ θ' σ r₀ Δ τ R).IsSolution
       (fun k ω ↦ toLp 2 fun _ ↦ gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B (k * Δ) ω)
-      (fun k ω ↦ toLp 2 (fun i ↦ -Real.log (vasicekBondPrice hW hWm θ' σ hκ (τ i)
+      (fun k ω ↦ toLp 2 (fun i ↦ -Real.log (vasicekBondPrice hW θ' σ hκ (τ i)
         (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B ((k + 1 : ℕ) * Δ) ω)) / τ i) + v k ω)
       (fun k ω ↦ toLp 2 fun _ ↦ vasicekStepNoise κ σ B Δ k ω) v μ := by
   have hr0 (ω : Ω) : gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B ((0 : ℕ) * Δ) ω = r₀ := by
@@ -260,10 +261,10 @@ theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → 
       Measurable[m] (vasicekStepNoise κ σ B Δ k) :=
     ((measurable_expWienerIntegral (fun s _ ↦ h s) hBc κ σ).sub
       (measurable_expWienerIntegral (fun s _ ↦ h s) hBc κ σ)).const_mul _
-  have hNm := hm hBm
+  have hNm := hm hB.measurable
   have hw (t : ℕ) : IndepFun (fun ω (j : Fin t) ↦ vasicekStepNoise κ σ B Δ j ω)
       (vasicekStepNoise κ σ B Δ t) μ :=
-    (indepFun_vasicekStepNoise hB hBm hBc hκ σ Δ t).comp
+    (indepFun_vasicekStepNoise hB hBc hκ σ Δ t).comp
       (φ := fun (h : Fin (t + 1) → ℝ) (j : Fin t) ↦ Real.exp (-(κ * ((j + 1 : ℕ) * Δ : ℝ≥0)))
         * (h j.succ - h j.castSucc)) (by fun_prop) measurable_id
   have hNv : IndepFun (fun ω (j : ℕ) ↦ vasicekStepNoise κ σ B Δ j ω) (fun ω k ↦ v k ω) μ := by
@@ -283,13 +284,13 @@ theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → 
   · congr 1
     ext i
     simp [vasicekYieldModel, mulVec, dotProduct,
-      neg_log_vasicekBondPrice_div hW hWm θ' σ hκ (hτ i)]
+      neg_log_vasicekBondPrice_div hW θ' σ hκ (hτ i)]
   · have h := HasLaw.toLp_unique (ι := Unit) (μ := μ) (X := fun _ ↦ r₀) (m := r₀) (q := 0)
       ⟨by fun_prop, by simp⟩
     simp only [hr0]
     rw [NNReal.coe_zero, zero_smul] at h
     exact h
-  · have h := (hasLaw_vasicekStepNoise hB hBm hBc hκ σ Δ k).toLp_unique (ι := Unit)
+  · have h := (hasLaw_vasicekStepNoise hB hBc hκ σ Δ k).toLp_unique (ι := Unit)
     rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ κ Δ.coe_nonneg)] at h
     exact h
   · have h := indepFun_prodMk_of_indepFun_prodMk (X := fun ω (j : Fin t) ↦ v j ω)

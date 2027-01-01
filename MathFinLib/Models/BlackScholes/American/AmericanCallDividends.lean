@@ -346,8 +346,8 @@ waiting to the horizon (the European call at the strike shifted by the dividend 
 money-market rate) and stopping at the ex-date (the European call at the unshifted strike) —
 are stopping rules of the exercise right, and for a driver with continuous paths every expected
 exercise value is at most the spot (`expectedExercise_le_spot`), so the maximum of the two
-European values is at most the American price. Black's approximation is this maximum; the true
-American price is at least it. -/
+European values is at most the American price. Black's approximation, read with the
+shifted-strike price at `T`, is this maximum; the true American price is at least it. -/
 theorem blackApproximation_le_americanPrice
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hcont : ∀ ω, Continuous (W · ω))

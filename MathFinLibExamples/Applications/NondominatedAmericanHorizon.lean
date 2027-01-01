@@ -338,11 +338,11 @@ private theorem exerciseDateOf_unmarked (m : ℕ) {t : ℕ} :
       exists_false, or_false] at hy
     exact hy.ge)
 
-/-- **The supremum over calibrated laws is attained.** Mark the first date with probability `1/2`
-and keep the state still until the last date. There, move down or up with probability `1/2` each
-if the first date was marked, and stay still if it was not. This product law prices the quoted
-digital at `1/2` and values the exercised claim at `3/4`, and no calibrated pricing law of the
-exercise-time market gives more. Exercise notice is worth `1/4` more than the best fixed date
+/-- **The supremum over calibrated laws is attained, at `3/4`.** The proof exhibits a law: mark the
+first date with probability `1/2` and keep the state still until the last date. There, move down or
+up with probability `1/2` each if the first date was marked, and stay still if it was not. This
+pricing law values the quoted digital at `1/2` and the exercised claim at `3/4`, and no calibrated
+pricing law of the exercise-time market gives more. Exercise notice is worth `1/4` more than the best fixed date
 because the law can correlate exercise with the last move. -/
 theorem isGreatest_notice_pricing_value (k : ℕ) :
     IsGreatest ((fun S : ProbabilityMeasure (Fin (k + 1 + 1) → State × Bool) ↦

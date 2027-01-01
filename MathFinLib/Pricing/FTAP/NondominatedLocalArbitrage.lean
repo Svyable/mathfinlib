@@ -27,6 +27,8 @@ this set to be null under every prior.
 ## Main results
 
 * `Nondominated.exists_dense_noLossCone`: universally measurable selections dense in the cone.
+* `MeasureTheory.exists_measure_inner_pos_of_mem_closure`: a gain with positive mass stays so for
+  some holding of a countable family dense near it.
 * `Nondominated.localNoArbitrage_of_predictable`: the histories with local no arbitrage form a
   universally measurable set of full measure.
 * `Nondominated.NoDynamicArbitrage.localNoArbitrage`: the same from no arbitrage of the market
@@ -209,19 +211,17 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
     _ < ε := by linarith only [hm]
 
 omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
-/-- A positive gain on a set of positive mass survives a small change of the holding. -/
-private theorem exists_pos_measure_of_mem_closure {E : Type*} [MeasurableSpace E] {μ : Measure E}
-    {Z : E → F} {z : F} {y : ℕ → F} (hz : z ∈ closure (range y))
-    (hpos : 0 < μ {w | 0 < inner ℝ z (Z w)}) : ∃ k, 0 < μ {w | 0 < inner ℝ (y k) (Z w)} := by
-  by_contra! h
-  obtain ⟨s, hs, hlim⟩ := mem_closure_iff_seq_limit.1 hz
-  choose k hk using hs
-  refine hpos.ne' (measure_mono_null (fun w hw ↦ ?_)
-    (measure_iUnion_null fun n ↦ nonpos_iff_eq_zero.1 (h (k n))))
-  have ht : Tendsto (fun n ↦ inner ℝ (s n) (Z w)) atTop (𝓝 (inner ℝ z (Z w))) :=
-    hlim.inner tendsto_const_nhds
-  obtain ⟨n, hn⟩ := (ht.eventually (lt_mem_nhds hw)).exists
-  exact mem_iUnion.2 ⟨n, by simpa only [mem_ofPred_eq, hk n] using hn⟩
+/-- A gain that is positive with positive mass stays so for some holding of any countable family
+whose closure contains the holding. -/
+theorem _root_.MeasureTheory.exists_measure_inner_pos_of_mem_closure {E ι : Type*}
+    [MeasurableSpace E] [Countable ι] {μ : Measure E} {Z : E → F} {z : F} {y : ι → F}
+    (hz : z ∈ closure (range y)) (hpos : 0 < μ {w | 0 < inner ℝ z (Z w)}) :
+    ∃ k, 0 < μ {w | 0 < inner ℝ (y k) (Z w)} := by
+  refine exists_measure_pos_of_not_measure_iUnion_null fun h ↦
+    hpos.ne' (measure_mono_null (fun w hw ↦ ?_) h)
+  obtain ⟨_, hk, k, rfl⟩ := mem_closure_iff.1 hz {x | 0 < inner ℝ x (Z w)}
+    (isOpen_lt continuous_const (continuous_id.inner continuous_const)) hw
+  exact mem_iUnion.2 ⟨k, hk⟩
 
 /-- Suppose every universally measurable holding in the no-loss cone has no gain under the priors
 extended by one date. Then the histories with local no arbitrage form a universally measurable set
@@ -253,7 +253,8 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
       have hθc : θ ∈ noLossCone 𝒟 Y a := fun R hR ↦ hθ R hR
       have hz : (R : Measure Ω) {w | 0 < inner ℝ θ (Y (a, w))} = 0 := by
         by_contra hpos
-        obtain ⟨k, hk⟩ := exists_pos_measure_of_mem_closure (hyd a hθc) (pos_iff_ne_zero.2 hpos)
+        obtain ⟨k, hk⟩ :=
+          exists_measure_inner_pos_of_mem_closure (hyd a hθc) (pos_iff_ne_zero.2 hpos)
         exact h k ⟨R, hR, hk⟩
       filter_upwards [hθ R hR, measure_eq_zero_iff_ae_notMem.1 hz] with w h₁ h₂
       exact le_antisymm (le_of_not_gt h₂) h₁

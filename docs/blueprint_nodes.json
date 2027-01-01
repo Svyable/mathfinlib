@@ -1445,12 +1445,11 @@
   "A function $f$ on a measurable space is upper semianalytic if $\\{f>c\\}$ is\n  analytic for every $c$. The class contains the Borel functions and is closed under countable\n  suprema and infima, sums, and suprema over the sections of an analytic set. Its members are\n  universally measurable. A value function of a dynamic programme is of this kind and need not be\n  Borel.",
   "name": "MeasureTheory.IsUpperSemianalytic",
   "module": "MathFinLib.Probability.Analysis.UpperSemianalytic",
-  "line": 71,
+  "line": 72,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:upper-semianalytic",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/UpperSemianalytic.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/UpperSemianalytic.lean"},
  {"uses": [],
   "title": "Pricing by state prices",
   "text":
@@ -11749,12 +11748,11 @@
   "name":
   "MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate",
   "module": "MathFinLib.Models.Rates.HJMShortRate",
-  "line": 329,
+  "line": 330,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hjm-short-rate",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMShortRate.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMShortRate.lean"},
  {"uses":
   ["def:sde-transition-kernel",
    "thm:sde-flow-derivative",
@@ -16329,4 +16327,42 @@
   "latexEnv": "theorem",
   "label": "thm:stochastic-volterra-lipschitz",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"},
+ {"uses":
+  ["def:upper-semianalytic",
+   "thm:one-period-utility-maximisation",
+   "def:emm",
+   "def:martingale",
+   "thm:martingale-transform",
+   "thm:nondominated-one-period-ftap",
+   "def:no-arbitrage",
+   "def:one-period-centring-measure",
+   "def:one-period-optimal-portfolio",
+   "thm:discrete-superhedging-duality",
+   "thm:analytic-selection",
+   "thm:robust-dynamic-programming-step"],
+  "title": "Superhedging over finitely many dates without a dominating law",
+  "text":
+  "Let the states be standard Borel and let the laws allowed at each history form a\n  nonempty set, directed under absolute continuity, with an analytic graph; convex sets are\n  directed. The priors are the products of allowed laws. If no strategy is an arbitrage across the\n  priors, a capital $x$ superhedges a bounded upper semianalytic claim under every prior, with\n  universally measurable holdings, exactly when the claim has expectation at most $x$ under every\n  product of conditional laws that centre the increments and are dominated by allowed laws. These\n  products are not shown to be all the martingale laws dominated by a prior, and the claim is\n  bounded, so this is part of the duality of Bouchard and Nutz\n  (`thm:robust-ftap-nondominated`).",
+  "name": "MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le",
+  "module": "MathFinLib.Pricing.FTAP.NondominatedFiniteHorizon",
+  "line": 101,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:nondominated-finite-horizon-duality",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/NondominatedFiniteHorizon.lean"},
+ {"uses":
+  ["def:upper-semianalytic",
+   "def:martingale",
+   "thm:nondominated-finite-horizon-duality",
+   "thm:analytic-selection"],
+  "title": "American superhedging with static quotes without a dominating law",
+  "text":
+  "In the same market let finitely many bounded net payoffs be quoted at zero and\n  held statically, with no semistatic arbitrage, and let an American claim pay a bounded upper\n  semianalytic amount that depends on the exercise date, settled at the last date. Enlarge the state\n  at each date by a mark that says whether the claim is exercised. The least capital of a hedge with\n  one static position that learns of exercise only when it happens is attained, and equals the\n  supremum of the expected exercised claim over the calibrated pricing laws of the enlarged market.\n  The supremum need not be attained. Equality with the supremum over all calibrated martingale laws,\n  and unbounded claims, are not proved.",
+  "name": "MathFinLib.Nondominated.isLeast_american_capital",
+  "module": "MathFinLib.Risk.NondominatedAmericanDuality",
+  "line": 476,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:nondominated-semistatic-exercise-duality",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/NondominatedAmericanDuality.lean"}]

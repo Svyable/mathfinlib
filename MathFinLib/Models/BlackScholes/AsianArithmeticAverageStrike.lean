@@ -458,13 +458,12 @@ noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → �
 /-- The conditional variance `Var(X | Z = z)` of the weighted lognormal basket
 `X = ∑ₖ uₖ S_{tₖ}` given the standardized contrast `Z` (`condVar_ae_eq_condVarExpSum`): the double
 sum of the conditional lognormal second moments `condSecondMoment` at the fixing dates, weighted
-by `uᵢuⱼ`, minus the square of the conditional mean `expSum u d c z`. It is junk for `S ≤ 0`,
+by `uᵢuⱼ`, minus the square of the conditional mean `expSum u d c z`. It is junk at `S = 0`,
 through the logarithm in `condShift`. -/
 noncomputable def condVarExpSum (S r σ : ℝ) {m : ℕ} (ts u : Fin m → ℝ) (z : ℝ) : ℝ :=
-  (∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-      (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z)
-    - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u)) (condRate σ (fun k ↦ (ts k : ℝ)) u) z ^ 2
+  (∑ i, ∑ j, u i * u j * condSecondMoment S r σ ts (condRate σ ts u) i j z)
+    - expSum u (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ ts u))
+        (condRate σ ts u) z ^ 2
 
 /-! ### The conditional mean from Gaussian regression -/
 

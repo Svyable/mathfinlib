@@ -724,9 +724,9 @@ One `full` entry, `mf-random-physical-drift`, in
 The physical drift `m` is a bounded process, predictable for a filtration in which `W` is a Brownian
 motion. The asset `driftAssets` solves `dS = m S dt + σ S dW` for continuous paths of `W`
 (`hasItoDifferential_driftAssets`). For `σ ≠ 0` the Girsanov measure of `(m − r)/σ` at a horizon `H`
-prices the market up to `H` (`isPricingMeasure_driftGirsanovMeasure`). Under it a fixed-dated
-contract read in `[0, H]` has the price of the Black–Scholes market with any constant drift
-(`price_driftMarket_eq_market`), and a claim on `S_T` with `T ≤ H` is an explicit Gaussian integral
+prices the market up to `H` (`isPricingMeasure_driftGirsanovMeasure`). Under it, when the discounted
+payoff is integrable, a fixed-dated contract read in `[0, H]` has the price of the Black–Scholes
+market with any constant drift (`price_driftMarket_eq_market`), and a claim on `S_T` with `T ≤ H` is an explicit Gaussian integral
 (`price_terminalClaim_driftMarket`). For `0 < T ≤ H` the call and the put are
 `price_europeanCall_driftMarket` and `price_europeanPut_driftMarket`.
 

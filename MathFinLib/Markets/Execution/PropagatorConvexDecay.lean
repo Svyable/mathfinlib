@@ -293,7 +293,7 @@ theorem hingeKernel_isMinOn_iff (V : ℝ) (x : Fin 3 → ℝ) :
     have := posDef_propagatorMatrix_hingeKernel.dotProduct_mulVec_pos hz0
     rw [star_trivial, ← mul_one (2 : ℝ), hform] at this
     rw [impactCost_three_dates hingeKernel one_pos]
-    linarith
+    exact mul_pos one_half_pos this
   have h := isMinOn_impactCost_three_dates_iff one_pos hpos V x
   rw [mul_one, hingeKernel_zero, hingeKernel_one, hingeKernel_two] at h
   have hV : (V / (3 * 3 + 0 - 4 * 2)) • (![3 - 2, 3 + 0 - 2 * 2, 3 - 2] : Fin 3 → ℝ) =

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Choice.Portfolio.RegressionBeta
 public import MathFinLib.Choice.Portfolio.SingleIndexModel
+public import MathFinLib.Probability.Analysis.SnocEquiv
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.HasLaw
@@ -20,8 +21,9 @@ public import Mathlib.Probability.Kernel.Composition.Lemmas
 A risk has a parameter `Θ` with prior law `π`. Given `Θ = θ`, its claims `X₁, …, Xₙ` are
 independent with law `κ θ`, for a Markov kernel `κ`. The joint law is the kernel mixture
 `π ⊗ₘ (θ ↦ Measure.pi fun _ ↦ κ θ)` (`claimsLaw`). The parameter space and the claim space are
-arbitrary measurable spaces, and a claim has a size `v Xᵢ` with a second moment. The formulas in
-this module write `Xᵢ` for the size `v Xᵢ` where a number is meant.
+arbitrary measurable spaces, and a claim has a size `v Xᵢ` with a second moment; the two identities
+for the prediction of the next claim need only a mean. The formulas in this module write `Xᵢ` for
+the size `v Xᵢ` where a number is meant.
 
 Write `m(θ) = ∫ v dκ(θ)` for the hypothetical mean, `μ = E[m(Θ)]`, `a = Var m(Θ)` and
 `s² = E[Var(v X | Θ)]`. The claim sizes are `m(Θ) + εᵢ`, where the shocks `εᵢ` are uncorrelated with
@@ -172,6 +174,12 @@ lemma memLp_hypotheticalMean (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)
   change (∫ ξ, v ξ ∂κ θ) ^ 2 ≤ ∫ ξ, v ξ ^ 2 ∂κ θ
   simp only [Pi.pow_apply] at h
   linarith
+
+/-- The hypothetical mean of an integrable claim is integrable. -/
+lemma integrable_hypotheticalMean (hv : Integrable v (κ ∘ₘ π)) :
+    Integrable (hypotheticalMean κ v) π :=
+  (MeasurePreserving.integrable_comp_of_integrable
+    ⟨measurable_snd, Measure.snd_compProd π κ⟩ hv).integral_compProd
 
 /-- A function of the parameter and one claim is integrated first over the claim. -/
 private lemma integral_comp_parameter_claim {f : Θ × Ξ → ℝ} (hf : Integrable f (π ⊗ₘ κ))
@@ -406,15 +414,9 @@ private lemma measurable_pastClaims :
 private lemma integral_past_mul_last (θ : Θ) (f : (Fin n → Ξ) → ℝ) (g : Ξ → ℝ) :
     ∫ x, f (fun i ↦ x i.castSucc) * g (x (Fin.last n)) ∂iidClaims (n + 1) κ θ
       = (∫ x, f x ∂iidClaims n κ θ) * ∫ ξ, g ξ ∂κ θ := by
-  have h := (measurePreserving_piFinSuccAbove (fun _ ↦ κ θ) (Fin.last n)).integral_comp'
-    fun q : Ξ × (Fin n → Ξ) ↦ g q.1 * f q.2
-  rw [integral_prod_mul] at h
-  rw [mul_comm, iidClaims_apply, iidClaims_apply, ← h]
-  refine integral_congr_ae (.of_forall fun x ↦ ?_)
-  simp only [MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv]
-  simp only [Fin.insertNth_last', Fin.removeNth_last, Equiv.symm_mk, MeasurableEquiv.coe_mk,
-    Equiv.coe_fn_mk]
-  exact mul_comm _ _
+  rw [iidClaims_apply, iidClaims_apply,
+    ← (measurePreserving_snocEquiv n (κ θ)).integral_comp', ← integral_prod_mul]
+  simp only [snocEquiv_apply, Fin.snoc_castSucc, Fin.snoc_last]
 
 /-- Dropping the last claim of `n + 1` leaves the model with `n` claims. -/
 lemma measurePreserving_pastClaims :
@@ -423,25 +425,24 @@ lemma measurePreserving_pastClaims :
   have hinit : Measurable fun (x : Fin (n + 1) → Ξ) (i : Fin n) ↦ x i.castSucc := by fun_prop
   have h : (iidClaims (n + 1) κ).map (fun x (i : Fin n) ↦ x i.castSucc) = iidClaims n κ := by
     ext1 θ
-    rw [Kernel.map_apply _ hinit, iidClaims_apply, iidClaims_apply]
-    refine Eq.trans ?_ (measurePreserving_snd.comp
-      (measurePreserving_piFinSuccAbove (fun _ ↦ κ θ) (Fin.last n))).map_eq
-    congr 1
-    funext x i
-    simp only [MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv, Fin.insertNth_last',
-      Fin.removeNth_last, Function.comp_apply, Equiv.symm_mk, MeasurableEquiv.coe_mk,
-      Equiv.coe_fn_mk]
-    rfl
+    rw [Kernel.map_apply _ hinit, iidClaims_apply, iidClaims_apply,
+      ← (measurePreserving_snocEquiv n (κ θ)).map_eq]
+    exact (map_finInit_map_snocEquiv _).trans Measure.fst_prod
   conv_rhs => rw [claimsLaw, ← h, Measure.compProd_map hinit]
   rfl
 
-/-- **Given the parameter and the past claims, the next claim has mean `m(Θ)`**. -/
-theorem condExp_nextClaim_of_parameter (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
+/-- **Given the parameter and the past claims, the next claim has mean `m(Θ)`**, for a claim size
+with a mean. -/
+theorem condExp_nextClaim_of_parameter (hvm : Measurable v) (hv : Integrable v (κ ∘ₘ π)) :
     (claimsLaw (n + 1) π κ)[fun ω ↦ v (ω.2 (Fin.last n)) |
         MeasurableSpace.comap pastClaims inferInstance]
       =ᵐ[claimsLaw (n + 1) π κ] fun ω ↦ hypotheticalMean κ v ω.1 := by
-  have hX := (memLp_claim hv (Fin.last n)).integrable one_le_two
-  have hY := (memLp_parameter (n := n + 1) hvm hv).integrable one_le_two
+  have hX : Integrable (fun ω : Θ × (Fin (n + 1) → Ξ) ↦ v (ω.2 (Fin.last n)))
+      (claimsLaw (n + 1) π κ) :=
+    (measurePreserving_claim (Fin.last n)).integrable_comp_of_integrable hv
+  have hY : Integrable (fun ω : Θ × (Fin (n + 1) → Ξ) ↦ hypotheticalMean κ v ω.1)
+      (claimsLaw (n + 1) π κ) :=
+    measurePreserving_parameter.integrable_comp_of_integrable (integrable_hypotheticalMean hv)
   refine (ae_eq_condExp_of_forall_setIntegral_eq measurable_pastClaims.comap_le hX
     (fun _ _ _ ↦ hY.integrableOn) ?_ ?_).symm
   · rintro _ ⟨A, hA, rfl⟩ -
@@ -467,8 +468,8 @@ theorem condExp_nextClaim_of_parameter (hvm : Measurable v) (hv : MemLp v 2 (κ 
       (measurable_fst.comp (comap_measurable pastClaims))).stronglyMeasurable.aestronglyMeasurable
 
 /-- **The prediction of the next claim is the prediction of the hypothetical mean**:
-`E[Xₙ₊₁ | X₁, …, Xₙ] = E[m(Θ) | X₁, …, Xₙ]`. -/
-theorem condExp_nextClaim (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) :
+`E[Xₙ₊₁ | X₁, …, Xₙ] = E[m(Θ) | X₁, …, Xₙ]`, for a claim size with a mean. -/
+theorem condExp_nextClaim (hvm : Measurable v) (hv : Integrable v (κ ∘ₘ π)) :
     (claimsLaw (n + 1) π κ)[fun ω ↦ v (ω.2 (Fin.last n)) |
         MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance]
       =ᵐ[claimsLaw (n + 1) π κ] (claimsLaw (n + 1) π κ)[fun ω ↦ hypotheticalMean κ v ω.1 |
@@ -511,25 +512,15 @@ theorem integral_sq_condExp_nextClaim_sub_affine (hvm : Measurable v) (hv : MemL
     exact hpast.hasLaw.integral_comp hS.aestronglyMeasurable
   have hcov : cov[next, fun ω ↦ sampleMean n v (pastClaims ω); P]
       = cov[fun ω ↦ hypotheticalMean κ v ω.1, sampleMean n v; claimsLaw n π κ] := by
-    have hnext := condExp_nextClaim (n := n) hvm hv
-    have hcongr : cov[next, fun ω ↦ sampleMean n v (pastClaims ω); P]
+    have hnext := condExp_nextClaim (n := n) hvm (hv.integrable one_le_two)
+    rw [show cov[next, fun ω ↦ sampleMean n v (pastClaims ω); P]
         = cov[P[fun ω ↦ hypotheticalMean κ v ω.1 |
             MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance],
-          fun ω ↦ sampleMean n v (pastClaims ω); P] := by
-      rw [covariance, covariance, integral_congr_ae hnext]
-      exact integral_congr_ae (hnext.mono fun ω h ↦ by simp only [next, P, h])
-    have hself := integral_mul_condExp_of_integrable hle (hθ.integrable one_le_two)
-      (hSm.comp (comap_measurable _)) (hX.integrable_mul hθ)
-    have hcond : cov[P[fun ω ↦ hypotheticalMean κ v ω.1 |
-          MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance],
-        fun ω ↦ sampleMean n v (pastClaims ω); P]
-        = cov[fun ω ↦ hypotheticalMean κ v ω.1, fun ω ↦ sampleMean n v (pastClaims ω); P] := by
-      rw [covariance_comm,
-        covariance_comm _ (fun ω : Θ × (Fin (n + 1) → Ξ) ↦ sampleMean n v (pastClaims ω)),
-        covariance_eq_sub hX (hθ.condExp one_le_two), covariance_eq_sub hX hθ, integral_condExp hle]
-      exact congrArg (· - _) hself
-    refine (hcongr.trans hcond).trans ?_
-    rw [← hpast.map_eq, covariance_map_fun _ _ hpast.aemeasurable]
+          fun ω ↦ sampleMean n v (pastClaims ω); P] from by
+        rw [covariance, covariance, integral_congr_ae hnext]
+        exact integral_congr_ae (hnext.mono fun ω h ↦ by simp only [next, P, h]),
+      covariance_condExp_left hle hθ hX (hSm.comp (comap_measurable _)), ← hpast.map_eq,
+      covariance_map_fun _ _ hpast.aemeasurable]
     · rfl
     · rw [hpast.map_eq]
       exact (memLp_parameter hvm hv).aestronglyMeasurable

@@ -1,15 +1,17 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Models.Forwards.AR1OUCalibration
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
+public import MathFinLib.Models.Rates.NelsonSiegelSvensson
 public import MathFinLib.Models.Rates.VasicekMarketPDE
 public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian
+public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Filtering.KalmanFilter
 
 /-!
@@ -44,8 +46,12 @@ the quotes. The parameters `κ` and `σ` are the same under both. The starting r
 * `gaussRatePath_succ_mul`: the rate at equal steps is an autoregression on every path.
 * `vasicekStepNoise_zero_ae_eq`: the noise of the first step is `ouStepResidual`.
 * `hasLaw_vasicekStepNoise`: the law of the noise of a step.
+* `iIndepFun_vasicekStepNoise`: the noises of the steps are independent.
 * `isAdmissible_vasicekYieldModel`: its covariances are admissible.
 * `isSolution_vasicekYieldModel`: the rate and the quotes follow the state-space model.
+* `hasCondDistrib_shortRate_of_yields`: the Kalman filter is the conditional law of the short rate
+  given the quotes.
+* `hasLaw_vasicekYields`: the likelihood of the quotes.
 
 ## References
 
@@ -70,16 +76,16 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **The Vasicek yield is affine in the short rate**, for `κ > 0`. The yield `-log P(τ, r) / τ` of
 the market price `P(τ, r)` of one unit paid after `τ > 0`, when the short rate is `r`, is
-`-log A(τ) / τ` plus `r` times the loading `(1 - e^{-κτ})/(κτ)`. -/
+`-log A(τ) / τ` plus `r` times the loading `nssSlope (κτ) = (1 - e^{-κτ})/(κτ)`. -/
 theorem neg_log_vasicekBondPrice_div {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {ν : Measure Ω'}
     [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ}
     (hW : IsMeasurablePathPreBrownian W ν) (θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {τ : ℝ} (hτ : 0 < τ)
     (r : ℝ) :
     -Real.log (vasicekBondPrice hW θ σ hκ τ r) / τ = -Real.log (vasicekBondA θ σ κ τ) / τ
-      + (1 - Real.exp (-(κ * τ))) / (κ * τ) * r := by
+      + nssSlope (κ * τ) * r := by
   rw [vasicekBondPrice_eq_formula hW θ σ hκ hτ.le, vasicekBondFormula,
     Real.log_mul (by rw [vasicekBondA]; positivity) (Real.exp_ne_zero _), Real.log_exp,
-    vasicekBondB, ← div_div]
+    vasicekBondB, nssSlope]
   ring
 
 /-- The state-space model of Vasicek yields. The state is the short rate at the times `kΔ`, from
@@ -92,7 +98,7 @@ noncomputable def vasicekYieldModel (κ θ θ' σ r₀ Δ : ℝ) (τ : ι → �
   Φ := Real.exp (-(κ * Δ)) • 1
   Q := vasicekSDEVariance σ κ Δ • 1
   a := toLp 2 fun i ↦ -Real.log (vasicekBondA θ' σ κ (τ i)) / τ i
-  B := of fun i _ ↦ (1 - Real.exp (-(κ * τ i))) / (κ * τ i)
+  B := of fun i _ ↦ nssSlope (κ * τ i)
   R := R
   m₀ := toLp 2 fun _ ↦ r₀
   P₀ := 0
@@ -170,6 +176,21 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
     ReflectedOU.covariance_expWienerIntegral hB hBc hκ,
     ReflectedOU.covariance_expWienerIntegral hB hBc hκ, min_eq_left (by exact_mod_cast h1),
     min_eq_left (by exact_mod_cast h2), sub_self, mul_zero]
+
+/-- For `κ > 0` and a Brownian motion `B` with continuous paths, the noises of the steps are
+independent. -/
+theorem iIndepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ : ℝ≥0) :
+    iIndepFun (vasicekStepNoise κ σ B Δ) μ := by
+  let E (k : ℕ) (ω : Ω) (j : Fin (k + 1)) : ℝ := expWienerIntegral κ σ B (j * Δ) ω
+  refine iIndepFun_of_indep_past (𝒢 := fun k ↦ .comap (E k) inferInstance) (fun a b hab ↦ ?_)
+    (fun k ↦ ?_) fun k ↦ (indepFun_vasicekStepNoise hB hBc hκ σ Δ k).symm
+  · have h : E a = (fun x (j : Fin (a + 1)) ↦ x (j.castLE (by omega))) ∘ E b := rfl
+    change MeasurableSpace.comap (E a) inferInstance ≤ MeasurableSpace.comap (E b) inferInstance
+    rw [h, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono (Measurable.comap_le (by fun_prop))
+  · have h (j : Fin (k + 2)) : Measurable[.comap (E (k + 1)) inferInstance] fun ω ↦ E (k + 1) ω j :=
+      (measurable_pi_apply j).comp (comap_measurable (E (k + 1)))
+    exact ((h (Fin.last _)).sub (h (Fin.last k).castSucc)).const_mul _
 
 /-- For a Brownian motion `B` with continuous paths, the noise of the first step is almost surely
 the residual `ouStepResidual` of one step from a constant start. -/
@@ -318,5 +339,47 @@ theorem isSolution_vasicekYieldModel [IsProbabilityMeasure μ] {B : ℝ≥0 → 
         (((toLp 2 fun _ ↦ r₀ : EuclideanSpace ℝ Unit),
       fun j : Fin t ↦ ((toLp 2 fun _ ↦ p.1 j.castSucc : EuclideanSpace ℝ Unit), p.2 j)),
         (toLp 2 fun _ ↦ p.1 (Fin.last t) : EuclideanSpace ℝ Unit))) (by fun_prop) measurable_id
+
+/-- **The Kalman filter is the conditional law of the Vasicek short rate given the yield quotes.**
+In the setting of `isSolution_vasicekYieldModel`, with `R` positive definite, the law of
+`r_{tΔ}` given the quotes `y 0, …, y (t-1)` is normal, with the mean and the covariance of the
+Kalman recursion of `vasicekYieldModel`. -/
+theorem hasCondDistrib_shortRate_of_yields [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsMeasurablePathPreBrownian B μ)
+    (hBc : ∀ ω, Continuous fun s ↦ B s ω) {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {ν : Measure Ω'} [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ}
+    (hW : IsMeasurablePathPreBrownian W ν) {κ : ℝ} (hκ : 0 < κ) (θ θ' σ r₀ : ℝ) (Δ : ℝ≥0)
+    {τ : ι → ℝ} (hτ : ∀ i, 0 < τ i) {R : Matrix ι ι ℝ} (hR : R.PosDef)
+    {v : ℕ → Ω → EuclideanSpace ℝ ι} (hvm : ∀ k, Measurable (v k))
+    (hv : ∀ k, HasLaw (v k) (multivariateGaussian 0 R) μ) (hvi : iIndepFun v μ)
+    (hBv : IndepFun (fun ω t ↦ B t ω) (fun ω k ↦ v k ω) μ) (t : ℕ) :
+    HasCondDistrib
+      (fun ω ↦ (toLp 2 fun _ ↦ gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B (t * Δ) ω :
+        EuclideanSpace ℝ Unit))
+      (fun ω (j : Fin t) ↦ toLp 2 (fun i ↦ -Real.log (vasicekBondPrice hW θ' σ hκ (τ i)
+        (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B (((j : ℕ) + 1 : ℕ) * Δ) ω)) / τ i) + v j ω)
+      ((vasicekYieldModel κ θ θ' σ r₀ Δ τ R).filterKernel t) μ :=
+  (isSolution_vasicekYieldModel hB hBc hW hκ θ θ' σ r₀ Δ hτ R hvm hv hvi hBv).hasCondDistrib_state
+    (isAdmissible_vasicekYieldModel κ θ θ' σ r₀ Δ.coe_nonneg τ hR) t
+
+/-- **The likelihood of Vasicek yield quotes.** In the setting of `isSolution_vasicekYieldModel`,
+with `R` positive definite, the quotes `y 0, …, y (T-1)` have the density `exp (logLikelihood T)`
+of `vasicekYieldModel` with respect to the Lebesgue measure. -/
+theorem hasLaw_vasicekYields [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsMeasurablePathPreBrownian B μ)
+    (hBc : ∀ ω, Continuous fun s ↦ B s ω) {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {ν : Measure Ω'} [IsProbabilityMeasure ν] {W : ℝ≥0 → Ω' → ℝ}
+    (hW : IsMeasurablePathPreBrownian W ν) {κ : ℝ} (hκ : 0 < κ) (θ θ' σ r₀ : ℝ) (Δ : ℝ≥0)
+    {τ : ι → ℝ} (hτ : ∀ i, 0 < τ i) {R : Matrix ι ι ℝ} (hR : R.PosDef)
+    {v : ℕ → Ω → EuclideanSpace ℝ ι} (hvm : ∀ k, Measurable (v k))
+    (hv : ∀ k, HasLaw (v k) (multivariateGaussian 0 R) μ) (hvi : iIndepFun v μ)
+    (hBv : IndepFun (fun ω t ↦ B t ω) (fun ω k ↦ v k ω) μ) (T : ℕ) :
+    HasLaw
+      (fun ω (j : Fin T) ↦ toLp 2 (fun i ↦ -Real.log (vasicekBondPrice hW θ' σ hκ (τ i)
+        (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B (((j : ℕ) + 1 : ℕ) * Δ) ω)) / τ i) + v j ω)
+      (volume.withDensity fun h ↦ ENNReal.ofReal
+        (Real.exp ((vasicekYieldModel κ θ θ' σ r₀ Δ τ R).logLikelihood T h))) μ :=
+  (isSolution_vasicekYieldModel hB hBc hW hκ θ θ' σ r₀ Δ hτ R hvm hv hvi hBv).hasLaw_obs
+    (isAdmissible_vasicekYieldModel κ θ θ' σ r₀ Δ.coe_nonneg τ hR) T
 
 end MathFinLib.Rates

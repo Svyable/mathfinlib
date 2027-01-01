@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Analysis.SnocEquiv
 public import MathFinLib.Probability.Gaussian.LinearGaussianKernel
 public import MathFinLib.Probability.Gaussian.MultivariateDensity
 public import Mathlib.Probability.Kernel.Composition.WithDensity
@@ -43,7 +44,6 @@ recursion still gives the best linear estimate, which is a different theorem and
   means and covariances, as kernels from the past observations.
 * `StateSpaceModel.IsSolution`: random variables that follow the model.
 * `StateSpaceModel.logLikelihood`: the sum of the one-step log densities.
-* `historySnoc`: a history with one more observation, as a measurable equivalence.
 
 ## Main results
 
@@ -71,15 +71,6 @@ open MeasureTheory ProbabilityTheory Matrix
 open scoped ENNReal
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-
-/-- Appending a last observation to a history, as a measurable equivalence. -/
-def historySnoc (β : Type*) [MeasurableSpace β] (t : ℕ) :
-    (Fin t → β) × β ≃ᵐ (Fin (t + 1) → β) :=
-  MeasurableEquiv.prodComm.trans (MeasurableEquiv.piFinSuccAbove (fun _ ↦ β) (Fin.last t)).symm
-
-theorem historySnoc_apply {β : Type*} [MeasurableSpace β] {t : ℕ} (p : (Fin t → β) × β) :
-    historySnoc β t p = Fin.snoc p.1 p.2 :=
-  Fin.insertNth_last' _ _
 
 /-- The parameters of a linear Gaussian state-space model
 `x_{t+1} = c + Φ x_t + w_t`, `y_t = a + B x_{t+1} + v_t`, with `w_t ~ N(0, Q)`, `v_t ~ N(0, R)` and
@@ -234,9 +225,9 @@ private lemma IsSolution.exists_eq_comp (h : M.IsSolution x y w v μ) (t : ℕ) 
       hF.comp (measurable_fst.prodMk (.of_eval fun j ↦
         (measurable_pi_apply _).comp measurable_snd))
     have hX : Measurable X := by fun_prop
-    refine ⟨fun p ↦ (historySnoc _ t ((F (p.1, Fin.init p.2)).1,
+    refine ⟨fun p ↦ (snocEquiv _ t ((F (p.1, Fin.init p.2)).1,
       M.a + toEuclideanLin M.B (X p) + (p.2 (Fin.last t)).2), X p),
-      ((historySnoc _ t).measurable.comp ((measurable_fst.comp hF').prodMk (by fun_prop))).prodMk
+      ((snocEquiv _ t).measurable.comp ((measurable_fst.comp hF').prodMk (by fun_prop))).prodMk
         hX,
       funext fun ω ↦ ?_⟩
     have hω : ((fun j : Fin t ↦ y j ω), x t ω) = F (x 0 ω, fun j : Fin t ↦ (w j ω, v j ω)) :=
@@ -247,9 +238,9 @@ private lemma IsSolution.exists_eq_comp (h : M.IsSolution x y w v μ) (t : ℕ) 
       simp only [X, hi, ← hω, h.state_eq]
       rfl
     refine Prod.ext (funext (Fin.lastCases ?_ fun j ↦ ?_)) hXω.symm
-    · simp only [Function.comp_apply, historySnoc_apply, Fin.snoc_last, hXω]
+    · simp only [Function.comp_apply, snocEquiv_apply, Fin.snoc_last, hXω]
       exact h.obs_eq t ω
-    · simp only [Function.comp_apply, historySnoc_apply, Fin.snoc_castSucc, hi, ← hω]
+    · simp only [Function.comp_apply, snocEquiv_apply, Fin.snoc_castSucc, hi, ← hω]
       rfl
 
 /-- The normal law with mean `filterMean` and covariance `filterCov`, as a kernel from the
@@ -281,7 +272,7 @@ private lemma IsSolution.hasCondDistrib_step [IsProbabilityMeasure μ] (hM : M.I
     (ht : HasCondDistrib (x t) (fun ω (j : Fin t) ↦ y j ω) (M.filterKernel t) μ) :
     HasCondDistrib (fun ω ↦ (y t ω, x (t + 1) ω)) (fun ω (j : Fin t) ↦ y j ω)
       (M.observationKernel t ⊗ₖ (M.filterKernel (t + 1)).comap
-        (historySnoc _ t) (historySnoc _ t).measurable) μ := by
+        (snocEquiv _ t) (snocEquiv _ t).measurable) μ := by
   obtain ⟨F, hF, hFe⟩ := h.exists_eq_comp t
   have hw : IndepFun (fun ω ↦ ((fun j : Fin t ↦ y j ω), x t ω)) (w t) μ := by
     rw [hFe]
@@ -304,7 +295,7 @@ private lemma IsSolution.hasCondDistrib_step [IsProbabilityMeasure μ] (hM : M.I
   simp only [← h.obs_eq] at h2
   refine Eq.subst (motive := fun η ↦ HasCondDistrib _ _ (M.observationKernel t ⊗ₖ η) μ)
     (Kernel.ext fun p ↦ ?_) h2
-  rw [Kernel.comap_apply, historySnoc_apply, filterKernel, gaussianKernel_apply,
+  rw [Kernel.comap_apply, snocEquiv_apply, filterKernel, gaussianKernel_apply,
     gaussianKernel_apply, filterMean_succ, Fin.init_snoc, Fin.snoc_last]
   rfl
 
@@ -329,7 +320,7 @@ theorem IsSolution.hasCondDistrib_state [IsProbabilityMeasure μ] (hM : M.IsAdmi
   | succ t ih =>
     have h1 := (h.hasCondDistrib_step hM t ih).of_compProd.comp_right
     refine Eq.subst (motive := fun Y ↦ HasCondDistrib _ Y _ μ) (funext fun ω ↦ funext ?_) h1
-    exact Fin.lastCases (by simp [historySnoc_apply]) fun j ↦ by simp [historySnoc_apply]
+    exact Fin.lastCases (by simp [snocEquiv_apply]) fun j ↦ by simp [snocEquiv_apply]
 
 /-- **The law of the next observation.** Let `x`, `y` follow the model `M` with admissible
 covariances. Given `y_0, …, y_{t-1}`, the observation `y_t` is normal
@@ -391,20 +382,19 @@ theorem IsSolution.hasLaw_obs [IsProbabilityMeasure μ] (hM : M.IsAdmissible)
       exact multivariateGaussian_eq_withDensity _ (hM.posDef_innovationCov T)
     have : IsSFiniteKernel ((Kernel.const (Fin T → EuclideanSpace ℝ κ)
         (volume : Measure (EuclideanSpace ℝ κ))).withDensity g) := hk ▸ inferInstance
-    have hY : (fun ω (j : Fin (T + 1)) ↦ y j ω) = historySnoc _ T
+    have hY : (fun ω (j : Fin (T + 1)) ↦ y j ω) = snocEquiv _ T
         ∘ fun ω ↦ ((fun j : Fin T ↦ y j ω), y T ω) :=
-      funext fun ω ↦ funext (Fin.lastCases (by simp [historySnoc_apply])
-        fun j ↦ by simp [historySnoc_apply])
-    have hφ : MeasurePreserving (historySnoc (EuclideanSpace ℝ κ) T) (volume.prod volume) volume :=
-      ((volume_preserving_piFinSuccAbove (fun _ ↦ EuclideanSpace ℝ κ) (Fin.last T)).symm _).comp
-        Measure.measurePreserving_swap
+      funext fun ω ↦ funext (Fin.lastCases (by simp [snocEquiv_apply])
+        fun j ↦ by simp [snocEquiv_apply])
+    have hφ : MeasurePreserving (snocEquiv (EuclideanSpace ℝ κ) T) (volume.prod volume) volume :=
+      measurePreserving_snocEquiv T volume
     rw [hY, ← AEMeasurable.map_map_of_aemeasurable (by fun_prop) hd.aemeasurable, hd.map_eq, ih, hk,
       Measure.withDensity_compProd_withDensity (by fun_prop) hg, Measure.compProd_const]
     ext s hs
     rw [Measure.map_apply hφ.measurable hs, withDensity_apply _ (hφ.measurable hs),
       withDensity_apply _ hs, ← hφ.setLIntegral_comp_preimage hs (by fun_prop)]
     refine lintegral_congr fun p ↦ ?_
-    rw [historySnoc_apply, logLikelihood_succ, Fin.init_snoc, Fin.snoc_last, Real.exp_add,
+    rw [snocEquiv_apply, logLikelihood_succ, Fin.init_snoc, Fin.snoc_last, Real.exp_add,
       ENNReal.ofReal_mul (Real.exp_nonneg _)]
 
 end StateSpaceModel

@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Choice.Portfolio.SingleIndexModel
+public import MathFinLib.Insurance.CredibilityModel
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -17,10 +17,12 @@ The claims of a risk are `Xᵢ = Θ + εᵢ`, where the risk parameter `Θ ~ N(m
 `εᵢ ~ N(0, s)` are independent. Write `X̄` for the mean of `n` claims. The credibility premium is
 `m + Z (X̄ - m)` with `Z = n a / (n a + s)`.
 
-In the finite latent-mixture model this premium is the best affine function of `X̄`
-(`buhlmann_mse_le`). Here it is the conditional expectation `E[Θ | X₁, …, Xₙ]`, and also the
-conditional expectation of the next claim. For one observation, and positive variances, the formula
-is the Black–Litterman update of a single view (`condExp_eq_posteriorMean1d`).
+`credibilityPremium_mse_le` shows that the premium is the best affine predictor of the hypothetical
+mean in any credibility model with `n ≥ 1` claims of finite second moment and `a ≠ 0`. In the
+normal-normal model it is also the conditional expectation `E[Θ | X₁, …, Xₙ]`, and the conditional
+expectation of the next claim. The model is the case of `claimsLaw` with the prior `N(m, a)` and a
+kernel with `κ θ = N(θ, s)`. For one observation, and positive variances, the formula is the
+Black–Litterman update of a single view (`condExp_eq_posteriorMean1d`).
 
 The claims follow the single-index model with factor `Θ` and unit loadings, so
 `covariance_singleIndex` gives their covariances. The residual `Θ - a / (n a + s) ∑ᵢ Xᵢ` is then
@@ -36,6 +38,12 @@ None.
 * `condExp_latent_gaussian`: `E[Θ | X₁, …, Xₙ] = m + Z (X̄ - m)`.
 * `condExp_nextClaim_gaussian`: `E[Θ + ε' | X₁, …, Xₙ] = m + Z (X̄ - m)` for a noise
   `ε' ~ N(0, s)` independent of the claims.
+* `credibilityPremium_gaussian`: the library's `credibilityPremium` for this model is
+  `m + Z (X̄ - m)`.
+* `comp_gaussianReal_kernel`: a claim of this model has the law `N(m, a + s)`.
+* `condExp_parameter_claimsLaw_gaussian`, `condExp_nextClaim_claimsLaw_gaussian`: under
+  `claimsLaw`, the conditional expectations of the risk parameter and of the next claim given the
+  claims are `credibilityPremium`.
 
 ## References
 
@@ -62,7 +70,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 parameter `Θ`, given the claims `Xᵢ = Θ + εᵢ`, is the credibility premium `m + Z (X̄ - m)` with
 `Z = n a / (n a + s)`. Without claims, `n = 0`, or with a constant parameter, `a = 0`, the weight is
 `0` and the premium is the prior mean `m`. -/
-theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : ∀ i, Measurable (ε i))
+theorem condExp_latent_gaussian (hΘm : Measurable Θ) (hεm : ∀ i, Measurable (ε i))
     (hΘ : HasLaw Θ (gaussianReal m a) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 s) P)
     (hind : iIndepFun (fun o : Option (Fin n) ↦ o.elim Θ ε) P) :
     P[Θ | MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance]
@@ -86,14 +94,17 @@ theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : �
     have h := covariance_singleIndex (fun _ : Fin n ↦ (1 : ℝ)) (√(a : ℝ)) hΘ2 hε2 hΘε hεε
       (by rw [hΘV, Real.sq_sqrt a.coe_nonneg]) j i
     simpa only [singleIndexKernel, one_smul, one_mul, Real.sq_sqrt a.coe_nonneg, hεV] using! h
-  have hden : (n * a + s : ℝ) ≠ 0 := by positivity
   have hcov (i : Fin n) :
       cov[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω), fun ω ↦ Θ ω + ε i ω; P] = 0 := by
     rw [covariance_fun_sub_left hΘ2 ((memLp_finsetSum _ fun j _ ↦ hX2 j).const_mul _) (hX2 i),
       covariance_const_mul_left, covariance_fun_sum_left hX2 (hX2 i), hΘX]
     simp only [hXX, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    rw [hw, div_mul_cancel₀ _ hden, sub_self]
+    rcases eq_or_ne (n * a + s : ℝ) 0 with h | h
+    · have hn : (1 : ℝ) ≤ n := by exact_mod_cast i.pos
+      have ha : (a : ℝ) = 0 := by nlinarith [a.coe_nonneg, s.coe_nonneg]
+      rw [h, mul_zero, sub_zero, ha]
+    · rw [hw, div_mul_cancel₀ _ h, sub_self]
   let pr (o : Option (Fin n)) : (Option (Fin n) → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj o
   let L : (Option (Fin n) → ℝ) →L[ℝ] (Unit → ℝ) × (Fin n → ℝ) :=
     (ContinuousLinearMap.pi fun _ ↦
@@ -147,7 +158,7 @@ theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : �
 /-- **The credibility premium predicts the next claim.** For a noise `ε' ~ N(0, s)` independent of
 the claims `Xᵢ = Θ + εᵢ`, the conditional expectation of the next claim `Θ + ε'` given them is the
 credibility premium `m + Z (X̄ - m)`. -/
-theorem condExp_nextClaim_gaussian {ε' : Ω → ℝ} (hs : s ≠ 0) (hΘm : Measurable Θ)
+theorem condExp_nextClaim_gaussian {ε' : Ω → ℝ} (hΘm : Measurable Θ)
     (hεm : ∀ i, Measurable (ε i)) (hεm' : Measurable ε')
     (hΘ : HasLaw Θ (gaussianReal m a) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 s) P)
     (hε' : HasLaw ε' (gaussianReal 0 s) P)
@@ -161,7 +172,136 @@ theorem condExp_nextClaim_gaussian {ε' : Ω → ℝ} (hs : s ≠ 0) (hΘm : Mea
     hind'
   rw [hε'.integral_eq, integral_id_gaussianReal] at h
   refine (condExp_add hΘ.hasGaussianLaw.integrable hε'.hasGaussianLaw.integrable _).trans ?_
-  filter_upwards [condExp_latent_gaussian hs hΘm hεm hΘ hε hind, h] with ω h1 h2
+  filter_upwards [condExp_latent_gaussian hΘm hεm hΘ hε hind, h] with ω h1 h2
   rw [Pi.add_apply, h1, h2, add_zero]
+
+/-! ### The model as a case of `claimsLaw` -/
+
+section ClaimsLaw
+
+variable {κ : Kernel ℝ ℝ} [IsMarkovKernel κ]
+
+omit [IsMarkovKernel κ] in
+/-- In the normal-normal model the library's credibility premium is `m + Z (X̄ - m)` with
+`Z = n a / (n a + s)`. -/
+theorem credibilityPremium_gaussian (hκ : ∀ θ, κ θ = gaussianReal θ s) (ω : ℝ × (Fin n → ℝ)) :
+    credibilityPremium n (gaussianReal m a) κ id ω
+      = m + (n * a / (n * a + s) : ℝ) * ((∑ i, ω.2 i) / n - m) := by
+  have hm : hypotheticalMean κ id = id := by
+    funext θ
+    simp [hypotheticalMean, hκ]
+  simp [credibilityPremium, credibilityWeight, sampleMean, hm, hκ, inv_mul_eq_div]
+
+omit [IsMarkovKernel κ] in
+/-- A claim of the normal-normal model has the law `N(m, a + s)`. -/
+theorem comp_gaussianReal_kernel (hκ : ∀ θ, κ θ = gaussianReal θ s) :
+    κ ∘ₘ gaussianReal m a = gaussianReal m (a + s) := by
+  have h : κ ∘ₘ gaussianReal m a = gaussianReal m a ∗ gaussianReal 0 s := by
+    ext t ht
+    rw [Measure.bind_apply ht κ.aemeasurable, Measure.conv,
+      Measure.map_apply measurable_add ht, Measure.prod_apply (measurable_add ht)]
+    refine lintegral_congr fun θ ↦ ?_
+    rw [hκ, show gaussianReal θ s = (gaussianReal 0 s).map (θ + ·) by
+      rw [gaussianReal_map_const_add, zero_add], Measure.map_apply (measurable_const_add θ) ht]
+    rfl
+  rw [h, gaussianReal_conv_gaussianReal, add_zero]
+
+/-- The parameter and the noises `Xᵢ - Θ` have the product law: the parameter is independent of
+the noises, and these are independent with law `N(0, s)`. -/
+private lemma measurePreserving_parameter_noise (hκ : ∀ θ, κ θ = gaussianReal θ s) :
+    MeasurePreserving (fun ω : ℝ × (Fin n → ℝ) ↦ (ω.1, fun i ↦ ω.2 i - ω.1))
+      (claimsLaw n (gaussianReal m a) κ)
+      ((gaussianReal m a).prod (Measure.pi fun _ ↦ gaussianReal 0 s)) := by
+  let f (p : ℝ × (Fin n → ℝ)) : ℝ × (Fin n → ℝ) := (p.1, fun i ↦ p.1 + p.2 i)
+  have hf : Measurable f := by fun_prop
+  have hshift (θ : ℝ) : MeasurePreserving (fun (e : Fin n → ℝ) i ↦ θ + e i)
+      (Measure.pi fun _ ↦ gaussianReal 0 s) (iidClaims n κ θ) := by
+    rw [iidClaims_apply]
+    exact measurePreserving_pi _ _ fun _ ↦ ⟨measurable_const_add θ,
+      by rw [hκ, gaussianReal_map_const_add, zero_add]⟩
+  have h : claimsLaw n (gaussianReal m a) κ
+      = ((gaussianReal m a).prod (Measure.pi fun _ ↦ gaussianReal 0 s)).map f := by
+    ext t ht
+    rw [Measure.map_apply hf ht, Measure.compProd_apply ht, Measure.prod_apply (hf ht)]
+    refine lintegral_congr fun θ ↦ ?_
+    rw [← (hshift θ).measure_preimage (measurable_prodMk_left ht).nullMeasurableSet]
+    rfl
+  have hg : Measurable fun ω : ℝ × (Fin n → ℝ) ↦ (ω.1, fun i ↦ ω.2 i - ω.1) := by fun_prop
+  refine ⟨hg, ?_⟩
+  rw [h, Measure.map_map hg hf]
+  convert Measure.map_id
+  funext p
+  simp [f]
+
+/-- Exact credibility on any space that carries the model. -/
+private lemma condExp_parameter_of_measurePreserving (hκ : ∀ θ, κ θ = gaussianReal θ s)
+    {g : Ω → ℝ × (Fin n → ℝ)} (hg : MeasurePreserving g P (claimsLaw n (gaussianReal m a) κ)) :
+    P[fun ω ↦ (g ω).1 | MeasurableSpace.comap (fun ω ↦ (g ω).2) inferInstance]
+      =ᵐ[P] fun ω ↦ credibilityPremium n (gaussianReal m a) κ id (g ω) := by
+  have hj := (measurePreserving_parameter_noise hκ).comp hg
+  have hΘ : HasLaw (fun ω ↦ (g ω).1) (gaussianReal m a) P :=
+    (measurePreserving_fst.comp hj).hasLaw
+  have hε (i : Fin n) : HasLaw (fun ω ↦ (g ω).2 i - (g ω).1) (gaussianReal 0 s) P :=
+    (((measurePreserving_eval _ i).comp measurePreserving_snd).comp hj).hasLaw
+  have hopt : MeasurePreserving (fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2)
+      ((gaussianReal m a).prod (Measure.pi fun _ ↦ gaussianReal 0 s))
+      (Measure.pi fun o : Option (Fin n) ↦ o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s) := by
+    have hm : Measurable fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2 :=
+      .of_eval fun o ↦ by cases o <;> simp only [Option.elim] <;> fun_prop
+    have : ∀ o : Option (Fin n), IsProbabilityMeasure
+        (o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s) := fun o ↦ by
+      cases o <;> simp only [Option.elim] <;> infer_instance
+    refine ⟨hm, (Measure.pi_eq fun t ht ↦ ?_).symm⟩
+    rw [Measure.map_apply hm (.univ_pi ht),
+      show (fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2) ⁻¹' Set.univ.pi t
+        = t none ×ˢ Set.univ.pi fun i ↦ t (some i) by ext p; simp [Option.forall],
+      Measure.prod_prod, Measure.pi_pi, Fintype.prod_option]
+    rfl
+  have hind : iIndepFun (fun o : Option (Fin n) ↦
+      o.elim (fun ω ↦ (g ω).1) fun i ω ↦ (g ω).2 i - (g ω).1) P := by
+    refine (iIndepFun_iff_hasLaw_pi_pi
+      (μ := fun o : Option (Fin n) ↦ o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s)
+      fun o ↦ ?_).2 ?_
+    · cases o with
+      | none => exact hΘ
+      | some i => exact hε i
+    · convert (hopt.comp hj).hasLaw using 1
+      funext ω o
+      cases o <;> rfl
+  have h := condExp_latent_gaussian (Θ := fun ω ↦ (g ω).1)
+    (ε := fun i ω ↦ (g ω).2 i - (g ω).1) (measurable_fst.comp hg.measurable)
+    (fun i ↦ ((measurable_pi_apply i).comp (measurable_snd.comp hg.measurable)).sub
+      (measurable_fst.comp hg.measurable)) hΘ hε hind
+  simp only [add_sub_cancel] at h
+  simpa only [credibilityPremium_gaussian hκ] using h
+
+/-- **Exact credibility under `claimsLaw`.** With a normal prior and normal claims, the conditional
+expectation of the risk parameter given the claims is `credibilityPremium`. -/
+theorem condExp_parameter_claimsLaw_gaussian (hκ : ∀ θ, κ θ = gaussianReal θ s) :
+    (claimsLaw n (gaussianReal m a) κ)[Prod.fst |
+        MeasurableSpace.comap (Prod.snd : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) inferInstance]
+      =ᵐ[claimsLaw n (gaussianReal m a) κ] credibilityPremium n (gaussianReal m a) κ id :=
+  condExp_parameter_of_measurePreserving hκ (.id _)
+
+/-- **The credibility premium predicts the next claim under `claimsLaw`.** With a normal prior and
+normal claims, the conditional expectation of the next claim given the past claims is
+`credibilityPremium`. -/
+theorem condExp_nextClaim_claimsLaw_gaussian (hκ : ∀ θ, κ θ = gaussianReal θ s) :
+    (claimsLaw (n + 1) (gaussianReal m a) κ)[fun ω ↦ ω.2 (Fin.last n) |
+        MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance]
+      =ᵐ[claimsLaw (n + 1) (gaussianReal m a) κ]
+        fun ω ↦ credibilityPremium n (gaussianReal m a) κ id (pastClaims ω) := by
+  have hv : Integrable id (κ ∘ₘ gaussianReal m a) := by
+    rw [comp_gaussianReal_kernel hκ]
+    exact (memLp_id_gaussianReal 1).integrable le_rfl
+  have hm : (fun ω : ℝ × (Fin (n + 1) → ℝ) ↦ hypotheticalMean κ id ω.1)
+      = fun ω ↦ (pastClaims ω).1 := by
+    funext ω
+    simp [hypotheticalMean, hκ, pastClaims]
+  have h := condExp_nextClaim (n := n) (π := gaussianReal m a) (κ := κ) measurable_id hv
+  rw [hm] at h
+  exact h.trans (condExp_parameter_of_measurePreserving hκ measurePreserving_pastClaims)
+
+end ClaimsLaw
 
 end MathFinLib

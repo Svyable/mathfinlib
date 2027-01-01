@@ -102,7 +102,7 @@ private theorem powerLaw_one_two : powerLaw 1 2 = 1 / 3 := by
 
 private theorem dates_injective : Function.Injective (![0, 1, 2] : Fin 3 → ℝ) := by
   intro i j hij
-  fin_cases i <;> fin_cases j <;> norm_num at hij ⊢
+  fin_cases i <;> fin_cases j <;> first | rfl | norm_num at hij
 
 /-- Among signed schedules for eight units at the dates `0, 1, 2`, the only one of least impact
 cost under the kernel `1 / (1 + s)` buys three, two and three. -/

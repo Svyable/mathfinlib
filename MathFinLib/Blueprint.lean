@@ -7771,7 +7771,7 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
 
 attribute [blueprint "thm:convex-decay-no-manipulation"
-  (title := "Convex decay kernels admit no transaction-triggered manipulation")
+  (title := "Under convex decay no least-cost schedule both buys and sells")
   (uses := ["thm:propagator-no-arbitrage"])
   (statement := /-- Let $G$ be convex, nonincreasing and not constant on $[0,\infty)$ and let
   $t_1, \dots, t_n$ be distinct times, $n\ge1$. There are fractions $y_i\ge0$ with $\sum_i y_i=1$

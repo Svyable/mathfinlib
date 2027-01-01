@@ -102,7 +102,10 @@ private theorem graph_directed (m t : ℕ) (a : Fin t → State) :
   by_cases h : t < m
   · intro P hP Q hQ
     refine ⟨P, hP, Measure.AbsolutelyContinuous.rfl, ?_⟩
-    rw [hP h, hQ h]
+    have h1 : P = stillLaw := hP h
+    have h2 : Q = stillLaw := hQ h
+    change (Q : Measure State) ≪ (P : Measure State)
+    rw [h1, h2]
   · have he : {R : ProbabilityMeasure State | (a, R) ∈ graph m t} =
         {P | ∀ᵐ ω ∂(P : Measure State), ω ∈ (univ : Set State)} := by
       ext R
@@ -240,7 +243,7 @@ private theorem abs_claim_le (m : ℕ) (d : Fin (m + 1)) (ω : Fin (m + 1) → S
   split_ifs <;> norm_num
 
 private theorem noArbitrage (m : ℕ) :
-    NoSemistaticArbitrage (graph m) gains (m + 1) (quote m) := by
+    Nondominated.NoSemistaticArbitrage (graph m) gains (m + 1) (quote m) := by
   intro h H _ hq
   have hpos := (qs_iff_paths m).1 hq
   refine (qs_iff_paths m).2 ?_
@@ -278,7 +281,7 @@ theorem american_capital (k : ℕ) :
     have hup := hd (2, 0)
     have hflat := hl (1, 0)
     simp only [gain_path, claim, ite_eq_right h0, Fin.sum_univ_one, quote, path_last] at hdown hup
-    simp only [gain_path, claim, if_true, Fin.sum_univ_one, quote, path_last] at hflat
+    simp only [gain_path, claim, ite_true, Fin.sum_univ_one, quote, path_last] at hflat
     norm_num [move] at hdown hup hflat
     linarith only [hdown, hup, hflat]
 
@@ -333,7 +336,7 @@ theorem exists_notice_pricing_law (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (fun i ↦ (measurable_quote (k + 1) i).comp (measurable_marketPath _))
     (fun i ω ↦ abs_quote_le (k + 1) i (marketPath ω))
   obtain ⟨_, ⟨S, hS, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup (hne.image _)
-    (show 3 / 4 - ε < _ from he ▸ sub_lt_self _ hε)
+    (show 3 / 4 - ε < _ by rw [he]; exact sub_lt_self _ hε)
   exact ⟨S, hS, hlt⟩
 
 end MathFinLib.Examples.NondominatedAmericanHorizon

@@ -93,6 +93,22 @@ theorem zero_rate_american_put {Ω : Type*} {m : MeasurableSpace Ω} {P : Measur
   exact BlackScholes.AmericanPut.Stopping.americanPut_isLeast_stock_hedge
     hB hm hc hK (le_refl 0) hσ hS T
 
+/-- A zero-rate American put costs the European price even when every admissible predictable
+stock gain is allowed. The minimum is attained. -/
+theorem zero_rate_admissible_american_put {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] [P.IsComplete] {B : ℝ≥0 → Ω → ℝ}
+    (hB : ProbabilityTheory.IsPreBrownianReal B P) (hm : ∀ t, Measurable (B t))
+    (hc : ∀ ω, Continuous (B · ω)) {K σ S : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS : 0 < S)
+    (T : ℝ≥0) :
+    IsLeast (BlackScholes.AmericanPut.Stopping.admissibleStockHedgeCapitals P hm K 0 σ S T)
+      (bsPutPrice K 0 σ S T) := by
+  have he := BlackScholes.AmericanPut.Stopping.americanPutValue_eq_bsPutPrice_add_premium
+    (hB.isFilteredPreBrownian hm) hc hK (le_refl 0) hσ hS T
+  simp only [zero_mul, mul_zero, intervalIntegral.integral_zero, add_zero] at he
+  rw [← he]
+  exact BlackScholes.AmericanPut.Stopping.americanPut_isLeast_admissible_stock_hedge
+    hB hm hc hK (le_refl 0) hσ hS T
+
 /-- An entropy drift larger than log two exceeds initial entropy even for an unequal start. -/
 theorem unequal_weight_threshold {g : ℝ} (hg : Real.log 2 < g) :
     weightEntropy ![(1/4 : ℝ), 3/4] < g := by

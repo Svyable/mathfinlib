@@ -3,6 +3,168 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-stochastic-clock-consumption-investment-duality",
+      "name": "Whole-clock consumption and investment duality under NUPBR",
+      "description": "For a nonzero bounded stochastic clock on the half-line, NUPBR on each finite horizon and the one-sided utility finiteness assumptions give finite conjugate values with Inada regularity. The primal rate is financed by one strategy at all dates; the primal and bipolar dual optimizers are unique on the optional clock measure and exhaust the budget at matched capital and price. The same dual infimum is obtained over the global local martingale deflators themselves.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockUtilityAllDates\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen scoped ENNReal NNReal Topology\n\ntheorem stochastic_clock_consumption_investment_duality {Ω ι : Type*} [Fintype ι]\n    {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {F : Filtration ℝ≥0 m} [F.IsComplete P] [F.IsRightContinuous]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ : ℝ≥0 → Ω → ℝ} {B : ℝ}\n    {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[F 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)\n    (hb : ∀ T : ℝ≥0, BoundedInMeasure P ((· T) '' admissibleWealth F P S T))\n    (hclock : ∀ n : ℕ, κ n ≤ᵐ[P] fun _ ↦ B) (hμ : hκ.optionalClockMeasureHalfLine P ≠ 0)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U)\n    (hu : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasureHalfLine P\n      ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U (polarL0 μ (clockDeflatorRatesAllDates F P S)) x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasureHalfLine P\n      let C := polarL0 μ (clockDeflatorRatesAllDates F P S)\n      ∀ y > 0, randomDualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasureHalfLine P\n    let G := clockDeflatorRatesAllDates F P S\n    let C := polarL0 μ G\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U (polarL0 μ C)\n    (∀ x > 0, u x ∈ Ioo ⊥ ⊤ ∧ HasOptionalUtilityOptimum μ (hκ.FinancesRateAllDates P S x) x U C) ∧\n      (∀ y > 0, v y ∈ Ioo ⊥ ⊤ ∧ v y = (⨆ x ∈ Ioi (0 : ℝ), u x - ((x * y : ℝ) : EReal)) ∧\n        v y = randomDualUtilityValue μ U G y) ∧\n      IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) (𝓝[>] 0) atBot ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) atTop (𝓝 0) ∧\n      StrictAntiOn (fun y ↦ (v y).toReal) (Ioi 0) ∧\n      StrictConvexOn ℝ (Ioi 0) (fun y ↦ (v y).toReal) ∧\n      ∀ y > 0, ∀ R ∈ polarL0 μ C,\n        (∫⁻ z, (-utilityConjugate (U z) (y * R z)).toENNReal ∂μ) < ∞ :=\n  hκ.randomUtilityDuality_allDates_of_boundedInMeasure hS h₀ hb hclock hμ hU hu hv"
+      },
+      "metadata": {
+        "reference": "H. N. Chau, A. Cosso, C. Fontana and O. Mostovyi, Optimal investment with intermediate consumption under no unbounded profit with bounded risk (2017), Theorem 2.4.",
+        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Theorem 2.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many semimartingale price integrators, the usual conditions and trivial initial information; no equivalent local pricing law or asymptotic elasticity assumption. The financed supremum and the closure in clock measure of rates dominated by bare deflators are identified by separate exported domain theorems. Dual attainment is in that closure, not necessarily among the bare deflators. The worked strict-local market has two clock atoms and computes the log value with a single strategy."
+      }
+    },
+    {
+      "id": "mf-terminal-deflator-log-rate",
+      "name": "An Explicit Financed Log Optimum at a Terminal Clock Atom",
+      "description": "If a normalized local martingale deflator has deterministic terminal value z strictly between zero and one and its reciprocal is the traded stock, then a terminal clock atom with mass c admits the financed optimal log rate x/(cz). Its value is c log(x/(cz)), with marginal value c/x.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.TerminalDeflatorLog\n\nopen MathFinLib MathFinLib.TerminalDeflatorLog MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem terminal_deflator_log_rate {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P] [F.IsRightContinuous]\n    {T : ℝ≥0} {Z : ℝ≥0 → Ω → ℝ} {c z x : ℝ}\n    (hT : 0 < T) (hc : 0 < c) (hc₁ : c ≤ 1) (hz : 0 < z) (hz₁ : z < 1)\n    (hS : IsIntegrator F P (reciprocalStock Z ()))\n    (hZ : IsClockDeflator F P (reciprocalStock Z) T Z) (hterm : Z T =ᵐ[P] fun _ ↦ z)\n    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[F 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)\n    (hx : 0 < x) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let hκ := terminalClock F hT hc.le\n    let μ := hκ.optionalClockMeasure T P\n    let C := polarL0 μ (clockDeflatorRates F P (reciprocalStock Z) T)\n    let u := randomPrimalUtilityValue μ (fun _ ↦ Real.log) C\n    let r := x / (c * z)\n    u x = ((c * Real.log r : ℝ) : EReal) ∧\n      hκ.FinancesRate P (reciprocalStock Z) T x (fun _ ↦ r) ∧\n      erealIntegral μ (fun _ ↦ extendedUtility Real.log r) = u x ∧\n      HasDerivAt (fun a ↦ (u a).toReal) (c / x) x := by\n  have h := logUtility_of_terminalDeflator hT hc hc₁ hz hz₁ hS hZ hterm h₀ hx\n  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.1⟩\n"
+      },
+      "metadata": {
+        "reference": "H. N. Chau, A. Cosso, C. Fontana and O. Mostovyi, Optimal investment with intermediate consumption under no unbounded profit with bounded risk (2017), Theorem 2.4 (terminal log example via their duality).",
+        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Theorem 2.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "A single terminal payment and a fixed terminal deflator value, with the reciprocal stock integrator and positive local martingale deflator supplied. Does not derive a pricing law or the deflator's existence."
+      }
+    },
+    {
+      "id": "mf-finite-clock-local-deflator-utility",
+      "name": "Financed random utility and bare local-deflator duality on a finite stochastic clock",
+      "description": "For finitely many price integrators, the usual conditions, trivial initial information, one positive càdlàg local martingale deflator and nonzero finite-horizon clock mass at most one, the stated finiteness conditions give random utility duality on the optional clock measure. The primal rate is actually financed, the optional rates are unique almost everywhere at matched capital and price, and the saturated budget pairs them. The dual infimum is unchanged over bare local martingale deflators. Neither locally bounded gains nor a global separating law are required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomOptimisers\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen scoped NNReal Topology\n\ntheorem finite_clock_local_deflator_utility {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    [F.IsRightContinuous] {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hZ : IsClockDeflator F P S T Z) (hT : 0 < T)\n    (hκT : ∀ᵐ ω ∂P, κ T ω ≤ 1) (hμ : hκ.optionalClockMeasure T P ≠ 0)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (h₀ : ∀ f : Ω → ℝ, StronglyMeasurable[F 0] f → ∃ a : ℝ, f =ᵐ[P] fun _ ↦ a)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U)\n    (hu : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U (polarL0 μ (clockDeflatorRates F P S T)) x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (clockDeflatorRates F P S T)\n      ∀ y > 0, randomDualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let G := clockDeflatorRates F P S T\n    let C := polarL0 μ G\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U (polarL0 μ C)\n    (∀ x > 0, u x ∈ Ioo ⊥ ⊤ ∧ hκ.HasRandomClockUtilityOptimum P S T x U C) ∧\n      (∀ y > 0, v y ∈ Ioo ⊥ ⊤ ∧ v y = (⨆ x ∈ Ioi (0 : ℝ), u x - ((x * y : ℝ) : EReal)) ∧\n        v y = randomDualUtilityValue μ U G y) ∧\n      IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) (𝓝[>] 0) atBot ∧\n      Tendsto (deriv fun y ↦ (v y).toReal) atTop (𝓝 0) :=\n  hκ.randomUtilityDuality_of_localDeflators hZ hT hκT hμ hS h₀ hU hu hv\n"
+      },
+      "metadata": {
+        "reference": "Chau, Cosso, Fontana and Mostovyi (2017), Lemma 3.1 and Theorem 2.4.",
+        "citations": [{"key": "ChauCossoFontanaMostovyi2017", "locator": "Lemma 3.1 and Theorem 2.4"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The stated finite horizon and a positive càdlàg reference deflator, which may jump. The optional measure need not be a probability. Attainment in the bipolar need not be attainment among bare deflators. This does not derive existence of a reference deflator from NUPBR or cover the infinite-horizon theorem."
+      }
+    },
+    {
+      "id": "mf-random-inada-abstract-utility-conjugacy",
+      "name": "Random Inada utility on polar sets: conjugacy, gradients and unique optimizers",
+      "description": "On a nonzero finite measure μ, two nonnegative polar sets C and D satisfy the utility dual-pair conditions. For a measurable random Inada field with primal values above minus infinity and dual values finite at positive arguments, the values over xC and yD are finite and conjugate, and their real representatives are continuously differentiable. Optimal rates at marginal prices are unique μ-almost everywhere, satisfy the pointwise marginal relation and exhaust the budget. The theorem does not identify the domains with trading-financed rates or a local-deflator hull.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.RandomUtilityConjugacy\n\nopen MathFinLib MeasureTheory Set\n\ntheorem random_inada_conjugacy_export {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsFiniteMeasure μ] [NeZero μ] {U : Ω → ℝ → ℝ} {C D : Set (Ω → ℝ)}\n    (hCD : IsUtilityDualPair μ C D) (hU : IsRandomInadaUtility U)\n    (hu : ∀ x > 0, ⊥ < randomPrimalUtilityValue μ U C x)\n    (hv : ∀ y > 0, randomDualUtilityValue μ U D y < ⊤) :\n    let u := randomPrimalUtilityValue μ U C\n    let v := randomDualUtilityValue μ U D\n    (∀ x > 0, u x = ⨅ y ∈ Ioi (0 : ℝ), (v y + ((x * y : ℝ) : EReal))) ∧\n    (∀ y > 0, v y = ⨆ x ∈ Ioi (0 : ℝ), (u x - ((x * y : ℝ) : EReal))) ∧\n    IsInadaUtility (fun x ↦ (u x).toReal) ∧ ContDiffOn ℝ 1 (fun x ↦ (u x).toReal) (Ioi 0) ∧\n    ContDiffOn ℝ 1 (fun y ↦ (v y).toReal) (Ioi 0) ∧\n    ∀ x > 0, let y := deriv (fun r ↦ (u r).toReal) x\n      ∃ h ∈ D, (∀ᵐ ω ∂μ, 0 < h ω) ∧\n        erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * h ω)) = v y ∧\n        (∀ k ∈ D, erealIntegral μ (fun ω ↦ utilityConjugate (U ω) (y * k ω)) = v y → k =ᵐ[μ] h) ∧\n        ∃ g ∈ C, (∀ᵐ ω ∂μ, 0 < x * g ω ∧ deriv (U ω) (x * g ω) = y * h ω) ∧\n          (∫ ω, x * g ω * (y * h ω) ∂μ) = x * y ∧\n          erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * g ω)) = u x ∧\n          ∀ f ∈ C, erealIntegral μ (fun ω ↦ extendedUtility (U ω) (x * f ω)) = u x → f =ᵐ[μ] g :=\n  ⟨fun _ h ↦ hCD.randomPrimalUtilityValue_eq_iInf hU hu hv h,\n    fun _ h ↦ hCD.randomDualUtilityValue_eq_iSup hU hu hv h,\n    hCD.isInadaUtility_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomPrimalUtilityValue hU hu hv,\n    hCD.contDiffOn_randomDualUtilityValue hU hu hv,\n    fun _ h ↦ hCD.exists_randomUtilityOptimisers hU hu hv h⟩\n"
+      },
+      "metadata": {
+        "reference": "Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), Theorems 3.2–3.3.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Abstract duality for a random Inada utility and a finite nonzero reference measure. No asymptotic elasticity or deterministic utility restriction. This does not identify the trading-financed optional rates or price them by bare local martingale deflators."
+      }
+    },
+    {
+      "id": "mf-financed-random-utility-deflator-bound",
+      "name": "Optional-clock Fenchel bound for financed random utility under a local deflator",
+      "description": "For an actually financed nonnegative optional consumption rate on a finite stochastic-clock horizon, a local martingale deflator bounds its expected random Inada utility by expected conjugate utility at the scaled deflator plus capital times the scale. No equivalent pricing law or normalization of the clock mass is required.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockRandomBounds\n\nopen MathFinLib MeasureTheory Function\nopen scoped NNReal\n\ntheorem financed_random_utility_deflator_bound {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 m} [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ Z : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x y : ℝ}\n    {c : ℝ≥0 × Ω → ℝ} {U : (ℝ≥0 × Ω) → ℝ → ℝ} (hκ : IsCadlagIncreasing F κ)\n    (hF : hκ.FinancesRate P S T x c) (hc : IsOptionalProcess F (curry c))\n    (hc₀ : ∀ z, 0 ≤ c z) (hZ : IsClockDeflator F P S T Z) (hx : 0 ≤ x) (hy : 0 ≤ y)\n    (hU : @IsRandomInadaUtility _ (optionalSigmaAlgebra F) U) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    erealIntegral μ (fun z ↦ extendedUtility (U z) (c z)) ≤\n      erealIntegral μ (fun z ↦ utilityConjugate (U z) (y * Z z.1 z.2)) + ((x * y : ℝ) : EReal) :=\n  MathFinLib.IsCadlagIncreasing.FinancesRate.erealUtility_le_conjugate_add\n    (hκ := hκ) (hF := hF) hc hc₀ hZ hx hy hU\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015), for stochastic-clock utility duality.",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Weak duality for a financed optional rate and a given local martingale deflator. It proves neither the converse budget test nor attainment."
+      }
+    },
+    {
+      "id": "mf-market-hansen-jagannathan-frontier",
+      "name": "Market-wide Hansen–Jagannathan frontier on a finite space",
+      "description": "At a positive riskless return, suppose the finite market admits a signed kernel satisfying the cash and excess-return pricing equations and some asset has a nonzero risk premium. A minimum-variance signed kernel exists, and a tangent portfolio with positive variance attains a maximum Sharpe ratio equal to the kernel volatility divided by its mean.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarketSharpeFrontier\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem market_hansen_jagannathan_frontier_export {ι Ω : Type*} [Fintype ι] [Finite Ω]\n    [MeasurableSpace Ω] [MeasurableSingletonClass Ω] {M : Market ι Ω}\n    [IsProbabilityMeasure M.P] {T : ℝ≥0} {rf : ℝ} {m₀ : Ω → ℝ}\n    (h₀ : M.IsSignedSDF T rf m₀) (hrf : 0 < rf)\n    (hμ : ∃ i, (∫ ω, (M.grossReturn i T ω - rf) ∂M.P) ≠ 0) :\n    ∃ m : Ω → ℝ, ∃ w : ι → ℝ,\n      let R (i : ι) (ω : Ω) := M.grossReturn i T ω - rf\n      let X := M.portfolioExcessReturn T rf w\n      M.IsSignedSDF T rf m ∧\n      (∀ k, M.IsSignedSDF T rf k → Var[m; M.P] ≤ Var[k; M.P]) ∧\n      IsTangentPortfolioN (fun i ↦ ∫ ω, R i ω ∂M.P)\n        (Matrix.of (fun i j ↦ cov[R i, R j; M.P])) w ∧\n      0 < Var[X; M.P] ∧\n      sharpeRatio (∫ ω, X ω ∂M.P) 0 √(Var[X; M.P]) = √(Var[m; M.P]) / (1 / rf) ∧\n      ∀ v, 0 < Var[M.portfolioExcessReturn T rf v; M.P] →\n        sharpeRatio (∫ ω, M.portfolioExcessReturn T rf v ω ∂M.P) 0\n          √(Var[M.portfolioExcessReturn T rf v; M.P]) ≤\n        sharpeRatio (∫ ω, X ω ∂M.P) 0 √(Var[X; M.P]) := by\n  obtain ⟨m, w, hm, hmin, -, htan, hpos, heq, hbest⟩ :=\n    Market.exists_hansenJagannathanFrontier h₀ hrf hμ\n  exact ⟨m, w, hm, hmin, htan, hpos, heq, hbest⟩\n"
+      },
+      "metadata": {
+        "reference": "Section II",
+        "citations": [
+          {
+            "key": "HansenJagannathan1991",
+            "locator": "Section II"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite states, finite traded assets and unrestricted portfolio weights. The variance minimum uses all signed kernels with the fixed cash normalization."
+      }
+    },
+    {
+      "id": "mf-finite-consumption-duality",
+      "name": "Finite-date consumption utility duality and attainment",
+      "description": "In an arbitrage-free market with finitely many states and assets, full support and asset prices discounted at positive deterministic gross returns, take positive initial capital, a common Inada utility and positive date weights summing to one. The normalized consumption utility value equals the infimum of the dual value plus normalized capital times the dual scale. An adapted consumption stream funded through the horizon attains the primal value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.FiniteConsumptionDuality\n\nopen MeasureTheory Filter Set MathFinLib MathFinLib.FiniteConsumption\n\ntheorem finite_consumption_duality_export {Ω F : Type*} [Finite Ω]\n    {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsProbabilityMeasure P]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    [MeasurableSpace F] [BorelSpace F] {S : ℕ → Ω → F} {T : ℕ}\n    {r : ℕ → ℝ} {w : Fin (T + 1) → ℝ} {U : ℝ → ℝ} {x : ℝ}\n    (hP : ∀ ω, 0 < P {ω}) (hS : ∀ i ≤ T, StronglyMeasurable[𝓕 i] (S i))\n    (hNA : NoArbitrage 𝓕 P S T) (hr : ∀ j < T, 0 < 1 + r j)\n    (hw : ∀ i, 0 < w i) (hws : ∑ i, w i = 1) (hU : IsInadaUtility U) (hx : 0 < x) :\n    let μ := stateLaw 𝓕 w P\n    let A := polarL0 μ (lawDensities μ (pricingLaws 𝓕 P S T r))\n    let z := x / discountMass r T\n    (primalUtilityValue μ U A z =\n      ⨅ y ∈ Ioi (0 : ℝ), (dualUtilityValue μ U (polarL0 μ A) y + ((z * y : ℝ) : EReal))) ∧\n    ∃ C : ℕ → Ω → ℝ, (∀ i ≤ T, Measurable[𝓕 i] (C i)) ∧ IsFunded 𝓕 P S T r x C ∧\n      erealIntegral μ (fun a ↦ extendedUtility U (allocation C a)) =\n        primalUtilityValue μ U A z := by\n  obtain ⟨hdual, _, _, _, _, _, _, _, C, hC, _, hfund, _, _, hval, _⟩ :=\n    exists_optimal hP hS hNA hr hw hws hU hx\n  exact ⟨hdual, C, hC, hfund, hval⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption, Theorems 2.3 and 3.2 (finite-date setting).",
+        "citations": [
+          {
+            "key": "Mostovyi2015IntermediateConsumption",
+            "locator": "Theorems 2.3 and 3.2"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finite dates and finitely many full-support states with a common Inada utility. Pricing on dated information atoms uses deterministic discount factors and equivalent martingale measures. Capital is divided by the sum of the discount factors. This is the deterministic finite-date case of consumption duality."
+      }
+    },
+    {
+      "id": "mf-unit-clock-utility-optimisers",
+      "name": "Attained Utility Optima on a Unit-Mass Stochastic Clock",
+      "domain": "mathematical_finance",
+      "description": "On a stochastic clock with unit mass at the horizon, a market admitting separating laws and a deterministic Inada utility with finite dual values have conjugate primal and dual values. At a positive initial capital there is an optional financed rate attaining utility and a strictly positive bipolar pricing density attaining the dual at a matched multiplier. The inverse-marginal relation and exhausted budget hold on the optional clock measure.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticClockOptimisers\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem unit_clock_utility_optimisers {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω}\n    {F : Filtration ℝ≥0 m} {P : Measure Ω} [IsProbabilityMeasure P] [F.IsComplete P]\n    {S : ι → ℝ≥0 → Ω → ℝ} {κ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x : ℝ} {U : ℝ → ℝ}\n    (hκ : IsCadlagIncreasing F κ) (hmass : κ T =ᵐ[P] fun _ ↦ 1)\n    (hS : ∀ i, IsIntegrator F P (S i))\n    (hne : (Payoff.separatingLaws P (admissibleGains F P S T)).Nonempty)\n    (hU : IsInadaUtility U) (hx : 0 < x)\n    (hv : letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n      let μ := hκ.optionalClockMeasure T P\n      let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n      ∀ y, 0 < y → dualUtilityValue μ U (polarL0 μ C) y < ⊤) :\n    letI : MeasurableSpace (ℝ≥0 × Ω) := optionalSigmaAlgebra F\n    let μ := hκ.optionalClockMeasure T P\n    let C := polarL0 μ (lawDensities μ (hκ.clockPricingMeasures P S T))\n    let D := polarL0 μ C\n    (primalUtilityValue μ U C x =\n      ⨅ y ∈ Ioi (0 : ℝ), dualUtilityValue μ U D y + ((x * y : ℝ) : EReal)) ∧\n    ∃ y > 0, ∃ Z ∈ D, (∀ᵐ z ∂μ, 0 < Z z) ∧\n      erealIntegral μ (fun z ↦ utilityConjugate U (y * Z z)) = dualUtilityValue μ U D y ∧\n      ∃ c : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c) ∧ (∀ z, 0 ≤ c z) ∧\n        hκ.FinancesRate P S T x c ∧ (∀ᵐ z ∂μ, c z = inverseMarginal U (y * Z z)) ∧\n        (∫ z, c z * (y * Z z) ∂μ) = x * y ∧\n        erealIntegral μ (fun z ↦ extendedUtility U (c z)) = primalUtilityValue μ U C x ∧\n        ∀ c' : ℝ≥0 × Ω → ℝ, IsOptionalProcess F (Function.curry c') → (∀ z, 0 ≤ c' z) →\n          hκ.FinancesRate P S T x c' →\n          erealIntegral μ (fun z ↦ extendedUtility U (c' z)) ≤\n            erealIntegral μ (fun z ↦ extendedUtility U (c z)) :=\n  IsCadlagIncreasing.exists_optimalRate hκ hmass hS hne hU hx hv\n"
+      },
+      "metadata": {
+        "reference": "O. Mostovyi, Necessary and sufficient conditions in the problem of optimal investment with intermediate consumption (2015)",
+        "citations": [{"key": "Mostovyi2015IntermediateConsumption", "locator": "Theorem 3.2"}],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Unit-mass optional clock on a finite horizon, a common deterministic utility, and a nonempty separating-law family. The dual optimizer is in the pricing-density bipolar, not asserted to be a local martingale deflator.",
+        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+      }
+    },
+    {
+      "id": "mf-dynamic-consumption-budget",
+      "name": "A robust budget for a solvent consumption stream and bequest",
+      "description": "A finite-horizon arbitrage-free market with finitely many assets and positive deterministic gross risk-free returns finances an adapted nonnegative consumption stream and a nonnegative discounted terminal bequest from constant capital with nonnegative wealth after each withdrawal exactly when every equivalent martingale measure integrating the total discounted liability values it at most at that capital.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConsumptionBudget\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\n\ntheorem dynamic_consumption_budget {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsProbabilityMeasure P]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]\n    [MeasurableSpace F] [BorelSpace F] {S : ℕ → Ω → F} {T : ℕ}\n    {r : ℕ → ℝ} {C : ℕ → Ω → ℝ} {B : Ω → ℝ} {x : ℝ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T)\n    (hr : ∀ i < T, 0 < 1 + r i) (hC : ∀ i ≤ T, Measurable[𝓕 i] (C i))\n    (hC₀ : ∀ᵐ ω ∂P, ∀ i ≤ T, 0 ≤ C i ω)\n    (hB : Measurable[𝓕 T] B) (hB₀ : 0 ≤ᵐ[P] B) :\n    (∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      (∀ n ≤ T, 0 ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S n ω -\n        discountedPayments r C n ω) ∧\n      B ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S T ω - discountedPayments r C T ω) ↔\n    ∀ Q, IsEMM 𝓕 P S T Q → Integrable (discountedPayments r C T + B) Q →\n      ∫ ω, (discountedPayments r C T + B) ω ∂Q ≤ x :=\n  exists_solvent_consumption_iff_forall_integral_le hS hNA hr hC hC₀ hB hB₀\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Feasibility for a prescribed nonnegative stream and bequest on the given filtration. Date-zero payments are included. Positions are predictable and may be unbounded, and the probability space and market completeness are unrestricted. Consumption preferences and their optimisation are separate questions."
+      }
+    },
+    {
       "id": "mf-markowitz-variance-factored",
       "name": "Two-Asset Markowitz Variance Factorization",
       "description": "Completing the square: when D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, Var(w) = D·(w − w*)² + V_min for every weight w, where w* = (σ₂² − ρσ₁σ₂)/D is the minimum-variance weight and V_min = σ₁²σ₂²(1 − ρ²)/D.",
@@ -2729,6 +2891,106 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Additive generation in market units. Wealth is current entropy plus half the sum of reciprocal-weighted quadratic variations, divided by initial entropy."
+      }
+    },
+    {
+      "id": "mf-multiplicative-portfolio-master-equation",
+      "name": "Multiplicative Functional Portfolio Master Equation",
+      "domain": "mathematical_finance",
+      "description": "A positive smooth generator of continuous semimartingale market weights yields predictable self-financing holdings and positive relative wealth. Its log equals log generator value plus the integral of the reciprocal generator against the additive correction.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MultiplicativeGeneration\n\nopen scoped NNReal ENNReal\nopen MathFinLib\nopen MeasureTheory ProbabilityTheory Set MathFinLib.FilteredIto\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  [IsFiniteMeasure P] {𝓕 : Filtration ℝ≥0 m} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\ntheorem multiplicative_master_equation_benchmark\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1) {D : Set (ι → ℝ)} (hD : IsOpen D)\n    (hd : ∀ t ω, (μ · t ω) ∈ D) {G : (ι → ℝ) → ℝ} (hG : ContDiffOn ℝ 2 G D)\n    (hpos : ∀ x ∈ D, 0 < G x) {v : ℝ} (h0 : ∀ᵐ ω ∂P, G (μ · 0 ω) = v) :\n    ∃ (Γ A V : ℝ≥0 → Ω → ℝ) (φ : ι → ℝ≥0 × Ω → ℝ),\n      IsFiniteVariationProcess 𝓕 Γ ∧ IsFiniteVariationProcess 𝓕 A ∧\n      IsVectorIntegral 𝓕 P μ φ (fun t ω ↦ V t ω - v) ∧\n      ∀ᵐ ω ∂P, ∀ t,\n        Γ t ω = generatedDrift 𝓕 P μ G t ω ∧\n        A t ω = stochInt 𝓕 P Γ (fun z ↦ (G (μ · z.1 z.2))⁻¹) t ω ∧\n        0 < V t ω ∧ V t ω = G (μ · t ω) * Real.exp (A t ω) ∧\n        Real.log (V t ω) = Real.log (G (μ · t ω)) + A t ω ∧\n        (∑ i, μ i t ω * φ i (t, ω)) = V t ω ∧\n        ∀ i, φ i (t, ω) = Real.exp (A t ω) *\n          (pd G i (μ · t ω) + G (μ · t ω) - ∑ j, μ j t ω * pd G j (μ · t ω)) :=\n  MathFinLib.multiplicative_master_equation hμ hc hs hD hd hG hpos h0\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The paths stay in the open domain and the generator is positive there. Initial generator value is constant almost surely. Both corrections have continuous locally finite-variation versions."
+      }
+    },
+    {
+      "id": "mf-universal-portfolio-minimax",
+      "name": "Universal portfolios: the uniform guarantee and the minimax ratio",
+      "domain": "mathematical_finance",
+      "description": "For d+1 assets, n dates and nonzero nonnegative price relatives, the portfolio averaged over all constant mixes by past wealth ends with their mean wealth, at least that of the best constant mix divided by the binomial coefficient (n+d choose d). Over all causal strategies holding portfolios, the largest worst-case ratio to the best constant mix is the reciprocal of the sum V_n over compositions of n.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.UniversalPortfolio\n\nopen MathFinLib Finset\nopen scoped Matrix\nopen MeasureTheory ProbabilityTheory Set\n\ntheorem universal_portfolio_benchmark (d n : ℕ) :\n    (∀ x : Fin n → Fin (d + 1) → ℝ, (∀ t, 0 ≤ x t ∧ x t ≠ 0) →\n      (∀ t : ℕ, universalPortfolio ((List.ofFn x).take t) ∈ portfolioSimplex (d + 1)) ∧\n      rebalancedWealth universalPortfolio x =\n        ∫ b, rebalancedWealth (fun _ ↦ b) x ∂uniformSimplex d ∧\n      bestMixWealth x / (n + d).choose d ≤ rebalancedWealth universalPortfolio x) ∧\n    IsGreatest (range fun σ : {σ : List (Fin (d + 1) → ℝ) → (Fin (d + 1) → ℝ) //\n          ∀ past, (∀ y ∈ past, 0 ≤ y ∧ y ≠ 0) → σ past ∈ portfolioSimplex (d + 1)} ↦\n        ⨅ x : {x : Fin n → Fin (d + 1) → ℝ // ∀ t, 0 ≤ x t ∧ x t ≠ 0},\n          rebalancedWealth σ.1 x.1 / bestMixWealth x.1)\n      (shtarkovSum (d + 1) n)⁻¹ :=\n  MathFinLib.universal_portfolio d n\n"
+      },
+      "metadata": {
+        "reference": "CoverThomas2006",
+        "citations": [
+          {
+            "key": "CoverThomas2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, no transaction costs, price relatives nonnegative and nonzero. The uniform law is that of the first d weights uniform on the corner simplex."
+      }
+    },
+    {
+      "id": "mf-universal-portfolio-arbitrage-free",
+      "name": "The best constant mix in a market without arbitrage",
+      "domain": "mathematical_finance",
+      "description": "Under an equivalent martingale measure up to n for everywhere positive stock prices, the universal portfolio's wealth over the price relatives has mean one, and the wealth of the best constant mix chosen in hindsight is integrable with mean at most V_n.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.UniversalPortfolio\n\nopen MathFinLib\nopen scoped Matrix\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {d n : ℕ}\n\ntheorem best_constant_mix_mean_benchmark {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P Q : Measure Ω} {𝓕 : Filtration ℕ mΩ}\n    {S : ℕ → Ω → EuclideanSpace ℝ (Fin (d + 1))} (hQ : IsEMM 𝓕 P S n Q)\n    (hS : ∀ t ω i, 0 < S t ω i) :\n    let x := fun ω (t : Fin n) i ↦ S (t + 1) ω i / S t ω i\n    ∫ ω, rebalancedWealth universalPortfolio (x ω) ∂Q = 1 ∧\n      Integrable (fun ω ↦ bestMixWealth (x ω)) Q ∧\n      ∫ ω, bestMixWealth (x ω) ∂Q ≤ shtarkovSum (d + 1) n :=\n  MathFinLib.IsEMM.integral_bestMixWealth_le hQ hS\n"
+      },
+      "metadata": {
+        "reference": "CoverThomas2006",
+        "citations": [
+          {
+            "key": "CoverThomas2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Prices are discounted or interest is zero; they are positive at every date on every path, and the martingale measure is given."
+      }
+    },
+    {
+      "id": "mf-fernholz-master-formula",
+      "name": "Fernholz's master formula, additive and multiplicative",
+      "domain": "mathematical_finance",
+      "description": "For continuous semimartingale market weights summing to one in an open set on which G is positive and twice continuously differentiable, the additive holdings are self-financing with wealth G plus the drift correction, and the multiplicative holdings have positive wealth whose logarithm relative to its start is the log ratio of G plus the integral of the correction divided by G.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MultiplicativeGeneration\n\nopen MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\nvariable [IsFiniteMeasure P]\n\ntheorem master_formula_benchmark\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ᵐ ω ∂P, ∀ t, ∑ i, μ i t ω = 1) {D : Set (ι → ℝ)} (hD : IsOpen D)\n    (hd : ∀ t ω, (μ · t ω) ∈ D) {G : (ι → ℝ) → ℝ} (hG : ContDiffOn ℝ 2 G D)\n    (hpos : ∀ x ∈ D, 0 < G x) :\n    ∃ Γ : ℝ≥0 → Ω → ℝ, IsFiniteVariationProcess 𝓕 Γ ∧\n    (∀ᵐ ω ∂P, ∀ t, Γ t ω = generatedDrift 𝓕 P μ G t ω) ∧\n    (∃ (φ : ι → ℝ≥0 × Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral 𝓕 P μ φ Y ∧\n      ∀ᵐ ω ∂P, ∀ t,\n        ∑ i, μ i t ω * φ i (t, ω) = G (μ · 0 ω) + Y t ω ∧\n        G (μ · 0 ω) + Y t ω = G (μ · t ω) + Γ t ω ∧\n        ∀ i, φ i (t, ω) = pd G i (μ · t ω) + Γ t ω + G (μ · t ω)\n          - ∑ j, μ j t ω * pd G j (μ · t ω)) ∧\n    ∃ (ψ : ι → ℝ≥0 × Ω → ℝ) (V : ℝ≥0 → Ω → ℝ),\n      IsVectorIntegral 𝓕 P μ ψ (fun t ω ↦ V t ω - V 0 ω) ∧\n      ∀ᵐ ω ∂P, ∀ t, 0 < V t ω ∧ ∑ i, μ i t ω * ψ i (t, ω) = V t ω ∧\n        (∀ i, μ i t ω * ψ i (t, ω) / V t ω =\n          μ i t ω * (1 + pd (fun x ↦ Real.log (G x)) i (μ · t ω)\n            - ∑ j, μ j t ω * pd (fun x ↦ Real.log (G x)) j (μ · t ω))) ∧\n        Real.log (V t ω / V 0 ω) = Real.log (G (μ · t ω) / G (μ · 0 ω))\n          + stochInt 𝓕 P Γ (fun z ↦ (G (μ · z.1 z.2))⁻¹) t ω :=\n  MathFinLib.functionally_generated_portfolios hμ hc hs hD hd hG hpos\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open set. The correction is taken in a finite-variation version."
+      }
+    },
+    {
+      "id": "mf-volatility-relative-arbitrage",
+      "name": "Enough volatility beats the market",
+      "domain": "mathematical_finance",
+      "description": "Let at least two market weights be continuous semimartingales in the open simplex with a constant start, and let the entropy variation exceed the initial entropy at a date T almost surely. The entropy-generated holdings start at one, keep nonnegative wealth and are above one at T, and no probability equivalent on the information at T makes the stopped weights martingales.",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.RelativeArbitrage\n\nopen MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\nopen MeasureTheory ProbabilityTheory Set\n\nvariable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {μ : ι → ℝ≥0 → Ω → ℝ}\n\ntheorem relative_arbitrage_benchmark [Nontrivial ι] [IsProbabilityMeasure P]\n    (hμ : ∀ i, IsSemimartingale 𝓕 P (μ i)) (hc : ∀ i ω, Continuous (μ i · ω))\n    (hs : ∀ t ω, ∑ i, μ i t ω = 1) (hp : ∀ t ω i, 0 < μ i t ω)\n    {x₀ : ι → ℝ} (h0 : ∀ᵐ ω ∂P, (μ · 0 ω) = x₀) {T : ℝ≥0}\n    (hT : ∀ᵐ ω ∂P, weightEntropy x₀ < entropyVariation 𝓕 P μ T ω) :\n    let G := fun x : ι → ℝ ↦ weightEntropy x / weightEntropy x₀\n    let Γ := entropyVariation 𝓕 P μ\n    (∃ (φ : ι → ℝ≥0 × Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral 𝓕 P μ φ Y ∧\n      ∀ᵐ ω ∂P, (∀ t,\n        (∀ i, φ i (t, ω) = pd G i (μ · t ω) + Γ t ω / weightEntropy x₀ + G (μ · t ω)\n          - ∑ j, μ j t ω * pd G j (μ · t ω)) ∧\n        ∑ i, μ i t ω * φ i (t, ω) = 1 + Y t ω ∧\n        1 + Y t ω = (weightEntropy (μ · t ω) + Γ t ω) / weightEntropy x₀ ∧\n        0 ≤ 1 + Y t ω) ∧ Y 0 ω = 0 ∧ 1 < 1 + Y T ω) ∧\n    ∀ Q : Measure Ω, IsProbabilityMeasure Q → (∀ A, MeasurableSet[𝓕 T] A → (Q A = 0 ↔ P A = 0)) →\n      ¬ ∀ i, Martingale (fun t ↦ μ i (min t T)) 𝓕 Q :=\n  MathFinLib.entropy_relative_arbitrage hμ hc hs hp h0 hT\n"
+      },
+      "metadata": {
+        "reference": "KaratzasRuf2017",
+        "citations": [
+          {
+            "key": "KaratzasRuf2017"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Market units, complete filtration, every weight path continuous and in the open simplex, a deterministic date."
       }
     }
   ]

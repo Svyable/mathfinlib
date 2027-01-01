@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
+public import MathFinLib.Choice.Portfolio.BlackLitterman
 public import MathFinLib.Insurance.CredibilityModel
-public import Mathlib.Probability.ConditionalExpectation
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import MathFinLib.Probability.Analysis.Pythagoras
+public import MathFinLib.Probability.Gaussian.GaussianRegression
 
 /-!
 # Exact credibility in the normal-normal model
@@ -40,10 +40,14 @@ None.
   `ε' ~ N(0, s)` independent of the claims.
 * `credibilityPremium_gaussian`: the library's `credibilityPremium` for this model is
   `m + Z (X̄ - m)`.
+* `credibilityPremium_gaussian_eq_posteriorMean1d`: it is the posterior mean of Black and Litterman
+  with the sample mean as the one view.
 * `comp_gaussianReal_kernel`: a claim of this model has the law `N(m, a + s)`.
 * `condExp_parameter_claimsLaw_gaussian`, `condExp_nextClaim_claimsLaw_gaussian`: under
   `claimsLaw`, the conditional expectations of the risk parameter and of the next claim given the
   claims are `credibilityPremium`.
+* `integral_sq_nextClaim_sub_credibilityPremium_le`: under `claimsLaw`, the premium has the least
+  mean squared error among the square-integrable functions of the past claims.
 
 ## References
 
@@ -78,7 +82,6 @@ theorem condExp_latent_gaussian (hΘm : Measurable Θ) (hεm : ∀ i, Measurable
   set w : ℝ := a / (n * a + s) with hw
   have hΘ2 : MemLp Θ 2 P := hΘ.hasGaussianLaw.memLp_two
   have hε2 (j : Fin n) : MemLp (ε j) 2 P := (hε j).hasGaussianLaw.memLp_two
-  have hX2 (j : Fin n) : MemLp (fun ω ↦ Θ ω + ε j ω) 2 P := hΘ2.add (hε2 j)
   have hΘε (j : Fin n) : cov[Θ, ε j; P] = 0 :=
     (hind.indepFun (i := none) (j := some j) (by simp)).covariance_eq_zero hΘ2 (hε2 j)
   have hεε (j k : Fin n) (hjk : j ≠ k) : cov[ε j, ε k; P] = 0 :=
@@ -94,66 +97,34 @@ theorem condExp_latent_gaussian (hΘm : Measurable Θ) (hεm : ∀ i, Measurable
     have h := covariance_singleIndex (fun _ : Fin n ↦ (1 : ℝ)) (√(a : ℝ)) hΘ2 hε2 hΘε hεε
       (by rw [hΘV, Real.sq_sqrt a.coe_nonneg]) j i
     simpa only [singleIndexKernel, one_smul, one_mul, Real.sq_sqrt a.coe_nonneg, hεV] using! h
-  have hcov (i : Fin n) :
-      cov[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω), fun ω ↦ Θ ω + ε i ω; P] = 0 := by
-    rw [covariance_fun_sub_left hΘ2 ((memLp_finsetSum _ fun j _ ↦ hX2 j).const_mul _) (hX2 i),
-      covariance_const_mul_left, covariance_fun_sum_left hX2 (hX2 i), hΘX]
+  have hnormal (i : Fin n) : cov[Θ, fun ω ↦ Θ ω + ε i ω; P]
+      = ∑ j, w * cov[fun ω ↦ Θ ω + ε j ω, fun ω ↦ Θ ω + ε i ω; P] := by
+    rw [hΘX, ← Finset.mul_sum]
     simp only [hXX, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rcases eq_or_ne (n * a + s : ℝ) 0 with h | h
     · have hn : (1 : ℝ) ≤ n := by exact_mod_cast i.pos
       have ha : (a : ℝ) = 0 := by nlinarith [a.coe_nonneg, s.coe_nonneg]
-      rw [h, mul_zero, sub_zero, ha]
-    · rw [hw, div_mul_cancel₀ _ h, sub_self]
+      rw [h, mul_zero, ha]
+    · rw [hw, div_mul_cancel₀ _ h]
   let pr (o : Option (Fin n)) : (Option (Fin n) → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj o
-  let L : (Option (Fin n) → ℝ) →L[ℝ] (Unit → ℝ) × (Fin n → ℝ) :=
-    (ContinuousLinearMap.pi fun _ ↦
-      pr none - w • ∑ j, (pr none + pr (some j))).prod
-      (ContinuousLinearMap.pi fun i ↦ pr none + pr (some i))
-  have hjoint := (hind.hasGaussianLaw fun o ↦ by
-    cases o with
-    | none => exact hΘ.hasGaussianLaw
-    | some i => exact (hε i).hasGaussianLaw).map_fun L
-  have hL : (fun ω ↦ L fun o ↦ o.elim Θ ε ω) = fun ω ↦
-      (fun _ : Unit ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω), fun i ↦ Θ ω + ε i ω) := by
-    funext ω
-    simp [L, pr]
-  rw [hL] at hjoint
-  have hRX : (fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω)) ⟂ᵢ[P] fun ω i ↦ Θ ω + ε i ω :=
-    (hjoint.indepFun_of_covariance_eval fun _ i ↦ hcov i).comp (measurable_pi_apply ())
-      measurable_id
-  have hXm : Measurable fun ω (i : Fin n) ↦ Θ ω + ε i ω := by fun_prop
-  have hRm : Measurable fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω) := by fun_prop
-  have hΘi : Integrable Θ P := hΘ.hasGaussianLaw.integrable
-  have hεi (i : Fin n) : Integrable (ε i) P := (hε i).hasGaussianLaw.integrable
-  have hXi (i : Fin n) : Integrable (fun ω ↦ Θ ω + ε i ω) P := hΘi.add (hεi i)
-  have hSi : Integrable (fun ω ↦ w * ∑ j, (Θ ω + ε j ω)) P :=
-    (integrable_finsetSum _ fun j _ ↦ hXi j).const_mul w
-  have hΘE : P[Θ] = m := by rw [hΘ.integral_eq, integral_id_gaussianReal]
-  have hεE (i : Fin n) : P[ε i] = 0 := by rw [(hε i).integral_eq, integral_id_gaussianReal]
+  have hjoint : HasGaussianLaw (fun ω ↦ (Θ ω, fun i ↦ Θ ω + ε i ω)) P :=
+    (hind.hasGaussianLaw fun o ↦ by
+      cases o with
+      | none => exact hΘ.hasGaussianLaw
+      | some i => exact (hε i).hasGaussianLaw).map_fun
+        ((pr none).prod (ContinuousLinearMap.pi fun i ↦ pr none + pr (some i)))
   have hXE (i : Fin n) : ∫ ω, Θ ω + ε i ω ∂P = m := by
-    rw [integral_add hΘi (hεi i), hΘE, hεE, add_zero]
-  have hRE : P[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω)] = m - w * (n * m) := by
-    rw [integral_sub hΘi hSi, integral_const_mul, integral_finsetSum _ fun j _ ↦ hXi j, hΘE]
-    simp [hXE]
-  set 𝓕 : MeasurableSpace Ω :=
-    MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance
-  have hR : P[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω) | 𝓕] =ᵐ[P] fun _ ↦ m - w * (n * m) := by
-    rw [← hRE]
-    exact condExp_indep_eq hRm.comap_le hXm.comap_le (comap_measurable _).stronglyMeasurable hRX
-  have hS : P[fun ω ↦ w * ∑ j, (Θ ω + ε j ω) | 𝓕] = fun ω ↦ w * ∑ j, (Θ ω + ε j ω) :=
-    condExp_of_stronglyMeasurable hXm.comap_le
-      (((Finset.measurable_sum Finset.univ fun i _ ↦ measurable_pi_apply i).const_mul w).comp
-        (comap_measurable fun ω (i : Fin n) ↦ Θ ω + ε i ω)).stronglyMeasurable hSi
-  filter_upwards [hR, condExp_sub hΘi hSi 𝓕] with ω h1 h2
-  have h3 : P[Θ | 𝓕] ω - w * ∑ j, (Θ ω + ε j ω) = m - w * (n * m) := by
-    rw [← h1, ← congrFun hS ω]
-    exact h2.symm
-  rw [eq_add_of_sub_eq h3, hw]
+    rw [integral_add hΘ.hasGaussianLaw.integrable (hε i).hasGaussianLaw.integrable, hΘ.integral_eq,
+      (hε i).integral_eq, integral_id_gaussianReal, integral_id_gaussianReal, add_zero]
+  filter_upwards [condExp_eq_of_normal_equations hjoint hΘm (fun i ↦ hΘm.add (hεm i)) hnormal]
+    with ω hω
+  rw [hω, hΘ.integral_eq, integral_id_gaussianReal]
+  simp only [hXE, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, hw]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   · field_simp
-    ring
 
 /-- **The credibility premium predicts the next claim.** For a noise `ε' ~ N(0, s)` independent of
 the claims `Xᵢ = Θ + εᵢ`, the conditional expectation of the next claim `Θ + ε'` given them is the
@@ -191,6 +162,22 @@ theorem credibilityPremium_gaussian (hκ : ∀ θ, κ θ = gaussianReal θ s) (�
     funext θ
     simp [hypotheticalMean, hκ]
   simp [credibilityPremium, credibilityWeight, sampleMean, hm, hκ, inv_mul_eq_div]
+
+omit [IsMarkovKernel κ] in
+/-- The premium of the normal-normal model is the posterior mean of Black and Litterman: the prior
+is `N(m, a)` and the one view is the sample mean, whose noise has the variance `s / n`. -/
+theorem credibilityPremium_gaussian_eq_posteriorMean1d (hκ : ∀ θ, κ θ = gaussianReal θ s)
+    (hn : 0 < n) (hs : 0 < s) (ω : ℝ × (Fin n → ℝ)) :
+    credibilityPremium n (gaussianReal m a) κ id ω
+      = posteriorMean1d m (sampleMean n id ω) a (s / n) := by
+  have hn' : (0 : ℝ) < n := by positivity
+  have hs' : (0 : ℝ) < s := hs
+  have h1 : (n * a + s : ℝ) ≠ 0 := by positivity
+  have h2 : (a + s / n : ℝ) ≠ 0 := by positivity
+  rw [credibilityPremium_gaussian hκ, posteriorMean1d, sampleMean]
+  simp only [id_eq]
+  field_simp
+  ring
 
 omit [IsMarkovKernel κ] in
 /-- A claim of the normal-normal model has the law `N(m, a + s)`. -/
@@ -246,17 +233,17 @@ private lemma condExp_parameter_of_measurePreserving (hκ : ∀ θ, κ θ = gaus
   have hopt : MeasurePreserving (fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2)
       ((gaussianReal m a).prod (Measure.pi fun _ ↦ gaussianReal 0 s))
       (Measure.pi fun o : Option (Fin n) ↦ o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s) := by
-    have hm : Measurable fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2 :=
-      .of_eval fun o ↦ by cases o <;> simp only [Option.elim] <;> fun_prop
     have : ∀ o : Option (Fin n), IsProbabilityMeasure
         (o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s) := fun o ↦ by
       cases o <;> simp only [Option.elim] <;> infer_instance
-    refine ⟨hm, (Measure.pi_eq fun t ht ↦ ?_).symm⟩
-    rw [Measure.map_apply hm (.univ_pi ht),
-      show (fun p : ℝ × (Fin n → ℝ) ↦ fun o : Option (Fin n) ↦ o.elim p.1 p.2) ⁻¹' Set.univ.pi t
-        = t none ×ˢ Set.univ.pi fun i ↦ t (some i) by ext p; simp [Option.forall],
-      Measure.prod_prod, Measure.pi_pi, Fintype.prod_option]
-    rfl
+    have h : MeasurePreserving (MeasurableEquiv.piOptionEquivProd fun _ : Option (Fin n) ↦ ℝ).symm
+        ((Measure.pi fun _ ↦ gaussianReal 0 s).prod (gaussianReal m a))
+        (Measure.pi fun o : Option (Fin n) ↦ o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s) :=
+      ⟨MeasurableEquiv.measurable _, Measure.pi_map_piOptionEquivProd
+        fun o : Option (Fin n) ↦ o.elim (gaussianReal m a) fun _ ↦ gaussianReal 0 s⟩
+    convert h.comp Measure.measurePreserving_swap using 1
+    funext p o
+    cases o <;> rfl
   have hind : iIndepFun (fun o : Option (Fin n) ↦
       o.elim (fun ω ↦ (g ω).1) fun i ω ↦ (g ω).2 i - (g ω).1) P := by
     refine (iIndepFun_iff_hasLaw_pi_pi
@@ -301,6 +288,30 @@ theorem condExp_nextClaim_claimsLaw_gaussian (hκ : ∀ θ, κ θ = gaussianReal
   have h := condExp_nextClaim (n := n) (π := gaussianReal m a) (κ := κ) measurable_id hv
   rw [hm] at h
   exact h.trans (condExp_parameter_of_measurePreserving hκ measurePreserving_pastClaims)
+
+/-- **The credibility premium is the best prediction of the next claim.** With a normal prior and
+normal claims, no square-integrable function of the past claims has a smaller mean squared error.
+`credibilityPremium_mse_le` compares the premium with the affine functions of the sample mean
+only. -/
+theorem integral_sq_nextClaim_sub_credibilityPremium_le (hκ : ∀ θ, κ θ = gaussianReal θ s)
+    {g : (Fin n → ℝ) → ℝ} (hg : Measurable g)
+    (hg2 : MemLp (fun ω ↦ g (pastClaims ω).2) 2 (claimsLaw (n + 1) (gaussianReal m a) κ)) :
+    ∫ ω, (ω.2 (Fin.last n) - credibilityPremium n (gaussianReal m a) κ id (pastClaims ω)) ^ 2
+        ∂claimsLaw (n + 1) (gaussianReal m a) κ
+      ≤ ∫ ω, (ω.2 (Fin.last n) - g (pastClaims ω).2) ^ 2
+        ∂claimsLaw (n + 1) (gaussianReal m a) κ := by
+  have hpast : Measurable fun ω : ℝ × (Fin (n + 1) → ℝ) ↦ (pastClaims ω).2 := by
+    unfold pastClaims
+    fun_prop
+  have hv : MemLp id 2 (κ ∘ₘ gaussianReal m a) := by
+    rw [comp_gaussianReal_kernel hκ]
+    exact memLp_id_gaussianReal 2
+  have h := integral_sq_sub_eq_add_condExp hpast.comap_le (memLp_claim hv (Fin.last n))
+    (hg.comp (comap_measurable _)).stronglyMeasurable hg2
+  simp only [Function.comp_def, id_eq] at h
+  rw [h, integral_congr_ae ((condExp_nextClaim_claimsLaw_gaussian hκ).mono fun ω hω ↦
+    congrArg (fun x ↦ (ω.2 (Fin.last n) - x) ^ 2) hω.symm)]
+  exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ sq_nonneg _)
 
 end ClaimsLaw
 

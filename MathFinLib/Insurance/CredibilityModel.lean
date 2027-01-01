@@ -31,11 +31,12 @@ Write `m(θ) = ∫ v dκ(θ)` for the hypothetical mean, `μ = E[m(Θ)]`, `a = V
 sample mean has variance `a + s²/n`, and the regression coefficient of `m(Θ)` on it is
 `Z = n a / (n a + s²)`, which is `n / (n + s²/a)` when `a ≠ 0`.
 
-Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. Whether it
-is affine in the sample mean `X̄` is not treated. For `n ≥ 1` and `a ≠ 0`, the credibility premium
-`μ + Z (X̄ - μ)` is its `L²` projection onto the affine functions of `X̄`: the squared distance to
-any other affine function is the squared distance to the premium plus the squared distance between
-the two.
+Given the claims so far, the best prediction of the next one is `E[m(Θ) | X₁, …, Xₙ]`. For a
+normal prior and normal claims it is affine in the sample mean `X̄`
+(`Insurance/NormalNormalCredibility.lean`); in general it need not be. For `n ≥ 1` and `a ≠ 0`, the
+credibility premium `μ + Z (X̄ - μ)` is its `L²` projection onto the affine functions of `X̄`: the
+squared distance to any other affine function is the squared distance to the premium plus the
+squared distance between the two.
 
 ## Main definitions
 
@@ -53,6 +54,8 @@ the two.
   the shocks are uncorrelated with `m(Θ)` and with one another, and have variance `s²`.
 * `variance_sampleMean_claimsLaw`, `covariance_hypotheticalMean_sampleMean`: `Var X̄ = a + s²/n`
   and `Cov(m(Θ), X̄) = a`.
+* `credibilityWeight_mem_Icc`, `tendsto_credibilityWeight`: `0 ≤ Z ≤ 1`, and `Z → 1` as `n → ∞`
+  when `a ≠ 0`.
 * `beta_hypotheticalMean_sampleMean`: `Cov(m(Θ), X̄) / Var X̄ = Z`.
 * `credibilityPremium_mse_le`: the premium is the best affine predictor of `m(Θ)`.
 * `condExp_nextClaim_of_parameter`: given the parameter and the past claims, the next claim has
@@ -75,7 +78,7 @@ MSC 62P05, JEL G22
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Filter Topology
 
 namespace MathFinLib
 
@@ -126,6 +129,21 @@ lemma credibilityWeight_eq_div {π : Measure Θ} {κ : Kernel Θ Ξ} {v : Ξ →
       = n / (n + (∫ θ, Var[v; κ θ] ∂π) / Var[hypotheticalMean κ v; π]) := by
   rw [credibilityWeight, ← mul_div_mul_right (n : ℝ) _ ha, add_mul, div_mul_cancel₀ _ ha]
 
+/-- The credibility weight lies in `[0, 1]`. -/
+lemma credibilityWeight_mem_Icc (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) (v : Ξ → ℝ) :
+    credibilityWeight n π κ v ∈ Set.Icc 0 1 := by
+  have ha := variance_nonneg (hypotheticalMean κ v) π
+  have hs : 0 ≤ ∫ θ, Var[v; κ θ] ∂π := integral_nonneg fun _ ↦ variance_nonneg _ _
+  exact ⟨by unfold credibilityWeight; positivity,
+    div_le_one_of_le₀ (le_add_of_nonneg_right hs) (by positivity)⟩
+
+/-- **As the claims accumulate the credibility weight tends to `1`**, when the hypothetical means
+vary: the term `s²/n` in the variance of the sample mean diversifies away. -/
+theorem tendsto_credibilityWeight {π : Measure Θ} {κ : Kernel Θ Ξ} {v : Ξ → ℝ}
+    (ha : Var[hypotheticalMean κ v; π] ≠ 0) :
+    Tendsto (fun n ↦ credibilityWeight n π κ v) atTop (𝓝 1) := by
+  simpa only [credibilityWeight_eq_div ha] using tendsto_natCast_div_add_atTop _
+
 /-- The credibility premium `μ + Z (X̄ - μ)`, with `μ = E[m(Θ)]`. -/
 noncomputable def credibilityPremium (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) (v : Ξ → ℝ)
     (ω : Θ × (Fin n → Ξ)) : ℝ :=
@@ -151,7 +169,8 @@ private lemma measurePreserving_claim (i : Fin n) :
   MeasurePreserving.comp ⟨measurable_snd, Measure.snd_compProd π κ⟩
     (measurePreserving_parameter_claim i)
 
-private lemma memLp_claim (hv : MemLp v 2 (κ ∘ₘ π)) (i : Fin n) :
+/-- A claim of square-integrable size is square integrable under `claimsLaw`. -/
+lemma memLp_claim (hv : MemLp v 2 (κ ∘ₘ π)) (i : Fin n) :
     MemLp (fun ω : Θ × (Fin n → Ξ) ↦ v (ω.2 i)) 2 (claimsLaw n π κ) :=
   hv.comp_measurePreserving (measurePreserving_claim i)
 

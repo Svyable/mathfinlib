@@ -37,6 +37,8 @@ The standard normal law, its density and the law of an independent pair are writ
   properties and almost sure properties of `x + U` are the same.
 * `ae_add_mem_iff_of_indepFun`: for a nondegenerate normal `U` independent of `Z`, the pairs
   `(Z, x(Z) + U)` and `(Z, U)` have the same null sets.
+* `absolutelyContinuous_pi`: a finite product of measures is absolutely continuous with respect to
+  another if every factor is.
 * `ae_pi_gaussianReal_iff`: finitely many independent nondegenerate normal variables have, jointly,
   the null sets of Lebesgue measure.
 * `integrable_comp_add_gaussianReal`: `p(x + U)` is integrable when `|p y| ≤ A|y| + C` a.e.
@@ -132,26 +134,33 @@ lemma ae_add_mem_iff_of_indepFun {Ω E : Type*} {mΩ : MeasurableSpace Ω} [Meas
   rw [key hx, ← key measurable_const (x := fun _ ↦ 0)]
   simp only [zero_add]
 
-/-- Finitely many independent nondegenerate normal variables have, jointly, the null sets of
-Lebesgue measure. -/
-lemma ae_pi_gaussianReal_iff {ι : Type*} [Fintype ι] {m : ι → ℝ} {v : ι → ℝ≥0}
-    (hv : ∀ i, v i ≠ 0) {q : (ι → ℝ) → Prop} :
-    (∀ᵐ y ∂(Measure.pi fun i ↦ gaussianReal (m i) (v i)), q y) ↔ ∀ᵐ y, q y := by
-  have hfin {n : ℕ} {μ σ : Fin n → Measure ℝ} [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (σ i)]
-      (h : ∀ i, μ i ≪ σ i) : Measure.pi μ ≪ Measure.pi σ := by
+/-- A finite product of measures is absolutely continuous with respect to another if every factor
+is. -/
+lemma absolutelyContinuous_pi {ι : Type*} [Fintype ι] {X : ι → Type*}
+    [∀ i, MeasurableSpace (X i)] {μ σ : ∀ i, Measure (X i)} [∀ i, SigmaFinite (μ i)]
+    [∀ i, SigmaFinite (σ i)] (h : ∀ i, μ i ≪ σ i) : Measure.pi μ ≪ Measure.pi σ := by
+  have hfin {n : ℕ} {Y : Fin n → Type _} [∀ i, MeasurableSpace (Y i)] {μ σ : ∀ i, Measure (Y i)}
+      [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (σ i)] (h : ∀ i, μ i ≪ σ i) :
+      Measure.pi μ ≪ Measure.pi σ := by
     induction n with
     | zero => rw [Measure.pi_of_empty μ, Measure.pi_of_empty σ]
     | succ n ih =>
       rw [← (measurePreserving_piFinSuccAbove μ 0).symm.map_eq,
         ← (measurePreserving_piFinSuccAbove σ 0).symm.map_eq]
       exact ((h 0).prod (ih fun i ↦ h _)).map (MeasurableEquiv.measurable _)
-  have hpi {μ σ : ι → Measure ℝ} [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (σ i)]
-      (h : ∀ i, μ i ≪ σ i) : Measure.pi μ ≪ Measure.pi σ := by
-    let e := (Fintype.equivFin ι).symm
-    rw [← (measurePreserving_piCongrLeft μ e).map_eq, ← (measurePreserving_piCongrLeft σ e).map_eq]
-    exact (hfin fun i ↦ h (e i)).map (MeasurableEquiv.measurable _)
-  exact ⟨fun h ↦ (hpi fun i ↦ gaussianReal_absolutelyContinuous' (m i) (hv i)).ae_le h,
-    fun h ↦ (hpi fun i ↦ gaussianReal_absolutelyContinuous (m i) (hv i)).ae_le h⟩
+  let e := (Fintype.equivFin ι).symm
+  rw [← (measurePreserving_piCongrLeft μ e).map_eq, ← (measurePreserving_piCongrLeft σ e).map_eq]
+  exact (hfin fun i ↦ h (e i)).map (MeasurableEquiv.measurable _)
+
+/-- Finitely many independent nondegenerate normal variables have, jointly, the null sets of
+Lebesgue measure. -/
+lemma ae_pi_gaussianReal_iff {ι : Type*} [Fintype ι] {m : ι → ℝ} {v : ι → ℝ≥0}
+    (hv : ∀ i, v i ≠ 0) {q : (ι → ℝ) → Prop} :
+    (∀ᵐ y ∂(Measure.pi fun i ↦ gaussianReal (m i) (v i)), q y) ↔ ∀ᵐ y, q y :=
+  ⟨fun h ↦ (absolutelyContinuous_pi fun i ↦
+      gaussianReal_absolutelyContinuous' (m i) (hv i)).ae_le h,
+    fun h ↦ (absolutelyContinuous_pi fun i ↦
+      gaussianReal_absolutelyContinuous (m i) (hv i)).ae_le h⟩
 
 variable {p : ℝ → ℝ}
 

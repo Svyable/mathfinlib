@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Insurance.BuhlmannCredibility
+public import MathFinLib.Insurance.LatentMixture
 public import MathFinLib.Risk.Credit.TrancheLoss
 
 /-!
@@ -67,9 +67,8 @@ variable {Θ Ξ : Type*} [Fintype Θ] [Fintype Ξ] [MeasurableSpace Θ] [Measura
 
 /-! ### Two claims with a common parameter -/
 
-omit [MeasurableSpace Θ] [MeasurableSingletonClass Θ] in
-private lemma condMean_eq_sum (hm : IsLatentModel p w) (f : Ξ → ℝ) (θ : Θ) :
-    condMean (w θ) f = ∑ ξ, w θ ξ * f ξ :=
+private lemma hypotheticalMean_latentKernel (hm : IsLatentModel p w) (f : Ξ → ℝ) (θ : Θ) :
+    hypotheticalMean (latentKernel w) f θ = ∑ ξ, w θ ξ * f ξ :=
   Measure.integral_ofWeights _ (fun ξ _ ↦ hm.w_nonneg θ ξ) f
 
 /-- The mean of a function of one claim: the mean over `Θ` of its conditional mean. -/
@@ -77,10 +76,9 @@ lemma integral_apply_mixtureLaw (hm : IsLatentModel p w) (f : Ξ → ℝ) (i : F
     ∫ ω, f (ω.2 i) ∂mixtureLaw n p w = ∑ θ, p θ * ∑ ξ, w θ ξ * f ξ := by
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
-  simp_rw [← condMean_eq_sum hm f]
+  simp_rw [← hypotheticalMean_latentKernel hm f]
   rw [mixtureLaw_eq_claimsLaw hm, integral_claim .of_finite,
     Measure.integral_ofWeights _ fun θ _ ↦ hm.p_nonneg θ]
-  rfl
 
 /-- The mean of a product of functions of two claims. -/
 lemma integral_apply_mul_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
@@ -89,7 +87,7 @@ lemma integral_apply_mul_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ →
       ∑ θ, p θ * ((∑ ξ, w θ ξ * f ξ) * ∑ ξ, w θ ξ * g ξ) := by
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
-  simp_rw [← condMean_eq_sum hm]
+  simp_rw [← hypotheticalMean_latentKernel hm]
   rw [mixtureLaw_eq_claimsLaw hm]
   refine (integral_claim_mul_claim (f := fun q ↦ f q.2) (g := fun q ↦ g q.2)
     (measurable_of_finite _) (measurable_of_finite _) .of_discrete .of_discrete hij).trans ?_
@@ -100,7 +98,8 @@ covariance of the conditional means `E[f(X) | Θ]` and `E[g(X) | Θ]`. -/
 theorem covariance_apply_apply_mixtureLaw (hm : IsLatentModel p w) (f g : Ξ → ℝ) {i j : Fin n}
     (hij : i ≠ j) :
     cov[fun ω ↦ f (ω.2 i), fun ω ↦ g (ω.2 j); mixtureLaw n p w] =
-      cov[fun θ ↦ condMean (w θ) f, fun θ ↦ condMean (w θ) g; Measure.ofWeights Finset.univ p] := by
+      cov[hypotheticalMean (latentKernel w) f, hypotheticalMean (latentKernel w) g;
+        Measure.ofWeights Finset.univ p] := by
   have := hm.isProbabilityMeasure_prior
   have := hm.isMarkovKernel
   rw [mixtureLaw_eq_claimsLaw hm]

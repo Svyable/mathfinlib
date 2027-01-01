@@ -22,15 +22,14 @@ what the premium for the next year is after five years of claims.
 3. The premium is affine in the claims, but it is the best prediction of the next claim among all
    square-integrable functions of the past claims, not only the affine ones (`best_prediction`).
 
-`sample_checked` is the single statement the build certifies.
+`sample_checked` states the worked answer.
 
 ## What the library supplies
 
 * `MathFinLib.claimsLaw`: the joint law of the parameter and the claims.
 * `MathFinLib.credibilityPremium_gaussian`: the premium of the normal model.
-* `MathFinLib.condExp_nextClaim_claimsLaw_gaussian`: the conditional expectation of the next claim
-  is the premium.
-* `MathFinLib.integral_sq_sub_eq_add_condExp`: the conditional expectation is the `L²` projection.
+* `MathFinLib.integral_sq_nextClaim_sub_credibilityPremium_le`: the premium has the least mean
+  squared error among the square-integrable functions of the past claims.
 
 ## What it does not
 
@@ -95,30 +94,8 @@ theorem best_prediction (n : ℕ) {g : (Fin n → ℝ) → ℝ} (hg : Measurable
     ∫ ω, (ω.2 (Fin.last n) - t.premium n (pastClaims ω).2) ^ 2
         ∂claimsLaw (n + 1) (gaussianReal t.mean t.parameterVar) t.claimKernel
       ≤ ∫ ω, (ω.2 (Fin.last n) - g (pastClaims ω).2) ^ 2
-        ∂claimsLaw (n + 1) (gaussianReal t.mean t.parameterVar) t.claimKernel := by
-  set P := claimsLaw (n + 1) (gaussianReal t.mean t.parameterVar) t.claimKernel
-  have hpast : Measurable fun ω : ℝ × (Fin (n + 1) → ℝ) ↦ (pastClaims ω).2 := by
-    unfold pastClaims
-    fun_prop
-  have hX : MemLp (fun ω : ℝ × (Fin (n + 1) → ℝ) ↦ ω.2 (Fin.last n)) 2 P := by
-    have h := (MeasurePreserving.comp ⟨measurable_snd, Measure.snd_compProd _ _⟩
-      (measurePreserving_parameter_claim (π := gaussianReal t.mean t.parameterVar)
-        (κ := t.claimKernel) (Fin.last n)))
-    rw [comp_gaussianReal_kernel t.claimKernel_apply] at h
-    exact (memLp_id_gaussianReal 2).comp_measurePreserving h
-  have h := integral_sq_sub_eq_add_condExp hpast.comap_le hX
-    (hg.comp (comap_measurable _)).stronglyMeasurable hg2
-  have hc : ∫ ω, (ω.2 (Fin.last n) - t.premium n (pastClaims ω).2) ^ 2 ∂P
-      = ∫ ω, (ω.2 (Fin.last n) - P[fun ω ↦ ω.2 (Fin.last n) |
-          MeasurableSpace.comap (fun ω ↦ (pastClaims ω).2) inferInstance] ω) ^ 2 ∂P := by
-    refine integral_congr_ae ?_
-    filter_upwards [condExp_nextClaim_claimsLaw_gaussian (n := n) (m := t.mean)
-      (a := t.parameterVar) t.claimKernel_apply] with ω hω
-    rw [hω]
-    rfl
-  simp only [Function.comp_def] at h
-  rw [hc, h]
-  exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ sq_nonneg _)
+        ∂claimsLaw (n + 1) (gaussianReal t.mean t.parameterVar) t.claimKernel :=
+  integral_sq_nextClaim_sub_credibilityPremium_le t.claimKernel_apply hg hg2
 
 end Tariff
 

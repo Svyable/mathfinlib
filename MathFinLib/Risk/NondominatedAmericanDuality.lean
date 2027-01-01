@@ -135,6 +135,11 @@ theorem measurable_markedPath {n : ℕ} (b : ℕ → Bool) :
     Measurable (markedPath b : (Fin n → Ω) → Fin n → Ω × Bool) :=
   measurable_pi_iff.2 fun i ↦ (measurable_pi_apply i).prodMk measurable_const
 
+theorem measurableEmbedding_markedPath [StandardBorelSpace Ω] {n : ℕ} (b : ℕ → Bool) :
+    MeasurableEmbedding (markedPath b : (Fin n → Ω) → Fin n → Ω × Bool) :=
+  (measurable_markedPath b).measurableEmbedding fun _ _ h ↦
+    funext fun i ↦ congrArg Prod.fst (congrFun h i)
+
 theorem measurable_exerciseDate (m t : ℕ) :
     Measurable (exerciseDate m : (Fin t → Ω × Bool) → Fin (m + 1)) :=
   (measurable_of_finite (exerciseDateOf m (t := t))).comp
@@ -175,9 +180,7 @@ theorem map_markedPath_mem_productPriors (b : ℕ → Bool) {n : ℕ}
   | zero => exact mem_univ _
   | succ n ih =>
     obtain ⟨S, ⟨Q, hQ, κ, _, hκ, hS⟩, rfl⟩ := hP
-    have hi : MeasurableEmbedding (markedPath b : (Fin n → Ω) → Fin n → Ω × Bool) :=
-      (measurable_markedPath b).measurableEmbedding fun _ _ h ↦
-        funext fun i ↦ congrArg Prod.fst (congrFun h i)
+    have hi := measurableEmbedding_markedPath (Ω := Ω) (n := n) b
     have hpair : Measurable (fun w : Ω ↦ (w, b n)) := measurable_prodMk_right
     let κ' : Kernel (Fin n → Ω × Bool) (Ω × Bool) :=
       (κ.comap marketPath (measurable_marketPath n)).map fun w ↦ (w, b n)
@@ -240,11 +243,10 @@ theorem exists_prior_of_marketPath (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     have hflags : Measurable flags := measurable_pi_iff.2 fun i ↦ (measurable_pi_apply i).snd
     let E (b : Fin n → Bool) : Set (Fin n → Ω × Bool) := flags ⁻¹' {b}
     have hE (b : Fin n → Bool) : MeasurableSet (E b) := hflags (measurableSet_singleton b)
-    let j (b : Fin n → Bool) (a : Fin n → Ω) : Fin n → Ω × Bool := fun i ↦ (a i, b i)
-    have hj (b : Fin n → Bool) : Measurable (j b) :=
-      measurable_pi_iff.2 fun i ↦ (measurable_pi_apply i).prodMk measurable_const
-    have hje (b : Fin n → Bool) : MeasurableEmbedding (j b) :=
-      (hj b).measurableEmbedding fun _ _ h ↦ funext fun i ↦ congrArg Prod.fst (congrFun h i)
+    let j (b : Fin n → Bool) : (Fin n → Ω) → Fin n → Ω × Bool :=
+      markedPath (Function.extend Fin.val b fun _ ↦ false)
+    have hj (b : Fin n → Bool) : Measurable (j b) := measurable_markedPath _
+    have hje (b : Fin n → Bool) : MeasurableEmbedding (j b) := measurableEmbedding_markedPath _
     let μ (b : Fin n → Bool) : Measure (Fin n → Ω) :=
       ((Q : Measure (Fin n → Ω × Bool)).restrict (E b)).map marketPath
     have hμj (b : Fin n → Bool) :
@@ -252,7 +254,8 @@ theorem exists_prior_of_marketPath (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
       rw [Measure.map_map (hj b) (measurable_marketPath n)]
       refine (Measure.map_congr ?_).trans Measure.map_id
       filter_upwards [ae_restrict_mem (hE b)] with h hh
-      exact funext fun i ↦ Prod.ext rfl (congrFun hh i).symm
+      exact funext fun i ↦ Prod.ext rfl
+        ((Fin.val_injective.extend_apply b (fun _ ↦ false) i).trans (congrFun hh i).symm)
     have hμP (b : Fin n → Bool) : μ b ≪ (P : Measure (Fin n → Ω)) :=
       (Measure.absolutelyContinuous_of_le
         (Measure.map_mono Measure.restrict_le_self (measurable_marketPath n))).trans hQP
@@ -322,10 +325,8 @@ theorem ae_noticePriors_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
   · intro h P hP b
     let b' (k : ℕ) : Bool := if hk : k < n then b ⟨k, hk⟩ else false
     have hb : (fun i : Fin n ↦ b' i.val) = b := funext fun i ↦ dite_eq_left i.isLt
-    have hi : MeasurableEmbedding (markedPath b' : (Fin n → Ω) → Fin n → Ω × Bool) :=
-      (measurable_markedPath b').measurableEmbedding fun _ _ h ↦
-        funext fun i ↦ congrArg Prod.fst (congrFun h i)
-    refine (hi.ae_map_iff.1 (h _ (map_markedPath_mem_productPriors b' hP))).mono fun a ha ↦ ?_
+    refine ((measurableEmbedding_markedPath b').ae_map_iff.1
+      (h _ (map_markedPath_mem_productPriors b' hP))).mono fun a ha ↦ ?_
     change p a (fun i : Fin n ↦ b' i.val) at ha
     rwa [hb] at ha
   · intro h R hR
@@ -440,11 +441,8 @@ theorem americanSuperhedges_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     · have h1 : i.val ≠ d.val := (i.isLt.trans_le hd).ne
       have h2 : i.val ≠ d'.val := (i.isLt.trans_le hd').ne
       simp only [markedPath, b, h1, h2]
-    · have hi : MeasurableEmbedding
-          (markedPath (b d) : (Fin (m + 1) → Ω) → Fin (m + 1) → Ω × Bool) :=
-        (measurable_markedPath _).measurableEmbedding fun _ _ h ↦
-          funext fun i ↦ congrArg Prod.fst (congrFun h i)
-      refine (hi.ae_map_iff.1 (hhedge _ (map_markedPath_mem_productPriors (b d) hP))).mono
+    · refine ((measurableEmbedding_markedPath (b d)).ae_map_iff.1
+        (hhedge _ (map_markedPath_mem_productPriors (b d) hP))).mono
         fun a ha ↦ ?_
       have hdate : exerciseDate m (markedPath (b d) a) = d := exerciseDateOf_single m d
       rw [gain_markedPath] at ha

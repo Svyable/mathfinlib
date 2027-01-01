@@ -746,7 +746,6 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       (fun d ↦ htest g s d (Φ t) (Φ s) (hΦc t).measurable (hΦ2 d t ht) (hΦ2 d s hs))
       (‖g‖ * (2 * c)) fun n ↦ ?_
     set d := δ n with hd
-    have heI (r : ℝ≥0) : Integrable (fun ω ↦ Φ r (U d ω) - I d r ω) Q → True := fun _ ↦ trivial
     have hΦi (r : ℝ≥0) (hr : r ≤ T) : Integrable (fun ω ↦ Φ r (U d ω)) Q := by
       refine MemLp.integrable one_le_two ((memLp_two_iff_integrable_sq
         ((hΦc r).comp_aestronglyMeasurable (hUm d).aestronglyMeasurable)).2
@@ -924,8 +923,6 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
       exact add_le_add le_rfl (hΦ4 d r hr)
     let Mq (r : ℝ≥0) (ω : Ω) : ℝ := I d r ω ^ 2 - br d r ω
-    have hMqc (r : ℝ≥0) (hr : r ≤ T) : Q[Mq r | (nullAugmentation 𝓕 Q) s] =ᵐ[Q] Mq s →
-        True := fun _ ↦ trivial
     have hbri (r : ℝ≥0) (hr : r ≤ T) : Integrable (br d r) Q := by
       have hA2 : Integrable (fun ω ↦ A r (U d ω)) Q := by
         refine (hint (hAc r) (C2 := 1 + CA) (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hCAtop⟩)

@@ -55,7 +55,14 @@ theorem minimum_long_only_cap {x H : ℝ} (hx : 1 / 2 ≤ x) :
     have h := binomial_superReplication_share_bounds_iff (S := 2) (U := 1) (D := 0)
       (L := 0) (H := H) (x := x) (by norm_num) hno hH
     norm_num [binomialOptionPriceOnePeriod_eq_formula, crrUpProb] at h
-    exact h
+    constructor
+    · intro hs
+      obtain ⟨h1, h2, h3⟩ := h.mp hs
+      exact max_le h1 (max_le (by linarith) h3)
+    · intro hm
+      obtain ⟨h1, hrest⟩ := max_le_iff.mp hm
+      obtain ⟨h2, h3⟩ := max_le_iff.mp hrest
+      exact h.mpr ⟨h1, by linarith, h3⟩
   constructor
   · rintro ⟨θ, h0, hθH, hs⟩
     have hH := h0.trans hθH

@@ -171,3 +171,32 @@ def test_a_forks_run_is_never_taken_for_this_branchs_own(tmp_path):
     result = subprocess.run(['jq', query], input=json.dumps({'workflow_runs': runs}), text=True, capture_output=True,
                             env={**os.environ, 'GITHUB_REPOSITORY': 'owner/library', 'HEAD_REF': 'topic'})
     assert result.stdout.split() == ['4'], result.stderr
+
+
+def _run(event, status, conclusion='', branch='main'):
+    return dict(event=event, status=status, conclusion=conclusion, headBranch=branch)
+
+
+@pytest.mark.parametrize('answers,looks', [
+    ([[_run('push', 'queued')], [_run('push', 'in_progress')], [_run('push', 'completed', 'success')]], 3),
+    ([[_run('push', 'completed', 'failure'), _run('workflow_dispatch', 'in_progress', branch='fix')],
+      [_run('workflow_dispatch', 'completed', 'success', 'fix')]], 2),
+    ([[_run('push', 'in_progress')], [_run('push', 'completed', 'failure')]], 2),
+    # Nothing to wait for: a finished base, no run at all, or runs that are not the base's own.
+    ([[_run('push', 'completed', 'success'), _run('workflow_dispatch', 'in_progress')]], 1),
+    ([[]], 1),
+    ([[_run('pull_request', 'in_progress'), _run('push', 'in_progress', branch='topic')]], 1),
+])
+def test_a_pull_request_waits_while_its_base_is_building(tmp_path, answers, looks):
+    """The wait, run as written, with GitHub's successive answers; `sleep` is a stub."""
+    text = (Path(__file__).parents[1] / '.github/workflows/build.yml').read_text()
+    wait = re.search(r'(?ms)^ +for _ in \{1\.\.60\}; do\n.*?^ +done\n', text)[0]
+    for i, answer in enumerate(answers, 1):
+        (tmp_path / f'{i}.json').write_text(json.dumps(answer))
+    stubs = ('looks=0; sleep() { looks=$((looks + 1)); }\n'
+             'gh() { jq -r "${@: -1}" "$((looks + 1)).json"; }\n')
+    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', f'{stubs}{wait}echo "looks $((looks + 1))"'],
+                            cwd=tmp_path, text=True, capture_output=True,
+                            env={**os.environ, 'BASE_REF': 'main', 'BASE_SHA': 'a' * 40})
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines()[-1] == f'looks {looks}'

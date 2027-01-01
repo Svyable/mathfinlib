@@ -42,7 +42,7 @@ jobs:
   gates:
     name: python gates
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 140  # nearly all of it is the wait for the base build; the tests have their own limit
     outputs:
       compile: ${{ steps.plan.outputs.compile }}
       replay: ${{ steps.plan.outputs.replay }}
@@ -71,6 +71,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
       - name: Python gates
+        timeout-minutes: 10
         run: |
           python3 -m pip install --quiet --require-hashes -r requirements/verify.txt
           python3 -m pytest tests/ -q -m 'not compiled' --strict-skips --durations=10 \
@@ -85,6 +86,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          # Right after a merge the base is still building: wait for it, for two hours at most.
+          for _ in {1..60}; do
+            state=$(gh run list --workflow build.yml --commit "$BASE_SHA" --limit 50 \
+              --json event,headBranch,status,conclusion --jq '
+                [.[] | select(.event == "workflow_dispatch" or (.event == "push" and .headBranch == env.BASE_REF))] |
+                if any(.conclusion == "success") then "built"
+                elif any(.status != "completed") then "building" else "none" end')
+            [[ "$state" == building ]] || break
+            echo "$(date +%T) $BASE_REF is still building $BASE_SHA; looking again in two minutes."
+            sleep 120
+          done
           run=$(gh run list --workflow build.yml --branch "$BASE_REF" --event push --commit "$BASE_SHA" \
             --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [[ -n "$run" ]]; then
@@ -101,7 +113,7 @@ jobs:
               --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           fi
           if [[ -z "$run" ]]; then
-            echo "::error::Recover the exact API baseline with a build dispatch at $BASE_SHA."
+            echo "::error::$BASE_REF has no successful build of $BASE_SHA to compare with. Re-run this job once it has one; if its artifacts have expired, dispatch build at that commit."
             exit 1
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"

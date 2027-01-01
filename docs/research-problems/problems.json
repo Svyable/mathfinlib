@@ -4989,7 +4989,12 @@
           "blueprint": "thm:asian-two-date-optimiser-dominates",
           "needs": [],
           "lean": "MathFinLibFrontier.asian_twoDate_optimiser_dominates",
-          "note": "Stated with Mathlib's martingales on the index set Set.Icc 0 T, the library's martingale couplings (IsMartingaleCoupling, which for integrable laws says E[Y|X] = X by isMartingaleCoupling_iff_condExp) and expectations in EReal (erealIntegral), so that they may be +∞. It asserts the positive answer."
+          "note": "Stated with Mathlib's martingales on the index set Set.Icc 0 T, the library's martingale couplings (IsMartingaleCoupling, which for integrable laws says E[Y|X] = X by isMartingaleCoupling_iff_condExp) and expectations in EReal (erealIntegral), so that they may be +∞. It asserts the positive answer.",
+          "pinned": {
+            "commit": "4fd760b327aae09ce7bf3ed668824b606a57609e",
+            "pr": 1594,
+            "statement_sha256": "455c414d8ba2bccbf4644a0030659f574b9cd6990c9e6208f423267265931a71"
+          }
         }
       },
       "known_results": [

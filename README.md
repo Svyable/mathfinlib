@@ -117,17 +117,18 @@ the Lean statements of selected results below and describes the scope of each.
 - **Reduced cores.** Eighteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
   and assumptions for every one.
-- **Known gaps.** Stochastic-clock utility duality is proved on a finite horizon with locally
-  bounded gains, trivial initial information and a positive continuous reference deflator. Deriving the
-  general result from NUPBR alone remains open
-  ([#1166](https://github.com/formal-applied-math/mathfinlib/issues/1166)).
-  In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
+- **Scope of continuous-time trading.** The [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the
   optional decomposition hold for the same prices. The [finite-family Itô
   formula](docs/coverage.md#local-brownian-integrals) allows a random start and predictable
   coefficients without global bounds, and functions with one continuous time derivative and two
   continuous space derivatives on an open set of times and states.
+- **Scope of stochastic-clock utility.** For a nonzero bounded clock, the usual filtration
+  conditions with trivial initial information and no unbounded profit with bounded risk on each
+  finite horizon suffice for [whole-clock utility duality](docs/coverage.md#whole-clock-consumption).
+  An equivalent local pricing law in the original market is not assumed. The dual value is an
+  infimum over bare deflators; the optimizer lives in their closed solid hull.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
@@ -137,12 +138,12 @@ the Lean statements of selected results below and describes the scope of each.
 
 ## How the library is organized
 
-Financial mathematics has one economic object, a price system: positions in a market and the set
-of pricing measures that price them. Its deep theorems are three dualities of that set: with
-trading gains (valuation), with the positions a risk measure accepts (risk), and with the positions
-an investor prefers (choice). The library is one tree: probability at the roots, the price system
-as the trunk, valuation, choice and risk as the limbs, with the model families as a second axis.
-Contracts are terms of their own language, priced by any model.
+Dated payoffs and admissible trading gains are the common objects. The library is one tree:
+probability at the roots, markets and trading gains at the trunk, and valuation, risk and choice
+as the limbs. Valuation uses laws that respect trading and quotes; risk uses loss scenarios and
+penalties; choice uses marginal utility or a wealth dual domain. Theorems connect these domains
+under explicit hypotheses; they are not one set of measures. The model families form a second
+axis. The contract language specifies what is paid without choosing the pricing model.
 
 The [program tree](https://formal-applied-math.github.io/mathfinlib/tree.html) draws it, with
 what is proved and what is stated next. [`docs/organization.md`](docs/organization.md) gives the

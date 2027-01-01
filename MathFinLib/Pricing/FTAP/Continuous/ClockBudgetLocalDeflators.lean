@@ -99,9 +99,8 @@ theorem IsClockDeflator.financesConsumption_iff_localDeflators
   obtain ⟨V, hVa, hVc, hVpos, hVA, hVD⟩ := exists_cadlag_deflated_fatou_majorant
     (𝒵 := D) (Z₀ := Z) (A := A) (X := X) hZ
     (fun _ hR ↦ hR.adapted) (fun _ hR ↦ .of_forall fun ω ↦ (hR.cadlag ω).isRightContinuous)
-    (fun _ hR ↦ hR.pos.mono fun _ hω t _ ↦ hω t) hZinv hXnonneg (fun n ↦ by
-      filter_upwards [hZ.one, hX₀ n] with ω h1 h2
-      simp only [h1, h2, one_mul]) hXD (.of_forall hA.rightContinuous) hXA
+    (fun _ hR ↦ hR.pos.mono fun _ hω t _ ↦ hω t) hZinv hXnonneg
+    hXD (.of_forall hA.rightContinuous) hXA
   have hV₀ : V 0 ≤ᵐ[P] fun _ ↦ x := by
     obtain ⟨v, hv⟩ := h₀ (V 0) (hVa 0)
     have h : (fun ω ↦ Z 0 ω * V 0 ω) =ᵐ[P] fun _ ↦ v := by

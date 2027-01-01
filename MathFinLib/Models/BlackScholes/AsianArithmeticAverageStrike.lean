@@ -780,7 +780,7 @@ private lemma memLp_exp_comp_stdNormal {Z : Ω → ℝ} (hZ : HasLaw Z (gaussian
 /-- Under the regression data of `brownian_regression`, each fixing and the conditional mean of
 the basket are square-integrable: both are built from affine exponentials of Gaussian variables. -/
 private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -811,7 +811,7 @@ private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrown
     G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] := by
   intro sd Z X G
   obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, hM2G⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
+  obtain ⟨hM2S, hM2G⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
   have hXi : Integrable X P := (memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦
     (hM2S k).const_mul (u k)).integrable one_le_two
   exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hXi
@@ -835,7 +835,7 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
       =ᵐ[P] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) := by
   intro sd Z X
   obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, -⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
+  obtain ⟨hM2S, -⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
   have hM2X : MemLp X 2 P :=
     memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hM2S k).const_mul (u k)
   let M : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
@@ -920,7 +920,7 @@ standardized contrast is in `L²`: each fixing is a Gaussian-affine exponential,
 conditional mean. This is the square-integrability the conditioning bound's Cauchy-Schwarz
 step consumes. -/
 theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -931,7 +931,7 @@ theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBr
         (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
     MemLp (fun ω ↦ X ω - G ω) 2 P := by
   intro sd Z X G
-  obtain ⟨hS2, hG2⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
+  obtain ⟨hS2, hG2⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
   exact (memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hS2 k).const_mul (u k)).sub hG2
 
 end ConditionalVariance

@@ -156,7 +156,7 @@ theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (h
       - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
           (condRate σ (fun k ↦ (ts k : ℝ)) u))
         (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω))) 2 μ :=
-    memLp_residual_of_preBrownian hW hm S r σ hS ts u hvar'
+    memLp_residual_of_preBrownian hW hm S r σ ts u hvar'
   have hres : ∫ ω, (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
           + σ * W (ts k) ω))
         - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))

@@ -315,6 +315,7 @@ private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpa
   have hm2 : Measurable fun z ↦ ‖V t z‖ₑ ^ (4 : ℝ) := (hVm t).eNorm.pow_const _
   rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm2]
   exact mul_le_mul' le_rfl (add_le_add (hVM t) (hVM 0))
+
 /-- **From the martingale problem to the equation.** For `0 < H < 1/2`, a solution of the
 martingale problem of the rough variance gives a probability space, a Brownian motion `B` and a
 solution on `[0, T]` of the Volterra equation with the fractional kernel, drift `κ (θ - v)` and

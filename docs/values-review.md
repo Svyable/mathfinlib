@@ -139,6 +139,31 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1725, modules 2149 — the rough Heston variance exists
+
+Three independent readers read the change with the lenses split among them: prose against statement and
+first principles; coherence and architecture; proofs, idiom and the application.
+
+- **Prose against statement.** The theorem is about the variance alone, on a fixed horizon, and the
+  solution is weak. The module, the entry and the node say so, and none calls it existence of the
+  rough Heston model. Two lemmas on the cutoff solutions now name the moment bound they ask for.
+- **Coherence.** The path space, its filtration and the stopped paths moved out of the Wasserstein
+  module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. Continuity of
+  translation in `Lᵖ` and the elementary moment bounds are general lemmas now.
+- **First principles.** One identity for square-root noise (`integral_eq_volterra_of_sqrt_noise`) gives
+  the mean equation of a full rough Heston state and of the variance alone.
+- **Economy.** Two recovery lemmas at a fixed time that nothing used any more are gone.
+- **Use.** Exemplar: `variance_swap_strike_of_solution`, the strike for every solution with bounded
+  fourth moments. Existence makes it a statement about something.
+
+### Ranked backlog
+
+1. Uniqueness in law, through the Riccati–Volterra equation, and then the characteristic function.
+   [#1124]
+2. Existence for a completely monotone kernel and coefficients of linear growth. [#1124]
+3. Shorter proofs of the cutoff error and of nonnegativity after deconvolution, each split at its
+   middle step. [#1580]
+
 ## 2026-12-31 — corpus 1724, modules 2139 — forty contributions read as one change
 
 The change brings 33 entries and the worked applications of #1514–#1540, #1545, #1546, #1548–#1551,

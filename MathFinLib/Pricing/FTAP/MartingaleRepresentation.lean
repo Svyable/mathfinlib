@@ -41,6 +41,8 @@ observable. A real claim therefore agrees almost surely with a bounded one.
 
 * `encard_support_map_le_of_existsUnique_isEMM` bounds the support of any observable law by
   `(d + 1) ^ T` for `d` risky assets over `T` periods.
+* `exists_partition_of_existsUnique_isEMM` generates the information itself, modulo null sets,
+  from at most `(d + 1) ^ T` disjoint events.
 * `exists_replicatingStrategy_of_existsUnique_isEMM` represents every measurable real claim
   by a constant and a member of `tradedGains`.
 * `IsEMM.exists_gain_of_isCompleteMarket` gives integrability and replication at the expectation.
@@ -327,6 +329,22 @@ theorem encard_support_map_le_of_existsUnique_isEMM
   rw [← hD]
   apply encard_support_map_le_of_indicator_mem_span_ae hI D.f _ hY
   intro A hA
+  exact D.span _ (stronglyMeasurable_const.indicator hA)
+    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
+
+/-- **Finite information.** With `d` traded risks over `T` periods, uniqueness of the martingale
+law on `I` forces at most `(d + 1) ^ T` disjoint events of positive probability to generate `I`
+modulo null sets. They cover almost every outcome, and every `I`-event is almost surely a union
+of some of them. -/
+theorem exists_partition_of_existsUnique_isEMM
+    (hI : I ≤ m0) (hT : 𝓕 T ≤ I) (hu : ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim hI = ν) :
+    ∃ n ≤ (Module.finrank ℝ F + 1) ^ T, ∃ A : Fin n → Set Ω,
+      (∀ i, MeasurableSet[I] (A i) ∧ 0 < P (A i)) ∧ (Pairwise fun i j ↦ Disjoint (A i) (A j)) ∧
+      (∀ᵐ ω ∂P, ω ∈ ⋃ i, A i) ∧
+      ∀ B, MeasurableSet[I] B → ∃ s : Set (Fin n), B =ᵐ[P] ⋃ i ∈ s, A i := by
+  obtain ⟨D, hD⟩ := (span_reference hI hT hu).1
+  rw [← hD]
+  refine exists_partition_of_indicator_mem_span_ae D.f fun A hA ↦ ?_
   exact D.span _ (stronglyMeasurable_const.indicator hA)
     ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
 

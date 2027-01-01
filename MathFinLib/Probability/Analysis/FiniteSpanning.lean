@@ -20,8 +20,9 @@ import Mathlib.MeasureTheory.Measure.Restrict
 
 A family spanning all event indicators modulo null sets must have at least as many
 members as there are disjoint observable events of positive probability. In particular
-it bounds the support of the law of any observable in a Hausdorff space. The family
-may be redundant and the underlying set of outcomes can be infinite.
+it bounds the support of the law of any observable in a Hausdorff space. Modulo null sets,
+every event is a union of members of one finite partition. The family may be redundant and
+the underlying set of outcomes can be infinite.
 
 ## Main results
 
@@ -29,6 +30,8 @@ may be redundant and the underlying set of outcomes can be infinite.
   of spanning functions.
 * `encard_support_map_le_of_indicator_mem_span_ae` applies this to disjoint neighbourhoods of
   support points. The codomain need not be second countable.
+* `exists_partition_of_indicator_mem_span_ae` takes a disjoint family of maximal size as the
+  partition. Every event is almost surely a union of its members.
 
 ## Tags
 
@@ -99,5 +102,49 @@ theorem encard_support_map_le_of_indicator_mem_span_ae
     exact (hd (Set.mem_range_self i) (Set.mem_range_self j) (hinj.ne hij)).preimage Y
   have hc := card_le_of_indicator_mem_span_ae g A hp hdis (fun i ↦ hs _ (hY (hm i)))
   simp at hc
+
+/-- If every `I`-event indicator has a representation using a fixed finite family, then a finite
+partition generates `I` modulo null sets. Its members are disjoint `I`-events of positive measure,
+at most as many as the functions in the family. They cover almost every outcome, and every
+`I`-event is almost surely a union of some of them. -/
+theorem exists_partition_of_indicator_mem_span_ae
+    (g : ι → Ω → ℝ) (hs : ∀ A : Set Ω, MeasurableSet[I] A → ∃ a : ι → ℝ,
+      A.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[P] fun ω ↦ ∑ k, a k * g k ω) :
+    ∃ n ≤ Fintype.card ι, ∃ A : Fin n → Set Ω,
+      (∀ i, MeasurableSet[I] (A i) ∧ 0 < P (A i)) ∧ (Pairwise fun i j ↦ Disjoint (A i) (A j)) ∧
+      (∀ᵐ ω ∂P, ω ∈ ⋃ i, A i) ∧
+      ∀ B, MeasurableSet[I] B → ∃ s : Set (Fin n), B =ᵐ[P] ⋃ i ∈ s, A i := by
+  let S : Set ℕ := {n | ∃ A : Fin n → Set Ω, (∀ i, MeasurableSet[I] (A i) ∧ 0 < P (A i)) ∧
+    Pairwise fun i j ↦ Disjoint (A i) (A j)}
+  have hS : Fintype.card ι ∈ upperBounds S := fun n ⟨A, hA, hd⟩ ↦ by
+    simpa using card_le_of_indicator_mem_span_ae g A (fun i ↦ (hA i).2) hd fun i ↦ hs _ (hA i).1
+  obtain ⟨n, ⟨A, hA, hd⟩, hmax⟩ := BddAbove.exists_isGreatest_of_nonempty (S := S) ⟨_, hS⟩
+    ⟨0, Fin.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
+  have hcover {C : Fin n → Set Ω} (hC : ∀ i, MeasurableSet[I] (C i) ∧ 0 < P (C i))
+      (hCd : Pairwise fun i j ↦ Disjoint (C i) (C j)) : ∀ᵐ ω ∂P, ω ∈ ⋃ i, C i := by
+    by_contra h
+    have hU : MeasurableSet[I] (⋃ i, C i)ᶜ := (MeasurableSet.iUnion fun i ↦ (hC i).1).compl
+    have hUC (i) : Disjoint (⋃ i, C i)ᶜ (C i) :=
+      disjoint_compl_left.mono_right (Set.subset_iUnion C i)
+    exact n.not_succ_le_self (hmax ⟨Fin.cons (⋃ i, C i)ᶜ C,
+      Fin.cases ⟨hU, pos_iff_ne_zero.2 h⟩ hC, pairwise_fin_succ_iff_of_isSymm.2 ⟨hUC, hCd⟩⟩)
+  refine ⟨n, hS ⟨A, hA, hd⟩, A, hA, hd, hcover hA hd, fun B hB ↦ ?_⟩
+  -- Each member has a part of positive measure on one side of `B`. These parts also cover.
+  have hpart (i) : ∃ C ⊆ A i, (MeasurableSet[I] C ∧ 0 < P C) ∧ (C ⊆ B ∨ Disjoint C B) := by
+    by_cases h : P (A i ∩ B) = 0
+    · exact ⟨A i \ B, Set.sdiff_subset,
+        ⟨(hA i).1.diff hB, (hA i).2.trans_eq (measure_sdiff_null' h).symm⟩,
+        .inr Set.disjoint_sdiff_left⟩
+    · exact ⟨A i ∩ B, Set.inter_subset_left, ⟨(hA i).1.inter hB, pos_iff_ne_zero.2 h⟩,
+        .inl Set.inter_subset_right⟩
+  choose C hCA hC hCB using hpart
+  refine ⟨{i | C i ⊆ B}, ?_⟩
+  filter_upwards [hcover hC fun i j hij ↦ (hd hij).mono (hCA i) (hCA j)] with ω hω
+  obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hω
+  rw [Set.mem_iUnion₂]
+  refine ⟨fun h ↦ ⟨i, (hCB i).resolve_right (Set.not_disjoint_iff.2 ⟨ω, hi, h⟩), hCA i hi⟩, ?_⟩
+  rintro ⟨j, hj, h⟩
+  obtain rfl := hd.eq (Set.not_disjoint_iff.2 ⟨ω, hCA i hi, h⟩)
+  exact hj hi
 
 end MeasureTheory

@@ -5098,13 +5098,14 @@ family; their statements did not change.
 
 ### The second fundamental theorem on general probability spaces (2026-12-16)
 
-Four `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
+Five `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
 The blueprint nodes are `thm:second-ftap-converse` and `thm:grid-replication`.
 
 | Entry | Statement |
 |---|---|
 | `mf-second-ftap-general` | Over finitely many dates with adapted prices in a finite-dimensional real inner product space, no arbitrage and completeness hold exactly when the equivalent martingale measures induce a unique law on terminal information. |
 | `mf-complete-market-support` | If those measures induce a unique law on a σ-algebra containing terminal information, the law of each observation measurable there has at most `(d + 1) ^ T` support points in a Hausdorff space with measurable open sets. |
+| `mf-complete-market-atoms` | If the equivalent martingale measures induce a unique law on terminal information, the terminal σ-algebra is, up to null sets, a partition into at most `(d + 1) ^ T` disjoint events of positive probability: every terminal event agrees almost surely with the union of some of them. |
 | `mf-market-second-ftap` | The criterion applies to the deflated asset vector of `Market.onGrid`, comparing pricing measures on the events observable at the last grid date. |
 | `mf-replicate-terminal-claim-grid` | For a market with finite reference measure, finitely many assets and a complete finite grid, a pricing measure through the last date gives an integrable discounted payoff and a bounded predictable hedge at `Market.price` for every measurable payoff of the terminal asset vector. |
 
@@ -5113,7 +5114,10 @@ measure and reconstructs the observable claims one date at a time. Counting the 
 family bounds the support of each observable law, even when the sample space is infinite.
 In particular the proof of replication needs no payoff bound. The price process need not
 be integrable under the reference probability. The trading strategies are bounded through
-maturity, as in `IsCompleteMarket`.
+maturity, as in `IsCompleteMarket`. `Probability/Analysis/FiniteSpanning.lean` turns the
+counting into a partition: a disjoint family of maximal size among events of positive
+probability has full probability, and no event cuts a member into two parts of positive
+probability.
 
 `Pricing/FTAP/GridCompleteness.lean` extends the terminal restriction of a pricing measure
 to a globally equivalent law for the discrete theorem, then transfers the value back.

@@ -275,6 +275,7 @@ public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.TickDataVarianceSwap
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
+public import MathFinLibExamples.Applications.UniformFactor
 public import MathFinLibExamples.Applications.WiderSpreadEntry
 
 /-!

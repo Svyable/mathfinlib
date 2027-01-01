@@ -130,5 +130,7 @@ the [bibliography](references.bib) credits the mathematical sources.
   and a density crossing probability with AI assistance.
 - [Amadeo Rodríguez Ribas](https://github.com/amadeorr5): the Sundt–Jewell characterization of the
   `(a, b, 0)` class of claim counts.
+- [Aditya Viswanathan](https://github.com/adsv70) and [Graham Bertele](https://github.com/gjbertele): the terminal information
+  of a market with a unique pricing law as a finite partition into at most `(d + 1) ^ T` atoms, with AI assistance.
 
 Each module's header names its authors.

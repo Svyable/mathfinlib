@@ -358,6 +358,7 @@ graph TD
   sabrAtmPrice["SABR call prices near the money"]:::proved
   sdfCapmHansenJagannathan["CAPM from a discount factor affine in the market return"]:::proved
   secondOrderImmunization["Second-order immunization"]:::proved
+  signatureZeroCovariation["Linear functionals of a signature have no covariation"]:::proved
   signedGraphConditioningBalance["Equal conditioning of a signed network does not force balance"]:::proved
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   splitLossCorrelation["The primary loss of one claim and the excess loss of another"]:::proved
@@ -1864,6 +1865,8 @@ graph TD
   constantRateFactor --> secondOrderImmunization
   contract --> secondOrderImmunization
   contractValue --> secondOrderImmunization
+  pathCovariation --> signatureZeroCovariation
+  pathSignature --> signatureZeroCovariation
   covariance --> signedGraphConditioningBalance
   signedGraphBalance --> signedGraphConditioningBalance
   martingale --> snellEnvelope
@@ -8456,6 +8459,7 @@ graph TD
 | `thm:sabr-atm-price` SABR call prices near the money | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-atm-price%22%20in%3Abody) |
 | `thm:sdf-capm-hansen-jagannathan` CAPM from a discount factor affine in the market return | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asdf-capm-hansen-jagannathan%22%20in%3Abody) |
 | `thm:second-order-immunization` Second-order immunization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-order-immunization%22%20in%3Abody) |
+| `thm:signature-zero-covariation` Linear functionals of a signature have no covariation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asignature-zero-covariation%22%20in%3Abody) |
 | `thm:signed-graph-conditioning-balance` Equal conditioning of a signed network does not force balance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asigned-graph-conditioning-balance%22%20in%3Abody) |
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
 | `thm:split-loss-correlation` The primary loss of one claim and the excess loss of another | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asplit-loss-correlation%22%20in%3Abody) |

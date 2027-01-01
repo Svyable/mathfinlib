@@ -2910,10 +2910,22 @@ after = ["MathFinLib.Probability.Analysis.IndepFreezing", "axiom", "767353215388
 reason = "The law of Y is a HasLaw hypothesis and the inner integral is against it. Pass ⟨hY, rfl⟩ for the former statement."
 
 [[declaration]]
+name = "MathFinLib.condExp_expCell_eq_one"
+before = ["MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential", "axiom", "67253357498927705", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential", "axiom", "2816805883849807604", "umbrella"]
+reason = "The unused instance argument `[SigmaFiniteFiltration P 𝓕]` is gone. Calls that do not use `@` keep working."
+
+[[declaration]]
 name = "MathFinLib.condExp_exp_adapted_freeze_setIntegral"
 before = ["MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential", "axiom", "17932037002650642235", "umbrella"]
 after = []
 reason = "Removed: it was one case of the conditional freezing lemma. Use `condExp_comp_prodMk_of_indep`, or `condExp_exp_adapted_mul_increment` for a Brownian increment."
+
+[[declaration]]
+name = "MathFinLib.condExp_exp_adapted_mul_increment"
+before = ["MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential", "axiom", "4034740662050465361", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential", "axiom", "16399482389380790908", "umbrella"]
+reason = "The unused instance argument `[SigmaFiniteFiltration P 𝓕]` is gone. Calls that do not use `@` keep working."
 
 [[declaration]]
 name = "MathFinLib.condExp_exp_neg_integratedRate"

@@ -111,15 +111,10 @@ theorem pathSuperhedges_iff_forall_integral_le
     {C : ℝ} (hC : ∀ ω, |f ω| ≤ C) {x : ℝ} :
     PathSuperhedges 𝒟 Y n f x ↔
       ∀ S ∈ productPricing 𝒟 Y n, ∫ ω, f ω ∂(S : Measure (Fin n → Ω)) ≤ x := by
-  have hint {m : ℕ} {g : (Fin m → Ω) → ℝ} (hg : IsUpperSemianalytic g) {D : ℝ}
-      (hD' : ∀ ω, |g ω| ≤ D) (S : Measure (Fin m → Ω)) [IsProbabilityMeasure S] :
-      Integrable g S :=
-    .of_bound (hg.aemeasurable_of_sFinite S).aestronglyMeasurable D
-      (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hD' ω)
   constructor
   · rintro ⟨H, -, hH⟩ S hS
     obtain ⟨P, hP, hSP⟩ := exists_prior_of_mem_productPricing hS
-    exact integral_le_of_gain_superhedge hS (hint hf hC _) (hSP.ae_le (hH P hP))
+    exact integral_le_of_gain_superhedge hS (hf.integrable_of_abs_le hC _) (hSP.ae_le (hH P hP))
   have key : ∀ m : ℕ, NoDynamicArbitrage 𝒟 Y m → ∀ g : (Fin m → Ω) → ℝ, IsUpperSemianalytic g →
       ∀ D : ℝ, (∀ ω, |g ω| ≤ D) → ∀ z : ℝ,
       (∀ S ∈ productPricing 𝒟 Y m, ∫ ω, g ω ∂(S : Measure (Fin m → Ω)) ≤ z) →
@@ -174,9 +169,7 @@ theorem pathSuperhedges_iff_forall_integral_le
         exact hclamp _
       have hIfib (a : Fin n → Ω) (R : Measure Ω) [IsProbabilityMeasure R] :
           Integrable (fun w ↦ f' (a, w)) R :=
-        .of_bound ((hf'.comp_measurable measurable_prodMk_left).aemeasurable_of_sFinite
-          R).aestronglyMeasurable C (ae_of_all _ fun w ↦ by
-            simpa only [Real.norm_eq_abs] using hC' (a, w))
+        (hf'.comp_measurable measurable_prodMk_left).integrable_of_abs_le (fun w ↦ hC' (a, w)) _
       -- At a history with local no arbitrage the clamp does nothing.
       have hu (a : Fin n → Ω) (ha : a ∈ A) : (c a : EReal) = u a := by
         have hlo : ((-C : ℝ) : EReal) ≤ u a := by
@@ -229,8 +222,7 @@ theorem pathSuperhedges_iff_forall_integral_le
         rw [integral_map_equiv] at hSf
         change ∫ p, f' p ∂(Q : Measure (Fin n → Ω)) ⊗ₘ κ ≤ x at hSf
         have hSInt : Integrable f' ((Q : Measure (Fin n → Ω)) ⊗ₘ κ) :=
-          .of_bound (hf'.aemeasurable_of_sFinite _).aestronglyMeasurable C
-            (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using hC' p)
+          hf'.integrable_of_abs_le hC' _
         have hOuter : Integrable (fun a ↦ ∫ w, f' (a, w) ∂κ a) (Q : Measure (Fin n → Ω)) := by
           have h' := hSInt
           rw [Measure.compProd] at h'
@@ -249,7 +241,7 @@ theorem pathSuperhedges_iff_forall_integral_le
         calc
           ∫ a, c a ∂(Q : Measure (Fin n → Ω)) ≤
               ∫ a, (∫ w, f' (a, w) ∂κ a) + ε ∂(Q : Measure (Fin n → Ω)) :=
-            integral_mono_ae (hint hc hcC _) (hOuter.add (integrable_const ε)) hnear
+            integral_mono_ae (hc.integrable_of_abs_le hcC _) (hOuter.add (integrable_const ε)) hnear
           _ = (∫ p, f' p ∂(Q : Measure (Fin n → Ω)) ⊗ₘ κ) + ε := by
             rw [integral_add hOuter (integrable_const ε), ← Measure.integral_compProd hSInt,
               integral_const, probReal_univ, one_smul]

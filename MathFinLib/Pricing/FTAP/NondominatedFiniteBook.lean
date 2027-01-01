@@ -138,12 +138,10 @@ private theorem duality_of_viable
   let m (Q : ProbabilityMeasure (Fin n → Ω)) : (Fin e → ℝ) × ℝ :=
     (fun i ↦ ∫ ω, g i ω ∂(Q : Measure (Fin n → Ω)), ∫ ω, f ω ∂(Q : Measure (Fin n → Ω)))
   have hIf (Q : ProbabilityMeasure (Fin n → Ω)) : Integrable f (Q : Measure (Fin n → Ω)) :=
-    .of_bound (hf.aemeasurable_of_sFinite _).aestronglyMeasurable C
-      (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hC ω)
+    hf.integrable_of_abs_le hC _
   have hIg (Q : ProbabilityMeasure (Fin n → Ω)) (i : Fin e) :
       Integrable (g i) (Q : Measure (Fin n → Ω)) :=
-    .of_bound (hg i).aestronglyMeasurable (D i)
-      (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hDg i ω)
+    (hg i).isUpperSemianalytic.integrable_of_abs_le (hDg i) _
   have hdual (h : Fin e → ℝ) :
       PathSuperhedges 𝒟 Y n (fun ω ↦ f ω - ∑ i, h i * g i ω) x ↔
         ∀ Q ∈ productPricing 𝒟 Y n, (m Q).2 - ∑ i, h i * (m Q).1 i ≤ x := by
@@ -265,8 +263,7 @@ private theorem viable_of_noSemistaticArbitrage
     refine hzero fun Q hQ ↦ ?_
     obtain ⟨P, hP, hQP⟩ := exists_prior_of_mem_productPricing hQ.1
     have hIg (l : Fin e) : Integrable (g l) (Q : Measure (Fin n → Ω)) :=
-      .of_bound (hg l).aestronglyMeasurable (D l)
-        (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hDg l ω)
+      (hg l).isUpperSemianalytic.integrable_of_abs_le (hDg l) _
     have hIs : Integrable (fun ω ↦ ∑ j, h j * g (c j) ω) (Q : Measure (Fin n → Ω)) :=
       integrable_finsetSum _ fun j _ ↦ (hIg _).const_mul _
     have hle : ∫ ω, (∑ j, h j * g (c j) ω) + σ * g i ω ∂(Q : Measure (Fin n → Ω)) ≤ 0 := by
@@ -357,11 +354,9 @@ theorem isLeast_semistatic_capital
       ∫ ω, f ω ∂(S : Measure (Fin n → Ω))) '' calibratedPricing 𝒟 Y n g) := by
     refine ⟨C, ?_⟩
     rintro _ ⟨S, -, rfl⟩
-    have hIf : Integrable f (S : Measure (Fin n → Ω)) :=
-      .of_bound (hf.aemeasurable_of_sFinite _).aestronglyMeasurable C
-        (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hC ω)
     simpa only [integral_const, probReal_univ, one_smul] using
-      integral_mono hIf (integrable_const C) (fun ω ↦ (abs_le.mp (hC ω)).2)
+      integral_mono (hf.integrable_of_abs_le hC (S : Measure (Fin n → Ω))) (integrable_const C)
+        (fun ω ↦ (abs_le.mp (hC ω)).2)
   have hnonempty := (calibratedPricing_nonempty hD hY hne hdir hNA hg hDg).image
     (fun S : ProbabilityMeasure (Fin n → Ω) ↦ ∫ ω, f ω ∂(S : Measure (Fin n → Ω)))
   refine ⟨(hiff _).2 fun S hS ↦ le_csSup hbdd ⟨S, hS, rfl⟩, fun x hx ↦ csSup_le hnonempty ?_⟩

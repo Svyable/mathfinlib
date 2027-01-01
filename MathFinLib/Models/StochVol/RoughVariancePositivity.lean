@@ -30,7 +30,7 @@ its drift is `κθ`, so the fractional sign criterion applies: the paths stay no
 
 ## Tags
 
-rough Heston, square-root variance, invariance, resolvent of the first kind, MSC 60H20,
+rough Heston, square-root variance, invariance, resolvent of the first kind, MSC 60H10,
 MSC 91G20, JEL G13
 -/
 

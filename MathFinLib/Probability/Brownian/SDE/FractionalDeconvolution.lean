@@ -32,7 +32,7 @@ restarted path.
 ## Tags
 
 fractional kernel, resolvent of the first kind, invariance, Volterra equation, MSC 45D05,
-MSC 60H20
+MSC 60H10
 -/
 
 @[expose] public section
@@ -159,7 +159,8 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
     · have hm : τ ∈ closure (Iio τ) := by
         rw [closure_Iio' ⟨0, pos_iff_ne_zero.2 h⟩]
         exact self_mem_Iic
-      exact closure_minimal (show Iio τ ⊆ {s | 0 ≤ x s} from hpast) (isClosed_le continuous_const hx) hm
+      exact closure_minimal (show Iio τ ⊆ {s | 0 ≤ x s} from hpast)
+        (isClosed_le continuous_const hx) hm
   have hxτ : x τ = 0 := le_antisymm hτle hτge
   have hnn : ∀ s ≤ τ, 0 ≤ x s := fun s hs ↦
     hs.lt_or_eq.elim (hpast s) fun h ↦ h ▸ hτge
@@ -278,7 +279,8 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
       (fractionalKernel_antitoneOn hβ (by linarith) ha (ha.trans_le hb) hb)
       (hnn _ tsub_le_self)
   have hA : Monotone A := fun a b hab ↦
-    setIntegral_mono_set (hli b) (ae_of_all _ hl0) (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
+    setIntegral_mono_set (hli b) (ae_of_all _ hl0)
+      (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
   have hgm : ∀ a b : ℝ≥0, a ≤ b → b ≤ ε → g a ≤ g b := by
     intro a b hab hb
     rw [hdecomp (hab.trans hb), hdecomp hb]
@@ -325,7 +327,8 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
             mul_le_mul_of_nonneg_left (hgm _ _ (tsub_le_tsub_right hab w) (tsub_le_self.trans hb))
               (fractionalKernel_nonneg hα _)
       _ ≤ ∫ w in Ioc 0 b, k w * g (b - w) ∂timeMeasure := by
-          refine setIntegral_mono_set (hkg b b) ?_ (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
+          refine setIntegral_mono_set (hkg b b) ?_
+            (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
           exact ae_of_all _ fun w ↦ mul_nonneg (fractionalKernel_nonneg hα _)
             (hgnn (tsub_le_self.trans hb))
   -- but the restarted path is negative somewhere in the window

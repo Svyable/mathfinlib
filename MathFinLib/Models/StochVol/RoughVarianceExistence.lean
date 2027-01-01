@@ -138,7 +138,8 @@ private theorem continuous_setIntegral_Ioc {X : Type*} [TopologicalSpace X]
     (isCompact_Icc (a := (0 : ℝ≥0)) (b := t))).exists_bound_of_continuousOn hG.continuousOn
   have hGx (y : X) : Continuous (G y) := hG.comp (Continuous.prodMk_right y)
   refine tendsto_integral_of_dominated_convergence (fun _ ↦ C)
-    (fun n ↦ (hGx _).aestronglyMeasurable) (integrable_const C) (fun n ↦ ?_) (ae_of_all _ fun u ↦ ?_)
+    (fun n ↦ (hGx _).aestronglyMeasurable) (integrable_const C) (fun n ↦ ?_)
+    (ae_of_all _ fun u ↦ ?_)
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
     exact hC (x n, u) ⟨Or.inr (mem_range_self n), Ioc_subset_Icc_self hu⟩
   · exact ((hG.comp (continuous_id.prodMk continuous_const)).tendsto x₀).comp hx

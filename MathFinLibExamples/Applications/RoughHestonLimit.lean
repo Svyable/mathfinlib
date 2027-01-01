@@ -261,6 +261,8 @@ theorem uniform_cutoff_variance_desk_with_increments :
     hmoment 4 (by norm_num) 1, by norm_num, C, fun δ s t hst ht ↦ ?_⟩
   simpa only [show (2 : ℝ) * (1 / 4) * (6 / 2) = 3 / 2 by norm_num] using hC δ s t hst ht
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 300 in
 /-- At the first anniversary, the residual of the actual desk solution at cutoff `1/16`
 resolves to the Brownian integral with the desk's unweighted diffusion. -/
 theorem rough_cutoff_noise_first_year :

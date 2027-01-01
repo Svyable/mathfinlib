@@ -29,8 +29,8 @@ No new market or hedge predicate is introduced.
 
 ## References
 
-* [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI], 1.2
-* [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified approach*][CoxRossRubinstein1979]
+* [S. E. Shreve, *Stochastic Calculus for Finance I*][ShreveSCFI], 1.2
+* [Cox, Ross and Rubinstein, *Option pricing: a simplified approach*][CoxRossRubinstein1979]
 
 The elementary bounded-share extension is motivated by MathFinLib issue #1592;
 this is an AI-assisted formalization, with no novelty claim.
@@ -85,7 +85,6 @@ theorem superReplicates_binomial_share_bounds_attained {a b U D L H x : ℝ}
       (fun up ↦ if up then U else D) x (fun _ ↦ min H (max L δ))
   refine ⟨le_min hLH (le_max_left _ _), min_le_left _ _, ?_⟩
   apply (superReplicates_unit_bool_iff a b U D x _).mpr
-  change U ≤ x + a * min H (max L δ) ∧ D ≤ x - b * min H (max L δ)
   rcases le_total δ L with hlow | hlow
   · rw [max_eq_left hlow, min_eq_right hLH]
     exact ⟨by linarith [mul_le_mul_of_nonneg_left hlow ha.le], by linarith⟩

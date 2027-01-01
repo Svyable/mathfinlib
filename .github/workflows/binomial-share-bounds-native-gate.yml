@@ -13,17 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: ./.github/actions/lean-setup
       - name: Exact source and focused native production build
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "564139abdc7e24c12a342339c73c6d24a4edd2fb"
-          test "$(git rev-parse HEAD^^)" = "d4f2bf174615d2f52358d1fe5651955c06d719e6"
-          test "$(git rev-parse HEAD:MathFinLib/Pricing/BinomialShareBounds.lean)" = "f486c121c9b45d4f38dae7323d3e24b622810253"
-          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/ShareBounds.lean)" = "ac9fca3a1753fdac45ae79e85fd891ffe7b1ad7a"
+          test "$(git rev-parse HEAD^2)" = "85c29311914ba0c1e1c46b9ac59a41e0b2062be0"
+          test "$(git rev-parse HEAD^2^)" = "564139abdc7e24c12a342339c73c6d24a4edd2fb"
+          test "$(git rev-parse HEAD^2^^)" = "d4f2bf174615d2f52358d1fe5651955c06d719e6"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/BinomialShareBounds.lean)" = "7ac7a09f4b4fb33ff62adf70a51a6c2c405386f7"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/ShareBounds.lean)" = "c54921465b128ef8d1b279209faf5d6159df0167"
           test "$(git rev-parse HEAD:MathFinLibExamples/Applications/BinomialShareBounds.lean)" = "8ef0e8d3d0551eae863967debf59943891cc94b7"
           test "$(git rev-parse HEAD:MathFinLibTest/BinomialShareBounds.lean)" = "cc62037607e22a971fa0639dba38ce3fd8bf87f8"
           test "$(git rev-parse HEAD:MathFinLib.lean)" = "62bdf678b62500663b39a5ce8b1c4e873427982b"

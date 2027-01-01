@@ -1492,6 +1492,33 @@ of `GirsanovConstantTheta` are now the case of one member. Not proved: uniquenes
 measure, path continuity of the corrected drivers, and independence of the two corrected drivers
 under it.
 
+### The log-optimal wealth as numéraire in continuous time (2027-01-01)
+
+Two `full` entries in `benchmarks/portfolio_and_performance.json`, module
+`MathFinLib/Choice/Portfolio/LogOptimalNumeraire.lean`. Corpus 1691 → 1693 entries, full
+1654 → 1656.
+
+- `mf-log-optimal-numeraire`, Black–Scholes. Let `N` be the wealth of the constant fraction
+  `(m − r)/σ²` from `w > 0`, with `σ ≠ 0`. The bank account and the stock divided by `N` are martingales
+  under the physical measure (`martingale_bank_div_fractionWealth`,
+  `martingale_stock_div_fractionWealth`), and the measure with numéraire `N` is the physical measure
+  (`numeraireMeasure_fractionWealth_eq`).
+- `mf-ito-market-log-optimal-numeraire`, finitely many assets, finitely many Brownian motions with
+  continuous paths, and a filtration that contains the null sets. Let `θ` be a market price of risk
+  and let `N > 0` satisfy `dN = N((ρ + |θ|²) dt + θ·dB)`. A self-financing wealth in units of `N` is
+  a local martingale (`exists_isLocalMartingale_wealth_div`), and a supermartingale if it is
+  nonnegative with an integrable initial value (`exists_supermartingale_wealth_div`). A nonnegative
+  wealth that starts from the value of `N` and is positive at the horizon has an expected logarithm
+  of at most that of `N`, both being integrable (`integral_log_wealth_le`). `N` exists for
+  predictable `ρ` and `θ`, integrable and square integrable in time (`exists_numeraire`), and is the
+  wealth of a portfolio when `θ` is a combination of the volatilities, the bank account and the
+  prices have no zeros, and these, `N` and the fractions are predictable
+  (`isSelfFinancingPortfolio_numeraire`).
+
+Not proved: that the asset prices divided by `N` are true martingales in the Itô market, so that
+the bank account divided by `N` is the density of an equivalent martingale measure. That clause
+keeps `thm:log-optimal-numeraire` on the frontier, with both entries in its `core`.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

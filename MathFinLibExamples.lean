@@ -261,6 +261,7 @@ public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LeadLagGain
 public import MathFinLibExamples.Applications.LeveragedIndexFund
 public import MathFinLibExamples.Applications.LogReturnWithJumps
+public import MathFinLibExamples.Applications.LogOptimalNumeraireScenario
 public import MathFinLibExamples.Applications.MeasureChangeTest
 public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR

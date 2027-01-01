@@ -1908,6 +1908,9 @@ public import MathFinLib.Choice.Portfolio.ConstantFractionLongRun
 
 -- Continuous-time mean-variance selection: the least variance for a given mean, attained
 public import MathFinLib.Choice.Portfolio.ContinuousMeanVariance
+
+-- The log-optimal wealth as numéraire: prices and wealths in its units in continuous time
+public import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
 -- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
 public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 -- The thin risk-sharing market has exactly one Nash equilibrium, MF-OP-087

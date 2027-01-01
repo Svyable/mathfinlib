@@ -181,13 +181,16 @@ contain examples. CI publishes the findings as the `proof-integrity` artifact.
 
 After `lake build`, run the same check in the pinned environment with
 `python3 -m tools.verify.proof_integrity --report proof-integrity.json --base <base-sha>`.
-Use `--source-mode all` to re-elaborate every source in the audit scope.
+Use `--source-mode all` to re-elaborate every source in the audit scope, and `--jobs N` to
+re-elaborate several files at once where memory allows, as CI does.
 
 ### Required check and promotion
 
 `verification` covers pull requests, merge groups and main. A missing base, unknown change or
 missing receipt never authorizes a skip. For a same-repository PR up to date with its base,
 CI can commit refreshed rows. A superseded head fails; approve or rerun checks on the new head.
+That run takes over the evidence of the one that proposed the rows when the merge tree, workflow
+files included, and the rows are exactly the ones it accepted; anything else is checked in full.
 For a fork, download `proposed-ledger`, review the delta and apply it on the branch. Submitted
 rows that differ from verified main are checked again. Manual `ledger-sweep.yml` runs return a
 `ledger-fragment-build` artifact; merge it on the identical checkout with

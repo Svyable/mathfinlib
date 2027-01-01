@@ -32,9 +32,10 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   opposes the last increment, and covers `H < 1/2` and `H > 1/2` together. If the prices of a
   market in units of the numéraire are continuous and one of them is such a process, the market has
   a free lunch with vanishing risk
-  (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`), and there is such a market
-  for each `0 < H < 1` (`Market.exists_isFractionalBrownianMotion`). The mean of the sum of the
-  squared increments over `n ≥ 1` equal steps of `[0, T]` is `T^(2H) n^(1 - 2H)`.
+  (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`). For each `0 < H < 1` there
+  is a market with a fractional Brownian price (`Market.exists_isFractionalBrownianMotion`); at
+  `H = 1/2` no free lunch is claimed. The mean of the sum of the squared increments over `n ≥ 1`
+  equal steps of `[0, T]` is `T^(2H) n^(1 - 2H)`.
 - Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
   price `exp(B)`, and any statement with trading costs.
 - The corpus goes from 1691 to 1692 entries, and from 1654 to 1655 full proofs.

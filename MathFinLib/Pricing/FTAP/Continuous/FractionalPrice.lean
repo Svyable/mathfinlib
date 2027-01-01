@@ -26,7 +26,8 @@ fractional Brownian motion itself, which takes negative values; its exponential 
 ## Main results
 
 * `Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`: the free lunch.
-* `Market.exists_isFractionalBrownianMotion`: there is such a market for each `H ∈ (0, 1)`.
+* `Market.exists_isFractionalBrownianMotion`: for each `H ∈ (0, 1)` there is a market with a
+  fractional Brownian price. At `H = 1/2` no free lunch is claimed.
 
 ## References
 

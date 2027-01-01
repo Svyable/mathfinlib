@@ -604,8 +604,8 @@ lemma curve_abs_ratio_le {v₀ v W W₀ d : ℝ} (hv₀ : 0 < v₀) (hvlo : v₀
   nlinarith [hWabs, hvlo, hvpos, hv₀, abs_nonneg W,
     mul_nonneg (show (0:ℝ) ≤ W₀ ^ 2 + 1 + d by positivity) (show (0:ℝ) ≤ 2 * v - v₀ by linarith)]
 
-/-- **Parametric differentiation under the integral, for an `h`-weighted kernel family.** The single
-skeleton behind every derivative of a heat-flow integral `p ↦ ∫ z, h z · φ(p, z) dz`: given the
+/-- **Parametric differentiation under the integral, for an `h`-weighted kernel family.** The
+skeleton for differentiating a heat-flow integral `p ↦ ∫ z, h z · φ(p, z) dz`: given the
 family's pointwise derivative `φ′(p, ·)` on a ball around `p₀`, an integrable base point, and an
 integrable uniform dominating function for `h·φ′`, the integral is differentiable with
 `d/dp = ∫ h·φ′(p₀, ·)`. Specialising `φ` gives `hasDerivAt_phi`, `hasDerivAt_feynmanU_t`,

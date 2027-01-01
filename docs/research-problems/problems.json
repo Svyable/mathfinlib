@@ -4981,15 +4981,15 @@
       "mathematical_status": "open",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "not_started",
+        "status": "stated",
         "scope": "this repository",
         "declarations": [],
         "lean_statement": {
-          "status": "statable",
+          "status": "stated",
           "blueprint": "thm:asian-two-date-optimiser-dominates",
           "needs": [],
-          "lean": null,
-          "note": "Martingales, convex order and couplings with a martingale kernel can be written today."
+          "lean": "MathFinLibFrontier.asian_twoDate_optimiser_dominates",
+          "note": "Stated with Mathlib's martingales on the index set Set.Icc 0 T, the library's martingale couplings (IsMartingaleCoupling, which for integrable laws says E[Y|X] = X by isMartingaleCoupling_iff_condExp) and expectations in EReal (erealIntegral), so that they may be +∞. It asserts the positive answer."
         }
       },
       "known_results": [

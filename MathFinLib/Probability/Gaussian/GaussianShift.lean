@@ -200,7 +200,7 @@ lemma hasDerivAt_integral_comp_add_gaussianReal_of_le_exp (hp : Measurable p) {A
       x₀).const_mul (K * C)
   have hρb : ∀ y x, |x - x₀| ≤ 1 → ρ (y - x) ≤ K * Real.exp (-(y - x₀) ^ 2 / 4) := by
     intro y x hx
-    simp only [gaussianPDFReal, sub_zero, NNReal.coe_one, mul_one, hK]
+    simp only [gaussianPDFReal_zero_one_apply, hK]
     rw [mul_assoc, ← Real.exp_add]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
     have : (x - x₀) ^ 2 ≤ 1 := by rw [← sq_abs]; nlinarith [abs_nonneg (x - x₀)]

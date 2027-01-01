@@ -128,7 +128,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
     have hw (n : ℕ) : Measurable[universalCompletion X] (w n) :=
       Measurable.ite hA ((measurable_of_countable u).comp (hidx n)) measurable_const
     have hwA (n : ℕ) (a : X) (ha : a ∈ A) : good a n (Nat.find (hex a n)) ∧
-        w n a = u (Nat.find (hex a n)) := ⟨Nat.find_spec (hex a n) ha, if_pos ha⟩
+        w n a = u (Nat.find (hex a n)) := ⟨Nat.find_spec (hex a n) ha, ite_eq_left ha⟩
     have hbdd (a : X) : Bornology.IsBounded (range fun n ↦ w n a) := by
       refine (Metric.isBounded_closedBall (x := (0 : F)) (r := ‖u j‖ + η m + 1)).subset ?_
       rintro _ ⟨n, rfl⟩
@@ -139,7 +139,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
         rw [he]
         have := norm_le_norm_add_norm_sub' (u (Nat.find (hex a n))) (u j)
         linarith only [this, hd, hη₁ n]
-      · simp only [w, if_neg ha, norm_zero]
+      · simp only [w, ite_eq_right ha, norm_zero]
         positivity
     obtain ⟨y, hym, hy⟩ := exists_measurable_mapClusterPt (m := universalCompletion X) w hw hbdd
     have hyA (a : X) (ha : a ∈ A) : ‖y a - u j‖ ≤ η m ∧ y a ∈ noLossCone 𝒟 Y a := by
@@ -169,7 +169,7 @@ theorem exists_dense_noLossCone (hD : IsMeasurableAnalytic 𝒟) (hY : Measurabl
     have hyn (a : X) (ha : a ∉ A) : y a = 0 := by
       obtain ⟨ψ, hlim, -⟩ := (hy a).exists_seq_tendsto
       refine tendsto_nhds_unique hlim ?_
-      have he : (fun n ↦ w n a) ∘ ψ = fun _ ↦ (0 : F) := funext fun k ↦ if_neg ha
+      have he : (fun n ↦ w n a) ∘ ψ = fun _ ↦ (0 : F) := funext fun k ↦ ite_eq_right ha
       rw [he]
       exact tendsto_const_nhds
     refine ⟨y, hym, fun a ↦ ?_, fun a ⟨z, hz, hzj⟩ ↦ ?_⟩
@@ -292,7 +292,7 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
       rw [he]
       exact hW.setOf_exists
     exact (nullMeasurableSet_of_universalCompletion himg.measurableSet_universalCompletion).congr
-      (show Prod.fst '' W =ᵐ[μ] B k from hBW.mono fun _ h ↦ propext h.symm)
+      (show Prod.fst '' W =ᵐ[μ] B k from hBW.mono fun _ h ↦ h.symm)
   refine ⟨heq ▸ (MeasurableSet.iUnion hBm).compl, fun P hP ↦ ?_⟩
   have hnull : ∀ᵐ a ∂(P : Measure X), ∀ k, a ∉ B k := by
     refine ae_all_iff.2 fun k ↦ ?_
@@ -313,7 +313,7 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
     let R' := hRa.mk R
     let κ : Kernel X Ω := ⟨fun a ↦ (R' a : Measure Ω),
       measurable_subtype_coe.comp hRa.measurable_mk⟩
-    letI : IsMarkovKernel κ := ⟨fun a ↦ (R' a).2⟩
+    let : IsMarkovKernel κ := ⟨fun a ↦ (R' a).2⟩
     have hκR : ∀ᵐ a ∂(P : Measure X),
         (⟨κ a, inferInstance⟩ : ProbabilityMeasure Ω) = R a := hRa.ae_eq_mk.mono fun a ha ↦
       ProbabilityMeasure.toMeasure_injective
@@ -323,16 +323,16 @@ theorem localNoArbitrage_of_predictable [Nonempty Ω] (hD : IsMeasurableAnalytic
       filter_upwards [hκR] with a ha
       rw [ha]
       by_cases h : a ∈ Prod.fst '' W
-      · simp only [R, if_pos h]
+      · simp only [R, ite_eq_left h]
         exact hWD (hR₁ a h)
-      · simp only [R, if_neg h]
+      · simp only [R, ite_eq_right h]
         obtain ⟨T, hT⟩ := hne a
         exact hR₀ a ⟨(a, T), hT, rfl⟩
     have hzero := Measure.ae_ae_of_ae_compProd
       (hNA (y k) (hym k) (hyc k) P hP κ hvalid)
     filter_upwards [hzero, hκR, hBW, hWpos] with a h0 hκa hab hpos hak
     have hi := hab.1 hak
-    have hRa' : R a = R₁ a := if_pos hi
+    have hRa' : R a = R₁ a := ite_eq_left hi
     have hp := hpos (R₁ a) (hR₁ a hi)
     have hκa' : κ a = (R₁ a : Measure Ω) :=
       congrArg (fun s : ProbabilityMeasure Ω ↦ (s : Measure Ω)) (hκa.trans hRa')

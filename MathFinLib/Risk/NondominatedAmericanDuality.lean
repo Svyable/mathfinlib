@@ -338,7 +338,7 @@ theorem ae_noticePriors_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
   constructor
   · intro h P hP b
     let b' (k : ℕ) : Bool := if hk : k < n then b ⟨k, hk⟩ else false
-    have hb : (fun i : Fin n ↦ b' i.val) = b := funext fun i ↦ dif_pos i.isLt
+    have hb : (fun i : Fin n ↦ b' i.val) = b := funext fun i ↦ dite_eq_left i.isLt
     have hi : MeasurableEmbedding (markedPath b' : (Fin n → Ω) → Fin n → Ω × Bool) :=
       (measurable_markedPath b').measurableEmbedding fun _ _ h ↦
         funext fun i ↦ congrArg Prod.fst (congrFun h i)
@@ -432,7 +432,7 @@ theorem americanSuperhedges_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     · have he : (fun k : Fin t → Ω × Bool ↦ H (exerciseDate m k) t (marketPath k)) =
           fun k ↦ ∑ d, if exerciseDate m k = d then H d t (marketPath k) else 0 := by
         funext k
-        rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+        rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
       rw [he]
       have hdate : Measurable[universalCompletion (Fin t → Ω × Bool)]
           (exerciseDate m : (Fin t → Ω × Bool) → Fin (m + 1)) :=
@@ -483,7 +483,7 @@ theorem NoSemistaticArbitrage.notice (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     gain (noticeGain Y) H n (fun i ↦ (a i, b i)) + ∑ i, h i * g i a = 0)).2 fun P hP b ↦ ?_
   let b' (k : ℕ) : Bool := if hk : k < n then b ⟨k, hk⟩ else false
   have hb (a : Fin n → Ω) : (fun i ↦ (a i, b i)) = markedPath b' a :=
-    funext fun i ↦ Prod.ext rfl (dif_pos i.isLt).symm
+    funext fun i ↦ Prod.ext rfl (dite_eq_left i.isLt).symm
   have h0 := hNA h (fun t a ↦ H t (markedPath b' a))
     (fun t ↦ (hH t).comp (measurable_universalCompletion (measurable_markedPath b')))
     (fun Q hQ ↦ (hsec Q hQ b).mono fun a ha ↦ by rwa [hb, gain_markedPath] at ha) P hP

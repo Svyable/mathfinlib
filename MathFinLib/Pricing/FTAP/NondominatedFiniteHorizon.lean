@@ -273,11 +273,11 @@ theorem pathSuperhedges_iff_forall_integral_le
         · have hs : IsUpperSemianalytic (fun w : Ω ↦ f' (a, w)) :=
             hf'.comp_measurable measurable_prodMk_left
           have hsu := hs.measurable_universalCompletion
-          rw [show c' a = c a from if_pos ha]
+          rw [show c' a = c a from ite_eq_left ha]
           exact (superhedges_section_iff_upperExpectation_le_of_aemeasurable (hY n) a
             (fun R _ ↦ measurable_universalCompletion_iff.1 hsu (R : Measure Ω) R.2)
             (hne n a) (hdir n a) ha).2 (hu a ha).ge
-        · rw [show c' a = C from if_neg ha]
+        · rw [show c' a = C from ite_eq_right ha]
           refine ⟨0, fun R _ ↦ ae_of_all _ fun w ↦ ?_⟩
           rw [inner_zero_left, add_zero]
           exact (abs_le.mp (hC' (a, w))).2
@@ -314,7 +314,7 @@ theorem pathSuperhedges_iff_forall_integral_le
             hf'.measurable_universalCompletion ((measurable_const.add hg₀).add hg₁)))).2 ?_
         filter_upwards [hH P hP, hAae P hP, hκ] with a h₀ haA ha
         filter_upwards [hG a ⟨κ a, inferInstance⟩ ha] with w h₁
-        rw [show c' a = c a from if_pos haA] at h₁
+        rw [show c' a = c a from ite_eq_left haA] at h₁
         change f' (a, w) ≤ x + gain Y H n a + inner ℝ (G a) (Y n (a, w))
         change f' (a, w) ≤ c a + inner ℝ (G a) (Y n (a, w)) at h₁
         linarith only [h₀, h₁]

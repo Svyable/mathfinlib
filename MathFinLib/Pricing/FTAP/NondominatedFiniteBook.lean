@@ -79,8 +79,8 @@ theorem exists_productPricing_smul_add
     let μ := a • (Q₁ : Measure (Fin n → Ω))
     let ν := b • (Q₂ : Measure (Fin n → Ω))
     have hfin : a < ∞ ∧ b < ∞ := ENNReal.add_lt_top.mp (by rw [hab]; exact ENNReal.one_lt_top)
-    letI : IsFiniteMeasure μ := (Q₁ : Measure (Fin n → Ω)).smul_finite hfin.1.ne
-    letI : IsFiniteMeasure ν := (Q₂ : Measure (Fin n → Ω)).smul_finite hfin.2.ne
+    let : IsFiniteMeasure μ := (Q₁ : Measure (Fin n → Ω)).smul_finite hfin.1.ne
+    let : IsFiniteMeasure ν := (Q₂ : Measure (Fin n → Ω)).smul_finite hfin.2.ne
     obtain ⟨κ, _, hcomp, hκ⟩ := Measure.exists_markovKernel_compProd_add μ ν κ₁ κ₂
     have hc₁ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₁ a)
     have hc₂ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₂ b)

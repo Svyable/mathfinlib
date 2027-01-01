@@ -277,7 +277,7 @@ theorem american_capital (k : ℕ) :
     have hdown := hd (0, 0)
     have hup := hd (2, 0)
     have hflat := hl (1, 0)
-    simp only [gain_path, claim, if_neg h0, Fin.sum_univ_one, quote, path_last] at hdown hup
+    simp only [gain_path, claim, ite_eq_right h0, Fin.sum_univ_one, quote, path_last] at hdown hup
     simp only [gain_path, claim, if_true, Fin.sum_univ_one, quote, path_last] at hflat
     norm_num [move] at hdown hup hflat
     linarith only [hdown, hup, hflat]
@@ -291,14 +291,14 @@ theorem exercise_date_value (m : ℕ) {S : ProbabilityMeasure (Fin (m + 1) → S
   · have he : claim m d = fun ω ↦ quote m 0 ω + 1 / 2 := by
       funext ω
       unfold claim quote
-      rw [if_pos hd]
+      rw [ite_eq_left hd]
       split_ifs <;> norm_num
     have hI : Integrable (quote m 0) (S : Measure (Fin (m + 1) → State)) :=
       .of_bound (measurable_quote m 0).aestronglyMeasurable (1 / 2)
         (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using abs_quote_le m 0 ω)
     rw [he, integral_add hI (integrable_const _), hS.2 0, zero_add, integral_const,
       probReal_univ, one_smul]
-  · have he : claim m d = fun _ ↦ (1 / 2 : ℝ) := funext fun ω ↦ if_neg hd
+  · have he : claim m d = fun _ ↦ (1 / 2 : ℝ) := funext fun ω ↦ ite_eq_right hd
     rw [he, integral_const, probReal_univ, one_smul]
 
 /-- A pricing law calibrated to the quote exists, so the statement on exercise dates is not

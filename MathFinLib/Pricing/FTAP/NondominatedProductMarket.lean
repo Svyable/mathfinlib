@@ -126,7 +126,7 @@ theorem exists_dominating_kernel [StandardBorelSpace Ω] [Nonempty Ω] {ι : Typ
   let R' := hRa.mk R
   let η : Kernel X Ω := ⟨fun a ↦ (R' a : Measure Ω),
     measurable_subtype_coe.comp hRa.measurable_mk⟩
-  letI : IsMarkovKernel η := ⟨fun a ↦ (R' a).2⟩
+  let : IsMarkovKernel η := ⟨fun a ↦ (R' a).2⟩
   have hex : ∀ᵐ a ∂(P : Measure X), ∀ i, a ∈ A i →
       ∃ T : ProbabilityMeasure Ω, (a, T) ∈ 𝒟 ∧ κ i a ≪ (T : Measure Ω) :=
     ae_all_iff.2 fun i ↦ Measure.ae_rnDeriv_ne_zero_imp_of_ae (P : Measure X) (hκ i)

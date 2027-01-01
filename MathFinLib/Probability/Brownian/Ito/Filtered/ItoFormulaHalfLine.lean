@@ -20,7 +20,9 @@ from `0` with
 On every `[0, T]` it is the sum of the Itô integrals of the `σⱼ`, and this is stated as
 `dM = ∑ⱼ σⱼ dBʲ` on every horizon. `HasItoDifferential.ae_forall_eq` turns it into an equation
 with `localItoMod`, for any predictable versions of the `σⱼ` that are square integrable in time on
-every path. No second integral is defined.
+every path. No second integral is defined. For given integrands of that kind, without a process `X`,
+`FilteredIto.LocalIto.exists_isLocalMartingale_forall_sum_localItoMod` already gives the local
+martingale.
 
 Itô's formula holds on every horizon, so it is such an equation on `[0, ∞)` too. The Brownian paths
 are continuous and the filtration contains the measurable null sets from time zero on. It need not

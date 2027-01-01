@@ -15,7 +15,8 @@ is marked at `S^p`. The holder buys it at the mark, can sell it at the mark at a
 funding until then: an amount proportional to the mark, per unit of time. Which rate of funding is
 fair?
 
-In the Black–Scholes model with the interest rate `r` the answer is
+In the Black–Scholes model with the interest rate `r`, under the law that prices (the stock has the
+drift `r`), the answer is
 
 `c = (p - 1) (r + p σ² / 2)`.
 
@@ -35,17 +36,18 @@ the half-line, which gives one local martingale for all dates, and not one for e
 
 ## Limits
 
-The mark is given: it is not derived from the trades in the contract. The holder pays the whole mark
-at the start. A position on margin, which only receives the changes of the mark, has no money tied
-up and would owe `r` more. The volatility and the interest rate are constant, and funding is paid
-continuously. The gain is a local martingale; it is not shown here to be a martingale, and the rate
-is not shown to be the only one.
+The stock has the drift `r`; with another drift `m` the discounted gain has the drift `p (m - r)`
+times the discounted mark. The mark is given: it is not derived from the trades in the contract. The
+holder pays the whole mark at the start. A position on margin, which only receives the changes of
+the mark, has no money tied up and would owe `r` more. The volatility and the interest rate are
+constant, and funding is paid continuously. The gain is a local martingale; it is not shown here to
+be a martingale, and the rate is not shown to be the only one.
 
 ## References
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   Theorem 3.3.6
-* D. White, D. Robinson, Z. Koticha, A. Leone, A. Gauba and A. Krishnan,
+* D. Robinson, D. White, Z. Koticha, A. Leone, A. Gauba and A. Krishnan,
   [*Power Perpetuals*](https://www.paradigm.xyz/2021/08/power-perpetuals), Paradigm, 2021, for the
   contract. There the funding is the gap between the mark and `S^p`, paid once per period.
 

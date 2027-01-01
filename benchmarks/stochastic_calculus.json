@@ -4599,7 +4599,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The Brownian motions have every path continuous. The differentials on each horizon are a hypothesis; that the coefficients are predictable, and along almost every path integrable (drift) and square integrable (noise) in time on [0, T], is part of it. The exceptional null set of the formula does not depend on the time; that of the identity with the local Itô integrals depends on the horizon and on the versions. Itô's formula on one horizon is the library's; what is added is one process for all horizons. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. The Brownian motions have every path continuous. The differentials on each horizon are a hypothesis; that the coefficients have predictable versions, along almost every path integrable (drift) and square integrable (noise) in time on [0, T], and that the start is known at time zero, is part of it. The exceptional null set of the formula does not depend on the time; that of the identity with the local Itô integrals depends on the horizon and on the versions. Itô's formula on one horizon is the library's; what is added is one process for all horizons. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

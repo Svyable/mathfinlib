@@ -287,9 +287,9 @@ theorem rough_cutoff_noise_first_year :
     params.kappa params.theta params.xi 0.09
   obtain ⟨M, hMf, hM⟩ := hmom 2 (by norm_num) 1
   refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV 1, ?_⟩
-  refine roughVarianceApprox_noise_recovery hB.nullAugmentation (hBc ()) (by norm_num)
-    (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09 (hV 1)
-    (M := M.toNNReal) fun s hs ↦ ?_
+  refine roughVarianceApprox_noise_recovery (H := 1 / 4) (δ := 1 / 16) (X := V) (T := 1)
+    (M := M.toNNReal) hB.nullAugmentation (hBc ()) (by norm_num)
+    (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09 (hV 1) fun s hs ↦ ?_
   rw [ENNReal.coe_toNNReal hMf]
   simpa only [ENNReal.rpow_two] using hM s hs
 

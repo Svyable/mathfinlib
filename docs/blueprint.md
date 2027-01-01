@@ -431,6 +431,7 @@ graph TD
   constrainedConvexRisk["Convex risk after trading charges the support of the gain set"]:::proved
   continuousFtap["An equivalent martingale measure excludes simple arbitrage in continuous time"]:::proved
   convertibleBondGame["A callable convertible bond is a game between holder and issuer"]:::proved
+  convexDecayNoManipulation["Under convex decay no least-cost schedule both buys and sells"]:::proved
   cramerLundbergClaims["Cramér–Lundberg claims"]:::proved
   cramerRuinAsymptotics["The exact exponential decay of the ruin probability (Cramér)"]:::proved
   creditPortfolioIsMerton["The one-factor credit portfolio is Merton's"]:::proved
@@ -1105,7 +1106,6 @@ graph TD
     blockTradeLiquidationPremium["The risk premium of a block trade with no deadline"]:::frontier
     caraLiquidationDeterministic["The optimal liquidation of a CARA investor is deterministic"]:::frontier
     caraLiquidationGameUniqueness["Uniqueness of the exponential-utility liquidation equilibrium"]:::frontier
-    convexDecayNoManipulation["Convex decay kernels admit no transaction-triggered manipulation"]:::frontier
     correlatedQueueUpProbability["The probability of an up move for correlated bid and ask queues"]:::frontier
     darkPoolLiquidation["Liquidation with a dark pool: offer the whole position there"]:::frontier
     delayedFeedbackPositivity["Positivity of delayed linear-feedback trading"]:::frontier
@@ -2098,6 +2098,8 @@ graph TD
   statePricePricing --> convertibleBondGame
   dynkinGameSaddle --> convertibleBondGame
   productPathConditioning --> convertibleBondGame
+  propagatorImpactCost --> convexDecayNoManipulation
+  propagatorNoArbitrage --> convexDecayNoManipulation
   compoundPoissonWald --> cramerLundbergClaims
   arrivalCount --> cramerRuinAsymptotics
   covariance --> cramerRuinAsymptotics
@@ -7357,7 +7359,6 @@ graph TD
   stiemke --> convexCostFtap
   convexTradingCosts --> convexCostSuperhedging
   superhedgingDuality --> convexCostSuperhedging
-  propagatorNoArbitrage --> convexDecayNoManipulation
   utilityShortfallRisk --> convexLevelSetsShortfall
   lawInvariantFatou --> convexLevelSetsShortfall
   convexOrder --> convexOrderMinimalSum
@@ -8532,6 +8533,7 @@ graph TD
 | `thm:constrained-convex-risk` Convex risk after trading charges the support of the gain set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconstrained-convex-risk%22%20in%3Abody) |
 | `thm:continuous-ftap` An equivalent martingale measure excludes simple arbitrage in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-ftap%22%20in%3Abody) |
 | `thm:convertible-bond-game` A callable convertible bond is a game between holder and issuer | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvertible-bond-game%22%20in%3Abody) |
+| `thm:convex-decay-no-manipulation` Under convex decay no least-cost schedule both buys and sells | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-decay-no-manipulation%22%20in%3Abody) |
 | `thm:cramer-lundberg-claims` Cramér–Lundberg claims | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acramer-lundberg-claims%22%20in%3Abody) |
 | `thm:cramer-ruin-asymptotics` The exact exponential decay of the ruin probability (Cramér) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acramer-ruin-asymptotics%22%20in%3Abody) |
 | `thm:credit-portfolio-is-merton` The one-factor credit portfolio is Merton's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acredit-portfolio-is-merton%22%20in%3Abody) |
@@ -9251,7 +9253,6 @@ graph TD
 | `thm:controlled-stefan-minimal-stability` Stability of minimal solutions under drift control | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontrolled-stefan-minimal-stability%22%20in%3Abody) |
 | `thm:convex-cost-ftap` No marginal arbitrage with convex trading costs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-cost-ftap%22%20in%3Abody) |
 | `thm:convex-cost-superhedging` Superhedging with convex trading costs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-cost-superhedging%22%20in%3Abody) |
-| `thm:convex-decay-no-manipulation` Convex decay kernels admit no transaction-triggered manipulation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-decay-no-manipulation%22%20in%3Abody) |
 | `thm:convex-level-sets-shortfall` Law-invariant convex risk measures with convex level sets are shortfall risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-level-sets-shortfall%22%20in%3Abody) |
 | `thm:convex-order-minimal-sum` Convex-order minimal sums | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-order-minimal-sum%22%20in%3Abody) |
 | `thm:convex-stopping-value-volatility` Convex stopping values increase with volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-stopping-value-volatility%22%20in%3Abody) |

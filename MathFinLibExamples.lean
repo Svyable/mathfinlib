@@ -140,6 +140,7 @@ public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PerpetualPowerStream
 public import MathFinLibExamples.Applications.PolicyReserve
+public import MathFinLibExamples.Applications.PowerPerpetualFunding
 public import MathFinLibExamples.Applications.PriceLevelTarget
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
@@ -529,6 +530,8 @@ Each application states what the library supplies and what it does not.
   the payments on both laws of a countable exit model.
 * `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
   term insurance policy.
+* `Applications.PowerPerpetualFunding`: the funding that a contract without a maturity, marked at a
+  power of the stock, has to pay for its gain to have no drift at any date.
 * `Applications.PriceLevelTarget`: a contract that pays the squared gap between a price index and
   its target, when only a bound on inflation is known. If inflation can move, the largest cost has a
   kink at the target. It is the only bounded viscosity solution of an equation that has no bounded

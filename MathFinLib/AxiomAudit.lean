@@ -12361,4 +12361,16 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov
 
+/-! ### Itô's formula on the half-line (2027-01-01) -/
+
+/-- info: 'MathFinLib.HasItoDifferential.exists_isLocalMartingale_forall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.exists_isLocalMartingale_forall
+
+/-- info: 'MathFinLib.HasItoDifferential.exists_isLocalMartingale_comp_time' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.exists_isLocalMartingale_comp_time
+
 end MathFinLib.AxiomAudit

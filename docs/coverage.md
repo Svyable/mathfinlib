@@ -24,6 +24,20 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Itô's formula on the half-line (2027-01-01)
+
+- `mf-horizon-free-ito-formula`: if finitely many processes have Itô differentials on `[0, T]` for
+  every `T` with the same coefficients, then for `f` of class `C^{1,2}` on an open set that
+  `(t, X_t)` never leaves, `f(t, X_t)` is its start, the integral of its drift and one continuous
+  local martingale on `[0, ∞)` (`HasItoDifferential.exists_isLocalMartingale_comp_time`). On each
+  `[0, T]` this martingale is the sum of the local Itô integrals. For the processes themselves this
+  is `HasItoDifferential.exists_isLocalMartingale_forall`. Both are in
+  `MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean`.
+- No second integral is defined, and the filtration need only contain the null sets at time zero.
+- Not changed: self-financing and the hedge of a call are stated on `[0, T]`. For the stock `T` is
+  free; for the call it is the maturity.
+- The corpus goes from 1691 to 1692 entries, and from 1654 to 1655 full proofs.
+
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 
 - `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional

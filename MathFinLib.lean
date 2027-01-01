@@ -2065,6 +2065,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine
 
 -- analytic sets, upper semianalytic functions, measurable selection
 public import MathFinLib.Probability.Analysis.AnalyticSelection

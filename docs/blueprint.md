@@ -456,6 +456,7 @@ graph TD
   finiteEfficientShortfallHedging["Efficient shortfall hedging below the replication budget"]:::proved
   finiteVariationLocalMartingale["A continuous local martingale of finite variation vanishes"]:::proved
   firstFtap["First fundamental theorem on a finite space (Harrison–Pliska)"]:::proved
+  flatDecayNoCriticalCost["A kernel flat at zero has no critical transaction cost"]:::proved
   fourierCallPrice["Call price from the transform of the terminal price (Carr–Madan)"]:::proved
   fractionalKernelOuMixture["The fractional Volterra process is a mixture of Ornstein–Uhlenbeck processes"]:::proved
   garchLocallyRiskNeutral["The locally risk-neutral measure of a GARCH model"]:::proved
@@ -596,6 +597,7 @@ graph TD
   finiteUtilityMarginalPricing["Optimal utility in a finite gains market is equivalent to marginal-utility pricing"]:::proved
   firstPassageIncrement["First-passage increments of Brownian motion"]:::proved
   fixedCollateralCurrencyPricing["Derive fixed-currency cash collateral discounting from gains"]:::proved
+  flatDecayFineGrids["For impact that starts to decay slowly, the cost that is needed grows with the number of dates"]:::proved
   forwardMeasureMarket["The forward measure prices the market in bond units"]:::proved
   gaussianPortfolioVar["Value-at-risk of a Gaussian portfolio"]:::proved
   gaussianTailIndependence["The Gaussian copula has no tail dependence"]:::proved
@@ -2189,6 +2191,7 @@ graph TD
   noArbitrage --> firstFtap
   martingaleTransform --> firstFtap
   stiemke --> firstFtap
+  propagatorNoArbitrage --> flatDecayNoCriticalCost
   contract --> fourierCallPrice
   contractValue --> fourierCallPrice
   market --> fourierCallPrice
@@ -2809,6 +2812,7 @@ graph TD
   market --> fixedCollateralCurrencyPricing
   martingale --> fixedCollateralCurrencyPricing
   pricingMeasure --> fixedCollateralCurrencyPricing
+  flatDecayNoCriticalCost --> flatDecayFineGrids
   market --> forwardMeasureMarket
   martingale --> forwardMeasureMarket
   pricingMeasure --> forwardMeasureMarket
@@ -8558,6 +8562,7 @@ graph TD
 | `thm:finite-efficient-shortfall-hedging` Efficient shortfall hedging below the replication budget | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-efficient-shortfall-hedging%22%20in%3Abody) |
 | `thm:finite-variation-local-martingale` A continuous local martingale of finite variation vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-variation-local-martingale%22%20in%3Abody) |
 | `thm:first-ftap` First fundamental theorem on a finite space (Harrison–Pliska) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afirst-ftap%22%20in%3Abody) |
+| `thm:flat-decay-no-critical-cost` A kernel flat at zero has no critical transaction cost | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aflat-decay-no-critical-cost%22%20in%3Abody) |
 | `thm:fourier-call-price` Call price from the transform of the terminal price (Carr–Madan) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afourier-call-price%22%20in%3Abody) |
 | `thm:fractional-kernel-ou-mixture` The fractional Volterra process is a mixture of Ornstein–Uhlenbeck processes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afractional-kernel-ou-mixture%22%20in%3Abody) |
 | `thm:garch-locally-risk-neutral` The locally risk-neutral measure of a GARCH model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarch-locally-risk-neutral%22%20in%3Abody) |
@@ -8698,6 +8703,7 @@ graph TD
 | `thm:finite-utility-marginal-pricing` Optimal utility in a finite gains market is equivalent to marginal-utility pricing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-utility-marginal-pricing%22%20in%3Abody) |
 | `thm:first-passage-increment` First-passage increments of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afirst-passage-increment%22%20in%3Abody) |
 | `thm:fixed-collateral-currency-pricing` Derive fixed-currency cash collateral discounting from gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afixed-collateral-currency-pricing%22%20in%3Abody) |
+| `thm:flat-decay-fine-grids` For impact that starts to decay slowly, the cost that is needed grows with the number of dates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aflat-decay-fine-grids%22%20in%3Abody) |
 | `thm:forward-measure-market` The forward measure prices the market in bond units | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aforward-measure-market%22%20in%3Abody) |
 | `thm:gaussian-portfolio-var` Value-at-risk of a Gaussian portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-portfolio-var%22%20in%3Abody) |
 | `thm:gaussian-tail-independence` The Gaussian copula has no tail dependence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-tail-independence%22%20in%3Abody) |

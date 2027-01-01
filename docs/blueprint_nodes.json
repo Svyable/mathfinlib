@@ -4847,6 +4847,32 @@
   "label": "thm:convex-decay-no-manipulation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorConvexDecay.lean"},
+ {"uses": ["thm:flat-decay-no-critical-cost"],
+  "title":
+  "For impact that starts to decay slowly, the cost that is needed grows with the number of dates",
+  "text":
+  "Let $G\\ge0$ have a continuous derivative on $[0,T]$ with $G'(0)=0$ and $G'<0$ on\n  $(0,T]$, and let $(G(|t_i-t_j|))_{ij}$ be positive definite for distinct times. For every $c>0$\n  there are $\\kappa,K>0$ such that for all $N\\ge1$ and $\\theta\\ge0$, at the times $t_k=kT/N$,\n  $k=0,\\dots,N$, the solution of $Ax=\\mathbf 1$ for the matrix $A$ of\n  `thm:flat-decay-no-critical-cost`, scaled to total one, has a negative entry if\n  $G(0)+\\theta\\le\\kappa N$ and has none if $G(0)+\\theta\\ge KN$. The first part holds on every grid\n  of $[0,T]$ that is fine enough (`exists_rate_forall_equilibriumFractions_neg`). The best constants\n  are not stated.",
+  "name":
+  "MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds",
+  "module": "MathFinLib.Markets.Execution.CriticalTransactionCostFineGrid",
+  "line": 120,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:flat-decay-fine-grids",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/CriticalTransactionCostFineGrid.lean"},
+ {"uses": ["thm:propagator-no-arbitrage"],
+  "title": "A kernel flat at zero has no critical transaction cost",
+  "text":
+  "Let $G\\ge0$ be nonincreasing and not constant on $[0,\\infty)$, with right\n  derivative $G'(0+)=0$ and with $(G(|t_i-t_j|))_{ij}$ positive definite for distinct times. For\n  $c>0$ and $\\theta\\ge0$ let $A$ have the entries $c\\,G(|t_i-t_j|)$ for $j<i$, $G(|t_i-t_j|)$ for\n  $j>i$ and $\\frac{c+1}2G(0)+2\\theta$ for $j=i$. Then there are times $0\\le t_1<\\dots<t_n$ for\n  which the solution of $Ax=\\mathbf 1$, scaled to total one, has a negative entry. For $c=1$ the\n  solution is the only schedule of least cost of one trader (`isMinOn_impactCost_add_iff`). That\n  for two traders with equal positions ($c=2$) it gives the Nash equilibrium is a theorem of Schied\n  and Zhang, not proved here.",
+  "name": "MathFinLib.Propagator.exists_equilibriumFractions_neg",
+  "module": "MathFinLib.Markets.Execution.CriticalTransactionCost",
+  "line": 194,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:flat-decay-no-critical-cost",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/CriticalTransactionCost.lean"},
  {"uses":
   ["def:filtered-brownian-motion",
    "def:local-ito-pathwise-square-integrable",

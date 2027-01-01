@@ -3469,11 +3469,11 @@
         "lean": "import MathFinLib.Models.BlackScholes.RandomDrift\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes MathFinLib.FilteredIto\nopen scoped NNReal\n\ntheorem verify_random_drift {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {W m : ℝ≥0 → Ω → ℝ} {C : ℝ}\n    (hW : IsFilteredPreBrownian W 𝓕 μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)\n    (hWm : ∀ t, Measurable (W t)) (hm : IsStronglyPredictable 𝓕 m) (hC : ∀ t ω, |m t ω| ≤ C)\n    (S₀ r b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (H : ℝ≥0) :\n    let M := driftMarket μ hW.stronglyAdapted hm S₀ r σ\n    let Q := driftGirsanovMeasure hW hm hC r σ H\n    HasItoDifferential (IsBrownianFamily.nullAugmentation (IsBrownianFamily.singleton hW)) H\n        (M.asset ()) (fun s ω ↦ m s ω * M.asset () s ω) (fun _ s ω ↦ σ * M.asset () s ω) ∧\n      M.IsPricingMeasure H Q ∧\n      (∀ c : Contract Unit, c.FixedDated → (∀ p ∈ c.obsList, p.2 ≤ H) →\n        M.price Q c = (market μ hWm S₀ b r σ).price\n          (constGirsanovMeasure hW.toIsPreBrownianReal hWm ((b - r) / σ) H) c) ∧\n      ∀ c : TerminalClaim Unit, c.maturity ≤ H → M.price Q c = Real.exp (-r * c.maturity) *\n        ∫ x, c.payoff (fun _ ↦ gbmValue S₀ r σ c.maturity x) ∂gaussianReal 0 c.maturity :=\n  ⟨hasItoDifferential_driftAssets hW hWc hm hC H S₀ σ,\n    isPricingMeasure_driftGirsanovMeasure hW hm hC hσ le_rfl,\n    price_driftMarket_eq_market hW hm hC hσ b H hWm,\n    fun c hc ↦ price_terminalClaim_driftMarket hW hm hC hσ c hc⟩\n"
       },
       "metadata": {
-        "reference": "Shreve, Stochastic Calculus for Finance II, Section 5.2; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 3.5",
+        "reference": "Shreve, Stochastic Calculus for Finance II, Section 5.2.1, Theorem 5.2.3; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 3.5",
         "citations": [
           {
             "key": "ShreveSCFII",
-            "locator": "§5.2"
+            "locator": "§5.2.1, Theorem 5.2.3"
           },
           {
             "key": "KaratzasShreve1991",

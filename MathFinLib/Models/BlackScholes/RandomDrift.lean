@@ -51,18 +51,19 @@ not claimed.
   predictable, and `|θ| ≤ (C + |r|)/|σ|` if `|m| ≤ C`.
 * `BlackScholes.isFilteredPreBrownian_driftDriver`: `B^θ` is a Brownian motion for `𝓕` under `Q`.
 * `BlackScholes.isEquivProbMeasure_driftGirsanovMeasure`: `Q` is equivalent to the physical measure.
-* `BlackScholes.isPricingMeasure_driftGirsanovMeasure`: `Q` is a pricing measure of the market at
-  every horizon `T ≤ H`.
-* `BlackScholes.price_driftMarket_eq_market`: a fixed-dated contract observed in `[0, H]` has the
-  price it has in the Black–Scholes market with any constant drift.
-* `BlackScholes.price_terminalClaim_driftMarket`: a claim `g(S_T)` with `T ≤ H` is worth
-  `e^{−rT} ∫ g(S₀ exp((r − σ²/2)T + σx)) dN(0, T)(x)`.
-* `BlackScholes.price_europeanCall_driftMarket`, `BlackScholes.price_europeanPut_driftMarket`: the
-  call and the put have their Black–Scholes values.
+* `BlackScholes.isPricingMeasure_driftGirsanovMeasure`: for `σ ≠ 0`, `Q` is a pricing measure of
+  the market at every horizon `T ≤ H`.
+* `BlackScholes.price_driftMarket_eq_market`: for `σ ≠ 0`, a fixed-dated contract observed in
+  `[0, H]` has the price it has in the Black–Scholes market with any constant drift.
+* `BlackScholes.price_terminalClaim_driftMarket`: for `σ ≠ 0`, a claim `g(S_T)` with `T ≤ H` is
+  worth `e^{−rT} ∫ g(S₀ exp((r − σ²/2)T + σx)) dN(0, T)(x)`.
+* `BlackScholes.price_europeanCall_driftMarket`, `BlackScholes.price_europeanPut_driftMarket`: for
+  `σ ≠ 0` and `0 < T ≤ H` the call and the put have their Black–Scholes values.
 
 ## References
 
-* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 5.2
+* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 5.2.1,
+  Theorem 5.2.3
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991], 3.5
 * [F. Black and M. Scholes, *The pricing of options and corporate liabilities*][BlackScholes1973]
 
@@ -160,8 +161,7 @@ theorem hasItoDifferential_driftAssets (hW : IsFilteredPreBrownian W 𝓕 μ)
 
 /-- **The Girsanov measure of a random drift** at the horizon `H`: the measure with density
 `exp(−∫₀ᴴ θ dW − ½∫₀ᴴ θ² ds)` for the market price of risk `θ = (m − r)/σ` of a drift `m` bounded
-by `C`. For `σ = 0` there is no market price of risk: the quotient is then the junk value `0`, and
-the measure is `μ`. -/
+by `C`. For `σ = 0` there is no market price of risk: the quotient is then the junk value `0`. -/
 noncomputable def driftGirsanovMeasure (hW : IsFilteredPreBrownian W 𝓕 μ)
     (hm : IsStronglyPredictable 𝓕 m) (hC : ∀ t ω, |m t ω| ≤ C) (r σ : ℝ) (H : ℝ≥0) : Measure Ω :=
   μ.withDensity fun ω ↦ ENNReal.ofReal

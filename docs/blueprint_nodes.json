@@ -5035,7 +5035,7 @@
   "With one fixing at $0 < t < T$, the conditioning bound equals the\n  Black–Scholes market price of the contract paying $(S_T - S_t)^+$, at drift $r$ with\n  positive spot and volatility.",
   "name": "MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing",
   "module": "MathFinLib.Models.BlackScholes.AsianMarket",
-  "line": 181,
+  "line": 182,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:asian-one-fixing",

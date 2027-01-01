@@ -25,6 +25,10 @@ quoted yield `y` is normal with
 `law_of_rate` is the statement, for the quote of the model and every value of the inputs with
 `κ > 0`, `τ > 0` and `ρ > 0`.
 
+For a five-year yield quoted in one year with an error of ten basis points, and a speed `1/2` and
+volatility `1%` of the rate, the quote takes the standard deviation of the rate from more than 77 to
+less than 29 basis points (`sample_checked`).
+
 ## What the library supplies
 
 * `MathFinLib.Rates.hasCondDistrib_shortRate_of_yields`: the Kalman filter is the conditional law of
@@ -41,7 +45,7 @@ maturity is quoted once. The Vasicek rate can be negative.
 ## Source
 
 The shape of the file follows the capped-call example
-(`MathFinLibExamples/Applications/CappedCall.lean`).
+(`MathFinLibExamples/Applications/CappedCall.lean`). The numbers are illustrative.
 -/
 
 @[expose] public section
@@ -75,6 +79,24 @@ structure Quote extends Provenance String where
   κ_pos : 0 < κ
   τ_pos : 0 < τ
   ρ_pos : 0 < ρ
+
+/-- The worked inputs: the five-year yield quoted in one year, with an error whose standard
+deviation is ten basis points. -/
+noncomputable def sample : Quote where
+  κ := 1 / 2
+  θ := 0.04
+  θ' := 0.045
+  σ := 0.01
+  r₀ := 0.03
+  Δ := 1
+  τ := 5
+  ρ := 0.000001
+  κ_pos := by norm_num
+  τ_pos := by norm_num
+  ρ_pos := by norm_num
+  sources := ["illustrative Vasicek parameters and quote error"]
+  unmodelled := ["estimation of the parameters", "a second maturity or date",
+    "negative rates are not excluded"]
 
 namespace Quote
 
@@ -204,6 +226,47 @@ theorem law_of_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [I
     simp only [Nat.cast_one, one_mul] at h
     exact h
 
+/-- However uncertain the rate was, after the quote its variance is at most `ρ / b²`, the variance
+of the error divided by the squared loading. -/
+theorem posteriorVar_le (hb : s.loading ≠ 0) : s.posteriorVar ≤ s.ρ / s.loading ^ 2 := by
+  have := s.priorVar_nonneg
+  have := s.ρ_pos
+  rw [posteriorVar, div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [sq_nonneg s.ρ]
+
 end Quote
+
+/-! ### The worked quote -/
+
+/-- **The worked answer.** Before the quote the variance of the rate is more than `6·10⁻⁵`, a
+standard deviation of more than 77 basis points. After it the variance is less than `8·10⁻⁶`, a
+standard deviation of less than 29 basis points, whatever yield is quoted. -/
+theorem sample_checked : 6e-5 < sample.priorVar ∧ sample.posteriorVar < 8e-6 := by
+  have h1 : Real.exp (-1) < 0.4 := by
+    rw [Real.exp_neg, inv_lt_comm₀ (Real.exp_pos 1) (by norm_num)]
+    linarith [Real.exp_one_gt_d9]
+  have h2 : Real.exp (-(5 / 2)) < 0.11 := by
+    have h : Real.exp (-(5 / 2)) = Real.exp (-1) * Real.exp (-1) * Real.exp (-(1 / 2)) := by
+      rw [← Real.exp_add, ← Real.exp_add]; norm_num
+    have h3 : Real.exp (-1) < 0.368 := by
+      rw [Real.exp_neg, inv_lt_comm₀ (Real.exp_pos 1) (by norm_num)]
+      linarith [Real.exp_one_gt_d9]
+    have h4 : Real.exp (-(1 / 2)) ≤ 2 / 3 := by
+      rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by norm_num)]
+      linarith [Real.add_one_le_exp (1 / 2 : ℝ)]
+    rw [h]
+    nlinarith [Real.exp_pos (-1), Real.exp_pos (-(1 / 2))]
+  have hb : 0.356 < sample.loading := by
+    have : sample.loading = (1 - Real.exp (-(5 / 2))) / (5 / 2) := by
+      norm_num [Quote.loading, nssSlope, sample]
+    rw [this, lt_div_iff₀ (by norm_num)]
+    linarith
+  refine ⟨?_, (sample.posteriorVar_le (by linarith)).trans_lt ?_⟩
+  · have : sample.priorVar = 0.01 ^ 2 * (1 - Real.exp (-1)) := by
+      norm_num [Quote.priorVar, vasicekSDEVariance, sample]
+    rw [this]
+    linarith
+  · rw [div_lt_iff₀ (by positivity), show sample.ρ = 0.000001 from rfl]
+    nlinarith
 
 end MathFinLib.Examples.YieldFiltering

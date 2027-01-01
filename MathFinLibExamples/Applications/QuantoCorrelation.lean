@@ -33,7 +33,8 @@ correlation is taken as known.
 * `forward_half`, `forward_zero`: the quanto forwards are `100` and `100 e^{0.01}`.
 * `call_price`: the price of the call at correlation `ρ` with `ρ² < 1`.
 * `call_half`: at correlation one half it is `e^{−0.03} · 100 (Φ(0.1) − Φ(−0.1))`.
-* `call_half_lt_call_zero`: it is below the price at correlation zero.
+* `call_zero`: at correlation zero it is `e^{−0.03} (100 e^{0.01} Φ(0.15) − 100 Φ(−0.05))`.
+* `call_half_lt_call_zero`: the first price is below the second.
 * `exists_overpriced`: there is a space carrying the two drivers on which this happens.
 
 ## References
@@ -92,6 +93,13 @@ theorem call_half :
       = Real.exp (-0.03) * (100 * (Phi 0.1 - Phi (-0.1))) := by
   rw [(call_price h (by norm_num)).2, forward_half]
   norm_num [bsCallFormula, bsd1, bsd2, mul_sub]
+
+/-- At correlation zero the call is worth `e^{−0.03} (100 e^{0.01} Φ(0.15) − 100 Φ(−0.05))`. -/
+theorem call_zero :
+    ((desk 0).market P h.adapted).price ((desk 0).pricingMeasure P W 1) (quantoCall 0.01 100 1)
+      = Real.exp (-0.03) * (100 * Real.exp 0.01 * Phi 0.15 - 100 * Phi (-0.05)) := by
+  rw [(call_price h (by norm_num)).2, forward_zero]
+  norm_num [bsCallFormula, bsd1, bsd2, mul_div_cancel_left₀]
 
 /-- **Ignoring a positive correlation overprices the call**: the price at correlation one half is
 below the price at correlation zero. -/

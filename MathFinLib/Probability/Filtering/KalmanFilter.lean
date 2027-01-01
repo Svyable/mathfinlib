@@ -29,8 +29,9 @@ density of the whole sample. So the filter computes the likelihood of the parame
 
 The proof is an induction on `t` with the two steps of `LinearGaussianKernel`. It uses the noise one
 variable at a time: `w_t`, then `v_t`, is independent of everything before it. The covariances
-`P₀` and `Q` may be singular. The parameters do not depend on `t`. For noise that is not normal the
-recursion still gives the best linear estimate, which is a different theorem and is not proved here.
+`P₀` and `Q` may be singular. The parameters do not depend on `t`. For uncorrelated
+noises with these means and covariances, normal or not, the recursion still gives the best linear
+estimate, which is a different theorem and is not proved here.
 
 ## Main definitions
 

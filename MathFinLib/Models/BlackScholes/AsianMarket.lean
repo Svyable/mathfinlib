@@ -150,33 +150,11 @@ theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (h
   refine ⟨z, hz, hb1, ?_⟩
   have hD : 0 ≤ D := (Real.exp_pos _).le
   have hvar' := avgStrike_var_pos n ts σ hσ hle hlt
-  have hY : MemLp (fun ω ↦ (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω))
-      - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-          (condRate σ (fun k ↦ (ts k : ℝ)) u))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω))) 2 μ :=
-    memLp_residual_of_preBrownian hW S r σ ts u hvar'
-  have hres : ∫ ω, (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-          + σ * W (ts k) ω))
-        - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u))
-          (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ
-      = ∑ i, ∑ j, u i * u j * F i * F j
-          * (Real.exp (σ ^ 2 * min (ts i : ℝ) (ts j)) - Real.exp (c i * c j)) :=
-    (integral_sq_residual_eq_condVarExpSum hW S r σ hS ts u hvar').trans
-      (integral_condVarExpSum_eq hW S r σ ts u hvar')
-  have hb2' : 2 * (V - condBoundCall D u d c z)
-      ≤ D * ∫ ω, |(∑ j, u j * pathAssets S r σ W () (ts j) ω)
-          - expSum u d c (Z ω)| ∂μ := hb2
-  refine hb2'.trans (mul_le_mul_of_nonneg_left ?_ hD)
-  calc ∫ ω, |(∑ j, u j * pathAssets S r σ W () (ts j) ω) - expSum u d c (Z ω)| ∂μ
-      ≤ Real.sqrt (∫ ω, (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-            + σ * W (ts k) ω))
-          - expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-              (condRate σ (fun k ↦ (ts k : ℝ)) u))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u) (Z ω)) ^ 2 ∂μ) :=
-        integral_abs_le_sqrt_integral_sq hY
-    _ = _ := by rw [hres]
+  have hY := memLp_residual_of_preBrownian hW S r σ ts u hvar'
+  have hres := (integral_sq_residual_eq_condVarExpSum hW S r σ hS ts u hvar').trans
+    (integral_condVarExpSum_eq hW S r σ ts u hvar')
+  exact hb2.trans (mul_le_mul_of_nonneg_left
+    ((integral_abs_le_sqrt_integral_sq hY).trans_eq (congrArg Real.sqrt hres)) hD)
 
 /-- With a single fixing the bound is exact. The contract then has precisely
 the payoff of a forward-start call with strike multiplier one. -/

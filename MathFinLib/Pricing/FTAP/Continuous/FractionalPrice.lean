@@ -26,7 +26,7 @@ fractional Brownian motion itself, which takes negative values; its exponential 
 ## Main results
 
 * `Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`: the free lunch.
-* `Market.exists_isFractionalBrownianMotion`: for each `H ∈ (0, 1)` there is a market with a
+* `Market.exists_market_isFractionalBrownianMotion`: for each `H ∈ (0, 1)` there is a market with a
   fractional Brownian price. At `H = 1/2` no free lunch is claimed.
 
 ## References
@@ -71,10 +71,10 @@ theorem not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
 
 /-- **There is a market with a fractional Brownian price** for each `H ∈ (0, 1)`: one asset, whose
 price in units of the numéraire is a fractional Brownian motion with every path continuous. -/
-theorem exists_isFractionalBrownianMotion (hH : 0 < H) (hH' : H < 1) :
+theorem exists_market_isFractionalBrownianMotion (hH : 0 < H) (hH' : H < 1) :
     ∃ M : Market Unit (ℝ≥0 → ℝ), IsProbabilityMeasure M.P ∧
       IsFractionalBrownianMotion H (M.deflated ()) M.P ∧ ∀ ω, Continuous (M.deflated () · ω) := by
-  obtain ⟨μ, B, hB, hm, hc⟩ := MathFinLib.exists_isFractionalBrownianMotion hH hH'
+  obtain ⟨μ, B, hB, hm, hc⟩ := exists_isFractionalBrownianMotion hH hH'
   have e : (fun t ω ↦ B t ω / 1) = B := by simp
   refine ⟨⟨μ, Filtration.natural B fun t ↦ (hm t).stronglyMeasurable, fun _ ↦ B, fun _ _ ↦ 1,
     fun _ _ ↦ one_pos, fun _ ↦ Filtration.stronglyAdapted_natural _,

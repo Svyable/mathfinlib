@@ -26,7 +26,7 @@ claimed to be attained.
 
 ## Main results
 
-* `MathFinLibExamples.LogOptimalNumeraireScenario.measure_exists_mul_le_buyAndHold_le`
+* `MathFinLib.Examples.LogOptimalNumeraireScenario.measure_exists_mul_le_buyAndHold_le`
 
 ## References
 
@@ -44,7 +44,7 @@ open MathFinLib.FilteredIto MathFinLib.MertonPortfolio
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal
 
-namespace MathFinLibExamples.LogOptimalNumeraireScenario
+namespace MathFinLib.Examples.LogOptimalNumeraireScenario
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {r m σ w S₀ x y k : ℝ} {T : ℝ≥0}
@@ -110,4 +110,4 @@ theorem measure_exists_mul_le_buyAndHold_le (hB : IsFilteredPreBrownian W ℱ μ
   rw [← h t, min_eq_left ht, le_div_iff₀ (hN t ω), hV]
   exact hkt
 
-end MathFinLibExamples.LogOptimalNumeraireScenario
+end MathFinLib.Examples.LogOptimalNumeraireScenario

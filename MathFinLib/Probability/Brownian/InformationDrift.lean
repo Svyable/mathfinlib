@@ -51,12 +51,13 @@ be excluded when `v = 0`.
 
 ## Scope
 
-Every path of `B` is assumed continuous for the three statements about the process without its
-drift; the information formula does not need it. The filtration on which the Brownian motion is
-stated is `𝓕 ∨ σ(L)` itself, without the usual augmentation. The mutual information is that of `L`
-and the path of `B`, not of the whole σ-algebra `𝓕 t`. Only Gaussian signals of this form are
-treated: the drift of a general signal from the densities of its conditional law (Jacod's
-condition), and the gain in expected logarithmic utility, are not proved.
+Every path of `B` is assumed continuous for the integrability of the paths of the drift and for the
+three statements about the process without its drift; the information formula does not need it. The
+filtration on which the Brownian motion is stated is `𝓕 ∨ σ(L)` itself, without the usual
+augmentation. The mutual information is that of `L` and the path of `B`, not of the whole
+σ-algebra `𝓕 t`. Only Gaussian signals of this form are treated: the drift of a general signal from
+the densities of its conditional law (Jacod's condition), and the gain in expected logarithmic
+utility, are not proved.
 
 ## References
 
@@ -614,7 +615,7 @@ include h hB hBc in
 /-- Almost every path of the drift is integrable over `(0, t]`. -/
 theorem ae_integrableOn_informationDrift (t : ℝ≥0) :
     ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ informationDrift B L T v s ω) (Ioc 0 t) timeMeasure := by
-  have hBm (t : ℝ≥0) : Measurable (B t) := ((hB.stronglyAdapted t).mono (𝓕.le t)).measurable
+  have hBm := hB.measurable_eval
   simpa using ae_integrableOn_core (τ := T) hB.toIsPreBrownianReal hBm hBc
     (h.measurable.sub (hBm T)) h.hasLaw (h.indepFun_path_noise hB) t
 
@@ -655,7 +656,7 @@ private lemma hasLaw_indep_increment {s t : ℝ≥0} (hst : s ≤ t) :
         - (B s ω - driftPath (informationDrift B L T v) s ω)) inferInstance)
         (𝓕 s ⊔ MeasurableSpace.comap L inferInstance) P := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  have hBm (t : ℝ≥0) : Measurable (B t) := ((hB.stronglyAdapted t).mono (𝓕.le t)).measurable
+  have hBm := hB.measurable_eval
   let W : ℝ≥0 → Ω → ℝ := fun u ω ↦ B (s + u) ω - B s ω
   let N : Ω → ℝ := fun ω ↦ L ω - B T ω
   have hWm (u : ℝ≥0) : Measurable (W u) := (hBm _).sub (hBm _)
@@ -716,7 +717,7 @@ theorem isFilteredPreBrownian_sub_driftPath :
       (𝓕 ⊔ Filtration.const ℝ≥0 (MeasurableSpace.comap L inferInstance) h.measurable.comap_le)
       P := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  have hBm (t : ℝ≥0) : Measurable (B t) := ((hB.stronglyAdapted t).mono (𝓕.le t)).measurable
+  have hBm := hB.measurable_eval
   set 𝒢 := 𝓕 ⊔ Filtration.const ℝ≥0 (MeasurableSpace.comap L inferInstance) h.measurable.comap_le
   have hBG (t : ℝ≥0) : Measurable[𝒢 t] (B t) :=
     (hB.stronglyAdapted t).measurable.mono (show 𝓕 t ≤ 𝓕 t ⊔ _ from le_sup_left) le_rfl
@@ -757,7 +758,7 @@ theorem klDiv_path_signal {t : ℝ≥0} (htT : t ≤ T) (ht : t < T + v) :
       = ENNReal.ofReal
         (1 / 2 * ∫ s in Ioc 0 t, ∫ ω, informationDrift B L T v s ω ^ 2 ∂P ∂timeMeasure) := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  have hBm (t : ℝ≥0) : Measurable (B t) := ((hB.stronglyAdapted t).mono (𝓕.le t)).measurable
+  have hBm := hB.measurable_eval
   have hNm : Measurable fun ω ↦ L ω - B T ω := h.measurable.sub (hBm T)
   obtain ⟨hind, hWN⟩ := h.indep_restart hB t
   have hX : Measurable[𝓕 t] fun ω (u : Iic t) ↦ B u ω := by

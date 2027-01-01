@@ -46,7 +46,7 @@ theorem trending_price_has_free_lunch :
       ∀ T : ℝ≥0, 0 < T →
         ¬ NoFreeLunchVanishingRisk (M.intervalFiltration T) M.P (M.continuousGains T) ∧
         ¬ (M.localPricingLaws T).Nonempty := by
-  obtain ⟨M, hP, hB, hc⟩ := Market.exists_isFractionalBrownianMotion (H := 7 / 10)
+  obtain ⟨M, hP, hB, hc⟩ := Market.exists_market_isFractionalBrownianMotion (H := 7 / 10)
     (by norm_num) (by norm_num)
   have hcT (T : ℝ≥0) (i : Unit) (ω) : ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T) :=
     (hc ω).continuousOn

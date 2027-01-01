@@ -18,6 +18,23 @@ Probability is load-bearing only when the modules above it consume it, so a join
 constructor `X.of_isPreBrownian` or an equality between two encodings, is built in the module that
 uses it. There is no separate bridges directory.
 
+## Module consumers
+
+Use `python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-consumers`
+from the project root with both indexes from the same build. CI accounts for each content module
+once, in this order:
+
+1. A public declaration in another library module depends on one of its declarations, in the
+   type or value, possibly through private helpers. An unused private proof is not a consumer.
+2. A named worked proof uses a public theorem from the module. The compiled application check
+   excludes copied statements and follows local helpers.
+3. A benchmark proof cites one of its theorems. This last category is a source-level citation
+   resolved by the axiom audit's parser, not independent evidence of reuse.
+
+Imports alone do not count. A benchmark-only module whose cited theorems reach no other library
+module is flagged for review, not rejected. It may use Mathlib directly, or the connection may
+lie in a corollary rather than in the main proof. Review the claim before proposing a bridge.
+
 ## The pricing trunk
 
 The [one-trunk design](specs/2026-11-07-one-trunk-design.md) is implemented for its
@@ -115,7 +132,7 @@ Every path in this table exists under `MathFinLib/`.
 | `Risk/UtilityDerivation.lean` | **Acceptance under expected utility, and why it is not coherent**: acceptance under a utility is unchanged by affine changes of the utility and closed under mixing lotteries; under log utility it is the Kelly-growth condition (`acceptableUnderUtility_log_iff_kellyGrowth`) and it is **not** a cone (`not_exists_isCoherentRiskMeasure_log_acceptance`), so no coherent risk measure has it as acceptance set. | Separates convex from coherent risk at the utility primitive. |
 | `Models/BlackScholes/BSCallHypFromBrownian.lean` | **`BSCallHyp` / `BachelierHyp` derivable from a pre-Brownian motion**: core scaling lemma `scaled_isPreBrownian_eval_law` shows `W T.toNNReal / √T ∼ N(0, 1)` under `IsPreBrownianReal W Q`. Constructors `BSCallHyp.of_isPreBrownian` and `BachelierHyp.of_isPreBrownian` then discharge the BS / Bachelier hypotheses additively. | First architectural bridge between the Brownian machinery of `Probability/` and pricing-module consumption. Existing pricing modules continue to work unchanged; downstream consumers gain an optional BM-based constructor. |
 | `Models/BlackScholes/PricingFromBrownian.lean` | **Full BS / Bachelier / Digital / Power / Dividends / StockNumeraire / KMV pricing pipeline derivable from a pre-Brownian motion**: 11 one-line composite corollaries showing that every pricing entry-point that consumes `BSCallHyp` or `BachelierHyp` can be driven from a single primitive (`IsPreBrownianReal W Q`). | Demonstrates that the entire BS-family pricing infrastructure is *structurally* a corollary of "you have a Brownian motion." |
-| `Models/ModelFree/VarianceSwapFromQV.lean` + `VarianceSwapEquipartition.lean` + `VarianceSwapLimit.lean` | **Variance-swap fair strike as a QV limit**: under refinement, `E[Σ (X-increments)²]` converges to `σ² · T`. Chain of (a) per-increment QV identity, (b) finite-`n` equipartition closed form, (c) limit as `n → ∞`. | First downstream use of `Probability/Brownian/BrownianQuadraticVariation.lean`. The companion log-payoff form and this QV form are two functionals of the same BS price process, both yielding `σ²` (after `1/T` rescaling). |
+| `Models/ModelFree/VarianceSwapEquivalence.lean` | **Variance-swap fair strike as a QV limit**: under refinement, `E[Σ (X-increments)²]` converges to `σ² · T`. Chain of (a) per-increment QV identity, (b) finite-`n` equipartition closed form, (c) limit as `n → ∞`. | The companion log-payoff form and this QV form are two functionals of the same BS price process, both yielding `σ²` (after `1/T` rescaling). |
 | `Pricing/PricingKernel.lean` | **Pricing kernel from two-state FTAP backward direction**: discounted EMM weights as state prices, the standard pricing kernel `V_0(X) = e^{−rT}(q_up · X_up + q_down · X_down)`. | The stochastic-discount-factor framework instantiated in the simplest finite-state market — every claim's no-arb price is a single linear functional, derived from no-arbitrage rather than assumed. |
 
 ## Joins

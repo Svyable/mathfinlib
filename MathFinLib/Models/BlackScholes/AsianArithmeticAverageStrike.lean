@@ -772,11 +772,6 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
       - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)]
   exact congrArg Real.exp (by ring)
 
-/-- `exp(cZ)` is square-integrable for a standard normal `Z`. -/
-private lemma memLp_exp_comp_stdNormal {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (c : ℝ) :
-    MemLp (fun ω ↦ Real.exp (c * Z ω)) 2 P :=
-  (hZ.map_eq ▸ memLp_exp_gaussianReal c).comp_of_map hZ.aemeasurable
-
 /-- Under the regression data of `brownian_regression`, each fixing and the conditional mean of
 the basket are square-integrable: both are built from affine exponentials of Gaussian variables. -/
 private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
@@ -795,7 +790,7 @@ private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
     (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
       simp only [Real.exp_add]; ring), ?_⟩
   simp only [G, expSum, Real.exp_add]
-  exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_comp_stdNormal hlaw _).const_mul _).const_mul _
+  exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_of_hasLaw_stdNormal hlaw _).const_mul _).const_mul _
 
 /-- The exponential sum at the contrast is the conditional mean of the basket given `σ(Z)`. -/
 private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
@@ -851,7 +846,7 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
   have hEi : ∀ i j, Integrable (E i j) P := fun i j ↦
     ((hM2S i).integrable_mul (hM2S j)).congr (.of_forall fun ω ↦ (hE i j ω).symm)
   have hMi : ∀ i j, Integrable (M i j) P := fun i j ↦
-    (((memLp_exp_comp_stdNormal hlaw (condRate σ (fun k ↦ (ts k : ℝ)) u i
+    (((memLp_exp_of_hasLaw_stdNormal hlaw (condRate σ (fun k ↦ (ts k : ℝ)) u i
       + condRate σ (fun k ↦ (ts k : ℝ)) u j)).integrable one_le_two).const_mul
       (S ^ 2 * Real.exp (r * ((ts i : ℝ) + ts j) + σ ^ 2 * min (ts i : ℝ) (ts j)
         - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2

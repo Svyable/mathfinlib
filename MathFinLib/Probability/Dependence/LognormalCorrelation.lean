@@ -64,6 +64,7 @@ the correlation bounds divide by the standard deviations, positive for positive 
   extremal couplings of two standard normals, the laws of `(Z, Z)` and `(Z, -Z)`.
 * `real_quadrant_le_min`, `max_le_real_quadrant`: the Fréchet–Hoeffding bounds in coordinates,
   $\min(\Phi(c), \Phi(d))$ and $\max(\Phi(c) + \Phi(d) - 1, 0)$ on every quadrant.
+* `memLp_exp_of_hasLaw_stdNormal`: `exp(c·Z)` is square-integrable for a standard normal `Z`.
 * `memLp_exp_fst_of_margin`, `integral_exp_fst_of_margin`, `variance_exp_fst_of_margin` and the
   second-coordinate variants: the lognormal margin moments — square-integrability, mean
   $e^{\sigma^2/2}$, second moment $e^{2\sigma^2}$, variance $e^{\sigma^2}(e^{\sigma^2} - 1)$ —
@@ -110,6 +111,12 @@ lemma memLp_exp_gaussianReal (c : ℝ) :
     ring
   rw [hsq]
   exact integrable_exp_mul_gaussianReal (μ := 0) (v := 1) (2 * c)
+
+/-- `exp(c·Z)` is square-integrable for every random variable `Z` of standard normal law. -/
+lemma memLp_exp_of_hasLaw_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (c : ℝ) :
+    MemLp (fun ω ↦ Real.exp (c * Z ω)) 2 P :=
+  (hZ.map_eq ▸ memLp_exp_gaussianReal c).comp_of_map hZ.aemeasurable
 
 /-! ### Moments along a coupling with standard-normal margins -/
 

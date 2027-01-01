@@ -38,13 +38,19 @@ fourth-moment bound and one sixth-moment increment estimate proportional to `(t 
 The first-year variance path laws are tight in uniform topology.
 At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states
 are at most `1/8`.
-The uncut variance equation has a weak nonnegative solution on the first year, whose integrated
-variance has a finite mean (`first_year_integrated_variance`).
+The desk also asks for the fair strike of a one-year variance swap under the rough model. The
+noise has mean zero, so the mean variance solves the linear equation
+`m t = 0.09 + ∫₀ᵗ K (t - s) κ (θ - m s) ds`, which has one continuous solution on the year, and the
+strike is `∫₀¹ m`. It depends on `κ`, `θ`, the starting variance and `H`, and not on the volatility
+of variance (`variance_swap_strike_of_solution`); the uncut variance equation has a weak
+nonnegative solution with this strike for every such volatility
+(`first_year_variance_swap_strike`).
 
 ## Scope
 
 For `H < 1/2` existence is for the variance alone, and weak: nothing gives the log-price with it,
-and no uniqueness is proved.
+and no uniqueness in law is proved. The strike is proved for the solutions whose fourth moments
+are bounded, and `m` is not computed in closed form or numerically.
 Each desk takes the expectation under the measure for which its state solves the equation;
 that the discounted asset is a martingale under it is not proved here. A payoff without a finite
 mean has the value `0` on both desks.
@@ -62,6 +68,10 @@ mean has the value `0` on both desks.
 
 * `MathFinLib.Heston.exists_isVolterraSolution_roughVariance`: weak existence of a nonnegative
   rough variance for `0 < H < 1/2`.
+* `MathFinLib.FilteredIto.IsVolterraSolution.mean_roughVariance_volterra`: the linear Volterra
+  equation for the mean variance.
+* `MathFinLib.Volterra.exists_volterra`, `MathFinLib.Volterra.eq_of_volterra`: that equation has
+  one continuous solution.
 
 ## References
 
@@ -374,42 +384,106 @@ theorem same_price {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : Measurabl
   have h := (isRoughState_one_half_iff hBc).1 hZ
   price_eq_of_solvesSDE params hBc hBc' h.1 h.2 hZ' hZ0 hN hN' hS hS' hc
 
-/-- **The desk's first-year integrated variance.** At `H = 1/4` the uncut variance equation has a
-weak solution on `[0, 1]` which is nonnegative at all times, and its integrated variance over the
-first year has a finite mean. Nothing is said about uniqueness. -/
-theorem first_year_integrated_variance :
-    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
-      (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
-      (hB : IsBrownianFamily B ℱ Q) (V : ℝ≥0 → Ω → Unit → ℝ),
-      IsVolterraSolution hB
-        (convCoeff (roughVarianceKernel (1 / 4))
-          (fun _ v _ ↦ params.kappa * (params.theta - v ())))
-        (convCoeff (roughVarianceKernel (1 / 4))
-          (fun _ v _ _ ↦ params.xi * Real.sqrt (v ()))) 1 (fun _ _ _ ↦ 0.09) V ∧
-      (∀ᵐ ω ∂Q, ∀ t, 0 ≤ V t ω ()) ∧
-      ∫⁻ ω, ∫⁻ t in Set.Ioc 0 1, ‖V t ω ()‖ₑ ∂timeMeasure ∂Q ≠ ∞ := by
-  obtain ⟨Ω, _, Q, _, ℱ, B, hB, V, -, hV, hpos, C, hC, hmom⟩ :=
+/-- **The strike of the one-year variance swap does not contain the volatility of variance.** Take
+any solution on `[0, 1]` of the rough variance equation at `H = 1/4` with the desk's `κ`, `θ` and
+starting variance, any volatility of variance `ξ` and fourth moments bounded by one finite number,
+and any continuous `m` solving `m t = 0.09 + ∫₀ᵗ K (t - s) κ (θ - m s) ds`. Then `E[V t] = m t`
+for `t ≤ 1`, and the integrated variance over the year has expectation `∫₀¹ m`. -/
+theorem variance_swap_strike_of_solution {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {B : Unit → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ Q} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {ξ : ℝ}
+    {V : ℝ≥0 → Ω → Unit → ℝ}
+    (hV : IsVolterraSolution hB
+      (convCoeff (roughVarianceKernel (1 / 4))
+        (fun _ v _ ↦ params.kappa * (params.theta - v ())))
+      (convCoeff (roughVarianceKernel (1 / 4)) (fun _ v _ _ ↦ ξ * Real.sqrt (v ())))
+      1 (fun _ _ _ ↦ 0.09) V)
+    {C : ℝ≥0∞} (hC : C ≠ ∞) (hmom : ∀ t, ∫⁻ ω, ‖V t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ C)
+    {m : ℝ≥0 → ℝ} (hm : Continuous m)
+    (heq : ∀ t, m t = 0.09 + ∫ s in Set.Ioc 0 t,
+      roughVarianceKernel (1 / 4) (t - s) * (params.kappa * (params.theta - m s)) ∂timeMeasure) :
+    (∀ t ≤ 1, (∫ ω, V t ω () ∂Q) = m t) ∧
+      Integrable (fun ω ↦ ∫ t in Set.Ioc 0 1, V t ω () ∂timeMeasure) Q ∧
+      (∫ ω, ∫ t in Set.Ioc 0 1, V t ω () ∂timeMeasure ∂Q) =
+        ∫ t in Set.Ioc 0 1, m t ∂timeMeasure := by
+  have hVc (ω : Ω) : Continuous fun t ↦ V t ω () := (continuous_apply ()).comp (hV.continuous ω)
+  have hVm (t : ℝ≥0) : Measurable fun ω ↦ V t ω () :=
+    (measurable_pi_apply ()).comp ((hV.adapted t).mono (ℱ.le t)).measurable
+  have hC' : C ^ (1 / 4 : ℝ) ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) hC
+  have h4 (t : ℝ≥0) : eLpNorm (fun ω ↦ V t ω ()) 4 Q ≤ C ^ (1 / 4 : ℝ) := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
+      (hVm t).aestronglyMeasurable]
+    exact ENNReal.rpow_le_rpow (hmom t) (by norm_num)
+  have h1 (t : ℝ≥0) : MemLp (fun ω ↦ V t ω ()) 1 Q :=
+    MemLp.mono_exponent (q := 4) ((h4 t).trans_lt hC'.lt_top) (by norm_num)
+  have hi (t : ℝ≥0) : Integrable (fun ω ↦ V t ω ()) Q := memLp_one_iff_integrable.1 (h1 t)
+  have hb (t : ℝ≥0) : (∫ ω, ‖V t ω ()‖ ∂Q) ≤ (C ^ (1 / 4 : ℝ)).toReal := by
+    rw [integral_norm_eq_lintegral_eNorm (hVm t).aestronglyMeasurable,
+      ← eLpNorm_one_eq_lintegral_eNorm (hVm t).aestronglyMeasurable]
+    exact ENNReal.toReal_mono hC'
+      ((eLpNorm_le_eLpNorm_of_exponent_le (p := 1) (q := 4) (by norm_num)).trans (h4 t))
+  have hc : Continuous fun t ↦ ∫ ω, V t ω () ∂Q :=
+    (continuous_integral.comp (continuous_toLp_of_eLpNorm_le (p := 1) (q := 4)
+      ENNReal.one_ne_top (by norm_num) hVc hC' h4 h1)).congr
+      fun t ↦ integral_congr_ae (h1 t).coeFn_toLp
+  have he : ∀ t ≤ 1, (∫ ω, V t ω () ∂Q) = m t :=
+    Volterra.eq_of_volterra (k := roughVarianceKernel (1 / 4)) (p := fun _ ↦ 0.09)
+      (g := fun _ v ↦ params.kappa * (params.theta - v)) (K := |params.kappa|)
+      (measurable_fractionalKernel _) (integrableOn_fractionalKernel (by norm_num))
+      (by fun_prop)
+      (abs_nonneg _) (fun _ _ a b ↦ by
+        rw [show params.kappa * (params.theta - a) - params.kappa * (params.theta - b) =
+          params.kappa * (b - a) by ring, abs_mul, abs_sub_comm b a])
+      hc hm (fun t ht ↦ hV.mean_roughVariance_volterra hBc (by norm_num) (fun s _ ↦ hi s)
+        ⟨_, fun s _ ↦ hb s⟩ ht) (fun t _ ↦ heq t)
+  have hj : Integrable (Function.uncurry fun t ω ↦ V t ω ())
+      ((timeMeasure.restrict (Set.Ioc 0 1)).prod Q) := by
+    have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) 1)) := ⟨by
+      rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
+      exact ENNReal.ofReal_lt_top⟩
+    have hJm := (measurable_uncurry_of_continuous_of_measurable hVc hVm).aestronglyMeasurable
+      (μ := (timeMeasure.restrict (Set.Ioc 0 1)).prod Q)
+    refine (integrable_prod_iff hJm).2 ⟨ae_of_all _ hi,
+      .of_bound hJm.norm.integral_prod_right' (C ^ (1 / 4 : ℝ)).toReal (ae_of_all _ fun t ↦ ?_)⟩
+    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+    exact hb t
+  refine ⟨he, hj.integral_prod_right, ?_⟩
+  exact (integral_integral_swap hj).symm.trans
+    (setIntegral_congr_fun measurableSet_Ioc fun t ht ↦ he t ht.2)
+
+/-- **The desk's first-year variance swap.** There is one continuous `m`, solving the linear
+equation `m t = 0.09 + ∫₀ᵗ K (t - s) κ (θ - m s) ds` at `H = 1/4`, such that for every volatility
+of variance `ξ` the equation has a weak nonnegative solution whose integrated variance over the
+first year has expectation `∫₀¹ m`. By `variance_swap_strike_of_solution` the same number is the
+strike for every solution with bounded fourth moments. -/
+theorem first_year_variance_swap_strike :
+    ∃ m : ℝ≥0 → ℝ, Continuous m ∧
+      (∀ t, m t = 0.09 + ∫ s in Set.Ioc 0 t,
+        roughVarianceKernel (1 / 4) (t - s) * (params.kappa * (params.theta - m s))
+          ∂timeMeasure) ∧
+      ∀ ξ : ℝ, ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+        (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+        (hB : IsBrownianFamily B ℱ Q) (V : ℝ≥0 → Ω → Unit → ℝ),
+        IsVolterraSolution hB
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ ↦ params.kappa * (params.theta - v ())))
+          (convCoeff (roughVarianceKernel (1 / 4)) (fun _ v _ _ ↦ ξ * Real.sqrt (v ())))
+          1 (fun _ _ _ ↦ 0.09) V ∧
+        (∀ᵐ ω ∂Q, ∀ t, 0 ≤ V t ω ()) ∧
+        (∫ ω, ∫ t in Set.Ioc 0 1, V t ω () ∂timeMeasure ∂Q) =
+          ∫ t in Set.Ioc 0 1, m t ∂timeMeasure := by
+  obtain ⟨m, hm, heq, -⟩ := Volterra.exists_volterra (k := roughVarianceKernel (1 / 4))
+    (p := fun _ ↦ 0.09) (g := fun _ v ↦ params.kappa * (params.theta - v))
+    (measurable_fractionalKernel _) (integrableOn_fractionalKernel (by norm_num))
+    continuous_const (by fun_prop) fun _ ↦ ⟨|params.kappa|, abs_nonneg _, fun _ _ a b ↦ by
+      rw [show params.kappa * (params.theta - a) - params.kappa * (params.theta - b) =
+        params.kappa * (b - a) by ring, abs_mul, abs_sub_comm b a]⟩
+  refine ⟨m, hm, heq, fun ξ ↦ ?_⟩
+  obtain ⟨Ω, _, Q, _, ℱ, B, hB, V, hBc, hV, hpos, C, hC, hmom⟩ :=
     exists_isVolterraSolution_roughVariance (H := 1 / 4) (by norm_num) (by norm_num)
-      params.kappa params.theta params.xi 0.09 (by norm_num)
+      params.kappa params.theta ξ 0.09 (by norm_num)
       (mul_nonneg (by norm_num [params]) (by norm_num [params])) 1
-  refine ⟨Ω, _, Q, inferInstance, ℱ, B, hB, V, hV, hpos.mono fun _ h ↦ h.1, ?_⟩
-  have hm : Measurable (Function.uncurry fun t ω ↦ V t ω ()) :=
-    measurable_uncurry_of_continuous_of_measurable
-      (fun ω ↦ (continuous_apply ()).comp (hV.continuous ω))
-      fun t ↦ (measurable_pi_apply ()).comp ((hV.adapted t).mono (ℱ.le t)).measurable
-  have hb (t : ℝ≥0) : ∫⁻ ω, ‖V t ω ()‖ₑ ∂Q ≤ 1 + C := by
-    have h (ω : Ω) : ‖V t ω ()‖ₑ ≤ 1 + ‖V t ω ()‖ₑ ^ (4 : ℝ) := by
-      rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
-      rcases le_total ‖V t ω ()‖ₑ 1 with h | h
-      · exact h.trans le_self_add
-      · exact (le_self_pow₀ h (by norm_num)).trans le_add_self
-    refine (lintegral_mono h).trans ?_
-    rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-    exact add_le_add le_rfl (hmom t)
-  rw [lintegral_lintegral_swap (f := fun ω t ↦ ‖V t ω ()‖ₑ)
-    (hm.comp measurable_swap).eNorm.aemeasurable]
-  refine ne_top_of_le_ne_top ?_ (lintegral_mono hb)
-  rw [setLIntegral_const, timeMeasure_Ioc]
-  exact ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hC⟩) ENNReal.ofReal_ne_top
+  exact ⟨Ω, _, Q, inferInstance, ℱ, B, hB, V, hV, hpos.mono fun _ h ↦ h.1,
+    (variance_swap_strike_of_solution hBc hV hC hmom hm heq).2.2⟩
 
 end MathFinLib.Examples.RoughHestonLimit

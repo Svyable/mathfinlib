@@ -197,12 +197,10 @@ rows that differ from verified main are checked again. Manual `ledger-sweep.yml`
 `python3 -m tools.verify.ledger merge-fragments --scope stale fragment-build.json` (use `all`
 for an all-entry sweep). Never edit hashes by hand.
 
-Rollout: migrate historical rows through a real full sweep. Leave `MATHFINLIB_REUSE` unset
-while comparing `verification-plan` with completed judgments and builds on documentation,
-proof, pin and automation changes. Investigate any failure on a proposed skip before setting
-this repository variable to `true`. Unset it to return to shadow mode. Only exact input matches
-against a verified main push can reuse comparator results. Only allowlisted documentation-only
-PRs may omit compilation; main still builds. Manual and periodic independent checks ignore reuse.
+Reuse is on for every run, pull requests from forks included. Only exact input matches against a
+verified main push can reuse comparator results. Only allowlisted documentation-only PRs may omit
+compilation; main still builds. Manual and periodic independent checks ignore reuse. To judge every
+entry again on each run, remove `--reuse` from the plan step of `build.yml`.
 
 After a green migration and a tested merge-group run, a maintainer can require **verification**
 from GitHub Actions in a `main` ruleset, require a current PR or merge queue, and block force

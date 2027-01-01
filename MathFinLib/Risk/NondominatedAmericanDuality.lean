@@ -11,16 +11,22 @@ public import MathFinLib.Risk.NondominatedExerciseProducts
 /-!
 # American superhedging duality with static quotes under nondominated priors
 
-An American claim pays `Φ d ω` if it is exercised at date `d`, settled at the last date. The hedger
-holds one static position in the quoted instruments and trades predictably, learning that the claim
-has been exercised only once it has. So there is one family of holdings for each exercise date, and
-the families agree until the earlier of their dates has passed.
+An American claim pays `Φ d ω` if it is exercised at date `d + 1`, for `d : Fin (m + 1)`, settled at
+the last date; there is no exercise at date `0`. The hedger holds one static position in the quoted
+instruments and trades predictably, learning that the claim has been exercised only once it has. So
+there is one family of holdings for each exercise date, and the families agree until the earlier of
+their dates has passed.
 
 The exercise-time market is again a product market, with state `Ω × Bool`: the mark says whether the
 claim is exercised at this date, the exercise date is the first marked one (the last date if none),
 and the marks do not move the traded increments. The allowed laws of a state are those whose first
 marginal is allowed. Its priors have the polar sets of `Exercise.liftedPriors`, the American hedges
 are its European hedges, and the European duality with quotes applies to it.
+
+The laws allowed at each history are directed under absolute continuity (a convex set is), and the
+quoted payoffs and the claim are bounded. The pricing laws are products of conditional pricing laws
+(`Nondominated.productPricing`). They are not shown here to be all the calibrated martingale laws
+dominated by a prior, over which the sources take the supremum.
 
 ## Main definitions
 
@@ -492,12 +498,15 @@ theorem NoSemistaticArbitrage.notice (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
 
 variable [FiniteDimensional ℝ F] [BorelSpace F]
 
-/-- **American superhedging duality with static quotes.** In a nondominated product market with
-finitely many quoted instruments and no semistatic arbitrage, the least capital of a semistatic
-hedge of a bounded American claim, adapted to the exercise notices, is the supremum of the
-expectations of the exercised payoff under the calibrated pricing laws of the exercise-time market.
-A hedge attains the least capital; the supremum over laws is not claimed to be attained. The
-payoffs `Φ d` need not be adapted to the history at date `d`. -/
+/-- **American superhedging duality with static quotes.** Let the laws allowed at each history form
+a nonempty set, directed under absolute continuity, with analytic graph; no law need dominate them
+all. Let the traded increments be Borel, and let finitely many bounded Borel payoffs be quoted
+without semistatic arbitrage. For a claim with bounded upper semianalytic payoffs `Φ d`, exercised
+at one of the dates `1, …, m + 1`, the least capital of a semistatic hedge adapted to the exercise
+notices is the supremum of the expectations of the exercised payoff under the calibrated pricing
+laws of the exercise-time market, which are of product form. A hedge attains the least capital; the
+supremum over laws is not claimed to be attained. The payoffs `Φ d` need not be adapted to the
+history at date `d + 1`. -/
 theorem isLeast_american_capital (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     (hY : ∀ t, Measurable (Y t))
     (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty)

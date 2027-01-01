@@ -16,7 +16,9 @@ at every date. Each instrument is given by its terminal payoff net of its quote,
 function of the path. Under no arbitrage of this semistatic market, a capital is enough to
 superhedge a bounded upper semianalytic claim exactly when it bounds the claim's expectations under
 the pricing laws which give every quoted net payoff mean zero. Such laws exist, and the least
-capital is attained by a hedge. The supremum over laws is not claimed to be attained.
+capital is attained by a hedge. The supremum over laws is not claimed to be attained. The laws
+allowed at each history are directed under absolute continuity, and the pricing laws are those of
+product form.
 
 The quotes are added one at a time. No viability of the quotes under the pricing laws is assumed:
 if all pricing laws calibrating the earlier quotes put the next net payoff on one side of zero, the
@@ -365,9 +367,10 @@ theorem calibratedPricing_nonempty
   rw [h2] at h1
   exact not_le_of_gt zero_lt_one h1
 
-/-- **The least semistatic capital.** It is the supremum of the expectations of the claim under the
-calibrated pricing laws, and a hedge attains it. The supremum over laws is not claimed to be
-attained. -/
+/-- **The least semistatic capital.** For a bounded upper semianalytic claim and finitely many
+bounded Borel quotes without semistatic arbitrage, it is the supremum of the expectations of the
+claim under the calibrated pricing laws, and a hedge attains it. The supremum over laws is not
+claimed to be attained. -/
 theorem isLeast_semistatic_capital
     (hD : ∀ t, IsMeasurableAnalytic (𝒟 t)) (hY : ∀ t, Measurable (Y t))
     (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty)

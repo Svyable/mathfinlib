@@ -17,8 +17,9 @@ centring the next traded increment and dominated by an allowed law, and the prod
 dominated by one product prior. No single law need dominate the priors. Both families are built by
 adding one date at a time, so a statement about them is proved by induction on the number of dates.
 
-The kernels here are Borel, with the graph constraint almost everywhere. A universally measurable
-selection has a Borel version under any given law, so it gives the same products.
+The kernels here are Borel, with the graph constraint almost everywhere. That universally measurable
+selections give the same products, by a Borel version under each law, is not formalized, and neither
+is the converse that every martingale law dominated by a prior is a pricing law in this sense.
 
 ## Main definitions
 
@@ -189,7 +190,8 @@ noncomputable def productPriors : (n : ℕ) → Set (ProbabilityMeasure (Fin n �
   | 0 => univ
   | n + 1 => (fun S ↦ S.map (snocEquiv Ω n)) '' extendPriors (productPriors n) (𝒟 n)
 
-/-- The pricing laws over `n` dates. -/
+/-- The pricing laws of product form over `n` dates: one conditional pricing law at each date, with
+the product dominated by a product prior. -/
 noncomputable def productPricing (Y : ∀ t, (Fin t → Ω) × Ω → F) :
     (n : ℕ) → Set (ProbabilityMeasure (Fin n → Ω))
   | 0 => univ

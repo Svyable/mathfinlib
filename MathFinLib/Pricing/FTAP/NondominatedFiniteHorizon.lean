@@ -18,8 +18,9 @@ kernels give the price bound, and a universally measurable exact holding gives t
 Local no arbitrage is not assumed: it holds almost everywhere by no arbitrage of the whole market,
 and the histories where it fails are polar.
 
-Claims are bounded. The traded increments are Borel and need not be bounded; the pricing laws centre
-each of them conditionally on the history, and the gains need not be integrable on the path space.
+The laws allowed at each history are directed under absolute continuity. Claims are bounded. The
+traded increments are Borel and need not be bounded; the pricing laws centre each of them
+conditionally on the history, and the gains need not be integrable on the path space.
 
 ## Main definitions
 
@@ -109,8 +110,9 @@ variable [StandardBorelSpace Ω] [Nonempty Ω] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F]
 
 /-- **Nondominated superhedging duality over `n` dates.** For a bounded upper semianalytic claim in
-a market without arbitrage, capital `x` buys a superhedge under every prior exactly when it bounds
-the expectations under all pricing laws. No common dominating law is assumed. -/
+a market without arbitrage, whose allowed laws at each history are directed under absolute
+continuity, capital `x` buys a superhedge under every prior exactly when it bounds the expectations
+under all pricing laws of product form. No common dominating law is assumed. -/
 theorem pathSuperhedges_iff_forall_integral_le
     (hD : ∀ t, IsMeasurableAnalytic (𝒟 t)) (hY : ∀ t, Measurable (Y t))
     (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty)

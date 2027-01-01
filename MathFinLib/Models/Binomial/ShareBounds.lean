@@ -25,12 +25,12 @@ No new model, market or hedge predicate.
 ## Main results
 
 * `binomial_superReplication_share_bounds_iff`: the exact bound in native CRR variables.
-* `binomial_superReplication_share_bounds_attained`: a bounded-share superhedge at its least capital.
+* `binomial_superReplication_share_bounds_attained`: attainment at least capital.
 
 ## References
 
-* [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI], 1.2
-* [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified approach*][CoxRossRubinstein1979]
+* [S. E. Shreve, *Stochastic Calculus for Finance I*][ShreveSCFI], 1.2
+* [Cox, Ross and Rubinstein, *Option pricing: a simplified approach*][CoxRossRubinstein1979]
 
 The share-limits extension is the AI-assisted contribution proposed at MathFinLib #1592.
 

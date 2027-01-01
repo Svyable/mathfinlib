@@ -128,6 +128,68 @@
       }
     },
     {
+      "id": "mf-convex-decay-positive-semidefinite",
+      "name": "Convex decay of price impact: no schedule earns money from its own impact",
+      "description": "For a nonnegative, nonincreasing and convex decay kernel G on [0, ∞), every propagator matrix G(|t_i - t_j|) at distinct trading dates is positive semidefinite. Equivalently, no finite signed schedule has negative transient-impact cost. Power-law kernels (1 + s)^(-γ) are covered.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.PropagatorConvexDecay\n\nopen MathFinLib.Propagator\n\ntheorem convex_decay_posSemidef {G : ℝ → ℝ} (hconvex : ConvexOn ℝ (Set.Ici 0) G)\n    (hanti : AntitoneOn G (Set.Ici 0)) (h0 : ∀ d, 0 ≤ d → 0 ≤ G d) :\n    NoPriceManipulation G ∧ ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t →\n      (propagatorMatrix G t).PosSemidef :=\n  have h := MathFinLib.Propagator.noPriceManipulation_of_convexOn hconvex hanti h0\n  ⟨h, (noPriceManipulation_iff_posSemidef G).1 h⟩\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Alfonsi, A. Schied and A. Slynko, Order book resilience, price manipulation, and the positive portfolio problem (2012), §2. J. Gatheral, No-dynamic-arbitrage and market impact (2010), §2.",
+        "citations": [
+          {
+            "key": "AlfonsiSchiedSlynko2012",
+            "locator": "§2"
+          },
+          {
+            "key": "Gatheral2010",
+            "locator": "§2"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many fixed distinct dates, deterministic signed schedules and linear impact. The kernel need not be continuous at zero. The continuous-time form is not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-convex-decay-no-manipulation",
+      "name": "Convex decay of price impact: least-cost orders of one sign",
+      "description": "For a decay kernel that is convex, nonincreasing and not constant on [0, ∞) and distinct trading dates, there is one vector of nonnegative fractions of sum one such that, among all signed schedules of total V, the only one of least transient-impact cost trades those fractions of V. No least-cost schedule both buys and sells.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.PropagatorConvexDecay\n\nopen Finset MathFinLib.Propagator\n\ntheorem convex_decay_no_manipulation {n : ℕ} [NeZero n] {t : Fin n → ℝ} {G : ℝ → ℝ}\n    (hconvex : ConvexOn ℝ (Set.Ici 0) G) (hanti : AntitoneOn G (Set.Ici 0))\n    (hne : ∃ d, 0 ≤ d ∧ G d ≠ G 0) (ht : Function.Injective t) :\n    ∃ y : Fin n → ℝ, (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1 ∧ ∀ (V : ℝ) (x : Fin n → ℝ),\n      (∑ i, x i = V ∧ IsMinOn (impactCost G t) {z | ∑ i, z i = V} x) ↔ x = V • y :=\n  MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff hconvex hanti hne ht\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Alfonsi, A. Schied and A. Slynko, Order book resilience, price manipulation, and the positive portfolio problem (2012), §2. J. Gatheral, No-dynamic-arbitrage and market impact (2010), §2.",
+        "citations": [
+          {
+            "key": "AlfonsiSchiedSlynko2012",
+            "locator": "§2"
+          },
+          {
+            "key": "Gatheral2010",
+            "locator": "§2"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many fixed distinct dates, deterministic signed schedules and linear impact. The kernel need not be nonnegative or continuous at zero. The choice of the dates and the continuous-time limit are not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-permanent-impact-linear",
       "name": "Permanent Price Impact Is Linear iff No Round Trip Has Negative Cost",
       "domain": "mathematical_finance",

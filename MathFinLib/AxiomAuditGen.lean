@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3072 MathFinLib constants, 30 upstream). Citations
+corpus (3074 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5257,6 +5257,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
+/-- info: 'MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff
+
 /-- info: 'MathFinLib.Propagator.impactCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.impactCost
@@ -5268,6 +5272,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Propagator.noPriceManipulation_iff_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.noPriceManipulation_iff_posSemidef
+
+/-- info: 'MathFinLib.Propagator.noPriceManipulation_of_convexOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.noPriceManipulation_of_convexOn
 
 /-- info: 'MathFinLib.Propagator.owSchedule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

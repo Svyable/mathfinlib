@@ -4835,6 +4835,18 @@
   "label": "thm:market-price-of-risk-jumps",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/MarketPriceOfRisk.lean"},
+ {"uses": ["thm:propagator-no-arbitrage", "def:propagator-impact-cost"],
+  "title": "Under convex decay no least-cost schedule both buys and sells",
+  "text":
+  "Let $G$ be convex, nonincreasing and not constant on $[0,\\infty)$ and let\n  $t_1, \\dots, t_n$ be distinct times, $n\\ge1$. There are fractions $y_i\\ge0$ with $\\sum_i y_i=1$\n  such that, for every $V$, the schedule $Vy$ is the only one of least impact cost among all\n  signed schedules of total $V$. So no least-cost schedule both buys and sells. If $G$ is also\n  nonnegative, the matrix $(G(|t_i-t_j|))_{ij}$ is positive definite\n  (`posDef_propagatorMatrix_of_convexOn`); a constant $G\\ge0$ gives a positive semidefinite one\n  (`noPriceManipulation_of_convexOn`). The dates are fixed and the schedules deterministic.",
+  "name": "MathFinLib.Propagator.exists_fractions_isMinOn_impactCost_iff",
+  "module": "MathFinLib.Markets.Execution.PropagatorConvexDecay",
+  "line": 121,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:convex-decay-no-manipulation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorConvexDecay.lean"},
  {"uses":
   ["def:filtered-brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -11749,7 +11761,7 @@
   "name":
   "MathFinLib.HJM.HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate",
   "module": "MathFinLib.Models.Rates.HJMShortRate",
-  "line": 329,
+  "line": 330,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hjm-short-rate",

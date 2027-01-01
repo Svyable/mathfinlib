@@ -569,8 +569,11 @@ For one asset and a direct view, `condExp_eq_posteriorMean1d` identifies the con
 mean given the noisy view by Gaussian regression. The prior and the centered noise
 are jointly Gaussian and uncorrelated, with positive variances. The resulting
 conditional mean minimizes the Theil–Goldberger loss almost surely by the matrix
-result (`isMinOn_blLoss_condExp`). The posterior variance formula is taken as given.
-For several views the normal equation remains the starting hypothesis.
+result (`isMinOn_blLoss_condExp`). The scalar variance entry takes its formula as given.
+For several views and positive definite covariances the normal equation follows from Bayes' rule for
+normal vectors (`map_prod_multivariateGaussian_eq_compProd`, `isBLPosteriorMean_gaussianGain`), and
+the posterior covariance is the inverse posterior precision (`gaussianUpdateCov_eq_inv`). The
+matrix optimality result itself starts from the normal equation.
 
 ## Counterparty loss on a netting set
 
@@ -782,6 +785,32 @@ claims, has the same conditional expectation. The covariances of the claims come
 Not proved: the theorem for exponential families with conjugate priors
 (`thm:exact-credibility`, still on the frontier, with this entry in its core list), and claims with
 unequal weights.
+
+### The Kalman filter as a conditional law, for Vasicek yields (2026-12-31)
+
+One `full` entry, `mf-kalman-filter-vasicek-yields` (`benchmarks/interest_rates.json`), in
+`MathFinLib/Models/Rates/VasicekKalman.lean`.
+
+The model is `x_{t+1} = c + Φ x_t + w_t`, `y_t = a + B x_{t+1} + v_t` with independent normal noises
+and a normal `x_0`, in any finite dimensions. The covariance of `v_t` is positive definite. The
+others may be singular.
+
+Proved in `MathFinLib/Probability/Filtering/KalmanFilter.lean`: given `y_0, …, y_{t-1}` the state is
+normal with the mean and the covariance of the Kalman recursion (`IsSolution.hasCondDistrib_state`),
+and so is the next observation (`IsSolution.hasCondDistrib_obs`); the joint log density of the
+observations is the sum of the one-step log densities (`IsSolution.hasLaw_obs`). The
+steps are Bayes' rule for a normal prior and a linear observation
+(`map_prod_multivariateGaussian_eq_compProd`) and the density of a multivariate normal law
+(`multivariateGaussian_eq_withDensity`). For the Vasicek rate at equal steps, the yields of the
+market bond prices plus normal errors are such a model (`Rates.isSolution_vasicekYieldModel`).
+
+For positive definite covariances, the mean and covariance of this Bayes' rule are the
+Black-Litterman posterior mean and inverse posterior precision (`isBLPosteriorMean_gaussianGain`,
+`gaussianUpdateCov_eq_inv` in `MathFinLib/Choice/Portfolio/BlackLittermanND.lean`).
+
+Not proved: optimality among linear estimates when the noise is not normal; smoothing; parameters
+that change with time; properties of the maximum likelihood estimator. The filter in continuous time
+is a different result.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 
@@ -7589,7 +7618,8 @@ split by area. What each bridge proves, by area:
   Sraffa own rate derived from `forward_price_from_no_arbitrage`
   (`mf-storage-forward-convenience-yield`,
   `mf-sraffa-own-rate-from-forward`); the one-step AR(1) residual of the OU short rate
-  (`mf-ar1-ou-one-step-residual`; multi-step not formalized).
+  (`mf-ar1-ou-one-step-residual`; the multi-step
+  statement is in `mf-kalman-filter-vasicek-yields`).
 - **Credit** (`credit.json`; issues #286, #289). The bivariate normal is now on Mathlib's Gaussian
   API, with a characterisation hub (`mf-bivariate-normal-gaussian-characterization`). One
   parametrisation of the one-factor model: at a common default probability `π`, the model in the

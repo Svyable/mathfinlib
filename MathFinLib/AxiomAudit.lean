@@ -13242,4 +13242,46 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
 
+/-! ### The Kalman filter as a conditional law, for Vasicek yields (2026-12-31) -/
+
+/-- info: 'MathFinLib.multivariateGaussian_eq_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.multivariateGaussian_eq_withDensity
+
+/-- info: 'MathFinLib.map_prod_multivariateGaussian_eq_compProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.map_prod_multivariateGaussian_eq_compProd
+
+/-- info: 'MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_state' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_state
+
+/-- info: 'MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_obs' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_obs
+
+/-- info: 'MathFinLib.StateSpaceModel.IsSolution.hasLaw_obs' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StateSpaceModel.IsSolution.hasLaw_obs
+
+/-- info: 'MathFinLib.Rates.isSolution_vasicekYieldModel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.isSolution_vasicekYieldModel
+
+/-- info: 'MathFinLib.isBLPosteriorMean_gaussianGain' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isBLPosteriorMean_gaussianGain
+
+/-- info: 'MathFinLib.gaussianUpdateCov_eq_inv' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gaussianUpdateCov_eq_inv
+
 end MathFinLib.AxiomAudit

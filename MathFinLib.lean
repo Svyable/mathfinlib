@@ -1677,6 +1677,8 @@ public import MathFinLib.Models.Rates.AffineShortRate
 public import MathFinLib.Models.Rates.AffineTermStructurePDE
 public import MathFinLib.Models.Rates.PeriodicCompounding
 public import MathFinLib.Models.Rates.VasicekYieldNelsonSiegel
+-- Vasicek yields quoted with errors are a linear Gaussian state-space model
+public import MathFinLib.Models.Rates.VasicekKalman
 public import MathFinLib.Models.StochVol.LSVPosteriorConditionalExpectation
 -- Clean/dirty price and accrued interest; clean price continuous across a coupon date
 public import MathFinLib.Models.Rates.CleanPriceAccrued
@@ -2182,6 +2184,10 @@ public import MathFinLib.Probability.Filtering.KernelEstimate
 public import MathFinLib.Probability.Filtering.EnergyIdentity
 public import MathFinLib.Probability.Filtering.ZakaiEquation
 public import MathFinLib.Probability.Filtering.ZakaiUniqueness
+-- The Kalman filter in discrete time: the conditional law of the state, and the likelihood
+public import MathFinLib.Probability.Gaussian.MultivariateDensity
+public import MathFinLib.Probability.Gaussian.LinearGaussianKernel
+public import MathFinLib.Probability.Filtering.KalmanFilter
 
 -- calibration to three marginals and a conditional mean: the joint SPX/VIX problem
 public import MathFinLib.Probability.Analysis.SeparatedLimits

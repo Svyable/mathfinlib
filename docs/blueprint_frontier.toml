@@ -3756,7 +3756,7 @@ area = "probability/gaussian"
 [[node]]
 label = "thm:asian-two-date-optimiser-dominates"
 title = "The two-date Asian optimiser and earlier averaging dates"
-statement = "Open (MF-OP-055, Stebegg 2014): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
+statement = "MF-OP-055 (Stebegg 2014; resolution reported, stated in Lean, not proved here): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
 uses = ["def:convex-order", "thm:strassen-martingale-kernel"]
 lean = "MathFinLibFrontier.asian_twoDate_optimiser_dominates"
 area = "valuation/model-free"

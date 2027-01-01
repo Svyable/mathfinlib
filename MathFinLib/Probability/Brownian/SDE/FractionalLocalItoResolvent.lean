@@ -20,6 +20,8 @@ of both sides then gives the identity on one event for all horizons, for continu
 
 ## Main results
 
+* `pathwiseSquareIntegrable_fractionalKernel_mul`: the kernel times a predictable process dominated
+  by a continuous one is pathwise square integrable, for `α > 1/2`.
 * `ae_integral_fractionalResolvent_eq_ito_of_localIto`: applying the resolvent to the supplied
   versions at their local horizons recovers the unweighted Itô integral almost surely.
 * `ae_forall_integral_fractionalResolvent_eq_localItoMod`: for a continuous version, the same
@@ -44,12 +46,44 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Set Filter LocalIto
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
   {g : ℝ≥0 × Ω → ℝ} {M : ℝ≥0} {α : ℝ}
+
+/-- For `α > 1/2`, the fractional kernel times a predictable process dominated by a process with
+continuous paths is pathwise square integrable. -/
+theorem pathwiseSquareIntegrable_fractionalKernel_mul (hα : 1 / 2 < α) (t : ℝ≥0)
+    {f Y : ℝ≥0 → Ω → ℝ} (hf : StronglyMeasurable[ℱ.predictable] (Function.uncurry f))
+    (hY : ∀ ω, Continuous fun s ↦ Y s ω) (hfY : ∀ ω s, |f s ω| ≤ |Y s ω|) :
+    PathwiseSquareIntegrable ℱ t fun s ω ↦ fractionalKernel α (t - s) * f s ω := by
+  have hK2 : Integrable (fun s ↦ fractionalKernel α (t - s) ^ 2) (timeMeasureT t) := by
+    have h := integrableOn_sq_rpow_kernel (H := α - 1 / 2) (by linarith only [hα])
+      (Real.Gamma α)⁻¹ t
+    have he : (fun s : ℝ≥0 ↦ ((Real.Gamma α)⁻¹ * (s : ℝ) ^ (α - 1 / 2 - 1 / 2)) ^ 2) =
+        fun s ↦ fractionalKernel α s ^ 2 := by
+      funext s
+      rw [fractionalKernel, inv_mul_eq_div, show α - 1 / 2 - 1 / 2 = α - 1 by ring]
+    rw [he] at h
+    exact (measurePreserving_sub_left_timeMeasure t).integrable_comp_of_integrable h
+  refine ⟨?_, fun ω ↦ ?_⟩
+  · let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    have hk : Measurable fun p : ℝ≥0 × Ω ↦ fractionalKernel α (t - p.1) :=
+      ((measurable_fractionalKernel α).comp (measurable_const.sub measurable_id)).comp
+        (WienerIntegralIto.measurable_fst_predictable ℱ)
+    exact hk.stronglyMeasurable.mul hf
+  · obtain ⟨N, hN⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t)).exists_bound_of_continuousOn
+      ((hY ω).pow 2).continuousOn
+    have hfm : Measurable fun s ↦ f s ω := by
+      have h : Measurable[ℱ.predictable] (Function.uncurry f) := hf.measurable
+      exact (h.mono ℱ.predictable_le_prod le_rfl).comp (measurable_id.prodMk measurable_const)
+    simp only [mul_pow]
+    refine hK2.mul_bdd (c := N) (hfm.pow_const 2).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact (sq_le_sq.2 (hfY ω s)).trans ((le_abs_self _).trans (hN s (Ioc_subset_Icc_self hs)))
 
 /-- The local Itô integral at the horizon `T - u` is the Itô integral on `[0, T]` of the
 weighted loading with cutoff `T - u`. -/

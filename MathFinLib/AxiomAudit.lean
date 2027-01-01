@@ -12391,4 +12391,19 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.exists_isVolterraSolution_roughVariance
 
+/-- info: 'MathFinLib.Heston.exists_isRoughVarianceLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_isRoughVarianceLaw
+
+/-- info: 'MathFinLib.Heston.IsRoughVarianceLaw.exists_isVolterraSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsRoughVarianceLaw.exists_isVolterraSolution
+
+/-- info: 'MathFinLib.martingale_pathFiltration_of_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.martingale_pathFiltration_of_tendsto
+
 end MathFinLib.AxiomAudit

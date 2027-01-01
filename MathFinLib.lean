@@ -56,6 +56,7 @@ public import MathFinLib.Probability.Laws.CausalCoupling
 public import MathFinLib.Probability.Laws.SemimartingaleWasserstein
 public import MathFinLib.Probability.Martingales.Immersion
 public import MathFinLib.Probability.Martingales.OptionalStopping
+public import MathFinLib.Probability.Martingales.PathSpaceLimit
 public import MathFinLib.Probability.Brownian.ExitInterval
 public import MathFinLib.Probability.Brownian.IteratedLogarithm
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
@@ -1230,6 +1231,7 @@ public import MathFinLib.Models.StochVol.Heston
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
 public import MathFinLib.Models.StochVol.RoughVarianceExistence
+public import MathFinLib.Models.StochVol.RoughVarianceLaw
 public import MathFinLib.Models.StochVol.RoughVariancePositivity
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance

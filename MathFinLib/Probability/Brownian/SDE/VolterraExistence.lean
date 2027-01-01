@@ -35,6 +35,7 @@ Gronwall inequality for a singular kernel is needed. With `k` the difference of 
 ## Main results
 
 * `rpow_lintegral_mul_le`: Hölder's inequality for a weighted integral.
+* `lintegral_rpow_lintegral_mul_le`: moments of a weighted time integral of random variables.
 * `IsVolterraSolution.ae_forall_eq_of_lipschitzWith`: pathwise uniqueness.
 * `exists_isVolterraSolution_of_isLipschitzCoeff`: existence, with all moments.
 * `IsVolterraSolution.exists_uniform_moment_bound`: a bound independent of the coefficient index
@@ -79,6 +80,34 @@ theorem rpow_lintegral_mul_le {ν : Measure ℝ≥0} {w f : ℝ≥0 → ℝ≥0�
     lintegral_withDensity_eq_lintegral_mul _ hw (hf.pow_const q),
     withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ] at h
   simpa only [Pi.mul_apply] using h
+
+/-- A weighted time integral of random variables with `q`-th moments at most `C` has `q`-th
+moment at most `(∫ w)^q C`, for `q ≥ 1`. -/
+theorem lintegral_rpow_lintegral_mul_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [SFinite μ] {ν : Measure ℝ≥0} [SFinite ν] {w : ℝ≥0 → ℝ≥0∞} (hw : Measurable w)
+    {F : ℝ≥0 → Ω → ℝ≥0∞} (hF : Measurable (Function.uncurry F)) {q : ℝ} (hq : 1 ≤ q)
+    {C : ℝ≥0∞} (h : ∀ᵐ u ∂ν, ∫⁻ ω, F u ω ^ q ∂μ ≤ C) :
+    ∫⁻ ω, (∫⁻ u, w u * F u ω ∂ν) ^ q ∂μ ≤ (∫⁻ u, w u ∂ν) ^ q * C := by
+  set m := ∫⁻ u, w u ∂ν with hm
+  have hFq : Measurable fun p : Ω × ℝ≥0 ↦ w p.2 * F p.2 p.1 ^ q :=
+    (hw.comp measurable_snd).mul ((hF.comp measurable_swap).pow_const _)
+  have h1 (ω : Ω) : (∫⁻ u, w u * F u ω ∂ν) ^ q ≤ m ^ (q - 1) * ∫⁻ u, w u * F u ω ^ q ∂ν :=
+    rpow_lintegral_mul_le hw (hF.comp (measurable_id.prodMk measurable_const) :
+      Measurable fun u ↦ F u ω) hq
+  refine (lintegral_mono h1).trans ?_
+  rw [lintegral_const_mul _ hFq.lintegral_prod_right', lintegral_lintegral_swap hFq.aemeasurable]
+  have h2 : ∫⁻ u, ∫⁻ ω, w u * F u ω ^ q ∂μ ∂ν ≤ m * C := by
+    rw [hm, ← lintegral_mul_const _ hw]
+    refine lintegral_mono_ae (h.mono fun u hu ↦ ?_)
+    have hm : Measurable fun ω ↦ F u ω ^ q :=
+      (hF.comp (measurable_prodMk_left (x := u))).pow_const _
+    rw [lintegral_const_mul (w u) hm]
+    exact mul_le_mul' le_rfl hu
+  have he : m ^ q = m ^ (q - 1) * m := by
+    conv_lhs => rw [show q = q - 1 + 1 by ring]
+    rw [ENNReal.rpow_add_of_nonneg _ _ (by linarith only [hq]) zero_le_one, ENNReal.rpow_one]
+  rw [he, mul_assoc]
+  exact mul_le_mul' le_rfl h2
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}

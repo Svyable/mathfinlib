@@ -569,6 +569,7 @@ graph TD
   coherentRiskContributions["Risk contributions are unique at almost every portfolio"]:::proved
   continuousMartingaleBracket["The bracket of a continuous local martingale"]:::proved
   continuousNflvr["First fundamental theorem for continuous paths and admissible limits"]:::proved
+  criticalCostNotConvex["A critical transaction cost does not need a convex kernel"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
   dcfFtapContinuation["Discounted cash-flow valuation under a gains martingale measure"]:::proved
   dcfFtapIntegrable["Finite-horizon DCF under integrable cash flows"]:::proved
@@ -624,12 +625,14 @@ graph TD
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
   margrabeNumeraire["Margrabe's formula under the $S^2$-numéraire measure"]:::proved
   marketFtap["Grid FTAP for a finite reference measure"]:::proved
+  marketImpactNashEquilibrium["The Nash equilibrium of the market impact game"]:::proved
   marketOfLaw["Integrable laws on the nonnegative reals with unbounded support are terminal laws"]:::proved
   marketStaticCalibration["Simultaneous calibration of cashflow prices"]:::proved
   marketUpperPriceCoherent["The upper market price is a coherent risk measure"]:::proved
   martingaleTransportStability["Stability of martingale optimal transport on the line"]:::proved
   oneAssetMarketMakingHj["The one-asset matrix Riccati verifies the quadratic approximate HJ equation"]:::proved
   oneDateMarket["The one-date market and its pricing measures"]:::proved
+  oscillatingKernelNoCriticalCost["A positive definite kernel with a larger oscillation has no critical transaction cost"]:::proved
   perronFrobeniusMarkov["Ergodicity of a finite irreducible Markov chain"]:::proved
   poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   potentialsOptimalExponentialHedge["Schrödinger potentials are the optimal portfolio for exponential utility"]:::proved
@@ -2684,6 +2687,7 @@ graph TD
   martingale --> continuousNflvr
   nflvr --> continuousNflvr
   krepsYan --> continuousNflvr
+  flatDecayNoCriticalCost --> criticalCostNotConvex
   dcfDiscountDenominator --> dcfFtap
   emm --> dcfFtap
   noArbitrage --> dcfFtap
@@ -2950,6 +2954,8 @@ graph TD
   pricingMeasure --> marketFtap
   dmwMultiAsset --> marketFtap
   martingaleTransform --> marketFtap
+  propagatorImpactCost --> marketImpactNashEquilibrium
+  flatDecayNoCriticalCost --> marketImpactNashEquilibrium
   callTransform --> marketOfLaw
   contract --> marketOfLaw
   contractValue --> marketOfLaw
@@ -2987,6 +2993,7 @@ graph TD
   pricingMeasure --> oneDateMarket
   revealed --> oneDateMarket
   revealedMarket --> oneDateMarket
+  flatDecayNoCriticalCost --> oscillatingKernelNoCriticalCost
   finiteStationaryDistribution --> perronFrobeniusMarkov
   markovPathMeasure --> perronFrobeniusMarkov
   martingale --> perronFrobeniusMarkov
@@ -8675,6 +8682,7 @@ graph TD
 | `thm:coherent-risk-contributions` Risk contributions are unique at almost every portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acoherent-risk-contributions%22%20in%3Abody) |
 | `thm:continuous-martingale-bracket` The bracket of a continuous local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-martingale-bracket%22%20in%3Abody) |
 | `thm:continuous-nflvr` First fundamental theorem for continuous paths and admissible limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-nflvr%22%20in%3Abody) |
+| `thm:critical-cost-not-convex` A critical transaction cost does not need a convex kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acritical-cost-not-convex%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
 | `thm:dcf-ftap-continuation` Discounted cash-flow valuation under a gains martingale measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap-continuation%22%20in%3Abody) |
 | `thm:dcf-ftap-integrable` Finite-horizon DCF under integrable cash flows | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap-integrable%22%20in%3Abody) |
@@ -8730,12 +8738,14 @@ graph TD
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
 | `thm:margrabe-numeraire` Margrabe's formula under the $S^2$-numéraire measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe-numeraire%22%20in%3Abody) |
 | `thm:market-ftap` Grid FTAP for a finite reference measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-ftap%22%20in%3Abody) |
+| `thm:market-impact-nash-equilibrium` The Nash equilibrium of the market impact game | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-impact-nash-equilibrium%22%20in%3Abody) |
 | `thm:market-of-law` Integrable laws on the nonnegative reals with unbounded support are terminal laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-of-law%22%20in%3Abody) |
 | `thm:market-static-calibration` Simultaneous calibration of cashflow prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-static-calibration%22%20in%3Abody) |
 | `thm:market-upper-price-coherent` The upper market price is a coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-upper-price-coherent%22%20in%3Abody) |
 | `thm:martingale-transport-stability` Stability of martingale optimal transport on the line | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-stability%22%20in%3Abody) |
 | `thm:one-asset-market-making-hj` The one-asset matrix Riccati verifies the quadratic approximate HJ equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-asset-market-making-hj%22%20in%3Abody) |
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
+| `thm:oscillating-kernel-no-critical-cost` A positive definite kernel with a larger oscillation has no critical transaction cost | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoscillating-kernel-no-critical-cost%22%20in%3Abody) |
 | `thm:perron-frobenius-markov` Ergodicity of a finite irreducible Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperron-frobenius-markov%22%20in%3Abody) |
 | `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:potentials-optimal-exponential-hedge` Schrödinger potentials are the optimal portfolio for exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotentials-optimal-exponential-hedge%22%20in%3Abody) |

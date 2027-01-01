@@ -128,7 +128,8 @@ private theorem past_step (hg₀ : g 0 = 1)
         exact mul_le_mul_of_nonneg_left h3 h4
     _ = _ := by ring
 
-private theorem abs_sub_one_le (hlam : 0 ≤ lam) (hg₀ : g 0 = 1)
+/-- A factor that starts at one and varies slowly stays within `λ` of one. -/
+theorem abs_sub_one_le_of_slow (hlam : 0 ≤ lam) (hg₀ : g 0 = 1)
     (hg : ∀ s h, 0 ≤ s → 0 ≤ h → |g (s + h) - g s| ≤ lam * (1 - Real.exp (-ρ * h)))
     {s : ℝ} (hs : 0 ≤ s) : |g s - 1| ≤ lam := by
   have h1 := hg 0 s le_rfl hs
@@ -185,7 +186,7 @@ private theorem future_step (hlam : 0 ≤ lam) (hg₀ : g 0 = 1)
     have hs : 0 ≤ T j - T (i + 1) := sub_nonneg.2 (hT _ _ (by omega) hj2)
     have h6 : 0 ≤ Real.exp (-ρ * (T j - T (i + 1))) * X j :=
       mul_nonneg (Real.exp_pos _).le (hX j hj2)
-    have h7 := abs_sub_one_le hlam hg₀ hg hs
+    have h7 := abs_sub_one_le_of_slow hlam hg₀ hg hs
     have h8 := hg _ _ hs hstep
     rw [← hq, show T j - T (i + 1) + (T (i + 1) - T i) = T j - T i by ring, abs_sub_comm] at h8
     have h9 : 0 ≤ 1 - q ^ 2 := by nlinarith
@@ -213,7 +214,7 @@ private theorem mass_le (hlam : 0 ≤ lam) (hg₀ : g 0 = 1)
     (hrow : Rows g ρ p E T X n) (hi : i < n) :
     (1 - lam) * (p * behind ρ T X i + ahead ρ T X n i) ≤ 1 := by
   have hlow {s : ℝ} (hs : 0 ≤ s) : 1 - lam ≤ g s := by
-    linarith [(abs_le.1 (abs_sub_one_le hlam hg₀ hg hs)).1]
+    linarith [(abs_le.1 (abs_sub_one_le_of_slow hlam hg₀ hg hs)).1]
   have h1 : (1 - lam) * ∑ j ∈ range i, Real.exp (-ρ * (T i - T j)) * X j ≤
       ∑ j ∈ range i, Real.exp (-ρ * (T i - T j)) * g (T i - T j) * X j := by
     rw [mul_sum]
@@ -374,7 +375,8 @@ theorem pos_of_rows (hρ : 0 < ρ) (hp : 1 < p) (hE : 0 ≤ E) (hlam : 0 ≤ lam
       rw [ahead, mul_sum]
       refine sum_le_sum fun j hj ↦ ?_
       obtain ⟨-, hj2⟩ := mem_Ico.1 hj
-      have h4 := (abs_le.1 (abs_sub_one_le hlam hg₀ hg (sub_nonneg.2 (hT' 0 j (by omega) hj2)))).2
+      have h4 := (abs_le.1 (abs_sub_one_le_of_slow hlam hg₀ hg
+        (sub_nonneg.2 (hT' 0 j (by omega) hj2)))).2
       have h5 := mul_le_mul_of_nonneg_left (show g (T j - T 0) ≤ 1 + lam by linarith)
         (mul_nonneg (Real.exp_pos (-ρ * (T j - T 0))).le (hX j hj2))
       linarith

@@ -249,14 +249,8 @@ theorem exists_neg_of_weights {ι : Type*} [Fintype ι] {M : Matrix ι ι ℝ} {
   have h3 : 0 ≤ ∑ j, (∑ i, z i * M i j) * x j := sum_nonneg fun j _ ↦ mul_nonneg (hz j) (hx0 j)
   linarith
 
-private theorem cos_third {m : ℕ} {v : ℝ} (h : Real.cos ((m : ℝ) * (Real.pi / 3)) = v) :
-    Real.cos (((m + 3 : ℕ) : ℝ) * (Real.pi / 3)) = -v := by
-  rw [← h, ← Real.cos_add_pi]
-  congr 1
-  push_cast
-  ring
-
-private theorem exp_bounds : 0.90057 ≤ Real.exp (-(Real.pi / 30)) ∧
+/-- The value of `exp (-π / 30)` to five places, the discount over one step of `π / 30`. -/
+theorem exp_neg_pi_div_thirty_bounds : 0.90057 ≤ Real.exp (-(Real.pi / 30)) ∧
     Real.exp (-(Real.pi / 30)) ≤ 0.90058 := by
   have h1 := Real.exp_bound (x := -(3141593 / 30000000)) (by rw [abs_neg, abs_of_pos] <;> norm_num)
     (n := 5) (by norm_num)
@@ -323,12 +317,18 @@ theorem hasNegativeEntry_oscillatingKernel : HasNegativeEntry (oscillatingKernel
   swap
   · norm_num [Fin.sum_univ_seven, weights]
   simp only [entry]
-  obtain ⟨hlo, hhi⟩ := exp_bounds
+  obtain ⟨hlo, hhi⟩ := exp_neg_pi_div_thirty_bounds
   obtain ⟨q, hq⟩ : ∃ q, q = Real.exp (-(Real.pi / 30)) := ⟨_, rfl⟩
   rw [← hq] at hlo hhi ⊢
   have hq0 : 0 ≤ q := by linarith
   have hL (m : ℕ) : (0.90057 : ℝ) ^ m ≤ q ^ m := pow_le_pow_left₀ (by norm_num) hlo m
   have hU (m : ℕ) : q ^ m ≤ (0.90058 : ℝ) ^ m := pow_le_pow_left₀ hq0 hhi m
+  have cos_third {m : ℕ} {v : ℝ} (h : Real.cos ((m : ℝ) * (Real.pi / 3)) = v) :
+      Real.cos (((m + 3 : ℕ) : ℝ) * (Real.pi / 3)) = -v := by
+    rw [← h, ← Real.cos_add_pi]
+    congr 1
+    push_cast
+    ring
   have c0 : Real.cos (((0 : ℕ) : ℝ) * (Real.pi / 3)) = 1 := by simp
   have c1 : Real.cos (((1 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := by
     rw [Nat.cast_one, one_mul, Real.cos_pi_div_three]

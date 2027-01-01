@@ -108,6 +108,12 @@ after = ["MathFinLib.Probability.Martingales.Semimartingale.DeflatedFatouLimit",
 reason = "The initial budget follows from the dense-time construction without constancy of initial information. Omit the former initial-information argument."
 
 [[declaration]]
+name = "MathFinLib.Nondominated.superhedges_section_iff_upperExpectation_le"
+before = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "13460349143863214477", "umbrella"]
+after = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "17365084907221982726", "umbrella"]
+reason = "The integrable hedge bounds the extended upper expectation without a bounded Borel payoff. Omit the former hC payoff-bound argument."
+
+[[declaration]]
 name = "MathFinLib.bermudanPrice_is_snell_envelope"
 before = ["MathFinLib.Models.Binomial.SnellEnvelope", "axiom", "18227378245927271346", "umbrella"]
 after = ["MathFinLib.Models.Binomial.PathMeasure", "axiom", "18227378245927271346", "umbrella"]

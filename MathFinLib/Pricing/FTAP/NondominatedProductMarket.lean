@@ -32,6 +32,8 @@ is the converse that every martingale law dominated by a prior is a pricing law 
 
 * `Nondominated.exists_dominating_kernel`: one allowed kernel dominates finitely many products.
 * `Nondominated.exists_prior_of_mem_productPricing`: each pricing law is dominated by a prior.
+* `Nondominated.map_snoc_mem_productPriors`, `Nondominated.map_snoc_mem_productPricing`: one step
+  after a history whose Dirac law is a prior, or a prior and a pricing law.
 * `Nondominated.twoStepPricingMeasures_eq_extendPricing`: the two-date pricing laws are one
   extension of the one-date ones.
 * `Nondominated.exists_extendPricing_smul_add`: extended pricing laws are closed under mixtures.
@@ -279,6 +281,10 @@ def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
 @[simp]
 theorem snocEquiv_apply (n : ℕ) (p : (Fin n → Ω) × Ω) : snocEquiv Ω n p = Fin.snoc p.1 p.2 := rfl
 
+theorem measurable_finSnoc {n : ℕ} (a : Fin n → Ω) :
+    Measurable (fun w : Ω ↦ (Fin.snoc a w : Fin (n + 1) → Ω)) :=
+  (snocEquiv Ω n).measurable.comp measurable_prodMk_left
+
 /-- Appending a state and then dropping it leaves the law of the history. -/
 theorem map_finInit_map_snocEquiv {n : ℕ} (μ : Measure ((Fin n → Ω) × Ω)) :
     (μ.map (snocEquiv Ω n)).map Fin.init = μ.fst := by
@@ -407,5 +413,71 @@ theorem exists_prior_of_mem_productPricing {n : ℕ} {S : ProbabilityMeasure (Fi
   | succ n =>
     obtain ⟨S', ⟨Q, -, κ, _, -, -, R, hR, hac⟩, rfl⟩ := hS
     exact ⟨R.map (snocEquiv Ω n), ⟨R, hR, rfl⟩, hac.map (snocEquiv Ω n).measurable⟩
+
+/-! ### Steps after a history which is certain -/
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
+  [Nonempty Ω] in
+private theorem exists_extendPriors_dirac [MeasurableSingletonClass Ω] {n : ℕ} {a : Fin n → Ω}
+    (ha : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin n → Ω)) ∈ productPriors 𝒟 n)
+    {ν : ProbabilityMeasure Ω} (hν : (a, ν) ∈ 𝒟 n) :
+    ∃ R ∈ extendPriors (productPriors 𝒟 n) (𝒟 n),
+      (R : Measure ((Fin n → Ω) × Ω)) = Measure.dirac a ⊗ₘ Kernel.const _ (ν : Measure Ω) ∧
+        R.map (snocEquiv Ω n) = ν.map (fun w ↦ Fin.snoc a w) := by
+  refine ⟨⟨Measure.dirac a ⊗ₘ Kernel.const _ (ν : Measure Ω), inferInstance⟩,
+    ⟨_, ha, Kernel.const _ (ν : Measure Ω), inferInstance, ?_, rfl⟩, rfl, ?_⟩
+  · change ∀ᵐ x ∂Measure.dirac a, (x, ν) ∈ 𝒟 n
+    rwa [ae_dirac_eq, Filter.eventually_pure]
+  · apply ProbabilityMeasure.toMeasure_injective
+    change (Measure.dirac a ⊗ₘ Kernel.const _ (ν : Measure Ω)).map (snocEquiv Ω n) =
+      (ν : Measure Ω).map (fun w ↦ Fin.snoc a w)
+    rw [Measure.compProd_const, Measure.dirac_prod,
+      Measure.map_map (snocEquiv Ω n).measurable measurable_prodMk_left]
+    rfl
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
+  [Nonempty Ω] in
+/-- If the Dirac law of a history is a prior, an allowed law of the next state, appended to that
+history, is a prior. -/
+theorem map_snoc_mem_productPriors [MeasurableSingletonClass Ω] {n : ℕ} {a : Fin n → Ω}
+    (ha : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin n → Ω)) ∈ productPriors 𝒟 n)
+    {ν : ProbabilityMeasure Ω} (hν : (a, ν) ∈ 𝒟 n) :
+    ν.map (fun w ↦ Fin.snoc a w) ∈ productPriors 𝒟 (n + 1) := by
+  obtain ⟨R, hR, -, he⟩ := exists_extendPriors_dirac ha hν
+  exact ⟨R, hR, he⟩
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
+  [Nonempty Ω] in
+/-- An allowed Dirac step after a Dirac prior is a Dirac prior. -/
+theorem dirac_snoc_mem_productPriors [MeasurableSingletonClass Ω] {n : ℕ} {a : Fin n → Ω}
+    (ha : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin n → Ω)) ∈ productPriors 𝒟 n)
+    {w : Ω} (hw : (a, (⟨Measure.dirac w, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ 𝒟 n) :
+    (⟨Measure.dirac (Fin.snoc a w), inferInstance⟩ : ProbabilityMeasure (Fin (n + 1) → Ω)) ∈
+      productPriors 𝒟 (n + 1) := by
+  have h : (⟨Measure.dirac (Fin.snoc a w), inferInstance⟩ :
+        ProbabilityMeasure (Fin (n + 1) → Ω)) =
+      ProbabilityMeasure.map ⟨Measure.dirac w, inferInstance⟩ (fun w ↦ Fin.snoc a w) :=
+    ProbabilityMeasure.toMeasure_injective (Measure.map_dirac' (measurable_finSnoc a) w).symm
+  exact h ▸ map_snoc_mem_productPriors ha hw
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
+  [Nonempty Ω] in
+/-- If the Dirac law of a history is a prior and a pricing law, an allowed law of the next state
+under which the next increment is integrable and centred, appended to that history, is a pricing
+law. -/
+theorem map_snoc_mem_productPricing [MeasurableSingletonClass Ω] {n : ℕ} {a : Fin n → Ω}
+    (ha : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin n → Ω)) ∈ productPriors 𝒟 n)
+    (hp : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin n → Ω)) ∈
+      productPricing 𝒟 Y n)
+    {ν : ProbabilityMeasure Ω} (hν : (a, ν) ∈ 𝒟 n)
+    (hI : Integrable (fun w ↦ Y n (a, w)) (ν : Measure Ω))
+    (h0 : ∫ w, Y n (a, w) ∂(ν : Measure Ω) = 0) :
+    ν.map (fun w ↦ Fin.snoc a w) ∈ productPricing 𝒟 Y (n + 1) := by
+  obtain ⟨R, hR, hRe, he⟩ := exists_extendPriors_dirac ha hν
+  refine ⟨R, ⟨_, hp, Kernel.const _ (ν : Measure Ω), inferInstance, ?_, hRe, R, hR,
+    Measure.AbsolutelyContinuous.rfl⟩, he⟩
+  change ∀ᵐ x ∂Measure.dirac a, (x, ν) ∈ localPricingGraph (𝒟 n) (Y n)
+  rw [ae_dirac_eq, Filter.eventually_pure]
+  exact ⟨hI, h0, ν, hν, Measure.AbsolutelyContinuous.rfl⟩
 
 end MathFinLib.Nondominated

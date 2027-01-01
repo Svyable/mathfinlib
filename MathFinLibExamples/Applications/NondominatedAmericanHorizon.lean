@@ -17,15 +17,17 @@ if the stock did not move. That digital is quoted at `1/2`.
 
 Nothing is learnt before the last date, and every exercise date is worth exactly `1/2` under every
 pricing law calibrated to the quote. The least capital of a hedge, which learns of exercise only
-when it happens, is `3/4`. By the American duality there are therefore calibrated pricing laws of
-the exercise-time market worth more than `3/4 - ε`. No probability law dominates the priors.
+when it happens, is `3/4`. This is the largest value of the exercised claim under the calibrated
+pricing laws of the exercise-time market: one of them, which correlates exercise at the first date
+with the last move, is worth `3/4`. No probability law dominates the priors.
 
 ## Main results
 
 * `no_dominating_probability`: the priors over the whole horizon are not dominated.
 * `american_capital`: the least capital of a notice-adapted semistatic hedge is `3/4`.
 * `exercise_date_value`: each exercise date is worth `1/2` under each calibrated pricing law.
-* `exists_notice_pricing_law`: calibrated laws with exercise notices approach `3/4`.
+* `isGreatest_notice_pricing_value`: a calibrated law with exercise notices is worth `3/4`,
+  and none is worth more.
 
 ## References
 
@@ -151,35 +153,16 @@ private theorem dirac_still_mem {m n : ℕ} (hn : n ≤ m) :
   induction n with
   | zero => exact mem_univ _
   | succ n ih =>
-    let Q : ProbabilityMeasure (Fin n → State) := ⟨Measure.dirac fun _ ↦ still, inferInstance⟩
-    let κ : Kernel (Fin n → State) State := Kernel.const _ (Measure.dirac still)
-    refine ⟨⟨(Q : Measure (Fin n → State)) ⊗ₘ κ, inferInstance⟩,
-      ⟨Q, ih (Nat.le_of_succ_le hn), κ, inferInstance, ae_of_all _ fun _ _ ↦ rfl, rfl⟩, ?_⟩
-    apply ProbabilityMeasure.toMeasure_injective
-    change (Measure.dirac (fun _ : Fin n ↦ still) ⊗ₘ κ).map (snocEquiv State n) =
-      Measure.dirac fun _ ↦ still
-    rw [Measure.compProd_const, Measure.dirac_prod_dirac,
-      Measure.map_dirac' (snocEquiv State n).measurable]
-    congr 1
-    funext i
-    induction i using Fin.lastCases with
-    | last => simp
-    | cast j => simp
+    have h : (fun _ : Fin (n + 1) ↦ still) = Fin.snoc (fun _ : Fin n ↦ still) still := by
+      funext i
+      induction i using Fin.lastCases <;> simp
+    simp only [h]
+    exact dirac_snoc_mem_productPriors (ih (Nat.le_of_succ_le hn)) fun _ ↦ rfl
 
 private theorem dirac_path_mem (m : ℕ) (w : State) :
     (⟨Measure.dirac (path m w), inferInstance⟩ : ProbabilityMeasure (Fin (m + 1) → State)) ∈
-      productPriors (graph m) (m + 1) := by
-  let Q : ProbabilityMeasure (Fin m → State) := ⟨Measure.dirac fun _ ↦ still, inferInstance⟩
-  let κ : Kernel (Fin m → State) State := Kernel.const _ (Measure.dirac w)
-  refine ⟨⟨(Q : Measure (Fin m → State)) ⊗ₘ κ, inferInstance⟩,
-    ⟨Q, dirac_still_mem le_rfl, κ, inferInstance,
-      ae_of_all _ fun _ h ↦ (lt_irrefl m h).elim, rfl⟩, ?_⟩
-  apply ProbabilityMeasure.toMeasure_injective
-  change (Measure.dirac (fun _ : Fin m ↦ still) ⊗ₘ κ).map (snocEquiv State m) =
-    Measure.dirac (path m w)
-  rw [Measure.compProd_const, Measure.dirac_prod_dirac,
-    Measure.map_dirac' (snocEquiv State m).measurable]
-  rfl
+      productPriors (graph m) (m + 1) :=
+  dirac_snoc_mem_productPriors (dirac_still_mem le_rfl) fun h ↦ (lt_irrefl m h).elim
 
 /-- An event holds quasi-surely over the horizon exactly when it holds on every path. -/
 private theorem qs_iff_paths (m : ℕ) {p : (Fin (m + 1) → State) → Prop} :
@@ -312,31 +295,150 @@ theorem calibrated_nonempty (m : ℕ) :
     (graph_nonempty m) (graph_directed m) (noArbitrage m) (measurable_quote m)
     (abs_quote_le m)
 
-/-- The American duality gives calibrated pricing laws of the exercise-time market whose value of
-the exercised payoff is within `ε` of `3/4`, above the value `1/2` of every exercise date. -/
-theorem exists_notice_pricing_law (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ S ∈ calibratedPricing (noticeGraph (graph (k + 1))) (noticeGain gains) (k + 1 + 1)
-      (fun i ω ↦ quote (k + 1) i (marketPath ω)),
-      3 / 4 - ε < ∫ ω, americanClaim (claim (k + 1)) ω
-        ∂(S : Measure (Fin (k + 1 + 1) → State × Bool)) := by
-  have hY (t : ℕ) : Measurable (gains t) := measurable_move.comp measurable_snd
-  have hdual := isLeast_american_capital (analytic_graph (k + 1)) hY (graph_nonempty (k + 1))
-    (graph_directed (k + 1)) (noArbitrage (k + 1)) (measurable_quote (k + 1))
-    (abs_quote_le (k + 1)) (fun d ↦ (measurable_claim (k + 1) d).isUpperSemianalytic)
-    (abs_claim_le (k + 1))
-  have he := hdual.unique (american_capital k)
-  have hne := calibratedPricing_nonempty
+/-! ### A calibrated law of the exercise-time market worth `3/4` -/
+
+/-- A still history of the exercise-time market, with the first date marked if `c`. -/
+private noncomputable def history (c : Bool) (n : ℕ) : Fin n → State × Bool :=
+  fun i ↦ (still, decide (i.val = 0) && c)
+
+private theorem history_succ (c : Bool) (n : ℕ) :
+    history c (n + 1) = Fin.snoc (history c n) (still, decide (n = 0) && c) := by
+  funext i
+  induction i using Fin.lastCases <;> simp [history]
+
+private theorem history_mem (m n : ℕ) (c : Bool) :
+    (⟨Measure.dirac (history c n), inferInstance⟩ : ProbabilityMeasure (Fin n → State × Bool)) ∈
+        productPriors (noticeGraph (graph m)) n ∧
+      (⟨Measure.dirac (history c n), inferInstance⟩ : ProbabilityMeasure (Fin n → State × Bool)) ∈
+        productPricing (noticeGraph (graph m)) (noticeGain gains) n := by
+  induction n with
+  | zero => exact ⟨mem_univ _, mem_univ _⟩
+  | succ n ih =>
+    let w : State × Bool := (still, decide (n = 0) && c)
+    let ν : ProbabilityMeasure (State × Bool) := ⟨Measure.dirac w, inferInstance⟩
+    have hν : (history c n, ν) ∈ noticeGraph (graph m) n := fun _ ↦
+      ProbabilityMeasure.toMeasure_injective (Measure.map_dirac' measurable_fst w)
+    have he : (⟨Measure.dirac (history c (n + 1)), inferInstance⟩ :
+        ProbabilityMeasure (Fin (n + 1) → State × Bool)) =
+        ν.map (fun z ↦ Fin.snoc (history c n) z) := by
+      apply ProbabilityMeasure.toMeasure_injective
+      change Measure.dirac (history c (n + 1)) =
+        (Measure.dirac w).map (fun z ↦ Fin.snoc (history c n) z)
+      rw [history_succ, Measure.map_dirac' (measurable_finSnoc _)]
+    rw [he]
+    refine ⟨map_snoc_mem_productPriors ih.1 hν,
+      map_snoc_mem_productPricing ih.1 ih.2 hν (integrable_dirac eNorm_lt_top) ?_⟩
+    change ∫ w : State × Bool, move w.1 ∂Measure.dirac w = 0
+    simp [w, move, still]
+
+private theorem exerciseDateOf_unmarked (m : ℕ) {t : ℕ} :
+    exerciseDateOf m (fun _ : Fin t ↦ false) = Fin.last m :=
+  le_antisymm (Fin.le_last _) (Finset.le_min' _ _ _ fun y hy ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Bool.false_eq_true,
+      exists_false, or_false] at hy
+    exact hy.ge)
+
+/-- **The supremum over calibrated laws is attained.** Mark the first date with probability `1/2`
+and keep the state still until the last date. There, move down or up with probability `1/2` each
+if the first date was marked, and stay still if it was not. This product law prices the quoted
+digital at `1/2` and values the exercised claim at `3/4`, and no calibrated pricing law of the
+exercise-time market gives more. Exercise notice is worth `1/4` more than the best fixed date
+because the law can correlate exercise with the last move. -/
+theorem isGreatest_notice_pricing_value (k : ℕ) :
+    IsGreatest ((fun S : ProbabilityMeasure (Fin (k + 1 + 1) → State × Bool) ↦
+        ∫ ω, americanClaim (claim (k + 1)) ω ∂(S : Measure (Fin (k + 1 + 1) → State × Bool))) ''
+      calibratedPricing (noticeGraph (graph (k + 1))) (noticeGain gains) (k + 1 + 1)
+        (fun i ω ↦ quote (k + 1) i (marketPath ω))) (3 / 4) := by
+  have hhalf : (2 : ℝ≥0∞)⁻¹ + 2⁻¹ = 1 := ENNReal.inv_two_add_inv_two
+  let x : State × Bool := ((0, 0), false)
+  let y : State × Bool := ((2, 0), false)
+  let ν : ProbabilityMeasure (State × Bool) :=
+    ⟨(2 : ℝ≥0∞)⁻¹ • Measure.dirac x + (2 : ℝ≥0∞)⁻¹ • Measure.dirac y,
+      Measure.isProbabilityMeasure_smul_add hhalf⟩
+  let a := history true (k + 1)
+  let p : State × Bool → Fin (k + 1 + 1) → State × Bool := fun z ↦ Fin.snoc a z
+  -- The marked branch: a centred last move.
+  have hT : ν.map p ∈
+      productPricing (noticeGraph (graph (k + 1))) (noticeGain gains) (k + 1 + 1) := by
+    have hI (z : State × Bool) :
+        Integrable (fun w : State × Bool ↦ move w.1) (Measure.dirac z) :=
+      integrable_dirac eNorm_lt_top
+    refine map_snoc_mem_productPricing (history_mem _ _ _).1 (history_mem _ _ _).2
+      (fun h ↦ (lt_irrefl _ h).elim)
+      (((hI x).smul_measure (by simp)).add_measure ((hI y).smul_measure (by simp))) ?_
+    change ∫ w : State × Bool, move w.1
+      ∂((2 : ℝ≥0∞)⁻¹ • Measure.dirac x + (2 : ℝ≥0∞)⁻¹ • Measure.dirac y) = 0
+    rw [integral_add_measure ((hI x).smul_measure (by simp)) ((hI y).smul_measure (by simp)),
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
+    simp [x, y, move]
+  obtain ⟨S, hS, hSe⟩ := exists_productPricing_smul_add
     (isMeasurableAnalytic_noticeGraph (analytic_graph (k + 1)))
-    (Y := noticeGain gains)
-    (fun t ↦ measurable_move.comp measurable_snd.fst)
     (noticeGraph_nonempty (graph_nonempty (k + 1)))
     (noticeGraph_directed (graph_directed (k + 1)))
-    ((noArbitrage (k + 1)).notice (analytic_graph (k + 1)) (graph_nonempty (k + 1))
-      (graph_directed (k + 1)))
-    (fun i ↦ (measurable_quote (k + 1) i).comp (measurable_marketPath _))
-    (fun i ω ↦ abs_quote_le (k + 1) i (marketPath ω))
-  obtain ⟨_, ⟨S, hS, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup (hne.image _)
-    (show 3 / 4 - ε < _ by rw [he]; exact sub_lt_self _ hε)
-  exact ⟨S, hS, hlt⟩
+    hT (history_mem (k + 1) (k + 1 + 1) false).2 hhalf
+  -- The law is carried by three paths.
+  have hint (f : (Fin (k + 1 + 1) → State × Bool) → ℝ) :
+      ∫ ω, f ω ∂(S : Measure (Fin (k + 1 + 1) → State × Bool)) =
+        f (p x) / 4 + f (p y) / 4 + f (history false (k + 1 + 1)) / 2 := by
+    have hm : Measurable p := measurable_finSnoc a
+    have hI (ω : Fin (k + 1 + 1) → State × Bool) : Integrable f (Measure.dirac ω) :=
+      integrable_dirac eNorm_lt_top
+    have h2 : (2 : ℝ≥0∞)⁻¹ ≠ ∞ := by simp
+    have hmap : (ν.map p).toMeasure =
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (p x) + (2 : ℝ≥0∞)⁻¹ • Measure.dirac (p y) := by
+      change ((2 : ℝ≥0∞)⁻¹ • Measure.dirac x + (2 : ℝ≥0∞)⁻¹ • Measure.dirac y).map p = _
+      rw [Measure.map_add _ _ hm, Measure.map_smul, Measure.map_smul, Measure.map_dirac' hm,
+        Measure.map_dirac' hm]
+      all_goals exact hm.aemeasurable
+    have hx := (hI (p x)).smul_measure h2
+    have hy := (hI (p y)).smul_measure h2
+    rw [hSe, hmap]
+    change ∫ ω, f ω ∂((2 : ℝ≥0∞)⁻¹ • ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (p x) +
+        (2 : ℝ≥0∞)⁻¹ • Measure.dirac (p y)) +
+      (2 : ℝ≥0∞)⁻¹ • Measure.dirac (history false (k + 1 + 1))) = _
+    rw [integral_add_measure ((hx.add_measure hy).smul_measure h2) ((hI _).smul_measure h2),
+      integral_smul_measure, integral_add_measure hx hy, integral_smul_measure,
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
+      integral_dirac]
+    simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
+    ring
+  have hmarks (z : State × Bool) (hz : z.2 = false) :
+      exerciseDate (k + 1) (p z) = 0 := by
+    refine (congrArg (exerciseDateOf (k + 1)) (funext fun i ↦ ?_)).trans
+      (exerciseDateOf_single (k + 1) 0)
+    induction i using Fin.lastCases <;> simp [p, a, history, hz]
+  have hlast (z : State × Bool) :
+      marketPath (p z) (Fin.last (k + 1)) = z.1 := by
+    simp [p, marketPath]
+  have hstill : marketPath (history false (k + 1 + 1)) (Fin.last (k + 1)) = still := rfl
+  have hnever : exerciseDate (k + 1) (history false (k + 1 + 1)) = Fin.last (k + 1) := by
+    simpa [exerciseDate, history] using exerciseDateOf_unmarked (k + 1) (t := k + 1 + 1)
+  have h0 : (0 : Fin (k + 1 + 1)) ≠ Fin.last (k + 1) := by
+    rw [Ne, Fin.ext_iff]
+    simp
+  have hY (t : ℕ) : Measurable (gains t) := measurable_move.comp measurable_snd
+  have he := (isLeast_american_capital (analytic_graph (k + 1)) hY (graph_nonempty (k + 1))
+    (graph_directed (k + 1)) (noArbitrage (k + 1)) (measurable_quote (k + 1))
+    (abs_quote_le (k + 1)) (fun d ↦ (measurable_claim (k + 1) d).isUpperSemianalytic)
+    (abs_claim_le (k + 1))).unique (american_capital k)
+  refine ⟨⟨S, ⟨hS, fun i ↦ ?_⟩, ?_⟩, ?_⟩
+  · rw [hint]
+    simp only [quote, hlast, hstill]
+    norm_num [x, y, still]
+  · change ∫ ω, americanClaim (claim (k + 1)) ω ∂(S : Measure _) = 3 / 4
+    rw [hint]
+    simp only [americanClaim, hmarks x rfl, hmarks y rfl, hnever, claim, ite_eq_right h0,
+      ite_true, hstill]
+    norm_num [still]
+  · rintro _ ⟨S', hS', rfl⟩
+    rw [← he]
+    refine le_csSup ⟨1, ?_⟩ ⟨S', hS', rfl⟩
+    rintro _ ⟨R, -, rfl⟩
+    have h := norm_integral_le_of_norm_le_const (μ := (R : Measure _)) (C := 1)
+      (f := americanClaim (claim (k + 1)))
+      (ae_of_all _ fun ω ↦
+        abs_claim_le (k + 1) (exerciseDate (k + 1) ω) (marketPath ω))
+    rw [probReal_univ, mul_one] at h
+    exact (Real.le_norm_self _).trans h
 
 end MathFinLib.Examples.NondominatedAmericanHorizon

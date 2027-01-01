@@ -107,7 +107,8 @@ private theorem graph_directed (m t : ℕ) (a : Fin t → State) :
     change (Q : Measure State) ≪ (P : Measure State)
     rw [h1, h2]
   · have he : {R : ProbabilityMeasure State | (a, R) ∈ graph m t} =
-        {P | ∀ᵐ ω ∂(P : Measure State), ω ∈ (univ : Set State)} := by
+        {P : ProbabilityMeasure State |
+          ∀ᵐ ω ∂(P : Measure State), ω ∈ (univ : Set State)} := by
       ext R
       exact ⟨fun _ ↦ ae_of_all _ fun _ ↦ mem_univ _, fun _ h' ↦ (h h').elim⟩
     rw [he]

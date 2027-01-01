@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Yang Ye. All rights reserved.
+Copyright (c) 2027 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yang Ye
 -/
@@ -8,12 +8,12 @@ module
 public import MathFinLib
 
 /-!
-# What a power perpetual has to pay
+# A funding rate for a power perpetual
 
 A power perpetual is a contract without a maturity that follows a power `S^p` of the stock. Here it
 is marked at `S^p`. The holder buys it at the mark, can sell it at the mark at any date, and pays
-funding until then: an amount proportional to the mark, per unit of time. Which rate of funding is
-fair?
+funding until then: an amount proportional to the mark, per unit of time. At which rate
+does the discounted gain have no drift?
 
 In the Black–Scholes model with the interest rate `r`, under the law that prices (the stock has the
 drift `r`), the answer is
@@ -69,7 +69,8 @@ open MathFinLib.FilteredIto (itoDriftND)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 
-/-- The fair funding of a contract marked at `S^p`, per unit of time and of the mark. -/
+/-- The funding of a contract marked at `S^p`, per unit of time and of the mark, at which the
+discounted gain has no drift. -/
 def fundingRate (r σ p : ℝ) : ℝ := (p - 1) * (r + p * σ ^ 2 / 2)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -93,7 +94,7 @@ private lemma hasC12OnReal_discounted_rpow (r p : ℝ) :
   simp only [id, mul_one]
   ring
 
-/-- **The fair funding of a power perpetual.** Let `S` be the Black–Scholes stock with the drift `r`
+/-- **The funding of a power perpetual.** Let `S` be the Black–Scholes stock with the drift `r`
 and the start `S₀ > 0`, driven by a Brownian motion with continuous paths for a filtration that
 contains the null sets at time zero. There is one continuous local martingale `M` from `0` on
 `[0, ∞)` such that, almost surely, `e^{-rt} S_t^p = S₀^p + ∫₀ᵗ c e^{-rs} S_s^p ds + M_t` for all

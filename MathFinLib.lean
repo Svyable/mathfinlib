@@ -313,6 +313,7 @@ public import MathFinLib.Probability.Laws.ConvexOrder
 public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
+public import MathFinLib.Probability.Analysis.ContinuousPathTightness
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
 public import MathFinLib.Probability.Laws.WeakConvergenceBorel
@@ -448,6 +449,7 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
+public import MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraGaussian
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 

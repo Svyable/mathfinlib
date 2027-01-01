@@ -78,13 +78,15 @@ condition), and the gain in expected logarithmic utility, are not proved.
 * [B. D'Auria and J. A. Salmerón, *Optimal portfolios with anticipating information on the
   stochastic interest rate*][DAuriaSalmeron2024], Proposition 3.6 (the drift for a
   Wiener integral known exactly)
-
+* [J. Amendinger, P. Imkeller and M. Schweizer, *Additional logarithmic utility of an
+  insider*][AmendingerImkellerSchweizer1998], Section 4.3 in the
+  discussion paper SFB 373, 1998-25 (the same logarithm, as the gain in utility from the terminal
+  value distorted by noise)
 * [S. Ankirchner, S. Dereich and P. Imkeller, *The Shannon information of filtrations and the
-  additional logarithmic utility of insiders*][AnkirchnerDereichImkeller2006], Theorem 5.8 and
-  Lemma 5.12 (the mutual information is half the mean of the integrated square of the information
-  drift), Lemma 6.2 (its value for a Gaussian variable with independent Gaussian noise)
-
-The drift of the noisy signal is not written out in these sources.
+  additional logarithmic utility of insiders*][AnkirchnerDereichImkeller2006], Example 2.13 (the
+  drift, for noise that may vary in time), Theorem 5.8 and Lemma 5.12 (the mutual information is
+  half the mean of the integrated square of the information drift), Lemma 6.2 (its value for a
+  Gaussian variable with independent Gaussian noise)
 
 ## Tags
 

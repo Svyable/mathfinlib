@@ -2384,7 +2384,7 @@
       },
       "metadata": {
         "chapter": 7,
-        "reference": "B. Øksendal and E. E. Røse, A white noise approach to insider trading, arXiv:1508.06376v1 (2015), Corollary 3.4 (the optimal portfolio for the exact future value, with this drift); B. D'Auria and J. A. Salmerón, Optimal portfolios with anticipating information on the stochastic interest rate, arXiv:1711.03642v5 (2024), Proposition 3.6 (the drift for a Wiener integral known exactly). S. Ankirchner, S. Dereich and P. Imkeller, The Shannon information of filtrations and the additional logarithmic utility of insiders, Annals of Probability 34(2) (2006), 743–778, Theorem 5.8, Lemma 5.12 (the mutual information as half the mean of the integrated square of the information drift) and Lemma 6.2 (its value for a Gaussian variable with Gaussian noise). The drift of the noisy signal is not written out in these sources.",
+        "reference": "B. Øksendal and E. E. Røse, A white noise approach to insider trading, arXiv:1508.06376v1 (2015), Corollary 3.4 (the optimal portfolio for the exact future value, with this drift); B. D'Auria and J. A. Salmerón, Optimal portfolios with anticipating information on the stochastic interest rate, arXiv:1711.03642v5 (2024), Proposition 3.6 (the drift for a Wiener integral known exactly). J. Amendinger, P. Imkeller and M. Schweizer, Additional logarithmic utility of an insider, Stochastic Processes and their Applications 75(2) (1998), 263–286, Section 4.3 in the discussion paper SFB 373, 1998-25 (the same logarithm, as the gain in utility from the terminal value distorted by noise); S. Ankirchner, S. Dereich and P. Imkeller, The Shannon information of filtrations and the additional logarithmic utility of insiders, Annals of Probability 34(2) (2006), 743–778, Example 2.13 (the drift, for noise that may vary in time), Theorem 5.8, Lemma 5.12 (the mutual information as half the mean of the integrated square of the information drift) and Lemma 6.2 (its value for a Gaussian variable with Gaussian noise).",
         "citations": [
           {
             "key": "OksendalRose2015",
@@ -2395,8 +2395,12 @@
             "locator": "Proposition 3.6"
           },
           {
+            "key": "AmendingerImkellerSchweizer1998",
+            "locator": "Section 4.3 in the discussion paper SFB 373, 1998-25"
+          },
+          {
             "key": "AnkirchnerDereichImkeller2006",
-            "locator": "Theorem 5.8, Lemma 5.12 and Lemma 6.2"
+            "locator": "Example 2.13, Theorem 5.8, Lemma 5.12 and Lemma 6.2"
           }
         ],
         "difficulty": "advanced",

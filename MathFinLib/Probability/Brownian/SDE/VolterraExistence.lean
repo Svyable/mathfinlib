@@ -38,7 +38,8 @@ Gronwall inequality for a singular kernel is needed. With `k` the difference of 
 * `IsVolterraSolution.ae_forall_eq_of_lipschitzWith`: pathwise uniqueness.
 * `exists_isVolterraSolution_of_isLipschitzCoeff`: existence, with all moments.
 * `IsVolterraSolution.exists_uniform_moment_bound`: a bound independent of the coefficient index
-  for solutions with common linear growth and constant forcing.
+  for solutions with common linear growth and constant forcing, each with bounded moments of
+  order `p ≥ 2`.
 * `IsVolterraSolution.exists_uniform_increment_bound`: an increment moment bound for such
   families with bounded deterministic-time moments, using the kernel's `L²` exponent.
 

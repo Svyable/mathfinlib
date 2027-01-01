@@ -41,8 +41,15 @@ proved. The two that misread a result:
 were stated only for even smiles, and now hold for every smile.
 
 Of 330 other docstrings drawn at random, 17 left out a hypothesis or a restriction. Of 70 module
-headers drawn at random, 10 did. All are corrected. The remaining 14,530 public docstrings and 2,065
-headers have not been read this way.
+headers drawn at random, 10 did. All are corrected.
+
+The other 2,066 module headers were then read in full, and 229 passages corrected in 211 files. In
+156 the header left out a hypothesis of the theorem it names, most often continuity, boundedness or a
+sign. In 23 it called open or assumed something the library has since proved. Two stated more than the
+file proves: `FeynmanKacHeatEquation` gave the heat equation for every bounded continuous payoff, and
+it is proved for a continuous payoff bounded by `eᶻ`; `DiscreteItoPolynomial` gave a remainder formula
+for every power, and it is proved for the third and the fourth. The remaining 14,530 public docstrings
+have not been read this way.
 
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 

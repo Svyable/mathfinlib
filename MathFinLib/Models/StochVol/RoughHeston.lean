@@ -50,7 +50,8 @@ of the stochastic equation.
 * `IsRoughHestonState.exists_mean_variance_profile`: that equation has a continuous profile, and
   it agrees with any continuous mean of an admissible stochastic solution.
 * `IsRoughHestonState.martingale_normalizedRoughStock_of_novikov`: the stopped carry-adjusted stock
-  is a true martingale under the integrated-variance Novikov condition.
+  is a true martingale under the integrated-variance Novikov condition, for `|ρ| ≤ 1` and a
+  solution whose variance is almost surely nonnegative.
 * `exists_roughRiccatiVolterra_real`: local existence and uniqueness for the real Riccati equation
   with fractional memory, using `laplaceRhs`.
 

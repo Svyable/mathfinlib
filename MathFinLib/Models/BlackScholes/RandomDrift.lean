@@ -25,9 +25,11 @@ Brownian motion for `𝓕`, and on `[0, H]` the stock is the risk-neutral stock
 of a contract that reads the stock at fixed dates in `[0, H]` does not depend on the drift: it is
 the price in the Black–Scholes market with any constant drift.
 
-`discounted_isEMM_of_novikov` proves that the discounted stock is a martingale under the Girsanov
-measure of any predictable `θ` that satisfies Novikov's condition. Here `θ` is bounded, and the
-result is stated for the `Market` of the stock and the bank account, in which contracts are priced.
+`discounted_isEMM_of_novikov` proves that the process `S₀ exp(σ B^θ_t − σ²t/2)` is a martingale
+under the Girsanov measure of any predictable `θ` that satisfies Novikov's condition. This module
+treats a bounded `θ` and prices contracts in a `Market`. The pricing measure is not read off that
+theorem: the law of `B^θ` under `Q` is needed for the prices, and it gives the martingale as well
+(`isPricingMeasure_of_isFilteredPreBrownian`, which also serves the constant drift).
 
 The filtration can be larger than the one `B^θ` generates, and then the market can have other
 pricing measures. The prices below are the prices under `Q`; uniqueness of the pricing measure is

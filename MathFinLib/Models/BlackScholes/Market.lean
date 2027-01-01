@@ -316,22 +316,9 @@ value `W_t/√t` has the standard normal law and `W` is the asset's only driver
 the model's risk-neutral reading: the market prices by its own law of motion. -/
 theorem isStockPriceModel_market (hS₀ : 0 < S_0) (hσ : 0 < σ) :
     (market μ hWmeas S_0 r r σ).IsStockPriceModel μ r S_0 := by
-  have hwald : ∀ t : ℝ≥0, (market μ hWmeas S_0 r r σ).deflated () t
-      = fun ω ↦ S_0 * Real.exp (σ * W t ω - σ ^ 2 * (t : ℝ) / 2) := by
-    intro t
-    funext ω
-    have hexp : (r - r - σ ^ 2 / 2) * (t : ℝ) + σ * W t ω
-        = σ * W t ω - σ ^ 2 * (t : ℝ) / 2 := by ring
-    rw [deflated_market μ hWmeas S_0 r r σ t ω, hexp]
-  have hfilt := hW.isFilteredPreBrownian hWmeas
-  have hpm : ∀ T : ℝ≥0, (market μ hWmeas S_0 r r σ).IsPricingMeasure T μ := by
-    intro T
-    refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦
-      Martingale.congr
-        (martingale_min_of_martingale ((hfilt.waldExponential_isMartingale σ).smul S_0) T)
-        (fun t ↦ ((market μ hWmeas S_0 r r σ).stronglyAdapted_deflated i (min t T)).mono
-          ((market μ hWmeas S_0 r r σ).𝓕.mono (min_le_left t T)))
-        fun t ↦ .of_eq (hwald (min t T)).symm
+  have hpm : ∀ T : ℝ≥0, (market μ hWmeas S_0 r r σ).IsPricingMeasure T μ := fun _ ↦
+    isPricingMeasure_of_isFilteredPreBrownian ⟨inferInstance, .rfl, .rfl⟩
+      (hW.isFilteredPreBrownian hWmeas) (isMoneyMarket μ hWmeas S_0 r r σ) fun _ _ _ ↦ rfl
   have hnn : ∀ (t : ℝ≥0) (ω : Ω), 0 ≤ (market μ hWmeas S_0 r r σ).asset () t ω := fun t ω ↦ by
     simp only [market, pathAssets]
     exact mul_nonneg hS₀.le (Real.exp_nonneg _)

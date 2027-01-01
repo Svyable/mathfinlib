@@ -3824,5 +3824,5 @@ reason = "The moments of a random sum now come from Wald's identity. Import this
 [[reexport]]
 module = "MathFinLib.Models.StochVol.RoughVarianceApproximation"
 dependency = "MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent"
-base = "169cd295d98afe9a1a734cf6f00466e6b22fdd10"
+base = "02bf5f88bb599811303d59c7aa22400c7171041e"
 reason = "Only the removed `Heston.roughVarianceApprox_drift_recovery` used it here. Import the resolvent module directly."

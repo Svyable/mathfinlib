@@ -596,6 +596,16 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
     ("sc-feynman-kac-construction", ".continuous_fderiv"):
         "Mathlib's `ContDiff.continuous_fderiv`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", ".measurable"):
+        "Mathlib's `StronglyMeasurable.measurable`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", ".mono"):
+        "Mathlib's `StronglyMeasurable.mono`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", "Filtration.const"):
+        "Mathlib's `Filtration.const`, in the filtration of the statement",
+    ("sc-gaussian-initial-enlargement-information-drift", "hB.stronglyAdapted"):
+        "BrownianMotion's `IsFilteredPreBrownian.stronglyAdapted`",
+    ("sc-gaussian-initial-enlargement-information-drift", "hB.isGaussianProcess.isProbabilityMeasure"):
+        "Mathlib's `IsGaussianProcess.isProbabilityMeasure`",
     ("sc-ito-levy-formula", "hf.differentiable"): "Mathlib's `ContDiff.differentiable`",
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",

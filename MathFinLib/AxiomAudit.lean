@@ -13323,4 +13323,14 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
 
+/-- info: 'MathFinLib.IsNoisySignal.isFilteredPreBrownian_sub_driftPath' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.isFilteredPreBrownian_sub_driftPath
+
+/-- info: 'MathFinLib.IsNoisySignal.klDiv_path_signal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsNoisySignal.klDiv_path_signal
+
 end MathFinLib.AxiomAudit

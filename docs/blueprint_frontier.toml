@@ -1517,6 +1517,7 @@ statement = "Let (ℱ_t) be the usual augmentation of the filtration of a Browni
 uses = ["thm:martingale-representation", "thm:girsanov-brownian-characterisation", "thm:levy-characterization", "def:filtered-brownian-motion"]
 area = "probability/martingales"
 family = "diffusions"
+core = ["sc-gaussian-initial-enlargement-information-drift"]
 
 [[node]]
 label = "thm:insider-log-utility"
@@ -1525,6 +1526,7 @@ statement = "In the setting of thm:jacod-initial-enlargement let r be real, σ >
 uses = ["thm:jacod-initial-enlargement", "thm:merton-adapted-strategies"]
 area = "choice/dynamic"
 family = "diffusions"
+core = ["sc-gaussian-initial-enlargement-information-drift"]
 
 [[node]]
 label = "thm:robust-merton-saddle-point"

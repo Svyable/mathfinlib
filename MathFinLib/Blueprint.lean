@@ -160,6 +160,7 @@ import MathFinLib.Choice.Portfolio.Markowitz
 import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 import MathFinLib.Risk.ThinRiskSharing
 import MathFinLib.Choice.Portfolio.CAPM
+import MathFinLib.Insurance.CredibilityModel
 import MathFinLib.Insurance.BuhlmannCredibility
 import MathFinLib.Insurance.SplitCredibility
 import MathFinLib.Insurance.ChainLadder
@@ -5557,10 +5558,11 @@ attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
 
 attribute [blueprint "def:latent-mixture"
   (title := "Claims that are independent given a risk parameter")
-  (statement := /-- The law on $\Theta \times \Xi^n$ with the weight $p(\theta)\prod_i w_\theta(x_i)$:
-  the parameter $\Theta$ has the weights $p$, and given $\Theta = \theta$ the $n$ observations are
-  independent with the weights $w_\theta$. Both $\Theta$ and $\Xi$ are finite. -/)]
-  MathFinLib.mixtureLaw
+  (statement := /-- The law $\pi(d\theta)\prod_i\kappa_\theta(dx_i)$ on $\Theta \times \Xi^n$, for a
+  probability measure $\pi$ and a Markov kernel $\kappa$: the parameter $\Theta$ has the law $\pi$,
+  and given $\Theta = \theta$ the $n$ observations are independent with the law $\kappa_\theta$.
+  Both $\Theta$ and $\Xi$ are arbitrary measurable spaces. -/)]
+  MathFinLib.claimsLaw
 
 attribute [blueprint "def:split-loss"
   (title := "The excess loss of a claim")
@@ -5571,6 +5573,7 @@ attribute [blueprint "def:split-loss"
 
 attribute [blueprint "thm:split-loss-correlation"
   (title := "The primary loss of one claim and the excess loss of another")
+  (uses := ["def:latent-mixture"])
   (statement := /-- For claims that are independent given a risk parameter, the correlation of the
   primary loss of one claim with the excess loss of another can fall when the cap $C$ or the split
   point $K$ rises. With two classes of risk and three sizes of a claim it is $9/11$ at
@@ -5580,16 +5583,17 @@ attribute [blueprint "thm:split-loss-correlation"
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
-  (statement := /-- In the finite latent mixture, with observations $X_1,\dots,X_n$ iid given a latent
-  parameter $\Theta$, hypothetical mean $m(\Theta)$ with variance $a\ne0$, expected process
-  variance $s^2$ and $\kappa=s^2/a$: the credibility premium $\mu+Z(\bar X-\mu)$ with
-  $Z=n/(n+\kappa)$ (the regression coefficient $\mathrm{Cov}(m,\bar X)/\mathrm{Var}\,\bar X$) has the
-  least mean squared error, as a predictor of $m(\Theta)$, among all affine functions of the sample
-  mean $\bar X$. The model is Sharpe's single-index model, with $m(\Theta)$ the factor and
-  $X_i-m(\Theta)$ the shocks, and $\mathrm{Var}\,\bar X=a+s^2/n$ is its equal-weight portfolio
-  variance. Finite alphabet and finite parameter set only; companion results show the credibility
-  factor lies in $[0,1]$ and $n/(n+\kappa)\to1$. -/)]
-  MathFinLib.buhlmann_mse_le
+  (statement := /-- Let the claims $X_1,\dots,X_n$, $n\ge1$, be independent given a parameter
+  $\Theta$, with a common conditional law and a finite second moment. Let the hypothetical mean
+  $m(\Theta)$ have mean $\mu$ and variance $a\ne0$, let $s^2$ be the expected process variance, and
+  let $Z=na/(na+s^2)=n/(n+s^2/a)$, which is the regression coefficient
+  $\mathrm{Cov}(m(\Theta),\bar X)/\mathrm{Var}\,\bar X$. Then the credibility premium
+  $\mu+Z(\bar X-\mu)$ has the least mean squared error, as a predictor of $m(\Theta)$, among all
+  affine functions of the sample mean $\bar X$. The model is Sharpe's single-index model, with
+  $m(\Theta)$ the factor and $X_i-m(\Theta)$ the shocks, and $\mathrm{Var}\,\bar X=a+s^2/n$ is its
+  equal-weight portfolio variance. The spaces of parameters and claims are arbitrary measurable
+  spaces. -/)]
+  MathFinLib.credibilityPremium_mse_le
 
 attribute [blueprint "thm:mack-chain-ladder"
   (title := "Mack's model: the chain-ladder predictions are a martingale")

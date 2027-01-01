@@ -33,6 +33,19 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   instance of `isCoherentRiskMeasure_distortionRisk`. The identity on a general probability space is not
   proved.
 
+## Bühlmann credibility for any prior and any kernel of claim laws with a second moment (2027-01-01)
+
+`mf-credibility-premium-projection` (`benchmarks/actuarial.json`, `full`). The claims are independent
+given a parameter, with a prior law and a Markov kernel of claim laws on arbitrary measurable spaces
+and a finite second moment. The prediction of the next claim given the past ones is the prediction of
+the hypothetical mean (`condExp_nextClaim`). With at least one past claim and hypothetical means that
+vary (`Var m(Θ) ≠ 0`), the credibility premium is its `L²` projection onto the affine functions of
+the sample mean (`integral_sq_condExp_nextClaim_sub_affine`). The premium is
+also the best affine predictor of the hypothetical mean (`credibilityPremium_mse_le`), and the finite
+mixtures of `mf-buhlmann-credibility-best-affine-predictor` are a case (`mixtureLaw_eq_claimsLaw`).
+Limits: whether the prediction is itself affine in the sample mean, unequal exposures, and estimated
+parameters are not treated.
+
 ## Prose read against the statements (2026-12-31)
 
 Every corpus entry, every blueprint node, the 819 docstrings that use strong wording (an equivalence,

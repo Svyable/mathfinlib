@@ -810,7 +810,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: covariance_latentMean_shock, covariance_shock_shock and variance_shock in MathFinLib/Insurance/BuhlmannCredibility.lean, each a finite-sum computation under the mixture law (integrals via Measure.ofWeights; iid coordinates summed through Fintype.prod_sum), with covariance_eq_sub and variance_def'. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: covariance_latentMean_shock, covariance_shock_shock and variance_shock in MathFinLib/Insurance/BuhlmannCredibility.lean, each the finite case of the theorem for a prior law and a kernel of claim laws in MathFinLib/Insurance/CredibilityModel.lean (mixtureLaw_eq_claimsLaw). SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. The general model is mf-credibility-premium-projection. No Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
       }
     },
     {
@@ -833,7 +833,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: variance_sampleMean and covariance_latentMean_sampleMean in MathFinLib/Insurance/BuhlmannCredibility.lean. The sample mean is the equal-weight portfolio sum of 1 · m(Θ) + ε_i, so the variance is variance_singleIndex_portfolio (MathFinLib/Choice/Portfolio/SingleIndexModel.lean, through the quadratic form w ⬝ᵥ (Sg *ᵥ w)) with the shock facts of mf-buhlmann-single-index-shocks; the covariance is bilinearity of covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: variance_sampleMean and covariance_latentMean_sampleMean in MathFinLib/Insurance/BuhlmannCredibility.lean. The sample mean is the equal-weight portfolio sum of 1 · m(Θ) + ε_i, so the variance is variance_singleIndex_portfolio (MathFinLib/Choice/Portfolio/SingleIndexModel.lean, through the quadratic form w ⬝ᵥ (Sg *ᵥ w)) with the shock facts of mf-buhlmann-single-index-shocks; the covariance is bilinearity of covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. The general model is mf-credibility-premium-projection. No Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
       }
     },
     {
@@ -856,7 +856,30 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: beta_latentMean_sampleMean and buhlmann_mse_le in MathFinLib/Insurance/BuhlmannCredibility.lean. The optimality is the least-squares property of the CAPM beta, integral_sq_affine_le in MathFinLib/Choice/Portfolio/RegressionBeta.lean (bias-variance decomposition, completing the square), applied to the moments of mf-buhlmann-sample-mean-variance-covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. No general measurable-space Bühlmann theorem, no Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written: beta_latentMean_sampleMean and buhlmann_mse_le in MathFinLib/Insurance/BuhlmannCredibility.lean, the finite case of credibilityPremium_mse_le. The optimality is the least-squares property of the CAPM beta, integral_sq_affine_le in MathFinLib/Choice/Portfolio/RegressionBeta.lean (bias-variance decomposition, completing the square), applied to the moments of mf-buhlmann-sample-mean-variance-covariance. SCOPE: the model is the finite latent mixture (a finite parameter set Θ with prior weights p, a finite observation alphabet Ξ with conditional weights w, n observations iid given Θ); the observation is a function v of the alphabet, and the premium is for the hypothetical mean m(Θ), not for a future observation. The general model is mf-credibility-premium-projection. No Bühlmann–Straub weights, no empirical (estimated) structural parameters. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-credibility-premium-projection",
+      "name": "The Credibility Premium Is the L² Projection of the Prediction of the Next Claim",
+      "domain": "mathematical_finance",
+      "description": "A risk parameter Θ has a prior law π on a measurable space. Given Θ = θ, the claims X_1, …, X_{n+1} are independent with law κ(θ), for a Markov kernel κ, and a claim size v(X) has a finite second moment. Let m(θ) be the mean claim size given θ, μ = E[m(Θ)], a = Var m(Θ) ≠ 0, s² the expected conditional variance of a claim size, and Z = n·a/(n·a + s²) = n/(n + s²/a), with n ≥ 1. Then E[v(X_{n+1}) | X_1, …, X_n] = E[m(Θ) | X_1, …, X_n] almost surely. For all c and b, the mean squared distance from this conditional expectation to c + b X̄, with X̄ the mean size of the first n claims, is its mean squared distance to the credibility premium μ + Z(X̄ − μ) plus the mean squared distance from the premium to c + b X̄. So the premium is the L² projection of the prediction onto the affine functions of X̄.",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CredibilityModel\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- `n + 1` claims are independent with law `κ θ` given a parameter `θ` with law `π`. The prediction\nof the next claim from the first `n` is the prediction of the hypothetical mean, and the credibility\npremium is its `L²` projection onto the affine functions of the sample mean. -/\ntheorem credibility_premium_projection {Θ Ξ : Type*} [MeasurableSpace Θ] [MeasurableSpace Ξ]\n    {π : Measure Θ} [IsProbabilityMeasure π] {κ : Kernel Θ Ξ} [IsMarkovKernel κ] {v : Ξ → ℝ} {n : ℕ}\n    (hvm : Measurable v) (hv : MemLp v 2 (κ ∘ₘ π)) (hn : 0 < n)\n    (ha : Var[hypotheticalMean κ v; π] ≠ 0) :\n    let P : Measure (Θ × (Fin (n + 1) → Ξ)) := claimsLaw (n + 1) π κ\n    let past := MeasurableSpace.comap\n      (fun ω : Θ × (Fin (n + 1) → Ξ) ↦ (pastClaims ω).2) inferInstance\n    let next := P[fun ω ↦ v (ω.2 (Fin.last n)) | past]\n    next =ᵐ[P] P[fun ω ↦ hypotheticalMean κ v ω.1 | past] ∧\n      ∀ c b : ℝ, ∫ ω, (next ω - (c + b * sampleMean n v (pastClaims ω))) ^ 2 ∂P\n        = ∫ ω, (next ω - credibilityPremium n π κ v (pastClaims ω)) ^ 2 ∂P\n          + ∫ ω, (credibilityPremium n π κ v (pastClaims ω)\n              - (c + b * sampleMean n v (pastClaims ω))) ^ 2 ∂P :=\n  ⟨condExp_nextClaim hvm hv, integral_sq_condExp_nextClaim_sub_affine hvm hv hn ha⟩\n"
+      },
+      "metadata": {
+        "reference": "Bühlmann and Gisler, A Course in Credibility Theory and its Applications (2005), §3.1; Sharpe, A simplified model for portfolio analysis (1963)",
+        "citations": [
+          {
+            "key": "BuhlmannGisler2005"
+          },
+          {
+            "key": "Sharpe1963"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written: condExp_nextClaim and integral_sq_condExp_nextClaim_sub_affine in MathFinLib/Insurance/CredibilityModel.lean. The joint law is the prior composed with the kernel θ ↦ Measure.pi (κ θ) (claimsLaw). Given the parameter and the past claims, the next claim has mean m(Θ) (condExp_nextClaim_of_parameter), and the tower property gives the first claim. The second is the regression identity integral_sq_affine_eq_add with the coefficient Cov(m(Θ), X̄)/Var X̄ = Z (beta_hypotheticalMean_sampleMean). The finite mixtures of mf-buhlmann-credibility-best-affine-predictor are the case of finite spaces (mixtureLaw_eq_claimsLaw). SCOPE: whether the prediction is itself affine in X̄ (exact credibility) is not treated. No Bühlmann–Straub weights and no estimated structural parameters."
       }
     },
     {

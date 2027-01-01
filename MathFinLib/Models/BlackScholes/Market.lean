@@ -51,8 +51,10 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
 * `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
   of a constant price of risk is equivalent to `μ`.
-* `MathFinLib.Contracts.BlackScholes.isPricingMeasure_of_isFilteredPreBrownian`: a measure under
-  which the driver of the risk-neutral asset is a Brownian motion is a pricing measure.
+* `MathFinLib.Contracts.BlackScholes.isPricingMeasure_of_isFilteredPreBrownian`: if the numéraire is
+  `e^{rt}` and the asset is the risk-neutral asset of `B` up to `T`, a measure equivalent to the
+  physical one under which `B` is a Brownian motion for the market's filtration is a pricing measure
+  up to `T`.
 * `MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure`: for `σ ≠ 0` the
   Girsanov measure of `θ = (m − r)/σ` at a horizon `H` is a pricing measure at every `T ≤ H`.
 * `MathFinLib.Contracts.BlackScholes.integrable_integral_discounted_pathAssets`: under a pricing
@@ -163,7 +165,7 @@ theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
     (constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H)
 
 omit [IsProbabilityMeasure μ] in
-/-- **A measure that makes the driver a Brownian motion is a pricing measure.** If `Q` is equivalent
+/-- **An equivalent measure that makes the driver a Brownian motion is a pricing measure.** If `Q` is equivalent
 to the physical measure, `B` is a Brownian motion for the market's filtration under `Q`, the
 numéraire is `e^{rt}` and the asset is `S₀ exp((r − σ²/2)t + σ B_t)` up to `T`, then `Q` prices the
 market up to `T`: the deflated asset is `S₀ exp(σ B_t − σ²t/2)`, a martingale

@@ -261,13 +261,11 @@ theorem uniform_cutoff_variance_desk_with_increments :
     hmoment 4 (by norm_num) 1, by norm_num, C, fun δ s t hst ht ↦ ?_⟩
   simpa only [show (2 : ℝ) * (1 / 4) * (6 / 2) = 3 / 2 by norm_num] using hC δ s t hst ht
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 300 in
 /-- At the first anniversary, the residual of the actual desk solution at cutoff `1/16`
 resolves to the Brownian integral with the desk's unweighted diffusion. -/
 theorem rough_cutoff_noise_first_year :
-    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
-      (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+    ∃ (Ω : Type) (m : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (𝓕 : Filtration ℝ≥0 m) (B : Unit → ℝ≥0 → Ω → ℝ)
       (hB : IsBrownianFamily B 𝓕 Q) (V : ℝ≥0 → Ω → Unit → ℝ),
       IsVolterraSolution hB
         (convCoeff (roughVarianceKernel (1 / 4))
@@ -283,7 +281,8 @@ theorem rough_cutoff_noise_first_year :
               roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure)
           ∂fractionalResolventMeasure (1 / 4 + 1 / 2))
           =ᵐ[Q]
-            ItoIntegralCovariation.itoIsometry (μ := Q) (ℱ := 𝓕) (hB.filtered ()) 1 η := by
+            (ItoIntegralCovariation.itoIsometry (hB.filtered ()) 1 :
+              Lp ℝ 2 (trimMeasureT (μ := Q) 1 𝓕) →ₗᵢ[ℝ] Lp ℝ 2 Q) η := by
   obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
   obtain ⟨V, hV, -, hmom⟩ := exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right
     (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)

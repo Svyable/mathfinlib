@@ -52,8 +52,9 @@ the second (`hasNegativeEntry_three_dates`), and a flat kernel has such gaps
 
 That the fractions describe the Nash equilibrium of the game is taken from Schied and Zhang and is
 not proved here, except for a single trader. The grids found here have dates close together;
-equidistant grids are not treated. Traders are not risk averse. For `c = 0` only
-`equilibriumFractions_nonneg_critical` applies. Which kernels admit a critical cost at all is open.
+all fine grids, evenly spaced ones included, are treated in `CriticalTransactionCostFineGrid`.
+Traders are not risk averse. For `c = 0` only `equilibriumFractions_nonneg_critical` applies. Which
+kernels admit a critical cost at all is open.
 
 ## References
 

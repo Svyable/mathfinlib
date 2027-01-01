@@ -26,6 +26,7 @@ at one time then yields compact containment by Arzelà–Ascoli.
   define a compact set.
 * `exists_isCompact_path_compl_le_of_kolmogorov`: a quantitative common compact set for
   a family of real-valued paths on a compact metric space with bounded covering exponent.
+* `exists_coveringExponent_Icc_nnreal`: the closed time interval has covering exponent one.
 * `isTightMeasureSet_map_continuousPath_of_increment_moment`: on `[0, T]`, a common
   `p`-th moment at zero and a common increment moment estimate of order `q > 1` give
   tightness in continuous path space. This includes the one-point interval `T = 0`.
@@ -179,7 +180,9 @@ theorem exists_isCompact_path_compl_le_of_kolmogorov {S Ω ι : Type*}
       rw [lintegral_add_left hAnchor_meas]
       exact ENNReal.div_le_div_right (add_le_add (hAnchor i) (hH_moment i)) R
 
-private theorem exists_coveringExponent_Icc_nnreal (T : ℝ≥0) :
+/-- Every closed nonnegative time interval, as a metric subtype, has covering exponent one
+with a finite constant. The degenerate interval at time zero is included. -/
+theorem exists_coveringExponent_Icc_nnreal (T : ℝ≥0) :
     ∃ c : ℝ≥0∞, c ≠ ∞ ∧ HasCoveringExponent (univ : Set (Icc (0 : ℝ≥0) T)) c 1 := by
   obtain ⟨n, hn⟩ := exists_nat_gt T
   -- The same inclusion holds for the singleton interval when `T = 0`.

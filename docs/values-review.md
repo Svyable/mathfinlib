@@ -5958,6 +5958,24 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   between the iterated value and the supremum over calibrated products for bounded claims.
   Inception static quotes and the general exercise-information dual remain open.
 
+## 2026-12-31 — corpus 1691, modules 2096 — dynamic product mixtures and one inception quote
+
+- **First principles and coherence.** Conditional mixture weights are densities relative to
+  the sum of the weighted initial marginals. A branch's conditional law is used only where
+  its density is positive. Initial and conditional laws are both centered.
+- **Economy and idiom.** Use the same prior selector for an everywhere-used price kernel and
+  for domination restricted to active histories. The selected comparison kernel is allowed
+  under the initial reference, even where the pricing marginal has no mass.
+- **Ingenuity and use.** Pair opposite expected quote deviations to get a calibrated product.
+  The resulting order on slopes gives one finite inception holding, without taking a closure
+  or requiring bounded predictable holdings. The digital costs `1` without the
+  quote and `1/2` with it, with actual laws on both sides and an exactly calibrated mixture.
+- **Architecture and clarity.** The digital branches share the same initial marginal, and
+  the claim is the booked payoff itself. This checks calibration and the capital difference,
+  not the history-dependent weights of a mixture of differing marginals. The theorem is
+  for one quote under two-sided viability or automatic calibration, not a finite book or
+  an exercise dual.
+
 ## 2026-12-31 — corpus 1691, modules 2094 — bounded two-step pricing duality
 
 - **First principles and economy.** The analytic local pricing graph makes the bounded

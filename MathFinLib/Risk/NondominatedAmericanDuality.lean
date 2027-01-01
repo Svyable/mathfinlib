@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Pricing.FTAP.NondominatedFiniteBook
 public import MathFinLib.Risk.NondominatedExerciseProducts
-import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # American superhedging duality with static quotes under nondominated priors
@@ -92,7 +91,7 @@ theorem exerciseDateOf_single (m : ℕ) (d : Fin (m + 1)) :
     exerciseDateOf m (t := m + 1) (fun i ↦ decide (i.val = d.val)) = d := by
   refine le_antisymm (Finset.min'_le _ _ ?_) (Finset.le_min' _ _ _ fun y hy ↦ ?_)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact Or.inr ⟨d.isLt, decide_eq_true rfl⟩
+    exact Or.inr ⟨d.isLt, by simp⟩
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
     rcases hy with rfl | ⟨_, hy⟩
     · exact Fin.le_last d
@@ -165,10 +164,11 @@ theorem noticeGraph_directed
       (P : Measure (Ω × Bool)) ≪ (R : Measure (Ω × Bool))) {R | (h, R) ∈ noticeGraph 𝒟 t} := by
   intro P hP Q hQ
   obtain ⟨R, hR, hPR, hQR⟩ := hdir t (marketPath h) _ hP _ hQ
-  let U : Measure Bool := (PMF.uniformOfFintype Bool).toMeasure
-  have hU (d : Bool) : U {d} ≠ 0 := by
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton d), PMF.uniformOfFintype_apply]
-    simp
+  let U : Measure Bool :=
+    (2 : ℝ≥0∞)⁻¹ • Measure.dirac false + (2 : ℝ≥0∞)⁻¹ • Measure.dirac true
+  let : IsProbabilityMeasure U :=
+    Measure.isProbabilityMeasure_smul_add ENNReal.inv_two_add_inv_two
+  have hU (d : Bool) : U {d} ≠ 0 := by cases d <;> simp [U]
   let S : ProbabilityMeasure (Ω × Bool) := ⟨(R : Measure Ω).prod U, inferInstance⟩
   have hS : S.map Prod.fst = R := by
     apply ProbabilityMeasure.toMeasure_injective
@@ -394,9 +394,10 @@ theorem gain_noticeStrategy {m : ℕ} {H : Fin (m + 1) → ∀ t, (Fin t → Ω)
     rcases exerciseDateOf_prefix m t.isLt.le (fun i ↦ (ω i).2) with h | ⟨h₁, h₂⟩
     · exact congrArg (fun d ↦ H d t.val) h
     · exact hagree _ _ _ h₁ h₂
-  dsimp only
   rw [he]
   rfl
+
+variable [MeasurableSpace F]
 
 /-- An American hedge: one static position `h` and, for each exercise date `d`, predictable
 holdings `H d`, which agree while neither of two dates has passed. The holding `H d t`, chosen at
@@ -489,7 +490,7 @@ theorem NoSemistaticArbitrage.notice (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     (fun Q hQ ↦ (hsec Q hQ b).mono fun a ha ↦ by rwa [hb, gain_markedPath] at ha) P hP
   exact h0.mono fun a ha ↦ by rwa [hb, gain_markedPath]
 
-variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+variable [FiniteDimensional ℝ F] [BorelSpace F]
 
 /-- **American superhedging duality with static quotes.** In a nondominated product market with
 finitely many quoted instruments and no semistatic arbitrage, the least capital of a semistatic

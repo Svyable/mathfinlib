@@ -8,7 +8,7 @@ module
 public import MathFinLib.Contracts.Instruments.Asian
 public import MathFinLib.Models.BlackScholes.AsianArithmeticAverageStrike
 public import MathFinLib.Models.BlackScholes.AsianInequality
-public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Pricing.FTAP.ContinuousFTAP
 
 /-!
 # Bounds on arithmetic Asian market prices

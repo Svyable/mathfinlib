@@ -1334,7 +1334,8 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   · filter_upwards [hVF] with z hz
     refine ⟨fun t ↦ hz.1 _, hz.2⟩
   refine
-    { adapted := fun t ↦ (measurable_pi_iff.2 fun _ ↦ (hVad t).measurable).stronglyMeasurable
+    { adapted := fun t ↦
+        (continuous_pi fun _ : Unit ↦ continuous_id).comp_stronglyMeasurable (hVad t)
       continuous := fun z ↦ continuous_pi fun _ ↦ hVc z
       drift := fun t _ i z ↦ ?_
       diffusion := fun t _ _ _ ↦ hdiff t

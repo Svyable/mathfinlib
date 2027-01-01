@@ -17,9 +17,10 @@ The claims of a risk are `Xᵢ = Θ + εᵢ`, where the risk parameter `Θ ~ N(m
 `εᵢ ~ N(0, s)` are independent. Write `X̄` for the mean of `n` claims. The credibility premium is
 `m + Z (X̄ - m)` with `Z = n a / (n a + s)`.
 
-In a general credibility model this premium is the best affine predictor of the hypothetical mean
-(`buhlmann_mse_le`, on finite alphabets). Here it is the conditional expectation
-`E[Θ | X₁, …, Xₙ]`, and also the conditional expectation of the next claim.
+In the finite latent-mixture model this premium is the best affine function of `X̄`
+(`buhlmann_mse_le`). Here it is the conditional expectation `E[Θ | X₁, …, Xₙ]`, and also the
+conditional expectation of the next claim. For one observation, and positive variances, the formula
+is the Black–Litterman update of a single view (`condExp_eq_posteriorMean1d`).
 
 The claims follow the single-index model with factor `Θ` and unit loadings, so
 `covariance_singleIndex` gives their covariances. The residual `Θ - a / (n a + s) ∑ᵢ Xᵢ` is then
@@ -57,58 +58,6 @@ namespace MathFinLib
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ}
   {Θ : Ω → ℝ} {ε : Fin n → Ω → ℝ} {m : ℝ} {a s : ℝ≥0}
 
-/-- The residual `Θ - a / (n a + s) ∑ⱼ Xⱼ` is uncorrelated with every claim. -/
-private lemma covariance_residual_claim (hs : s ≠ 0) (hΘ : HasLaw Θ (gaussianReal m a) P)
-    (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 s) P)
-    (hind : iIndepFun (fun o : Option (Fin n) ↦ o.elim Θ ε) P) (i : Fin n) :
-    cov[fun ω ↦ Θ ω - a / (n * a + s) * ∑ j, (Θ ω + ε j ω), fun ω ↦ Θ ω + ε i ω; P] = 0 := by
-  have hΘ2 : MemLp Θ 2 P := hΘ.hasGaussianLaw.memLp_two
-  have hε2 (j : Fin n) : MemLp (ε j) 2 P := (hε j).hasGaussianLaw.memLp_two
-  have hX2 (j : Fin n) : MemLp (fun ω ↦ Θ ω + ε j ω) 2 P := hΘ2.add (hε2 j)
-  have hΘε (j : Fin n) : cov[Θ, ε j; P] = 0 :=
-    (hind.indepFun (i := none) (j := some j) (by simp)).covariance_eq_zero hΘ2 (hε2 j)
-  have hεε (j k : Fin n) (hjk : j ≠ k) : cov[ε j, ε k; P] = 0 :=
-    (hind.indepFun (i := some j) (j := some k) (by simpa using hjk)).covariance_eq_zero
-      (hε2 j) (hε2 k)
-  have hΘV : Var[Θ; P] = a := by rw [hΘ.variance_eq, variance_id_gaussianReal]
-  have hεV (j : Fin n) : Var[ε j; P] = s := by rw [(hε j).variance_eq, variance_id_gaussianReal]
-  have hΘX : cov[Θ, fun ω ↦ Θ ω + ε i ω; P] = a := by
-    change cov[Θ, Θ + ε i; P] = a
-    rw [covariance_add_right hΘ2 hΘ2 (hε2 i), covariance_self hΘ2.aemeasurable, hΘV, hΘε, add_zero]
-  have hXX (j : Fin n) : cov[fun ω ↦ Θ ω + ε j ω, fun ω ↦ Θ ω + ε i ω; P]
-      = a + if j = i then (s : ℝ) else 0 := by
-    have h := covariance_singleIndex (fun _ : Fin n ↦ (1 : ℝ)) (√(a : ℝ)) hΘ2 hε2 hΘε hεε
-      (by rw [hΘV, Real.sq_sqrt a.coe_nonneg]) j i
-    simpa only [singleIndexKernel, one_smul, one_mul, Real.sq_sqrt a.coe_nonneg, hεV] using! h
-  have hden : (n * a + s : ℝ) ≠ 0 := by positivity
-  rw [covariance_fun_sub_left hΘ2 ((memLp_finsetSum _ fun j _ ↦ hX2 j).const_mul _) (hX2 i),
-    covariance_const_mul_left, covariance_fun_sum_left hX2 (hX2 i), hΘX]
-  simp only [hXX, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rw [div_mul_cancel₀ _ hden, sub_self]
-
-/-- The residual `Θ - a / (n a + s) ∑ⱼ Xⱼ` is independent of the claims. -/
-private lemma indepFun_residual_claims (hs : s ≠ 0) (hΘ : HasLaw Θ (gaussianReal m a) P)
-    (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 s) P)
-    (hind : iIndepFun (fun o : Option (Fin n) ↦ o.elim Θ ε) P) :
-    (fun ω ↦ Θ ω - a / (n * a + s) * ∑ j, (Θ ω + ε j ω)) ⟂ᵢ[P] fun ω i ↦ Θ ω + ε i ω := by
-  let pr (o : Option (Fin n)) : (Option (Fin n) → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj o
-  let L : (Option (Fin n) → ℝ) →L[ℝ] (Unit → ℝ) × (Fin n → ℝ) :=
-    (ContinuousLinearMap.pi fun _ ↦
-      pr none - (a / (n * a + s) : ℝ) • ∑ j, (pr none + pr (some j))).prod
-      (ContinuousLinearMap.pi fun i ↦ pr none + pr (some i))
-  have hjoint := (hind.hasGaussianLaw fun o ↦ by
-    cases o with
-    | none => exact hΘ.hasGaussianLaw
-    | some i => exact (hε i).hasGaussianLaw).map_fun L
-  have hL : (fun ω ↦ L fun o ↦ o.elim Θ ε ω) = fun ω ↦
-      (fun _ : Unit ↦ Θ ω - a / (n * a + s) * ∑ j, (Θ ω + ε j ω), fun i ↦ Θ ω + ε i ω) := by
-    funext ω
-    simp [L, pr]
-  rw [hL] at hjoint
-  exact (hjoint.indepFun_of_covariance_eval fun _ i ↦
-    covariance_residual_claim hs hΘ hε hind i).comp (measurable_pi_apply ()) measurable_id
-
 /-- **Exact credibility.** In the normal-normal model the conditional expectation of the risk
 parameter `Θ`, given the claims `Xᵢ = Θ + εᵢ`, is the credibility premium `m + Z (X̄ - m)` with
 `Z = n a / (n a + s)`. Without claims, `n = 0`, or with a constant parameter, `a = 0`, the weight is
@@ -119,6 +68,49 @@ theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : �
     P[Θ | MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance]
       =ᵐ[P] fun ω ↦ m + (n * a / (n * a + s) : ℝ) * ((∑ i, (Θ ω + ε i ω)) / n - m) := by
   set w : ℝ := a / (n * a + s) with hw
+  have hΘ2 : MemLp Θ 2 P := hΘ.hasGaussianLaw.memLp_two
+  have hε2 (j : Fin n) : MemLp (ε j) 2 P := (hε j).hasGaussianLaw.memLp_two
+  have hX2 (j : Fin n) : MemLp (fun ω ↦ Θ ω + ε j ω) 2 P := hΘ2.add (hε2 j)
+  have hΘε (j : Fin n) : cov[Θ, ε j; P] = 0 :=
+    (hind.indepFun (i := none) (j := some j) (by simp)).covariance_eq_zero hΘ2 (hε2 j)
+  have hεε (j k : Fin n) (hjk : j ≠ k) : cov[ε j, ε k; P] = 0 :=
+    (hind.indepFun (i := some j) (j := some k) (by simpa using hjk)).covariance_eq_zero
+      (hε2 j) (hε2 k)
+  have hΘV : Var[Θ; P] = a := by rw [hΘ.variance_eq, variance_id_gaussianReal]
+  have hεV (j : Fin n) : Var[ε j; P] = s := by rw [(hε j).variance_eq, variance_id_gaussianReal]
+  have hΘX (i : Fin n) : cov[Θ, fun ω ↦ Θ ω + ε i ω; P] = a := by
+    change cov[Θ, Θ + ε i; P] = a
+    rw [covariance_add_right hΘ2 hΘ2 (hε2 i), covariance_self hΘ2.aemeasurable, hΘV, hΘε, add_zero]
+  have hXX (j i : Fin n) : cov[fun ω ↦ Θ ω + ε j ω, fun ω ↦ Θ ω + ε i ω; P]
+      = a + if j = i then (s : ℝ) else 0 := by
+    have h := covariance_singleIndex (fun _ : Fin n ↦ (1 : ℝ)) (√(a : ℝ)) hΘ2 hε2 hΘε hεε
+      (by rw [hΘV, Real.sq_sqrt a.coe_nonneg]) j i
+    simpa only [singleIndexKernel, one_smul, one_mul, Real.sq_sqrt a.coe_nonneg, hεV] using! h
+  have hden : (n * a + s : ℝ) ≠ 0 := by positivity
+  have hcov (i : Fin n) :
+      cov[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω), fun ω ↦ Θ ω + ε i ω; P] = 0 := by
+    rw [covariance_fun_sub_left hΘ2 ((memLp_finsetSum _ fun j _ ↦ hX2 j).const_mul _) (hX2 i),
+      covariance_const_mul_left, covariance_fun_sum_left hX2 (hX2 i), hΘX]
+    simp only [hXX, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [hw, div_mul_cancel₀ _ hden, sub_self]
+  let pr (o : Option (Fin n)) : (Option (Fin n) → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj o
+  let L : (Option (Fin n) → ℝ) →L[ℝ] (Unit → ℝ) × (Fin n → ℝ) :=
+    (ContinuousLinearMap.pi fun _ ↦
+      pr none - w • ∑ j, (pr none + pr (some j))).prod
+      (ContinuousLinearMap.pi fun i ↦ pr none + pr (some i))
+  have hjoint := (hind.hasGaussianLaw fun o ↦ by
+    cases o with
+    | none => exact hΘ.hasGaussianLaw
+    | some i => exact (hε i).hasGaussianLaw).map_fun L
+  have hL : (fun ω ↦ L fun o ↦ o.elim Θ ε ω) = fun ω ↦
+      (fun _ : Unit ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω), fun i ↦ Θ ω + ε i ω) := by
+    funext ω
+    simp [L, pr]
+  rw [hL] at hjoint
+  have hRX : (fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω)) ⟂ᵢ[P] fun ω i ↦ Θ ω + ε i ω :=
+    (hjoint.indepFun_of_covariance_eval fun _ i ↦ hcov i).comp (measurable_pi_apply ())
+      measurable_id
   have hXm : Measurable fun ω (i : Fin n) ↦ Θ ω + ε i ω := by fun_prop
   have hRm : Measurable fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω) := by fun_prop
   have hΘi : Integrable Θ P := hΘ.hasGaussianLaw.integrable
@@ -137,8 +129,7 @@ theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : �
     MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance with h𝓕
   have hR : P[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω) | 𝓕] =ᵐ[P] fun _ ↦ m - w * (n * m) := by
     rw [← hRE]
-    exact condExp_indep_eq hRm.comap_le hXm.comap_le (comap_measurable _).stronglyMeasurable
-      (indepFun_residual_claims hs hΘ hε hind)
+    exact condExp_indep_eq hRm.comap_le hXm.comap_le (comap_measurable _).stronglyMeasurable hRX
   have hS : P[fun ω ↦ w * ∑ j, (Θ ω + ε j ω) | 𝓕] = fun ω ↦ w * ∑ j, (Θ ω + ε j ω) :=
     condExp_of_stronglyMeasurable hXm.comap_le
       (((Finset.measurable_sum Finset.univ fun i _ ↦ measurable_pi_apply i).const_mul w).comp

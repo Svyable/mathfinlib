@@ -723,8 +723,9 @@ One `full` entry, `mf-normal-normal-credibility` (`benchmarks/actuarial.json`), 
 
 The claims are `Xᵢ = Θ + εᵢ` with `Θ ~ N(m, a)`, `εᵢ ~ N(0, s)`, `s ≠ 0`, all independent.
 `condExp_latent_gaussian`: `E[Θ | X₁, …, Xₙ] = m + Z (X̄ − m)` with `Z = n a / (n a + s)`.
-`condExp_nextClaim_gaussian`: the next claim has the same conditional expectation. The covariances
-of the claims come from `covariance_singleIndex`, with `Θ` as the factor and unit loadings.
+`condExp_nextClaim_gaussian`: the next claim `Θ + ε'`, for a noise `ε' ~ N(0, s)` independent of the
+claims, has the same conditional expectation. The covariances of the claims come from
+`covariance_singleIndex`, with `Θ` as the factor and unit loadings.
 
 Not proved: the theorem for exponential families with conjugate priors
 (`thm:exact-credibility`, still on the frontier, with this entry in its core list), and claims with

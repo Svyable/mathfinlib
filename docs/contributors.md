@@ -130,7 +130,8 @@ the [bibliography](references.bib) credits the mathematical sources.
 - [Amadeo Rodríguez Ribas](https://github.com/amadeorr5): the Sundt–Jewell characterization of the
   `(a, b, 0)` class of claim counts.
 - [Sven Hardy Benson](https://github.com/Svyable) proved that convex decay of price impact admits no
-  transaction-triggered manipulation, with the least-cost schedules, and that kernels flat at zero
-  have no critical transaction cost, with AI assistance.
+  transaction-triggered manipulation, with the least-cost schedules, that kernels flat at zero
+  have no critical transaction cost and that some kernels that are not convex have one, and
+  formalized the Nash equilibrium of the market impact game, with AI assistance.
 
 Each module's header names its authors.

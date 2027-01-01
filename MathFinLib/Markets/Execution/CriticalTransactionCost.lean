@@ -50,11 +50,11 @@ the second (`hasNegativeEntry_three_dates`), and a flat kernel has such gaps
 
 ## What is not proved
 
-That the fractions describe the Nash equilibrium of the game is taken from Schied and Zhang and is
-not proved here, except for a single trader. The grids found here have dates close together;
-all fine grids, evenly spaced ones included, are treated in `CriticalTransactionCostFineGrid`.
-Traders are not risk averse. For `c = 0` only `equilibriumFractions_nonneg_critical` applies. Which
-kernels admit a critical cost at all is open.
+The grids found here have dates close together; all fine grids, evenly spaced ones included, are
+treated in `CriticalTransactionCostFineGrid`. That the fractions are the orders in the Nash
+equilibrium is proved in `MarketImpactGame`. Traders are not risk averse. For `c = 0` only
+`equilibriumFractions_nonneg_critical` applies. Which kernels admit a critical cost at all is open;
+`CriticalTransactionCostNonconvex` has kernels that are not convex and do.
 
 ## References
 
@@ -238,7 +238,9 @@ theorem equilibriumFractions_nonneg_critical
 
 /-! ### One trader with transaction costs -/
 
-private theorem propagatorMatrix_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t : Fin n → ℝ}
+/-- At distinct dates a quadratic transaction cost `θ` is the same as a memoryless part `2 θ` of the
+kernel. -/
+theorem propagatorMatrix_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t : Fin n → ℝ}
     (ht : Function.Injective t) :
     propagatorMatrix (fun s ↦ G s + memorylessKernel (2 * θ) s) t = impactGameMatrix G θ 1 t := by
   ext i j
@@ -246,7 +248,7 @@ private theorem propagatorMatrix_add_memorylessKernel (G : ℝ → ℝ) (θ : �
     Matrix.zero_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Matrix.one_apply,
     memorylessKernel, abs_eq_zero, sub_eq_zero, ht.eq_iff, mul_ite, mul_one, mul_zero]
 
-private theorem impactCost_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t : Fin n → ℝ}
+theorem impactCost_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t : Fin n → ℝ}
     (ht : Function.Injective t) (x : Fin n → ℝ) :
     impactCost (fun s ↦ G s + memorylessKernel (2 * θ) s) t x =
       impactCost G t x + θ * ∑ i, x i ^ 2 := by

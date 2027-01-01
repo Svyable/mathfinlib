@@ -1590,6 +1590,8 @@ public import MathFinLib.Probability.Analysis.ConvexKink
 public import MathFinLib.Probability.Analysis.ConvexDecayKernel
 public import MathFinLib.Probability.Analysis.FlatDecayKernel
 public import MathFinLib.Probability.Analysis.FlatDecayFineGrid
+public import MathFinLib.Probability.Analysis.NearExponentialKernel
+public import MathFinLib.Probability.Analysis.OscillatingKernel
 public import MathFinLib.Probability.Analysis.ConvexSequences
 public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
 public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram
@@ -2019,6 +2021,8 @@ public import MathFinLib.Markets.Execution.PermanentImpact
 public import MathFinLib.Markets.Execution.PropagatorOptimalExecution
 public import MathFinLib.Markets.Execution.CriticalTransactionCost
 public import MathFinLib.Markets.Execution.CriticalTransactionCostFineGrid
+public import MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex
+public import MathFinLib.Markets.Execution.MarketImpactGame
 public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati

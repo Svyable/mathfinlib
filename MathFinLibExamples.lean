@@ -755,7 +755,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.PowerLawExecution`: when impact decays like a power of time, a least-cost purchase
   program buys at every date; eight units at three dates are bought as `3, 2, 3`.
 * `Applications.TwoSellers`: two traders who both sell, under price impact that starts to decay
-  slowly, each buy some shares back at the middle date although every order has a quadratic cost.
+  slowly, each buy some shares back at the middle date although every order has a quadratic cost;
+  these orders are their only Nash equilibrium.
 * `Applications.VolatilityDoublingDelay`: the likelihood-ratio alarm for a doubled volatility,
   with false-alarm probability at most 1/1024, needs more than eight returns on average.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is

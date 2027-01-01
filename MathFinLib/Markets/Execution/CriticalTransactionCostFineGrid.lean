@@ -42,8 +42,8 @@ cheapest schedule (`isMinOn_impactCost_add_iff`).
 ## What is not proved
 
 The best constants in the two bounds. Kernels flat at zero whose slope vanishes again later. The
-weight `c = 0`. That the fractions describe the Nash equilibrium is taken from Schied and Zhang,
-except for a single trader. Traders are not risk averse.
+weight `c = 0`. Traders are not risk averse. That the fractions are the orders in the Nash
+equilibrium is proved in `MarketImpactGame`.
 
 ## References
 

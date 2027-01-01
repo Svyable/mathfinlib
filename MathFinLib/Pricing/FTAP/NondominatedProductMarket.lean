@@ -165,8 +165,12 @@ def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
   measurable_toFun := by
     refine measurable_pi_iff.2 fun i ↦ ?_
     induction i using Fin.lastCases with
-    | last => simpa using measurable_snd
-    | cast j => simpa using (measurable_pi_apply j).comp measurable_fst
+    | last =>
+      simp only [Fin.snoc_last]
+      exact measurable_snd
+    | cast j =>
+      simp only [Fin.snoc_castSucc]
+      exact (measurable_pi_apply j).comp measurable_fst
   measurable_invFun :=
     (measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc).prodMk (measurable_pi_apply _)
 
@@ -177,12 +181,12 @@ variable (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω))
 
 /-- The priors over `n` dates: products of allowed kernels. With no date there is only the Dirac
 law of the empty history. -/
-def productPriors : (n : ℕ) → Set (ProbabilityMeasure (Fin n → Ω))
+noncomputable def productPriors : (n : ℕ) → Set (ProbabilityMeasure (Fin n → Ω))
   | 0 => univ
   | n + 1 => (fun S ↦ S.map (snocEquiv Ω n)) '' extendPriors (productPriors n) (𝒟 n)
 
 /-- The pricing laws over `n` dates. -/
-def productPricing (Y : ∀ t, (Fin t → Ω) × Ω → F) :
+noncomputable def productPricing (Y : ∀ t, (Fin t → Ω) × Ω → F) :
     (n : ℕ) → Set (ProbabilityMeasure (Fin n → Ω))
   | 0 => univ
   | n + 1 => (fun S ↦ S.map (snocEquiv Ω n)) ''
@@ -198,10 +202,12 @@ noncomputable def gain (Y : ∀ t, (Fin t → Ω) × Ω → F) (H : ∀ t, (Fin 
 
 variable {𝒟} {Y : ∀ t, (Fin t → Ω) × Ω → F} {H H' : ∀ t, (Fin t → Ω) → F}
 
+omit [MeasurableSpace Ω] in
 theorem gain_snoc (n : ℕ) (a : Fin n → Ω) (w : Ω) :
     gain Y H (n + 1) (Fin.snoc a w) = gain Y H n a + inner ℝ (H n a) (Y n (a, w)) := by
   simp only [gain, Fin.init_snoc, Fin.snoc_last]
 
+omit [MeasurableSpace Ω] in
 /-- The gain is the sum over the dates of the holding times the next increment. -/
 theorem gain_eq_sum (n : ℕ) (ω : Fin n → Ω) :
     gain Y H n ω = ∑ t : Fin n, inner ℝ (H t fun i ↦ ω (i.castLE t.isLt.le))
@@ -212,6 +218,7 @@ theorem gain_eq_sum (n : ℕ) (ω : Fin n → Ω) :
     rw [Fin.sum_univ_castSucc, gain, ih]
     rfl
 
+omit [MeasurableSpace Ω] in
 /-- The gain over `n` dates uses only the holdings at dates before `n`. -/
 theorem gain_congr {n : ℕ} (h : ∀ t < n, H t = H' t) (ω : Fin n → Ω) :
     gain Y H n ω = gain Y H' n ω := by

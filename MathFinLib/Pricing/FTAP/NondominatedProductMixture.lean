@@ -52,7 +52,9 @@ theorem _root_.MeasureTheory.Measure.isProbabilityMeasure_smul_add {μ ν : Meas
     IsProbabilityMeasure (a • μ + b • ν) :=
   ⟨by simpa only [_root_.add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one] using hab⟩
 
-private theorem pricingMeasures_smul_add {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+/-- A mixture of pricing laws is a pricing law. Only the branches with positive weight need be
+pricing laws, and directedness gives one prior dominating both. -/
+theorem pricingMeasures_smul_add {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {priors : Set (ProbabilityMeasure X)} {Y : X → F} {Q₁ Q₂ : ProbabilityMeasure X}
     {a b : ℝ≥0∞} (hab : a + b = 1)
     (hdir : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors)

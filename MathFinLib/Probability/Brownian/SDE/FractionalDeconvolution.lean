@@ -77,9 +77,9 @@ theorem integral_fractionalKernel_mul_resolvent_convolution {α : ℝ} (hα : 0 
     change ‖F p.1 p.2‖ ≤ fractionalKernel α (h - p.1) * C
     have hk := fractionalKernel_nonneg hα (h - p.1)
     by_cases hp : p.2 ≤ p.1
-    · simp only [F, if_pos hp, norm_mul, Real.norm_eq_abs, abs_of_nonneg hk]
+    · simp only [F, ite_eq_left hp, norm_mul, Real.norm_eq_abs, abs_of_nonneg hk]
       exact mul_le_mul_of_nonneg_left (hC _) hk
-    · simp only [F, if_neg hp, norm_zero]
+    · simp only [F, ite_eq_right hp, norm_zero]
       exact mul_nonneg hk hC0
   have hsw := integral_integral_swap hFi
   have hleft : (∫ s, ∫ u, F s u ∂ν ∂μ) =

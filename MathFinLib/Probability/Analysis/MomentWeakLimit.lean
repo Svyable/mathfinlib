@@ -47,13 +47,13 @@ theorem lintegral_enorm_sq_le_of_tendsto (hν : Tendsto ν atTop (𝓝 ν₀)) (
     (h : ∀ n, ∫⁻ x, ‖φ x‖ₑ ^ 2 ∂(ν n : Measure E) ≤ C) :
     ∫⁻ x, ‖φ x‖ₑ ^ 2 ∂(ν₀ : Measure E) ≤ C := by
   let f (N : ℕ) (x : E) : ℝ≥0 := min (‖φ x‖₊ ^ 2) N
-  have hfc (N : ℕ) : Continuous (f N) := (hφ.nnnorm.pow 2).min continuous_const
+  have hfc (N : ℕ) : Continuous (f N) := (hφ.nnNorm.pow 2).min continuous_const
   have hsup (x : E) : ‖φ x‖ₑ ^ 2 = ⨆ N, (f N x : ℝ≥0∞) := by
     refine le_antisymm ?_ (iSup_le fun N ↦ ?_)
     · obtain ⟨N, hN⟩ := exists_nat_ge (‖φ x‖₊ ^ 2)
       refine le_iSup_of_le N ?_
-      simp only [f, min_eq_left hN, ENNReal.coe_pow, enorm_eq_nnnorm, le_refl]
-    · rw [enorm_eq_nnnorm, ← ENNReal.coe_pow]
+      simp only [f, min_eq_left hN, ENNReal.coe_pow, eNorm_eq_nnNorm, le_refl]
+    · rw [eNorm_eq_nnNorm, ← ENNReal.coe_pow]
       exact ENNReal.coe_le_coe.2 (min_le_left _ _)
   simp only [hsup]
   rw [lintegral_iSup (fun N ↦ (hfc N).measurable.coe_nnreal_ennreal) fun a b hab x ↦
@@ -68,7 +68,7 @@ theorem lintegral_enorm_sq_le_of_tendsto (hν : Tendsto ν atTop (𝓝 ν₀)) (
   refine le_of_tendsto' (ProbabilityMeasure.tendsto_iff_forall_lintegral_tendsto.1 hν g) fun n ↦ ?_
   refine (lintegral_mono fun x ↦ ?_).trans (h n)
   change (f N x : ℝ≥0∞) ≤ ‖φ x‖ₑ ^ 2
-  rw [enorm_eq_nnnorm, ← ENNReal.coe_pow]
+  rw [eNorm_eq_nnNorm, ← ENNReal.coe_pow]
   exact ENNReal.coe_le_coe.2 (min_le_left _ _)
 
 /-- A continuous function with a uniform second moment has convergent integrals along a weakly
@@ -106,7 +106,7 @@ theorem tendsto_integral_of_tendsto_of_lintegral_sq_le (hν : Tendsto ν atTop (
       (hR : 0 < R) :
       |(∫ x, φ x ∂(P : Measure E)) - ∫ x, c R x ∂(P : Measure E)| ≤ C.toReal / R := by
     have he (x : E) : ‖φ x‖ₑ ^ 2 = ENNReal.ofReal (φ x ^ 2) := by
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     have h2 : MemLp φ 2 (P : Measure E) := by
       refine (memLp_two_iff_integrable_sq hφ.aestronglyMeasurable).2
         ⟨(hφ.pow 2).aestronglyMeasurable, ?_⟩

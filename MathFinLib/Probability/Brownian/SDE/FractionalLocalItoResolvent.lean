@@ -251,7 +251,7 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
   refine tendsto_iff_edist_tendsto_0.2 ?_
   have he (u : ℝ≥0) : edist ((h2 u).toLp _) ((h2 a).toLp _) =
       (∫⁻ ω, ‖Y u ω - Y a ω‖ₑ ^ 2 ∂μ) ^ (1 / 2 : ℝ) := by
-    rw [Lp.edist_toLp_toLp, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    rw [Lp.edist_toLp_toLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       (((hXm _).sub (hXm _)).aestronglyMeasurable)]
     simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
     rfl
@@ -284,7 +284,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
   have h2 (u : ℝ≥0) : MemLp (X (min u t₀)) 2 μ := by
     refine MemLp.mono_exponent (p := 2) (q := 4) ?_ (by norm_num)
     change eLpNorm _ _ _ < _
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       (hXm _).aestronglyMeasurable]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity)
       (ne_top_of_le_ne_top hC (h4 _ ((min_le_right _ _).trans ht₀)))
@@ -443,7 +443,6 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
     exact hp.ne hsplit
   have hXI : Xc t₀ = I t₀ := sub_eq_zero.1 hR0
   refine (hXae t₀ le_rfl).symm.trans ?_
-  change ⇑(Xc t₀) =ᵐ[μ] _
   rw [hXI]
   exact hI t₀ le_rfl
 

@@ -444,7 +444,7 @@ theorem first_year_integrated_variance :
     rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
     exact add_le_add le_rfl (hmom t)
   rw [lintegral_lintegral_swap (f := fun ω t ↦ ‖V t ω ()‖ₑ)
-    (hm.comp measurable_swap).enorm.aemeasurable]
+    (hm.comp measurable_swap).eNorm.aemeasurable]
   refine ne_top_of_le_ne_top ?_ (lintegral_mono hb)
   rw [setLIntegral_const, timeMeasure_Ioc]
   exact ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hC⟩) ENNReal.ofReal_ne_top

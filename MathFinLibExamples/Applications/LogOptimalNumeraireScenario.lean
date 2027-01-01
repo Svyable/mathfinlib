@@ -63,7 +63,6 @@ theorem measure_exists_mul_le_buyAndHold_le (hB : IsFilteredPreBrownian W ℱ μ
   let c (i : Option Unit) : ℝ := i.elim y fun _ ↦ x
   have hN (t : ℝ≥0) (ω : Ω) : 0 < N t ω := fractionWealth_pos hw _ t ω
   have hF := (IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)
-  -- both assets in the form `dS = S (a dt + σ dW)`
   have hS (i : Option Unit) : HasItoDifferential hF T (S i)
       (fun s ω ↦ S i s ω * i.elim r fun _ ↦ m) fun _ s ω ↦ S i s ω * i.elim 0 fun _ ↦ σ := by
     cases i with

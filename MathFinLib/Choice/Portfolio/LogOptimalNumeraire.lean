@@ -6,12 +6,12 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Choice.Portfolio.MertonPortfolio
-public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
-public import MathFinLib.Models.BlackScholes.PathAssets
 public import MathFinLib.Pricing.Numeraire
 public import MathFinLib.Pricing.SelfFinancingNumeraire
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
+public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 
 /-!
@@ -22,13 +22,14 @@ market price of risk `θ`, which is a solution of `∑ⱼ σⁱʲ θʲ = aⁱ - 
 account is the asset with `a = ρ` and `σ = 0`. Let `N > 0` solve
 `dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)`. Then no asset has a drift in units of `N`, and so no
 self-financing wealth has one. A nonnegative self-financing wealth divided by `N` is a
-supermartingale, and among the wealths that start from the capital of `N` none has a greater
-expected logarithm at the horizon than `N`.
+supermartingale. If it also starts from the capital of `N` and is positive at the horizon, its
+expected logarithm there is at most that of `N`, both logarithms being integrable.
 
-`N` exists for every `θ` that is square integrable in time. It is the wealth of a portfolio when `θ`
-is a combination `θʲ = ∑ᵢ πⁱ σⁱʲ` of the volatilities: hold the fraction `πⁱ` of the wealth in asset
-`i` and the rest in the bank. In an incomplete market other solutions `θ` exist. Their `N` is a
-positive process with the same supermartingale property, but need not be a traded wealth.
+`N` exists for predictable `ρ` and `θ`, `ρ` integrable and `θ` square integrable in time. It is the
+wealth of a portfolio when `θ` is a combination `θʲ = ∑ᵢ πⁱ σⁱʲ` of the volatilities: hold the
+fraction `πⁱ` of the wealth in asset `i` and the rest in the bank. In an incomplete market other
+solutions `θ` exist. Their `N` is a positive process with the same supermartingale property, but
+need not be a traded wealth.
 
 **The Black–Scholes market.** Here `θ = (m - r) / σ` and `N` is the wealth of the constant fraction
 `(m - r) / σ²`. The bank account and the stock divided by `N` are martingales under the physical
@@ -40,8 +41,8 @@ measure, and the measure with numéraire `N` is the physical measure.
   no drift.
 * `exists_isLocalMartingale_wealth_div`, `exists_supermartingale_wealth_div`: the wealth in units of
   `N` is a local martingale, and a supermartingale if it is nonnegative.
-* `integral_log_wealth_le`: no wealth with the initial capital of `N` has a greater expected
-  logarithm.
+* `integral_log_wealth_le`: a nonnegative wealth from the initial capital of `N`, positive at the
+  horizon, has at most the expected logarithm of `N`, if both logarithms are integrable.
 * `exists_numeraire`, `isSelfFinancingPortfolio_numeraire`: existence of `N`, and the portfolio
   whose wealth it is.
 * `martingale_bank_div_fractionWealth`, `martingale_stock_div_fractionWealth`,
@@ -209,7 +210,8 @@ omit hS hθ hφ
 omit h0 in
 /-- **The portfolio whose wealth is `N`.** Let `dβ = ρ β dt` be a bank account and let the market
 price of risk be a combination of the volatilities, `θʲ = ∑ᵢ πⁱ σⁱʲ`. Hold the fraction `πⁱ` of the
-value `N` in asset `i`, which is `πⁱ N / Sⁱ` units, and the rest in the account. These holdings are
+value `N` in asset `i`, which is `πⁱ N / Sⁱ` units, and the rest in the account. If `β` and the
+prices have no zeros and `β`, the prices, `N` and `π` are predictable, then these holdings are
 self-financing and worth `N`. -/
 theorem isSelfFinancingPortfolio_numeraire {β : ℝ≥0 → Ω → ℝ} {π : ι → ℝ≥0 → Ω → ℝ}
     (hβ : HasItoDifferential hB T β (fun s ω ↦ ρ s ω * β s ω) fun _ _ _ ↦ 0)
@@ -270,9 +272,10 @@ theorem isSelfFinancingPortfolio_numeraire {β : ℝ≥0 → Ω → ℝ} {π : �
 
 omit hN
 
-/-- **`N` exists.** For a rate that is integrable in time and a `θ` that is square integrable in
-time, bounded predictable processes for example, there is a positive continuous adapted solution of
-`dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)` from every `w > 0`: the exponential
+/-- **`N` exists.** For a predictable rate that is integrable in time and a predictable `θ` that is
+square integrable in time, bounded predictable processes for example, there is a positive continuous
+adapted solution of
+`dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)` from every `w > 0`. The proof takes
 `w exp(∫ (ρ + ½ ∑ⱼ (θʲ)²) dt + ∑ⱼ ∫ θʲ dBʲ)`. -/
 theorem exists_numeraire (hB : IsBrownianFamily B ℱ μ) (hρ : PredictableMemLp ℱ μ T 1 ρ)
     (hθ : ∀ j, PredictableMemLp ℱ μ T 2 (θ j)) {w : ℝ} (hw : 0 < w) :
@@ -310,7 +313,7 @@ end ItoMarket
 
 section BlackScholes
 
-open MertonPortfolio Contracts.BlackScholes
+open MertonPortfolio
 
 variable {W : ℝ≥0 → Ω → ℝ} {r m σ w : ℝ}
 
@@ -352,12 +355,6 @@ theorem hasItoDifferential_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
   · rw [← h s]
     ring
 
-/-- An adapted process that is almost surely a multiple of a Wald exponential is a martingale. -/
-private theorem martingale_of_ae_eq_wald (hB : IsFilteredPreBrownian W ℱ μ) {X : ℝ≥0 → Ω → ℝ}
-    (hX : StronglyAdapted ℱ X) (c b : ℝ)
-    (h : ∀ᵐ ω ∂μ, ∀ t, X t ω = c * Real.exp (b * W t ω - b ^ 2 * t / 2)) : Martingale X ℱ μ :=
-  ((hB.waldExponential_isMartingale b).smul c).congr hX fun t ↦ h.mono fun _ hω ↦ (hω t).symm
-
 omit [IsProbabilityMeasure μ] in
 private theorem stronglyAdapted_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ) (π : ℝ) :
     StronglyAdapted ℱ (fractionWealth r m σ 0 w W π) := fun t ↦
@@ -366,44 +363,46 @@ private theorem stronglyAdapted_fractionWealth (hB : IsFilteredPreBrownian W ℱ
       _))).const_mul w
 
 /-- **The bank account in units of the log-optimal wealth is a martingale under the physical
-measure.** With `θ = (m - r) / σ` the ratio is `w⁻¹ exp(-θ W_t - θ² t / 2)`. The sign of `σ` and the
-size of the fraction are free. -/
+measure.** For `w > 0` and `θ = (m - r) / σ` the ratio is `w⁻¹ exp(-θ W_t - θ² t / 2)`. The sign of
+`σ` and the size of the fraction are free. -/
 theorem martingale_bank_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
-    (hσ : σ ≠ 0) : Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (r * t)
+    (hσ : σ ≠ 0) (_hw : 0 < w) : Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (r * t)
       / fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω) ℱ μ := by
-  refine martingale_of_ae_eq_wald hB
-    (fun t ↦ stronglyMeasurable_const.div (stronglyAdapted_fractionWealth hB _ t))
-    w⁻¹ (-((m - r) / σ)) ?_
-  filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω t
+  refine ((hB.waldExponential_isMartingale (-((m - r) / σ))).smul w⁻¹).congr
+    (fun t ↦ stronglyMeasurable_const.div (stronglyAdapted_fractionWealth hB _ t)) fun t ↦ ?_
+  filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω
   rw [fractionWealth_mertonFraction_eq hσ, hω (), div_mul_eq_div_div_swap, ← Real.exp_sub,
-    div_eq_inv_mul]
+    div_eq_inv_mul (Real.exp _) w, Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
   congr 2
   ring
 
 /-- **The stock in units of the log-optimal wealth is a martingale under the physical measure.**
-With `θ = (m - r) / σ` the ratio is `(S₀ / w) exp((σ - θ) W_t - (σ - θ)² t / 2)`. -/
+For `w > 0` and `θ = (m - r) / σ` the ratio is `(S₀ / w) exp((σ - θ) W_t - (σ - θ)² t / 2)`. -/
 theorem martingale_stock_div_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ) (hσ : σ ≠ 0)
-    (S₀ : ℝ) :
-    Martingale (fun t ω ↦ pathAssets S₀ m σ W () t ω
+    (_hw : 0 < w) (S₀ : ℝ) :
+    Martingale (fun (t : ℝ≥0) ω ↦ gbmValue S₀ m σ t (W t ω)
       / fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω) ℱ μ := by
-  refine martingale_of_ae_eq_wald hB (fun t ↦ ((Real.continuous_exp.comp_stronglyMeasurable
-    (stronglyMeasurable_const.add ((hB.stronglyAdapted t).const_mul σ))).const_mul S₀).div
-    (stronglyAdapted_fractionWealth hB _ t)) (S₀ / w) (σ - (m - r) / σ) ?_
-  filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω t
-  rw [fractionWealth_mertonFraction_eq hσ, hω (), pathAssets, mul_div_mul_comm, ← Real.exp_sub]
+  refine ((hB.waldExponential_isMartingale (σ - (m - r) / σ)).smul (S₀ / w)).congr
+    (fun t ↦ ((Real.continuous_exp.comp_stronglyMeasurable (stronglyMeasurable_const.add
+      ((hB.stronglyAdapted t).const_mul σ))).const_mul S₀).div
+      (stronglyAdapted_fractionWealth hB _ t)) fun t ↦ ?_
+  filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω
+  rw [fractionWealth_mertonFraction_eq hσ, hω (), gbmValue, mul_div_mul_comm, ← Real.exp_sub,
+    Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
   congr 2
   field_simp
   ring
 
 /-- **The measure with the log-optimal wealth as numéraire is the physical measure.** Start from
-the Girsanov measure of `θ = (m - r) / σ`, the pricing measure of the bank account `e^{rt}`.
-Changing the numéraire from the bank account to the wealth `N` has the density `N_T / (w e^{rT})`,
-and this is the reciprocal of the Girsanov density. -/
-theorem numeraireMeasure_fractionWealth_eq (hW : IsPreBrownianReal W μ)
-    (hWm : ∀ t, Measurable (W t)) (hσ : σ ≠ 0) (hw : w ≠ 0) (T : ℝ≥0) :
-    numeraireMeasure (constGirsanovMeasure hW hWm ((m - r) / σ) T) (fun _ ↦ Real.exp (r * T))
-      (fractionWealth r m σ 0 w W (mertonFraction r m σ 1) T) 1 w = μ := by
-  have hB := hW.isFilteredPreBrownian hWm
+the Girsanov measure of `θ = (m - r) / σ` on `[0, T]`, the pricing measure of the bank account
+`e^{rt}`. Changing the numéraire from the bank account to the wealth `N` has the density `N_T / (w
+e^{rT})`, and this is the reciprocal of the Girsanov density. -/
+theorem numeraireMeasure_fractionWealth_eq (hB : IsFilteredPreBrownian W ℱ μ) (hσ : σ ≠ 0)
+    (hw : 0 < w) (T : ℝ≥0) :
+    numeraireMeasure (μ.withDensity fun ω ↦ ENNReal.ofReal
+        (ZTpred hB T (isStronglyPredictable_const ((m - r) / σ)) (fun _ _ ↦ le_rfl) ω))
+      (fun _ ↦ Real.exp (r * T)) (fractionWealth r m σ 0 w W (mertonFraction r m σ 1) T) 1 w
+      = μ := by
   have hN : Measurable (fractionWealth r m σ 0 w W (mertonFraction r m σ 1) T) :=
     ((stronglyAdapted_fractionWealth hB _ T).mono (Filtration.le _ T)).measurable
   have hg : Measurable (numeraireDensity (fun _ : Ω ↦ Real.exp (r * T))
@@ -415,13 +414,13 @@ theorem numeraireMeasure_fractionWealth_eq (hW : IsPreBrownianReal W μ)
     (ZTpred_const_ae_eq hB ((m - r) / σ) T).fun_comp ENNReal.ofReal
   have he : Measurable fun ω ↦ ENNReal.ofReal
       (Real.exp (-((m - r) / σ) * W T ω - ((m - r) / σ) ^ 2 * T / 2)) :=
-    (((hWm T).const_mul _).sub_const _).exp.ennreal_ofReal
-  rw [numeraireMeasure, constGirsanovMeasure, withDensity_congr_ae hZ,
+    ((((hB.stronglyAdapted T).mono (ℱ.le T)).measurable.const_mul _).sub_const _).exp.ennreal_ofReal
+  rw [numeraireMeasure, withDensity_congr_ae hZ,
     ← withDensity_mul _ he hg]
   refine (withDensity_congr_ae ?_).trans withDensity_one
   filter_upwards [(IsBrownianFamily.singleton hB).ae_zero_eq_zero] with ω hω
   rw [Pi.mul_apply, numeraireDensity, fractionWealth_mertonFraction_eq hσ, hω (), mul_one,
-    mul_div_mul_left _ _ hw, ← Real.exp_sub, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+    mul_div_mul_left _ _ hw.ne', ← Real.exp_sub, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
     ← Real.exp_add, Pi.one_apply, ← ENNReal.ofReal_one, ← Real.exp_zero]
   congr 2
   ring

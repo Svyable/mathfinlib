@@ -280,7 +280,9 @@ Proved connections:
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option
   (`Models/BlackScholes/ExchangeOption.lean`); the log-optimal
   portfolio is the numéraire portfolio in the discrete Kelly market
-  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
+  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`) and in the
+  Black–Scholes market (`numeraireMeasure_fractionWealth_eq`,
+  `Choice/Portfolio/LogOptimalNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price

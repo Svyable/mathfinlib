@@ -5796,8 +5796,8 @@ attribute [blueprint "thm:kelly-criterion"
   (`kelly_n_periods_deriv_at_kelly`). With $\log x \le x - 1$ the condition gives the global
   form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
   states (`kelly_log_le`). In continuous time with constant coefficients the best fraction for the
-  logarithm is in \ref{thm:merton-adapted-strategies}. That its wealth is a numéraire is not proved
-  (`thm:log-optimal-numeraire`). -/)]
+  logarithm is in \ref{thm:merton-adapted-strategies}. Prices in units of its wealth are
+  martingales (`LogOptimalNumeraire.martingale_stock_div_fractionWealth`). -/)]
   MathFinLib.kellyGrowth_deriv_at_kelly
 
 attribute [blueprint "thm:kelly-fixed-fraction-horizon"

@@ -1,0 +1,107 @@
+name: Native bounded-share acceptance artifacts
+on:
+  push:
+    branches: ["research/binomial-share-bounds-acceptance-gate"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: ./.github/actions/lean-setup
+      - name: Native exact pins and genuine audit generation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "219adbebcfa194070c717cc3555efb27d92c75a1"
+          test "$(git rev-parse HEAD^^)" = "4fd760b327aae09ce7bf3ed668824b606a57609e"
+          test "$(git rev-parse HEAD:.mailmap)" = "0a5ff44aaaf04b858da4e990552f9a388c163746"
+          test "$(git rev-parse HEAD:MathFinLib.lean)" = "62bdf678b62500663b39a5ce8b1c4e873427982b"
+          test "$(git rev-parse HEAD:MathFinLib/AxiomAudit.lean)" = "b8c75431189152371c225d5ca18260415181cc4b"
+          test "$(git rev-parse HEAD:MathFinLib/Blueprint.lean)" = "e0b4198f56b751cce9ba253859692f475572bee2"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/ShareBounds.lean)" = "c54921465b128ef8d1b279209faf5d6159df0167"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/BinomialShareBounds.lean)" = "7ac7a09f4b4fb33ff62adf70a51a6c2c405386f7"
+          test "$(git rev-parse HEAD:MathFinLibExamples.lean)" = "27f0f577c18744c3e38c63a6e8c55493cc1386b3"
+          test "$(git rev-parse HEAD:MathFinLibExamples/Applications/BinomialShareBounds.lean)" = "ff339887aac62a692e9be9aa61aeb5eeab8125a9"
+          test "$(git rev-parse HEAD:MathFinLibTest.lean)" = "6305e7fae5df87aa3e1779651d175604d84572a6"
+          test "$(git rev-parse HEAD:MathFinLibTest/BinomialShareBounds.lean)" = "d062dde25cb0cb4e8d1a6009a4cc4394ce1996ea"
+          test "$(git rev-parse HEAD:README.md)" = "ffa26501e4d4a0ba60f304f20f4a3822f28ab429"
+          test "$(git rev-parse HEAD:benchmarks/binomial.json)" = "52563c10666f40e34ca4f3118cd87ebfac8d218c"
+          test "$(git rev-parse HEAD:docs/contributors.md)" = "173fc583ea293d30a63c04f5dd3829c0f4093b9d"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/SuperhedgingDuality.lean)" = "8644ec695dc486c84025eec6c5047a6c55f0a205"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/Model.lean)" = "b3392f5588fe7bfeee776b0afc805d3e54621e9a"
+          test "$(git rev-parse HEAD:lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git rev-parse HEAD:lake-manifest.json)" = "7562994375cd586d497942904277bf2bfc3cb788"
+          test "$(git rev-parse HEAD:lakefile.lean)" = "ba9439c477b4eec9b0f592915b8fabce5fdb4e26"
+          python3 -m tools.verify.axiom_audit_gen --write
+          python3 -m tools.verify.axiom_audit_gen --check
+      - name: Native build, tagged node export and client checks
+        run: |
+          set -euo pipefail
+          lake build MathFinLib.Blueprint blueprint_export MathFinLib.AxiomAudit MathFinLib.AxiomAuditGen MathFinLibExamples.Applications.BinomialShareBounds MathFinLibTest.BinomialShareBounds
+          lake env lean -DwarningAsError=true MathFinLib/Pricing/BinomialShareBounds.lean
+          lake env lean -DwarningAsError=true MathFinLib/Models/Binomial/ShareBounds.lean
+          lake env lean -DwarningAsError=true MathFinLibExamples/Applications/BinomialShareBounds.lean
+          lake env lean -DwarningAsError=true MathFinLibTest/BinomialShareBounds.lean
+          lake exe blueprint_export MathFinLib.Blueprint > docs/blueprint_nodes.json
+          python3 tools/blueprint_render.py
+          python3 - <<'PY'
+          import json
+          p=json.load(open('docs/blueprint_nodes.json'))
+          print('blueprint exported; label count:',json.dumps(p).count('thm:binomial-share-bounds'))
+          assert 'thm:binomial-share-bounds' in json.dumps(p)
+          PY
+      - name: Named standard-only client audits
+        run: |
+          set -euo pipefail
+          cat >/tmp/ShareBoundsAcceptance.lean <<'EOF'
+          import MathFinLibExamples.Applications.BinomialShareBounds
+          import MathFinLibTest.BinomialShareBounds
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_attained
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_attained
+          #print axioms MathFinLib.Examples.BinomialShareBounds.minimum_long_only_cap
+          #print axioms MathFinLibTest.BinomialShareBounds.forced_inventory_zero_claim
+          #print axioms MathFinLibTest.BinomialShareBounds.discounted_inventory_cap
+          EOF
+          lake env lean -DwarningAsError=true /tmp/ShareBoundsAcceptance.lean | tee /tmp/share-bounds-acceptance.txt
+          python3 - <<'PY'
+          import re
+          txt=open('/tmp/share-bounds-acceptance.txt').read()
+          names=["MathFinLib.superReplicates_binomial_share_bounds_attained","MathFinLib.superReplicates_binomial_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_attained","MathFinLib.Examples.BinomialShareBounds.minimum_long_only_cap","MathFinLibTest.BinomialShareBounds.forced_inventory_zero_claim","MathFinLibTest.BinomialShareBounds.discounted_inventory_cap"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[(.*?)\]", txt, re.S)
+              if m:
+                  actual={a.strip() for a in m.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(name,actual)
+              else:
+                  assert f"'{name}' does not depend on any axioms" in txt,name
+          print(f'{len(names)} named standard-only audits passed')
+          PY
+      - name: Genuine generated diff and artifact
+        run: |
+          set -euo pipefail
+          mkdir -p acceptance
+          git diff --exit-code -- . ':!MathFinLib/AxiomAuditGen.lean' ':!docs/blueprint_nodes.json' ':!docs/blueprint.md'
+          git diff -- MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md > acceptance/generated.patch
+          test -s acceptance/generated.patch
+          git diff --stat -- MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md
+          git hash-object MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md | tee acceptance/generated-git-blobs.txt
+          sha256sum MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md | tee acceptance/generated-sha256.txt
+          cp --parents MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md acceptance/
+          cp /tmp/share-bounds-acceptance.txt acceptance/
+          cat acceptance/generated.patch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bounded-share-generated
+          path: acceptance/
+          if-no-files-found: error

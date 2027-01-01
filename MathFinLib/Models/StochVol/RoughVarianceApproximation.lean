@@ -385,7 +385,7 @@ theorem roughVarianceApprox_noise_recovery (hB : IsBrownianFamily B ℱ μ)
   have hZ (t : ℝ≥0) (ht : t ≤ T) : Z t =ᵐ[μ] localItoMod (hB.filtered ()) (hP t ht) t := by
     filter_upwards [hX.equation t ht] with ω he
     have he' := he ()
-    simp only [Finset.sum_unique, convCoeff, Pi.smul_apply, smul_eq_mul] at he'
+    simp only [Fintype.sum_unique, convCoeff, Pi.smul_apply, smul_eq_mul] at he'
     change X t ω () = v₀ + (∫ s in Ioc 0 t, fractionalKernel α (t - s) * b s ω ∂timeMeasure) +
       localItoMod (hB.filtered ()) (hP t ht) t ω at he'
     change X t ω () - v₀ -

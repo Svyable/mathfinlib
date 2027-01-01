@@ -824,8 +824,8 @@ theorem integral_sq_informationDrift {s : ℝ≥0} (hs : s < T) :
     (h.indepFun_path_noise hB) hs
 
 include h hB in
-/-- **The information formula.** Half the mean of the integrated square of the drift is
-`½ log((T + v)/(T + v − t))` for `t ≤ T`, `t < T + v`. -/
+/-- **The information formula.** Half the time integral of the mean square of the drift is `½ log((T
++ v)/(T + v − t))` for `t ≤ T`, `t < T + v`. -/
 theorem half_integral_sq_informationDrift {t : ℝ≥0} (htT : t ≤ T) (ht : t < T + v) :
     1 / 2 * ∫ s in Ioc 0 t, ∫ ω, informationDrift B L T v s ω ^ 2 ∂P ∂timeMeasure
       = 1 / 2 * Real.log (((T : ℝ) + v) / ((T : ℝ) + v - t)) := by
@@ -963,10 +963,10 @@ theorem indepFun_sub_driftPath_signal :
   simp [randomShift, hω, driftPath_zero]
 
 include h hB in
-/-- **The mutual information.** The relative entropy of the joint law of the Brownian path up to
-`t` and the signal, with respect to the product of their laws, is half the mean of the integrated
-square of the drift, for `t ≤ T` and `t < T + v`. By `half_integral_sq_informationDrift` it is
-`½ log((T + v)/(T + v − t))`. -/
+/-- **The mutual information.** The relative entropy of the joint law of the Brownian path up to `t`
+and the signal, with respect to the product of their laws, is half the time integral of the mean
+square of the drift, for `t ≤ T` and `t < T + v`. By `half_integral_sq_informationDrift` it is `½
+log((T + v)/(T + v − t))`. -/
 theorem klDiv_path_signal {t : ℝ≥0} (htT : t ≤ T) (ht : t < T + v) :
     klDiv (P.map fun ω ↦ ((fun u : Iic t ↦ B u ω), L ω))
         ((P.map fun ω (u : Iic t) ↦ B u ω).prod (P.map L))

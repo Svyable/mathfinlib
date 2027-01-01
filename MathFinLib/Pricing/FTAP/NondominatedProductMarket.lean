@@ -251,6 +251,9 @@ end TwoStep
 
 /-! ### Finitely many dates -/
 
+theorem measurable_finInit (n : ℕ) : Measurable (Fin.init : (Fin (n + 1) → Ω) → Fin n → Ω) :=
+  measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc
+
 variable (Ω) in
 /-- Append the next state to a history. -/
 def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
@@ -271,11 +274,17 @@ def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
         (Fin.snoc p.1 p.2 : Fin (n + 1) → Ω) j.castSucc
       simp only [Fin.snoc_castSucc]
       exact (measurable_pi_apply j).comp measurable_fst
-  measurable_invFun :=
-    (measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc).prodMk (measurable_pi_apply _)
+  measurable_invFun := (measurable_finInit n).prodMk (measurable_pi_apply _)
 
 @[simp]
 theorem snocEquiv_apply (n : ℕ) (p : (Fin n → Ω) × Ω) : snocEquiv Ω n p = Fin.snoc p.1 p.2 := rfl
+
+/-- Appending a state and then dropping it leaves the law of the history. -/
+theorem map_finInit_map_snocEquiv {n : ℕ} (μ : Measure ((Fin n → Ω) × Ω)) :
+    (μ.map (snocEquiv Ω n)).map Fin.init = μ.fst := by
+  rw [Measure.map_map (measurable_finInit n) (snocEquiv Ω n).measurable,
+    show Fin.init ∘ snocEquiv Ω n = Prod.fst from funext fun p ↦ Fin.init_snoc _ _]
+  rfl
 
 variable (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω))
 
@@ -337,8 +346,7 @@ theorem measurable_gain (hY : ∀ t, Measurable (Y t))
   induction n with
   | zero => exact @measurable_const ℝ (Fin 0 → Ω) _ (universalCompletion _) 0
   | succ n ih =>
-    have hi : Measurable (Fin.init : (Fin (n + 1) → Ω) → Fin n → Ω) :=
-      measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc
+    have hi := measurable_finInit (Ω := Ω) n
     have hu := measurable_universalCompletion hi
     have hY' : Measurable (fun ω : Fin (n + 1) → Ω ↦ Y n (Fin.init ω, ω (Fin.last n))) :=
       (hY n).comp (hi.prodMk (measurable_pi_apply _))
@@ -362,12 +370,31 @@ theorem exists_productPriors_succ (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
     ⟨(P : Measure (Fin n → Ω)) ⊗ₘ η, inferInstance⟩
   refine ⟨S.map (snocEquiv Ω n),
     ⟨S, ⟨P, hP, η, inferInstance, hη.mono fun _ h ↦ h.1, rfl⟩, rfl⟩, ?_⟩
-  have hi : Measurable (Fin.init : (Fin (n + 1) → Ω) → Fin n → Ω) :=
-    measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc
-  change Measure.map Fin.init (Measure.map (snocEquiv Ω n) ((P : Measure _) ⊗ₘ η)) = _
-  rw [Measure.map_map hi (snocEquiv Ω n).measurable,
-    show Fin.init ∘ snocEquiv Ω n = Prod.fst from funext fun p ↦ Fin.init_snoc _ _]
+  exact (map_finInit_map_snocEquiv _).trans (Measure.fst_compProd _ _)
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
+  [Nonempty Ω] in
+/-- Every prior over `n + 1` dates projects to a prior over `n` dates. -/
+theorem exists_productPriors_init {n : ℕ} {R : ProbabilityMeasure (Fin (n + 1) → Ω)}
+    (hR : R ∈ productPriors 𝒟 (n + 1)) :
+    ∃ Q ∈ productPriors 𝒟 n, (R : Measure (Fin (n + 1) → Ω)).map Fin.init = Q := by
+  obtain ⟨S, ⟨Q, hQ, κ, _, -, hS⟩, rfl⟩ := hR
+  refine ⟨Q, hQ, ?_⟩
+  change ((S : Measure _).map (snocEquiv Ω n)).map Fin.init = _
+  rw [map_finInit_map_snocEquiv, hS]
   exact Measure.fst_compProd _ _
+
+omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] in
+/-- There is a prior over any number of dates. -/
+theorem productPriors_nonempty (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
+    (hne : ∀ t a, ({R | (a, R) ∈ 𝒟 t} : Set (ProbabilityMeasure Ω)).Nonempty) (n : ℕ) :
+    (productPriors 𝒟 n).Nonempty := by
+  induction n with
+  | zero => exact ⟨⟨Measure.dirac fun i ↦ i.elim0, inferInstance⟩, mem_univ _⟩
+  | succ n ih =>
+    obtain ⟨P, hP⟩ := ih
+    obtain ⟨R, hR, -⟩ := exists_productPriors_succ hD hne hP
+    exact ⟨R, hR⟩
 
 omit [MeasurableSpace F] [BorelSpace F] [FiniteDimensional ℝ F] [StandardBorelSpace Ω]
   [Nonempty Ω] in

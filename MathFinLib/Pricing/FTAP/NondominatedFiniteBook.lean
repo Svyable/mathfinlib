@@ -315,16 +315,7 @@ theorem calibratedPricing_nonempty
   obtain ⟨h, H, hH, hhedge⟩ := (semistatic_superhedges_iff_forall_integral_le hD hY hne hdir hNA
     hg hDg (f := fun _ ↦ 0) (C := 0) measurable_const.isUpperSemianalytic
     (fun _ ↦ by simp) (x := -1)).2 fun S hS' ↦ (hS ⟨S, hS'⟩).elim
-  have hpriors : ∀ m : ℕ, (productPriors 𝒟 m).Nonempty := by
-    intro m
-    induction m with
-    | zero =>
-      exact ⟨⟨Measure.dirac fun i ↦ i.elim0, inferInstance⟩, mem_univ _⟩
-    | succ m ih =>
-      obtain ⟨P, hP⟩ := ih
-      obtain ⟨R, hR, -⟩ := exists_productPriors_succ hD hne hP
-      exact ⟨R, hR⟩
-  obtain ⟨P, hP⟩ := hpriors n
+  obtain ⟨P, hP⟩ := productPriors_nonempty hD hne n
   have hge : ∀ Q ∈ productPriors 𝒟 n, ∀ᵐ ω ∂(Q : Measure (Fin n → Ω)),
       1 ≤ gain Y H n ω + ∑ i, h i * g i ω := fun Q hQ ↦ (hhedge Q hQ).mono fun ω hω ↦ by
     linarith only [hω]

@@ -377,23 +377,13 @@ theorem NoDynamicArbitrage.of_succ (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
   have hg (a : Fin n → Ω) (w : Ω) : gain Y H' (n + 1) (Fin.snoc a w) = gain Y H n a := by
     rw [gain_snoc, gain_congr (H' := H) (fun t ht ↦ Function.update_of_ne ht.ne _ _)]
     simp only [H', Function.update_self, Pi.zero_apply, inner_zero_left, add_zero]
-  have hi : Measurable (Fin.init : (Fin (n + 1) → Ω) → Fin n → Ω) :=
-    measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc
-  have hproj : ∀ R ∈ productPriors 𝒟 (n + 1),
-      ∃ Q ∈ productPriors 𝒟 n, (R : Measure (Fin (n + 1) → Ω)).map Fin.init = Q := by
-    rintro _ ⟨S, ⟨Q, hQ, κ, _, -, hS⟩, rfl⟩
-    refine ⟨Q, hQ, ?_⟩
-    change Measure.map Fin.init (Measure.map (snocEquiv Ω n) (S : Measure _)) = _
-    rw [Measure.map_map hi (snocEquiv Ω n).measurable,
-      show Fin.init ∘ snocEquiv Ω n = Prod.fst from funext fun p ↦ Fin.init_snoc _ _, hS]
-    exact Measure.fst_compProd _ _
   have hpos' : ∀ R ∈ productPriors 𝒟 (n + 1), ∀ᵐ ω ∂(R : Measure (Fin (n + 1) → Ω)),
       0 ≤ gain Y H' (n + 1) ω := by
     intro R hR
-    obtain ⟨Q, hQ, he⟩ := hproj R hR
+    obtain ⟨Q, hQ, he⟩ := exists_productPriors_init hR
     have h := hpos Q hQ
     rw [← he] at h
-    filter_upwards [ae_of_ae_map hi.aemeasurable h] with ω hω
+    filter_upwards [ae_of_ae_map (measurable_finInit n).aemeasurable h] with ω hω
     rw [← Fin.snoc_init_self ω, hg]
     exact hω
   obtain ⟨R, hR, he⟩ := exists_productPriors_succ hD hne hP
@@ -401,9 +391,8 @@ theorem NoDynamicArbitrage.of_succ (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
   obtain ⟨S, ⟨Q, hQ, κ, _, hκ, hS⟩, hSR⟩ := hR
   have hQP : (Q : Measure (Fin n → Ω)) = P := by
     rw [← he, ← hSR]
-    change _ = Measure.map Fin.init (Measure.map (snocEquiv Ω n) (S : Measure _))
-    rw [Measure.map_map hi (snocEquiv Ω n).measurable,
-      show Fin.init ∘ snocEquiv Ω n = Prod.fst from funext fun p ↦ Fin.init_snoc _ _, hS]
+    change _ = ((S : Measure _).map (snocEquiv Ω n)).map Fin.init
+    rw [map_finInit_map_snocEquiv, hS]
     exact (Measure.fst_compProd _ _).symm
   rw [← hSR] at h0
   have h2 := (snocEquiv Ω n).measurableEmbedding.ae_map_iff.1 h0

@@ -13296,4 +13296,31 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.exists_isLocalMartingale_comp_time
 
+/-! ### Fractional Brownian motion (2026-12-31) -/
+
+/-- info: 'MathFinLib.exists_isFractionalBrownianMotion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isFractionalBrownianMotion
+
+/-- info: 'MathFinLib.IsFractionalBrownianMotion.integral_sqSum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFractionalBrownianMotion.integral_sqSum
+
+/-- info: 'MathFinLib.IsFractionalBrownianMotion.not_isSemimartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFractionalBrownianMotion.not_isSemimartingale
+
+/-- info: 'MathFinLib.IsFractionalBrownianMotion.exists_isSemimartingale_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFractionalBrownianMotion.exists_isSemimartingale_iff
+
+/-- info: 'MathFinLib.Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
+
 end MathFinLib.AxiomAudit

@@ -2250,6 +2250,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-fbm-not-semimartingale": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 4
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "a5621ff97143b77a0a6c56444e96f60693cf8246f90ce6580c32a29c0fc3a1a8",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "47072aac3277558e884f4f233c535366f0ffe9f747d77259ea4a0240c4f9db96",
+      "date": "2027-01-01",
+      "dependencies": "ca79d46bd3ad1de6dbcab49eaa56cb02b477d85e71602099a2059cc1b24be953",
+      "elapsed_s": 2.0330894970029476,
+      "id": "mf-fbm-not-semimartingale",
+      "input_hash": "c8c99081484edef522e3922f4ecf0b16b51f0489ef2acf4fc90c28d32c5decc9",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "f36763a3b277f96f13bf9ac281a450cb70a95150f0e12ac1d366c86bb9a79a58",
+      "schema": 2,
+      "snippet": "c391e735f8c6f791393e2af63f84c6783deba4c3692dfee4b7448c6dda5ac6bc",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "db792ccf419890145bd355faa9314c9bb0779fbf",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-first-order-dominance-real-laws": {
       "audit": {
         "anonymous": 0,

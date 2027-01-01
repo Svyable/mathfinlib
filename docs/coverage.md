@@ -60,6 +60,21 @@ parameters are not treated.
 - Not changed: self-financing and the hedge of a call are stated on `[0, T]`. For the stock `T` is
   free; for the call it is the maturity.
 
+## Fractional Brownian motion as a price (2026-12-31)
+
+- `mf-fbm-not-semimartingale`: fractional Brownian motion with Hurst parameter `0 < H < 1`,
+  `H ≠ 1/2`, is a semimartingale for no filtration
+  (`IsFractionalBrownianMotion.not_isSemimartingale`). The proof is a trading rule that follows or
+  opposes the last increment, and covers `H < 1/2` and `H > 1/2` together. If the prices of a
+  market in units of the numéraire are continuous on `[0, T]`, `T > 0`, and one of them is such a
+  process, the market has a free lunch with vanishing risk on `[0, T]`
+  (`Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion`). For each `0 < H < 1` there
+  is a market with a fractional Brownian price (`Market.exists_isFractionalBrownianMotion`); at
+  `H = 1/2` no free lunch is claimed. The mean of the sum of the squared increments over `n ≥ 1`
+  equal steps of `[0, T]` is `T^(2H) n^(1 - 2H)`.
+- Not proved: convergence of the squared increments in probability, a constructed arbitrage, the
+  price `exp(B)`, and any statement with trading costs.
+
 ## Prose read against the statements (2026-12-31)
 
 Every corpus entry, every blueprint node, the 819 docstrings that use strong wording (an equivalence,

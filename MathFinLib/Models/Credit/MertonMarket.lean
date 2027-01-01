@@ -153,7 +153,7 @@ theorem real_default_constGirsanovMeasure {V₀ F m r σ : ℝ} {T H : ℝ≥0} 
         {ω | (market μ hW.measurable V₀ m r σ).asset () T ω ≤ F}
       = kmvPD V₀ F r σ T := by
   have hQp := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
+  have hB := isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hkmv := kmvPD_eq_one_sub_survival_probability_via_brownian
     (constGirsanovMeasure hW ((m - r) / σ) H)
     (girsanovDriver W ((m - r) / σ) H) hB hV₀ hF hσ hT (r := r)

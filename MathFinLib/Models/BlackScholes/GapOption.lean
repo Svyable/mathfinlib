@@ -146,8 +146,8 @@ theorem price_gapOption_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W 
     refine integral_congr_ae (.of_forall fun ω ↦ ?_)
     simp only [ExDividendClaim.pathPV_eq, pathPV_gap]
   rw [h, price_exDividend_terminalClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
-  exact value_gapPayoff (isPreBrownianReal_girsanovDriver hW _ U)
-    (measurable_girsanovDriver hW.measurable _ U) isCall K₁ r q hS hK₂ hσ hT
+  exact value_gapPayoff (isMeasurablePathPreBrownian_girsanovDriver hW _ U) isCall K₁ r q hS
+    hK₂ hσ hT
 
 /-- **The price of the contract `gapCall`** under every pricing measure up to a horizon `U ≥ T`. -/
 theorem price_gapCall_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)

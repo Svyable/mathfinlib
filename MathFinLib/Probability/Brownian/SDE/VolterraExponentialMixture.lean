@@ -134,6 +134,7 @@ private lemma integral_mixingMeasure {E : Type*} [NormedAddCommGroup E] [NormedS
     {H : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (f : ℝ → E) :
     ∫ x : ℝ≥0, f x ∂mixingMeasure H = ∫ x in Ioi 0, mixingDensity H x • f x := by
   rw [mixingMeasure_eq hH, integral_withDensity_eq_integral_toReal_smul
+    (f := fun x : ℝ≥0 ↦ ENNReal.ofReal (mixingDensity H x))
     ((measurable_mixingDensity H).comp measurable_coe_nnreal_real).ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), ← map_coe_timeMeasure,
     measurableEmbedding_nnrealCoe.integral_map]
@@ -145,6 +146,7 @@ private lemma integrable_mixingMeasure_iff {E : Type*} [NormedAddCommGroup E] [N
     Integrable (fun x : ℝ≥0 ↦ f x) (mixingMeasure H)
       ↔ IntegrableOn (fun x ↦ mixingDensity H x • f x) (Ioi 0) := by
   rw [mixingMeasure_eq hH, integrable_withDensity_iff_integrable_smul'
+    (f := fun x : ℝ≥0 ↦ ENNReal.ofReal (mixingDensity H x))
     ((measurable_mixingDensity H).comp measurable_coe_nnreal_real).ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), IntegrableOn, ← map_coe_timeMeasure,
     measurableEmbedding_nnrealCoe.integrable_map_iff]

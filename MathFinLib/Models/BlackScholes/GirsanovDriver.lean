@@ -14,9 +14,9 @@ public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 For `σ ≠ 0` the Girsanov measure `Q*` of the market price of risk `θ = (m − r)/σ` is a pricing
 measure of the Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`), and its driver
 `W*_u = W_u + θ min(u, H)` (`girsanovDriver`) is a pre-Brownian motion under `Q*`
-(`isPreBrownianReal_girsanovDriver`). The driver has the natural filtration of `W`. On `[0, H]` the
-deflated asset is pointwise `S₀ exp(σ W*_u − σ²u/2)`; the stock is the risk-neutral stock driven by
-`W*` (`pathAssets_eq_girsanovDriver`). The density of `Q*` is the Wald density
+(`isMeasurablePathPreBrownian_girsanovDriver`). The driver has the natural filtration of `W`. On
+`[0, H]` the deflated asset is pointwise `S₀ exp(σ W*_u − σ²u/2)`; the stock is the risk-neutral
+stock driven by `W*` (`pathAssets_eq_girsanovDriver`). The density of `Q*` is the Wald density
 `exp(−θ W_H − θ²H/2)`.
 
 That every pricing measure agrees with `Q*` at maturity is

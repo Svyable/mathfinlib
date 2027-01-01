@@ -112,9 +112,8 @@ theorem trim_eq_of_isPricingMeasure (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) {H : �
   have hRG : R ≪ G :=
     hr.ac.trans (isEquivProbMeasure_constGirsanovMeasure hW ((m - r) / σ) H).ac'
   -- under `G` the deflated stock is a driftless geometric Brownian motion of the driver
-  have hBm := measurable_girsanovDriver hW.measurable ((m - r) / σ) H
-  have hB : IsPreBrownianReal (girsanovDriver W ((m - r) / σ) H) G :=
-    isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
+  have hB : IsMeasurablePathPreBrownian (girsanovDriver W ((m - r) / σ) H) G :=
+    isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) ((m - r) / σ) H
   have hfil := natFiltration_girsanovDriver hW.measurable ((m - r) / σ) H
   set S := pathAssets S_0 0 σ (girsanovDriver W ((m - r) / σ) H) () with hSdef
@@ -123,8 +122,8 @@ theorem trim_eq_of_isPricingMeasure (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) {H : �
     (deflated_market_eq_girsanovDriver hW.measurable hσ ht ω).trans <|
       congrArg (fun x ↦ S_0 * Real.exp x) (by ring)
   have hdS : HasItoDifferential (IsBrownianFamily.singleton
-      (hB.isFilteredPreBrownian hBm)).nullAugmentation T S (fun _ _ ↦ 0) fun _ s ω ↦ σ * S s ω :=
-    ((hasItoDifferential_pathAssets (hB.isFilteredPreBrownian hBm) hBc T S_0 0 σ).nullAugmentation
+      hB.isFilteredPreBrownian_natural).nullAugmentation T S (fun _ _ ↦ 0) fun _ s ω ↦ σ * S s ω :=
+    ((hasItoDifferential_pathAssets hB.isFilteredPreBrownian_natural hBc T S_0 0 σ).nullAugmentation
       fun _ ↦ hBc).congr (ae_of_all _ fun _ _ _ ↦ rfl)
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_mul _)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
@@ -135,11 +134,11 @@ theorem trim_eq_of_isPricingMeasure (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) {H : �
       fun t ↦ (market μ hW.measurable S_0 m r σ).deflated () (min t T) :=
     funext fun t ↦ funext fun ω ↦ (hdefl ((min_le_right t T).trans hTH) ω).symm
   -- its volatility `σ S` never vanishes
-  have key := trim_eq_of_martingale_of_hasItoDifferential ⟨hB, hBm⟩ hBc hdS hS0
-    (memLp_two_diffusion_pathAssets ⟨hB, hBm⟩ hBc T S_0 0 σ)
+  have key := trim_eq_of_martingale_of_hasItoDifferential hB hBc hdS hS0
+    (memLp_two_diffusion_pathAssets hB hBc T S_0 0 σ)
     (ae_of_all _ fun _ ↦ mul_ne_zero hσ (mul_ne_zero hS₀ (Real.exp_pos _).ne')) hRG
     (by rw [hstop, hfil]; exact hR.martingale ())
-  have hgen : ∀ F : Filtration ℝ≥0 mΩ, F = natFiltration hBm →
+  have hgen : ∀ F : Filtration ℝ≥0 mΩ, F = natFiltration hB.measurable →
       R.trim (F.le T) = G.trim (F.le T) := by
     rintro F rfl
     exact key

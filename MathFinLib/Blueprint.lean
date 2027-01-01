@@ -633,6 +633,13 @@ import MathFinLib.Models.BlackScholes.ShoutFloorValue
 import MathFinLib.Pricing.FTAP.Continuous.BrownianSuperhedging
 import MathFinLib.Probability.Martingales.Semimartingale.PathSignature
 import MathFinLib.Models.Rates.HJMShortRate
+import MathFinLib.Probability.Jumps.PoissonCharacterization
+import MathFinLib.Models.Rates.HJMFiniteFactor
+import MathFinLib.Models.StochVol.GJRGarch
+import MathFinLib.Markets.DeFi.LossVersusRebalancing
+import MathFinLib.Probability.Discrete.WaldIdentity
+import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture
+import MathFinLib.Probability.Brownian.SDE.OUHermiteExpansion
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -878,6 +885,16 @@ attribute [blueprint "thm:martingale-convergence"
   R$ converges almost surely and in $L^2$ to its limit process. The $L^2$-bounded case only;
   the $L^1$-bounded theorem by upcrossings is Mathlib's and is not restated. -/)]
   MathFinLib.martingale_ae_tendsto_and_eLpNorm_two_tendsto
+
+attribute [blueprint "thm:wald-identity"
+  (title := "Wald's identity")
+  (statement := /-- Let the integrable variables $X_0, X_1, \dots$ have one law and let each $X_k$ be
+  independent of $\mathcal F_k$. For a stopping time $\tau$ with $\mathbb E[\tau] < \infty$ the sum
+  $\sum_{k<\tau}X_k$ is integrable with mean $\mathbb E[\tau]\,\mathbb E[X_0]$. If the $X_k$ are
+  independent and $\mathbb E[X_0] > 0$, the mean first passage time of the walk above $a$ is then
+  $a/\mathbb E[X_0]$ to first order as $a \to \infty$ (`tendsto_integral_firstPassageTime_mul_div`). The version for a centred walk with
+  $\mathbb E[\sqrt\tau] < \infty$ is not proved. -/)]
+  MathFinLib.integral_sum_range_stoppingTime
 
 -- ===== probability/martingales: Continuous martingales =====
 
@@ -1399,6 +1416,15 @@ attribute [blueprint "def:poisson-process"
   nondecreasing right-continuous paths, independent increments in Mathlib's sense, and
   $N_t - N_s \sim \mathrm{Poisson}(\lambda(t-s))$ for $s \le t$. -/)]
   MathFinLib.IsPoissonProcess
+
+attribute [blueprint "thm:poisson-characterization"
+  (title := "Independent stationary increments and rare double jumps characterize the Poisson process")
+  (uses := ["def:poisson-process"])
+  (statement := /-- Let $N$ be a counting process with $N_0 = 0$ and nondecreasing right-continuous
+  paths. Then $N$ is a Poisson process of some rate $r \ge 0$ if and only if its increments are
+  independent and stationary and $P(N_h \ge 2) = o(h)$ as $h \downarrow 0$. The rate is not a
+  hypothesis, and $r = 0$ is the process that never jumps. -/)]
+  MathFinLib.exists_isPoissonProcess_iff_indepIncrements
 
 attribute [blueprint "thm:poisson-process-wald"
   (title := "Wald's identity along a Poisson process")
@@ -4049,6 +4075,19 @@ attribute [blueprint "thm:heston-bs-market-limit"
   Riccati-level transform, not of a Heston process. -/)]
   MathFinLib.Heston.tendsto_hestonTransform_smallVolOfVol_marketPrice
 
+attribute [blueprint "thm:garch-locally-risk-neutral"
+  (title := "The locally risk-neutral measure of a GARCH model")
+  (uses := ["def:market", "def:pricing-measure"])
+  (statement := /-- In the GJR-GARCH model with independent standard normal shocks $\varepsilon_t$ and a
+  unit risk premium $\lambda$, let $Q$ be the measure of density proportional to
+  $e^{-\lambda(\varepsilon_1+\dots+\varepsilon_n)}$. It is equivalent to $P$, the $\varepsilon_t+\lambda$
+  are independent, and standard normal for $t \le n$ (`hasLaw_pricingMeasure`), and $Q$ is a pricing
+  measure up to $n$ of the market of the discounted price held constant between integer dates. The
+  premium leaves the return and enters the variance recursion, whose mean tends to
+  $\beta_0/(1-\varphi)$ when the persistence $\varphi$ under $Q$ is below $1$
+  (`tendsto_integral_condVariance`). The measure depends on the horizon $n$. -/)]
+  MathFinLib.GJRGarch.isPricingMeasure_pricingMeasure
+
 attribute [blueprint "thm:heston-pde"
   (title := "The explicit Heston transform solves the pricing equation")
   (statement := /-- For $0 < u < 1$ and $\xi \ne 0$, the profile $\Phi(t,x,v) = \exp(A(t) + ux +
@@ -4390,6 +4429,19 @@ attribute [blueprint "thm:hjm-drift-condition"
   the completed filtration if and only if, outside one null set, $\alpha(s,u) =
   \sigma(s,u)\,\sigma^*(s,u)$ for $s < H$, $s \le u \le H$. -/)]
   MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq
+
+attribute [blueprint "thm:hjm-finite-state"
+  (title := "HJM volatilities with a finite-dimensional linear state")
+  (uses := ["def:hjm-model"])
+  (statement := /-- In an HJM model on $[0,H]$ let $\sigma(u,T) = g(T-u)$ with $g$ continuous on
+  $[0,\infty)$, and let $0 < t \le H$. The forward curve at the date $t$ is its initial value plus the
+  integral of the drift plus $\sum_{i\le n}\psi_i(T)X_i$, for $n$ square-integrable variables $X_i$
+  and deterministic loadings, if and only if $g$ solves a linear differential equation of order $n$
+  with constant coefficients. For $g(0) = 1$ one variable means $g(x) = e^{-\kappa x}$
+  (`hasLinearState_one_iff_exp`). For a general deterministic volatility the condition is a sum of
+  $n$ products $\varphi_i(u)\psi_i(T)$ (`hasLinearState_iff_sum_products`). The state enters linearly;
+  nonlinear state variables are not treated. -/)]
+  MathFinLib.HJM.HJMModel.hasLinearState_iff_solvesLinearODE
 
 attribute [blueprint "thm:hjm-affine-models"
   (title := "HJM with exponential volatility gives the Hull–White bond")
@@ -5021,6 +5073,19 @@ attribute [blueprint "thm:impermanent-loss"
   hold value $D_T(x_0P_T + y_0)$ is integrable, the constant-product position of invariant
   $x_0y_0$ paid at $T$ is worth at most the claim paying the deposit $x_0P_T + y_0$. -/)]
   MathFinLib.DeFi.price_constantProductPayoff_le_hodl
+
+attribute [blueprint "thm:loss-versus-rebalancing"
+  (title := "Loss-versus-rebalancing")
+  (uses := ["def:ito-differential", "thm:impermanent-loss"])
+  (statement := /-- Let the price $P$ be a positive Itô process of volatility $\sigma$ on $[0,T]$, and
+  let a pool without fees be worth $V(P_t)$, for $V$ twice continuously differentiable on
+  $(0,\infty)$. The self-financing strategy that always holds the pool's
+  position $V'(P_t)$ in the risky asset, started at the pool's value, is ahead of the pool by
+  $-\tfrac12\int_0^t\sigma_s^2P_s^2V''(P_s)\,ds$, almost surely for all $t \le T$ at once. It is not
+  negative when $V$ is concave (`IsRebalancingValue.poolValue_le`), and the constant-product pool loses
+  $\sigma^2/8$ of its value per unit of time (`IsRebalancingValue.sub_cpPoolValue_eq`). Trading at the
+  price is free and continuous. -/)]
+  MathFinLib.DeFi.IsRebalancingValue.sub_poolValue_eq
 
 attribute [blueprint "thm:balancer-invariant"
   (title := "Balancer constant-mean AMM")
@@ -7567,6 +7632,27 @@ attribute [blueprint "thm:stochastic-volterra-lipschitz"
   $0<H\le1/2$ is one of these (`isVolterraKernel_rpow`). Two solutions agree at all times
   (`IsVolterraSolution.ae_forall_eq_of_lipschitzWith`), with no condition on their moments. -/)]
   MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
+
+attribute [blueprint "thm:fractional-kernel-ou-mixture"
+  (title := "The fractional Volterra process is a mixture of Ornstein–Uhlenbeck processes")
+  (uses := ["def:wiener-integral"])
+  (statement := /-- For $0 < H < 1/2$ the kernel $K(t) = t^{H-1/2}/\Gamma(H+1/2)$ is
+  $\int_0^\infty e^{-xt}\mu(dx)$ for a measure $\mu$ on the rates, and at each time $t$, almost surely,
+  $\int_0^tK(t-s)\,dB_s = \int_0^\infty Y^x_t\,\mu(dx)$ with $Y^x_t = \int_0^te^{-x(t-s)}\,dB_s$ and a
+  jointly measurable choice of $Y$. Finite sums of the factors $Y^x$ approximate the process in mean
+  square, uniformly on every $[0,T]$ (`exists_sum_integral_sq_le`), without a rate in the number of
+  factors. The statement is at each fixed time and not for the paths. -/)]
+  MathFinLib.FractionalKernel.exists_ae_eq_integral_ouFactor
+
+attribute [blueprint "thm:ou-hermite-expansion"
+  (title := "The Ornstein–Uhlenbeck semigroup in Hermite functions")
+  (statement := /-- Let $\kappa > 0$, $s > 0$, $2\kappa s^2 = \sigma^2$, and let $P_t$ be the transition
+  operators of $dX = -\kappa X\,dt + \sigma\,dB$, with stationary law $\pi = N(0,s^2)$. For
+  $f \in L^2(\pi)$ and $t \ge 0$, $P_tf = \sum_ne^{-n\kappa t}c_n(f)\varphi_n$ in $L^2(\pi)$, where
+  $\varphi_n$ are the normalized Hermite functions of $\pi$ and $c_n(f)$ the coefficients of $f$. So
+  $\mathrm{Var}_\pi(P_tf) \le e^{-2\kappa t}\mathrm{Var}_\pi(f)$ (`variance_ouSemigroup_le`). The
+  generator as an operator on $L^2(\pi)$ is not treated. -/)]
+  MathFinLib.OUSemigroup.hasSum_ouSemigroup
 
 attribute [blueprint "thm:ito-process-by-parts-finite-variation"
   (title := "Integration by parts for an Itô process and a path of finite variation")

@@ -207,8 +207,7 @@ theorem tenorVol_starDrift_eq {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g'
       g ((u : ℝ) - s) * ∫ x in (0 : ℝ)..((u : ℝ) - s), g x from
       (by fun_prop : Continuous fun u : ℝ≥0 ↦ g ((u : ℝ) - s)).mul (hG.comp (by fun_prop)))
   · exact Continuous.continuousOn (show Continuous fun u : ℝ≥0 ↦ g ((u : ℝ) - s) by fun_prop)
-  · rw [tenorVol_starVol hB hBc H hg hg' hf₀ hu]
-    rfl
+  · exact congrArg (g ((u : ℝ) - s) * ·) (tenorVol_starVol hB hBc H hg hg' hf₀ hu ω).symm
 
 end HJM
 end MathFinLib

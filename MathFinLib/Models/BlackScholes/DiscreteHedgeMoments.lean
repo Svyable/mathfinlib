@@ -90,8 +90,7 @@ private theorem condExp_tilted_delta_ge (hB : IsMeasurablePathPreBrownian B Q)
   let C := girsanovDriver B (-2 * σ) T
   have hC : IsFilteredPreBrownian C (natFiltration hB.measurable) R := by
     rw [← natFiltration_girsanovDriver hB.measurable (-2 * σ) T]
-    exact (isPreBrownianReal_girsanovDriver hB (-2 * σ) T).isFilteredPreBrownian
-      (measurable_girsanovDriver hB.measurable (-2 * σ) T)
+    exact (isMeasurablePathPreBrownian_girsanovDriver hB (-2 * σ) T).isFilteredPreBrownian_natural
   let k (t : ℝ≥0) : ℝ := -(Real.log (S₀ / K) + (r + σ ^ 2 / 2) * T) / σ - σ * t
   let I (t : ℝ≥0) := (C T ⁻¹' Ioi (k t)).indicator (fun _ ↦ (1 : ℝ))
   have hI (t : ℝ≥0) : Integrable (I t) R := (integrable_const 1).indicator

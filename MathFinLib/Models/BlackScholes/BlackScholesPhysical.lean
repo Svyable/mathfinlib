@@ -44,7 +44,7 @@ below carry the hypothesis that their dates lie in `[0, H]`.
 ## Main results
 
 * `BlackScholes.isFilteredPreBrownian_girsanovDriver`,
-  `BlackScholes.isPreBrownianReal_girsanovDriver`: the driver is a Brownian motion for the
+  `BlackScholes.isMeasurablePathPreBrownian_girsanovDriver`: the driver is a Brownian motion for the
   filtration of `W` under `Q`.
 * `BlackScholes.pathAssets_eq_girsanovDriver`: for `u ≤ H` and `θ = (m − r)/σ`, the physical asset
   at `u` is `pathAssets S₀ r σ W*` at `u`, on every path.
@@ -107,8 +107,8 @@ lemma BthetaPred_const (W : ℝ≥0 → Ω → ℝ) (θ : ℝ) (H : ℝ≥0) :
   rw [BthetaPred, AdaptedDrift.driftPath_const, girsanovDriver, mul_comm θ]
 
 /-- The driver at each time is measurable. -/
-lemma measurable_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (hWmeas : ∀ t, Measurable (W t))
-    (θ : ℝ) (H u : ℝ≥0) : Measurable (girsanovDriver W θ H u) :=
+lemma measurable_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ) (H u : ℝ≥0) :
+    Measurable (girsanovDriver W θ H u) :=
   (hWmeas u).add_const _
 
 /-- The driver is jointly measurable in time and scenario if `W` is. -/
@@ -152,11 +152,12 @@ theorem isFilteredPreBrownian_girsanovDriver {𝓕 : Filtration ℝ≥0 mΩ}
     (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) H
 
 include hW in
-/-- The driver is a pre-Brownian motion under `Q`, the hypothesis the contract theorems take. -/
-theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
-    IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW θ H) :=
+/-- The driver is a measurable pre-Brownian motion under `Q`, the hypothesis the contract theorems
+take. -/
+theorem isMeasurablePathPreBrownian_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
+    IsMeasurablePathPreBrownian (girsanovDriver W θ H) (constGirsanovMeasure hW θ H) :=
   (isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural
-    θ H).toIsPreBrownianReal
+    θ H).toIsMeasurablePathPreBrownian
 
 omit mΩ in
 /-- **The physical asset is the risk-neutral asset of the driver**, on every path. For `σ ≠ 0`,
@@ -210,7 +211,7 @@ theorem value_europeanCall_physical_eq_bsCallPrice {S_0 K m r σ : ℝ} {T H : �
   let Q := constGirsanovMeasure hW θ H
   let B := girsanovDriver W θ H
   let Z := fun ω ↦ B T ω / Real.sqrt T
-  have hB := isPreBrownianReal_girsanovDriver hW θ H
+  have hB := (isMeasurablePathPreBrownian_girsanovDriver hW θ H).toIsPreBrownianReal
   have hZlaw : HasLaw Z (gaussianReal 0 1) Q := by
     simpa [Z] using scaled_isPreBrownian_eval_law B hB hT
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
@@ -244,7 +245,7 @@ theorem value_chooser_physical {S_0 K m r σ : ℝ} {T t₁ H : ℝ≥0} (hTH : 
         (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 m σ W)
       = chooserPrice S_0 K r σ T t₁ := by
   have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
+  have hB := isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hfix : (chooser K r T t₁).FixedDated := by
     simp [chooser, europeanCall, europeanPut, europeanPutPayoff, Contract.FixedDated]
   rw [value_physical_eq_riskNeutral hW hσ.ne' H _ hfix fun p hp ↦ by
@@ -253,7 +254,7 @@ theorem value_chooser_physical {S_0 K m r σ : ℝ} {T t₁ H : ℝ≥0} (hTH : 
       europeanCallPayoff, List.append_nil, List.nil_append, List.mem_append,
       List.mem_singleton] at hp
     rcases hp with rfl | rfl <;> assumption]
-  exact value_chooser hB hT ht₁ hS₀ hK hσ
+  exact value_chooser hB.toIsPreBrownianReal hT ht₁ hS₀ hK hσ
 
 include hW in
 /-- **The geometric Asian call on the physical asset** is worth the call price at the effective
@@ -269,13 +270,13 @@ theorem value_geomAsianCall_physical {S_0 K m r σ : ℝ} {T H : ℝ≥0} {n : �
         - K * Real.exp (-r * T) *
           Phi (bsd2 (geomAsianEffSpot S_0 r σ T τ) K r (geomAsianEffVol σ T τ) T) := by
   have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
+  have hB := isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hfix : (geomAsianCall K T τ).FixedDated := by simp [geomAsianCall, Contract.FixedDated]
   rw [value_physical_eq_riskNeutral hW hσ.ne' H _ hfix fun p hp ↦ by
     simp only [geomAsianCall, Contract.obsList, Payoff.obsList, obsList_obsProd,
       List.append_nil, List.map_ofFn, List.mem_ofFn] at hp
     obtain ⟨j, rfl⟩ := hp
     exact hτH j]
-  exact value_geomAsianCall hB hn τ hτT hS₀ hK hσ hT hV
+  exact value_geomAsianCall hB.toIsPreBrownianReal hn τ hτT hS₀ hK hσ hT hV
 
 end MathFinLib.Contracts.BlackScholes

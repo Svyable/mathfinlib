@@ -274,8 +274,8 @@ theorem of_indepFun [IsProbabilityMeasure P] (hW : IsMeasurablePathPreBrownian W
     set ℋ : ℕ → MeasurableSpace Ω := fun n ↦
       Filtration.natural W (fun t ↦ (hW.measurable t).stronglyMeasurable) s ⊔
         (hN.filtration s ⊔ ⨆ i ∈ Iio n, MeasurableSpace.comap (J i) inferInstance)
-    have hWle (n : ℕ) : Filtration.natural W (fun t ↦ (hW.measurable t).stronglyMeasurable) s ≤ ℋ n
-      := le_sup_left
+    have hWle (n : ℕ) :
+        Filtration.natural W (fun t ↦ (hW.measurable t).stronglyMeasurable) s ≤ ℋ n := le_sup_left
     have hNle (n : ℕ) : hN.filtration s ≤ ℋ n := le_sup_left.trans le_sup_right
     have hJle (n : ℕ) : ⨆ i ∈ Iio n, MeasurableSpace.comap (J i) inferInstance ≤ ℋ n :=
       le_sup_right.trans le_sup_right
@@ -463,8 +463,8 @@ theorem IsPoissonProcess.jumpDiffusionProcess_compoundSum [IsProbabilityMeasure 
   have h2 : MeasurePreserving Prod.snd Q gaussianLimit := measurePreserving_snd
   have hd := JumpDiffusionDrivers.of_indepFun (P := Q) (ν := ν) (W := fun t p ↦ brownian t p.2)
     (N := fun t p ↦ N t p.1) (J := fun i p ↦ J i p.1)
-    ⟨fun I ↦ (isBrownianReal_brownian.hasLaw I).comp h2.hasLaw⟩
-    (fun t ↦ (measurable_brownian t).comp h2.measurable) (fun ω ↦ continuous_brownian _)
+    ⟨⟨fun I ↦ (isBrownianReal_brownian.hasLaw I).comp h2.hasLaw⟩,
+      fun t ↦ (measurable_brownian t).comp h2.measurable⟩ (fun ω ↦ continuous_brownian _)
     (hN.comp_measurePreserving h1) (fun i ↦ (hJm i).comp h1.measurable) ?_
     (fun i ↦ (hν i).comp h1.hasLaw) ?_ ?_
   · have h := hd.jumpDiffusionProcess 0 0

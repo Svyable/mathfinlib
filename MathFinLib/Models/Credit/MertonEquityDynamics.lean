@@ -176,18 +176,17 @@ theorem hasItoDifferential_equity_constGirsanovMeasure
     let V := (market μ hW.measurable V₀ m r σ).asset ()
     let E := fun (t : ℝ≥0) ω ↦ bsCallPrice F r σ (V t ω) (T - t)
     HasItoDifferential (IsBrownianFamily.singleton
-        ((isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H).isFilteredPreBrownian
-          (measurable_girsanovDriver hW.measurable ((m - r) / σ) H))).nullAugmentation
+        (isMeasurablePathPreBrownian_girsanovDriver hW
+          ((m - r) / σ) H).isFilteredPreBrownian_natural).nullAugmentation
       T E (fun s ω ↦ r * E s ω)
       fun _ s ω ↦ equityVolatility F r σ (V s ω) (T - s) * E s ω := by
   intro Q _ V E
-  have hB := isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
-  have hBm := measurable_girsanovDriver hW.measurable ((m - r) / σ) H
+  have hB := isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hV {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
       pathAssets V₀ r σ (girsanovDriver W ((m - r) / σ) H) () t ω = V t ω :=
     (pathAssets_eq_girsanovDriver hσ.ne' (ht.trans hTH) ω).symm
   have h := hasItoDifferential_equity
-    ((IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBm)).nullAugmentation.filtered ())
+    ((IsBrownianFamily.singleton hB.isFilteredPreBrownian_natural).nullAugmentation.filtered ())
     (fun ω ↦ continuous_girsanovDriver (hWcont ω) _ H) le_sup_right hT hV₀ hF hσ r r
   refine h.congr (ae_of_all _ fun ω t ht ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
     fun _ ↦ ae_of_all _ fun ω ↦ ?_

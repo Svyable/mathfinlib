@@ -66,25 +66,24 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     let θ := (m - r) / σ
     let Q₀ := constGirsanovMeasure hW θ H
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ H
-    let hB := isPreBrownianReal_girsanovDriver hW θ H
-    let hBm := measurable_girsanovDriver hW.measurable θ H
-    let vol := stockVol ⟨hB, hBm⟩ (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
+    let hB := isMeasurablePathPreBrownian_girsanovDriver hW θ H
+    let vol := stockVol hB (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
     let M := market μ hW.measurable S_0 m r σ
     let call := europeanCall K T
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
     let C := bsCallPrice K r σ S_0 T
     let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T vol) ↦
-      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBm) T vol ψ ω
+      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM hB.isFilteredPreBrownian_natural T vol ψ ω
     M.price Q call = C ∧
-      (∀ t ≤ T, pricePath (hB.isFilteredPreBrownian hBm) T S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
+      (∀ t ≤ T, pricePath hB.isFilteredPreBrownian_natural T S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
       sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T vol),
         claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM
-          (hB.isFilteredPreBrownian hBm) T vol ψ ω} = C ∧
+          hB.isFilteredPreBrownian_natural T vol ψ ω} = C ∧
       ∃ ψ, replicates ψ ∧
         (⇑ψ =ᵐ[bracketMeasure T vol]
           fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ (girsanovDriver W θ H) ()) z.1 z.2) ∧
         ∀ ψ', replicates ψ' → ψ' = ψ := by
-  intro θ Q₀ hB hBm vol M call claim C replicates
+  intro θ Q₀ hB vol M call claim C replicates
   have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ H
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ H
   have hdeflated (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
@@ -148,14 +147,12 @@ theorem isLeast_superhedge_of_bounded (hW : IsMeasurablePathPreBrownian W μ)
     let Q₀ := constGirsanovMeasure hW θ T
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ T
     let M := market μ hW.measurable S_0 m r σ
-    let x := superReplicationPrice ⟨isPreBrownianReal_girsanovDriver hW θ T,
-      measurable_girsanovDriver hW.measurable θ T⟩ T f
+    let x := superReplicationPrice (isMeasurablePathPreBrownian_girsanovDriver hW θ T) T f
     IsLeast {b : ℝ | Covered (M.intervalFiltration T) μ (M.continuousGains T) (fun ω ↦ f ω - b)} x ∧
       x = ∫ ω, f ω ∂Q₀ := by
   intro θ Q₀ M x
   have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW θ T
-  have hB : IsMeasurablePathPreBrownian _ Q₀ :=
-    ⟨isPreBrownianReal_girsanovDriver hW θ T, measurable_girsanovDriver hW.measurable θ T⟩
+  have hB : IsMeasurablePathPreBrownian _ Q₀ := isMeasurablePathPreBrownian_girsanovDriver hW θ T
   have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ T
   have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
   have hμ : IsEquivProbMeasure M.P Q₀ := isEquivProbMeasure_constGirsanovMeasure hW θ T

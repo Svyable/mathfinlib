@@ -60,7 +60,7 @@ theorem absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
 derivative is integrable. Piecewise `C¹` functions are the standard case; that they satisfy the
 hypotheses is not formalized here. -/
 theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
-    (hs : s.Countable) (hf : ContinuousOn f [[a, b]])
+    (hs : s.Countable) (hf : ContinuousOn f (uIcc a b))
     (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)
     (hi : IntervalIntegrable f' volume a b) : AbsolutelyContinuousOnInterval f a b := by
   have h := (LipschitzWith.const (f a)).lipschitzOnWith.absolutelyContinuousOnInterval.add

@@ -687,8 +687,8 @@ with the common Gaussian representation at each fixing date. -/
 theorem index_eq {u : ℝ≥0} (hu : u ≤ T) :
     Y u =ᵐ[P] jyIndexTerminal hB T (G₀ u hu) I
       (jyAccount hB T (Mn u) (N₀ u hu)) (jyAccount hB T (Mr u) (R₀ u hu)) := by
-  filter_upwards [JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel u hu 2)
-    θn hθn hn σn n₀, JYChannel.account hB _ (d.meas 1) (d.cont 1) (d.channel u hu 1)
+  filter_upwards [JYChannel.account hB (d.law 2) (d.cont 2) (d.channel u hu 2)
+    θn hθn hn σn n₀, JYChannel.account hB (d.law 1) (d.cont 1) (d.channel u hu 1)
     θᵣ (hθr.sub continuous_const) hr σr r₀,
     eval_ae_eq_wienerIntegralLp_stepIndicator (d.law 0).toIsPreBrownianReal u,
     wienerIntegralLp_smul_ae (d.law 0).toIsPreBrownianReal u σI
@@ -720,7 +720,7 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     Contracts.Payoff.eval, Contracts.scenarioAt, Contracts.shortRateDiscount, Real.exp_neg]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
-    JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel T le_rfl 2)
+    JYChannel.account hB (d.law 2) (d.cont 2) (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω hx ha
   rw [hx, ha, div_eq_mul_inv, mul_comm]
 
@@ -748,7 +748,7 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I hs,
-    JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel T le_rfl 2)
+    JYChannel.account hB (d.law 2) (d.cont 2) (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω hTidx hSidx ha
   rw [min_eq_left hs, hTidx, hSidx, ha, div_eq_mul_inv (max _ _) _]
   exact mul_comm _ _

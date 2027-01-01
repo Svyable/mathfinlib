@@ -456,11 +456,11 @@ theorem price_exDividend_binaryBarrier_constGirsanovMeasure (hB : IsBrownianReal
     (hX : 0 < X) (hH : 0 < H) (hσ : 0 < σ) (hT : 0 < T) (hHS : d.Beyond S H) (n : ℕ)
     (isCall xGeH : Bool) (hXH : if xGeH then H ≤ X else X ≤ H) {U : ℝ≥0} (hU : T ≤ U) :
     (market μ hW S m r σ).price
-        (constGirsanovMeasure hB.toIsPreBrownianReal hW ((m - r) / σ) U)
+        (constGirsanovMeasure ⟨hB.toIsPreBrownianReal, hW⟩ ((m - r) / σ) U)
         (ExDividendClaim.mk q (binaryBarrier d e isCall n X H T)) =
       Real.exp (-r * T) * (S ^ n * Real.exp ((n * (r - q) + n * (n - 1) / 2 * σ ^ 2) * T) *
         bboAlpha d e S X H ((r - q - σ ^ 2 / 2) / σ ^ 2 + n) σ T isCall xGeH) := by
-  rw [price_exDividend_barrierClaim_constGirsanovMeasure _ hW hσ.ne' q _ hU]
+  rw [price_exDividend_barrierClaim_constGirsanovMeasure _ hσ.ne' q _ hU]
   exact value_binaryBarrier (isBrownianReal_girsanovDriver hB hW _ U)
     (measurable_girsanovDriver hW _ U) d e (r - q) r hS hX hH hσ hT hHS n isCall xGeH hXH
 

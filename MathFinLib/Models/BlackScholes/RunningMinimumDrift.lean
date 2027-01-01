@@ -80,13 +80,15 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {�
 
 /-- **The Girsanov driver is a Brownian motion.** Under the Girsanov measure of the constant
 price of risk `θ` at the horizon `H`, the driver `W_u + θ min(u, H)` has Brownian finite-dimensional
-laws (`isPreBrownianReal_girsanovDriver`) and continuous paths, the continuity passing from `μ` to
-the absolutely continuous `Q`. -/
+laws (`isMeasurablePathPreBrownian_girsanovDriver`) and continuous paths, the continuity passing
+from `μ` to the absolutely continuous `Q`. -/
 theorem isBrownianReal_girsanovDriver (hB : IsBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (θ : ℝ) (H : ℝ≥0) :
     IsBrownianReal (girsanovDriver W θ H)
       (constGirsanovMeasure ⟨hB.toIsPreBrownianReal, hWmeas⟩ θ H) where
-  toIsPreBrownianReal := isPreBrownianReal_girsanovDriver ⟨hB.toIsPreBrownianReal, hWmeas⟩ θ H
+  toIsPreBrownianReal :=
+    (isMeasurablePathPreBrownian_girsanovDriver ⟨hB.toIsPreBrownianReal, hWmeas⟩
+      θ H).toIsPreBrownianReal
   cont := (withDensity_absolutelyContinuous _ _).ae_le (by
     filter_upwards [hB.cont] with ω hω
     exact continuous_girsanovDriver hω θ H)

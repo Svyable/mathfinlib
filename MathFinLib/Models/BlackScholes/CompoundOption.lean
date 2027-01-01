@@ -178,8 +178,8 @@ private theorem setIntegral_digitalPayoff_not_beyond (hB : IsMeasurablePathPreBr
       MeasurableSet {ω | ¬ c.Beyond H (gbmValue S b σ s (W s ω))} :=
     measurable_gbmValue_comp hB.measurable S b σ s (c.isClosed_beyond H).measurableSet.compl
   have := constGirsanovMeasure_isProbabilityMeasure hB (-(n * σ)) T
-  rw [← measureReal_gbm_not_beyond_inter (isPreBrownianReal_girsanovDriver hB (-(n * σ)) T) _ d
-    hS hK hL hσ ht htT]
+  rw [← measureReal_gbm_not_beyond_inter
+    (isMeasurablePathPreBrownian_girsanovDriver hB (-(n * σ)) T) _ d hS hK hL hσ ht htT]
   simp only [← gbmValue_eq_girsanovDriver W S b σ n le_rfl,
     ← gbmValue_eq_girsanovDriver W S b σ n htT]
   rw [← setIntegral_gbm_pow hB, digitalPayoff_eq_indicator]
@@ -353,8 +353,8 @@ theorem price_compoundOption_of_isPricingMeasure (hW : IsMeasurablePathPreBrowni
         φ * K₁ * Real.exp (-r * T₁) * Phi (φ * ψ * bsd2 S L (r - q) σ T₁) := by
   have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
   rw [price_exDividend_terminalClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
-  exact value_compoundOption (isPreBrownianReal_girsanovDriver hW _ U)
-    (measurable_girsanovDriver hW.measurable _ U) isCall₁ isCall₂ hS hK₂ hσ hT₁ hT hL hLK
+  exact value_compoundOption (isMeasurablePathPreBrownian_girsanovDriver hW _ U) isCall₁ isCall₂ hS
+    hK₂ hσ hT₁ hT hL hLK
 
 omit mΩ in
 /-- **The critical price of an option on a call**: for every `K₁ > 0` there is exactly one positive
@@ -448,8 +448,8 @@ theorem price_compoundOption_sub_of_isPricingMeasure (hW : IsMeasurablePathPreBr
   have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) U
   rw [price_exDividend_terminalClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU,
     price_exDividend_terminalClaim_of_isPricingMeasure hW hWcont hS hσ hR q _ hU]
-  exact value_compoundOption_sub (isPreBrownianReal_girsanovDriver hW _ U)
-    (measurable_girsanovDriver hW.measurable _ U) isCall₂ K₁ hS hK₂ hσ hT
+  exact value_compoundOption_sub (isMeasurablePathPreBrownian_girsanovDriver hW _ U) isCall₂ K₁ hS
+    hK₂ hσ hT
 
 /-- **Geske's formula for a call on a call**, under every pricing measure, with a dividend yield
 `q`. With the critical price `L` at which the underlying call is worth `K₁` at `T₁`, the price is

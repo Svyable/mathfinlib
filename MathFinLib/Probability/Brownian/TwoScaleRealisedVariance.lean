@@ -376,7 +376,7 @@ theorem integral_sq_noisyObs_sub (hB : IsPreBrownianReal B P) (hε : IsObservati
     (fun _ _ ↦ by
       rw [← unifPart_add_sub T n k i, ← ItoIsometryAdapted.integral_increment_sq hB
         (unifPart_le_add T n k i), ← integral_const_mul]
-      exact integral_congr_ae (ae_of_all _ fun ω ↦ by ring))
+      exact integral_congr_ae (ae_of_all _ fun ω ↦ by simp only [pathIncr]; ring))
     (fun j _ ↦ by simp_rw [← sq]; exact hε.integral_sq _) (fun j _ ↦ hε.integral_eq_zero _)
     (fun j _ ↦ hε.iIndepFun.indepFun (by nlinarith))
     (fun j _ ↦ ⟨hind _, hind _⟩)

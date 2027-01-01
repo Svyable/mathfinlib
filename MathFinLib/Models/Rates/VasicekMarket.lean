@@ -115,18 +115,17 @@ lemma aestronglyMeasurable_vasicekDiffusionTerm (t : ℝ≥0) :
     (wienerIntegralLp_mem_lpMeas hB (t := t)
       (ouKernelLp κ t))).const_mul σ
 
-lemma integrable_vasicekIntegratedRate (hB : IsPreBrownianReal B μ) (t : ℝ≥0) :
-    Integrable (vasicekIntegratedRate hB r₀ θ σ hκ t) μ :=
+lemma integrable_vasicekIntegratedRate (t : ℝ≥0) :
+    Integrable (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ t) μ :=
   (integrable_const _).add (((Lp.memLp _).integrable one_le_two).const_mul σ)
 
-lemma integrable_vasicekDiffusionTerm (hB : IsPreBrownianReal B μ) (t : ℝ≥0) :
-    Integrable (vasicekDiffusionTerm hB κ σ t) μ :=
+lemma integrable_vasicekDiffusionTerm (t : ℝ≥0) :
+    Integrable (vasicekDiffusionTerm hB.toIsPreBrownianReal κ σ t) μ :=
   ((Lp.memLp _).integrable one_le_two).const_mul σ
 
-
 omit [IsProbabilityMeasure μ] in
-lemma vasicekIntegratedRate_zero_ae (hB : IsPreBrownianReal B μ) :
-    ∀ᵐ ω ∂μ, vasicekIntegratedRate hB r₀ θ σ hκ 0 ω = 0 := by
+lemma vasicekIntegratedRate_zero_ae :
+    ∀ᵐ ω ∂μ, vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ 0 ω = 0 := by
   have hf : vasicekIntegratedKernelLp hκ 0 = 0 :=
     Lp.eq_zero_iff_ae_eq_zero.mpr (by simp; exact Filter.eventually_bot)
   have h : WienerIntegralL2.wienerIntegralLp B hB 0 (vasicekIntegratedKernelLp hκ 0) = 0 := by
@@ -142,7 +141,7 @@ lemma vasicekBankAccount_ae_eq (t : ℝ≥0) :
       =ᵐ[μ] fun ω ↦ Real.exp (vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ t ω) :=
   (condExp_of_aestronglyMeasurable' ((natFiltration hB.measurable).le t)
     (aestronglyMeasurable_vasicekIntegratedRate hB r₀ θ σ hκ t)
-    (integrable_vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ t)).fun_comp Real.exp
+    (integrable_vasicekIntegratedRate hB r₀ θ σ hκ t)).fun_comp Real.exp
 
 /-- The short rate is almost surely `m_t + σ ∫₀ᵗ e^{−κ(t−u)} dB_u`. -/
 lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
@@ -150,7 +149,7 @@ lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
       =ᵐ[μ] fun ω ↦ vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB.toIsPreBrownianReal κ σ t ω :=
   (condExp_of_aestronglyMeasurable' ((natFiltration hB.measurable).le t)
     (aestronglyMeasurable_vasicekDiffusionTerm hB σ t)
-    (integrable_vasicekDiffusionTerm hB.toIsPreBrownianReal σ t)).fun_comp
+    (integrable_vasicekDiffusionTerm hB σ t)).fun_comp
       (vasicekSDEMean r₀ θ κ t + ·)
 
 /-- **The expected short rate is the Vasicek mean** `m_t = θ + (r₀ − θ) e^{−κt}`: the Wiener
@@ -158,7 +157,7 @@ integral has mean zero. -/
 theorem integral_vasicekShortRate (t : ℝ≥0) :
     ∫ ω, vasicekShortRate hB r₀ θ σ κ t ω ∂μ = vasicekSDEMean r₀ θ κ t := by
   rw [integral_congr_ae (vasicekShortRate_ae_eq hB r₀ θ σ (κ := κ) t),
-    integral_add (integrable_const _) (integrable_vasicekDiffusionTerm hB.toIsPreBrownianReal σ t)]
+    integral_add (integrable_const _) (integrable_vasicekDiffusionTerm hB σ t)]
   simp only [vasicekDiffusionTerm, integral_const_mul,
     WienerIntegralL2.integral_wienerIntegralLp, mul_zero, add_zero, integral_const,
     probReal_univ, one_smul]
@@ -209,7 +208,7 @@ theorem price_pay_vasicekMarket (T : ℝ≥0) :
   refine integral_congr_ae ?_
   filter_upwards [vasicekBankAccount_ae_eq hB r₀ θ σ hκ 0,
     vasicekBankAccount_ae_eq hB r₀ θ σ hκ T,
-    vasicekIntegratedRate_zero_ae hB.toIsPreBrownianReal r₀ θ σ hκ] with ω h₀ h₁ h₂
+    vasicekIntegratedRate_zero_ae hB r₀ θ σ hκ] with ω h₀ h₁ h₂
   simp only [vasicekBankAccount] at h₀ h₁
   simp [Payoff.eval, Market.deflator, vasicekMarket, Market.ofShortRate, h₀, h₁, h₂,
     Real.exp_neg]
@@ -224,8 +223,7 @@ theorem price_fixedFlows_vasicek {ι : Type*} (τ : ι → ℝ≥0)
       = ∑ i ∈ Finset.range n, vasicekBondFormula θ σ κ (t i) r₀ * c i :=
   Market.price_fixedFlows_ofShortRate μ (natFiltration hB.measurable) _ τ
     (aestronglyMeasurable_vasicekIntegratedRate hB r₀ θ σ hκ)
-    (integrable_vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ)
-      (vasicekIntegratedRate_zero_ae hB.toIsPreBrownianReal r₀ θ σ hκ)
+    (integrable_vasicekIntegratedRate hB r₀ θ σ hκ) (vasicekIntegratedRate_zero_ae hB r₀ θ σ hκ)
     t c n (P := fun s ↦ vasicekBondFormula θ σ κ s r₀)
     (fun i _ ↦ vasicekBondPrice_affine hB.toIsPreBrownianReal r₀ θ σ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'

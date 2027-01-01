@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Brownian.SDE.OUHermite
 public import MathFinLib.Probability.Laws.PolynomialCompleteness
 public import Mathlib.Analysis.InnerProductSpace.l2Space

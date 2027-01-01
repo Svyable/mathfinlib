@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Probability.Martingales.OptionalStopping
+public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import MathFinLib.Probability.Martingales.StoppingRule
 
 /-!

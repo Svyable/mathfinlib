@@ -156,10 +156,10 @@ theorem price_exDividend_partialBarrierCall_constGirsanovMeasure (hB : IsBrownia
     (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H) (ht : 0 < t₁) (htT : t₁ ≤ T) {U : ℝ≥0}
     (hU : T ≤ U) :
     (market μ hW S m r σ).price
-        (constGirsanovMeasure hB.toIsPreBrownianReal hW ((m - r) / σ) U)
+        (constGirsanovMeasure ⟨hB.toIsPreBrownianReal, hW⟩ ((m - r) / σ) U)
         (ExDividendClaim.mk q (barrierOption d .knockOut true K H htT)) =
       ptCA d.eta S K H (r - q) r σ t₁ T := by
-  rw [price_exDividend_barrierClaim_constGirsanovMeasure _ hW hσ.ne' q _ hU]
+  rw [price_exDividend_barrierClaim_constGirsanovMeasure _ hσ.ne' q _ hU]
   exact value_partialBarrierCall (isBrownianReal_girsanovDriver hB hW _ U)
     (measurable_girsanovDriver hW _ U) d hS hK hH hσ hHS ht htT
 

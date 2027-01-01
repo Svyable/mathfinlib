@@ -345,14 +345,14 @@ theorem isEMM_pricingMeasure (n : ℕ) :
     induction t with
     | zero => exact fun _ ↦ integrable_const (Real.exp (-r * (0 : ℕ)) * S₀)
     | succ t ih =>
-      exact fun h ↦ (m.discountedPrice_step hε (indep_tilted_sum_gaussian hε hind hlaw n t)
+      exact fun h ↦ (m.discountedPrice_step (μ := pricingMeasure P ε lam n) hε (indep_tilted_sum_gaussian hε hind hlaw n t)
         (hasLaw_pricingMeasure hε hind hlaw h) (ih (Nat.le_of_succ_le h))).1
   refine ⟨hQ, martingale_nat (fun t ↦ (m.stronglyMeasurable_discountedPrice hε _).mono
     ((incrementFiltration ε hε).mono (min_le_left t n))) (fun t ↦ hint _ (min_le_right t n))
       fun t ↦ ?_⟩
   rcases lt_or_ge t n with h | h
   · rw [min_eq_left h.le, min_eq_left (Nat.succ_le_of_lt h)]
-    exact (m.discountedPrice_step hε (indep_tilted_sum_gaussian hε hind hlaw n t)
+    exact (m.discountedPrice_step (μ := pricingMeasure P ε lam n) hε (indep_tilted_sum_gaussian hε hind hlaw n t)
       (hasLaw_pricingMeasure hε hind hlaw h) (hint t h.le)).2
   · rw [min_eq_right h, min_eq_right (h.trans t.le_succ),
       condExp_of_stronglyMeasurable ((incrementFiltration ε hε).le t)

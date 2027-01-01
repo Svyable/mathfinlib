@@ -379,7 +379,7 @@ theorem tendsto_hestonTransform_smallVolOfVol_marketPrice {Ω : Type*} [mΩ : Me
   refine ⟨Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure hW
     (S_0 := S_0) (m := m) (r := r) hσ.ne' hTH, ?_⟩
   have := Contracts.BlackScholes.constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have hB := Contracts.BlackScholes.isPreBrownianReal_girsanovDriver hW ((m - r) / σ) H
+  have hB := Contracts.BlackScholes.isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have h : BSCallHyp (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / σ) H)
       S_0 S_0 r σ (T : ℝ) (fun ω ↦ Contracts.BlackScholes.girsanovDriver W
         ((m - r) / σ) H T ω / Real.sqrt T) := by

@@ -430,7 +430,7 @@ theorem setIntegral_gbm_pow_not_beyond (hB : IsMeasurablePathPreBrownian W Q)
   have := constGirsanovMeasure_isProbabilityMeasure hB (-(n * σ)) T
   rw [setIntegral_gbm_pow hB]
   simp only [gbmValue_eq_girsanovDriver W S b σ n le_rfl]
-  rw [measureReal_gbm_not_beyond (isPreBrownianReal_girsanovDriver hB _ T) c hS hK hσ hT]
+  rw [measureReal_gbm_not_beyond (isMeasurablePathPreBrownian_girsanovDriver hB _ T) c hS hK hσ hT]
 
 /-- **The truncated moment of the asset on survival.** The integral of `S_T ^ n` on the event that
 the barrier is not reached by `t` and `S_T` is strictly on the live side of `K` is
@@ -442,8 +442,8 @@ theorem setIntegral_gbm_pow_survival (hB : IsBrownianReal W Q) (hW : ∀ t, Meas
         ¬ c.Beyond K (gbmValue S b σ T (W T ω))}, gbmValue S b σ T (W T ω) ^ n ∂Q =
       S ^ n * Real.exp ((n * b + n * (n - 1) / 2 * σ ^ 2) * T) *
         barrierSurvival c d S K H (b + n * σ ^ 2) σ t T := by
-  have := constGirsanovMeasure_isProbabilityMeasure hB.toIsPreBrownianReal hW (-(n * σ)) T
-  rw [setIntegral_gbm_pow hB.toIsPreBrownianReal hW, ← measureReal_gbm_survival
+  have := constGirsanovMeasure_isProbabilityMeasure ⟨hB.toIsPreBrownianReal, hW⟩ (-(n * σ)) T
+  rw [setIntegral_gbm_pow ⟨hB.toIsPreBrownianReal, hW⟩, ← measureReal_gbm_survival
     (isBrownianReal_girsanovDriver hB hW (-(n * σ)) T) (measurable_girsanovDriver hW _ T) c d hS hK
     hH hσ hHS ht htT]
   congr 2
@@ -651,9 +651,9 @@ theorem value_binaryBarrier_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
       HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
         (binaryBarrier d .knockOut isCall n K H T) = _ :=
     (value_knockIn_add_knockOut hB hW S b r σ (binaryBarrier d .knockOut isCall n K H T)
-      (integrable_digitalPayoff_gbm hB.toIsPreBrownianReal hW S b σ isCall n K T)).trans
+      (integrable_digitalPayoff_gbm ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall n K T)).trans
       (value_onAsset_gbm S b r σ (by fun_prop) T)
-  rw [integral_digitalPayoff_gbm hB.toIsPreBrownianReal hW hS hK hσ isCall n hT] at h
+  rw [integral_digitalPayoff_gbm ⟨hB.toIsPreBrownianReal, hW⟩ hS hK hσ isCall n hT] at h
   rw [mul_sub, mul_sub, ← value_binaryBarrier_knockOut hB hW d r hS hK hH hσ hHS isCall n hT]
   exact eq_sub_of_add_eq h
 
@@ -679,7 +679,7 @@ theorem value_barrierOption_knockOut (hB : IsBrownianReal W Q) (hW : ∀ t, Meas
         (S * Real.exp ((b - r) * T) *
             barrierSurvival (exerciseSide isCall) d S K H (b + σ ^ 2) σ t₁ T -
           K * Real.exp (-r * T) * barrierSurvival (exerciseSide isCall) d S K H b σ t₁ T) := by
-  have hi (n : ℕ) := (integrable_digitalPayoff_gbm (Q := Q) hB.toIsPreBrownianReal hW S b σ isCall
+  have hi (n : ℕ) := (integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall
     n K T).integrableOn (s := {ω | ¬ ∃ s ≤ t₁, d.Beyond H (gbmValue S b σ s (W s ω))})
   have h : ∫ ω in {ω | ¬ ∃ s ≤ t₁, d.Beyond H (gbmValue S b σ s (W s ω))},
       max ((exerciseSide isCall).eta * (gbmValue S b σ T (W T ω) - K)) 0 ∂Q =
@@ -735,14 +735,14 @@ theorem value_barrierOption_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
           K * Real.exp (-r * T) * (Phi ((exerciseSide isCall).eta * bsd2 S K b σ T) -
             barrierSurvival (exerciseSide isCall) d S K H b σ t₁ T)) := by
   have hT := ht.trans_le htT
-  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) hB.toIsPreBrownianReal hW S b σ isCall n
+  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall n
     K T
   have h : HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
         (barrierOption d .knockIn isCall K H htT) +
       HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
         (barrierOption d .knockOut isCall K H htT) = _ :=
     (value_knockIn_add_knockOut hB hW S b r σ (barrierOption d .knockOut isCall K H htT)
-      (integrable_max_eta_mul_sub_gbm hB.toIsPreBrownianReal hW S b σ isCall K T)).trans
+      (integrable_max_eta_mul_sub_gbm ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall K T)).trans
       (value_onAsset_gbm S b r σ (by fun_prop) T)
   have h3 : ∫ ω, max ((exerciseSide isCall).eta * (gbmValue S b σ T (W T ω) - K)) 0 ∂Q =
       (exerciseSide isCall).eta *
@@ -750,8 +750,8 @@ theorem value_barrierOption_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
           K * Phi ((exerciseSide isCall).eta * bsd2 S K b σ T)) := by
     simp only [max_eta_mul_sub_zero_eq_digitalPayoff]
     rw [integral_const_mul, integral_sub (hd 1) ((hd 0).const_mul K), integral_const_mul,
-      integral_digitalPayoff_gbm hB.toIsPreBrownianReal hW hS hK hσ isCall 1 hT,
-      integral_digitalPayoff_gbm hB.toIsPreBrownianReal hW hS hK hσ isCall 0 hT]
+      integral_digitalPayoff_gbm ⟨hB.toIsPreBrownianReal, hW⟩ hS hK hσ isCall 1 hT,
+      integral_digitalPayoff_gbm ⟨hB.toIsPreBrownianReal, hW⟩ hS hK hσ isCall 0 hT]
     simp [bsd2_add_sq S K b hσ (NNReal.coe_pos.2 hT)]
   rw [h3, value_barrierOption_knockOut hB hW d r hS hK hH hσ hHS isCall ht htT,
     exp_carry_sub_rate_mul] at h
@@ -947,7 +947,7 @@ theorem price_exDividend_terminalClaim_of_isPricingMeasure (hW : IsMeasurablePat
   refine (price_exDividend_barrierClaim_of_beyond hW hR q b hb).symm.trans
     ((price_exDividend_barrierClaim_of_isPricingMeasure hW hWcont hS hσ hR q b hU).trans ?_)
   exact value_barrierClaim_of_beyond
-    (isPreBrownianReal_girsanovDriver hW _ U).eval_zero_ae_eq_zero _ _ _ b hb
+    (isMeasurablePathPreBrownian_girsanovDriver hW _ U).eval_zero_ae_eq_zero _ _ _ b hb
 
 omit [IsProbabilityMeasure μ] in
 /-- Without dividends the ex-dividend claim is the claim itself. -/

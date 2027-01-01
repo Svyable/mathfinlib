@@ -167,8 +167,8 @@ theorem variance_gbmValue [IsProbabilityMeasure P] (hW : IsPreBrownianReal W P) 
       = S ^ 2 * Real.exp (2 * b * t) * (Real.exp (σ ^ 2 * t) - 1) := by
   rw [variance_eq_sub (memLp_two_gbmValue hW S b σ t)]
   simp only [Pi.pow_apply]
-  rw [integral_pow_gbmValue hW, integral_gbmValue hW, mul_pow, ← Real.exp_nat_mul, mul_assoc,
-    mul_sub, ← Real.exp_add]
+  rw [integral_pow_gbmValue hW, integral_gbmValue hW, mul_pow, ← Real.exp_nat_mul,
+    mul_sub_one (S ^ 2 * _), mul_assoc (S ^ 2), ← Real.exp_add]
   push_cast
   ring_nf
 

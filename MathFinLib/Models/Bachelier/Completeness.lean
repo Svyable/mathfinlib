@@ -49,21 +49,20 @@ open MathFinLib.FilteredIto (IsBrownianFamily)
 namespace MathFinLib.Bachelier
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
-    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
-    {S_0 σ : ℝ} {T : ℝ≥0} {Q : Measure Ω}
+    {μ : Measure Ω} {S_0 σ : ℝ} {T : ℝ≥0} {Q : Measure Ω}
 
-include hWcont
-
-omit [IsProbabilityMeasure μ] in
 /-- The paths of the deflated asset are continuous. -/
-lemma continuousOn_deflated_market (hWmeas : ∀ t, Measurable (W t)) (i : Unit) (ω : Ω) :
+lemma continuousOn_deflated_market (hWmeas : ∀ t, Measurable (W t))
+    (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (i : Unit) (ω : Ω) :
     ContinuousOn (fun t ↦ (market μ hWmeas S_0 σ).deflated i t ω) (Icc 0 T) := by
   cases i
   simp only [deflated_market]
   exact (continuous_const.add (continuous_const.mul (hWcont ω))).continuousOn
 
-include hW
+variable [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBrownian W μ)
+  (hWcont : ∀ ω, Continuous fun t ↦ W t ω)
+
+include hW hWcont
 
 /-- **Every pricing measure agrees with the reference measure at maturity.** -/
 theorem trim_eq_of_isPricingMeasure (hσ : σ ≠ 0)

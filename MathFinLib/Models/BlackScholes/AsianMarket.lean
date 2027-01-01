@@ -119,8 +119,7 @@ theorem averageStrike_price_bounds {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 
         (isMoneyMarket μ hW.measurable S r r σ)).const_mul (u i)
     have hmean : (∫ ω, expSum u d c (Z ω) ∂μ) = ∫ ω, X ω ∂μ := by
       simpa only [setIntegral_univ] using! setIntegral_expSum_eq_of_preBrownian
-        hW.toIsPreBrownianReal hW.measurable S r σ
-        hS ts u (avgStrike_var_pos n ts σ hσ hle hlt) Set.univ MeasurableSet.univ
+        hW S r σ hS ts u (avgStrike_var_pos n ts σ hσ hle hlt) Set.univ MeasurableSet.univ
     rw [hV, condBoundCall, ← integral_max_expSum_hasLaw hlaw u d c z hz, ← mul_sub,
       mul_left_comm (2 : ℝ) D]
     exact mul_le_mul_of_nonneg_left

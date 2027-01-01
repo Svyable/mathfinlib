@@ -425,8 +425,8 @@ t₁)`
 conditioning bound of `condBoundCall_one_fixing` is `S` times it: the call struck at the fixing,
 grounded in the pricing functional. -/
 theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω]
-    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) {t₁ T H : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ)
+    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (hW : IsMeasurablePathPreBrownian W μ) (S r σ : ℝ) {t₁ T H : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ)
     (ht₁ : 0 < (t₁ : ℝ)) (htT : (t₁ : ℝ) < T) (hTH : T ≤ H) :
     let ts : Fin 2 → ℝ := ![t₁, T]
     let u : Fin 2 → ℝ := ![-1, 1]
@@ -435,12 +435,12 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
     let d := condShift F c
     let zs := σ * Real.sqrt (T - t₁) / 2 - r * (T - t₁) / (σ * Real.sqrt (T - t₁))
     condBoundCall (Real.exp (-(r * T))) u d c zs
-      = S * (Contracts.BlackScholes.market μ hWmeas 1 r r σ).price
-          (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)
+      = S * (Contracts.BlackScholes.market μ hW.measurable 1 r r σ).price
+          (Contracts.BlackScholes.constGirsanovMeasure hW 0 H)
           (Contracts.forwardStartCall 1 t₁ T) := by
   intro ts u F c d zs
   have key := Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
-    (S_0 := 1) (m := r) (r := r) (σ := σ) (α := 1) hW hWmeas hTH one_pos one_pos hσ ht₁ htT
+    (S_0 := 1) (m := r) (r := r) (σ := σ) (α := 1) hW hTH one_pos one_pos hσ ht₁ htT
   rw [sub_self, zero_div] at key
   rw [key, (condBoundCall_one_fixing S r σ t₁ T hS hσ htT).2, one_mul]
 
@@ -538,8 +538,8 @@ section Brownian
 positive variance `uᵀCu` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`), the variable
 `Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}` is `N(0,1)`, each `(σ W_{tₖ}, Z)` is jointly Gaussian, and
 `cov[σ W_{tₖ}, Z] = condRate σ t u k`, with `σ W_{tₖ}` centred of variance `σ² tₖ`. -/
-theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (ts : Fin m → ℝ≥0)
+theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (ts : Fin m → ℝ≥0)
     (u : Fin m → ℝ) (σ : ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -567,10 +567,11 @@ theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal
   obtain ⟨k0⟩ := this
   have hU : MemLp (fun ω ↦ ∑ j, u j * W (ts j) ω) 2 P :=
     memLp_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ (hm (ts j)).const_mul (u j)
-  have hZG : HasGaussianLaw Z P := (brownian_pair_gaussian hW ts u 1 (σ / sd) k0).snd
+  have hZG : HasGaussianLaw Z P := (brownian_pair_gaussian hW.toIsPreBrownianReal ts u 1 (σ / sd)
+    k0).snd
   have hmeasZ : Measurable Z := by
     refine measurable_const.mul (Finset.measurable_sum _ fun j _ ↦ ?_)
-    exact (hWmeas _).const_mul _
+    exact (hW.measurable _).const_mul _
   have hZ0 : P[Z] = 0 := by
     change ∫ ω, σ / sd * ∑ j, u j * W (ts j) ω ∂P = 0
     rw [integral_const_mul, integral_finsetSum _ fun j _ ↦
@@ -578,16 +579,17 @@ theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal
     simp [integral_const_mul, hW.integral_eval]
   have hZ1 : Var[Z; P] = 1 := by
     change Var[fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = 1
-    rw [variance_const_mul, brownian_var_sum hW ts u]
+    rw [variance_const_mul, brownian_var_sum hW.toIsPreBrownianReal ts u]
     have h3 := hsd2.trans hfac
     field_simp
     linarith
   have hlaw : HasLaw Z (gaussianReal 0 1) P := by
     refine ⟨hZG.aemeasurable, ?_⟩
     rw [hZG.map_eq_gaussianReal, hZ0, hZ1]; simp
-  refine ⟨hlaw, hmeasZ, fun k ↦ ⟨brownian_pair_gaussian hW ts u σ (σ / sd) k, ?_, ?_, ?_⟩⟩
+  refine ⟨hlaw, hmeasZ, fun k ↦ ⟨brownian_pair_gaussian hW.toIsPreBrownianReal ts u σ (σ / sd) k,
+    ?_, ?_, ?_⟩⟩
   · have hk : cov[W (ts k), fun ω ↦ ∑ j, u j * W (ts j) ω; P]
-        = ∑ j, u j * min (ts k : ℝ) (ts j) := brownian_cov_sum hW ts u k
+        = ∑ j, u j * min (ts k : ℝ) (ts j) := brownian_cov_sum hW.toIsPreBrownianReal ts u k
     change cov[fun ω ↦ σ * W (ts k) ω, fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = _
     rw [covariance_const_mul_left, covariance_const_mul_right, hk]
     have h4 : ∑ j, u j * (σ ^ 2 * min (ts j : ℝ) (ts k))
@@ -607,8 +609,8 @@ theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal
 /-- The Brownian regression on every event observable from the standardized contrast.
 The whole space gives equality of means, used to bound the pricing error. -/
 theorem setIntegral_expSum_eq_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsMeasurablePathPreBrownian W P) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
     (u : Fin m → ℝ) (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
     let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
@@ -618,7 +620,7 @@ theorem setIntegral_expSum_eq_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace 
       ∫ ω in s, expSum u d c (Z ω) ∂P =
         ∫ ω in s, ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω)) ∂P := by
   intro sd Z c d s hs
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW ts u σ hvar
   let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
   let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
   have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
@@ -649,8 +651,8 @@ at the fixing dates and `T` this is the average-strike call `(S_T − A)⁺`. Th
 `expSum u d c (Z)` with `E[∑ₖ uₖ S_{tₖ} | Z]` is proved here (`brownian_regression`,
 `setIntegral_expSum_eq_of_gaussianPairs`), not assumed. -/
 theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsMeasurablePathPreBrownian W P) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
     (u : Fin m → ℝ) (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
     (zs D : ℝ) (hD : 0 ≤ D)
     (hpos : ∀ z, 0 < expSum u
@@ -661,10 +663,11 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
         (condRate σ (fun j ↦ (ts j : ℝ)) u) zs
       ≤ D * ∫ ω, max
           (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
-  obtain ⟨hlaw, hZm, _⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hlaw, hZm, _⟩ := brownian_regression hW ts u σ hvar
   exact condBoundCall_le_integral_max hZm hlaw
-    (integrable_finsetSum _ fun k _ ↦ (integrable_gbm_fixing hW (ts k) S r σ).const_mul (u k))
-    u _ _ zs D hD hpos (setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar)
+    (integrable_finsetSum _ fun k _ ↦ (integrable_gbm_fixing hW.toIsPreBrownianReal (ts k) S r
+    σ).const_mul (u k))
+    u _ _ zs D hD hpos (setIntegral_expSum_eq_of_preBrownian hW S r σ hS ts u hvar)
 
 end Brownian
 
@@ -681,8 +684,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 as one exponential with `S_t = exp(ln S + (r − σ²/2)t + σ W_t)`, equals the integral of
 `condSecondMoment … (Z ω)`. That is, `condSecondMoment … (Z ω)` is the conditional mean of the
 product given the standardized contrast. -/
-theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) (i j : Fin m) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -694,7 +697,7 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
         = ∫ ω in s, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
             (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
   intro sd Z s hs
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW ts u σ hvar
   obtain ⟨B, hB, rfl⟩ := hs
   have hs0 : MeasurableSet (Z ⁻¹' B) := hZm hB
   set u₂ : Fin m → ℝ := fun k ↦ (if k = i then 1 else 0) + (if k = j then 1 else 0) with hu₂
@@ -704,7 +707,7 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
       Finset.sum_ite_eq' Finset.univ j (fun k ↦ W (ts k) ω)]
     simp
   have hVZ : HasGaussianLaw (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) P := by
-    have hp := brownian_pair_sum_gaussian hW ts u₂ u σ (σ / sd)
+    have hp := brownian_pair_sum_gaussian hW.toIsPreBrownianReal ts u₂ u σ (σ / sd)
     have hfun : (fun ω ↦ (σ * ∑ k, u₂ k * W (ts k) ω, σ / sd * ∑ k, u k * W (ts k) ω))
         = (fun ω ↦ (σ * (W (ts i) ω + W (ts j) ω), Z ω)) := by
       funext ω
@@ -773,8 +776,8 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
 
 /-- Under the regression data of `brownian_regression`, each fixing, the basket and its
 conditional mean are square-integrable: all are built from exponentials of Gaussian variables. -/
-private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ)
+private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -786,9 +789,9 @@ private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : Is
         + σ * W (ts k) ω))) 2 P
       ∧ MemLp G 2 P := by
   intro sd Z G
-  obtain ⟨hlaw, -, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hlaw, -, -⟩ := brownian_regression hW ts u σ hvar
   have hS (k) : MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P :=
-    ((memLp_exp_mul_eval hW (ts k) σ).const_mul
+    ((memLp_exp_mul_eval hW.toIsPreBrownianReal (ts k) σ).const_mul
       (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
         simp only [Real.exp_add]; ring)
   refine ⟨hS, memLp_finsetSum _ fun k _ ↦ (hS k).const_mul (u k), ?_⟩
@@ -796,8 +799,8 @@ private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : Is
   exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_of_hasLaw_stdNormal hlaw _).const_mul _).const_mul _
 
 /-- The exponential sum at the contrast is the conditional mean of the basket given `σ(Z)`. -/
-private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -808,19 +811,19 @@ private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrown
         (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
     G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] := by
   intro sd Z X G
-  obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
+  obtain ⟨-, hZm, -⟩ := brownian_regression hW ts u σ hvar
+  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
   exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le (hX.integrable one_le_two)
     (fun _ _ _ ↦ (hG.integrable one_le_two).integrableOn)
-    (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar s hs)
+    (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW S r σ hS ts u hvar s hs)
     (((continuous_expSum _ _ _).measurable.comp (comap_measurable Z)).aestronglyMeasurable)
 
 /-- **The conditional variance in closed form.** Under the regression data of
 `brownian_regression`, the conditional variance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` given
 `σ(Z)` is almost surely `condVarExpSum … (Z ω)`: the finite double sum of conditional lognormal
 second moments minus the squared conditional mean. -/
-theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -830,8 +833,8 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
     Var[X; P | MeasurableSpace.comap Z inferInstance]
       =ᵐ[P] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) := by
   intro sd Z X
-  obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, hM2X, -⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
+  obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW ts u σ hvar
+  obtain ⟨hM2S, hM2X, -⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
   let M : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
     (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)
   let E : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ Real.exp (Real.log S
@@ -871,14 +874,14 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
         (hMi i j).const_mul _).integrableOn) (fun s hs _ ↦ ?_) ?_
     · rw [hsum M hMi, integral_congr_ae (.of_forall hXsq), hsum E hEi]
       exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ congrArg _
-        (setIntegral_condSecondMoment_eq hW hWmeas S r σ hS ts u hvar i j s hs).symm
+        (setIntegral_condSecondMoment_eq hW S r σ hS ts u hvar i j s hs).symm
     · have hc : Continuous fun z ↦ ∑ i, ∑ j, u i * u j * condSecondMoment S r σ
           (fun k ↦ (ts k : ℝ)) (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z := by
         unfold condSecondMoment
         fun_prop
       exact (hc.measurable.comp (comap_measurable Z)).aestronglyMeasurable
   filter_upwards [condVar_ae_eq_condExp_sq_sub_sq_condExp hZm.comap_le hM2X, hsq,
-    expSum_ae_eq_condExp hW hWmeas S r σ hS ts u hvar] with ω hv h2 h1
+    expSum_ae_eq_condExp hW S r σ hS ts u hvar] with ω hv h2 h1
   rw [hv, Pi.sub_apply, Pi.pow_apply, ← h2, ← h1]
   rfl
 
@@ -886,8 +889,8 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
 of `brownian_regression`, the squared distance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` from its
 conditional mean `expSum u d c (Z ω)` has expectation `E[condVarExpSum … (Z ω)]`, the
 `E[Var(X | Z)]` of the conditioning bound. -/
-theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsMeasurablePathPreBrownian W P) [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -899,22 +902,22 @@ theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW :
     ∫ ω, (X ω - G ω) ^ 2 ∂P
       = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂P := by
   intro sd Z X G
-  obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨-, hZm, -⟩ := brownian_regression hW ts u σ hvar
   calc ∫ ω, (X ω - G ω) ^ 2 ∂P
       = ∫ ω, ((X - P[X | MeasurableSpace.comap Z inferInstance]) ^ 2) ω ∂P :=
-        integral_congr_ae ((expSum_ae_eq_condExp hW hWmeas S r σ hS ts u hvar).mono
+        integral_congr_ae ((expSum_ae_eq_condExp hW S r σ hS ts u hvar).mono
           fun ω h ↦ congrArg (fun y ↦ (X ω - y) ^ 2) h)
     _ = ∫ ω, (Var[X; P | MeasurableSpace.comap Z inferInstance]) ω ∂P :=
         (integral_condExp hZm.comap_le).symm
-    _ = _ := integral_congr_ae (condVar_ae_eq_condVarExpSum hW hWmeas S r σ hS ts u hvar)
+    _ = _ := integral_congr_ae (condVar_ae_eq_condVarExpSum hW S r σ hS ts u hvar)
 
 /-- **The conditional residual is square-integrable.** Under the regression data of
 `brownian_regression`, the weighted lognormal basket minus its conditional mean given the
 standardized contrast is in `L²`: each fixing is a Gaussian-affine exponential, and so is the
 conditional mean. This is the square-integrability the conditioning bound's Cauchy-Schwarz
 step consumes. -/
-theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ)
+theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    [IsProbabilityMeasure P] {m : ℕ} (S r σ : ℝ)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
     let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
@@ -925,7 +928,7 @@ theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBr
         (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
     MemLp (fun ω ↦ X ω - G ω) 2 P := by
   intro sd Z X G
-  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
+  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW S r σ ts u hvar
   exact hX.sub hG
 
 end ConditionalVariance
@@ -1178,8 +1181,8 @@ pre-Brownian motion with measurable coordinates (the Brownian motion of the pric
 `D ≥ 0`, `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`. The conditional mean,
 the single crossing and the root are all derived, none is assumed. -/
 theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (N : ℕ)
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (N : ℕ)
     (ts : Fin (N + 1) → ℝ≥0) (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
     (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (D : ℝ) (hD : 0 ≤ D) :
     ∃ zs, (∀ z, 0 < expSum (avgStrikeWeight N)
@@ -1224,7 +1227,7 @@ theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {
     nlinarith [one_div_pos.2 hN]
   have hpos := expSum_pos_iff_of_root hsign hstrict hzs
   refine ⟨zs, hpos, ?_⟩
-  have key := condBoundCall_le_integral_max_of_preBrownian hW hWmeas S r σ hS ts
+  have key := condBoundCall_le_integral_max_of_preBrownian hW S r σ hS ts
     (avgStrikeWeight N) hvar zs D hD hpos
   refine key.trans (le_of_eq ?_)
   congr 1
@@ -1246,13 +1249,13 @@ Brownian model, with the conditional mean derived. For `0 < t` this is an equali
 (`value_forwardStartCall`), so the lemma checks the `N`-fixing theorem at `N = 1` and adds no
 new information there. -/
 theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
-    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
+    (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)
     (htT : t < T) :
     S * bsCallFormula 1 r σ 1 (T - t) ≤ Real.exp (-(r * T)) * ∫ ω, max
       (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * W T ω)
         - S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) 0 ∂P := by
-  obtain ⟨zs, hpos, hb⟩ := condBoundCall_le_avgStrike_call hW hWmeas S r σ hS hσ 1
+  obtain ⟨zs, hpos, hb⟩ := condBoundCall_le_avgStrike_call hW S r σ hS hσ 1
     ![t, T] (fun i ↦ by fin_cases i; exact htT.le) ⟨0, htT⟩ (Real.exp (-(r * T)))
     (Real.exp_pos _).le
   have hF : (fun k : Fin 2 ↦ S * Real.exp (r * (![t, T] k : ℝ≥0))) =

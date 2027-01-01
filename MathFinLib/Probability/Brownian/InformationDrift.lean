@@ -58,25 +58,33 @@ Facts used in the proofs, stated for other uses:
 * `integral_integral_inv_sub_min`: the double integral of `1/(c − min x s)` over `[0, m]²`.
 * `klDiv_map_prodMk_add_gaussian`: the mutual information between `X` and `f(X) + M`, with Gaussian
   noise `M` independent of `X` and a Gaussian sum, is `½ log(c/a)` for the variances `c` and `a` of
-  the sum and the noise.
+  the sum and the noise, both nonzero.
 
 ## Scope
 
-Every path of `B` is assumed continuous. The filtration on which the Brownian motion is stated is
-`𝓕 ∨ σ(L)` itself, without the usual augmentation. The mutual information is that of `L` and the
-path of `B`, not of the whole σ-algebra `𝓕 t`. Only Gaussian signals of this form are treated: the
-drift of a general signal from the densities of its conditional law (Jacod's condition), and the
-gain in expected logarithmic utility, are not proved.
+Every path of `B` is assumed continuous for the three statements about the process without its
+drift; the information formula does not need it. The filtration on which the Brownian motion is
+stated is `𝓕 ∨ σ(L)` itself, without the usual augmentation. The mutual information is that of `L`
+and the path of `B`, not of the whole σ-algebra `𝓕 t`. Only Gaussian signals of this form are
+treated: the drift of a general signal from the densities of its conditional law (Jacod's
+condition), and the gain in expected logarithmic utility, are not proved.
 
 ## References
 
 * [B. Øksendal and E. E. Røse, *A white noise approach to insider trading*][OksendalRose2015],
   Corollary 3.4 (the optimal portfolio for the exact future value, with this drift)
+* [I. Pikovsky and I. Karatzas, *Anticipative portfolio optimization*][PikovskyKaratzas1996], the
+  first proof of that corollary according to Øksendal and Røse
 * [B. D'Auria and J. A. Salmerón, *Optimal portfolios with anticipating information on the
   stochastic interest rate*][DAuriaSalmeron2024], Proposition 3.6 (the drift for a
   Wiener integral known exactly)
 
-The noisy signal and the formula for its mutual information are not in these sources.
+* [S. Ankirchner, S. Dereich and P. Imkeller, *The Shannon information of filtrations and the
+  additional logarithmic utility of insiders*][AnkirchnerDereichImkeller2006], Theorem 5.8 and
+  Lemma 5.12 (the mutual information is half the mean of the integrated square of the information
+  drift), Lemma 6.2 (its value for a Gaussian variable with independent Gaussian noise)
+
+The drift of the noisy signal is not written out in these sources.
 
 ## Tags
 
@@ -195,9 +203,9 @@ end TimeIntegral
 
 /-! ### Variables in the closed span of a Gaussian process -/
 
-/-- Square-integrable variables are jointly Gaussian and centred if each of them is orthogonal to
-every variable that is orthogonal to a given centred Gaussian process: they are in the closed
-linear span of the process. -/
+/-- Square-integrable variables form a Gaussian process if each of them is orthogonal to every
+variable that is orthogonal to a given centred Gaussian process: they are in the closed linear span
+of the process. -/
 theorem isGaussianProcess_of_forall_orthogonal {S κ : Type*} {X : S → Ω → ℝ}
     (hX : IsGaussianProcess X P) (h0 : ∀ s, ∫ ω, X s ω ∂P = 0) {D : κ → Ω → ℝ}
     (hD : ∀ j, MemLp (D j) 2 P)
@@ -643,8 +651,8 @@ end Core
 
 /-! ### The relative entropy of a Gaussian signal -/
 
-/-- If `L = f(X) + M` with `M ~ N(0, a)` independent of `X` and `L ~ N(0, c)`, then the relative
-entropy of the joint law of `(X, L)` with respect to the product of its marginals is
+/-- If `L = f(X) + M` with `M ~ N(0, a)` independent of `X` and `L ~ N(0, c)`, `a, c ≠ 0`, then the
+relative entropy of the joint law of `(X, L)` with respect to the product of its marginals is
 `½ log(c/a)`. -/
 theorem klDiv_map_prodMk_add_gaussian [IsProbabilityMeasure P] {E : Type*}
     [MeasurableSpace E] {X : Ω → E} (hX : Measurable X) {f : E → ℝ} (hf : Measurable f)

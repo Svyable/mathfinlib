@@ -30,7 +30,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   (`MathFinLib/Probability/Brownian/InformationDrift.lean`): an observer who knows `L = B_T + N`
   from the start, with noise `N ~ N(0, v)` independent of the filtration, sees `B` with the drift
   `(L − B_s)/(T + v − s)` before `T`. Without it `B` is a Brownian motion on `𝓕 ∨ σ(L)`, for all
-  times and independent of `L`; every path of `B` is assumed continuous. For `t ≤ T` and
+  times and independent of `L`; only this part assumes every path of `B` continuous. For `t ≤ T` and
   `t < T + v` the mutual information between the path up to `t` and `L` is half the mean of the
   integrated square of the drift, `½ log((T + v)/(T + v − t))`. The exact value `L = B_T` is the
   case `v = 0`. For these signals this is the drift of `thm:jacod-initial-enlargement`, without the

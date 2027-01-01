@@ -11767,6 +11767,16 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CEV.price_europeanCall_of_rate_ne_zero
 
+/-! ### Exact credibility in the normal-normal model (2027-01-01) -/
+
+/-- info: 'MathFinLib.condExp_latent_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condExp_latent_gaussian
+
+/-- info: 'MathFinLib.condExp_nextClaim_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.condExp_nextClaim_gaussian
+
 /-! ## The shared objects and their connecting theorems on the blueprint (2026-12-26) -/
 
 /-- info: 'MathFinLib.StoppingRule' depends on axioms:

@@ -768,6 +768,21 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Exact credibility in the normal-normal model (2027-01-01)
+
+One `full` entry, `mf-normal-normal-credibility` (`benchmarks/actuarial.json`), in
+[`Insurance/NormalNormalCredibility.lean`](../MathFinLib/Insurance/NormalNormalCredibility.lean).
+
+The claims are `Xᵢ = Θ + εᵢ` with `Θ ~ N(m, a)`, `εᵢ ~ N(0, s)`, `s ≠ 0`, all independent.
+`condExp_latent_gaussian`: `E[Θ | X₁, …, Xₙ] = m + Z (X̄ − m)` with `Z = n a / (n a + s)`.
+`condExp_nextClaim_gaussian`: the next claim `Θ + ε'`, for a noise `ε' ~ N(0, s)` independent of the
+claims, has the same conditional expectation. The covariances of the claims come from
+`covariance_singleIndex`, with `Θ` as the factor and unit loadings.
+
+Not proved: the theorem for exponential families with conjugate priors
+(`thm:exact-credibility`, still on the frontier, with this entry in its core list), and claims with
+unequal weights.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

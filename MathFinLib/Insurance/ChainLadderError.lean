@@ -630,12 +630,8 @@ theorem condVar_chainFactor {j : ℕ} (hj : j < n)
     refine condExp_congr_ae ?_
     filter_upwards [h.condExp_chainFactor hj] with ω h2
     simp only [Pi.pow_apply, Pi.sub_apply, h2]
-  filter_upwards [h1, hc, condLExp_ofReal (triangleInformation 𝓕 n j) hi
-    (.of_forall fun _ ↦ sq_nonneg _), condExp_nonneg (m := triangleInformation 𝓕 n j)
-    (.of_forall fun ω ↦ sq_nonneg (chainFactor n (C · · ω) j - f j)), h.sum_pos hj]
-    with ω e1 e2 e3 e4 e5
-  rw [e1]
-  exact (ENNReal.ofReal_eq_ofReal_iff e4 (by positivity)).1 (e3.symm.trans e2)
+  exact h1.trans (condExp_ae_eq_of_condLExp_ofReal hi (.of_forall fun _ ↦ sq_nonneg _)
+    ((h.sum_pos hj).mono fun _ h2 ↦ div_nonneg (sq_nonneg _) h2.le) hc)
 
 /-- **The variance parameter is estimated without bias** (Mack): under the variance assumption, for
 `j + 1 < n` and given the columns up to `j`, `α̂_j²` has conditional mean `α j ^ 2`. -/
@@ -814,17 +810,15 @@ theorem condExp_sum_chainComplete_sub_sq (s : Finset ℕ) (hs : ∀ i ∈ s, i �
         + (∑ i ∈ s, C i (n - i) ω * (∏ j ∈ Ico (n - i) n, chainFactor n (C · · ω) j
           - ∏ j ∈ Ico (n - i) n, f j)) ^ 2 := by
   have hi := (hL.sub (memLp_finsetSum s fun i _ ↦ (hv i).memLp n)).integrable_sq
-  filter_upwards [h.condLExp_sum_chainComplete_sub_sq hv s hs,
-    condLExp_ofReal (triangleInformation 𝓕 n n) hi (.of_forall fun _ ↦ sq_nonneg _),
-    condExp_nonneg (m := triangleInformation 𝓕 n n) (μ := P) (.of_forall fun ω ↦
-      sq_nonneg (∑ i ∈ s, chainComplete n (C · · ω) i n - ∑ i ∈ s, C i n ω)),
-    h.condVar_sum_ultimate hv s hs,
+  refine condExp_ae_eq_of_condLExp_ofReal hi (.of_forall fun _ ↦ sq_nonneg _) ?_
+    (h.condLExp_sum_chainComplete_sub_sq hv s hs)
+  filter_upwards [h.condVar_sum_ultimate hv s hs,
     condExp_nonneg (m := triangleInformation 𝓕 n n) (μ := P) (.of_forall fun ω ↦ sq_nonneg
       (((fun ω ↦ ∑ i ∈ s, C i n ω) - P[fun ω ↦ ∑ i ∈ s, C i n ω | triangleInformation 𝓕 n n]) ω))]
-    with ω e1 e2 e3 e4 e5
-  refine (ENNReal.ofReal_eq_ofReal_iff e3 (add_nonneg ?_ (sq_nonneg _))).1 (e2.symm.trans e1)
-  rw [← e4]
-  exact e5
+    with ω h1 h2
+  refine add_nonneg ?_ (sq_nonneg _)
+  rw [← h1]
+  exact h2
 
 /-- **The mean squared error of one accident year** (Mack): under the variance assumption and given
 the observed triangle, for `i ≤ n` and a square integrable completed ultimate, the conditional mean

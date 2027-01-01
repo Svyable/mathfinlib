@@ -82,6 +82,14 @@ lemma measurePreserving_coe_timeMeasureHorizon (T : ℝ≥0) :
   · rintro ⟨hx, h0, hT⟩
     exact ⟨⟨x, h0.le⟩, ⟨hx, by exact_mod_cast h0, by exact_mod_cast hT⟩, rfl⟩
 
+/-- A function of a real variable is integrable on `(0, T]` exactly when, read on `ℝ≥0`, it is
+integrable there for the time measure. -/
+lemma integrableOn_timeMeasure_coe_iff {g : ℝ → ℝ} {T : ℝ≥0} :
+    IntegrableOn (fun s : ℝ≥0 ↦ g s) (Set.Ioc 0 T) ItoIntegralL2.timeMeasure
+      ↔ IntegrableOn g (Set.Ioc 0 (T : ℝ)) :=
+  (measurePreserving_coe_timeMeasureHorizon T).integrable_comp_emb
+    ItoIntegralL2.measurableEmbedding_nnrealCoe
+
 /-- The time coordinate `ℝ≥0 × Ω → ℝ≥0` is measurable for the predictable σ-algebra. -/
 lemma measurable_fst_predictable (𝓕 : Filtration ℝ≥0 mΩ) :
     Measurable[𝓕.predictable, inferInstance] (Prod.fst : ℝ≥0 × Ω → ℝ≥0) :=

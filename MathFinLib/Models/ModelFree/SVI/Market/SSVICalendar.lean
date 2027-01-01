@@ -37,7 +37,7 @@ as `x → −ρ` from the side where the factor is positive.
 
 ## Main definitions
 
-* `ssviCalendarCondition`: condition 2, on `φ` and `ρ`.
+* `SSVICalendarCondition`: condition 2, on `φ` and `ρ`.
 
 ## Main results
 
@@ -81,7 +81,7 @@ open scoped NNReal
 /-- **The skew condition of Gatheral–Jacquier 2014, Theorem 4.1**: at every `ϑ > 0`,
 `0 ≤ ∂_ϑ(ϑφ(ϑ)) ≤ (1/ρ²)(1 + √(1 − ρ²)) φ(ϑ)`, with no upper bound when `ρ = 0`. The derivative is
 Mathlib's `deriv`; the theorems below assume `φ` differentiable on `(0, ∞)`. -/
-def ssviCalendarCondition (φ : ℝ → ℝ) (ρ : ℝ) : Prop :=
+def SSVICalendarCondition (φ : ℝ → ℝ) (ρ : ℝ) : Prop :=
   ∀ ϑ : ℝ, 0 < ϑ → 0 ≤ deriv (fun u ↦ u * φ u) ϑ ∧
     (ρ ≠ 0 → deriv (fun u ↦ u * φ u) ϑ ≤ 1 / ρ ^ 2 * (1 + Real.sqrt (1 - ρ ^ 2)) * φ ϑ)
 
@@ -89,7 +89,7 @@ def ssviCalendarCondition (φ : ℝ → ℝ) (ρ : ℝ) : Prop :=
 cleared upper bound is vacuous at `ρ = 0`. -/
 private theorem ssviCalendarCondition_iff {φ : ℝ → ℝ} {ρ : ℝ} (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ)
     (hρ : ρ ^ 2 ≤ 1) :
-    ssviCalendarCondition φ ρ ↔ ∀ ϑ : ℝ, 0 < ϑ → 0 ≤ deriv (fun u ↦ u * φ u) ϑ ∧
+    SSVICalendarCondition φ ρ ↔ ∀ ϑ : ℝ, 0 < ϑ → 0 ≤ deriv (fun u ↦ u * φ u) ϑ ∧
       deriv (fun u ↦ u * φ u) ϑ * (1 - Real.sqrt (1 - ρ ^ 2)) ≤ φ ϑ := by
   refine forall₂_congr fun ϑ hϑ ↦ and_congr_right fun _ ↦ ?_
   rcases eq_or_ne ρ 0 with rfl | h0
@@ -133,7 +133,7 @@ theorem hasDerivAt_ssviVariance_atm {φ : ℝ → ℝ} {ρ k ϑ : ℝ} (hφ : Di
 /-- The skew condition makes the slice non-decreasing in `ϑ`: for `|ρ| < 1` by the sign of the
 factorised derivative, and up to `|ρ| = 1` by continuity in `ρ`. -/
 private theorem monotoneOn_ssviVariance {φ : ℝ → ℝ} {ρ : ℝ} (hφ : DifferentiableOn ℝ φ (Ioi 0))
-    (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 ≤ 1) (h : ssviCalendarCondition φ ρ) (k : ℝ) :
+    (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 ≤ 1) (h : SSVICalendarCondition φ ρ) (k : ℝ) :
     MonotoneOn (fun ϑ ↦ ssviVariance ϑ (φ ϑ) ρ k) (Ioi 0) := by
   rw [ssviCalendarCondition_iff hpos hρ] at h
   have hstrict (r : ℝ) (hr : r ^ 2 < 1) (hrρ : r ^ 2 ≤ ρ ^ 2) :
@@ -168,11 +168,11 @@ private theorem monotoneOn_ssviVariance {φ : ℝ → ℝ} {ρ : ℝ} (hφ : Dif
 
 /-- **The skew condition is exactly monotonicity of the SSVI slices in the at-the-money variance.**
 For `|ρ| ≤ 1` and `φ` positive and differentiable on `(0, ∞)`, `ϑ ↦ w(k, ϑ)` is non-decreasing on
-`(0, ∞)` at every `k` iff `ssviCalendarCondition φ ρ`. Necessity reads the factorised derivative at
+`(0, ∞)` at every `k` iff `SSVICalendarCondition φ ρ`. Necessity reads the factorised derivative at
 `φ(ϑ)k` large, for the lower bound, and at `φ(ϑ)k → −ρ`, for the upper one. -/
 theorem monotoneOn_ssviVariance_iff {φ : ℝ → ℝ} {ρ : ℝ} (hφ : DifferentiableOn ℝ φ (Ioi 0))
     (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 ≤ 1) :
-    (∀ k, MonotoneOn (fun ϑ ↦ ssviVariance ϑ (φ ϑ) ρ k) (Ioi 0)) ↔ ssviCalendarCondition φ ρ := by
+    (∀ k, MonotoneOn (fun ϑ ↦ ssviVariance ϑ (φ ϑ) ρ k) (Ioi 0)) ↔ SSVICalendarCondition φ ρ := by
   refine ⟨fun h ↦ (ssviCalendarCondition_iff hpos hρ).2 fun ϑ hϑ ↦ ?_,
     monotoneOn_ssviVariance hφ hpos hρ⟩
   have hf := hpos ϑ hϑ
@@ -221,11 +221,11 @@ theorem monotoneOn_ssviVariance_iff {φ : ℝ → ℝ} {ρ : ℝ} (hφ : Differe
 /-- **Gatheral–Jacquier 2014, Theorem 4.1.** Let `|ρ| ≤ 1`, let `φ` be positive and differentiable
 on `(0, ∞)`, and let the at-the-money total variance `θ` map maturities `(0, ∞)` onto `(0, ∞)`.
 The SSVI total variance is non-decreasing in maturity at every log-moneyness iff `θ` is
-non-decreasing and `ssviCalendarCondition φ ρ` holds. -/
+non-decreasing and `SSVICalendarCondition φ ρ` holds. -/
 theorem ssvi_calendar_free_iff {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : DifferentiableOn ℝ φ (Ioi 0))
     (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 ≤ 1) (hθ : θ '' Ioi 0 = Ioi 0) :
     (∀ k, MonotoneOn (fun t ↦ ssviVariance (θ t) (φ (θ t)) ρ k) (Ioi 0)) ↔
-      MonotoneOn θ (Ioi 0) ∧ ssviCalendarCondition φ ρ := by
+      MonotoneOn θ (Ioi 0) ∧ SSVICalendarCondition φ ρ := by
   rw [← monotoneOn_ssviVariance_iff hφ hpos hρ]
   refine ⟨fun h ↦ ?_, fun ⟨hmono, h⟩ k ↦
     (h k).comp hmono fun t ht ↦ hθ.subset (mem_image_of_mem θ ht)⟩
@@ -239,12 +239,12 @@ theorem ssvi_calendar_free_iff {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : Different
 
 /-- **Gatheral–Jacquier 2014, Theorem 4.1, in the paper's derivative form.** For `|ρ| < 1` and `θ`
 differentiable on `(0, ∞)`, the surface satisfies the paper's Definition 2.2, `∂_t w(k, θ_t) ≥ 0` at
-every `k` and `t > 0`, iff `∂_t θ_t ≥ 0` at every `t > 0` and `ssviCalendarCondition φ ρ` holds. -/
+every `k` and `t > 0`, iff `∂_t θ_t ≥ 0` at every `t > 0` and `SSVICalendarCondition φ ρ` holds. -/
 theorem ssvi_calendar_free_iff_deriv {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : DifferentiableOn ℝ φ (Ioi 0))
     (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 < 1) (hθ : θ '' Ioi 0 = Ioi 0)
     (hdiff : DifferentiableOn ℝ θ (Ioi 0)) :
     (∀ k t, 0 < t → 0 ≤ deriv (fun u ↦ ssviVariance (θ u) (φ (θ u)) ρ k) t) ↔
-      (∀ t, 0 < t → 0 ≤ deriv θ t) ∧ ssviCalendarCondition φ ρ := by
+      (∀ t, 0 < t → 0 ≤ deriv θ t) ∧ SSVICalendarCondition φ ρ := by
   have hiff {f : ℝ → ℝ} (hf : ∀ t ∈ Ioi (0 : ℝ), DifferentiableAt ℝ f t) :
       (∀ t, 0 < t → 0 ≤ deriv f t) ↔ MonotoneOn f (Ioi 0) :=
     ⟨monotoneOn_of_deriv_nonneg_of_differentiableAt (convex_Ioi 0) hf,
@@ -261,12 +261,12 @@ theorem ssvi_calendar_free_iff_deriv {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : Dif
 
 /-- **Theorem 4.1 in call prices.** For `|ρ| < 1`, the SSVI-smiled Black–Scholes calls (zero rates,
 forward one) are non-decreasing in maturity at every strike iff `θ` is non-decreasing and
-`ssviCalendarCondition φ ρ` holds. The total variance is positive because it is at least
+`SSVICalendarCondition φ ρ` holds. The total variance is positive because it is at least
 `θ(1 − ρ²)`. -/
 theorem bsSmile_ssvi_calendar_free_iff {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : DifferentiableOn ℝ φ (Ioi 0))
     (hpos : ∀ ϑ, 0 < ϑ → 0 < φ ϑ) (hρ : ρ ^ 2 < 1) (hθ : θ '' Ioi 0 = Ioi 0) :
     (∀ K, 0 < K → MonotoneOn (fun t ↦ bsSmile (ssviParams (θ t) (φ (θ t)) ρ) K) (Ioi 0)) ↔
-      MonotoneOn θ (Ioi 0) ∧ ssviCalendarCondition φ ρ := by
+      MonotoneOn θ (Ioi 0) ∧ SSVICalendarCondition φ ρ := by
   have hθ0 (t : ℝ) (ht : 0 < t) : 0 < θ t := hθ.subset (mem_image_of_mem θ ht)
   have heq (t : ℝ) (ht : 0 < t) (k : ℝ) := ssviVariance_eq_variance (θ := θ t)
     (hpos _ (hθ0 t ht)) hρ.le k
@@ -281,7 +281,7 @@ theorem bsSmile_ssvi_calendar_free_iff {θ φ : ℝ → ℝ} {ρ : ℝ} (hφ : D
 with unit numéraire that `Q` prices up to every horizon, let `F > 0`. If at every strike `K > 0` and
 maturity `T > 0` the call is worth its zero-rate Black–Scholes price at forward `F` and the
 surface's total variance, with `|ρ| < 1`, then `θ` is non-decreasing on `(0, ∞)` and
-`ssviCalendarCondition φ ρ` holds: calls on the asset, a `Q`-martingale, do not lose value with
+`SSVICalendarCondition φ ρ` holds: calls on the asset, a `Q`-martingale, do not lose value with
 maturity.
 
 On paper a whole surface can meet the hypotheses on `θ`, `φ` and `ρ` and be free of static
@@ -294,7 +294,7 @@ theorem ssvi_calendar_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω
     (hN : M.IsMoneyMarket 0) (hQ : ∀ T, M.IsPricingMeasure T Q) (hF : 0 < F)
     (hprice : ∀ K, 0 < K → ∀ T : ℝ≥0, 0 < T → M.price Q (Contracts.europeanCall K T) =
       totalVarianceCall K F (ssviVariance (θ T) (φ (θ T)) ρ (Real.log (K / F)))) :
-    MonotoneOn θ (Ioi 0) ∧ ssviCalendarCondition φ ρ := by
+    MonotoneOn θ (Ioi 0) ∧ SSVICalendarCondition φ ρ := by
   have hθ0 (t : ℝ) (ht : 0 < t) : 0 < θ t := hθ.subset (mem_image_of_mem θ ht)
   rw [← ssvi_calendar_free_iff hφ hpos hρ.le hθ]
   refine (calendar_free_iff hF (fun k t ↦ ssviVariance (θ t) (φ (θ t)) ρ k) fun k t ht ↦

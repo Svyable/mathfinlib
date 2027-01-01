@@ -38,6 +38,7 @@ independent information enters `X` and not the condition.
   conditional expectation.
 * `condLExp_ofReal_sq_sub`: `P⁻[(Y - Z)² | m] = Var[Y | m] + (E[Y | m] - Z)²`.
 * `condExp_sup_eq_condExp_of_indep`: `E[X | m₁ ⊔ m₂] = E[X | m₁]`.
+* `condExp_ae_eq_of_condLExp_ofReal`: a real conditional expectation from its value in `ℝ≥0∞`.
 
 ## References
 
@@ -219,5 +220,14 @@ theorem condExp_sup_eq_condExp_of_indep [IsProbabilityMeasure P] (h₁ : m₁ �
             stronglyMeasurable_condExp hVE hVi)
   rw [key hX hi, key (stronglyMeasurable_condExp.mono h₁) integrable_condExp,
     condExp_of_stronglyMeasurable h₁' stronglyMeasurable_condExp integrable_condExp]
+
+/-- **A conditional expectation read from its extended form**: for an integrable `f ≥ 0` and a
+`g ≥ 0`, `P⁻[f | m] = g` in `ℝ≥0∞` gives `P[f | m] = g`. -/
+theorem condExp_ae_eq_of_condLExp_ofReal {f g : Ω → ℝ} (hf : Integrable f P) (hf0 : 0 ≤ᵐ[P] f)
+    (hg0 : 0 ≤ᵐ[P] g)
+    (h : P⁻[fun ω ↦ ENNReal.ofReal (f ω) | m] =ᵐ[P] fun ω ↦ ENNReal.ofReal (g ω)) :
+    P[f | m] =ᵐ[P] g := by
+  filter_upwards [h, condLExp_ofReal m hf hf0, condExp_nonneg hf0, hg0] with ω h1 h2 h3 h4
+  exact (ENNReal.ofReal_eq_ofReal_iff h3 h4).1 (h2.symm.trans h1)
 
 end MathFinLib

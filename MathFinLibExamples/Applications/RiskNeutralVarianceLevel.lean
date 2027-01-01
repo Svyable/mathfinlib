@@ -52,22 +52,6 @@ open scoped Topology
 
 variable (m : GJRGarch) {lam : ℝ}
 
-/-- **The risk premium raises the persistence**: for `λ > 0` and `β₂ + β₃ > 0`,
-`φ(0) < φ(λ)`. -/
-theorem persistence_zero_lt (hlam : 0 < lam) (hβ : 0 < m.β₂ + m.β₃) :
-    m.persistence 0 < m.persistence lam := by
-  have h2 := m.β₂_nonneg
-  have h3 := m.β₃_nonneg
-  have hN : Phi 0 ≤ Phi lam := Phi_le_Phi hlam.le
-  rw [Phi_zero] at hN
-  have hpos : 0 < (m.β₂ + m.β₃ / 2) * lam ^ 2 := mul_pos (by linarith) (pow_pos hlam 2)
-  have hn : 0 ≤ m.β₃ * lam * gaussianPDFReal 0 1 lam :=
-    mul_nonneg (mul_nonneg h3 hlam.le) (gaussianPDFReal_nonneg 0 1 lam)
-  have hb : 0 ≤ m.β₃ * (Phi lam - 1 / 2) * (1 + lam ^ 2) :=
-    mul_nonneg (mul_nonneg h3 (by linarith)) (by positivity)
-  rw [m.persistence_zero, GJRGarch.persistence]
-  linarith
-
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {ε : ℕ → Ω → ℝ}
 
@@ -84,7 +68,7 @@ theorem long_run_variance_lt (hε : ∀ t, Measurable (ε t)) (hind : iIndepFun 
       Tendsto (fun n ↦ ∫ ω, m.condVariance (ε · ω) n ∂P) atTop
         (𝓝 (m.β₀ / (1 - m.persistence 0))) ∧
       m.β₀ / (1 - m.persistence 0) < m.β₀ / (1 - m.persistence lam) := by
-  have hlt := persistence_zero_lt m hlam hβ
+  have hlt := m.persistence_zero_lt hlam hβ
   refine ⟨m.tendsto_integral_condVariance hε hind hlaw hφ, ?_,
     div_lt_div_of_pos_left hβ₀ (by linarith) (by linarith)⟩
   rw [m.persistence_zero] at hlt ⊢

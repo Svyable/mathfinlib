@@ -97,6 +97,14 @@ variable {g : ℝ → ℝ}
 private lemma translateSpan_mono {s t : ℝ≥0} (h : s ≤ t) : translateSpan g s ≤ translateSpan g t :=
   Submodule.span_mono (image_mono (Iic_subset_Iic.2 h))
 
+/-- The shift by `b` carries the translates by at most `t` to translates by at most `t + b`. -/
+private lemma shift_mem_translateSpan_add {t : ℝ≥0} {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g t)
+    (b : ℝ≥0) : shift b h ∈ translateSpan g (t + b) := by
+  refine (Submodule.map_span_le (shift b) _ _).2 ?_ (Submodule.mem_map_of_mem hh)
+  rintro _ ⟨c, hc, rfl⟩
+  rw [shift_translate]
+  exact Submodule.subset_span ⟨_, add_le_add_left (mem_Iic.1 hc) b, rfl⟩
+
 /-- **Finitely many dimensions of short translates contain all translates.** If the translates by
 `b ∈ [0,t]`, `t > 0`, span a finite-dimensional space, every translate lies in that space. -/
 theorem translate_mem_translateSpan {t : ℝ≥0} (ht : 0 < t)
@@ -112,14 +120,7 @@ theorem translate_mem_translateSpan {t : ℝ≥0} (ht : 0 < t)
       (hmin ⟨hδ, hδε.trans hεt⟩ (Submodule.finrank_mono (translateSpan_mono hδε)))
   have hshift {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g ε) :
       shift (ε / 2) h ∈ translateSpan g ε := by
-    rw [← heq] at hh
-    refine Submodule.span_induction (p := fun h _ ↦ shift (ε / 2) h ∈ translateSpan g ε)
-      ?_ (by simp) (fun _ _ _ _ h1 h2 ↦ by rw [map_add]; exact add_mem h1 h2)
-      (fun c _ _ h1 ↦ by rw [map_smul]; exact Submodule.smul_mem _ c h1) hh
-    rintro _ ⟨c, hc, rfl⟩
-    rw [shift_translate]
-    exact Submodule.subset_span ⟨_, (add_le_add_left (mem_Iic.1 hc) _).trans_eq
-      (add_halves ε), rfl⟩
+    simpa only [add_halves] using shift_mem_translateSpan_add (heq.ge hh) (ε / 2)
   have hall (n : ℕ) : ∀ b ≤ n * (ε / 2), translate g b ∈ translateSpan g ε := by
     induction n with
     | zero =>
@@ -145,12 +146,10 @@ include ht in
 invariant under every shift. -/
 private lemma shift_mem {h : ℝ≥0 → ℝ} (hh : h ∈ translateSpan g t) (b : ℝ≥0) :
     shift b h ∈ translateSpan g t := by
-  refine Submodule.span_induction (p := fun h _ ↦ shift b h ∈ translateSpan g t)
-    ?_ (by simp) (fun _ _ _ _ h1 h2 ↦ by rw [map_add]; exact add_mem h1 h2)
-    (fun c _ _ h1 ↦ by rw [map_smul]; exact Submodule.smul_mem _ c h1) hh
+  refine (Submodule.span_le.2 ?_ : translateSpan g (t + b) ≤ translateSpan g t)
+    (shift_mem_translateSpan_add hh b)
   rintro _ ⟨c, -, rfl⟩
-  rw [shift_translate]
-  exact translate_mem_translateSpan ht _
+  exact translate_mem_translateSpan ht c
 
 omit [FiniteDimensional ℝ (translateSpan g t)] in
 /-- If `g` is continuous on `[0,∞)`, every member of the span of its translates is continuous. -/

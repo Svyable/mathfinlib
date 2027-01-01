@@ -249,7 +249,7 @@ class = "linear"
 pays = "F_{t_k} − F_{t_{k−1}} at each t_k"
 status = ["U"]
 library = ["MathFinLib.futuresForwardBasis_gaussian", "MathFinLib.black_futures_formula"]
-have = "`futuresForwardBasis_gaussian`, `black_futures_formula`"
+have = "`futuresForwardBasis_gaussian`: the mean of a Gaussian term rate against its forward; `black_futures_formula`. No futures price is built in continuous time"
 targets = "the futures price is a pricing-measure martingale; it equals the forward under deterministic rates; the convexity adjustment"
 nodes = ["thm:futures-basis-convergence", "thm:futures-forward-convexity"]
 
@@ -778,11 +778,8 @@ id = "shout-option"
 name = "Shout option"
 class = "exercise"
 pays = "lock in S_τ − K at a chosen τ, receive max at T"
-status = ["W", "X"]
-lean = ["MathFinLib.Contracts.spotStruckPut", "MathFinLib.Contracts.strikeResetPut"]
-library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut", "MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut", "MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise"]
-have = "`americanPrice_shoutFloorExercise`: in Black–Scholes with r ≤ q, the right to receive S_τ P(T − τ), at each fixed date the market price of the put struck at the spot, is worth S P(T), the at-the-money put. The put struck or reset at the spot of a fixed date is written as a contract."
-targets = "the shout call of this row; the shout floor for r > q; the strike reset right at a date the holder chooses"
+status = ["X"]
+targets = "the contract and its value; the floor part alone is the strike-reset put row"
 nodes = ["def:american-price"]
 
 [[contract]]
@@ -1770,3 +1767,16 @@ lean = ["MathFinLib.Contracts.ConversionTolling.contract"]
 library = ["MathFinLib.Market.price_conversionTolling_fee_saving"]
 have = "If no gross margin lies inside the fee interval, a fee reduction buys its difference times a settlement digital under the supplied pricing law."
 targets = "optimal timing and operational constraints"
+
+[[contract]]
+n = 134
+id = "strike-reset-put"
+name = "Strike-reset put and shout floor"
+class = "exercise"
+pays = "a put at T whose strike is set, or raised, to the spot of an earlier date"
+status = ["W", "V"]
+lean = ["MathFinLib.Contracts.spotStruckPut", "MathFinLib.Contracts.strikeResetPut"]
+library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut", "MathFinLib.Contracts.BlackScholes.priceAt_spotStruckPut", "MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise"]
+have = "Written for a fixed reset date. In Black–Scholes the put struck at the spot of the date t is worth S_t P(T − t) at t. For r ≤ q the American claim with that reward, S_θ P(T − θ) at a date θ the holder chooses, is worth the at-the-money put S P(T)."
+targets = "the put struck at the spot of a random date, as a market price; the floor for r > q; the reset right at a date the holder chooses"
+nodes = ["thm:shout-floor-value", "def:american-price"]

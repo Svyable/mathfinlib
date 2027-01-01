@@ -14,7 +14,8 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialDrift
 
 In an HJM model the short rate is the value of the forward curve at its short end, `r_t = f(t,t)`.
 If the initial curve, the drift `α(s,T)` and the volatility `σ(s,T)` are differentiable in the
-maturity `T`, with integrable derivatives, then `r` is an Itô process:
+maturity `T`, with integrable derivatives, and the paths of `r` and of the Brownian motion are
+continuous, then `r` is an Itô process:
 
 `dr_t = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB_t`.
 

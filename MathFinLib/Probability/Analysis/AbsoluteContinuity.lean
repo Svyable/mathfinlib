@@ -57,8 +57,7 @@ theorem absolutelyContinuousOnInterval_trans {f : ℝ → ℝ}
     ring
 
 /-- A continuous function with a derivative off a countable set is absolutely continuous if the
-derivative is integrable. Piecewise `C¹` functions are the standard case; that they satisfy the
-hypotheses is not formalized here. -/
+derivative is integrable. -/
 theorem absolutelyContinuousOnInterval_of_hasDerivAt_off_countable {f f' : ℝ → ℝ} {s : Set ℝ}
     (hs : s.Countable) (hf : ContinuousOn f (uIcc a b))
     (hd : ∀ t ∈ Ioo (min a b) (max a b) \ s, HasDerivAt f (f' t) t)

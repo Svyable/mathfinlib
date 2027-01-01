@@ -183,6 +183,7 @@ import MathFinLib.Choice.Portfolio.SingleIndexModel
 import MathFinLib.Choice.Portfolio.TwoFundSeparation
 import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
 import MathFinLib.Choice.Portfolio.ConvexQPKKT
+import MathFinLib.Choice.Portfolio.ConstantFractionLongRun
 import MathFinLib.Choice.Portfolio.MertonPortfolio
 import MathFinLib.Choice.Utility.VonNeumannMorgenstern
 import MathFinLib.Insurance.AnnuityValue
@@ -288,6 +289,7 @@ import MathFinLib.Models.Rates.Caplet
 import MathFinLib.Models.Rates.LiborMartingale
 import MathFinLib.Models.Rates.LiborMarketCaplet
 import MathFinLib.Models.Rates.DeterministicMarket
+import MathFinLib.Models.Rates.VasicekFirstPassage
 import MathFinLib.Models.Rates.VasicekMarket
 import MathFinLib.Models.StochVol.Heston
 import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
@@ -4368,9 +4370,10 @@ attribute [blueprint "thm:futures-basis-convergence"
   $r < \delta$ (backwardation, `fxForward_backwardation_iff`), the maturity curve is strictly
   increasing exactly when $r > \delta$ (`fxForward_strictMono_iff`), and the spot-minus-forward
   basis $S - F(T)$ vanishes at $T = 0$ and tends to $0$ as $T \to 0^+$
-  (`fxForward_basis_tendsto_zero`). The curve is the deterministic-rate forward; futures agree
-  with it only under deterministic rates
-  (`thm:futures-forward-convexity` gives the gap in Ho–Lee). -/)]
+  (`fxForward_basis_tendsto_zero`). The curve is the forward under a deterministic
+  rate. Under a random rate a futures price differs from it: `thm:futures-forward-convexity`
+  compares the mean of a term rate with its forward in Ho–Lee. No futures price is built in
+  continuous time. -/)]
   MathFinLib.fxForward_contango_iff
 
 attribute [blueprint "thm:key-rate-duration"
@@ -4487,6 +4490,16 @@ attribute [blueprint "thm:vasicek-short-rate-law"
   almost surely the value at $T$ of the solution of the rate equation
   (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.vasicekShortRate_hasLaw_gaussian
+
+attribute [blueprint "thm:ou-mean-passage-time"
+  (title := "The mean time for a mean-reverting rate to reach its mean")
+  (statement := /-- Let $X$ solve $dX=\kappa(\theta-X)\,dt+\sigma\,dB$, $X_0=r_0$, with $\kappa>0$ and
+  $\sigma\neq0$, on continuous Brownian paths, and let $\tau$ be the first time $X=\theta$. Then
+  $\tau$ is finite almost surely and integrable, and
+  $\mathbb E[\tau]=\frac1\kappa\int_0^z\frac{1-\Phi(y)}{\varphi(y)}\,dy$ with
+  $z=|r_0-\theta|\big/\sqrt{\sigma^2/(2\kappa)}$. Passage to a level other than $\theta$ is not
+  covered. -/)]
+  MathFinLib.Rates.integral_hittingAfter_mean
 
 attribute [blueprint "thm:vasicek-integrated-rate"
   (title := "The integral of the Gaussian short rate")
@@ -5343,7 +5356,7 @@ attribute [blueprint "thm:ssvi-calendar-free"
   let the at-the-money total variance $t \mapsto \theta_t$ map $(0,\infty)$ onto itself. The
   SSVI-smiled Black–Scholes calls (zero rates, forward one) are nondecreasing in maturity at every
   strike if and only if $\theta$ is nondecreasing and $\varphi$ satisfies the two-sided bound of
-  Theorem 4.1 of Gatheral and Jacquier (`ssviCalendarCondition`). In total variance the same holds
+  Theorem 4.1 of Gatheral and Jacquier (`SSVICalendarCondition`). In total variance the same holds
   for $|\rho| \le 1$ (`ssvi_calendar_free_iff`), and in the derivative form of the paper for
   differentiable $\theta$ (`ssvi_calendar_free_iff_deriv`). Butterfly arbitrage is not covered. -/)]
   MathFinLib.SVI.bsSmile_ssvi_calendar_free_iff
@@ -6011,6 +6024,18 @@ attribute [blueprint "thm:merton-adapted-strategies"
   \ref{def:self-financing-portfolio} is such a strategy
   (`exists_isWealth_of_isSelfFinancingPortfolio`). -/)]
   MathFinLib.MertonPortfolio.isGreatest_integral_utility
+
+attribute [blueprint "thm:constant-fraction-growth"
+  (title := "Long-run growth of a constant fraction, and ruin beyond twice Kelly")
+  (statement := /-- Let $X^\pi$ be the wealth that holds the constant fraction $\pi$ in a stock with the
+  return $m\,dt+\sigma\,dB$, $\sigma\neq0$, and the rest at the rate $r$, and let
+  $g(\pi)=r+\pi(m-r)-\tfrac12\sigma^2\pi^2$. Almost surely $\log X^\pi_t/t\to g(\pi)$ for every $\pi$,
+  and the wealth of the Kelly fraction $\pi^*=(m-r)/\sigma^2$ becomes infinitely larger than that of
+  any other (`ae_tendsto_fractionWealth_div_atTop`). For $m>r$ the discounted wealth tends to
+  infinity for $0<\pi<2\pi^*$ and to zero for $\pi>2\pi^*$
+  (`ae_tendsto_discounted_fractionWealth_zero`).
+  Only constant fractions are compared. -/)]
+  MathFinLib.MertonPortfolio.ae_tendsto_log_fractionWealth_div
 
 -- ===== choice/trading: Strategic trading =====
 
@@ -10168,17 +10193,18 @@ attribute [blueprint "thm:mack-reserve-error"
   MathFinLib.IsMackTriangle.condLExp_sum_chainComplete_sub_sq
 
 attribute [blueprint "thm:shout-floor-value"
-  (title := "The shout floor is the at-the-money put when $r \\le q$")
+  (title := "The American price of the shout-floor reward when $r \\le q$")
   (statement := /-- In the Black–Scholes market with dividend yield $q \ge r$, consider the American claim that
   pays $S_\theta P(T - \theta)$ at a stopping time $\theta \le T$ of the holder's choosing, with $P$
   the at-the-money put per unit of spot. Its price is $S\,P(T)$ under every pricing measure up to
   $T$, and shouting at once attains it (`integral_exerciseValue_shoutFloor_zero`). The reward is
   what a shout delivers: at a fixed date $t$ the amount $S_t P(T - t)$ is the market price of the
-  put struck at $S_t$ (`priceAt_spotStruckPut`). The same is not proved at a random shout. The case $r > q$ is not covered. -/)]
+  put struck at $S_t$ (`priceAt_spotStruckPut`). At a date the holder chooses it is the definition of
+  the claim. The case $r > q$ is not covered. -/)]
   MathFinLib.Contracts.BlackScholes.americanPrice_shoutFloorExercise
 
 attribute [blueprint "thm:brownian-superreplication-duality"
-  (title := "One superhedging duality for the Brownian market")
+  (title := "Superreplication duality in a complete Brownian market")
   (statement := /-- Let the market information be that of a continuous Brownian motion, let the deflated
   price be a continuous version of $X_0 + \int \sigma\,dB$ with $\sigma$ square integrable and
   nonzero almost everywhere, and let a claim, in units of the numéraire, be bounded and known at

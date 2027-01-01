@@ -6,9 +6,8 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Discrete.WaldIdentity
+public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Laws.Estimation
-import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
-import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 
 /-!
 # How long a sequential test takes to detect a new variance
@@ -23,7 +22,8 @@ the density ratios and declares the new regime when the sum reaches `ln(1/α)`, 
   `S_n = ∑_{k<n} ln (p₁(X k)/p₀(X k))`,  `τ_α = inf {n : S_n ≥ ln(1/α)}`.
 
 * **False alarms.** `P₀(τ_α < ∞) ≤ α`. Under `P₀` the likelihood ratio `exp S_n` is a martingale of
-  mean one, and the maximal inequality applies.
+  mean one, and `measure_firstPassageTime_ne_top_le` bounds the probability that the walk reaches a
+  level.
 * **Delay.** Under `P₁` the increments have mean `D = (r − 1 − ln r)/2`, the Kullback–Leibler
   divergence of `kl_gaussianReal_var_ratio`. The time `τ_α` is finite almost surely with a finite
   mean, `E₁[τ_α] ≥ ln(1/α)/D`, and `E₁[τ_α] · D/ln(1/α) → 1` as `α → 0`.
@@ -42,8 +42,6 @@ for a general walk.
 
 ## Main results
 
-* `MathFinLib.measure_firstPassageTime_ne_top_le`: a walk with independent increments of one law and
-  `E[e^{X₀}] = 1` ever reaches `a` with probability at most `e^{−a}`.
 * `MathFinLib.measure_varianceTestTime_ne_top_le`: under `N(0, v)` the test ever declares the new
   regime with probability at most `α`.
 * `MathFinLib.integrable_varianceTestTime`: under `N(0, r·v)` the test ends almost surely, at a time
@@ -79,26 +77,6 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ℕ → Ω → ℝ} {r v : ℝ≥0} {α : ℝ}
-
-/-! ### The exponential bound for a walk -/
-
-/-- **The exponential bound for a walk of mean-one factors.** If the increments are independent, of
-one law, and `E[e^{X 0}] = 1`, the walk `∑_{k<n} X k` is ever at or above `a` with probability at
-most `e^{−a}`. The process `exp (∑_{k<n} X k)` is a martingale of mean one
-(`martingale_exp_mul_sum_range_of_iid`), and `Supermartingale.measure_exists_le_le` bounds the
-probability that it reaches `e^a`. For the surplus of an insurer this is Lundberg's inequality
-(`Insurance/Lundberg.lean`). -/
-theorem measure_firstPassageTime_ne_top_le (hX : ∀ k, Measurable (X k)) (hindep : iIndepFun X P)
-    (hident : ∀ k, IdentDistrib (X k) (X 0) P P) (hmean : ∫ ω, Real.exp (X 0 ω) ∂P = 1) (a : ℝ) :
-    P {ω | firstPassageTime X a ω ≠ ⊤} ≤ ENNReal.ofReal (Real.exp (-a)) := by
-  have := hindep.isProbabilityMeasure
-  have hM := martingale_exp_mul_sum_range_of_iid (θ := 1) hX hindep hident
-    (by simpa only [mgf, one_mul] using hmean)
-  simp only [one_mul] at hM
-  have h := hM.supermartingale.measure_exists_le_le
-    (fun _ ↦ ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
-    (ae_of_all _ fun _ ↦ continuous_of_discreteTopology.isRightContinuous) (Real.exp_pos a)
-  simpa [firstPassageTime_ne_top_iff, Real.exp_neg] using h
 
 /-! ### The test -/
 
@@ -156,13 +134,15 @@ probability at most `α`. -/
 theorem measure_varianceTestTime_ne_top_le (hv : v ≠ 0) (hr : r ≠ 0) (hX : ∀ k, Measurable (X k))
     (hindep : iIndepFun X P) (hlaw : ∀ k, HasLaw (X k) (gaussianReal 0 v) P) (hα : 0 < α) :
     P {ω | varianceTestTime r v X α ω ≠ ⊤} ≤ ENNReal.ofReal α := by
+  have := hindep.isProbabilityMeasure
+  have hmean := ((hlaw 0).integral_comp
+    measurable_varianceLogRatio.exp.aestronglyMeasurable).trans
+      (integral_exp_varianceLogRatio hv hr)
   have h := measure_firstPassageTime_ne_top_le (P := P)
     (fun k ↦ measurable_varianceLogRatio.comp (hX k))
     (hindep.comp (fun _ ↦ varianceLogRatio r v) fun _ ↦ measurable_varianceLogRatio)
     (fun k ↦ ((hlaw k).identDistrib (hlaw 0)).comp measurable_varianceLogRatio)
-    (((hlaw 0).integral_comp
-      measurable_varianceLogRatio.exp.aestronglyMeasurable).trans
-        (integral_exp_varianceLogRatio hv hr)) (Real.log (1 / α))
+    (.of_integral_ne_zero (hmean.trans_ne one_ne_zero)) hmean.le (Real.log (1 / α))
   refine h.trans_eq ?_
   rw [one_div, Real.log_inv, neg_neg, Real.exp_log hα]
 

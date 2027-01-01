@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Analysis.IndepIsometryKernel
+public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Brownian.QuadraticVariationL2
 public import MathFinLib.Probability.Laws.Estimation
 public import MathFinLib.Probability.Martingales.QuadraticSums
@@ -52,14 +53,11 @@ the asymptotic variance of the two-scale estimator are not here. The constant `9
 * `integral_adjacent_returns`, `integral_realisedVariance_add_adjacent`: the mean of a product of
   adjacent returns, and the mean of the realised variance corrected by them.
 * `integral_sq_noisyObs_sub`: the mean of one squared return over `k` cells.
-* `integral_sq_sum_le_of_lag`: the second moment of a sum whose terms are orthogonal at lag `k`.
 * `integral_sq_laggedSqSum_sub_le`, `integral_sq_twoScaleVariance_sub_le`: the mean square errors.
 * `tendsto_twoScaleVariance`, `tendsto_twoScaleVariance_div`,
   `tendsto_twoScaleVariance_of_two_thirds`: convergence in `L²` of the estimator, of its unbiased
   version, and of the estimator at the scale `K ~ c n^{2/3}`.
 * `tendsto_realisedVariance_div`: `[Y,Y]⁽¹⁾/n → 2η²` in `L²`.
-* `memLp_two_sq_of_memLp_four`: the square of a variable with a fourth moment is
-  square-integrable.
 
 ## References
 
@@ -117,57 +115,6 @@ structure IsObservationNoise (ε : ℕ → Ω → ℝ) (B : ℝ≥0 → Ω → �
   indepFun : IndepFun (fun ω t ↦ B t ω) (fun ω i ↦ ε i ω) P
 
 variable {B : ℝ≥0 → Ω → ℝ} {ε : ℕ → Ω → ℝ} {σ η M : ℝ}
-
-/-! ## Sums with orthogonality at a lag -/
-
-/-- **A sum whose terms are orthogonal at lag `k`.** If `E[Zᵢ²] ≤ M` and `E[ZᵢZⱼ] = 0` whenever
-`j ≥ i + k`, then `E[(∑ᵢ Zᵢ)²] ≤ (2k − 1) M` times the number of terms. For `k = 1` the terms are
-pairwise orthogonal. -/
-theorem integral_sq_sum_le_of_lag {Z : ℕ → Ω → ℝ} {s : Finset ℕ} {k : ℕ}
-    (hL : ∀ i, MemLp (Z i) 2 P) (hM : ∀ i, ∫ ω, Z i ω ^ 2 ∂P ≤ M)
-    (h0 : ∀ i j, i + k ≤ j → ∫ ω, Z i ω * Z j ω ∂P = 0) :
-    ∫ ω, (∑ i ∈ s, Z i ω) ^ 2 ∂P ≤ #s * ((2 * k - 1 : ℕ) * M) := by
-  have hint : ∀ i j, Integrable (fun ω ↦ Z i ω * Z j ω) P := fun i j ↦
-    (hL i).integrable_mul (hL j)
-  have hM0 : 0 ≤ M := (integral_nonneg fun ω ↦ sq_nonneg _).trans (hM 0)
-  have hle : ∀ i j, ∫ ω, Z i ω * Z j ω ∂P ≤ if j ∈ Ico (i + 1 - k) (i + k) then M else 0 := by
-    intro i j
-    split_ifs with hij
-    · calc ∫ ω, Z i ω * Z j ω ∂P ≤ ∫ ω, (Z i ω ^ 2 + Z j ω ^ 2) / 2 ∂P :=
-            integral_mono (hint i j) (((hL i).integrable_sq.add (hL j).integrable_sq).div_const 2)
-              fun ω ↦ by
-                change Z i ω * Z j ω ≤ (Z i ω ^ 2 + Z j ω ^ 2) / 2
-                linarith [two_mul_le_add_sq (Z i ω) (Z j ω)]
-        _ ≤ M := by
-            rw [integral_div, integral_add (hL i).integrable_sq (hL j).integrable_sq]
-            linarith [hM i, hM j]
-    · rw [mem_Ico, not_and_or, not_le, not_lt] at hij
-      rcases hij with h | h
-      · simp_rw [mul_comm (Z i _)]
-        exact (h0 j i (by omega)).le
-      · exact (h0 i j h).le
-  calc ∫ ω, (∑ i ∈ s, Z i ω) ^ 2 ∂P
-      = ∑ i ∈ s, ∑ j ∈ s, ∫ ω, Z i ω * Z j ω ∂P := by
-        simp_rw [sq, sum_mul_sum]
-        rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint i j]
-        exact sum_congr rfl fun i _ ↦ integral_finsetSum _ fun j _ ↦ hint i j
-    _ ≤ ∑ _i ∈ s, (2 * k - 1 : ℕ) * M := by
-        refine sum_le_sum fun i _ ↦ (sum_le_sum fun j _ ↦ hle i j).trans ?_
-        rw [← sum_filter, sum_const, nsmul_eq_mul]
-        gcongr
-        calc #{j ∈ s | j ∈ Ico (i + 1 - k) (i + k)} ≤ #(Ico (i + 1 - k) (i + k)) :=
-              card_le_card fun j hj ↦ (mem_filter.1 hj).2
-          _ ≤ 2 * k - 1 := by rw [Nat.card_Ico]; omega
-    _ = _ := by rw [sum_const, nsmul_eq_mul]
-
-/-- The square of a variable with a fourth moment is square-integrable. -/
-lemma memLp_two_sq_of_memLp_four {f : Ω → ℝ} (hf : MemLp f 4 P) :
-    MemLp (fun ω ↦ f ω ^ 2) 2 P := by
-  have : ENNReal.HolderTriple 4 4 2 := ⟨by
-    rw [show (4 : ℝ≥0∞) = 2 * 2 by norm_num, ENNReal.mul_inv (by simp) (by simp), ← two_mul,
-      ← mul_assoc, ENNReal.mul_inv_cancel (by simp) (by simp), one_mul]⟩
-  have hsq : MemLp (f ^ 2) 2 P := by simpa only [sq] using hf.mul hf
-  exact hsq
 
 /-! ## The increments of the path and the errors -/
 

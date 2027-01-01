@@ -4428,7 +4428,7 @@ maintainer's asks in issue #731:
   `numeraireMeasure_wiener_isBrownianOn` takes the bundle, and so do the
   statements of `Probability/Brownian/` and `Pricing/` that assumed exactly this pair, and
   those of `BlackScholesSDE`, `BlackScholesStockHedge`, `BlackScholesStockDelta` and
-  `BlackScholesContractHedge` (issue #41). The other model modules keep the pair, and
+  `BlackScholesContractHedge` (issue #41). Since 2026-12-31 the other model modules take it too;
   statements on `IsBrownianReal` keep their own measurability hypothesis. Path
   continuity is not stated: `IsBrownianReal`'s a.e. path continuity does not give path
   measurability.
@@ -5849,7 +5849,7 @@ hazard (Jensen for `Real.exp` through `ConvexOn.map_integral_le`, with Fubini mo
 inside the time integral). `cox_mixingSurvival_gt_or_intensityConst` proves Bagaria's strict
 reading (Calc. 16.10) as a dichotomy: the integrated intensity is almost surely its own mean, or
 the inequality is strict (`StrictConvexOn.ae_eq_const_or_map_average_lt`).
-A fourth theorem carried the bound to the survival probability of a Cox default time; it was
+A third theorem carried the bound to the survival probability of a Cox default time; it was
 replaced on 2026-12-31 (above). Not proved: an unconditional strict inequality, and any bound on the gap.
 
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)

@@ -171,7 +171,8 @@ theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {
 /-- **The centred form**: `P_t f(x) = ∫ f(e^{-κt}·x + w) dN(0, ouVar σ κ t)(w)` for every `f`. The
 variable `e^{-κt}·x + W` with `W ~ N(0, ouVar σ κ t)` has the OU terminal law, by Mathlib's
 `gaussianReal_map_const_add`, and a translation needs no measurability of `f`. -/
-theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) {σ κ t x : ℝ} (hσ : σ ≠ 0)
+    (hκ : 0 < κ) (ht : 0 < t) :
     ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)
       = ouSemigroup f σ κ t x := by
   rw [ouSemigroup_eq_integral_gaussianReal f x hσ hκ ht,

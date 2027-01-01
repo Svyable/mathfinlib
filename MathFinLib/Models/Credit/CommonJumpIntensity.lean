@@ -111,12 +111,6 @@ private structure GoodJumps (n : Measure (ℝ × ℝ)) : Prop where
   integrableOn : ∀ t : ℝ≥0, IntegrableOn Prod.snd (Ioc 0 (t : ℝ) ×ˢ univ) n
   nonneg : ∀ᵐ z ∂n, 0 ≤ z.2
 
-private theorem integrableOn_timeMeasure_coe {g : ℝ → ℝ} {t : ℝ≥0}
-    (hg : IntegrableOn g (Ioc 0 (t : ℝ))) :
-    IntegrableOn (fun s : ℝ≥0 ↦ g s) (Ioc 0 t) timeMeasure :=
-  ((WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon t).integrable_comp_emb
-    measurableEmbedding_nnrealCoe).2 hg
-
 private theorem integral_decay_Ioc {κ : ℝ} (hκ : κ ≠ 0) {s t : ℝ} (hs : s ∈ Ioc 0 t) (x : ℝ) :
     ∫ u in Ioc 0 t, (Ici s).indicator (fun u ↦ rexp (-(κ * (u - s))) * x) u
       = vasicekBondB κ (t - s) * x := by
@@ -177,7 +171,7 @@ private theorem GoodJumps.integrableOn_jumpFactor {ω : Ω} (hn : GoodJumps (N �
     IntegrableOn (fun s ↦ jumpFactor κ y₀ N s ω) (Ioc 0 t) timeMeasure :=
   (integrableOn_Ioc_of_continuousOn (by fun_prop : Continuous fun s : ℝ≥0 ↦
     y₀ * rexp (-(κ * s))).continuousOn).add
-      (integrableOn_timeMeasure_coe (hn.integral_decay hκ t).1)
+      (WienerIntegralIto.integrableOn_timeMeasure_coe_iff.2 (hn.integral_decay hκ t).1)
 
 private theorem GoodJumps.driftPath_jumpFactor {ω : Ω} (hn : GoodJumps (N ω)) (hκ : 0 < κ)
     (y₀ : ℝ) (t : ℝ≥0) :
@@ -191,7 +185,8 @@ private theorem GoodJumps.driftPath_jumpFactor {ω : Ω} (hn : GoodJumps (N ω))
   rw [driftPath]
   unfold jumpFactor
   rw [integral_add (integrableOn_Ioc_of_continuousOn (by fun_prop : Continuous fun s : ℝ≥0 ↦
-      y₀ * rexp (-(κ * s))).continuousOn) (integrableOn_timeMeasure_coe (hn.integral_decay hκ t).1),
+      y₀ * rexp (-(κ * s))).continuousOn)
+      (WienerIntegralIto.integrableOn_timeMeasure_coe_iff.2 (hn.integral_decay hκ t).1),
     h1, h2, intervalIntegral.integral_const_mul, intervalIntegral_exp_neg_mul hκ.ne',
     intervalIntegral.integral_of_le t.coe_nonneg, (hn.integral_decay hκ t).2, vasicekBondB]
 
@@ -285,7 +280,7 @@ private noncomputable def hazardJumps (κ : ℝ) (N : Ω → Measure (ℝ × ℝ
   (∫⁻ z in Ioc 0 (t : ℝ) ×ˢ univ, ENNReal.ofReal (vasicekBondB κ (t - z.1) * z.2) ∂N ω).toReal
 
 omit hκ hm in
-private theorem hazardJumps_measurable (κ : ℝ) (t : ℝ≥0) : Measurable (hazardJumps κ N t) :=
+private theorem measurable_hazardJumps (κ : ℝ) (t : ℝ≥0) : Measurable (hazardJumps κ N t) :=
   have := measurable_vasicekBondB κ
   ((Measure.measurable_lintegral (by fun_prop)).comp
     (hN.restrict (measurableSet_Ioc.prod .univ)).measurable).ennreal_toReal
@@ -298,6 +293,11 @@ private theorem GoodJumps.hazardJumps_eq {ω : Ω} (hn : GoodJumps (N ω)) (t : 
   filter_upwards [ae_restrict_mem (measurableSet_Ioc.prod .univ), ae_restrict_of_ae hn.nonneg]
     with z h1 h2
   exact mul_nonneg (vasicekBondB_nonneg hκ.le (sub_nonneg.2 h1.1.2)) h2
+
+private theorem aemeasurable_integral_jumps (t : ℝ≥0) :
+    AEMeasurable (fun ω ↦ ∫ z in Ioc 0 (t : ℝ) ×ˢ univ, vasicekBondB κ (t - z.1) * z.2 ∂N ω) P :=
+  (measurable_hazardJumps hN κ t).aemeasurable.congr
+    ((ae_goodJumps hm hN).mono fun _ hn ↦ hn.hazardJumps_eq hκ t)
 
 end Factor
 
@@ -441,11 +441,7 @@ theorem integral_exp_neg_mul_driftPath_jumpFactor (y₀ : ℝ) (T : ℝ≥0) :
     integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ (exp_pos _).le) ?_,
     lintegral_exp_neg_jumps hκ hm ha hN, ENNReal.toReal_ofReal (exp_pos _).le, ← exp_add,
     jumpFactorTransform]
-  · have h : AEMeasurable (fun ω ↦ ∫ z in Ioc 0 (T : ℝ) ×ˢ univ,
-        vasicekBondB κ (T - z.1) * z.2 ∂N ω) P := by
-      refine ((hazardJumps_measurable hN κ T).aemeasurable).congr ?_
-      filter_upwards [ae_goodJumps hm hN] with ω hn using hn.hazardJumps_eq hκ T
-    exact (h.const_mul a).neg.exp.aestronglyMeasurable
+  · exact ((aemeasurable_integral_jumps hκ hm hN T).const_mul a).neg.exp.aestronglyMeasurable
   · filter_upwards [driftPath_jumpFactor hκ hm hN y₀] with ω h
     rw [h T, ← exp_add]
     congr 1
@@ -499,7 +495,7 @@ private theorem exists_isHazardProcess_commonJump :
     (ae_goodJumps hm hN).mono fun ω hn i t ↦
       ((hn.integrableOn_jumpFactor hκ y₀ t).const_mul _).add (hZi i t)
   refine ⟨Λ, fun i ↦ ⟨fun t ↦ ?_, ?_, ?_, ?_⟩, hΛ⟩
-  · exact ((((hazardJumps_measurable hN κ t).const_add _).const_mul _).add_const
+  · exact ((((measurable_hazardJumps hN κ t).const_add _).const_mul _).add_const
       _).stronglyMeasurable
   · filter_upwards [hΛ, h0] with ω h h0 t
     exact h i t ▸ driftPath_nonneg (h0 i) t
@@ -538,11 +534,9 @@ theorem measure_forall_lt_commonJump (I : Finset ι) (T : ℝ≥0) :
       neg_add]
   · have := hN.isProbabilityMeasure
     refine Integrable.mul_const (.of_bound (C := 1) ?_ ?_) _
-    · have h2 : AEMeasurable (driftPath (jumpFactor κ y₀ N) T) P := by
-        refine ((hazardJumps_measurable hN κ T).const_add
-          (y₀ * vasicekBondB κ T)).aemeasurable.congr ?_
-        filter_upwards [ae_goodJumps hm hN] with ω hn
-        rw [hn.driftPath_jumpFactor hκ, hn.hazardJumps_eq hκ]
+    · have h2 : AEMeasurable (driftPath (jumpFactor κ y₀ N) T) P :=
+        ((aemeasurable_integral_jumps hκ hm hN T).const_add (y₀ * vasicekBondB κ T)).congr
+          ((driftPath_jumpFactor hκ hm hN y₀).mono fun ω h ↦ (h T).symm)
       exact (h2.const_mul _).neg.exp.aestronglyMeasurable
     · filter_upwards [ae_goodJumps hm hN] with ω hn
       rw [Real.norm_of_nonneg (exp_pos _).le]

@@ -65,16 +65,11 @@ private theorem jointSurvival_ae_eq (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i))
     (Λ := fun t (p : Ω × (ι → ℝ)) ↦ Λ i t p.1) (ξ := fun p ↦ p.2 i) (h1 i) (h2 i) (T i)
 
 omit [Fintype ι] in
-private theorem measurable_hazard (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (i : ι) (t : ℝ≥0) :
-    Measurable (Λ i t) :=
-  (((hΛ i).adapted t).mono (𝓕.le t)).measurable
-
-omit [Fintype ι] in
 private theorem measurableSet_forall_lt_clock (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
     (T : ι → ℝ≥0) : MeasurableSet {p : Ω × (ι → ℝ) | ∀ i ∈ I, Λ i (T i) p.1 < p.2 i} := by
   simp only [ofPred_forall]
   exact I.measurableSet_biInter fun i _ ↦ measurableSet_lt
-    ((measurable_hazard hΛ i (T i)).comp measurable_fst)
+    (((hΛ i).measurable (T i)).comp measurable_fst)
     ((measurable_pi_apply i).comp measurable_snd)
 
 private theorem measure_jointSurvival_inter (hΛ : ∀ i, IsHazardProcess P 𝓕 (Λ i)) (I : Finset ι)
@@ -127,7 +122,7 @@ theorem condExp_forall_lt_jointDefaultTime (hΛ : ∀ i, IsHazardProcess P 𝓕 
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   set Q := P.prod (Measure.pi fun _ : ι ↦ expMeasure 1)
   set S := {p : Ω × (ι → ℝ) | ∀ i ∈ I, (T i : WithTop ℝ≥0) < jointDefaultTime Λ i p}
-  have hm (i : ι) := measurable_hazard hΛ i (T i)
+  have hm (i : ι) := (hΛ i).measurable (T i)
   have hg : Measurable fun ω ↦ rexp (-∑ i ∈ I, Λ i (T i) ω) := by fun_prop
   have hle : mΩ.comap Prod.fst ≤ mΩ.prod (inferInstance : MeasurableSpace (ι → ℝ)) :=
     measurable_fst.comap_le

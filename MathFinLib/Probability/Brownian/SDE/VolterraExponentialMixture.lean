@@ -83,7 +83,7 @@ open MathFinLib.FilteredIto (fractionalKernel measurable_fractionalKernel fracti
   fractionalResolventMeasure integrableOn_sq_fractionalKernel integral_sq_fractionalKernel)
 open MathFinLib.ItoIntegralL2 (timeMeasure measurableEmbedding_nnrealCoe)
 open MathFinLib.StochasticFubini MathFinLib.WienerIntegralL2
-open MathFinLib.WienerIntegralIto (measurePreserving_coe_timeMeasureHorizon)
+open MathFinLib.WienerIntegralIto (integrableOn_timeMeasure_coe_iff)
 open scoped NNReal ENNReal InnerProductSpace
 
 /-! ### The mixing measure -/
@@ -192,10 +192,8 @@ private lemma setIntegral_comp_sub (t : ℝ≥0) (f : ℝ → ℝ) :
 
 private lemma integrableOn_fractionalKernel_toNNReal_sq {α : ℝ} (hα : 1 / 2 < α) (t : ℝ≥0) :
     IntegrableOn (fun u : ℝ ↦ fractionalKernel α u.toNNReal ^ 2) (Ioc (0 : ℝ) t) := by
-  refine ((measurePreserving_coe_timeMeasureHorizon t).integrable_comp_emb
-    measurableEmbedding_nnrealCoe).1 ?_
-  exact (integrableOn_sq_fractionalKernel hα t).congr
-    (ae_of_all _ fun x ↦ by simp only [Function.comp_apply, Real.toNNReal_coe])
+  refine integrableOn_timeMeasure_coe_iff.1 ?_
+  simpa only [Real.toNNReal_coe] using integrableOn_sq_fractionalKernel hα t
 
 private lemma integral_fractionalKernel_toNNReal_sq {α : ℝ} (hα : 1 / 2 < α) (t : ℝ≥0) :
     ∫ u in Ioc (0 : ℝ) t, fractionalKernel α u.toNNReal ^ 2

@@ -72,7 +72,7 @@ theorem indep_tilted_sum_gaussian (n t : ℕ) :
       (P.tilted fun ω ↦ -lam * ∑ i ∈ range n, ε i ω) := by
   have hint := integrable_exp_neg_mul_sum_gaussian (lam := lam) hε hind hlaw n
   have h1 : ∀ s : ℕ, (fun ω ↦ ∑ i ∈ range (s + 1), ε i ω - ∑ i ∈ range s, ε i ω) = ε s :=
-    fun s ↦ funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
+    fun s ↦ funext fun ω ↦ sum_range_succ_sub_sum (ε · ω)
   rcases lt_or_ge t n with h | h
   · have := indep_increment_tilted (L := AddMonoidHom.mulLeft (-lam))
       (adapted_sum_incrementFiltration hε)
@@ -108,7 +108,7 @@ theorem hasLaw_add_tilted_sum_gaussian {n t : ℕ} (h : t < n) :
     (indep_sum_sub_incrementFiltration hε hind h)
     (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
   have h1 : (fun ω ↦ ∑ i ∈ range (t + 1), ε i ω - ∑ i ∈ range t, ε i ω) = ε t :=
-    funext fun ω ↦ by rw [sum_range_succ, add_sub_cancel_left]
+    funext fun ω ↦ sum_range_succ_sub_sum (ε · ω)
   rw [h1, (hlaw t).map_eq] at hmap
   have h2 : HasLaw (ε t) (gaussianReal (-lam) 1)
       (P.tilted fun ω ↦ -lam * ∑ i ∈ range n, ε i ω) :=

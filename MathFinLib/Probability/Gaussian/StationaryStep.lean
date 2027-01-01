@@ -5,8 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Init
-public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
@@ -46,46 +45,47 @@ open scoped NNReal ENNReal
 variable {s v : ℝ≥0} {a : ℝ} {f g : ℝ → ℝ}
 
 /-- **The stationary pair is exchangeable**: for `X ~ N(0, s²)` and an independent
-`W ~ N(0, v)` with `v = s²(1 − a²)`, the pairs `(X, aX + W)` and `(aX + W, X)` have one law. -/
+`W ~ N(0, v)` with `v = s²(1 − a²)`, the pairs `(X, aX + W)` and `(aX + W, X)` have one law. Divided
+by `s ≠ 0`, the pair is a standard bivariate normal pair of correlation `a`, which is exchangeable
+(`bivariateNormalLaw_map_swap`). -/
 theorem map_gaussianStep_swap (hv : (v : ℝ) = s ^ 2 * (1 - a ^ 2)) :
     ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)).map (fun p ↦ (p.1, a * p.1 + p.2))
       = ((gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)).map
           (fun p ↦ (a * p.1 + p.2, p.1)) := by
-  have hexp (c d : ℝ) :
-      ∫ p : ℝ × ℝ, Complex.exp ((c * p.1 + d * p.2 : ℝ) * Complex.I)
-          ∂(gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)
-        = Complex.exp (-(s ^ 2 * c ^ 2 + v * d ^ 2) / 2) := by
-    have h (u : ℝ≥0) (c : ℝ) : ∫ x : ℝ, Complex.exp ((c * x : ℝ) * Complex.I) ∂gaussianReal 0 u
-        = Complex.exp (-(u * c ^ 2) / 2) := by
-      have := charFun_gaussianReal (μ := 0) (v := u) c
-      rw [charFun_apply_real] at this
-      simp only [Complex.ofReal_mul, this]
-      congr 1
-      simp
-      ring
-    simp only [Complex.ofReal_add, add_mul, Complex.exp_add]
-    rw [integral_prod_mul (fun x : ℝ ↦ Complex.exp ((c * x : ℝ) * Complex.I))
-      (fun x : ℝ ↦ Complex.exp ((d * x : ℝ) * Complex.I)), h, h, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  refine Measure.ext_of_charFunDual (funext fun L ↦ ?_)
-  have hL (x y : ℝ) : L (x, y) = L (1, 0) * x + L (0, 1) * y := by
-    have : ((x, y) : ℝ × ℝ) = x • (1, 0) + y • (0, 1) := by simp
-    rw [this, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-    ring
-  have hvC : (v : ℂ) = s ^ 2 * (1 - a ^ 2) := by exact_mod_cast congrArg Complex.ofReal hv
-  rw [charFunDual_apply, charFunDual_apply, integral_map (by fun_prop) (by fun_prop),
-    integral_map (by fun_prop) (by fun_prop)]
-  have h1 (p : ℝ × ℝ) : L (p.1, a * p.1 + p.2)
-      = (L (1, 0) + L (0, 1) * a) * p.1 + L (0, 1) * p.2 := by rw [hL]; ring
-  have h2 (p : ℝ × ℝ) : L (a * p.1 + p.2, p.1)
-      = (L (1, 0) * a + L (0, 1)) * p.1 + L (1, 0) * p.2 := by rw [hL]; ring
-  simp_rw [h1, h2]
-  rw [hexp, hexp, hvC]
-  congr 1
-  push_cast
-  ring
+  rcases eq_or_ne s 0 with rfl | hs
+  · have : v = 0 := NNReal.eq (by simp [hv])
+    simp [this, Measure.dirac_prod_dirac]
+  have hs2 : (0 : ℝ) < s ^ 2 := pow_pos (NNReal.coe_pos.2 hs.bot_lt) 2
+  have ha : a ^ 2 ≤ 1 :=
+    sub_nonneg.1 (nonneg_of_mul_nonneg_right (v.coe_nonneg.trans_eq hv) hs2)
+  have hscale (c : ℝ) (u : ℝ≥0) (hu : (u : ℝ) = c ^ 2) :
+      (gaussianReal 0 1).map (c * ·) = gaussianReal 0 u := by
+    rw [gaussianReal_map_const_mul, mul_zero, mul_one]
+    exact congrArg _ (NNReal.eq hu.symm)
+  have hlaw : (gaussianReal 0 (s ^ 2)).prod (gaussianReal 0 v)
+      = stdNormalPair.map fun p ↦ ((s : ℝ) * p.2, s * √(1 - a ^ 2) * p.1) := by
+    calc _ = ((gaussianReal 0 1).map ((s : ℝ) * ·)).prod
+          ((gaussianReal 0 1).map (s * √(1 - a ^ 2) * ·)) := by
+          rw [hscale s (s ^ 2) (by simp), hscale _ v
+            (by rw [hv, mul_pow, Real.sq_sqrt (sub_nonneg.2 ha)])]
+      _ = (stdNormalPair.map Prod.swap).map
+          (Prod.map ((s : ℝ) * ·) (s * √(1 - a ^ 2) * ·)) := by
+          rw [Measure.prod_swap, Measure.map_prod_map _ _ (by fun_prop) (by fun_prop)]
+      _ = _ := Measure.map_map (by fun_prop) measurable_swap
+  have hm : Measurable fun q : ℝ × ℝ ↦ ((s : ℝ) * q.1, (s : ℝ) * q.2) := by fun_prop
+  calc _ = ((bivariateNormalLaw a).map Prod.swap).map
+        fun q ↦ ((s : ℝ) * q.1, (s : ℝ) * q.2) := by
+        rw [hlaw, bivariateNormalLaw, Measure.map_map (by fun_prop) (by fun_prop),
+          Measure.map_map measurable_swap (by fun_prop), Measure.map_map hm (by fun_prop)]
+        congr 1
+        ext p <;> simp
+        ring
+    _ = _ := by
+        rw [bivariateNormalLaw_map_swap ha, hlaw, bivariateNormalLaw,
+          Measure.map_map hm (by fun_prop), Measure.map_map (by fun_prop) (by fun_prop)]
+        congr 1
+        ext p <;> simp
+        ring
 
 /-- The step preserves the law: `aX + W ~ N(0, s²)` for `X ~ N(0, s²)` and an independent
 `W ~ N(0, v)` with `v = s²(1 − a²)`. -/

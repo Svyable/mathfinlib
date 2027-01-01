@@ -211,6 +211,13 @@ uses = ["thm:sde-lipschitz-solution"]
 area = "choice/dynamic"
 
 [[node]]
+label = "def:path-signature-bounded-variation"
+title = "Signature of a path of bounded variation"
+statement = "For a continuous path of bounded variation in ℝ^d on [a,b], the signature level n is the sum over words of length n of its iterated Stieltjes integrals. It equals the level of `def:path-signature` when the path is absolutely continuous, it satisfies Chen's identity over adjacent intervals, and its norm is at most the nth power of the length over n!."
+uses = ["def:path-signature"]
+area = "probability/brownian"
+
+[[node]]
 label = "def:brownian-signature"
 title = "Signature of Brownian motion"
 statement = "The signature of d-dimensional Brownian motion, its iterated Stratonovich integrals up to a stopping time, and the expected signature. The Stratonovich integral is not in the library."
@@ -3548,7 +3555,7 @@ area = "probability/brownian"
 label = "thm:signature-length-conjecture"
 title = "Signature asymptotics recover the length of a tree-reduced path"
 statement = "MF-OP-029 (Medwed 2026; resolution reported, not in Lean): whether, for a tree-reduced path of bounded variation, (n!‖Sₙ‖)^{1/n} tends to the length of the path."
-uses = ["def:path-signature"]
+uses = ["def:path-signature-bounded-variation"]
 area = "probability/brownian"
 
 [[node]]

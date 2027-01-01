@@ -83,7 +83,7 @@ theorem calls_monotone_iff {v η γ ρ : ℝ} (hv : 0 < v) (hη : 0 < η) (hρ :
   have hpos (ϑ : ℝ) (hϑ : 0 < ϑ) : 0 < η * ϑ ^ (-γ) := mul_pos hη (Real.rpow_pos_of_pos hϑ _)
   have hθ : (fun t ↦ v * t) '' Ioi 0 = Ioi 0 := by
     simpa using image_mul_left_Ioi hv (0 : ℝ)
-  have hcond : ssviCalendarCondition (fun ϑ ↦ η * ϑ ^ (-γ)) ρ ↔
+  have hcond : SSVICalendarCondition (fun ϑ ↦ η * ϑ ^ (-γ)) ρ ↔
       γ ≤ 1 ∧ (ρ ≠ 0 → 1 - γ ≤ 1 / ρ ^ 2 * (1 + Real.sqrt (1 - ρ ^ 2))) := by
     have hat (ϑ : ℝ) (hϑ : 0 < ϑ) :
         (0 ≤ deriv (fun u ↦ u * (η * u ^ (-γ))) ϑ ↔ γ ≤ 1) ∧

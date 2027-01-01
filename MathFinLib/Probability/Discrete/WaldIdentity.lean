@@ -38,6 +38,9 @@ increments at a constant `b ≥ 0`. Up to time `τ_a` the cut walk is at most `a
 `E[τ_a] ≤ (a + b)/E[min(X₀, b)]` whenever `E[min(X₀, b)] > 0`. As `b → ∞` the denominator tends
 to `m`.
 
+A walk that drifts down may never arrive: `measure_firstPassageTime_ne_top_le`
+(`Probability/Jumps/ExpMartingaleIndepIncrements.lean`) bounds the probability that it does.
+
 ## Main definitions
 
 * `MathFinLib.firstPassageTime X a`: the first `n` with `a ≤ ∑_{k<n} X k`, and `⊤` if there is

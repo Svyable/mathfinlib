@@ -400,8 +400,9 @@ theorem gain_noticeStrategy {m : ℕ} {H : Fin (m + 1) → ∀ t, (Fin t → Ω)
 variable [MeasurableSpace F]
 
 /-- An American hedge: one static position `h` and, for each exercise date `d`, predictable
-holdings `H d`, which agree while neither of two dates has passed. The holding `H d t`, chosen at
-date `t`, covers the increment to date `t + 1`, and dates are numbered from zero. -/
+holdings `H d`, which agree while neither of two dates has passed. There are `m + 1` periods. The
+holding `H d t`, chosen at date `t`, covers the increment to date `t + 1`, and the index `d` stands
+for exercise at date `d + 1`, of which the hedger learns together with that date's increment. -/
 def AmericanSuperhedges (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω))
     (Y : ∀ t, (Fin t → Ω) × Ω → F) (m : ℕ) {e : ℕ} (g : Fin e → (Fin (m + 1) → Ω) → ℝ)
     (Φ : Fin (m + 1) → (Fin (m + 1) → Ω) → ℝ) (x : ℝ) : Prop :=

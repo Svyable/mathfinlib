@@ -286,8 +286,7 @@ theorem american_capital (k : ℕ) :
     norm_num [move] at hdown hup hflat
     linarith only [hdown, hup, hflat]
 
-/-- Every exercise date is worth `1/2` under every pricing law calibrated to the quote. Nothing is
-learnt before the last date, so an exercise rule without notice is a choice of date. -/
+/-- Every fixed exercise date is worth `1/2` under every pricing law calibrated to the quote. -/
 theorem exercise_date_value (m : ℕ) {S : ProbabilityMeasure (Fin (m + 1) → State)}
     (hS : S ∈ calibratedPricing (graph m) gains (m + 1) (quote m)) (d : Fin (m + 1)) :
     ∫ ω, claim m d ω ∂(S : Measure (Fin (m + 1) → State)) = 1 / 2 := by

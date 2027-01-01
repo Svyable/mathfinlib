@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Probability.Analysis.DominatedConvergence
+public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Probability.Brownian.SDE.FractionalLocalItoResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
@@ -245,6 +246,25 @@ structure IsRoughVarianceLaw (H κ θ ξ v₀ : ℝ) (T : ℝ≥0)
   bracket : HasMatrixBracket (horizonPathFiltration T) P
     (fun _ : Unit ↦ resolvedPath (H + 1 / 2) κ θ) (fun _ _ : Unit ↦ roughVarianceLoading ξ)
 
+
+/-- The fourth moment of a weighted time integral of the drift bound `|κ| (|θ| + |V|)`, for a
+process with fourth moments at most `M4`. -/
+theorem lintegral_rpow_four_drift_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (κ θ : ℝ) {V : ℝ≥0 → Ω → ℝ} (hV : Measurable (Function.uncurry V))
+    {M4 : ℝ≥0∞} (hVM : ∀ s, ∫⁻ ω, ‖V s ω‖ₑ ^ (4 : ℝ) ∂μ ≤ M4) {w : ℝ≥0 → ℝ≥0∞}
+    (hw : Measurable w) (t : ℝ≥0) :
+    ∫⁻ ω, (∫⁻ s in Ioc 0 t, w s * (‖κ‖ₑ * (‖θ‖ₑ + ‖V s ω‖ₑ)) ∂timeMeasure) ^ (4 : ℝ) ∂μ ≤
+      (∫⁻ s in Ioc 0 t, w s ∂timeMeasure) ^ (4 : ℝ) *
+        (‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4))) := by
+  refine lintegral_rpow_lintegral_mul_le hw ((measurable_const.add hV.eNorm).const_mul _)
+    (by norm_num : (1 : ℝ) ≤ 4) (ae_of_all _ fun s ↦ ?_)
+  simp only [ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
+  rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by norm_num) eNorm_ne_top)]
+  refine mul_le_mul' le_rfl ((lintegral_mono fun ω ↦ rpow_four_add_le _ _).trans ?_)
+  rw [lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_add_left measurable_const,
+    lintegral_const, measure_univ, mul_one]
+  exact mul_le_mul' le_rfl (add_le_add le_rfl (hVM s))
+
 /-- The fourth moment of `V t - V 0` minus the convolution of the fractional kernel with the drift
 `κ (θ - V)` is bounded on `[0, T]` when the fourth moments of `V` are. -/
 private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpace Ω]
@@ -257,10 +277,6 @@ private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpa
   have h8 : (8 : ℝ≥0∞) ≠ ∞ := ENNReal.ofNat_ne_top
   have hr4 {a : ℝ≥0∞} (ha : a ≠ ∞) : a ^ (4 : ℝ) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) ha
-  have hadd4 (a b : ℝ≥0∞) : (a + b) ^ (4 : ℝ) ≤ 8 * (a ^ (4 : ℝ) + b ^ (4 : ℝ)) := by
-    have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 4) (by norm_num)
-    rwa [show (2 : ℝ≥0∞) ^ ((4 : ℝ) - 1) = 8 by
-      rw [show (4 : ℝ) - 1 = ((3 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]; norm_num] at h
   set CG : ℝ≥0∞ := ‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4)) with hCG
   have hCGtop : CG ≠ ∞ := ENNReal.mul_ne_top (hr4 eNorm_ne_top)
     (ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hr4 eNorm_ne_top, hM4⟩))
@@ -273,23 +289,12 @@ private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpa
     ⟨ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hM4, hM4⟩), hCDtop⟩)
   refine ⟨CZ, hCZtop, fun t ht ↦ ?_⟩
   let G (s : ℝ≥0) (z : Ω) : ℝ≥0∞ := ‖κ‖ₑ * (‖θ‖ₑ + ‖V s z‖ₑ)
-  have hGm : Measurable (Function.uncurry G) :=
-    (measurable_const.add
-      (measurable_uncurry_of_continuous_of_measurable hVc hVm).eNorm).const_mul _
-  have hG4 (s : ℝ≥0) : ∫⁻ z, G s z ^ (4 : ℝ) ∂μ ≤ CG := by
-    simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
-    rw [lintegral_const_mul' _ _ (hr4 eNorm_ne_top)]
-    refine mul_le_mul' le_rfl ((lintegral_mono fun z ↦ hadd4 _ _).trans ?_)
-    rw [lintegral_const_mul' _ _ h8, lintegral_add_left measurable_const, lintegral_const,
-      measure_univ, mul_one]
-    exact mul_le_mul' le_rfl (add_le_add le_rfl (hVM s))
   have hw : Measurable fun s ↦ ‖fractionalKernel α (t - s)‖ₑ :=
     (hKm.comp (measurable_const.sub measurable_id)).eNorm
   have hD4 : ∫⁻ z, (∫⁻ s in Ioc 0 t, ‖fractionalKernel α (t - s)‖ₑ * G s z ∂timeMeasure)
       ^ (4 : ℝ) ∂μ ≤ CD := by
-    have := isFiniteMeasure_time_Ioc t
-    refine (lintegral_rpow_lintegral_mul_le hw hGm (by norm_num : (1 : ℝ) ≤ 4)
-      (ae_of_all _ hG4)).trans ?_
+    refine (lintegral_rpow_four_drift_le κ θ
+      (measurable_uncurry_of_continuous_of_measurable hVc hVm) hVM hw t).trans ?_
     refine mul_le_mul' (ENNReal.rpow_le_rpow ?_ (by norm_num)) le_rfl
     rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp hKm.eNorm]
     exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
@@ -301,12 +306,12 @@ private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpa
     simp only [G, eNorm_mul]
     exact mul_le_mul' le_rfl (mul_le_mul' le_rfl eNorm_sub_le)
   refine (lintegral_mono fun z ↦ (ENNReal.rpow_le_rpow (hpt z) (by norm_num)).trans
-    (hadd4 _ _)).trans ?_
+    (rpow_four_add_le _ _)).trans ?_
   have hm1 : Measurable fun z ↦ (‖V t z‖ₑ + ‖V 0 z‖ₑ) ^ (4 : ℝ) :=
     ((hVm t).eNorm.add (hVm 0).eNorm).pow_const _
   rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm1]
   refine mul_le_mul' le_rfl (add_le_add ?_ hD4)
-  refine (lintegral_mono fun z ↦ hadd4 _ _).trans ?_
+  refine (lintegral_mono fun z ↦ rpow_four_add_le _ _).trans ?_
   have hm2 : Measurable fun z ↦ ‖V t z‖ₑ ^ (4 : ℝ) := (hVm t).eNorm.pow_const _
   rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm2]
   exact mul_le_mul' le_rfl (add_le_add (hVM t) (hVM 0))
@@ -393,10 +398,8 @@ theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure (HorizonPath T
           Real.sq_sqrt', Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (max_le (le_abs_self _) (abs_nonneg _))
       refine h3.trans ?_
-      rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
-      rcases le_total ‖V s z‖ₑ 1 with h | h
-      · exact h.trans le_self_add
-      · exact (le_self_pow₀ h (by norm_num)).trans le_add_self
+      simpa only [pow_one, ENNReal.rpow_ofNat] using
+        pow_le_one_add_pow (by norm_num : 1 ≤ 4) ‖V s z‖ₑ
     refine (lintegral_mono h1).trans ?_
     rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top),
       lintegral_add_left measurable_const, lintegral_one, measure_univ]

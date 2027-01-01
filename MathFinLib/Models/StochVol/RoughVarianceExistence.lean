@@ -62,26 +62,17 @@ open scoped NNReal ENNReal Topology
 
 variable {T : ℝ≥0}
 
-private theorem rpow_four_eq_pow (a : ℝ≥0∞) : a ^ (4 : ℝ) = a ^ 4 := by
-  rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
+private theorem le_one_add (a : ℝ≥0∞) : a ≤ 1 + a ^ (4 : ℝ) := by
+  simpa only [pow_one, ENNReal.rpow_ofNat] using pow_le_one_add_pow (by norm_num : 1 ≤ 4) a
 
-private theorem sq_le_one_add_rpow_four (a : ℝ≥0∞) : a ^ 2 ≤ 1 + a ^ (4 : ℝ) := by
-  rw [rpow_four_eq_pow]
-  rcases le_total a 1 with h | h
-  · exact (pow_le_one' h 2).trans le_self_add
-  · exact (pow_le_pow_right₀ h (by norm_num)).trans le_add_self
-
-private theorem le_one_add_rpow_four (a : ℝ≥0∞) : a ≤ 1 + a ^ (4 : ℝ) := by
-  rw [rpow_four_eq_pow]
-  rcases le_total a 1 with h | h
-  · exact h.trans le_self_add
-  · exact (le_self_pow₀ h (by norm_num)).trans le_add_self
+private theorem sq_le_one_add (a : ℝ≥0∞) : a ^ 2 ≤ 1 + a ^ (4 : ℝ) := by
+  simpa only [ENNReal.rpow_ofNat] using pow_le_one_add_pow (by norm_num : 2 ≤ 4) a
 
 /-- A second moment is at most one plus the fourth moment. -/
 private theorem lintegral_sq_le_one_add {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {f : Ω → ℝ} {C : ℝ≥0∞}
     (h : ∫⁻ ω, ‖f ω‖ₑ ^ (4 : ℝ) ∂μ ≤ C) : ∫⁻ ω, ‖f ω‖ₑ ^ 2 ∂μ ≤ 1 + C := by
-  refine (lintegral_mono fun ω ↦ sq_le_one_add_rpow_four _).trans ?_
+  refine (lintegral_mono fun ω ↦ sq_le_one_add _).trans ?_
   rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
   exact add_le_add le_rfl h
 
@@ -102,10 +93,6 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
   have htfin (t : ℝ≥0) : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩
-  have hadd4 (a b : ℝ≥0∞) : (a + b) ^ (4 : ℝ) ≤ 8 * (a ^ (4 : ℝ) + b ^ (4 : ℝ)) := by
-    have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 4) (by norm_num)
-    rwa [show (2 : ℝ≥0∞) ^ ((4 : ℝ) - 1) = 8 by
-      rw [show (4 : ℝ) - 1 = ((3 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]; norm_num] at h
   set mL : ℝ≥0∞ := L (Ioc 0 T) with hmL
   have hmLtop : mL ≠ ∞ := by
     have := hLfin T
@@ -145,21 +132,12 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
     have hFm : Measurable (Function.uncurry F) :=
       ((hUj).comp ((measurable_const.sub measurable_fst).prodMk measurable_snd)).add
         ((hUj).comp (measurable_const.prodMk measurable_snd))
-    have hGm : Measurable (Function.uncurry G) :=
-      (measurable_const.add (hUj)).const_mul _
     have hF4 (u : ℝ≥0) : ∫⁻ ω, F u ω ^ (4 : ℝ) ∂μ ≤ CF := by
-      refine (lintegral_mono fun ω ↦ hadd4 _ _).trans ?_
+      refine (lintegral_mono fun ω ↦ rpow_four_add_le _ _).trans ?_
       have hm : Measurable fun ω ↦ ‖horizonProcess T (min t T - u) (U i ω)‖ₑ ^ (4 : ℝ) :=
         ((hUj).comp (measurable_prodMk_left (x := min t T - u))).pow_const _
       rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm]
       exact mul_le_mul' le_rfl (add_le_add (hUX _) (hUX _))
-    have hG4 (s : ℝ≥0) : ∫⁻ ω, G s ω ^ (4 : ℝ) ∂μ ≤ CG := by
-      simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
-      rw [lintegral_const_mul' _ _ (hr4 eNorm_ne_top)]
-      refine mul_le_mul' le_rfl ((lintegral_mono fun ω ↦ hadd4 _ _).trans ?_)
-      rw [lintegral_const_mul' _ _ h8, lintegral_add_left measurable_const, lintegral_const,
-        measure_univ, mul_one]
-      exact mul_le_mul' le_rfl (add_le_add le_rfl (hUX s))
     have hpt (ω : Ω) : ‖resolvedPath α κ θ t (U i ω)‖ₑ ≤
         (∫⁻ u in Ioc 0 (min t T), 1 * F u ω ∂L)
           + ∫⁻ s in Ioc 0 (min t T), 1 * G s ω ∂timeMeasure := by
@@ -170,7 +148,7 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
         simp only [G, eNorm_mul]
         exact mul_le_mul' le_rfl eNorm_sub_le
     refine (lintegral_mono fun ω ↦ (ENNReal.rpow_le_rpow (hpt ω) (by norm_num)).trans
-      (hadd4 _ _)).trans ?_
+      (rpow_four_add_le _ _)).trans ?_
     have hm1 : Measurable fun ω ↦ (∫⁻ u in Ioc 0 (min t T), 1 * F u ω ∂L) ^ (4 : ℝ) := by
       simp only [one_mul]
       exact (hFm.comp measurable_swap).lintegral_prod_right'.pow_const _
@@ -181,8 +159,9 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
       refine mul_le_mul' (ENNReal.rpow_le_rpow ?_ (by norm_num)) le_rfl
       rw [setLIntegral_one]
       exact measure_mono (Ioc_subset_Ioc_right htT)
-    · refine (lintegral_rpow_lintegral_mul_le measurable_const hGm (by norm_num : (1 : ℝ) ≤ 4)
-        (ae_of_all _ hG4)).trans ?_
+    · refine (lintegral_rpow_four_drift_le κ θ (V := fun s ω ↦ horizonProcess T s (U i ω))
+        (continuous_horizonProcess.measurable.comp
+          (((hUm i).comp measurable_snd).prodMk measurable_fst)) hUX measurable_const _).trans ?_
       exact mul_le_mul' (ENNReal.rpow_le_rpow (htime (min t T) htT) (by norm_num)) le_rfl
   · refine le_trans ?_ (le_add_self : CA ≤ CΦ + CA)
     let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖ξ ^ 2‖ₑ * ‖horizonProcess T s (U i ω)‖ₑ
@@ -319,7 +298,7 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
       refine lintegral_mono_ae ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
       have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-        (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
+        (Real.eNorm_abs _).trans_le (le_one_add _)
       refine (lintegral_mono h1).trans ?_
       rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
       exact add_le_add le_rfl (h4 s hs.2)
@@ -333,7 +312,7 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
   have hXs (s : ℝ≥0) (hs : s ≤ T) : Integrable (fun ω ↦ |X s ω ()|) Q ∧
       ∫ ω, |X s ω ()| ∂Q ≤ 1 + M4.toReal := by
     have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-      (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
+      (Real.eNorm_abs _).trans_le (le_one_add _)
     have hb : ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ≤ 1 + M4 := by
       refine (lintegral_mono h1).trans ?_
       rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
@@ -467,7 +446,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hXsq (s : ℝ≥0) (hs : s ≤ T) :
       ∫⁻ ω, ‖X s ω ()‖ₑ ^ 2 ∂Q ≤ ((1 + M4).toNNReal : ℝ≥0∞) := by
     rw [ENNReal.coe_toNNReal (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩)]
-    refine (lintegral_mono fun ω ↦ sq_le_one_add_rpow_four _).trans ?_
+    refine (lintegral_mono fun ω ↦ sq_le_one_add _).trans ?_
     rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
     exact add_le_add le_rfl (h4 s hs)
   have hdec :
@@ -531,7 +510,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hint {f : Ω → ℝ} (hf : AEStronglyMeasurable f Q)
       (h : ∫⁻ ω, ‖f ω‖ₑ ^ (4 : ℝ) ∂Q ≤ CΦ) : Integrable f Q ∧ ∫ ω, |f ω| ∂Q ≤ KΦ := by
     have hb : ∫⁻ ω, ‖f ω‖ₑ ∂Q ≤ 1 + CΦ := by
-      refine (lintegral_mono fun ω ↦ le_one_add_rpow_four _).trans ?_
+      refine (lintegral_mono fun ω ↦ le_one_add _).trans ?_
       rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
       exact add_le_add le_rfl h
     refine ⟨⟨hf, hb.trans_lt h1CΦ.lt_top⟩, ?_⟩
@@ -680,9 +659,6 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
       (fun t ↦ funext (resolvedPath_min t)) h1C
       (fun n t ↦ lintegral_sq_le_one_add (hmomU n t).1) M hM
       fun n t ht ↦ ⟨(herr n t ht).1, (herr n t ht).2.2.1⟩
-  have hadd2 (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by
-    have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 2) (by norm_num)
-    simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
   have hNm : Martingale (fun t w ↦ resolvedPath (H + 1 / 2) κ θ t w ^ 2 - bracketPath ξ t w)
       (horizonPathFiltration T) (P : Measure (HorizonPath T)) := by
     refine hlimit (C2 := 2 * (C + (1 + C)))
@@ -695,9 +671,10 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
         - bracketPath ξ t (U (δ (φ n)) ω)‖ₑ ^ 2 ≤
         2 * (‖resolvedPath (H + 1 / 2) κ θ t (U (δ (φ n)) ω)‖ₑ ^ (4 : ℝ)
           + (1 + ‖bracketPath ξ t (U (δ (φ n)) ω)‖ₑ ^ (4 : ℝ))) := by
-      refine (pow_le_pow_left' eNorm_sub_le 2).trans ((hadd2 _ _).trans ?_)
-      rw [eNorm_pow, ← pow_mul, rpow_four_eq_pow (‖resolvedPath _ _ _ _ _‖ₑ)]
-      exact mul_le_mul' le_rfl (add_le_add le_rfl (sq_le_one_add_rpow_four _))
+      refine (pow_le_pow_left' eNorm_sub_le 2).trans
+        (((sq_add_two_le _ _).trans_eq (mul_add _ _ _).symm).trans ?_)
+      rw [eNorm_pow, ← pow_mul, ENNReal.rpow_ofNat (‖resolvedPath _ _ _ _ _‖ₑ)]
+      exact mul_le_mul' le_rfl (add_le_add le_rfl (sq_le_one_add _))
     have hm : Measurable fun ω ↦
         ‖resolvedPath (H + 1 / 2) κ θ t (U (δ (φ n)) ω)‖ₑ ^ (4 : ℝ) :=
       (((continuous_resolvedPath hα₁ t).measurable.comp (hUm _)).eNorm).pow_const _
@@ -725,7 +702,7 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
     exact (prob_compl_eq_zero_iff hFc.measurableSet).2 (le_antisymm prob_le_one h)
   -- the fourth moments pass to the limit
   · have hsq (x : ℝ) : ‖x ^ 2‖ₑ ^ 2 = ‖x‖ₑ ^ (4 : ℝ) := by
-      rw [eNorm_pow, ← pow_mul, rpow_four_eq_pow]
+      rw [eNorm_pow, ← pow_mul, ENNReal.rpow_ofNat]
     have h := lintegral_enorm_sq_le_of_tendsto hlim
       (φ := fun w : HorizonPath T ↦ w r ^ 2) (C := M4)
       ((continuous_eval_const _).pow 2) fun n ↦ by

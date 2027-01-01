@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -27,6 +27,8 @@ moment of `f` by that of `g`.
 ## Main results
 
 * `two_mul_mul_le_sq_add_sq`: `2 a b ≤ a² + b²` in `ℝ≥0∞`.
+* `pow_le_one_add_pow`, `rpow_four_add_le`: a power is at most one plus a higher one, and the
+  fourth power of a sum.
 * `pi_enorm_pow_le_sum`, `pi_norm_sq_le_sum`: a power of the maximum norm is at most the sum of the
   powers of the entries.
 * `prod_enorm_pow_le_add`: the same for a pair.
@@ -58,6 +60,19 @@ theorem two_mul_mul_le_sq_add_sq (a b : ℝ≥0∞) : 2 * (a * b) ≤ a ^ 2 + b 
   obtain ⟨c, rfl⟩ := exists_add_of_le h
   calc 2 * (a * (a + c)) ≤ 2 * (a * (a + c)) + c ^ 2 := le_self_add
     _ = a ^ 2 + (a + c) ^ 2 := by ring
+
+/-- A power is at most one plus any higher power, in `ℝ≥0∞`. -/
+theorem pow_le_one_add_pow {m n : ℕ} (h : m ≤ n) (a : ℝ≥0∞) : a ^ m ≤ 1 + a ^ n := by
+  rcases le_total a 1 with h1 | h1
+  · exact (pow_le_one' h1 m).trans le_self_add
+  · exact (pow_le_pow_right₀ h1 h).trans le_add_self
+
+/-- `(a + b)⁴ ≤ 8 (a⁴ + b⁴)` in `ℝ≥0∞`, written with the real exponent of a fourth moment. -/
+theorem rpow_four_add_le (a b : ℝ≥0∞) :
+    (a + b) ^ (4 : ℝ) ≤ 8 * (a ^ (4 : ℝ) + b ^ (4 : ℝ)) := by
+  refine (ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 4) (by norm_num)).trans_eq ?_
+  rw [show (4 : ℝ) - 1 = ((3 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
+  norm_num
 
 /-- A power of the maximum norm of a finite vector is at most the sum of the powers of the norms of
 its entries. -/

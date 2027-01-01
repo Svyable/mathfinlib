@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Analysis.CondExpAgree
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Analysis.MomentWeakLimit
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
@@ -245,16 +246,14 @@ theorem martingale_horizonPathFiltration_of_tendsto {Ω : Type*} {mΩ : Measurab
   have hGc : Continuous G := (g.continuous.comp (continuous_stopPath s)).mul ((hFc t).sub (hFc s))
   have hg (x) : ‖g x‖ₑ ≤ ‖‖g‖‖ₑ := eNorm_le_iff_norm_le.2
     ((g.norm_coe_le_norm x).trans_eq (Real.norm_of_nonneg (norm_nonneg g)).symm)
-  have hadd2 (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by
-    have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 2) (by norm_num)
-    simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
   have hG2 (n : ℕ) : ∫⁻ w, ‖G w‖ₑ ^ 2 ∂(ν n : Measure _) ≤ ‖‖g‖‖ₑ ^ 2 * (2 * (C + C)) := by
     rw [hlaw _ _ (hGc.measurable.eNorm.pow_const _)]
     have hpt (ω : Ω) : ‖G (U n ω)‖ₑ ^ 2 ≤
         ‖‖g‖‖ₑ ^ 2 * (2 * (‖F t (U n ω)‖ₑ ^ 2 + ‖F s (U n ω)‖ₑ ^ 2)) := by
       rw [eNorm_mul, mul_pow]
       exact mul_le_mul' (pow_le_pow_left' (hg _) 2)
-        ((pow_le_pow_left' eNorm_sub_le 2).trans (hadd2 _ _))
+        ((pow_le_pow_left' eNorm_sub_le 2).trans
+          ((sq_add_two_le _ _).trans_eq (mul_add _ _ _).symm))
     have hm : Measurable fun ω ↦ ‖F t (U n ω)‖ₑ ^ 2 :=
       (((hFc t).measurable.comp (hUm n)).eNorm).pow_const _
     refine (lintegral_mono hpt).trans ?_

@@ -34,6 +34,10 @@ is the converse that every martingale law dominated by a prior is a pricing law 
 * `Nondominated.exists_prior_of_mem_productPricing`: each pricing law is dominated by a prior.
 * `Nondominated.twoStepPricingMeasures_eq_extendPricing`: the two-date pricing laws are one
   extension of the one-date ones.
+* `Nondominated.exists_extendPricing_smul_add`: extended pricing laws are closed under mixtures.
+* `Nondominated.exists_twoStepPricingMeasures_smul_add`: a two-law mixture is a two-step pricing
+  law with a single allowed dominating product.
+* `Nondominated.convex_twoStepPricingMeasures`: convexity of the two-step pricing laws as measures.
 
 ## References
 
@@ -153,6 +157,97 @@ theorem exists_dominating_kernel [StandardBorelSpace Ω] [Nonempty Ω] {ι : Typ
   refine ⟨η, inferInstance, hvalid.mono fun _ h ↦ h.1, fun i ↦ (hμ i).compProd ?_⟩
   filter_upwards [(hμ i).ae_le hvalid, Measure.rnDeriv_pos (hμ i)] with a ha hpos
   exact ha.2 i hpos.ne'
+
+/-! ### Mixtures -/
+
+/-- A mixture of extended pricing laws is an extended pricing law, provided the pricing laws on
+histories are closed under the same mixture and each of them is dominated by a prior. -/
+theorem exists_extendPricing_smul_add [StandardBorelSpace Ω] [Nonempty Ω]
+    {pricing priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
+    {Y : X × Ω → F} (hD : IsMeasurableAnalytic 𝒟)
+    (hne : ∀ x, ({R | (x, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+    (hdir : ∀ x, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
+      {R | (x, R) ∈ 𝒟})
+    {a b : ℝ≥0∞} (hab : a + b = 1)
+    (hmix : ∀ Q₁ ∈ pricing, ∀ Q₂ ∈ pricing, ∃ Q ∈ pricing,
+      (Q : Measure X) = a • (Q₁ : Measure X) + b • (Q₂ : Measure X))
+    (hprior : ∀ Q ∈ pricing, ∃ P ∈ priors, (Q : Measure X) ≪ (P : Measure X))
+    {S₁ S₂ : ProbabilityMeasure (X × Ω)} (hS₁ : S₁ ∈ extendPricing pricing priors 𝒟 Y)
+    (hS₂ : S₂ ∈ extendPricing pricing priors 𝒟 Y) :
+    ∃ S ∈ extendPricing pricing priors 𝒟 Y,
+      (S : Measure (X × Ω)) = a • (S₁ : Measure (X × Ω)) + b • (S₂ : Measure (X × Ω)) := by
+  obtain ⟨Q₁, hQ₁, κ₁, _, hκ₁, e₁, -⟩ := hS₁
+  obtain ⟨Q₂, hQ₂, κ₂, _, hκ₂, e₂, -⟩ := hS₂
+  obtain ⟨Q, hQ, hQe⟩ := hmix Q₁ hQ₁ Q₂ hQ₂
+  let μ := a • (Q₁ : Measure X)
+  let ν := b • (Q₂ : Measure X)
+  have hfin : a < ∞ ∧ b < ∞ := ENNReal.add_lt_top.mp (by rw [hab]; exact ENNReal.one_lt_top)
+  let : IsFiniteMeasure μ := (Q₁ : Measure X).smul_finite hfin.1.ne
+  let : IsFiniteMeasure ν := (Q₂ : Measure X).smul_finite hfin.2.ne
+  obtain ⟨κ, _, hcomp, hκ⟩ := Measure.exists_markovKernel_compProd_add μ ν κ₁ κ₂
+  have hc₁ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₁ a)
+  have hc₂ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₂ b)
+  have hlocal : ∀ᵐ x ∂(Q : Measure X),
+      (x, (⟨κ x, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ localPricingGraph 𝒟 Y := by
+    rw [hQe]
+    filter_upwards [hκ, hc₁, hc₂] with x hx hx₁ hx₂
+    have he : (⟨κ x, inferInstance⟩ : ProbabilityMeasure Ω) =
+        ⟨_, Measure.isProbabilityMeasure_smul_add (μ := κ₁ x) (ν := κ₂ x) hx.1⟩ :=
+      ProbabilityMeasure.toMeasure_injective hx.2
+    rw [he]
+    exact pricingMeasures_smul_add (Y := fun w ↦ Y (x, w))
+      (Q₁ := ⟨κ₁ x, inferInstance⟩) (Q₂ := ⟨κ₂ x, inferInstance⟩) hx.1 (hdir x) hx₁ hx₂
+  obtain ⟨P, hP, hQP⟩ := hprior Q hQ
+  obtain ⟨η, _, hη, hdom⟩ := exists_dominating_kernel (ι := Unit) hD hne hdir P
+    (fun _ ↦ (Q : Measure X)) (fun _ ↦ hQP) (fun _ ↦ κ) (fun _ ↦ hlocal.mono fun _ hx ↦ hx.2.2)
+  let T : ProbabilityMeasure (X × Ω) := ⟨(Q : Measure X) ⊗ₘ κ, inferInstance⟩
+  let R : ProbabilityMeasure (X × Ω) := ⟨(P : Measure X) ⊗ₘ η, inferInstance⟩
+  refine ⟨T, ⟨Q, hQ, κ, inferInstance, hlocal, rfl, R, ⟨P, hP, η, inferInstance, hη, rfl⟩,
+    hdom ()⟩, ?_⟩
+  change (Q : Measure X) ⊗ₘ κ = _
+  rw [hQe, e₁, e₂]
+  simpa only [μ, ν, Measure.compProd_smul_left] using hcomp
+
+section TwoStep
+
+variable [StandardBorelSpace Ω] [Nonempty Ω]
+  {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
+  {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
+  {Y₀ : X → F} {Y₁ : X × Ω → G}
+
+/-- The mixture of two calibrated product laws is a calibrated product dominated by a single
+allowed product. No joint integrability of the second increment is required. -/
+theorem exists_twoStepPricingMeasures_smul_add
+    (hD : IsMeasurableAnalytic 𝒟)
+    (hdir₀ : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors)
+    (hne₁ : ∀ x, ({R | (x, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+    (hdir₁ : ∀ x, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
+      {R | (x, R) ∈ 𝒟})
+    {S₁ S₂ : ProbabilityMeasure (X × Ω)} (hS₁ : S₁ ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁)
+    (hS₂ : S₂ ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁) {a b : ℝ≥0∞} (hab : a + b = 1) :
+    ∃ S ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁,
+      (S : Measure (X × Ω)) = a • (S₁ : Measure (X × Ω)) + b • (S₂ : Measure (X × Ω)) := by
+  rw [twoStepPricingMeasures_eq_extendPricing] at hS₁ hS₂ ⊢
+  exact exists_extendPricing_smul_add hD hne₁ hdir₁ hab
+    (fun _ h₁ _ h₂ ↦
+      ⟨_, pricingMeasures_smul_add hab hdir₀ (fun _ ↦ h₁) (fun _ ↦ h₂), rfl⟩)
+    (fun _ hQ ↦ hQ.2.2) hS₁ hS₂
+
+/-- Under the analytic and domination-directed prior assumptions, the measure-valued image of
+the two-step pricing family is convex. This does not add calibration at any other trading date. -/
+theorem convex_twoStepPricingMeasures
+    (hD : IsMeasurableAnalytic 𝒟)
+    (hdir₀ : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors)
+    (hne₁ : ∀ x, ({R | (x, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
+    (hdir₁ : ∀ x, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
+      {R | (x, R) ∈ 𝒟}) :
+    Convex ℝ≥0∞ ((fun S : ProbabilityMeasure (X × Ω) ↦ (S : Measure (X × Ω))) ''
+      twoStepPricingMeasures priors 𝒟 Y₀ Y₁) := by
+  refine convex_iff_add_mem.2 ?_
+  rintro _ ⟨S₁, hS₁, rfl⟩ _ ⟨S₂, hS₂, rfl⟩ a b _ _ hab
+  exact exists_twoStepPricingMeasures_smul_add hD hdir₀ hne₁ hdir₁ hS₁ hS₂ hab
+
+end TwoStep
 
 /-! ### Finitely many dates -/
 

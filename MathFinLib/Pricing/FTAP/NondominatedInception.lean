@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Pricing.FTAP.NondominatedProductMixture
+public import MathFinLib.Pricing.FTAP.NondominatedProductMarket
 
 /-!
 # Inception calibration in a two-step market

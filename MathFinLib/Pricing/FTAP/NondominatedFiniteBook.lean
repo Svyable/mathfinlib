@@ -75,45 +75,14 @@ theorem exists_productPricing_smul_add
     exact ⟨⟨_, Measure.isProbabilityMeasure_smul_add (μ := (S₁ : Measure (Fin 0 → Ω))) (ν := S₂)
       hab⟩, mem_univ _, rfl⟩
   | succ n ih =>
-    obtain ⟨T₁, ⟨Q₁, hQ₁, κ₁, _, hκ₁, e₁, -⟩, rfl⟩ := hS₁
-    obtain ⟨T₂, ⟨Q₂, hQ₂, κ₂, _, hκ₂, e₂, -⟩, rfl⟩ := hS₂
-    obtain ⟨Q, hQ, hQe⟩ := ih hQ₁ hQ₂
-    let μ := a • (Q₁ : Measure (Fin n → Ω))
-    let ν := b • (Q₂ : Measure (Fin n → Ω))
-    have hfin : a < ∞ ∧ b < ∞ := ENNReal.add_lt_top.mp (by rw [hab]; exact ENNReal.one_lt_top)
-    let : IsFiniteMeasure μ := (Q₁ : Measure (Fin n → Ω)).smul_finite hfin.1.ne
-    let : IsFiniteMeasure ν := (Q₂ : Measure (Fin n → Ω)).smul_finite hfin.2.ne
-    obtain ⟨κ, _, hcomp, hκ⟩ := Measure.exists_markovKernel_compProd_add μ ν κ₁ κ₂
-    have hc₁ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₁ a)
-    have hc₂ := Measure.ae_rnDeriv_ne_zero_imp_of_ae (μ + ν) (Measure.ae_smul_measure hκ₂ b)
-    have hlocal : ∀ᵐ x ∂(Q : Measure (Fin n → Ω)),
-        (x, (⟨κ x, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ localPricingGraph (𝒟 n) (Y n) := by
-      rw [hQe]
-      filter_upwards [hκ, hc₁, hc₂] with x hx hx₁ hx₂
-      have he : (⟨κ x, inferInstance⟩ : ProbabilityMeasure Ω) =
-          ⟨_, Measure.isProbabilityMeasure_smul_add (μ := κ₁ x) (ν := κ₂ x) hx.1⟩ :=
-        ProbabilityMeasure.toMeasure_injective hx.2
-      rw [he]
-      exact pricingMeasures_smul_add (Y := fun w ↦ Y n (x, w))
-        (Q₁ := ⟨κ₁ x, inferInstance⟩) (Q₂ := ⟨κ₂ x, inferInstance⟩) hx.1 (hdir n x) hx₁ hx₂
-    obtain ⟨P, hP, hQP⟩ := exists_prior_of_mem_productPricing hQ
-    obtain ⟨η, _, hη, hdom⟩ := exists_dominating_kernel (ι := Unit) (hD n) (hne n) (hdir n) P
-      (fun _ ↦ (Q : Measure (Fin n → Ω))) (fun _ ↦ hQP) (fun _ ↦ κ)
-      (fun _ ↦ hlocal.mono fun _ hx ↦ hx.2.2)
-    let T : ProbabilityMeasure ((Fin n → Ω) × Ω) :=
-      ⟨(Q : Measure (Fin n → Ω)) ⊗ₘ κ, inferInstance⟩
-    let R : ProbabilityMeasure ((Fin n → Ω) × Ω) :=
-      ⟨(P : Measure (Fin n → Ω)) ⊗ₘ η, inferInstance⟩
-    refine ⟨T.map (snocEquiv Ω n), ⟨T, ⟨Q, hQ, κ, inferInstance, hlocal, rfl, R,
-      ⟨P, hP, η, inferInstance, hη, rfl⟩, hdom ()⟩, rfl⟩, ?_⟩
-    have hT : (T : Measure ((Fin n → Ω) × Ω)) =
-        a • (T₁ : Measure ((Fin n → Ω) × Ω)) + b • (T₂ : Measure ((Fin n → Ω) × Ω)) := by
-      change (Q : Measure (Fin n → Ω)) ⊗ₘ κ = _
-      rw [hQe, e₁, e₂]
-      simpa only [μ, ν, Measure.compProd_smul_left] using hcomp
+    obtain ⟨T₁, hT₁, rfl⟩ := hS₁
+    obtain ⟨T₂, hT₂, rfl⟩ := hS₂
+    obtain ⟨T, hT, he⟩ := exists_extendPricing_smul_add (hD n) (hne n) (hdir n) hab
+      (fun _ h₁ _ h₂ ↦ ih h₁ h₂) (fun _ hQ ↦ exists_prior_of_mem_productPricing hQ) hT₁ hT₂
+    refine ⟨T.map (snocEquiv Ω n), ⟨T, hT, rfl⟩, ?_⟩
     change (T : Measure _).map (snocEquiv Ω n) =
       a • (T₁ : Measure _).map (snocEquiv Ω n) + b • (T₂ : Measure _).map (snocEquiv Ω n)
-    rw [hT, Measure.map_add _ _ (snocEquiv Ω n).measurable, Measure.map_smul, Measure.map_smul]
+    rw [he, Measure.map_add _ _ (snocEquiv Ω n).measurable, Measure.map_smul, Measure.map_smul]
     all_goals exact (snocEquiv Ω n).measurable.aemeasurable
 
 /-! ### The quote book -/

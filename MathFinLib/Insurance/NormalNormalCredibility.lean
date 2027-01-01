@@ -126,7 +126,7 @@ theorem condExp_latent_gaussian (hs : s ≠ 0) (hΘm : Measurable Θ) (hεm : �
     rw [integral_sub hΘi hSi, integral_const_mul, integral_finsetSum _ fun j _ ↦ hXi j, hΘE]
     simp [hXE]
   set 𝓕 : MeasurableSpace Ω :=
-    MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance with h𝓕
+    MeasurableSpace.comap (fun ω (i : Fin n) ↦ Θ ω + ε i ω) inferInstance
   have hR : P[fun ω ↦ Θ ω - w * ∑ j, (Θ ω + ε j ω) | 𝓕] =ᵐ[P] fun _ ↦ m - w * (n * m) := by
     rw [← hRE]
     exact condExp_indep_eq hRm.comap_le hXm.comap_le (comap_measurable _).stronglyMeasurable hRX

@@ -19,9 +19,10 @@ In units of the second wealth the first is a nonnegative supermartingale from `1
 (`LogOptimalNumeraire.exists_supermartingale_wealth_div`), and the maximal inequality bounds the
 probability that it ever reaches `k`.
 
-**Inputs.** Constant coefficients with `σ ≠ 0`, nonnegative holdings worth `w > 0` at time zero, and
-a Brownian motion with continuous paths. **Limits.** The bound says nothing about the size of the
-shortfall when the first investor is behind, and it is not claimed to be attained.
+**Inputs.** Constant coefficients with `σ ≠ 0`, a stock price `S₀ ≥ 0`, nonnegative holdings worth
+`w > 0` at time zero, a level `k > 0`, and a Brownian motion with continuous paths. **Limits.** The
+bound says nothing about the size of the shortfall when the first investor is behind, and it is not
+claimed to be attained.
 
 ## Main results
 
@@ -49,9 +50,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {r m σ w S₀ x y k : ℝ} {T : ℝ≥0}
 
 /-- **Buy-and-hold is ever `k` times the log-optimal wealth with probability at most `1 / k`.** Hold
-`x ≥ 0` shares of the stock and `y ≥ 0` units of the bank account from time zero on, worth
-`x S₀ + y = w > 0`. The probability that at some time up to `T` this is worth at least `k` times the
-wealth of the constant fraction `(m - r) / σ²`, from the same capital, is at most `1 / k`. -/
+`x ≥ 0` shares of a stock with the price `S₀ ≥ 0` and `y ≥ 0` units of the bank account from time
+zero on, worth `x S₀ + y = w > 0`. The probability that at some time up to `T` this is worth at
+least `k > 0` times the wealth of the constant fraction `(m - r) / σ²`, from the same capital, is at
+most `1 / k`. -/
 theorem measure_exists_mul_le_buyAndHold_le (hB : IsFilteredPreBrownian W ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : σ ≠ 0) (hS₀ : 0 ≤ S₀) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hw : 0 < w) (hxy : x * S₀ + y = w) (hk : 0 < k) :

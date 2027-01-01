@@ -22,8 +22,12 @@ market price of risk `θ`, which is a solution of `∑ⱼ σⁱʲ θʲ = aⁱ - 
 account is the asset with `a = ρ` and `σ = 0`. Let `N > 0` solve
 `dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)`. Then no asset has a drift in units of `N`, and so no
 self-financing wealth has one. A nonnegative self-financing wealth divided by `N` is a
-supermartingale. If it also starts from the capital of `N` and is positive at the horizon, its
-expected logarithm there is at most that of `N`, both logarithms being integrable.
+supermartingale if its initial value in units of `N` is integrable. If it starts from the capital of
+`N` and is positive at the horizon, its expected logarithm there is at most that of `N`, both
+logarithms being integrable. So `N` is log-optimal when it is itself such a wealth.
+
+In the results on this market the Brownian motions have continuous paths, and all of them but
+`isSelfFinancingPortfolio_numeraire` ask that the null events are known at time zero.
 
 `N` exists for predictable `ρ` and `θ`, `ρ` integrable and `θ` square integrable in time. It is the
 wealth of a portfolio when `θ` is a combination `θʲ = ∑ᵢ πⁱ σⁱʲ` of the volatilities: hold the
@@ -40,7 +44,8 @@ measure, and the measure with numéraire `N` is the physical measure.
 * `div_driftless`, `wealth_div_driftless`: an asset and a self-financing wealth in units of `N` have
   no drift.
 * `exists_isLocalMartingale_wealth_div`, `exists_supermartingale_wealth_div`: the wealth in units of
-  `N` is a local martingale, and a supermartingale if it is nonnegative.
+  `N` is a local martingale, and a supermartingale if it is nonnegative with an integrable initial
+  value.
 * `integral_log_wealth_le`: a nonnegative wealth from the initial capital of `N`, positive at the
   horizon, has at most the expected logarithm of `N`, if both logarithms are integrable.
 * `exists_numeraire`, `isSelfFinancingPortfolio_numeraire`: existence of `N`, and the portfolio
@@ -52,10 +57,10 @@ measure, and the measure with numéraire `N` is the physical measure.
 
 * [J. B. Long, *The numeraire portfolio*][Long1990]
 * [C. Kardaras and E. Platen, *Minimizing the expected market time to reach a certain wealth
-  level*][KardarasPlaten2009], Proposition 4.1, equation (4.2): in discounted units the logarithm of
+  level*][KardarasPlaten2010], Proposition 4.1, equation (4.2): in discounted units the logarithm of
   the numéraire portfolio is `½ ∫ |λ|² dt + ∫ λ dW`.
 * [J. Mancin and W. J. Runggaldier, *On the existence of martingale measures in jump diffusion
-  market models*][MancinRunggaldier2015], Proposition 3.11: a portfolio in units of the growth
+  market models*][MancinRunggaldier2014], Proposition 3.11: a portfolio in units of the growth
   optimal one is a nonnegative local martingale, hence a supermartingale.
 
 ## Tags
@@ -171,9 +176,10 @@ theorem exists_supermartingale_wealth_div (hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0
     rw [← h1 t]
     exact div_nonneg (h3 _ (min_le_right t T)) (h2 _ (min_le_right t T)).le
 
-/-- **`N` is log-optimal.** A nonnegative self-financing wealth that starts from the value of `N`
-and is positive at the horizon has at most the expected logarithm of `N` there, both logarithms
-being integrable. Indeed `E (V_T / N_T) ≤ 1` and `log x ≤ x - 1`. -/
+/-- **No wealth has a greater expected logarithm than `N`.** A nonnegative self-financing wealth
+that starts from the value of `N` and is positive at the horizon has at most the expected logarithm
+of `N` there, both logarithms being integrable. So `N` is log-optimal when it is a wealth, as in
+`isSelfFinancingPortfolio_numeraire`. Indeed `E (V_T / N_T) ≤ 1` and `log x ≤ x - 1`. -/
 theorem integral_log_wealth_le (hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < N t ω)
     (hV : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ ∑ i, φ i t ω * S i t ω)
     (hV0 : ∀ᵐ ω ∂μ, ∑ i, φ i 0 ω * S i 0 ω = N 0 ω)

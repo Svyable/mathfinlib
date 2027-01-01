@@ -82,7 +82,7 @@ theorem roughVarianceApprox_deconvolution (hB : IsBrownianFamily B ℱ μ)
   have hb : Measurable (Function.uncurry b) :=
     (lipschitzWith_roughVarianceDriftApprox κ θ δ).continuous.measurable.comp hVj
   have hDc (ω : Ω) : Continuous fun t ↦ D t ω :=
-    continuous_kernel_integral (measurable_fractionalKernel _)
+    Volterra.continuous_kernel_integral (measurable_fractionalKernel _)
       (integrableOn_fractionalKernel hα₀) (hbc ω)
   have hZc (ω : Ω) : Continuous fun t ↦ Z t ω := ((hVc ω).sub continuous_const).sub (hDc ω)
   have hZm (t : ℝ≥0) : Measurable (Z t) :=

@@ -277,13 +277,13 @@ private theorem exists_lintegral_defect_rpow_four_le {Ω : Type*} [MeasurableSpa
   have h8 : (8 : ℝ≥0∞) ≠ ∞ := ENNReal.ofNat_ne_top
   have hr4 {a : ℝ≥0∞} (ha : a ≠ ∞) : a ^ (4 : ℝ) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) ha
-  set CG : ℝ≥0∞ := ‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4)) with hCG
+  set CG : ℝ≥0∞ := ‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4))
   have hCGtop : CG ≠ ∞ := ENNReal.mul_ne_top (hr4 eNorm_ne_top)
     (ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hr4 eNorm_ne_top, hM4⟩))
-  set κK : ℝ≥0∞ := ∫⁻ r in Ioc 0 T, ‖fractionalKernel α r‖ₑ ∂timeMeasure with hκK
+  set κK : ℝ≥0∞ := ∫⁻ r in Ioc 0 T, ‖fractionalKernel α r‖ₑ ∂timeMeasure
   have hκKtop : κK ≠ ∞ := (integrableOn_fractionalKernel hα0 T).2.ne
-  set CD : ℝ≥0∞ := κK ^ (4 : ℝ) * CG with hCD
-  set CZ : ℝ≥0∞ := 8 * (8 * (M4 + M4) + CD) with hCZ
+  set CD : ℝ≥0∞ := κK ^ (4 : ℝ) * CG
+  set CZ : ℝ≥0∞ := 8 * (8 * (M4 + M4) + CD)
   have hCDtop : CD ≠ ∞ := ENNReal.mul_ne_top (hr4 hκKtop) hCGtop
   have hCZtop : CZ ≠ ∞ := ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hM4, hM4⟩), hCDtop⟩)
@@ -357,7 +357,7 @@ theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure (HorizonPath T
     rw [hπ.lintegral_comp hm]
     exact h4 _
   -- the stochastic convolution equation
-  set L := fractionalResolventMeasure α with hL
+  set L := fractionalResolventMeasure α
   have hKm := measurable_fractionalKernel α
   let Y (t : ℝ≥0) (w : HorizonPath T) : ℝ := ξ * Real.sqrt (horizonProcess T t w)
   have hYc (w : HorizonPath T) : Continuous fun t ↦ Y t w := continuous_sqrt_path ξ w

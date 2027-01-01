@@ -87,7 +87,7 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
       (∀ i r, ∫⁻ ω, ‖U i ω r‖ₑ ^ (4 : ℝ) ∂μ ≤ M4) → ∀ i t,
         ∫⁻ ω, ‖resolvedPath α κ θ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C ∧
           ∫⁻ ω, ‖bracketPath ξ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C := by
-  set L := fractionalResolventMeasure α with hL
+  set L := fractionalResolventMeasure α
   have hLfin (t : ℝ≥0) : IsFiniteMeasure (L.restrict (Ioc 0 t)) :=
     isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ t
   have htfin (t : ℝ≥0) : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
@@ -98,9 +98,9 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
     have := hLfin T
     rw [hmL, ← Measure.restrict_apply_univ]
     exact measure_ne_top _ _
-  set CF : ℝ≥0∞ := 8 * (M4 + M4) with hCF
-  set CG : ℝ≥0∞ := ‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4)) with hCG
-  set CΦ : ℝ≥0∞ := 8 * (mL ^ (4 : ℝ) * CF + (T : ℝ≥0∞) ^ (4 : ℝ) * CG) with hCΦ
+  set CF : ℝ≥0∞ := 8 * (M4 + M4)
+  set CG : ℝ≥0∞ := ‖κ‖ₑ ^ (4 : ℝ) * (8 * (‖θ‖ₑ ^ (4 : ℝ) + M4))
+  set CΦ : ℝ≥0∞ := 8 * (mL ^ (4 : ℝ) * CF + (T : ℝ≥0∞) ^ (4 : ℝ) * CG)
   have h8 : (8 : ℝ≥0∞) ≠ ∞ := ENNReal.ofNat_ne_top
   have hr4 {a : ℝ≥0∞} (ha : a ≠ ∞) : a ^ (4 : ℝ) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) ha
@@ -113,7 +113,7 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
   have htime (t : ℝ≥0) (ht : t ≤ T) : ∫⁻ _ in Ioc 0 t, (1 : ℝ≥0∞) ∂timeMeasure ≤ T := by
     rw [setLIntegral_one, timeMeasure_Ioc, NNReal.coe_zero, sub_zero, ENNReal.ofReal_coe_nnreal]
     exact ENNReal.coe_le_coe.2 ht
-  set CA : ℝ≥0∞ := (T : ℝ≥0∞) ^ (4 : ℝ) * (‖ξ ^ 2‖ₑ ^ (4 : ℝ) * M4) with hCA
+  set CA : ℝ≥0∞ := (T : ℝ≥0∞) ^ (4 : ℝ) * (‖ξ ^ 2‖ₑ ^ (4 : ℝ) * M4)
   have hCAtop : CA ≠ ∞ := ENNReal.mul_ne_top (hr4 ENNReal.coe_ne_top)
     (ENNReal.mul_ne_top (hr4 eNorm_ne_top) hM4)
   refine ⟨CΦ + CA, ENNReal.add_ne_top.2 ⟨hCΦtop, hCAtop⟩, fun U hUm hU i t ↦ ?_⟩
@@ -400,7 +400,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
               ≤ K * Real.sqrt δ := by
   have hα : 1 / 2 < H + 1 / 2 := by linarith only [hH]
   have hα₁ : H + 1 / 2 < 1 := by linarith only [hH₂]
-  set L := fractionalResolventMeasure (H + 1 / 2) with hL
+  set L := fractionalResolventMeasure (H + 1 / 2)
   have htfin (t : ℝ≥0) : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩
@@ -409,8 +409,8 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
       ∀ r, ∫⁻ ω, ‖U ω r‖ₑ ^ (4 : ℝ) ∂Q ≤ M4}) (μ := Q) hα₁ κ θ ξ T hM4
   set c : ℝ := |κ| * T with hc
   have hc0 : 0 ≤ c := mul_nonneg (abs_nonneg _) T.coe_nonneg
-  set KW : ℝ := ξ ^ 2 * (T * (3 + M4.toReal)) with hKW
-  set KΦ : ℝ := (1 + CΦ).toReal with hKΦ
+  set KW : ℝ := ξ ^ 2 * (T * (3 + M4.toReal))
+  set KΦ : ℝ := (1 + CΦ).toReal
   refine ⟨max c (2 * c * KΦ + 3 * c ^ 2 + KW),
     fun δ hδ hδ1 X hX hX0 h4 U hU hUm ↦ ?_⟩
   have hXadm (s : ℝ≥0) : Measurable[(nullAugmentation 𝓕 Q) s] fun ω ↦ X s ω () :=

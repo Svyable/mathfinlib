@@ -21,7 +21,8 @@ its drift is `κθ`, so the fractional sign criterion applies: the paths stay no
 
 * `roughVarianceApprox_deconvolution`: `L * (V - v₀)` equals the drift integral plus the Itô
   integral of the loading, simultaneously in time.
-* `roughVarianceApprox_nonneg`: the solutions at a positive cutoff are nonnegative.
+* `roughVarianceApprox_nonneg`: the solutions at a positive cutoff with bounded second moments on
+  `[0, T]` are nonnegative there.
 
 ## References
 
@@ -49,7 +50,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ} {H δ κ θ ξ v₀ : ℝ}
   {X : ℝ≥0 → Ω → Unit → ℝ} {T : ℝ≥0} {M : ℝ≥0}
 
-/-- The resolved cutoff equation. Almost surely, for every `t ≤ T`,
+/-- The resolved cutoff equation, for a solution with bounded second moments on `[0, T]`. Almost
+surely, for every `t ≤ T`,
 `∫_(0,t] (V (t - u) - v₀) L(du) = ∫₀ᵗ b(V s) ds + ∫₀ᵗ σ(V s) dB s`. -/
 theorem roughVarianceApprox_deconvolution (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hH : 0 < H) (hH₂ : H < 1 / 2) (hδ : 0 < δ)
@@ -141,7 +143,8 @@ theorem roughVarianceApprox_deconvolution (hB : IsBrownianFamily B ℱ μ)
   exact congrArg (· + _) hdrift
 
 /-- **The cutoff rough variance is nonnegative.** For `0 < H < 1/2`, `0 ≤ v₀` and `0 ≤ κθ`,
-almost every path of a solution at a positive cutoff is nonnegative on `[0, T]`. -/
+almost every path of a solution at a positive cutoff with bounded second moments on `[0, T]` is
+nonnegative there. -/
 theorem roughVarianceApprox_nonneg (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hH : 0 < H) (hH₂ : H < 1 / 2) (hδ : 0 < δ)
     (hv₀ : 0 ≤ v₀) (hκθ : 0 ≤ κ * θ)

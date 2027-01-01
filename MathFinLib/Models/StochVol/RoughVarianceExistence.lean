@@ -20,11 +20,14 @@ continuous nonnegative process on `[0, T]` that solves
 `V t = v₀ + ∫₀ᵗ K (t - s) κ (θ - V s) ds + ∫₀ᵗ K (t - s) ξ √(V s) dW s`
 
 with the fractional kernel `K` of Hurst index `H`. The solution is weak: the space and the Brownian
-motion are part of the conclusion. Nothing is said about uniqueness.
+motion are part of the conclusion. Nothing is said about uniqueness. This is the variance equation
+alone, on a fixed horizon: no log-price is constructed with it, and there is no statement on the
+characteristic function or on a price. The endpoint `H = 1/2`, the square-root equation, is not
+covered.
 
-The cutoff solutions have tight laws. Along a weakly convergent subsequence the resolved process
-and its square minus the bracket are martingales, so the limit law solves the martingale problem
-of the rough variance, and that problem gives back the equation.
+The cutoff solutions have tight laws. Along a weakly convergent subsequence the resolved process and
+its square minus the bracket are martingales under the limit law, so the limit law solves the
+martingale problem of the rough variance, and that problem gives back the equation.
 
 ## Main results
 
@@ -34,9 +37,7 @@ of the rough variance, and that problem gives back the equation.
 ## References
 
 * [E. Abi Jaber, M. Larsson and S. Pulido, *Affine Volterra processes*][AbiJaberLarssonPulido2019],
-  Theorems 3.4 and 3.6.
-* [O. El Euch and M. Rosenbaum, *The characteristic function of rough Heston
-  models*][ElEuchRosenbaum2019].
+  Theorems 3.4 and 3.6, in the scalar rough Heston case only.
 
 ## Tags
 
@@ -606,8 +607,8 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
 /-! ### The limit law -/
 
 /-- **The martingale problem of the rough variance has a solution.** For `0 < H < 1/2`, a
-nonnegative start and `0 ≤ κ θ`, some law on `C([0, T], ℝ)` solves it: a weak limit of the laws of
-the cutoff solutions. -/
+nonnegative start and `0 ≤ κ θ`, some law on `C([0, T], ℝ)` solves it. The proof takes a weak limit
+of the laws of the cutoff solutions. -/
 theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ θ ξ v₀ : ℝ)
     (hv₀ : 0 ≤ v₀) (hκθ : 0 ≤ κ * θ) (T : ℝ≥0) :
     ∃ P : Measure (HorizonPath T),

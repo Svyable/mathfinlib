@@ -27,12 +27,12 @@ results below. The rough regime is `0 < H < 1/2`.
 The stochastic claims start from a solution of the stochastic Volterra equation. Under moment
 hypotheses, the variance equation identifies its mean by a deterministic linear equation. The
 log-spot equation identifies the carry-adjusted stock with the stochastic exponential of the
-correlated Brownian integral; finiteness of the Novikov moment makes it a true martingale.
-The real Riccati–Volterra equation also has a unique local solution, using the same polynomial
-as the ordinary Heston transform. These results do not provide nonnegative weak existence,
-a global Riccati solution on the complex strip, identification with the Fourier–Laplace
-transform of [El Euch and Rosenbaum](https://arxiv.org/abs/1609.02108), or pathwise uniqueness
-of the stochastic equation.
+correlated Brownian integral; finiteness of the Novikov moment makes it a true martingale. The real
+Riccati–Volterra equation also has a unique local solution, using the same polynomial as the
+ordinary Heston transform. These results do not provide nonnegative weak existence (for the variance
+alone it is in `MathFinLib.Models.StochVol.RoughVarianceExistence`), a global Riccati solution on
+the complex strip, identification with the Fourier–Laplace transform of [El Euch and
+Rosenbaum](https://arxiv.org/abs/1609.02108), or pathwise uniqueness of the stochastic equation.
 
 ## Main definitions
 

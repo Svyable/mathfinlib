@@ -246,7 +246,7 @@ structure IsRoughVarianceLaw (H κ θ ξ v₀ : ℝ) (T : ℝ≥0)
   ae_nonneg_start : ∀ᵐ w ∂P, (∀ r, 0 ≤ w r) ∧ horizonProcess T 0 w = v₀
   /-- The fourth moments of the coordinates are bounded. -/
   moment : ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ r, ∫⁻ w, ‖w r‖ₑ ^ (4 : ℝ) ∂P ≤ C
-  /-- The resolved process has loading `ξ √w` against a Brownian motion. -/
+  /-- The resolved process is a continuous local martingale with bracket `∫ ξ² w`. -/
   bracket : HasMatrixBracket (horizonPathFiltration T) P
     (fun _ : Unit ↦ resolvedPath (H + 1 / 2) κ θ) (fun _ _ : Unit ↦ roughVarianceLoading ξ)
 

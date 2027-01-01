@@ -163,7 +163,8 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
   rw [he] at hcoe
   exact hcoe.symm
 
-/-- The resolvent identity for the stochastic convolution, simultaneously in time. Let `X` have
+/-- The resolvent identity for the stochastic convolution, simultaneously in time. Let
+`1/2 < α < 1`, let `g` be predictable with bounded second moments on `(0, T]`, and let `X` have
 continuous paths and agree, at each time `t ≤ T`, almost surely with the local Itô integral of
 `K_α (t - ·) g`. Then almost surely, for every `t ≤ T`, the resolvent applied to `X` is the local
 Itô integral of `g`. -/
@@ -294,10 +295,11 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
   rw [ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h
   exact h.comp hsq
 
-/-- **The converse of the resolvent identity.** Let `X` have continuous paths, vanish at time
-zero and have bounded fourth moments on `[0, T]`. If for every `t ≤ T` the resolvent applied to
-`X` is almost surely the Itô integral of `g`, then for every `t ≤ T`, almost surely, `X t` is the
-local Itô integral of `K_α (t - ·) g`. -/
+/-- **The converse of the resolvent identity.** Let `1/2 < α < 1`, let `g` be predictable with
+bounded second moments on `(0, T]`, and let `X` have continuous paths, vanish at time zero and have
+bounded fourth moments on `[0, T]`. If for every `t ≤ T` the resolvent applied to `X` is almost
+surely the Itô integral of `g`, then for every `t ≤ T`, almost surely, `X t` is the local Itô
+integral of `K_α (t - ·) g`. -/
 theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hα : 1 / 2 < α) (hα₁ : α < 1)
     (hg : Measurable[ℱ.predictable] g)

@@ -165,10 +165,10 @@ theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
     (constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H)
 
 omit [IsProbabilityMeasure μ] in
-/-- **An equivalent measure that makes the driver a Brownian motion is a pricing measure.** If `Q` is equivalent
-to the physical measure, `B` is a Brownian motion for the market's filtration under `Q`, the
-numéraire is `e^{rt}` and the asset is `S₀ exp((r − σ²/2)t + σ B_t)` up to `T`, then `Q` prices the
-market up to `T`: the deflated asset is `S₀ exp(σ B_t − σ²t/2)`, a martingale
+/-- **An equivalent measure that makes the driver a Brownian motion is a pricing measure.** If `Q`
+is equivalent to the physical measure, `B` is a Brownian motion for the market's filtration under
+`Q`, the numéraire is `e^{rt}` and the asset is `S₀ exp((r − σ²/2)t + σ B_t)` up to `T`, then `Q`
+prices the market up to `T`: the deflated asset is `S₀ exp(σ B_t − σ²t/2)`, a martingale
 (`IsFilteredPreBrownian.waldExponential_isMartingale`). -/
 theorem isPricingMeasure_of_isFilteredPreBrownian {M : Market Unit Ω} {Q : Measure Ω}
     {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} (hQ : IsEquivProbMeasure M.P Q)

@@ -53,6 +53,7 @@ namespace MathFinLib.Nondominated
 variable {Ω F : Type*} [MeasurableSpace Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   {𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω)} {Y : ∀ t, (Fin t → Ω) × Ω → F}
 
+variable [MeasurableSpace F] in
 /-- One initial capital and universally measurable holdings cover the claim at date `n` under
 every prior. -/
 def PathSuperhedges (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω))
@@ -143,8 +144,9 @@ theorem pathSuperhedges_iff_forall_integral_le
         integral_const, probReal_univ, one_smul] at h0
       refine ⟨fun _ _ ↦ 0, fun t ↦ @measurable_const F (Fin t → Ω) _ (universalCompletion _) 0,
         fun P _ ↦ ae_of_all _ fun ω ↦ ?_⟩
-      rw [show ω = ω₀ from Subsingleton.elim _ _]
-      simpa only [gain, add_zero] using h0
+      have hω : f ω = f ω₀ := congrArg f (Subsingleton.elim _ _)
+      simp only [gain, add_zero, hω]
+      exact h0
     | succ n ih =>
       intro hNA f hf C hC x hprices
       classical
@@ -261,7 +263,7 @@ theorem pathSuperhedges_iff_forall_integral_le
             rw [integral_add hOuter (integrable_const ε), ← Measure.integral_compProd hSInt,
               integral_const, probReal_univ, one_smul]
           _ ≤ x + ε := add_le_add hSf le_rfl
-      obtain ⟨H, hHm, hH⟩ := ih hNA' hc hcC hcprices
+      obtain ⟨H, hHm, hH⟩ := ih hNA' c hc C hcC x hcprices
       -- The last holding, with cash `C` at the polar histories without local no arbitrage.
       let c' (a : Fin n → Ω) : ℝ := if a ∈ A then c a else C
       have hc' : Measurable[universalCompletion (Fin n → Ω)] c' :=

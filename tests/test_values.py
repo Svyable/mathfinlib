@@ -578,6 +578,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("mf-asian-avgstrike-conditional-variance", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-random-physical-drift", "hW.stronglyAdapted"):
+        "BrownianMotion's field of the class `IsFilteredPreBrownian`, by dot notation",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("sc-ito-formula-scalar-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",

@@ -3678,6 +3678,34 @@
       "verified_at_commit": "0bcb2e7c20755672cac2fe1ba633a2bb3bd7f3c2",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-random-physical-drift": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "black_scholes.json",
+      "build_hash": "7b4b65490133209140e1ec81ea109ad86c8a745c81c9c942db448d198e24326d",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "7d4db9487003d886917c867a3048550fb94fa2d2d7592f963b72a07b67ea3c66",
+      "date": "2027-01-01",
+      "dependencies": "86cf9cef42fab6f67b3601c997a5d32b63f2f63d4c0e6124525c963527488b04",
+      "elapsed_s": 2.5188614730000154,
+      "id": "mf-random-physical-drift",
+      "input_hash": "a53d67663971beb954673ee965513c8661415e203fc2296a490b90ba97587768",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "690e5933a8a5ace6800f19bbbf50d8062f0f1080058a6e4638bd5793497afa83",
+      "schema": 2,
+      "snippet": "ef39c68da8379b635a41213113d63e3e0574335d6a05b72b5c0278b848631e9c",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "8b47196aa9b2392058901b6c5ca3498ca314e04b",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-reflection-principle-counting": {
       "audit": {
         "anonymous": 0,

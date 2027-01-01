@@ -12866,6 +12866,28 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.martingale_horizonPathFiltration_of_tendsto
 
+/-! ### Black–Scholes prices under a random physical drift (2027-01-01) -/
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.hasItoDifferential_driftAssets' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.hasItoDifferential_driftAssets
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isPricingMeasure_driftGirsanovMeasure' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isPricingMeasure_driftGirsanovMeasure
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.price_driftMarket_eq_market' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.price_driftMarket_eq_market
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.price_terminalClaim_driftMarket' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.price_terminalClaim_driftMarket
+
 /-! ### Calendar-spread arbitrage on the SSVI surface (2026-12-31) -/
 
 /-- info: 'MathFinLib.SVI.ssvi_calendar_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/

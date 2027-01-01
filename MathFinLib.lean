@@ -1529,6 +1529,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 public import MathFinLib.Models.BlackScholes.American.StockSuperhedge
 public import MathFinLib.Models.BlackScholes.American.AdmissibleStockSuperhedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
+public import MathFinLib.Models.BlackScholes.RandomDrift
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Models.BlackScholes.Completeness

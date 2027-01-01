@@ -13,8 +13,8 @@ public import MathFinLib.Pricing.FTAP.ContinuousFTAP
 /-!
 # Bounds on arithmetic Asian market prices
 
-The physical drift here is the short rate. The original measure prices the market
-by the discounted GBM martingale theorem. For fixed strike, AM–GM gives a lower
+The physical drift here is the short rate. The original measure prices the market,
+since the driver is a Brownian motion under it. For fixed strike, AM–GM gives a lower
 bound. For floating strike, Yang Ye's discrete Gaussian regression gives the lower
 bound. The regression preserves the mean. Thus twice the gap is bounded by the
 discounted mean absolute error, by the reverse triangle inequality. This estimate need not be small.
@@ -60,17 +60,9 @@ include hW
 
 /-- The original probability prices the market when the asset grows at the short rate. -/
 theorem isPricingMeasure_riskNeutral (S r σ : ℝ) (T : ℝ≥0) :
-    (market μ hW.measurable S r r σ).IsPricingMeasure T μ := by
-  have := hW.isFilteredPreBrownian_natural
-  refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦ ?_
-  have he : (market μ hW.measurable S r r σ).deflated i =
-      fun (t : ℝ≥0) ω ↦ Real.exp (-r * t) * (S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) := by
-    funext t ω
-    simp only [Market.deflated, market, pathAssets, neg_mul, Real.exp_neg, div_eq_mul_inv]
-    exact mul_comm _ _
-  rw [he]
-  exact martingale_min_of_martingale
-    (discountedGBM_isMartingale (𝓕 := natFiltration hW.measurable) (X := W) S r σ) T
+    (market μ hW.measurable S r r σ).IsPricingMeasure T μ :=
+  isPricingMeasure_of_isFilteredPreBrownian ⟨inferInstance, .rfl, .rfl⟩
+    hW.isFilteredPreBrownian_natural (isMoneyMarket μ hW.measurable S r r σ) fun _ _ _ ↦ rfl
 
 /-- AM–GM lower bound in the pricing measure, with the same maturity in both prices. -/
 theorem geomAsian_le_arithAsian_price {T : ℝ≥0} {n : ℕ} (hn : 0 < n) (τ : Fin n → ℝ≥0)

@@ -856,6 +856,29 @@ Not proved: optimality among linear estimates when the noise is not normal; smoo
 that change with time; properties of the maximum likelihood estimator. The filter in continuous time
 is a different result.
 
+### The Black–Scholes price under a random physical drift (2027-01-01)
+
+One `full` entry, `mf-random-physical-drift`, in
+`MathFinLib/Models/BlackScholes/RandomDrift.lean`. The corpus goes from 1724 to 1725 entries.
+
+The physical drift `m` is a bounded process, predictable for a filtration in which `W` is a Brownian
+motion. The asset `driftAssets` solves `dS = m S dt + σ S dW` for continuous paths of `W`
+(`hasItoDifferential_driftAssets`). For `σ ≠ 0` the Girsanov measure of `(m − r)/σ` at a horizon `H`
+prices the market up to `H` (`isPricingMeasure_driftGirsanovMeasure`). Under it, when the discounted
+payoff is integrable, a fixed-dated contract read in `[0, H]` has the price of the Black–Scholes
+market with any constant drift (`price_driftMarket_eq_market`), and a claim on `S_T` with `T ≤ H` is
+an explicit Gaussian integral (`price_terminalClaim_driftMarket`). For `0 < T ≤ H` the call and the
+put are `price_europeanCall_driftMarket` and `price_europeanPut_driftMarket`.
+
+`value_physical_eq_riskNeutral` keeps its statement and is now proved as the constant case of
+`value_driftAssets_eq_riskNeutral`. `isPricingMeasure_constGirsanovMeasure` and the random-drift
+version are both instances of `isPricingMeasure_of_isFilteredPreBrownian`.
+
+Not proved: uniqueness of the pricing measure. The filtration may carry information besides the path
+of `W`. Drifts that are not bounded are not covered.
+
+Worked example: [RegimeDriftCall](../MathFinLibExamples/Applications/RegimeDriftCall.lean).
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

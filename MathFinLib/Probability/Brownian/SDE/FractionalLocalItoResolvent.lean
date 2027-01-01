@@ -196,24 +196,8 @@ theorem ae_forall_integral_fractionalResolvent_eq_localItoMod (hB : IsFilteredPr
     filter_upwards [h1, h2, localItoMod_eq_of_le_horizon hB hBc (hg'.mono_horizon ht) hg' ht]
       with ω e1 e2 e3
     exact e1.trans (e2.symm.trans (e3 t le_rfl))
-  refine ae_forall_eq_of_continuousOn T ?_ (localItoMod_continuousOn hB hBc hg') hfix
-  filter_upwards [hX0] with ω h0
-  have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 T)) := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
-    (hXc ω).continuousOn
-  have hcont : ContinuousOn
-      (fun t ↦ ∫ u in Ioc 0 T, X (t - u) ω ∂fractionalResolventMeasure α) (Icc 0 T) :=
-    continuousOn_of_dominated
-      (fun t _ ↦ ((hXc ω).comp (continuous_const.sub continuous_id)).aestronglyMeasurable)
-      (fun t ht ↦ ae_of_all _ fun u ↦ hC _ ⟨zero_le, tsub_le_self.trans ht.2⟩)
-      (integrable_const C)
-      (ae_of_all _ fun u ↦ ((hXc ω).comp (continuous_id.sub continuous_const)).continuousOn)
-  refine hcont.congr fun t ht ↦ (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
-    (Ioc_subset_Ioc_right ht.2) fun u hu ↦ ?_).symm
-  have htu : t ≤ u := le_of_not_ge fun h ↦ hu.2 ⟨hu.1.1, h⟩
-  rw [tsub_eq_zero_of_le htu, h0]
+  exact ae_forall_eq_fractionalResolvent_path hα₁
+    (hX0.mono fun ω h ↦ ⟨(hXc ω).continuousOn, h⟩) (localItoMod_continuousOn hB hBc hg') hfix
 
 /-- A continuous process with `∫⁻ ‖X t‖⁴` bounded on `[0, t₀]` is continuous in `L²` there. -/
 private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ}

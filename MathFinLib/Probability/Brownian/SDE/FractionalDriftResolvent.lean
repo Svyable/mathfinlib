@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.SDE.FractionalResolventMeasure
-import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
+import MathFinLib.Probability.Martingales.LocalisationInMeasure
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -167,13 +167,8 @@ theorem ae_forall_eq_fractionalResolvent_path {Ω : Type*} [MeasurableSpace Ω] 
       (∫ u in Ioc 0 t, f (t - u) ω ∂fractionalResolventMeasure α) = g t ω) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       (∫ u in Ioc 0 t, f (t - u) ω ∂fractionalResolventMeasure α) = g t ω := by
-  by_cases hT : T = 0
-  · subst T
-    filter_upwards [hfix 0 le_rfl] with ω hω t ht
-    simpa only [le_antisymm ht zero_le] using hω
-  · obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense ℝ≥0
-    exact StochasticFubini.ae_forall_eq_of_countable_dense (pos_iff_ne_zero.mpr hT) hDc hDd
-      (hf.mono fun _ h ↦ continuousOn_fractionalResolvent_path hα h.1 h.2)
-      hg (fun t ht ↦ hfix t ht.2.2.le)
+  exact (LocalisationInMeasure.ae_forall_eq_of_continuousOn
+    (hf.mono fun _ h ↦ continuousOn_fractionalResolvent_path hα h.1 h.2) hg
+    fun t ht ↦ hfix t ht.2).mono fun _ h t ht ↦ h t ⟨zero_le, ht⟩
 
 end MathFinLib.FilteredIto

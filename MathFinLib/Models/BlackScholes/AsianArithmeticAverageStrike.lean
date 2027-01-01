@@ -13,6 +13,7 @@ public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Gaussian.StandardNormal
+public import Mathlib.Probability.CondVar
 public import MathFinLib.Probability.Martingales.CondExpCallJensen
 
 /-!
@@ -39,10 +40,9 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condShift`: the log-shift `dₖ = ln Fₖ − cₖ²/2`, junk for `Fₖ ≤ 0`.
 * `condSecondMoment`: the conditional lognormal second moment
   `E[S_{tᵢ} S_{tⱼ} | Z = z] = S² exp(r(tᵢ+tⱼ) + σ² min(tᵢ,tⱼ) + (cᵢ+cⱼ)z − (cᵢ+cⱼ)²/2)`.
-* `condVarExpSum`: the function of `z` whose expectation at `Z` is the expected conditional
-  variance of the basket `X = ∑ₖ uₖ S_{tₖ}` given `Z`: the double sum of conditional lognormal
-  second moments minus the square of the conditional mean
-  (`integral_sq_residual_eq_condVarExpSum`).
+* `condVarExpSum`: the conditional variance `Var(X | Z = z)` of the basket `X = ∑ₖ uₖ S_{tₖ}`:
+  the double sum of conditional lognormal second moments minus the square of the conditional
+  mean (`condVar_ae_eq_condVarExpSum`).
 * `avgStrikeWeight`: the weights `(−1/N, …, −1/N, 1)` of the fixings and `S_T` in `S_T − A`.
 
 ## Main results
@@ -71,10 +71,10 @@ derived here. Rogers and Shi's paper itself was not read.
 * `setIntegral_condSecondMoment_eq`: **the conditional second moment, derived.** Under the same
   regression data, over every `σ(Z)`-measurable set the integral of the lognormal product
   `exp(Vᵢ + Vⱼ)` equals the integral of `condSecondMoment … (Z ω)`.
-* `integral_sq_residual_eq_condVarExpSum`: **the conditional variance identity.** The conditional
-  L² residual of the basket around its conditional mean satisfies
-  `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the finite double sum of conditional lognormal
-  second moments minus the squared conditional mean — the `E[Var(X | Z)]` of the gap bound.
+* `condVar_ae_eq_condVarExpSum`: **the conditional variance in closed form.** Given `σ(Z)`, the
+  conditional variance of the basket is almost surely `condVarExpSum … (Z ω)`.
+* `integral_sq_residual_eq_condVarExpSum`: hence `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the
+  `E[Var(X | Z)]` of the gap bound.
 * `memLp_residual_of_preBrownian`: the residual `X − g(Z)` composed with `Z` is
   square-integrable, the Cauchy-Schwarz input the market bound consumes.
 * `integrable_exp_add_smul_of_gaussianLaw`: an affine exponential of a Gaussian variable is
@@ -447,7 +447,7 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
 /-- The closed form of the conditional second moment of the lognormal factors at two dates:
 under the regression data of `brownian_regression` (`Z ~ N(0,1)` jointly Gaussian with each
 `Vₖ = σ W_{tₖ}` of variance `σ²tₖ`, `cₖ = cov[Vₖ, Z]`), this is the function of `z` whose
-integral over every `σ(Z)`-set equals that of `exp(κᵢ + κⱼ + Vᵢ + Vⱼ)`
+integral over every `σ(Z)`-set equals that of `S_{tᵢ} S_{tⱼ}`
 (`setIntegral_condSecondMoment_eq`). As a function it is finite everywhere, with no junk
 value. -/
 noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → ℝ) (i j : Fin m) (z : ℝ) :
@@ -455,11 +455,11 @@ noncomputable def condSecondMoment (S r σ : ℝ) {m : ℕ} (ts c : Fin m → �
   S ^ 2 * Real.exp (r * (ts i + ts j) + σ ^ 2 * min (ts i) (ts j)
     + (c i + c j) * z - (c i + c j) ^ 2 / 2)
 
-/-- The function of `z` whose expectation at `Z` is the expected conditional variance of the
-weighted lognormal basket `X = ∑ₖ uₖ S_{tₖ}` given the standardized contrast `Z`
-(`integral_sq_residual_eq_condVarExpSum`): the double sum of conditional lognormal second
-moments `condSecondMoment` at the fixing dates, weighted by `uᵢuⱼ`, minus the square of the
-conditional mean `expSum u d c z`. -/
+/-- The conditional variance `Var(X | Z = z)` of the weighted lognormal basket
+`X = ∑ₖ uₖ S_{tₖ}` given the standardized contrast `Z` (`condVar_ae_eq_condVarExpSum`): the double
+sum of the conditional lognormal second moments `condSecondMoment` at the fixing dates, weighted
+by `uᵢuⱼ`, minus the square of the conditional mean `expSum u d c z`. It is junk for `S ≤ 0`,
+through the logarithm in `condShift`. -/
 noncomputable def condVarExpSum (S r σ : ℝ) {m : ℕ} (ts u : Fin m → ℝ) (z : ℝ) : ℝ :=
   (∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
       (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z)
@@ -850,10 +850,99 @@ private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
           exact congrArg Real.exp (by ring)))
   exact memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hterm k).const_mul (u k)
 
-/-- **The conditional variance identity.** Under the regression data of `brownian_regression`,
-the conditional L² residual of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` around its conditional
-mean `expSum u d c (Z ω)` is the expectation of `condVarExpSum … (Z ω)`, the finite double sum
-of conditional lognormal second moments minus the squared conditional mean. This is the
+/-- The exponential sum at the contrast is the conditional mean of the basket given `σ(Z)`. -/
+private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
+    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+        + σ * W (ts k) ω))
+    let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
+        (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
+    G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] := by
+  intro sd Z X G
+  obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hM2S, hM2G⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
+  have hXi : Integrable X P := (memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦
+    (hM2S k).const_mul (u k)).integrable one_le_two
+  exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hXi
+    (fun _ _ _ ↦ (hM2G.integrable one_le_two).integrableOn)
+    (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar s hs)
+    (((continuous_expSum _ _ _).measurable.comp (comap_measurable Z)).aestronglyMeasurable)
+
+/-- **The conditional variance in closed form.** Under the regression data of
+`brownian_regression`, the conditional variance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` given
+`σ(Z)` is almost surely `condVarExpSum … (Z ω)`: the finite double sum of conditional lognormal
+second moments minus the squared conditional mean. -/
+theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
+    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
+    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+        + σ * W (ts k) ω))
+    Var[X; P | MeasurableSpace.comap Z inferInstance]
+      =ᵐ[P] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) := by
+  intro sd Z X
+  obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  obtain ⟨hM2S, -⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
+  have hM2X : MemLp X 2 P :=
+    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hM2S k).const_mul (u k)
+  let M : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
+    (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)
+  let E : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ Real.exp (Real.log S
+    + (r - σ ^ 2 / 2) * ts i + Real.log S + (r - σ ^ 2 / 2) * ts j
+    + σ * W (ts i) ω + σ * W (ts j) ω)
+  have hE : ∀ i j ω, E i j ω = (S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
+      * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)) := fun i j ω ↦ by
+    nth_rewrite 1 2 [← Real.exp_log hS]
+    simp only [E, ← Real.exp_add]
+    exact congrArg Real.exp (by ring)
+  have hEi : ∀ i j, Integrable (E i j) P := fun i j ↦
+    ((hM2S i).integrable_mul (hM2S j)).congr (.of_forall fun ω ↦ (hE i j ω).symm)
+  have hMi : ∀ i j, Integrable (M i j) P := fun i j ↦
+    ((integrable_exp_add_smul_of_gaussianLaw hlaw.hasGaussianLaw
+      (r * ((ts i : ℝ) + ts j) + σ ^ 2 * min (ts i : ℝ) (ts j)
+        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)
+      (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j)).const_mul
+        (S ^ 2)).congr (.of_forall fun ω ↦ by
+          simp only [M, condSecondMoment]
+          exact congrArg (S ^ 2 * Real.exp ·) (by ring))
+  have hXsq : ∀ ω, (X ^ 2) ω = ∑ i, ∑ j, u i * u j * E i j ω := fun ω ↦ by
+    simp only [Pi.pow_apply, X, sq, Finset.sum_mul_sum, hE]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  have hsum : ∀ (F : Fin m → Fin m → Ω → ℝ), (∀ i j, Integrable (F i j) P) → ∀ s : Set Ω,
+      ∫ ω in s, ∑ i, ∑ j, u i * u j * F i j ω ∂P
+        = ∑ i, ∑ j, u i * u j * ∫ ω in s, F i j ω ∂P := fun F hF s ↦ by
+    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+      ((hF i j).const_mul _).integrableOn]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [integral_finsetSum _ fun j _ ↦ ((hF i j).const_mul _).integrableOn]
+    exact Finset.sum_congr rfl fun j _ ↦ integral_const_mul _ _
+  have hsq : (fun ω ↦ ∑ i, ∑ j, u i * u j * M i j ω)
+      =ᵐ[P] P[X ^ 2 | MeasurableSpace.comap Z inferInstance] := by
+    refine ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hM2X.integrable_sq
+      (fun _ _ _ ↦ (integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+        (hMi i j).const_mul _).integrableOn) (fun s hs _ ↦ ?_) ?_
+    · rw [hsum M hMi, integral_congr_ae (.of_forall hXsq), hsum E hEi]
+      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ congrArg _
+        (setIntegral_condSecondMoment_eq hW hWmeas S r σ hS ts u hvar i j s hs).symm
+    · have hc : Continuous fun z ↦ ∑ i, ∑ j, u i * u j * condSecondMoment S r σ
+          (fun k ↦ (ts k : ℝ)) (condRate σ (fun k ↦ (ts k : ℝ)) u) i j z := by
+        unfold condSecondMoment
+        fun_prop
+      exact (hc.measurable.comp (comap_measurable Z)).aestronglyMeasurable
+  filter_upwards [condVar_ae_eq_condExp_sq_sub_sq_condExp hZm.comap_le hM2X, hsq,
+    expSum_ae_eq_condExp hW hWmeas S r σ hS ts u hvar] with ω hv h2 h1
+  rw [hv, Pi.sub_apply, Pi.pow_apply, ← h2, ← h1]
+  rfl
+
+/-- **The mean squared residual is the expected conditional variance.** Under the regression data
+of `brownian_regression`, the squared distance of the weighted basket `X = ∑ₖ uₖ S_{tₖ}` from its
+conditional mean `expSum u d c (Z ω)` has expectation `E[condVarExpSum … (Z ω)]`, the
 `E[Var(X | Z)]` of the conditioning bound. -/
 theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
     [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
@@ -868,171 +957,14 @@ theorem integral_sq_residual_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW :
     ∫ ω, (X ω - G ω) ^ 2 ∂P
       = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂P := by
   intro sd Z X G
-  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, hM2G⟩ := memLp_fixing_and_condMean hW hWmeas S r σ hS ts u hvar
-  have hM2X : MemLp X 2 P :=
-    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hM2S k).const_mul (u k)
-  have hmeasGraw : Measurable (expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-      (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u)) :=
-    (continuous_expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
-        (condRate σ (fun j ↦ (ts j : ℝ)) u))
-      (condRate σ (fun j ↦ (ts j : ℝ)) u)).measurable
-  have hXi : Integrable X P := hM2X.integrable one_le_two
-  have hGi : Integrable G P := hM2G.integrable one_le_two
-  have hXGi : Integrable (X * G) P := hM2X.integrable_mul hM2G
-  have hX2i : Integrable (fun ω ↦ X ω ^ 2) P := hM2X.integrable_sq
-  have hG2i : Integrable (fun ω ↦ G ω ^ 2) P := hM2G.integrable_sq
-  -- the conditional mean of the basket is G(Z)
-  have hgm : AEStronglyMeasurable[MeasurableSpace.comap Z inferInstance] G P :=
-    (hmeasGraw.comp (comap_measurable Z)).aestronglyMeasurable
-  have hae : G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] :=
-    ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hXi
-      (fun _ _ _ ↦ hGi.integrableOn)
-      (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar s hs)
-      hgm
-  -- the cross term collapses against the conditional mean
-  have hcross : ∫ ω, X ω * G ω ∂P = ∫ ω, G ω ^ 2 ∂P := by
-    have hchain : (P[X * G | MeasurableSpace.comap Z inferInstance]) =ᵐ[P]
-        fun ω ↦ G ω ^ 2 := by
-      refine (condExp_mul_of_aestronglyMeasurable_right hgm hXGi hXi).trans ?_
-      filter_upwards [hae.symm] with ω h
-      rw [Pi.mul_apply, h, sq (G ω)]
-    rw [(integral_condExp hZm.comap_le).symm]
-    exact integral_congr_ae hchain
-  -- the basket's second moment and the right-hand side share the double sum
-  have hSS : ∀ i j : Fin m, ∫ ω,
-      (S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-        * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)) ∂P
-      = ∫ ω, Real.exp (Real.log S + (r - σ ^ 2 / 2) * (ts i : ℝ) + Real.log S
-          + (r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts i) ω + σ * W (ts j) ω) ∂P := by
-    intro i j
-    refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-    beta_reduce
-    rw [mul_mul_mul_comm, show (S : ℝ) * S = Real.exp (2 * Real.log S) from by
-      rw [show (2 : ℝ) * Real.log S = Real.log S + Real.log S from by ring,
-        Real.exp_add, Real.exp_log hS], ← Real.exp_add
-      ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω)
-      ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω), ← Real.exp_add
-      (2 * Real.log S)
-      (((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω) + ((r - σ ^ 2 / 2) * (ts j : ℝ)
-        + σ * W (ts j) ω))]
-    exact congrArg Real.exp (by ring)
-  have hSM : ∀ i j : Fin m, ∫ ω,
-      (S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-        * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)) ∂P
-      = ∫ ω, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
-    intro i j
-    have hkey := setIntegral_condSecondMoment_eq hW hWmeas S r σ hS ts u hvar i j
-      Set.univ MeasurableSet.univ
-    rw [setIntegral_univ, setIntegral_univ] at hkey
-    rw [hSS i j]
-    exact hkey
-  have hpairInt : ∀ i j : Fin m, Integrable (fun ω ↦ u i * u j *
-      ((S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-        * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)))) P :=
-    fun i j ↦ ((hM2S i).integrable_mul (hM2S j)).const_mul (u i * u j)
-  have hXpt : (fun ω ↦ X ω ^ 2) = fun ω ↦ ∑ i, ∑ j, u i * u j *
-      ((S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-        * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω))) := by
-    funext ω
-    have hXω : X ω = ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
-        + σ * W (ts k) ω)) := rfl
-    rw [hXω]
-    have htwo : (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω))) ^ 2
-        = (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω))) *
-          (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω))) :=
-      pow_two _
-    rw [htwo, Finset.sum_mul_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  have hX2 : ∫ ω, X ω ^ 2 ∂P = ∑ i, ∑ j, u i * u j *
-      ∫ ω, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
-    rw [hXpt]
-    calc ∫ ω, ∑ i, ∑ j, u i * u j *
-          ((S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-            * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω))) ∂P
-        = ∑ i, ∫ ω, ∑ j, u i * u j *
-            ((S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-              * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω))) ∂P :=
-          integral_finsetSum (Finset.univ : Finset (Fin m))
-            fun i _ ↦ integrable_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ hpairInt i j
-      _ = ∑ i, ∑ j, ∫ ω, u i * u j *
-            ((S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-              * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω))) ∂P := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          exact integral_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ hpairInt i j
-      _ = ∑ i, ∑ j, u i * u j * ∫ ω, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P := by
-          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-          refine Eq.trans (integral_const_mul (u i * u j)
-            (fun ω ↦ (S * Real.exp ((r - σ ^ 2 / 2) * (ts i : ℝ) + σ * W (ts i) ω))
-              * (S * Real.exp ((r - σ ^ 2 / 2) * (ts j : ℝ) + σ * W (ts j) ω)))) ?_
-          rw [hSM i j]
-  have hptR : (fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω)) = fun ω ↦
-      (∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)) - G ω ^ 2 := by
-    funext ω
-    rfl
-  have hpairIntCond : ∀ i j : Fin m, Integrable (fun ω ↦ u i * u j *
-      condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)) P := by
-    intro i j
-    refine ((integrable_exp_add_smul_of_gaussianLaw hlaw.hasGaussianLaw
-        (r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
-          - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)
-        (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j)).const_mul
-      (u i * u j * S ^ 2)).congr (Filter.Eventually.of_forall fun ω ↦ ?_)
-    beta_reduce
-    rw [show (r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2
-        + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω)
-      = r * ((ts i : ℝ) + (ts j : ℝ)) + σ ^ 2 * min (ts i : ℝ) (ts j : ℝ)
-        + (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) * Z ω
-        - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2
-      from by ring, condSecondMoment]
-    ring
-  have hsumInt : Integrable (fun ω ↦ ∑ i, ∑ j, u i * u j *
-      condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-        (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)) P := by
-    refine integrable_finsetSum (Finset.univ : Finset (Fin m)) fun i _ ↦ ?_
-    refine integrable_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ ?_
-    exact hpairIntCond i j
-  have hR : ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂P
-      = (∑ i, ∑ j, u i * u j * ∫ ω, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-          (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P)
-        - ∫ ω, G ω ^ 2 ∂P := by
-    rw [hptR]
-    calc ∫ ω, ((∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)) - G ω ^ 2) ∂P
-        = ∫ ω, (∑ i, ∑ j, u i * u j * condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-              (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)) ∂P
-            - ∫ ω, G ω ^ 2 ∂P := integral_sub hsumInt hG2i
-      _ = (∑ i, ∑ j, u i * u j * ∫ ω, condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-            (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω) ∂P) - ∫ ω, G ω ^ 2 ∂P := by
-          refine congrArg (fun t : ℝ ↦ t - ∫ ω, G ω ^ 2 ∂P) ?_
-          rw [integral_finsetSum (Finset.univ : Finset (Fin m))
-            fun i _ ↦ integrable_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦
-              hpairIntCond i j]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [integral_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ hpairIntCond i j]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          refine Eq.trans (integral_const_mul (u i * u j)
-            (fun ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
-              (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω))) ?_
-          rfl
-  have hcore : ∫ ω, X ω ^ 2 ∂P - ∫ ω, G ω ^ 2 ∂P
-      = ∫ ω, condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) ∂P := by
-    rw [hX2, hR]
-  have hexpand : ∀ ω : Ω, (X ω - G ω) ^ 2
-      = X ω ^ 2 - 2 * (X ω * G ω) + G ω ^ 2 := fun ω ↦ by ring
-  have hA : Integrable (fun ω ↦ X ω ^ 2 - 2 * (X ω * G ω)) P :=
-    hX2i.sub (hXGi.const_mul 2)
-  have hA2 : Integrable (fun ω ↦ 2 * (X ω * G ω)) P := hXGi.const_mul 2
-  rw [integral_congr_ae (Filter.Eventually.of_forall hexpand),
-    integral_add hA hG2i, integral_sub hX2i hA2, integral_const_mul, hcross,
-    ← hcore]
-  linarith
+  obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
+  calc ∫ ω, (X ω - G ω) ^ 2 ∂P
+      = ∫ ω, ((X - P[X | MeasurableSpace.comap Z inferInstance]) ^ 2) ω ∂P :=
+        integral_congr_ae ((expSum_ae_eq_condExp hW hWmeas S r σ hS ts u hvar).mono
+          fun ω h ↦ congrArg (fun y ↦ (X ω - y) ^ 2) h)
+    _ = ∫ ω, (Var[X; P | MeasurableSpace.comap Z inferInstance]) ω ∂P :=
+        (integral_condExp hZm.comap_le).symm
+    _ = _ := integral_congr_ae (condVar_ae_eq_condVarExpSum hW hWmeas S r σ hS ts u hvar)
 
 /-- **The conditional residual is square-integrable.** Under the regression data of
 `brownian_regression`, the weighted lognormal basket minus its conditional mean given the

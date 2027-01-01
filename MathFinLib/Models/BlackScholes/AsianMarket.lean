@@ -26,7 +26,7 @@ discounted mean absolute error, by the reverse triangle inequality. This estimat
 * `averageStrike_price_one_fixing` identifies the single-fixing price with the bound.
 * `averageStrike_price_bounds` encloses the price of the floating-strike claim.
 * `averageStrike_price_condVar_bound` bounds twice the gap by the discounted root of the
-  expected conditional variance of the contrast, in the closed double-sum form
+  expected conditional variance of `S_T − A` given the contrast, in the closed double-sum form
   `condVarExpSum` — the L² form of the bounds' L¹ error.
 
 ## References
@@ -126,10 +126,10 @@ theorem averageStrike_price_bounds {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 
     exact mul_le_mul_of_nonneg_left
       (two_mul_integral_max_sub_le hX (integrable_expSum hlaw u d c) hmean.symm) hD
 
-/-- Twice the conditioning gap is at most the discounted root of the expected conditional
-variance of the contrast: with `X = S_T − A` and `Z` the standardized Brownian contrast,
-`2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`, and the conditional variance is the finite double
-sum `condVarExpSum` of conditional lognormal second moments at the fixing dates. This is the
+/-- Twice the conditioning gap is at most the discounted root of an expected conditional
+variance: with `X = S_T − A` and `Z` the standardized Brownian contrast,
+`2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`. The conditional variance enters in its closed form
+`condVarExpSum`, by `AsianAverageStrike.condVar_ae_eq_condVarExpSum`. This is the
 L² form of `averageStrike_price_bounds`' L¹ error, the Rogers-Shi gap bound through the
 conditional variance. -/
 theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 < σ)

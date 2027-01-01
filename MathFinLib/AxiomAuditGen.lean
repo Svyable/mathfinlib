@@ -101,6 +101,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.AsianAverageStrike.condVarExpSum
 
+/-- info: 'MathFinLib.AsianAverageStrike.condVar_ae_eq_condVarExpSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.AsianAverageStrike.condVar_ae_eq_condVarExpSum
+
 /-- info: 'MathFinLib.AsianAverageStrike.expSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.AsianAverageStrike.expSum
@@ -112,10 +116,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.AsianAverageStrike.integral_max_expSum_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.AsianAverageStrike.integral_max_expSum_hasLaw
-
-/-- info: 'MathFinLib.AsianAverageStrike.integral_sq_residual_eq_condVarExpSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.AsianAverageStrike.integral_sq_residual_eq_condVarExpSum
 
 /-- info: 'MathFinLib.Bachelier.integral_correlatedProduct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

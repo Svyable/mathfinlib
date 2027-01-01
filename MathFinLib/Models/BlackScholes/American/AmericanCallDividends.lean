@@ -5,10 +5,12 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Models.BlackScholes.Completeness
 public import MathFinLib.Models.BlackScholes.DiscreteDividends
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.ModelFree.CalendarArbitrage
 public import MathFinLib.Pricing.AmericanPrice
+public import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 public import MathFinLib.Probability.Martingales.OptionalStopping
 
 /-!
@@ -232,20 +234,9 @@ theorem expectedExercise_le_spot
   have hQμ := (isEquivProbMeasure_constGirsanovMeasure hW hWmeas ((m - r) / σ) H).ac
   have hmg := (isPricingMeasure_constGirsanovMeasure hW hWmeas (S_0 := S₀) (m := m) (r := r)
     hσ hTH).martingale ()
-  have hminc : Continuous fun t : ℝ≥0 ↦ min (t : ℝ≥0) T := continuous_id.min continuous_const
-  have hrc : ∀ ω, IsRightContinuous (X · ω) := by
-    intro ω
-    have hXc : Continuous fun t : ℝ≥0 ↦ X t ω := by
-      have hcoe : Continuous fun t : ℝ≥0 ↦ ((min t T : ℝ≥0) : ℝ) :=
-        NNReal.continuous_coe.comp' hminc
-      have hWc : Continuous fun t : ℝ≥0 ↦ W (min t T) ω := (hcont ω).comp' hminc
-      have : (fun t : ℝ≥0 ↦ X t ω) = fun t : ℝ≥0 ↦ S₀ * Real.exp
-          ((m - r - σ ^ 2 / 2) * ((min t T : ℝ≥0) : ℝ) + σ * W (min t T) ω) :=
-        funext fun t ↦ deflated_market μ hWmeas S₀ m r σ (min t T) ω
-      rw [this]
-      exact (Real.continuous_exp.comp'
-        (((continuous_const.mul hcoe).add (hWc.const_mul σ)))).const_mul S₀
-    exact hXc.isRightContinuous
+  have hrc : ∀ ω, IsRightContinuous (X · ω) := fun ω ↦
+    (Market.continuous_deflated_min
+      (continuousOn_deflated_market (T := T) hWmeas hcont) () ω).isRightContinuous
   have hsp : ∀ ω : Ω, MeasureTheory.stoppedProcess X
       (fun ω ↦ ((θ.time ω : ℝ≥0) : WithTop ℝ≥0)) T ω = X (θ.time ω) ω := by
     intro ω

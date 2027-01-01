@@ -450,6 +450,8 @@ public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 public import MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent
+public import MathFinLib.Probability.Brownian.SDE.FractionalDeconvolution
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoWindow
 public import MathFinLib.Probability.Brownian.SDE.VolterraGaussian
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 
@@ -1226,6 +1228,7 @@ public import MathFinLib.Models.LocalVol.DupireDiscounted
 public import MathFinLib.Models.StochVol.Heston
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
+public import MathFinLib.Models.StochVol.RoughVariancePositivity
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance
 public import MathFinLib.Models.StochVol.HestonSmallVolOfVol
@@ -2126,7 +2129,6 @@ public import MathFinLib.Models.ModelFree.SpxVix.RationalQuoteCheck
 public import MathFinLib.Models.ModelFree.LogContractSettlement
 public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
 public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
-public import MathFinLib.Models.StochVol.RoughVariancePositivity
 
 -- continuous local martingales given by their brackets, markets given by covariance rates
 public import MathFinLib.Probability.Brownian.LevyFamily
@@ -2146,5 +2148,3 @@ public import MathFinLib.Pricing.DCF.Continuous.ConditionalPayments
 public import MathFinLib.Pricing.DCF.Continuous.TCFFromGains
 public import MathFinLib.Pricing.DCF.Continuous.FiniteLiquidation
 public import MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP
-public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoWindow
-public import MathFinLib.Probability.Brownian.SDE.FractionalDeconvolution

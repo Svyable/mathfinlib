@@ -3832,3 +3832,9 @@ module = "MathFinLib.Models.StochVol.RoughVarianceApproximation"
 dependency = "MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent"
 base = "02bf5f88bb599811303d59c7aa22400c7171041e"
 reason = "Only the removed `Heston.roughVarianceApprox_drift_recovery` used it here. Import the resolvent module directly."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice"
+before = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "7129242967422294328", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "4250835162281502279", "umbrella"]
+reason = "The bound on the expected exercise values is now proved. Drop the C and hC arguments and pass hcont, continuity of every driver path, after hW."

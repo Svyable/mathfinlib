@@ -55,6 +55,10 @@ open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
+open MathFinLib.BracketCompensator (bracketProcess bracketProcess_eq bracketProcess_adapted
+  condExp_sq_sub_bracket)
+open MathFinLib.PointwiseBracket (bracketRep)
+open MathFinLib.AdaptedDrift (driftPath)
 open scoped NNReal ENNReal Topology BoundedContinuousFunction
 
 /-! ### Paths on `[0, T]` -/
@@ -437,9 +441,9 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
           (∫ s in Ioc 0 t, roughVarianceDriftApprox κ θ d.1 (X d s ω ()) ∂timeMeasure) +
             localItoMod (hB.filtered ()) (hσp d) t ω) ∧
         (∀ t ≤ T, 0 ≤ X d t ω ()) ∧ X d 0 ω () = v₀ := by
-    filter_upwards [roughVarianceApprox_deconvolution hB (hBc ()) hH hH₂ d.2 (hX d T)
+    filter_upwards [roughVarianceApprox_deconvolution hB hBc hH hH₂ d.2 (hX d T)
         (hXsq d) (hσp d),
-      roughVarianceApprox_nonneg hB (hBc ()) hH hH₂ d.2 hv₀ hκθ (hX d T) (hXsq d) (hσp d),
+      roughVarianceApprox_nonneg hB hBc hH hH₂ d.2 hv₀ hκθ (hX d T) (hXsq d) (hσp d),
       hX0 d] with ω h1 h2 h3
     exact ⟨h1, h2, h3⟩
   -- the Itô term in `L²`
@@ -513,8 +517,8 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
         ENNReal.toReal_ofReal t.coe_nonneg] at h
       refine h.trans ?_
       rw [hc, mul_right_comm]
-      exact mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht)
-        (mul_nonneg (abs_nonneg _) d.2.le)
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) (abs_nonneg _)) d.2.le
   -- uniform fourth moments
   have hUX (d) (s : ℝ≥0) : ∫⁻ ω, ‖U d ω (clampT T s)‖ₑ ^ (4 : ℝ) ∂Q ≤ M4 := by
     simp only [hUe]
@@ -554,9 +558,9 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       (measurable_const.add (hUj d)).const_mul _
     have hF4 (u : ℝ≥0) : ∫⁻ ω, F u ω ^ (4 : ℝ) ∂Q ≤ CF := by
       refine (lintegral_mono fun ω ↦ hadd4 _ _).trans ?_
-      rw [lintegral_const_mul' _ _ h8, lintegral_add_left
-        (((hUj d).comp (measurable_const.prodMk measurable_id)).pow_const _ :
-          Measurable fun ω ↦ ‖U d ω (clampT T (t - u))‖ₑ ^ (4 : ℝ))]
+      have hm : Measurable fun ω ↦ ‖U d ω (clampT T (t - u))‖ₑ ^ (4 : ℝ) :=
+        ((hUj d).comp (measurable_prodMk_left (x := t - u))).pow_const _
+      rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm]
       exact mul_le_mul' le_rfl (add_le_add (hUX d _) (hUX d _))
     have hG4 (s : ℝ≥0) : ∫⁻ ω, G s ω ^ (4 : ℝ) ∂Q ≤ CG := by
       simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
@@ -790,7 +794,8 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     have hXi : Integrable (fun p : ℝ≥0 × Ω ↦ |X d p.1 p.2 ()|) (μT.prod Q) := by
       refine ⟨(hXj d).abs.aestronglyMeasurable, ?_⟩
       change ∫⁻ p, ‖|X d p.1 p.2 ()|‖ₑ ∂(μT.prod Q) < ∞
-      rw [lintegral_prod _ (hXj d).abs.eNorm.aemeasurable]
+      have hm : Measurable fun p : ℝ≥0 × Ω ↦ ‖|X d p.1 p.2 ()|‖ₑ := (hXj d).abs.eNorm
+      rw [lintegral_prod _ hm.aemeasurable]
       have hb : ∫⁻ s, ∫⁻ ω, ‖|X d s ω ()|‖ₑ ∂Q ∂μT ≤ ∫⁻ _, (1 + M4) ∂μT := by
         refine lintegral_mono_ae ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -860,9 +865,10 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       have hci {f : ℝ≥0 → ℝ} (hf : Continuous f) : Integrable f μT :=
         (hf.continuousOn.integrableOn_compact (isCompact_Icc (a := 0) (b := T))).mono_set
           Ioc_subset_Icc_self
-      have h1 := (hci (hσc.pow 2)).mono_measure hμle
-      have h1' := (hci (continuous_const.mul (hXc d ω) :
-        Continuous fun s ↦ ξ ^ 2 * X d s ω ())).mono_measure hμle
+      have h1 : Integrable (fun s ↦ σ d s ω ^ 2) (timeMeasure.restrict (Ioc 0 t)) :=
+        (hci (hσc.pow 2)).mono_measure hμle
+      have h1' : Integrable (fun s ↦ ξ ^ 2 * X d s ω ()) (timeMeasure.restrict (Ioc 0 t)) :=
+        (hci (continuous_const.mul (hXc d ω))).mono_measure hμle
       have hg : Integrable (fun s ↦ Real.sqrt d.1 * (ξ ^ 2 * (2 + |X d s ω ()|))) μT :=
         hci (continuous_const.mul (continuous_const.mul (continuous_const.add (hXc d ω).abs)))
       have hb : ∀ᵐ s ∂timeMeasure.restrict (Ioc 0 t), ‖σ d s ω ^ 2 - ξ ^ 2 * X d s ω ()‖ ≤
@@ -1048,7 +1054,6 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     (hNc _).measurable fun w ↦ by
       change Φ (min t T) (stopPath t w) ^ 2 - A (min t T) (stopPath t w) = _
       rw [hΦs (min_le_left _ _), hAs (min_le_left _ _)]
-      rfl
   have hmin (t : ℝ≥0) : min (min t T) T = min t T := min_eq_left (min_le_right _ _)
   have hMmart : Martingale Mf 𝒢 P := by
     refine martingale_of_forall_integral_eq hMad
@@ -1066,12 +1071,12 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       continuousOn_fractionalResolvent_path hα₁ ((hec w).sub continuous_const).continuousOn
         (sub_self _)
     have h2 : Continuous fun t ↦ ∫ s in Ioc 0 t, κ * (θ - w (clampT T s)) ∂timeMeasure := by
+      have hc : Continuous fun s ↦ κ * (θ - w (clampT T s)) :=
+        continuous_const.mul (continuous_const.sub (hec w))
       have h := Volterra.continuous_kernel_integral (k := fun _ ↦ 1) measurable_const
         (fun S ↦ by
           have := htfin S
-          exact integrable_const _)
-        (continuous_const.mul (continuous_const.sub (hec w)) :
-          Continuous fun s ↦ κ * (θ - w (clampT T s)))
+          exact integrable_const _) hc
       simpa only [one_mul] using h
     exact (h1.comp_continuous (continuous_id.min continuous_const)
       fun t ↦ ⟨zero_le, min_le_right _ _⟩).sub
@@ -1154,7 +1159,9 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     have h := lintegral_enorm_sq_le_of_tendsto hlim
       (φ := fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ w (clampT T t) ^ 2) (C := M4)
       ((continuous_eval_const _).pow 2) fun n ↦ by
-        rw [Function.comp_apply, hlaw _ _ (((continuous_eval_const _).pow 2).measurable.eNorm.pow_const _)]
+        have hm2 : Measurable fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ ‖w (clampT T t) ^ 2‖ₑ ^ 2 :=
+          (((continuous_eval_const _).measurable.pow_const 2).eNorm).pow_const _
+        rw [Function.comp_apply, hlaw _ _ hm2]
         simp only [hsqsq]
         exact hUX _ t
     simpa only [hsqsq] using h
@@ -1309,7 +1316,10 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     rw [Fintype.sum_unique] at hsum
     refine Eq.trans ?_ hsum
     change (∫ u, (V (t - u) z - V 0 z) - D (t - u) z ∂L.restrict (Ioc 0 t)) = Mf t (π z)
-    rw [integral_sub (hint ((hVc z).sub continuous_const)) (hint (hDc z)), hdrift]
+    have h1 : Integrable (fun u ↦ V (t - u) z - V 0 z) (L.restrict (Ioc 0 t)) :=
+      hint (f := fun s ↦ V s z - V 0 z) ((hVc z).sub continuous_const)
+    have h2 : Integrable (fun u ↦ D (t - u) z) (L.restrict (Ioc 0 t)) := hint (hDc z)
+    rw [integral_sub h1 h2, hdrift]
     simp only [Mf, min_eq_left ht]
     rfl
   have hconv := ae_eq_localItoMod_of_integral_fractionalResolvent (hB₁.filtered ())
@@ -1324,7 +1334,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   · filter_upwards [hVF] with z hz
     refine ⟨fun t ↦ hz.1 _, hz.2⟩
   refine
-    { adapted := fun t ↦ (measurable_pi_lambda _ fun _ ↦ (hVad t).measurable).stronglyMeasurable
+    { adapted := fun t ↦ (measurable_pi_iff.2 fun _ ↦ (hVad t).measurable).stronglyMeasurable
       continuous := fun z ↦ continuous_pi fun _ ↦ hVc z
       drift := fun t _ i z ↦ ?_
       diffusion := fun t _ _ _ ↦ hdiff t

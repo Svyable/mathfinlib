@@ -398,6 +398,7 @@ import MathFinLib.Risk.PortfolioOptimization
 import MathFinLib.Risk.SemistaticExponentialHedging
 import MathFinLib.Risk.SemistaticSuperhedging
 import MathFinLib.Risk.SemistaticExercise
+import MathFinLib.Risk.NondominatedAmericanDuality
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.HedgedExpectedShortfall
@@ -508,6 +509,7 @@ import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
+import MathFinLib.Pricing.FTAP.NondominatedFiniteHorizon
 import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 import MathFinLib.Pricing.FixedCashCollateral
 import MathFinLib.Pricing.RobustAmericanSuperhedge
@@ -10083,6 +10085,31 @@ attribute [blueprint "thm:nondominated-one-period-semistatic"
   real claim can be hedged with cash $x$ and a single portfolio under every prior exactly when each
   calibrated pricing law integrating the claim values it at most at $x$. -/)]
   MathFinLib.Nondominated.superhedges_iff_forall_integral_le
+
+attribute [blueprint "thm:nondominated-finite-horizon-duality"
+  (title := "Superhedging over finitely many dates without a dominating law")
+  (statement := /-- Let the states be standard Borel and let the laws allowed at each history form a
+  nonempty set, directed under absolute continuity, with an analytic graph; convex sets are
+  directed. The priors are the products of allowed laws. If no strategy is an arbitrage across the
+  priors, a capital $x$ superhedges a bounded upper semianalytic claim under every prior, with
+  universally measurable holdings, exactly when the claim has expectation at most $x$ under every
+  product of conditional laws that centre the increments and are dominated by allowed laws. These
+  products are not shown to be all the martingale laws dominated by a prior, and the claim is
+  bounded, so this is part of the duality of Bouchard and Nutz
+  (`thm:robust-ftap-nondominated`). -/)]
+  MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le
+
+attribute [blueprint "thm:nondominated-semistatic-exercise-duality"
+  (title := "American superhedging with static quotes without a dominating law")
+  (statement := /-- In the same market let finitely many bounded net payoffs be quoted at zero and
+  held statically, with no semistatic arbitrage, and let an American claim pay a bounded upper
+  semianalytic amount that depends on the exercise date, settled at the last date. Enlarge the state
+  at each date by a mark that says whether the claim is exercised. The least capital of a hedge with
+  one static position that learns of exercise only when it happens is attained, and equals the
+  supremum of the expected exercised claim over the calibrated pricing laws of the enlarged market.
+  The supremum need not be attained. Equality with the supremum over all calibrated martingale laws,
+  and unbounded claims, are not proved. -/)]
+  MathFinLib.Nondominated.isLeast_american_capital
 
 attribute [blueprint "thm:exercise-product-polarity"
   (title := "Quasi-sure exercise events are tested section by section")

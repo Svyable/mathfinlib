@@ -2121,6 +2121,7 @@ statement = "Let Ω_1 be Polish, Ω = Ω_1^T, and F_t the universal completion o
 uses = ["def:nondominated-model", "thm:dmw-multi-asset", "thm:robust-dynamic-programming-step"]
 area = "valuation/model-free"
 family = "model-free"
+core = ["mf-nondominated-finite-horizon-duality"]
 
 [[node]]
 label = "thm:pointwise-superhedging-duality"

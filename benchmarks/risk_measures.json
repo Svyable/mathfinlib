@@ -2004,6 +2004,31 @@
       }
     },
     {
+      "id": "mf-indifference-price-monotone-convex",
+      "name": "Monotonicity and Convexity of the Exponential Indifference Ask",
+      "description": "In a finite market with full physical support and a strictly positive pricing probability, the seller's exponential indifference price is nondecreasing in the claim and convex on the whole space of claims, at every positive risk aversion.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q : Ω → ℝ} {γ : ℝ}\n\ntheorem indifference_price_monotone_convex\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω)\n    (hγ : 0 < γ) :\n    Monotone (fun H : Ω → ℝ ↦ exponentialSellerPrice P G H γ) ∧\n      ConvexOn ℝ Set.univ (fun H : Ω → ℝ ↦ exponentialSellerPrice P G H γ) :=\n  ⟨MathFinLib.monotone_exponentialSellerPrice hP hq hpos hγ,\n    MathFinLib.convexOn_exponentialSellerPrice hP hq hpos hγ⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, full physical support, a strictly positive pricing probability vector and positive risk aversion. Monotonicity is for the pointwise order on claims; convexity is Hölder's inequality through the mixture of the two optimal hedges, and the no-claim risk cancels because the weights sum to one. The cited section treats exponential utility and relative entropy; the indifference-price statements are derived here.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3",
+          "note": "Proof and corpus entry drafted by ZCode/GLM-5.3 under Yang Ye."
+        }
+      }
+    },
+    {
       "id": "mf-quoted-gains-finite-superhedging-duality",
       "name": "Finite Superhedging Duality with Static Quotes",
       "description": "In a full-support finite-state market with a calibrated equivalent martingale measure, the superhedging price with static quotes equals the supremum of calibrated equivalent-martingale expectations.",

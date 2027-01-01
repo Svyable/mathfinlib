@@ -1332,6 +1332,22 @@ theorem for averages over the past, now stated for an integrable function
 Not proved: a derivative of `f(t,·)` at the single point `T = t`; the continuity of the short rate
 from the hypotheses on the coefficients; several driving Brownian motions.
 
+### Monotonicity and convexity of the exponential indifference ask (2026-12-28)
+
+`mf-indifference-price-monotone-convex` (`benchmarks/risk_measures.json`, `full`). Issue #956
+asked for the two risk-measure properties of the seller's exponential indifference price on a
+finite state space. `monotone_exponentialSellerPrice` prices a larger liability at least as
+high as the smaller one: the optimal hedge of the larger claim is feasible for the smaller, and the
+entropic risk is monotone. `convexOn_exponentialSellerPrice` mixes the two optimal hedges:
+the gains submodule is closed under the mixture, and Hölder's inequality
+(`entropicRisk_convex`) bounds the mixed residual risk by the mixture of the two hedged
+risks; the no-claim risk cancels because the weights sum to one. The proof of
+`exponentialSellerPrice_le_superhedgingPriceForGains` now uses the monotonicity and the price
+of an attainable payoff, in place of an inline copy of the monotonicity argument.
+Corpus counts: 1691 to 1692 entries, 1654 to 1655 full. Not proved: any
+continuous-time analogue, and the buyer's side beyond the negation identity already on
+`main`.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

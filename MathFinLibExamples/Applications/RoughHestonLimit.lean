@@ -261,8 +261,6 @@ theorem uniform_cutoff_variance_desk_with_increments :
     hmoment 4 (by norm_num) 1, by norm_num, C, fun δ s t hst ht ↦ ?_⟩
   simpa only [show (2 : ℝ) * (1 / 4) * (6 / 2) = 3 / 2 by norm_num] using hC δ s t hst ht
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 300 in
 /-- At the first anniversary, the residual of the actual desk solution at cutoff `1/16`
 resolves to the Brownian integral with the desk's unweighted diffusion. -/
 theorem rough_cutoff_noise_first_year :
@@ -276,8 +274,8 @@ theorem rough_cutoff_noise_first_year :
           (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi (1 / 16) (v ())))
         1 (fun _ _ _ ↦ 0.09) V ∧
       ∃ η : Lp ℝ 2 (trimMeasureT (μ := Q) 1 𝓕),
-        ⇑η =ᵐ[trimMeasureT (μ := Q) 1 𝓕]
-          (fun z ↦ roughVarianceDiffusionApprox params.xi (1 / 16) (V z.1 z.2 ())) ∧
+        (∀ᵐ z ∂trimMeasureT (μ := Q) 1 𝓕,
+          η z = roughVarianceDiffusionApprox params.xi (1 / 16) (V z.1 z.2 ())) ∧
         (fun ω ↦ ∫ u in Set.Ioc 0 1, (V (1 - u) ω () - 0.09 - ∫ s in Set.Ioc 0 (1 - u),
             fractionalKernel (1 / 4 + 1 / 2) (1 - u - s) *
               roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure)

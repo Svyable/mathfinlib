@@ -2255,7 +2255,7 @@
    "def:covariance"],
   "title": "Conditional variance of the average-strike payoff difference",
   "text":
-  "For the Black–Scholes discrete average-strike call write $X = S_T - A$\n  and condition on the standardized Brownian contrast $Z$. Twice the gap between the price\n  and the Gaussian conditioning lower bound is at most the discounted square root of\n  $E[\\mathrm{Var}(X \\mid Z)]$, and that conditional variance is the finite double sum of\n  conditional lognormal second moments at the fixing dates minus the squared conditional\n  mean.",
+  "For the Black–Scholes discrete average-strike call with positive spot\n  and volatility, fixings up to $T$ and at least one before $T$, write $X = S_T - A$ and\n  condition on the standardized Brownian contrast $Z$. Twice the gap between the price\n  and the Gaussian conditioning lower bound is at most the discounted square root of\n  $E[\\mathrm{Var}(X \\mid Z)]$, and that conditional variance is the finite double sum of\n  conditional lognormal second moments at the fixing dates minus the squared conditional\n  mean.",
   "name": "MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound",
   "module": "MathFinLib.Models.BlackScholes.AsianMarket",
   "line": 129,

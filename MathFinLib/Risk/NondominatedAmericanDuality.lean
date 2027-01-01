@@ -429,19 +429,17 @@ theorem americanSuperhedges_iff (hD : ∀ t, IsMeasurableAnalytic (𝒟 t))
         (fun ω ↦ americanClaim Φ ω - ∑ i, h i * g i (marketPath ω)) x := by
   constructor
   · rintro ⟨h, H, hH, hagree, hhedge⟩
-    refine ⟨h, fun t k ↦ H (exerciseDate m k) t (marketPath k), fun t ↦ ?_, ?_⟩
-    · have he : (fun k : Fin t → Ω × Bool ↦ H (exerciseDate m k) t (marketPath k)) =
-          fun k ↦ ∑ d, if exerciseDate m k = d then H d t (marketPath k) else 0 := by
-        funext k
-        rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
-      dsimp only
-      rw [he]
-      have hdate : Measurable[universalCompletion (Fin t → Ω × Bool)]
+    refine ⟨h, fun t k ↦ H (exerciseDate m k) t (marketPath k), fun t s hs ↦ ?_, ?_⟩
+    · have hdate : Measurable[universalCompletion (Fin t → Ω × Bool)]
           (exerciseDate m : (Fin t → Ω × Bool) → Fin (m + 1)) :=
         (measurable_exerciseDate m t).mono le_universalCompletion le_rfl
-      refine Finset.measurable_sum _ fun d _ ↦ Measurable.ite (hdate (measurableSet_singleton d))
-        ((hH d t).comp (measurable_universalCompletion (measurable_marketPath t)))
-        (@measurable_const F _ _ (universalCompletion _) 0)
+      have he : (fun k : Fin t → Ω × Bool ↦ H (exerciseDate m k) t (marketPath k)) ⁻¹' s =
+          ⋃ d, exerciseDate m ⁻¹' {d} ∩ (fun k ↦ H d t (marketPath k)) ⁻¹' s := by
+        ext k
+        simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_singleton_iff, exists_eq_left']
+      rw [he]
+      exact .iUnion fun d ↦ (hdate (measurableSet_singleton d)).inter
+        ((hH d t).comp (measurable_universalCompletion (measurable_marketPath t)) hs)
     · intro R hR
       have hae := (ae_noticePriors_iff hD hne hdir (p := fun a b ↦
         Φ (exerciseDateOf m b) a - ∑ i, h i * g i a ≤

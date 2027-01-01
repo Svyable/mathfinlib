@@ -214,6 +214,7 @@ For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 t
   <a href="https://github.com/gjbertele"><img src="https://github.com/gjbertele.png?size=88" width="44" height="44" alt="Graham Bertele" title="Graham Bertele"></a>
   <a href="https://github.com/adsv70"><img src="https://github.com/adsv70.png?size=88" width="44" height="44" alt="Aditya Viswanathan" title="Aditya Viswanathan"></a>
   <a href="https://github.com/hamadasamalous"><img src="https://github.com/hamadasamalous.png?size=88" width="44" height="44" alt="Hamada Samalous" title="Hamada Samalous"></a>
+  <a href="https://github.com/Svyable"><img src="https://github.com/Svyable.png?size=88" width="44" height="44" alt="Sven Hardy Benson" title="Sven Hardy Benson"></a>
 </p>
 
 Raphael Coelho maintains the library. What each contributor did is in the

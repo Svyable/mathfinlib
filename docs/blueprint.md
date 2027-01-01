@@ -251,6 +251,7 @@ graph TD
   binomialGirsanov["Girsanov on the binomial tree"]:::proved
   binomialLawInRobustModel["The classical binomial law is a law of the robust model"]:::proved
   binomialRepresentation["Martingale representation in the binomial model"]:::proved
+  binomialShareBounds["Exact one-period binomial superhedging with share limits"]:::proved
   blackLittermanScalarMixedEstimation["Gaussian conditioning and mixed estimation for a single view"]:::proved
   blackSwaption["Black's swaption formula"]:::proved
   bondImmunization["Duration and immunization"]:::proved
@@ -1650,6 +1651,9 @@ graph TD
   coinFlipMeasure --> binomialRepresentation
   martingale --> binomialRepresentation
   productPathConditioning --> binomialRepresentation
+  crrRiskNeutralProbability --> binomialShareBounds
+  statePricePricing --> binomialShareBounds
+  superReplication --> binomialShareBounds
   covariance --> blackLittermanScalarMixedEstimation
   kktSufficiency --> blackLittermanScalarMixedEstimation
   blackScholesLaw --> blackSwaption
@@ -8406,6 +8410,7 @@ graph TD
 | `thm:binomial-girsanov` Girsanov on the binomial tree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-girsanov%22%20in%3Abody) |
 | `thm:binomial-law-in-robust-model` The classical binomial law is a law of the robust model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-law-in-robust-model%22%20in%3Abody) |
 | `thm:binomial-representation` Martingale representation in the binomial model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-representation%22%20in%3Abody) |
+| `thm:binomial-share-bounds` Exact one-period binomial superhedging with share limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-share-bounds%22%20in%3Abody) |
 | `thm:black-litterman-scalar-mixed-estimation` Gaussian conditioning and mixed estimation for a single view | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-litterman-scalar-mixed-estimation%22%20in%3Abody) |
 | `thm:black-swaption` Black's swaption formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-swaption%22%20in%3Abody) |
 | `thm:bond-immunization` Duration and immunization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abond-immunization%22%20in%3Abody) |

@@ -71,8 +71,8 @@ derived here. Rogers and Shi's paper itself was not read.
   the data above are `Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}`, `cₖ = condRate σ t u k`, and the bound holds
   for any weights `u` with `uᵀCu > 0`, given the single crossing.
 * `setIntegral_condSecondMoment_eq`: **the conditional second moment, derived.** Under the same
-  regression data, over every `σ(Z)`-measurable set the integral of the lognormal product
-  `exp(Vᵢ + Vⱼ)` equals the integral of `condSecondMoment … (Z ω)`.
+  regression data, over every `σ(Z)`-measurable set the integral of the product `S_{tᵢ} S_{tⱼ}`
+  equals the integral of `condSecondMoment … (Z ω)`.
 * `condVar_ae_eq_condVarExpSum`: **the conditional variance in closed form.** Given `σ(Z)`, the
   conditional variance of the basket is almost surely `condVarExpSum … (Z ω)`.
 * `integral_sq_residual_eq_condVarExpSum`: hence `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`, the
@@ -678,10 +678,10 @@ section ConditionalVariance
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 
 /-- **The conditional second moment, derived.** Under the regression data of
-`brownian_regression`, over every `σ(Z)`-measurable set the integral of `exp(Vᵢ + Vⱼ)`, the
-product of the lognormal factors at the dates `tᵢ`, `tⱼ`, equals the integral of
-`condSecondMoment … (Z ω)`. That is, `condSecondMoment … (Z ω)` carries the conditional mean of
-the lognormal product given the standardized contrast. -/
+`brownian_regression`, over every `σ(Z)`-measurable set the integral of `S_{tᵢ} S_{tⱼ}`, written
+as one exponential with `S_t = exp(ln S + (r − σ²/2)t + σ W_t)`, equals the integral of
+`condSecondMoment … (Z ω)`. That is, `condSecondMoment … (Z ω)` is the conditional mean of the
+product given the standardized contrast. -/
 theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
     [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
@@ -772,9 +772,9 @@ theorem setIntegral_condSecondMoment_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
       - (condRate σ (fun k ↦ (ts k : ℝ)) u i + condRate σ (fun k ↦ (ts k : ℝ)) u j) ^ 2 / 2)]
   exact congrArg Real.exp (by ring)
 
-/-- Under the regression data of `brownian_regression`, each fixing and the conditional mean of
-the basket are square-integrable: both are built from affine exponentials of Gaussian variables. -/
-private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+/-- Under the regression data of `brownian_regression`, each fixing, the basket and its
+conditional mean are square-integrable: all are built from exponentials of Gaussian variables. -/
+private lemma memLp_fixing_basket_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
     [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ)
     (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)
     (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
@@ -783,12 +783,16 @@ private lemma memLp_fixing_and_condMean {W : ℝ≥0 → Ω → ℝ} (hW : IsPre
     let G := fun ω ↦ expSum u (condShift (fun k ↦ S * Real.exp (r * (ts k : ℝ)))
         (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
     (∀ k, MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P)
+      ∧ MemLp (fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)
+        + σ * W (ts k) ω))) 2 P
       ∧ MemLp G 2 P := by
   intro sd Z G
   obtain ⟨hlaw, -, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  refine ⟨fun k ↦ ((memLp_exp_mul_eval hW (ts k) σ).const_mul
-    (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
-      simp only [Real.exp_add]; ring), ?_⟩
+  have hS (k) : MemLp (fun ω ↦ S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)) 2 P :=
+    ((memLp_exp_mul_eval hW (ts k) σ).const_mul
+      (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)))).ae_eq (.of_forall fun ω ↦ by
+        simp only [Real.exp_add]; ring)
+  refine ⟨hS, memLp_finsetSum _ fun k _ ↦ (hS k).const_mul (u k), ?_⟩
   simp only [G, expSum, Real.exp_add]
   exact memLp_finsetSum _ fun k _ ↦ ((memLp_exp_of_hasLaw_stdNormal hlaw _).const_mul _).const_mul _
 
@@ -806,11 +810,9 @@ private lemma expSum_ae_eq_condExp {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrown
     G =ᵐ[P] P[X | MeasurableSpace.comap Z inferInstance] := by
   intro sd Z X G
   obtain ⟨-, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, hM2G⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
-  have hXi : Integrable X P := (memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦
-    (hM2S k).const_mul (u k)).integrable one_le_two
-  exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le hXi
-    (fun _ _ _ ↦ (hM2G.integrable one_le_two).integrableOn)
+  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
+  exact ae_eq_condExp_of_forall_setIntegral_eq hZm.comap_le (hX.integrable one_le_two)
+    (fun _ _ _ ↦ (hG.integrable one_le_two).integrableOn)
     (fun s hs _ ↦ setIntegral_expSum_eq_of_preBrownian hW hWmeas S r σ hS ts u hvar s hs)
     (((continuous_expSum _ _ _).measurable.comp (comap_measurable Z)).aestronglyMeasurable)
 
@@ -830,9 +832,7 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrow
       =ᵐ[P] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) := by
   intro sd Z X
   obtain ⟨hlaw, hZm, -⟩ := brownian_regression hW hWmeas ts u σ hvar
-  obtain ⟨hM2S, -⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
-  have hM2X : MemLp X 2 P :=
-    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hM2S k).const_mul (u k)
+  obtain ⟨hM2S, hM2X, -⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
   let M : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ condSecondMoment S r σ (fun k ↦ (ts k : ℝ))
     (condRate σ (fun k ↦ (ts k : ℝ)) u) i j (Z ω)
   let E : Fin m → Fin m → Ω → ℝ := fun i j ω ↦ Real.exp (Real.log S
@@ -926,8 +926,8 @@ theorem memLp_residual_of_preBrownian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBr
         (condRate σ (fun j ↦ (ts j : ℝ)) u)) (condRate σ (fun j ↦ (ts j : ℝ)) u) (Z ω)
     MemLp (fun ω ↦ X ω - G ω) 2 P := by
   intro sd Z X G
-  obtain ⟨hS2, hG2⟩ := memLp_fixing_and_condMean hW hWmeas S r σ ts u hvar
-  exact (memLp_finsetSum (Finset.univ : Finset (Fin m)) fun k _ ↦ (hS2 k).const_mul (u k)).sub hG2
+  obtain ⟨-, hX, hG⟩ := memLp_fixing_basket_condMean hW hWmeas S r σ ts u hvar
+  exact hX.sub hG
 
 end ConditionalVariance
 

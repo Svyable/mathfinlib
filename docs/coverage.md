@@ -729,11 +729,11 @@ Two `full` entries in `benchmarks/portfolio_and_performance.json`, module
 - `mf-ito-market-log-optimal-numeraire`, finitely many assets and drivers. Let `θ` be a market price
   of risk and `dN = N((ρ + |θ|²) dt + θ·dB)`. A self-financing wealth in units of `N` is a local
   martingale (`exists_isLocalMartingale_wealth_div`), and a supermartingale if it is nonnegative
-  with an integrable initial value (`exists_supermartingale_wealth_div`). If it starts from the
-  value of `N` and is positive at the horizon, its expected logarithm is at most that of `N`, both
-  being integrable (`integral_log_wealth_le`). `N` exists for predictable `ρ` and `θ`, integrable
-  and square integrable in time (`exists_numeraire`), and is the wealth of a portfolio when `θ` is a
-  combination of the volatilities (`isSelfFinancingPortfolio_numeraire`).
+  with an integrable initial value (`exists_supermartingale_wealth_div`). A nonnegative wealth that
+  starts from the value of `N` and is positive at the horizon has an expected logarithm of at most
+  that of `N`, both being integrable (`integral_log_wealth_le`). `N` exists for predictable `ρ` and
+  `θ`, integrable and square integrable in time (`exists_numeraire`), and is the wealth of a
+  portfolio when `θ` is a combination of the volatilities (`isSelfFinancingPortfolio_numeraire`).
 
 Not proved: that the asset prices divided by `N` are true martingales in the Itô market, so that
 the bank account divided by `N` is the density of an equivalent martingale measure. That clause

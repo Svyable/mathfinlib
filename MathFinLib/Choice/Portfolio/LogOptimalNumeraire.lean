@@ -10,6 +10,7 @@ public import MathFinLib.Pricing.Numeraire
 public import MathFinLib.Pricing.SelfFinancingNumeraire
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+public import MathFinLib.Probability.Brownian.SDE.LinearEquation
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Probability.Martingales.StochasticIntegral
@@ -50,8 +51,10 @@ measure, and the measure with numéraire `N` is the physical measure.
   horizon, has at most the expected logarithm of `N`, if both logarithms are integrable.
 * `exists_numeraire`, `isSelfFinancingPortfolio_numeraire`: existence of `N`, and the portfolio
   whose wealth it is.
+* `fractionWealth_mertonFraction_eq`, `hasItoDifferential_fractionWealth`: in the Black–Scholes
+  market the wealth of the fraction `(m - r) / σ²` is such an `N`.
 * `martingale_bank_div_fractionWealth`, `martingale_stock_div_fractionWealth`,
-  `numeraireMeasure_fractionWealth_eq`: the Black–Scholes market.
+  `numeraireMeasure_fractionWealth_eq`: the numéraire property there.
 
 ## References
 
@@ -60,8 +63,8 @@ measure, and the measure with numéraire `N` is the physical measure.
   level*][KardarasPlaten2010], Proposition 4.1, equation (4.2): in discounted units the logarithm of
   the numéraire portfolio is `½ ∫ |λ|² dt + ∫ λ dW`.
 * [J. Mancin and W. J. Runggaldier, *On the existence of martingale measures in jump diffusion
-  market models*][MancinRunggaldier2014], Proposition 3.11: a portfolio in units of the growth
-  optimal one is a nonnegative local martingale, hence a supermartingale.
+  market models*][MancinRunggaldier2014], Proposition 3.11 and its proof: a portfolio in
+  units of the growth optimal one is a nonnegative local martingale, hence a supermartingale.
 
 ## Tags
 
@@ -297,21 +300,20 @@ theorem exists_numeraire (hB : IsBrownianFamily B ℱ μ) (hρ : PredictableMemL
       + ∑ j, localItoMod (hB.filtered j) (hθ' j) t ω) _ θ :=
     .of_eq (x := fun _ ↦ 0) measurable_const hℓ hθ' hθe (ae_of_all _ fun _ _ _ ↦ rfl)
   obtain ⟨L, hLa, hLc, hLe⟩ := hL.exists_version hBc h0
-  have hL' := hL.congr (hLe.mono fun ω h t ht ↦ (h t ht).symm)
-    (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
-    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  have hL' : HasItoDifferential hB T L
+      (fun s ω ↦ (ρ s ω + ∑ j, θ j s ω ^ 2) - 1 / 2 * ∑ j, θ j s ω ^ 2) θ :=
+    hL.congr (hLe.mono fun ω h t ht ↦ (h t ht).symm)
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp only [← sq]; ring)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
   refine ⟨fun t ω ↦ w * Real.exp (L t ω),
     fun t ↦ (Real.continuous_exp.comp_stronglyMeasurable (hLa t)).const_mul w,
     fun ω ↦ continuous_const.mul (Real.continuous_exp.comp (hLc ω)),
-    fun t ω ↦ by positivity, ?_, ((hL'.rexp hBc h0).const_mul hBc w).congr
-      (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-      fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring⟩
-  · filter_upwards [hLe, ae_all_iff.2 fun j ↦
-      localItoMod_zero_ae (hB.filtered j) (hBc j) (hθ' j)] with ω h1 h2
-    rw [h1 0 zero_le, Finset.sum_eq_zero fun j _ ↦ h2 j]
-    simp [driftPath]
-  · simp only [← sq]
-    ring
+    fun t ω ↦ by positivity, ?_, by
+      simpa only [mul_comm] using hL'.mul_exp hBc h0 (ξ := fun _ ↦ w) measurable_const⟩
+  filter_upwards [hLe, ae_all_iff.2 fun j ↦
+    localItoMod_zero_ae (hB.filtered j) (hBc j) (hθ' j)] with ω h1 h2
+  rw [h1 0 zero_le, Finset.sum_eq_zero fun j _ ↦ h2 j]
+  simp [driftPath]
 
 end ItoMarket
 
@@ -346,8 +348,13 @@ theorem hasItoDifferential_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
       fun _ s ω ↦ fractionWealth r m σ 0 w W (mertonFraction r m σ 1) s ω * ((m - r) / σ) := by
   have h := ((HasItoDifferential.drift_add_brownian
     ((IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)) (fun _ ↦ hBc) T
-    (r + ((m - r) / σ) ^ 2 / 2) fun _ ↦ (m - r) / σ).rexp (fun _ ↦ hBc) le_sup_right).const_mul
-    (fun _ ↦ hBc) w
+    (r + ((m - r) / σ) ^ 2 / 2) fun _ ↦ (m - r) / σ).congr
+      (b := fun _ _ ↦ (r + ∑ _j : Unit, ((m - r) / σ) ^ 2)
+        - 1 / 2 * ∑ _j : Unit, ((m - r) / σ) ^ 2)
+      (ae_of_all _ fun _ _ _ ↦ rfl)
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp only [Fintype.sum_unique]; ring)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl).mul_exp (fun _ ↦ hBc) le_sup_right
+    (ξ := fun _ ↦ w) measurable_const
   have h1 : ∀ᵐ ω ∂μ, ∀ t, w * Real.exp ((r + ((m - r) / σ) ^ 2 / 2) * t
       + ∑ _j : Unit, (m - r) / σ * W t ω)
       = fractionWealth r m σ 0 w W (mertonFraction r m σ 1) t ω := by
@@ -355,11 +362,8 @@ theorem hasItoDifferential_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
     rw [fractionWealth_mertonFraction_eq hσ, hω (), sub_zero, Fintype.sum_unique]
   refine h.congr (h1.mono fun ω h t _ ↦ h t) (h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_)
     fun _ ↦ h1.mono fun ω h ↦ ae_of_all _ fun s ↦ ?_
-  · rw [← h s]
-    simp only [Fintype.sum_unique]
-    ring
-  · rw [← h s]
-    ring
+  · rw [← h s, mul_comm]
+  · rw [← h s, mul_comm]
 
 omit [IsProbabilityMeasure μ] in
 private theorem stronglyAdapted_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ) (π : ℝ) :

@@ -86,19 +86,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          # Right after a merge the base is still building: wait for it, for two hours at most.
+          # Right after a merge the base is still building: wait for it, for two hours at most. The
+          # run is read from the last answer: a list filtered by status lags behind a run that just
+          # ended.
           for _ in {1..60}; do
-            state=$(gh run list --workflow build.yml --commit "$BASE_SHA" --limit 50 \
-              --json event,headBranch,status,conclusion --jq '
-                [.[] | select(.event == "workflow_dispatch" or (.event == "push" and .headBranch == env.BASE_REF))] |
-                if any(.conclusion == "success") then "built"
-                elif any(.status != "completed") then "building" else "none" end')
-            [[ "$state" == building ]] || break
+            runs=$(gh run list --workflow build.yml --commit "$BASE_SHA" --limit 50 \
+              --json databaseId,event,headBranch,status,conclusion --jq '
+                [.[] | select(.event == "workflow_dispatch" or (.event == "push" and .headBranch == env.BASE_REF))]')
+            jq -e 'any(.conclusion == "success") or all(.status == "completed")' <<< "$runs" > /dev/null && break
             echo "$(date +%T) $BASE_REF is still building $BASE_SHA; looking again in two minutes."
             sleep 120
           done
-          run=$(gh run list --workflow build.yml --branch "$BASE_REF" --event push --commit "$BASE_SHA" \
-            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          built() { jq -r --arg event "$1" 'map(select(.event == $event and .conclusion == "success"))[0].databaseId // empty' <<< "$runs"; }
+          run=$(built push)
           if [[ -n "$run" ]]; then
             artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" \
               --jq '.artifacts[] | select(.expired == false) | .name')
@@ -109,8 +109,7 @@ jobs:
           fi
           if [[ -z "$run" ]]; then
             # A manual rebuild may recover the API, never eligibility for reuse or publication.
-            run=$(gh run list --workflow build.yml --event workflow_dispatch --commit "$BASE_SHA" \
-              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            run=$(built workflow_dispatch)
           fi
           if [[ -z "$run" ]]; then
             echo "::error::$BASE_REF has no successful build of $BASE_SHA to compare with. Re-run this job once it has one; if its artifacts have expired, dispatch build at that commit."

@@ -5942,6 +5942,45 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   between the iterated value and the supremum over calibrated products for bounded claims.
   Inception static quotes and the general exercise-information dual remain open.
 
+## 2026-12-31 — corpus 1691, modules 2097 — finite quote slices and exercise notice
+
+- **First principles and coherence.** Work with expectations of the net payoffs under actual
+  dominated dynamic pricing products. In a finite book, the next quote must either calibrate
+  everywhere or admit both signs on the slice calibrating all earlier quotes.
+- **Economy and idiom.** Apply the supporting-slope proof successively to those slices. The
+  single-quote theorem is the one-element case of the finite-book theorem, not a second market.
+- **Worked book.** The long-order digital uses the finite-book theorem with two payoffs. Flat
+  conditionals on just one first-stage order leave the first quote calibrated but give strictly
+  opposite deviations of the order-signed quote. The whole book fixes the claim's capital at
+  `1/2`. The weighted law construction also supplies the single-quote examples.
+- **Ingenuity and use.** For early cash and late stock payoff, the notice-aware seller needs `1/2`;
+  the notice-blind seller needs `5/8`. Same order history, native prior fibres, stock increments
+  and inception digital quote. The lower bounds cancel the dynamic gains and quote deviation
+  using permitted point products. The upper bounds display the distinct holdings.
+- **Architecture and clarity.** This compares all-date hedges, not two holder stopping values.
+  The uncountable atom test concerns the admitted notice prior products, not the smaller
+  calibrated pricing family. The book theorem assumes prefix quote viability; it does not infer
+  it from general semistatic no-arbitrage. Neither result extends the dynamic dual beyond two
+  trading dates.
+
+## 2026-12-31 — corpus 1691, modules 2097 — priced exercise notices
+
+- **First principles and coherence.** Lift the initial state law by adding the notice date, not by
+  forcing one independent date law. The second-step fibres are those of the native state. A
+  pricing product at one fixed date retains both conditional centering and domination when lifted.
+- **Economy and idiom.** Share the one-sided integral bound used by the bounded dynamic dual.
+  Use the existing exercise payoff and the library's finite uniform law for a dominating comparison
+  of two given lifted priors, not as a restriction on admissible notice laws.
+- **Ingenuity and use.** A half-unit of the booked digital plus `3/4` cash hedges early cash and late
+  digital settlement. The pricing lower bound uses a calibrated mixture whose initial notice
+  marginals are disjoint: early under the wing law, late under the flat law. This exercises the
+  active-history mixture logic that the same-marginal digital client could not distinguish.
+- **Architecture and clarity.** One static position and one initial stock holding are shared across
+  notices; the second stock holding sees the notice but not the last move. This is a bounded two-date
+  payoff on the enlarged product.
+  The client does not establish equality with a native American hedge or a strict information gap,
+  nor does it prove the arbitrary-horizon finite-quote theorem.
+
 ## 2026-12-31 — corpus 1691, modules 2096 — dynamic product mixtures and one inception quote
 
 - **First principles and coherence.** Conditional mixture weights are densities relative to

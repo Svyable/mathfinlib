@@ -362,6 +362,38 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
   rw [integral_const, hμT, smul_eq_mul]
   ring
 
+/-- The error of `x² - a` against `i² - b`, when `x - i` is `c δ`-small and `b - a` is `√δ W`-small
+for a cutoff `δ ≤ 1`. -/
+private theorem abs_sq_sub_sq_sub_le {x i a b c δ W : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    (hx : |x - i| ≤ c * δ) (hb : |b - a| ≤ Real.sqrt δ * W) :
+    |x ^ 2 - a - (i ^ 2 - b)| ≤ Real.sqrt δ * (2 * c * |x| + 3 * c ^ 2 + W) := by
+  have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hδ1
+  have hds : δ ≤ Real.sqrt δ := by
+    have h := Real.sq_sqrt hδ.le
+    nlinarith only [h, h1, Real.sqrt_nonneg δ]
+  set y := x - i with hy'
+  have hD : x ^ 2 - a - (i ^ 2 - b) = 2 * x * y - y ^ 2 + (b - a) := by
+    rw [hy']
+    ring
+  have h2xy : |2 * x * y| ≤ 2 * c * |x| * Real.sqrt δ := by
+    rw [abs_mul, abs_mul, abs_two]
+    have h := mul_le_mul_of_nonneg_left (hx.trans (mul_le_mul_of_nonneg_left hds hc))
+      (by positivity : (0 : ℝ) ≤ 2 * |x|)
+    linarith only [h]
+  have hy2 : |y ^ 2| ≤ 3 * c ^ 2 * Real.sqrt δ := by
+    rw [abs_pow]
+    have h := pow_le_pow_left₀ (abs_nonneg y) hx 2
+    have hdd : δ ^ 2 ≤ Real.sqrt δ := by
+      refine le_trans ?_ hds
+      nlinarith only [hδ.le, hδ1]
+    have h' := mul_le_mul_of_nonneg_left hdd (sq_nonneg c)
+    have h'' := mul_nonneg (sq_nonneg c) (Real.sqrt_nonneg δ)
+    rw [mul_pow] at h
+    linarith only [h, h', h'']
+  rw [hD]
+  refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) hb).trans ?_)
+  linarith only [h2xy, hy2]
+
 /-- For a solution of the cutoff equation with fourth moments at most `M4`, read as a random path:
 its paths are nonnegative and start at `v₀`, and the resolved process and its square minus the
 bracket are within `K √δ` in `L¹` of processes with the martingale property up to `T`. The constant
@@ -476,7 +508,6 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
     filter_upwards [hdec, hI t ht] with ω ⟨h1, h2, h3⟩ h4'
     refine abs_resolvedPath_sub_le (hXc ω) h2 (hUe ω) hδ.le ht ?_
     rw [h3, h1 t ht, h4']
-
   have hW :
       ∃ W : Ω → ℝ, Integrable W Q ∧ ∫ ω, W ω ∂Q ≤ ξ ^ 2 * (T * (3 + M4.toReal)) ∧
         ∀ᵐ ω ∂Q, ∀ t ≤ T, |br t ω - bracketPath ξ t (U ω)| ≤ Real.sqrt δ * W ω := by
@@ -492,13 +523,10 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
       rw [hs]
     rw [hbr]
     exact abs_setIntegral_sq_sub_bracketPath_le (hXc ω) h.2.1 (hUe ω) hδ hδ1 ht
-
-  have hδc : c * δ ≤ c * Real.sqrt δ ∧ Real.sqrt δ ≤ 1 ∧ δ ≤ Real.sqrt δ := by
-    have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hδ1
-    have h2 : δ ≤ Real.sqrt δ := by
-      have h := Real.sq_sqrt hδ.le
-      nlinarith only [h, h1, Real.sqrt_nonneg δ]
-    exact ⟨mul_le_mul_of_nonneg_left h2 hc0, h1, h2⟩
+  have hδc : c * δ ≤ c * Real.sqrt δ := by
+    refine mul_le_mul_of_nonneg_left ?_ hc0
+    have h := Real.sq_sqrt hδ.le
+    nlinarith only [h, Real.sqrt_le_one.2 hδ1, Real.sqrt_nonneg δ]
   have h1CΦ : 1 + CΦ ≠ ∞ := ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hCΦtop⟩
   have hint {f : Ω → ℝ} (hf : AEStronglyMeasurable f Q)
       (h : ∫⁻ ω, ‖f ω‖ₑ ^ (4 : ℝ) ∂Q ≤ CΦ) : Integrable f Q ∧ ∫ ω, |f ω| ∂Q ≤ KΦ := by
@@ -553,7 +581,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   refine ⟨hIi, hMqi, ?_, ?_⟩
   · have h : ∀ᵐ ω ∂Q, |resolvedPath (H + 1 / 2) κ θ t (U ω) - I t ω| ≤ c * Real.sqrt δ := by
       filter_upwards [hΦU t ht] with ω h
-      exact h.trans hδc.1
+      exact h.trans hδc
     refine (integral_mono_ae ((hΦi t).1.sub hIi).abs (integrable_const _) h).trans ?_
     rw [integral_const, probReal_univ, one_smul]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) hsd
@@ -561,33 +589,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
         - (I t ω ^ 2 - br t ω)| ≤ Real.sqrt δ *
           (2 * c * |resolvedPath (H + 1 / 2) κ θ t (U ω)| + 3 * c ^ 2 + W ω) := by
       filter_upwards [hΦU t ht, hWb] with ω h1 h2
-      have hb := h2 t ht
-      obtain ⟨hcd, hs1, hds⟩ := hδc
-      set x := resolvedPath (H + 1 / 2) κ θ t (U ω)
-      set y := x - I t ω with hy'
-      have hIe : I t ω = x - y := by rw [hy']; ring
-      have hy : |y| ≤ c * δ := h1
-      have hD : x ^ 2 - bracketPath ξ t (U ω) - (I t ω ^ 2 - br t ω)
-          = 2 * x * y - y ^ 2 + (br t ω - bracketPath ξ t (U ω)) := by
-        rw [hIe]
-        ring
-      have h2xy : |2 * x * y| ≤ 2 * c * |x| * Real.sqrt δ := by
-        rw [abs_mul, abs_mul, abs_two]
-        have h := mul_le_mul_of_nonneg_left (hy.trans hcd) (by positivity : (0 : ℝ) ≤ 2 * |x|)
-        linarith only [h]
-      have hy2 : |y ^ 2| ≤ 3 * c ^ 2 * Real.sqrt δ := by
-        rw [abs_pow]
-        have h := pow_le_pow_left₀ (abs_nonneg y) hy 2
-        have hdd : δ ^ 2 ≤ Real.sqrt δ := by
-          refine le_trans ?_ hds
-          nlinarith only [hδ.le, hδ1]
-        have h' := mul_le_mul_of_nonneg_left hdd (sq_nonneg c)
-        have h'' := mul_nonneg (sq_nonneg c) (Real.sqrt_nonneg δ)
-        rw [mul_pow] at h
-        linarith only [h, h', h'']
-      rw [hD]
-      refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) hb).trans ?_)
-      linarith only [h2xy, hy2]
+      exact abs_sq_sub_sq_sub_le hc0 hδ hδ1 h1 (h2 t ht)
     have h1 : Integrable
         (fun ω ↦ 2 * c * |resolvedPath (H + 1 / 2) κ θ t (U ω)| + 3 * c ^ 2) Q :=
       ((hΦi t).1.abs.const_mul _).add (integrable_const _)

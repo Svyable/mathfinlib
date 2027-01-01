@@ -305,14 +305,6 @@ theorem continuous_volterraLoading (hK : IsVolterraKernel K γ) (h0 : K 0 = 0)
     simpa only [ContinuousAt, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] using h
   exact he.comp hp
 
-/-- The normalized fractional kernel has increment exponent `2α - 1` for `1/2 < α ≤ 1`. -/
-theorem isVolterraKernel_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (hα₁ : α ≤ 1) :
-    IsVolterraKernel (fractionalKernel α) (2 * α - 1) := by
-  have hK := isVolterraKernel_rpow (H := α - 1 / 2) (by linarith) (by linarith)
-  change IsVolterraKernel (fun r : ℝ≥0 ↦ (r : ℝ) ^ (α - 1) / Real.Gamma α) (2 * α - 1)
-  simpa only [inv_mul_eq_div, show α - 1 / 2 - 1 / 2 = α - 1 by ring,
-    show 2 * (α - 1 / 2) = 2 * α - 1 by ring] using hK.const_mul (Real.Gamma α)⁻¹
-
 /-- The normalized fractional loading is Bochner integrable on the resolvent horizon. -/
 theorem integrableOn_volterraLoading_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (hα₁ : α < 1)
     (hg : Measurable[ℱ.predictable] g)

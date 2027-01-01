@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 
 /-!
@@ -31,6 +32,11 @@ the exponent `γ = 2 H`; the case `H = 1/2` is the constant kernel `1`.
 * `isVolterraKernel_rpow`: the fractional kernel, and `integral_sq_rpow_kernel` its mass.
 * `IsVolterraKernel.integrableOn_sq`: the kernel is square integrable on every `(0, T]`.
 * `lintegral_sq_kernel_sub_le`: the mean square distance of two backward kernel sections.
+* `IsVolterraKernel.const_mul`: a multiple of such a kernel is such a kernel.
+* `integrableOn_sq_fractionalKernel`, `integral_sq_fractionalKernel`: the normalized kernel
+  `fractionalKernel α` is square integrable on `(0, T]` for `1/2 < α`, with mass
+  `T^(2α - 1) / ((2α - 1) Γ(α)²)`.
+* `isVolterraKernel_fractionalKernel`: for `1/2 < α ≤ 1` it has the exponent `2 α - 1`.
 
 ## References
 
@@ -69,20 +75,6 @@ structure IsVolterraKernel (K : ℝ≥0 → ℝ) (γ : ℝ) : Prop where
 namespace IsVolterraKernel
 
 variable {K : ℝ≥0 → ℝ} {γ : ℝ}
-
-/-- Multiplication by a constant preserves the kernel's increment exponent. -/
-theorem const_mul (hK : IsVolterraKernel K γ) (a : ℝ) :
-    IsVolterraKernel (fun r ↦ a * K r) γ := by
-  have hi (T : ℝ≥0) (f : ℝ≥0 → ℝ) :
-      (∫⁻ r in Ioc 0 T, ‖a * f r‖ₑ ^ 2 ∂timeMeasure) =
-        ‖a‖ₑ ^ 2 * ∫⁻ r in Ioc 0 T, ‖f r‖ₑ ^ 2 ∂timeMeasure := by
-    simp only [eNorm_mul, mul_pow]
-    exact lintegral_const_mul' _ _ (by finiteness)
-  refine ⟨hK.measurable.const_mul a, hK.pos, fun T ↦ ?_⟩
-  obtain ⟨C, hC⟩ := hK.bound T
-  refine ⟨‖a‖₊ ^ 2 * C, fun h hh ↦ ?_⟩
-  simp only [← mul_sub, hi, ENNReal.coe_mul, ENNReal.coe_pow, ← eNorm_eq_nnNorm, mul_assoc]
-  exact ⟨mul_le_mul' le_rfl (hC h hh).1, mul_le_mul' le_rfl (hC h hh).2⟩
 
 /-- The mass of `K²` on `(0, T]` is finite. -/
 theorem lintegral_sq_ne_top (hK : IsVolterraKernel K γ) (T : ℝ≥0) :
@@ -138,6 +130,20 @@ theorem of_antitoneOn (hKm : Measurable K) (h0 : ∀ r, 0 < r → 0 ≤ K r)
   rw [lintegral_add_right (fun r ↦ ‖K (r + d) - K r‖ₑ ^ 2)
     (g := fun r ↦ ‖K (d + r)‖ₑ ^ 2) (hm.comp (measurable_const_add d)), hshift] at hpt
   exact (ENNReal.add_le_add_iff_right hBfin).1 (hpt.trans hsplit)
+
+/-- A multiple of a kernel with Hölder increments in `L²` has the same exponent. -/
+theorem const_mul (hK : IsVolterraKernel K γ) (a : ℝ) :
+    IsVolterraKernel (fun t ↦ a * K t) γ := by
+  have hi (r : ℝ≥0) (g : ℝ≥0 → ℝ) :
+      (∫⁻ s in Ioc 0 r, ‖a * g s‖ₑ ^ 2 ∂timeMeasure) =
+        ‖a‖ₑ ^ 2 * ∫⁻ s in Ioc 0 r, ‖g s‖ₑ ^ 2 ∂timeMeasure := by
+    simp only [eNorm_mul, mul_pow]
+    exact lintegral_const_mul' _ _ (by finiteness)
+  refine ⟨hK.measurable.const_mul a, hK.pos, fun T ↦ ?_⟩
+  obtain ⟨C, hC⟩ := hK.bound T
+  refine ⟨‖a‖₊ ^ 2 * C, fun h hh ↦ ?_⟩
+  simp only [← mul_sub, hi, ENNReal.coe_mul, ENNReal.coe_pow, ← eNorm_eq_nnNorm, mul_assoc]
+  exact ⟨mul_le_mul' le_rfl (hC h hh).1, mul_le_mul' le_rfl (hC h hh).2⟩
 
 end IsVolterraKernel
 
@@ -220,5 +226,31 @@ theorem isVolterraKernel_rpow {H : ℝ} (hH : 0 < H) (hH2 : H ≤ 1 / 2) :
     ← ENNReal.ofReal_rpow_of_nonneg (NNReal.coe_nonneg h) (by linarith : (0 : ℝ) ≤ 2 * H),
     ENNReal.ofReal_coe_nnreal]
   rfl
+
+/-- The normalized fractional kernel is square integrable on `(0, T]` for `1/2 < α`. -/
+theorem integrableOn_sq_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (T : ℝ≥0) :
+    IntegrableOn (fun s ↦ fractionalKernel α s ^ 2) (Ioc 0 T) timeMeasure := by
+  simpa only [fractionalKernel, inv_mul_eq_div, show α - 1 / 2 - 1 / 2 = α - 1 by ring] using
+    integrableOn_sq_rpow_kernel (H := α - 1 / 2) (by linarith) (Real.Gamma α)⁻¹ T
+
+/-- The mass of the squared normalized fractional kernel on `(0, T]`, for `1/2 < α`. -/
+theorem integral_sq_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (T : ℝ≥0) :
+    ∫ s in Ioc 0 T, fractionalKernel α s ^ 2 ∂timeMeasure
+      = (T : ℝ) ^ (2 * α - 1) / ((2 * α - 1) * Real.Gamma α ^ 2) := by
+  have h := integral_sq_rpow_kernel (H := α - 1 / 2) (by linarith) T
+  rw [show α - 1 / 2 - 1 / 2 = α - 1 by ring, show 2 * (α - 1 / 2) = 2 * α - 1 by ring] at h
+  simp only [fractionalKernel, div_pow]
+  rw [integral_div, h, div_div]
+
+/-- The normalized fractional kernel of order `1/2 < α ≤ 1` has Hölder increments in `L²` of
+exponent `2 α - 1`. -/
+theorem isVolterraKernel_fractionalKernel {α : ℝ} (hα : 1 / 2 < α) (hα₁ : α ≤ 1) :
+    IsVolterraKernel (fractionalKernel α) (2 * α - 1) := by
+  have h := (isVolterraKernel_rpow (H := α - 1 / 2) (by linarith) (by linarith)).const_mul
+    (Real.Gamma α)⁻¹
+  rw [show α - 1 / 2 - 1 / 2 = α - 1 by ring, show 2 * (α - 1 / 2) = 2 * α - 1 by ring] at h
+  have e : fractionalKernel α = fun t : ℝ≥0 ↦ (Real.Gamma α)⁻¹ * (t : ℝ) ^ (α - 1) :=
+    funext fun _ ↦ (inv_mul_eq_div _ _).symm
+  rwa [e]
 
 end MathFinLib.FilteredIto

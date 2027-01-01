@@ -96,20 +96,16 @@ private theorem measurable_roughVarianceKernel (H : ℝ) : Measurable (roughVari
 theorem measurable_roughHestonKernel (H : ℝ) : Measurable (roughHestonKernel H) :=
   measurable_pi_iff.2 (Fin.forall_fin_two.2 ⟨measurable_const, measurable_roughVarianceKernel H⟩)
 
-/-- Normalizing the fractional kernel by the Gamma factor preserves its `L²` increment
-exponent `2H`. -/
+/-- The variance kernel has Hölder increments in `L²` of exponent `2H`, for `0 < H ≤ 1/2`. -/
 theorem isVolterraKernel_roughVarianceKernel {H : ℝ} (hH : 0 < H) (hH₂ : H ≤ 1 / 2) :
     IsVolterraKernel (roughVarianceKernel H) (2 * H) := by
-  change IsVolterraKernel (fractionalKernel (H + 1 / 2)) (2 * H)
-  simpa only [show 2 * (H + 1 / 2) - 1 = 2 * H by ring] using
-    isVolterraKernel_fractionalKernel (α := H + 1 / 2) (by linarith) (by linarith)
+  have h := isVolterraKernel_fractionalKernel (α := H + 1 / 2) (by linarith) (by linarith)
+  rwa [show 2 * (H + 1 / 2) - 1 = 2 * H by ring] at h
 
 /-- The normalized fractional kernel is locally square integrable for `H > 0`. -/
 theorem roughVarianceKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :
-    IntegrableOn (fun s ↦ roughVarianceKernel H s ^ 2) (Ioc 0 t) timeMeasure := by
-  simpa only [roughVarianceKernel, fractionalKernel, inv_mul_eq_div,
-    show H + 1 / 2 - 1 = H - 1 / 2 by ring] using
-    integrableOn_sq_rpow_kernel hH (Real.Gamma (H + 1 / 2))⁻¹ t
+    IntegrableOn (fun s ↦ roughVarianceKernel H s ^ 2) (Ioc 0 t) timeMeasure :=
+  integrableOn_sq_fractionalKernel (α := H + 1 / 2) (by linarith) t
 
 /-- In the rough regime the kernel of order `1/2 - H` gives a first-kind resolvent density
 for the variance kernel. These identities concern the deterministic kernel, not the existence

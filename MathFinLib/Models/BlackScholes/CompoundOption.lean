@@ -179,7 +179,8 @@ private theorem setIntegral_digitalPayoff_not_beyond (hB : IsMeasurablePathPreBr
     measurable_gbmValue_comp hB.measurable S b σ s (c.isClosed_beyond H).measurableSet.compl
   have := constGirsanovMeasure_isProbabilityMeasure hB (-(n * σ)) T
   rw [← measureReal_gbm_not_beyond_inter
-    (isMeasurablePathPreBrownian_girsanovDriver hB (-(n * σ)) T) _ d hS hK hL hσ ht htT]
+    (isMeasurablePathPreBrownian_girsanovDriver hB (-(n * σ)) T).toIsPreBrownianReal _ d
+    hS hK hL hσ ht htT]
   simp only [← gbmValue_eq_girsanovDriver W S b σ n le_rfl,
     ← gbmValue_eq_girsanovDriver W S b σ n htT]
   rw [← setIntegral_gbm_pow hB, digitalPayoff_eq_indicator]

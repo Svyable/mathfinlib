@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# A delta-hedged call in the Merton model loses between jumps and gains at every jump
+# A delta-hedged call in the Merton model never loses at a jump and never gains between jumps
 
 A desk buys a call at the Merton price and holds the delta short in the stock, financed at the rate
 `r`. The delta removes the diffusion. What is left when the price jumps, and what when it does not?
@@ -17,8 +17,8 @@ At a jump of the stock from `S` to `S e^y` the position gains
 `V(S e^y) - V(S) - ∂_S V (S e^y - S)`, which is never negative because the price is convex in the
 spot. Between jumps its value moves at the rate `∂_t V + ½ σ² S² ∂_SS V + r S ∂_S V - r V`. Merton's
 equation says that this rate is minus the jump intensity times the mean gain at a jump, so it is
-never positive. The holder of the hedged call pays a premium all the time and is paid at the jumps;
-the seller of the call has the opposite position, a steady income and a loss at every jump.
+never positive. What the holder of the hedged call may gain at the jumps is paid for by the drift
+between them, and the seller of the call has the opposite position.
 
 **Inputs.** The Merton model with lognormal jumps, constant volatility `σ > 0` and rate `r`, a call
 with strike `K > 0` before maturity, and hedging in continuous time at the model's own delta.

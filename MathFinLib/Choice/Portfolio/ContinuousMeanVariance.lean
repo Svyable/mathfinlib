@@ -329,10 +329,14 @@ theorem IsSquareIntegrableStrategy.sq_sub_le_mul_variance
     simp [integral_gbmValue hB']
   have hprice : ∫ ω, gbmValue 1 0 (-((m - r) / σ)) T (B T ω)
       * (wealth S₀ m r σ B Δ ψ T ω - x * Real.exp (r * T)) ∂μ = 0 := by
+    have hi : Integrable (fun ω ↦ gbmValue 1 0 (-((m - r) / σ)) T (B T ω)
+        * wealth S₀ m r σ B Δ ψ T ω) μ := hZ.integrable_mul hX
     simp only [mul_sub]
-    rw [integral_sub (hZ.integrable_mul hX) ((hZ.integrable one_le_two).mul_const _), hZX,
-      integral_mul_const, hZ1, one_mul, sub_self]
-  have h := hansenJagannathan_sq hZ (hX.sub (memLp_const (x * Real.exp (r * T)))) hprice
+    rw [integral_sub hi ((hZ.integrable one_le_two).mul_const _), hZX, integral_mul_const, hZ1,
+      one_mul, sub_self]
+  have hX' : MemLp (fun ω ↦ wealth S₀ m r σ B Δ ψ T ω - x * Real.exp (r * T)) 2 μ :=
+    hX.sub (memLp_const _)
+  have h := hansenJagannathan_sq hZ hX' hprice
   rw [hZ1, one_mul, integral_sub (hX.integrable one_le_two) (integrable_const _),
     variance_sub_const hX.aestronglyMeasurable, variance_gbmValue hB'] at h
   simpa using h

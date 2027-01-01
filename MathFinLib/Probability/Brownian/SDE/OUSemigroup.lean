@@ -154,29 +154,29 @@ theorem ouSemigroup_eq_integral_gaussianReal (f : ℝ → ℝ) {σ κ t : ℝ} (
 
 /-- **The expectation form against the terminal law.** Let `X` carry the OU terminal law
 `N(e^{-κt}·x, ouVar σ κ t)` under `μ`, on a measure space `(Ω, μ)`. Then it integrates like
-the semigroup: `∫ f(X) ∂μ = P_t f(x)` for `f` continuous. This is the bridge
+the semigroup: `∫ f(X) ∂μ = P_t f(x)` for `f` measurable under that law. This is the bridge
 from the kernel representation to the process: the Wiener-representation terminal value
 `e^{-κt}·x + σ∫₀ᵗ e^{-κ(t-s)} dB_s` has exactly this Gaussian law, so its expectation is
-`P_t f(x)`. Junk edge: `f` carries no growth bound, and for a continuous `f` whose integral
-does not exist, both sides are the Bochner integral's default `0`. -/
+`P_t f(x)`. Junk edge: `f` carries no growth bound, and where the integral does not exist, both
+sides are the Bochner integral's default `0`. -/
 theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {X : Ω → ℝ} {f : ℝ → ℝ}
-    (hfc : Continuous f) {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)
+    {X : Ω → ℝ} {f : ℝ → ℝ} {σ κ t x : ℝ}
+    (hf : AEStronglyMeasurable f (gaussianReal (Real.exp (-(κ * t)) * x) (ouVar σ κ t).toNNReal))
+    (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)
     (hX : HasLaw X (gaussianReal (Real.exp (-(κ * t)) * x) (ouVar σ κ t).toNNReal) μ) :
     ∫ ω, f (X ω) ∂μ = ouSemigroup f σ κ t x := by
   rw [ouSemigroup_eq_integral_gaussianReal f x hσ hκ ht]
-  exact hX.integral_comp hfc.aestronglyMeasurable
+  exact hX.integral_comp hf
 
-/-- **The canonical instance** of the expectation form: the integration is against the
-Gaussian measure itself, and `∫ w, f(e^{-κt}·x + w) ∂N(0, ouVar σ κ t) = P_t f(x)` — the
-identity the variable `X_t = e^{-κt}·x + W`, `W ~ N(0, ouVar σ κ t)`, makes concrete: `X_t` has
-the OU terminal law, by Mathlib's `gaussianReal_map_const_add`. -/
-theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Continuous f)
-    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+/-- **The centred form**: `P_t f(x) = ∫ f(e^{-κt}·x + w) dN(0, ouVar σ κ t)(w)` for every `f`. The
+variable `e^{-κt}·x + W` with `W ~ N(0, ouVar σ κ t)` has the OU terminal law, by Mathlib's
+`gaussianReal_map_const_add`, and a translation needs no measurability of `f`. -/
+theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)
       = ouSemigroup f σ κ t x := by
-  refine ouSemigroup_eq_expectation_of_hasLaw hfc hσ hκ ht ⟨by fun_prop, ?_⟩
-  rw [gaussianReal_map_const_add, zero_add]
+  rw [ouSemigroup_eq_integral_gaussianReal f x hσ hκ ht,
+    ← (measurableEmbedding_addLeft (Real.exp (-(κ * t)) * x)).integral_map,
+    gaussianReal_map_const_add, zero_add]
 
 /-! ### The contraction -/
 
@@ -299,10 +299,7 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Measurable f) (hf : 
   · simp only [add_zero, ouSemigroup_zero]
   have hvt := ouVar_pos hσ hκ ht
   have hvs := ouVar_pos hσ hκ hs
-  have hcentre (a : ℝ) (v : ℝ≥0) :
-      ∫ y, f y ∂(gaussianReal a v) = ∫ w, f (a + w) ∂(gaussianReal 0 v) := by
-    rw [← (measurableEmbedding_addLeft a).integral_map, gaussianReal_map_const_add, zero_add]
-  simp_rw [ouSemigroup_eq_integral_gaussianReal f _ hσ hκ ht, hcentre]
+  simp_rw [← integral_gaussianReal_shift_eq_ouSemigroup f hσ hκ ht]
   rw [ouSemigroup_eq_integral_gaussianReal f x hσ hκ (add_pos ht hs),
     ouSemigroup_eq_integral_gaussianReal _ x hσ hκ hs,
     ← (measurableEmbedding_mulLeft₀ (Real.exp_pos (-(κ * t))).ne').integral_map

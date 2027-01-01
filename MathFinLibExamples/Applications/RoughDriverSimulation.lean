@@ -42,7 +42,7 @@ JEL C63, JEL G13, MSC 91G60, MSC 60G22
 
 @[expose] public section
 
-namespace MathFinLib.Examples.RoughVarianceSimulation
+namespace MathFinLib.Examples.RoughDriverSimulation
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib MathFinLib.WienerIntegralL2 MathFinLib.FractionalKernel
@@ -95,4 +95,4 @@ theorem exists_simulation (hB : IsPreBrownianReal B μ) {H : ℝ} (hH : 0 < H) (
     (memLp_finsetSum s fun x _ ↦ (Lp.memLp _).const_mul (c x)) (Lp.memLp _) hφ).trans ?_
   exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (h t ht)) K.coe_nonneg
 
-end MathFinLib.Examples.RoughVarianceSimulation
+end MathFinLib.Examples.RoughDriverSimulation

@@ -231,7 +231,6 @@ public import MathFinLibExamples.Applications.CrashInsurance
 public import MathFinLibExamples.Applications.CreditLineTarget
 public import MathFinLibExamples.Applications.DefaultCompensator
 public import MathFinLibExamples.Applications.DriftAndNoise
-public import MathFinLibExamples.Applications.ExpectedRateAboveForward
 public import MathFinLibExamples.Applications.GeometricMeanPortfolio
 public import MathFinLibExamples.Applications.GridTimeSteps
 public import MathFinLibExamples.Applications.GrowthBenchmark
@@ -266,7 +265,7 @@ public import MathFinLibExamples.Applications.RateMemory
 public import MathFinLibExamples.Applications.RecursiveUtility
 public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.RiskNeutralVarianceLevel
-public import MathFinLibExamples.Applications.RoughVarianceSimulation
+public import MathFinLibExamples.Applications.RoughDriverSimulation
 public import MathFinLibExamples.Applications.SharedJumpFirstDefault
 public import MathFinLibExamples.Applications.ShoutOrWait
 public import MathFinLibExamples.Applications.SplineButterfly
@@ -434,8 +433,6 @@ Each application states what the library supplies and what it does not.
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
   subjective rate gives half of its value, and the risk-neutral payments give all of it.
-* `Applications.ExpectedRateAboveForward`: the expected short rate of the Ho–Lee model lies above
-  today's forward rate by `σ² T² / 2`: `4.5` percentage points at `σ = 1%` and thirty years.
 * `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, identifies the
   optimal wealth and the pricing law attaining the dual, compares it with stock delivery and checks
   both limits in risk aversion.
@@ -475,8 +472,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.
-* `Applications.HindsightPremium`: the right to buy at the lowest price of the period is worth at
-  least the at-the-money call, under every pricing measure of the Black–Scholes market.
+* `Applications.HindsightPremium`: at the rate `r = σ² / 2` the right to buy at the lowest price of the
+  period is worth the at-the-money call and put together: hindsight costs exactly one put.
 * `Applications.HumpedVolatility`: with the forward-rate volatility `(1 + x) e^{-κx}` two numbers
   drive the whole forward curve, and one does not.
 * `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
@@ -587,7 +584,7 @@ Each application states what the library supplies and what it does not.
 * `Applications.RoughHestonLimit`: exact agreement with Heston prices at `H = 1/2` for contracts
   reading only the asset at fixed dates. At `H = 1/4`, the resolvent recovers the signed variance
   drift and the cutoff variance paths have a common first-year sixth-moment increment bound.
-* `Applications.RoughVarianceSimulation`: finitely many Ornstein–Uhlenbeck factors reproduce the
+* `Applications.RoughDriverSimulation`: finitely many Ornstein–Uhlenbeck factors reproduce the
   mean of every Lipschitz payoff of a rough driver, at every date up to the horizon.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
@@ -670,9 +667,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
   stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
   `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.
-* `Applications.MeanVarianceHorizon`: an investor with a target mean over several years who
-  rebalances reaches it with less variance than the square-root-of-time rule for the one-year Sharpe
-  ratio allows; at `θ² T = 1`, with less than `3/5` of it.
+* `Applications.MeanVarianceHorizon`: the least variance for a target mean over several years is below
+  what the square-root-of-time rule for the one-year Sharpe ratio says; at `θ² T = 1`, below `3/5`
+  of it.
 * `Applications.PowerLawPermanentImpact`: of the power laws for permanent price impact, only the
   linear one leaves no round trip that makes money.
 * `Applications.HedgedCallBetweenJumps`: a delta-hedged call in the Merton model never loses at a

@@ -63,7 +63,7 @@ theorem identDistrib_bsTerminal_asset {ν : Measure Ωs} {Z : Ωs → ℝ}
       ((market μ hW.measurable S₀ m r σ).asset () T)
       ν (constGirsanovMeasure hW ((m - r) / σ) H) := by
   have hstd := scaled_isPreBrownian_eval_law _
-    (isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H) hT
+    (isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H).toIsPreBrownianReal hT
   simp only [Real.toNNReal_coe] at hstd
   have hsim := (hZ.identDistrib hstd).comp
     (show Measurable (bsTerminal S₀ r σ T) by unfold bsTerminal; fun_prop)

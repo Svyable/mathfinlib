@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Rebalancing beats the square-root-of-time rule for the Sharpe ratio
+# The square-root-of-time rule overstates the least risk
 
 A stock has the drift `m`, the volatility `σ` and the Sharpe ratio `θ = (m - r) / σ` per year. The
 square-root-of-time rule says that over `T` years the best Sharpe ratio is `θ √T`: an expected
@@ -19,14 +19,16 @@ It is not. By the mean-variance theorem the least variance is `d² / (e^{θ² T}
 `e^{θ² T} - 1` is larger than `θ² T`. For every target other than the bank account there is a
 self-financing strategy with that mean and a strictly smaller variance than the rule allows. The gap
 grows with the horizon: at `θ² T = 1`, for example a Sharpe ratio of `1/2` over four years, the
-least variance is below `3/5` of the variance of the rule.
+least variance is below `3/5` of the variance of the rule. The rule's figure is a yardstick: no
+strategy is claimed to have that variance, and the risk without rebalancing is not computed.
 
 **Inputs.** One stock which follows a geometric Brownian motion with known constant drift and
 volatility, a constant rate, continuous trading without costs, any real target.
 
 **Limits.** The strategies have a square-integrable amount in the stock, and their wealth may become
-negative. The variance is the one seen at the start. The strategy that attains it holds less stock
-the better it has done, which an investor who looks again later may not want to follow.
+negative. The variance is the one seen at the start. When `m > r`, the strategy that attains it
+holds less stock the better it has done, which an investor who looks again later may not want to
+follow.
 
 ## Main results
 

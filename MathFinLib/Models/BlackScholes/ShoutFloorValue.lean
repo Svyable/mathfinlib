@@ -337,7 +337,7 @@ theorem integrable_exerciseValue_shoutFloor (hW : IsMeasurablePathPreBrownian W 
   · simp only [exerciseValue_shoutFloor]
     exact (hc.comp θ.measurable_time.coe_nnreal_real).aestronglyMeasurable.mul hi.1
   · have h := exerciseValue_shoutFloor_mem (μ := μ) (m := m) hW.measurable hS hσ hrq
-    (θ.le_horizon ω) ω
+      (θ.le_horizon ω) ω
     rw [Real.norm_of_nonneg h.1]
     exact h.2
 

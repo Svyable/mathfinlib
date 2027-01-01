@@ -43,7 +43,8 @@ its own currency, has the drift `rf − ρ σS σX`. So the forward `𝔼_Q[S_T]
 `quantoForward S₀ rf ρ σS σX T`: the rate in that formula is the foreign one, which the
 single-rate model above does not distinguish from the domestic one.
 
-`Q` is one pricing measure of this market; that it is the only one is not proved here. The
+`Q` is one pricing measure of this market; that it is the only one is not proved here. Brownian
+motion under `Q` is meant in the sense of `IsBrownianOn`, without path continuity. The
 coefficients are constants, both volatilities are nonzero and `ρ² < 1`.
 
 ## Main definitions
@@ -204,7 +205,8 @@ theorem isMoneyMarket_market (hW : ∀ j, StronglyAdapted 𝓕 (W j)) :
 
 /-- **The market price of risk of the two drivers.** The first component makes the drift of the
 stock `rf − ρ σS σX` and the second makes the drift of the exchange rate `rd − rf`; both traded
-assets then have the drift `rd`. -/
+assets then have the drift `rd`. This needs `σS ≠ 0`, `σX ≠ 0` and `ρ² < 1`; otherwise a divisor is
+zero and the value has no meaning. -/
 noncomputable def priceOfRisk : Fin 2 → ℝ :=
   let θ := (p.mS - (p.rf - p.ρ * p.σS * p.σX)) / p.σS
   ![θ, ((p.mX - (p.rd - p.rf)) / p.σX - p.ρ * θ) / orthogonalWeight p.ρ]
@@ -296,20 +298,19 @@ theorem hasLaw_driver_div_sqrt (h : IsBrownianFamily W 𝓕 P) (j : Fin 2) {T H 
     HasLaw (fun ω ↦ p.driver W j T ω / Real.sqrt T) (gaussianReal 0 1)
       (p.pricingMeasure P W H) := by
   obtain ⟨h0, hinc, -⟩ := p.isBrownianOn_driver h j H
-  have hm (t : ℝ≥0) : Measurable (p.driver W j t) :=
-    (((h.adapted j t).mono (𝓕.le t)).measurable).add_const _
+  have hm : Measurable (p.driver W j T) :=
+    (((h.adapted j T).mono (𝓕.le T)).measurable).add_const _
   have hlaw : HasLaw (p.driver W j T) (gaussianReal 0 T) (p.pricingMeasure P W H) := by
-    refine ⟨(hm T).aemeasurable, ?_⟩
+    refine ⟨hm.aemeasurable, ?_⟩
     rw [← tsub_zero T, ← hinc zero_le hTH, tsub_zero]
     exact Measure.map_congr (h0.mono fun ω hω ↦ by simp [hω])
-  have h1 := gaussianReal_div_const hlaw (Real.sqrt T)
-  have hv : T / NNReal.mk (Real.sqrt T ^ 2) (sq_nonneg _) = 1 := by
-    rw [show NNReal.mk (Real.sqrt T ^ 2) (sq_nonneg _) = T from
-      NNReal.eq (Real.sq_sqrt T.coe_nonneg), div_self hT.ne']
-  rwa [zero_div, hv] at h1
+  simpa only [sub_zero] using hasLaw_sub_div_of_gaussianReal hlaw
+    (Real.sqrt_pos.2 (NNReal.coe_pos.2 hT)) (Real.sq_sqrt T.coe_nonneg).symm
 
 /-- **The quanto forward.** The mean of the foreign stock under the domestic pricing measure is
-`quantoForward` at the foreign rate, `S₀ e^{(rf − ρ σS σX) T}`. -/
+`quantoForward` at the foreign rate, `S₀ e^{(rf − ρ σS σX) T}`. That the measure prices the market
+is `isPricingMeasure_pricingMeasure`, under `σX ≠ 0` and `ρ² < 1`; the mean does not use these two
+conditions. -/
 theorem integral_foreignAsset_eq_quantoForward (h : IsBrownianFamily W 𝓕 P) (hS : p.σS ≠ 0)
     {T H : ℝ≥0} (hT : 0 < T) (hTH : T ≤ H) :
     ∫ ω, p.foreignAsset W T ω ∂p.pricingMeasure P W H

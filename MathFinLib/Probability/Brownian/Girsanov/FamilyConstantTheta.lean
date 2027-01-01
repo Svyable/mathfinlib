@@ -22,12 +22,12 @@ probability measure equivalent to `P`, and for every `a : J → ℝ` the exponen
   `exp(∑ⱼ aⱼ (Bʲ_t + θⱼ t) − |a|² t/2)`
 
 frozen at `H` is a `Q`-martingale. Hence every combination `∑ⱼ cⱼ (Bʲ_t + θⱼ t)` with `|c| = 1` is a
-Brownian motion on `[0, H]` under `Q`. That the corrected drivers stay independent under `Q` is not
-stated here.
+Brownian motion on `[0, H]` under `Q`, in the sense of `IsBrownianOn`: path continuity is not
+stated, and neither is the independence of the corrected drivers under `Q`.
 
-The proof is the one of `GirsanovConstantTheta` in direction `a`: the density and the product of
-the density with the exponential are both Wald exponentials, at `−θ` and at `a − θ`. The case of one
-driver is that file.
+The density and the product of the density with the exponential are both Wald exponentials, at `−θ`
+and at `a − θ`, so the Bayes rule (`changeOfMeasure_setIntegral_eq_of_ae_martingale`) gives the
+martingale. The results for one driver in `GirsanovConstantTheta` are the case of one member.
 
 ## Main definitions
 
@@ -37,7 +37,8 @@ driver is that file.
 
 * `IsBrownianFamily.martingale_exp_linearCombination`: Wald's exponential in a direction `a`.
 * `IsBrownianFamily.isEquivProbMeasure_familyGirsanovMeasure`: `Q` is equivalent to `P`.
-* `IsBrownianFamily.martingale_exp_familyGirsanovMeasure`: the exponential `Q`-martingales.
+* `IsBrownianFamily.setIntegral_exp_familyGirsanovMeasure`,
+  `IsBrownianFamily.martingale_exp_familyGirsanovMeasure`: the exponential `Q`-martingales.
 * `IsBrownianFamily.isBrownianOn_familyGirsanovMeasure`: the `Q`-Brownian motions on `[0, H]`.
 
 ## References
@@ -103,8 +104,10 @@ theorem isEquivProbMeasure_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P)
   rw [← hm, integral_congr_ae (g := fun _ ↦ (1 : ℝ)) (h0.mono fun ω hω ↦ by simp [hω])]
   simp
 
-/-- The set integrals of the drift-corrected exponential under `Q`, and its integrability. -/
-private theorem setIntegral_exp_eq (h : IsBrownianFamily B 𝓕 P) (θ a : J → ℝ) (H : ℝ≥0) :
+/-- **Girsanov's theorem for a family, set-integral form.** For every direction `a`, the exponential
+`exp(∑ⱼ aⱼ (Bʲ_t + θⱼ t) − |a|² t/2)` is integrable under the Girsanov measure of `θ` at each
+`t ≤ H`, and its integrals at `s ≤ t ≤ H` over an event of `𝓕 s` agree. -/
+theorem setIntegral_exp_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P) (θ a : J → ℝ) (H : ℝ≥0) :
     (∀ t ≤ H, Integrable (fun ω ↦ Real.exp (∑ j, a j * (B j t ω + θ j * t)
       - (∑ j, a j ^ 2) * (t : ℝ) / 2)) (familyGirsanovMeasure P B θ H)) ∧
     ∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ H → ∀ ⦃A : Set Ω⦄, MeasurableSet[𝓕 s] A →
@@ -166,7 +169,7 @@ theorem martingale_exp_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P) (θ
     Martingale (fun t ω ↦ Real.exp (∑ j, a j * (B j (min t H) ω + θ j * (min t H : ℝ≥0))
       - (∑ j, a j ^ 2) * ((min t H : ℝ≥0) : ℝ) / 2)) 𝓕 (familyGirsanovMeasure P B θ H) := by
   have := (h.isEquivProbMeasure_familyGirsanovMeasure θ H).isProb
-  obtain ⟨hint, hset⟩ := h.setIntegral_exp_eq θ a H
+  obtain ⟨hint, hset⟩ := h.setIntegral_exp_familyGirsanovMeasure θ a H
   refine martingale_min_of_setIntegral_eq (S := fun t ω ↦ Real.exp
     (∑ j, a j * (B j t ω + θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2)) (fun t _ ↦ ?_) hint hset
   have hmt (j : J) : Measurable[𝓕 t] (B j t) := (h.adapted j t).measurable
@@ -189,7 +192,7 @@ theorem isBrownianOn_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P) (θ :
         = ∑ j, a * c j * (B j u ω + θ j * u) - (∑ j, (a * c j) ^ 2) * (u : ℝ) / 2 := by
       simp only [mul_pow, ← Finset.mul_sum, hc, mul_one, mul_assoc]
     simp only [he]
-    exact (h.setIntegral_exp_eq θ (fun j ↦ a * c j) H).2 hst ht hA
+    exact (h.setIntegral_exp_familyGirsanovMeasure θ (fun j ↦ a * c j) H).2 hst ht hA
 
 end FilteredIto.IsBrownianFamily
 

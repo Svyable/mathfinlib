@@ -730,8 +730,9 @@ risk prices it. `foreignAsset_eq` and `isBrownianOn_driver` give the foreign sto
 traded assets and `price_quantoCall` its `Market.price`: Black's formula on the quanto forward,
 discounted at the domestic rate. The change of measure is Girsanov's theorem for a finite Brownian
 family and a constant vector (`Probability/Brownian/Girsanov/FamilyConstantTheta.lean`). The entry
-`mf-quanto-option`, with one rate and a posited density, stays as it is. Not proved: uniqueness of
-the pricing measure, and independence of the two corrected drivers under it.
+`mf-quanto-option`, with one rate and a posited density, keeps its statement. The one-driver results
+of `GirsanovConstantTheta` are now the case of one member. Not proved: uniqueness of the pricing
+measure, path continuity of the corrected drivers, and independence of the two corrected drivers under it.
 
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 

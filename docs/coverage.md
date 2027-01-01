@@ -31,9 +31,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   from the start, with noise `N ~ N(0, v)` independent of the filtration, sees `B` with the drift
   `(L − B_s)/(T + v − s)` before `T`. Without it `B` is a Brownian motion on `𝓕 ∨ σ(L)`, for all
   times and independent of `L`; only this part assumes every path of `B` continuous. For `t ≤ T` and
-  `t < T + v` the mutual information between the path up to `t` and `L` is half the time
-  integral of the mean square of the drift, `½ log((T + v)/(T + v − t))`. The exact value `L = B_T` is the
-  case `v = 0`. For these signals this is the drift of `thm:jacod-initial-enlargement`, without the
+  `t < T + v` the mutual information between the path up to `t` and `L` is half the time integral of
+  the mean square of the drift, `½ log((T + v)/(T + v − t))`. The exact value `L = B_T` is the case
+  `v = 0`. For these signals this is the drift of `thm:jacod-initial-enlargement`, without the
   conditional densities and their equation and without the usual augmentation, and the information
   formula of `thm:insider-log-utility`, with the path of `B` in place of `𝓕_t`. The general signal
   and the utility gain are not proved. The corpus goes from 1691 to 1692 entries, 1655 of them

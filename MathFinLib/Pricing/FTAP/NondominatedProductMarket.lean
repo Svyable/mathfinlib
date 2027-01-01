@@ -166,9 +166,13 @@ def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
     refine measurable_pi_iff.2 fun i ↦ ?_
     induction i using Fin.lastCases with
     | last =>
+      change Measurable fun p : (Fin n → Ω) × Ω ↦
+        (Fin.snoc p.1 p.2 : Fin (n + 1) → Ω) (Fin.last n)
       simp only [Fin.snoc_last]
       exact measurable_snd
     | cast j =>
+      change Measurable fun p : (Fin n → Ω) × Ω ↦
+        (Fin.snoc p.1 p.2 : Fin (n + 1) → Ω) j.castSucc
       simp only [Fin.snoc_castSucc]
       exact (measurable_pi_apply j).comp measurable_fst
   measurable_invFun :=

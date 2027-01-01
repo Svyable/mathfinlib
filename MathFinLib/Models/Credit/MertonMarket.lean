@@ -156,7 +156,7 @@ theorem real_default_constGirsanovMeasure {V₀ F m r σ : ℝ} {T H : ℝ≥0} 
   have hB := isMeasurablePathPreBrownian_girsanovDriver hW ((m - r) / σ) H
   have hkmv := kmvPD_eq_one_sub_survival_probability_via_brownian
     (constGirsanovMeasure hW ((m - r) / σ) H)
-    (girsanovDriver W ((m - r) / σ) H) hB hV₀ hF hσ hT (r := r)
+    (girsanovDriver W ((m - r) / σ) H) hB.toIsPreBrownianReal hV₀ hF hσ hT (r := r)
   simp only [Real.toNNReal_coe] at hkmv
   have hae : ∀ᵐ ω ∂(constGirsanovMeasure hW ((m - r) / σ) H),
       (market μ hW.measurable V₀ m r σ).asset () T ω

@@ -179,7 +179,7 @@ theorem callGridLoss_secondMoment (hB : IsMeasurablePathPreBrownian B Q)
         show (D ∘ a) 0 = D 0 from congrArg D (unifPart_zero T n)] at ht
       rw [show (∑ i ∈ Finset.range n, (D (a (i + 1)) - D (a i))) = D T - D 0 from ht]
     _ ≤ C * ((T : ℝ) / n) := by
-      have hD0 : 0 ≤ D 0 := deltaSecondMoment_nonneg _ _ _ _ _ _ _ _
+      have hD0 : 0 ≤ D 0 := deltaSecondMoment_nonneg _ _ _ _ _ _ _
       have hDT : D T = 1 := by simp [D, deltaSecondMoment]
       have hD : D T - D 0 ≤ 1 := by linarith
       exact (mul_le_mul_of_nonneg_right

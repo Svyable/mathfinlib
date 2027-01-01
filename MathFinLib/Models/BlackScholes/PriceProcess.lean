@@ -234,7 +234,7 @@ theorem exists_admissibleGain_europeanCall (hS₀ : 0 < S_0) (hK : 0 < K)
     hpath.mono fun _ hw ↦ continuous_const.add (hw.comp
       (continuous_subtype_val.subtype_mk (fun t ↦ (e t).property)))
   have hF : ∀ᵐ ω ∂μ, Continuous fun t ↦ F t ω :=
-    ae_of_all _ (continuous_discounted_call hW.measurable hWcont hS₀ hK hσ)
+    ae_of_all _ (continuous_discounted_call hWcont hW.measurable hS₀ hK hσ)
   refine ⟨X, hx, ?_, fun R hR ↦ (hv R hR).1⟩
   filter_upwards [he, indistinguishable_of_modification hV hF hmod] with ω he' hω
   refine ⟨?_, fun t ht ↦ hω ⟨t, ht⟩⟩

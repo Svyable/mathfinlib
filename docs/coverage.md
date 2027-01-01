@@ -6037,8 +6037,9 @@ integral by parts. It solves `dr = (θ(t) − κ r) dt + σ dB` for a continuous
 its integral over `[0, T]` is `HullWhite.integratedRate`, almost surely
 (`Rates.shortRate_ae_eq_gaussRatePath`, `Rates.setIntegral_gaussRatePath_ae_eq_integratedRate`); for
 `κ = 0` the integral is `HoLee.bondRate`. The bond price with the discount factor of the solution is
-the affine function `HullWhite.bondFormula` of the current rate (`Rates.bondPrice_gaussRatePath`),
-and for `κ ≠ 0` it satisfies `dP = r P dt − vasicekBondB κ (T − t) σ P dB`
+the affine function `HullWhite.bondFormula` of the current rate for `κ ≠ 0`
+(`Rates.bondPrice_gaussRatePath_of_ne_zero`; `Rates.bondPrice_gaussRatePath_hoLee` is `κ = 0`), and
+for `κ ≠ 0` it satisfies `dP = r P dt − vasicekBondB κ (T − t) σ P dB`
 (`Rates.hasItoDifferential_bondFormula`), with time-dependent forcing; Vasicek is the constant
 forcing. The CIR case `dP/P = r dt − B σ √r dB` is not treated.
 
@@ -6052,8 +6053,8 @@ derives the three integrability hypotheses of `integral_discount_eq` from a dete
 stochastic term (`measurable_stochTerm` derives it from that of the forward curve and the drift)
 and the drift integrability, which stay hypotheses: `𝔼[D(t)] = P(0,t)` from the drift condition, and
 `Contracts.value_fixedFlows_hjm_of_detVol` for the coupon bond. `HJM.hoLee` is the Ho–Lee forward
-curve `f₀(u) + σ² t (u − t/2) + σ (B_t − B_0)` as an `HJMModel`, every field discharged (the Itô
-dynamics through `itoProcessCLM_detEmbed_constKernel`, `(σ ● B)_t = σ (B_t − B_0)`), over a
+curve `f₀(u) + σ² t (u − t/2) + σ (B_t − B_0)` as an `HJMModel`, every field discharged (it is
+the constant-volatility case of `HJM.tenorVol`, `HJM.hoLee_eq_tenorVol`), over a
 Brownian motion with continuous paths and a continuous initial curve. On it the drift condition
 holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`
 (`hoLee_integral_discount`) and a coupon bond is worth `∑ exp(−∫₀^{tᵢ} f₀) cᵢ`

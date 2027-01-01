@@ -430,7 +430,8 @@ theorem setIntegral_gbm_pow_not_beyond (hB : IsMeasurablePathPreBrownian W Q)
   have := constGirsanovMeasure_isProbabilityMeasure hB (-(n * σ)) T
   rw [setIntegral_gbm_pow hB]
   simp only [gbmValue_eq_girsanovDriver W S b σ n le_rfl]
-  rw [measureReal_gbm_not_beyond (isMeasurablePathPreBrownian_girsanovDriver hB _ T) c hS hK hσ hT]
+  rw [measureReal_gbm_not_beyond
+    (isMeasurablePathPreBrownian_girsanovDriver hB _ T).toIsPreBrownianReal c hS hK hσ hT]
 
 /-- **The truncated moment of the asset on survival.** The integral of `S_T ^ n` on the event that
 the barrier is not reached by `t` and `S_T` is strictly on the live side of `K` is

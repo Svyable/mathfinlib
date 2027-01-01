@@ -128,7 +128,8 @@ lemma vasicekIntegratedRate_zero_ae :
     ∀ᵐ ω ∂μ, vasicekIntegratedRate hB.toIsPreBrownianReal r₀ θ σ hκ 0 ω = 0 := by
   have hf : vasicekIntegratedKernelLp hκ 0 = 0 :=
     Lp.eq_zero_iff_ae_eq_zero.mpr (by simp; exact Filter.eventually_bot)
-  have h : WienerIntegralL2.wienerIntegralLp B hB 0 (vasicekIntegratedKernelLp hκ 0) = 0 := by
+  have h : WienerIntegralL2.wienerIntegralLp B hB.toIsPreBrownianReal 0
+      (vasicekIntegratedKernelLp hκ 0) = 0 := by
     rw [hf, map_zero]
   filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω hω
   rw [vasicekIntegratedRate, h, hω]

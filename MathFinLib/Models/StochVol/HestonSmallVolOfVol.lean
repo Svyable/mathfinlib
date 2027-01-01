@@ -385,7 +385,7 @@ theorem tendsto_hestonTransform_smallVolOfVol_marketPrice {Ω : Type*} [mΩ : Me
         ((m - r) / σ) H T ω / Real.sqrt T) := by
     simpa using BSCallHyp.of_isPreBrownian
       (Contracts.BlackScholes.constGirsanovMeasure hW ((m - r) / σ) H)
-      (Contracts.BlackScholes.girsanovDriver W ((m - r) / σ) H) hB hS₀ hS₀ hσ hT
+      (Contracts.BlackScholes.girsanovDriver W ((m - r) / σ) H) hB.toIsPreBrownianReal hS₀ hS₀ hσ hT
   have hlim := (tendsto_hestonTransform_smallVolOfVol_bsMoment h hκ hu1 hu2 ρ).const_mul
     (Real.exp (-r * T))
   have hprice : (Contracts.BlackScholes.market μ hW.measurable S_0 m r σ).price

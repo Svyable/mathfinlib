@@ -230,11 +230,11 @@
       },
       "metadata": {
         "chapter": 16,
-        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Question 4.3. A. Schied and T. Zhang, A market impact game under transient price impact (2013).",
+        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Remark 4.2 (the growth, observed numerically) and Question 4.3. A. Schied and T. Zhang, A market impact game under transient price impact (2013).",
         "citations": [
           {
             "key": "DeepRachev2026",
-            "locator": "Question 4.3"
+            "locator": "Remark 4.2, Question 4.3"
           },
           {
             "key": "SchiedZhang2013",

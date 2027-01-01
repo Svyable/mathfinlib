@@ -23,8 +23,9 @@ enough (`exists_rate_forall_equilibriumFractions_neg`).
 On `N + 1` evenly spaced dates this gives the order of the cost that is needed: up to constants that
 depend only on the kernel, the horizon and `c`, a cost below a multiple of `N` leaves an order of
 the wrong sign and a cost above a multiple of `N` leaves none
-(`exists_equilibriumFractions_equidistant_bounds`). Doubling the number of trading dates therefore
-doubles the order of the cost that removes them. For convex kernels one cost serves all grids.
+(`exists_equilibriumFractions_equidistant_bounds`). Deep and Rachev saw this numerically for two
+traders and three such kernels (Remark 4.2: the grid size needed doubles when the cost doubles). For
+convex kernels one cost serves all grids.
 
 For two traders (`c = 2`) this is the case of Question 4.3 of Deep and Rachev where the dates are
 evenly spaced, for kernels with such a derivative. For a single trader (`c = 1`) it concerns the
@@ -47,7 +48,7 @@ except for a single trader. Traders are not risk averse.
 ## References
 
 * [Deep and Rachev, *The critical transaction cost in market impact games: a proof for convex decay
-  kernels, and counterexamples*][DeepRachev2026], Question 4.3
+  kernels, and counterexamples*][DeepRachev2026], Remark 4.2 and Question 4.3
 * [Schied and Zhang, *A market impact game under transient price impact*][SchiedZhang2013]
 * [Alfonsi, Schied and Slynko, *Order book resilience, price manipulation, and the positive
   portfolio problem*][AlfonsiSchiedSlynko2012], §2

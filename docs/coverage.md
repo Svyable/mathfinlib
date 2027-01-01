@@ -11553,7 +11553,8 @@ Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean)
 positive definite and nonnegative on `[0, T]`, with a continuous derivative that is `0` at `0` and
 negative on `(0, T]`. For every weight `c > 0` there are `κ, K > 0` such that on the grid `kT/N`,
 `k = 0, …, N`, every quadratic cost `θ ≥ 0` with `G 0 + θ ≤ κ N` leaves a negative equilibrium
-fraction and every `θ ≥ 0` with `G 0 + θ ≥ K N` leaves none. So at every fixed cost all grids with
+fraction and every `θ ≥ 0` with `G 0 + θ ≥ K N` leaves none. Deep and Rachev observed this growth
+numerically (Remark 4.2). So at every fixed cost all grids with
 enough dates leave a negative fraction (`exists_forall_ge_equilibriumFractions_neg`), and so do all
 grids of `[0, T]` that are fine enough (`exists_rate_forall_equilibriumFractions_neg`). The Gaussian
 kernel is a case (`exists_forall_ge_equilibriumFractions_gaussian_neg`), so in MF-OP-085 condition

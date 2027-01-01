@@ -302,8 +302,9 @@ Proved connections:
 
 Open connections:
 
-* The continuous numéraire-portfolio theorem (Long, Platen), which needs a state-price-density
-  model.
+* The pricing measure of the log-optimal numéraire in an Itô market: that the prices in its units
+  are true martingales, so that the bank account in its units is the density of an equivalent
+  martingale measure (`thm:log-optimal-numeraire`).
 * A general generator abstraction joining II and III.
 
 The stated and unproved results are the [frontier](glossary.md#frontier) nodes of

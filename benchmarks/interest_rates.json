@@ -3,6 +3,70 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
+      "id": "mf-cross-currency-settlement-price",
+      "name": "Cross-currency swap price with conversion at each settlement",
+      "description": "In a domestic market that trades the domestic value of the foreign cash account, value the signed foreign leg in its own currency under the foreign-account numéraire law, multiply by valuation-date spot, then subtract the domestic leg.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CurrencyCashflows\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Market MeasureTheory\nopen scoped NNReal\n\nvariable {Ω ι κ : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {F : Market κ Ω}\n  {Q : Measure Ω} {T : ℝ≥0} {k : ι} {X : ℝ≥0 → Ω → ℝ} {b₀ f₀ x₀ : ℝ}\n\ntheorem checked_price_crossCurrencySwap (hQ : M.IsPricingMeasure T Q)\n    (hX : ∀ t ω, 0 < X t ω) (hk : ∀ t ω, M.asset k t ω = X t ω * F.numeraire t ω)\n    (hB₀ : ∀ ω, M.numeraire 0 ω = b₀) (hF₀ : ∀ ω, F.numeraire 0 ω = f₀)\n    (hX₀ : ∀ ω, X 0 ω = x₀) (fx : ℝ≥0 → Payoff ι)\n    (td : ℕ → ℝ≥0) (ad : ℕ → Payoff ι) (nd : ℕ)\n    (tf : ℕ → ℝ≥0) (af : ℕ → Payoff ι) (aF : ℕ → Payoff κ) (nf : ℕ)\n    (hdates : ∀ i < nf, tf i ≤ T)\n    (hobs : ∀ i < nf, ∀ p ∈ ((fx (tf i)).mul (af i)).obsList, p.2 ≤ tf i)\n    (hfx : ∀ i < nf, ∀ ω, (fx (tf i)).eval (scenarioAt M.asset ω) = X (tf i) ω)\n    (ha : ∀ i < nf, ∀ ω, (af i).eval (scenarioAt M.asset ω) = (aF i).eval (scenarioAt F.asset ω))\n    (hintd : ∀ i < nd, Integrable (fun ω ↦ M.deflator (td i) ω *\n      (ad i).eval (scenarioAt M.asset ω)) Q)\n    (hintf : ∀ i < nf, Integrable (fun ω ↦ M.deflator (tf i) ω *\n      ((fx (tf i)).mul (af i)).eval (scenarioAt M.asset ω)) Q) :\n    M.price Q (crossCurrencySwap fx td ad nd tf af nf) =\n      x₀ * F.price (numeraireMeasure Q (M.numeraire T) (M.asset k T) b₀ (x₀ * f₀))\n        (payFlows tf aF nf) - M.price Q (payFlows td ad nd) :=\n  MathFinLib.Market.price_crossCurrencySwap hQ hX hk hB₀ hF₀ hX₀ fx td ad nd tf af aF nf\n    hdates hobs hfx ha hintd hintf\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing (1995), Theorem 1.",
+        "citations": [{"key": "GemanElKarouiRochet1995", "locator": "Thm. 1"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Stochastic, signed, finite dated schedules. The foreign account is tradable in domestic units and the converted foreign payments are adapted and integrable. The decomposition does not price collateral basis or counterparty risk."
+      }
+    },
+    {
+      "id": "mf-overnight-rollover-bond-difference",
+      "name": "Funding-matched end-paid overnight leg as a bond difference",
+      "description": "If each measured overnight fixing reproduces the corresponding funding account growth factor, contiguous coupons paid at their accrual ends give a discounted floating leg equal in value to a long start bond and a short end bond.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.OvernightCashflows\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Market MeasureTheory\nopen scoped NNReal\n\nvariable {Ω ι : Type*} {m : MeasurableSpace Ω} (M : Market ι Ω) (Q : Measure Ω)\n\ntheorem checked_price_overnightLeg_eq_bond_difference (c : ℕ → OvernightCoupon ι) (T : ℕ → ℝ≥0) (n : ℕ)\n    (hstart : ∀ i < n, (c i).accrualDate 0 = T i)\n    (hend : ∀ i < n, (c i).accrualDate (c i).resets = T (i + 1))\n    (hpay : ∀ i < n, (c i).payment = T (i + 1))\n    (hroll : ∀ᵐ ω ∂Q, ∀ i < n, ∀ j < (c i).resets,\n      1 + (c i).daycount j * M.asset ((c i).index j) ((c i).fixing j) ω =\n        M.numeraire ((c i).accrualDate (j + 1)) ω / M.numeraire ((c i).accrualDate j) ω)\n    (h0 : Integrable (M.deflator (T 0)) Q) (hn : Integrable (M.deflator (T n)) Q) :\n    M.price Q (overnightLeg c .compounded n) =\n      M.price Q (zeroCouponBond (T 0)) - M.price Q (zeroCouponBond (T n)) :=\n  M.price_overnightLeg_eq_bond_difference Q c T n hstart hend hpay hroll h0 hn\n"
+      },
+      "metadata": {
+        "reference": "A. Lyashenko and F. Mercurio, Looking forward to backward-looking rates, SSRN 3330240 (2019).",
+        "citations": [{"key": "LyashenkoMercurio2019"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Measured resets must match the funding account over their own accrual intervals. The schedule is contiguous, payment is at the accrual end, and the endpoint discount factors are integrable. Delayed payments and shifted observations do not get a par claim."
+      }
+    },
+    {
+      "id": "mf-overnight-payer-swap-par-rate",
+      "name": "Par fixed rate of an overnight payer swap with payment lags",
+      "description": "A fixed payer receives the actual compounded coupon and pays the fixed rate times the coupon daycount, both at its specified payment date. If the discounted fixed annuity is positive, the unique par rate is the actual floating price divided by that annuity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.OvernightCashflows\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Market MeasureTheory\nopen scoped NNReal\n\nvariable {Ω ι : Type*} {m : MeasurableSpace Ω} (M : Market ι Ω) (Q : Measure Ω)\n\ntheorem checked_price_overnightPayerSwap_eq_zero_iff (c : ℕ → OvernightCoupon ι) (n : ℕ) (K : ℝ)\n    (hfloat : Integrable (M.cashflowPV (overnightLeg c .compounded n)) Q)\n    (hfixed : Integrable (M.cashflowPV (fixedFlows (fun i ↦ (c i).payment)\n      (fun i ↦ (c i).accrual) n)) Q)\n    (hA : 0 < M.price Q (fixedFlows (fun i ↦ (c i).payment) (fun i ↦ (c i).accrual) n)) :\n    M.price Q (overnightLeg c (.spreadOnce (-K)) n) = 0 ↔\n      K = M.price Q (overnightLeg c .compounded n) /\n        M.price Q (fixedFlows (fun i ↦ (c i).payment) (fun i ↦ (c i).accrual) n) :=\n  M.price_overnightPayerSwap_eq_zero_iff Q c n K hfloat hfixed hA\n"
+      },
+      "metadata": {
+        "reference": "A. Lyashenko and F. Mercurio, Looking forward to backward-looking rates, SSRN 3330240 (2019).",
+        "citations": [{"key": "LyashenkoMercurio2019"}],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The fixed and floating amounts share that coupon's payment date. Discounted legs are integrable and the fixed annuity is positive. No assumption that observed resets match the funding account, or that they settle at accrual end."
+      }
+    },
+    {
+      "id": "mf-overnight-cap-canonical-black",
+      "name": "Backward-looking Black value of a dated compounded caplet",
+      "description": "For a single compounded coupon, if its annualized amount has the backward-looking lognormal representation and the payment-date deflator is deterministic, the cap price is the Black formula with variance time computed from the accrual boundaries.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.OvernightCouponPricing\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Market MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω ι : Type*} {m : MeasurableSpace Ω} (M : Market ι Ω) (Q : Measure Ω)\n\ntheorem checked_price_overnightCap_black [IsProbabilityMeasure Q] (c : OvernightCoupon ι)\n    {R₀ K σ q d : ℝ} {Z : Ω → ℝ}\n    (hτ : c.accrualDate 0 < c.accrualDate c.resets) (hq : 0 < q)\n    (hA : 0 < c.accrual) (hR₀ : 0 < R₀) (hK : 0 < K) (hσ : 0 < σ)\n    (hD : ∀ᵐ ω ∂Q, M.deflator c.payment ω = d)\n    (hZ : HasLaw Z (gaussianReal 0 1) Q)\n    (hR : ∀ᵐ ω ∂Q, c.amount (scenarioAt M.asset ω) .compounded / c.accrual =\n      bsTerminal R₀ 0 σ (onEffectiveTime (c.accrualDate 0) (c.accrualDate c.resets) q) (Z ω)) :\n    let Θ := onEffectiveTime (c.accrualDate 0) (c.accrualDate c.resets) q\n    M.price Q (overnightCap (fun _ ↦ c) K 1) = d * c.accrual *\n      (R₀ * Phi (bsd1 R₀ K 0 σ Θ) - K * Phi (bsd2 R₀ K 0 σ Θ)) :=\n  M.price_overnightCap_black Q c hτ hq hA hR₀ hK hσ hD hZ hR\n"
+      },
+      "metadata": {
+        "reference": "S. Willems, SABR smiles for RFR caplets, arXiv:2004.04501 (2020), §3.",
+        "citations": [{"key": "Willems2020", "locator": "§3"}],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A pricing law and the annualized compounded-rate distribution are model inputs. The exposition does not infer that distribution from daily resets, assume that the settlement date is the accrual end, or claim a full stochastic-volatility formula."
+      }
+    },
+    {
       "id": "mf-zcb-maturity",
       "name": "A Zero-Coupon Bond Pulls to Par",
       "description": "In a market with a random numéraire and deflator integrable at T, the value at T of the zero-coupon bond maturing at T is 1.",

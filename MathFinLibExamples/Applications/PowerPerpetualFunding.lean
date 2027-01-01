@@ -41,7 +41,8 @@ times the discounted mark. The mark is given: it is not derived from the trades 
 holder pays the whole mark at the start. A position on margin, which only receives the changes of
 the mark, has no money tied up and would owe `r` more. The volatility and the interest rate are
 constant, and funding is paid continuously. The gain is a local martingale; it is not shown here to
-be a martingale, and the rate is not shown to be the only one.
+be a martingale, and the rate is not shown to be the only one. The null sets at time zero are asked
+for by the theorem used.
 
 ## References
 

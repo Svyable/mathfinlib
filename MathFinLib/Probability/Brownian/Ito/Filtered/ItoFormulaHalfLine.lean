@@ -29,6 +29,11 @@ are continuous and the filtration contains the measurable null sets from time ze
 be right-continuous. `IsFilteredPreBrownian.isLocalMartingale_ito` is the case of one Brownian
 motion and a function on the whole plane, for a filtration that need not contain the null sets.
 
+For a complete filtration `ito_formula_continuous` states the formula for continuous semimartingales
+with `stochInt`, the integral of locally bounded predictable processes. Against a Brownian motion
+that integral is `localItoMod` on every horizon (`IsIntegralOperator.localItoMod_ae_eq`). Here the
+coefficients need only be integrable and square integrable in time.
+
 ## Main results
 
 * `HasItoDifferential.exists_isLocalMartingale_forall`: an Itô process on `[0, ∞)` is its start,

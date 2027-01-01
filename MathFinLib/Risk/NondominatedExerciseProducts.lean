@@ -122,6 +122,8 @@ def twoStepPriorGraph (T : ℕ) (𝒟 : Set (X × ProbabilityMeasure Ω)) :
 def twoStepExercisePayoff (early : X → ℝ) (late : X × Ω → ℝ) (p : (X × Fin 2) × Ω) : ℝ :=
   terminalPayoff (fun n z ↦ if n = 1 then early z.1 else late z) ((p.1.1, p.2), p.1.2)
 
+section DynamicDual
+
 variable [StandardBorelSpace Ω] [Nonempty Ω] {F G : Type*}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup G] [InnerProductSpace ℝ G] [FiniteDimensional ℝ G]
@@ -180,8 +182,11 @@ theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)}
     (directedOn_liftedPriors hT hdir₀) (noArbitrage_liftedPriors hT hNA₀)
     (fun a ↦ hne₁ a.1) (fun a ↦ hdir₁ a.1) (fun a ↦ hNA₁ a.1)
 
-omit [StandardBorelSpace Ω] [Nonempty Ω] [FiniteDimensional ℝ F] [FiniteDimensional ℝ G]
-  [BorelSpace F] [BorelSpace G] in
+end DynamicDual
+
+variable {F G : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  [NormedAddCommGroup G] [InnerProductSpace ℝ G]
+
 /-- Embedding a native pricing product at a fixed exercise date preserves both conditional
 centering and domination by an admissible product. This allows different native laws at
 different exercise dates without imposing the same conditional law on their mixture. -/

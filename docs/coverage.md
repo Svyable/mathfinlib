@@ -6972,8 +6972,8 @@ split by area. What each bridge proves, by area:
   market price at the given spot. The entries are `mf-asian-avgstrike-expsum-gaussian-positive-part`,
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`
   and `mf-asian-avgstrike-bs-conditioning-bound`. The conditional-variance estimate
-  is `mf-asian-avgstrike-conditional-variance`; the continuous-fixing form of the
-  Rogers–Shi gap estimate is not treated.
+  is `mf-asian-avgstrike-conditional-variance`; the Rogers–Shi form
+  `E[√Var(X | Z)]` and the continuous-fixing limit are not treated.
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; strictness is proved on a
   deep-in-the-money strip); its value is unchanged by null-set horizon changes
@@ -10890,8 +10890,9 @@ Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/Tradin
 
 `mf-asian-avgstrike-conditional-variance`
 (`MathFinLib/Models/BlackScholes/AsianMarket.lean`,
-`MathFinLib/Models/BlackScholes/AsianArithmeticAverageStrike.lean`) is the L² form of the
-conditioning gap for the discrete average-strike call.
+`MathFinLib/Models/BlackScholes/AsianArithmeticAverageStrike.lean`) is an L² estimate of the
+conditioning gap for the discrete average-strike call. It is weaker than the L¹ estimate of
+`mf-asian-avgstrike-bs-conditioning-bound` by Cauchy–Schwarz, and its integrand is explicit.
 `MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound` bounds twice the shortfall
 of the conditioning lower bound by the discounted square root of `E[Var(X | Z)]`, with `X = S_T − A`
 the signed payoff before its positive part and `Z` the standardized Brownian contrast.
@@ -10904,4 +10905,5 @@ finite double sum of conditional lognormal second moments
 `E[(X − g(Z))²] = E[condVarExpSum … (Z ω)]`. Corpus counts: 1691 → 1692 entries, 1654 → 1655 full.
 
 Not proved: the price itself in closed form for more than one fixing; a uniform accuracy guarantee
-for the bound; the continuous-fixing-limit form of the Rogers–Shi estimate.
+for the bound; the sharper Rogers–Shi form `E[√Var(X | Z)]`, with the root inside the expectation;
+the continuous-fixing limit.

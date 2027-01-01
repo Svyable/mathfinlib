@@ -27,7 +27,7 @@ discounted mean absolute error, by the reverse triangle inequality. This estimat
 * `averageStrike_price_bounds` encloses the price of the floating-strike claim.
 * `averageStrike_price_condVar_bound` bounds twice the gap by the discounted root of the
   expected conditional variance of `S_T − A` given the contrast, in the closed double-sum form
-  `condVarExpSum` — the L² form of the bounds' L¹ error.
+  `condVarExpSum`. It is weaker than the L¹ estimate and has an explicit integrand.
 
 ## References
 
@@ -129,9 +129,10 @@ theorem averageStrike_price_bounds {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 
 /-- Twice the conditioning gap is at most the discounted root of an expected conditional
 variance: with `X = S_T − A` and `Z` the standardized Brownian contrast,
 `2 (V − condBoundCall) ≤ D √E[Var(X | Z)]`. The conditional variance enters in its closed form
-`condVarExpSum`, by `AsianAverageStrike.condVar_ae_eq_condVarExpSum`. This is the
-L² form of `averageStrike_price_bounds`' L¹ error, the Rogers-Shi gap bound through the
-conditional variance. -/
+`condVarExpSum`, by `AsianAverageStrike.condVar_ae_eq_condVarExpSum`. By
+Cauchy-Schwarz this right-hand side is at least the L¹ error of `averageStrike_price_bounds`; its
+gain is that the integrand is explicit. It also relaxes the Rogers–Shi form `D E[√Var(X | Z)]`,
+which is not proved here. -/
 theorem averageStrike_price_condVar_bound {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     {n : ℕ} (ts : Fin (n + 1) → ℝ≥0) (hle : ∀ i : Fin n, ts i.castSucc ≤ ts (Fin.last n))
     (hlt : ∃ i : Fin n, ts i.castSucc < ts (Fin.last n)) :

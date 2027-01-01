@@ -1654,14 +1654,6 @@ uses = ["thm:kramkov-schachermayer", "thm:jump-superhedging"]
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:consumption-investment-duality"
-title = "Utility duality for consumption with a stochastic clock"
-statement = "Let S be a semimartingale in ℝᵈ on [0, ∞) with trivial 𝓕₀, such that for every T the terminal values X_T of the wealths X = 1 + H·S ≥ 0 are bounded in probability. Let κ be an adapted, nondecreasing, càdlàg clock with κ₀ = 0, κ_∞ ≤ A for a constant A and P(κ_∞ > 0) > 0. Let U(t, ω, x) be optional in (t, ω) and, in x > 0, strictly concave, strictly increasing and continuously differentiable with U′(0+) = ∞ and U′(∞) = 0, with V(t, ω, y) = sup_{x>0}(U(t, ω, x) − xy). Let 𝒜(x) be the optional c ≥ 0 with x + H·S ≥ ∫c dκ for some H; let 𝒵 be the positive càdlàg local martingales Z with Z₀ = 1 and ZX a local martingale for every wealth X = 1 + H·S ≥ 0; let 𝒴(y) be the closure, in dκ × P measure, of the optional Y ≥ 0 with Y ≤ yZ for some Z ∈ 𝒵. Put u(x) = sup_{c∈𝒜(x)} E∫U(t, c_t) dκ_t and v(y) = inf_{Y∈𝒴(y)} E∫V(t, Y_t) dκ_t, an expectation whose negative part is infinite being −∞ in u and its positive part infinite +∞ in v. If v(y) < ∞ for all y > 0 and u(x) > −∞ for all x > 0, then u and v are finite and conjugate; u and −v are strictly concave, strictly increasing, continuously differentiable and satisfy the Inada conditions; both optimisers exist and are unique dκ × P-almost everywhere; for y = u′(x) the dual optimiser is U′(t, ĉ_t) dκ × P-almost everywhere and E∫ĉ Ŷ dκ = xy; and v(y) = inf_{Z∈𝒵} E∫V(t, yZ_t) dκ_t."
-uses = ["thm:finite-clock-local-deflator-utility", "thm:finite-dated-consumption-duality", "thm:bipolar-l0", "thm:optional-decomposition-jumps", "def:utility-conjugate"]
-area = "choice/dynamic"
-core = ["mf-dynamic-consumption-budget", "mf-finite-consumption-duality", "mf-random-inada-abstract-utility-conjugacy", "mf-finite-clock-local-deflator-utility"]
-
-[[node]]
 label = "thm:utility-maximisation-stability"
 title = "The optimal wealth depends continuously on preferences and beliefs"
 statement = "Let S be a locally bounded semimartingale in ℝᵈ on [0, T] with an equivalent local martingale measure, U and Uₙ Inada utilities on (0, ∞) with Uₙ → U pointwise, and Pₙ probabilities equivalent to P with Pₙ → P in total variation. Let Vₙ be the conjugate of Uₙ and assume that some equivalent local martingale measure Q makes the family (dPₙ/dP) Vₙ⁺(y dQ/dPₙ), n ∈ ℕ, uniformly P-integrable for every y > 0. Let u(x; U, P) be the supremum of E_P U(X_T) over wealths X = x + H·S ≥ 0 and v(y; U, P) = sup_{x>0} (u(x; U, P) − xy). Then for xₙ → x > 0 and yₙ → y > 0 the values u(xₙ; Uₙ, Pₙ), v(yₙ; Uₙ, Pₙ) and their derivatives in x and y converge to those of (U, P), and the optimal terminal wealths converge in probability."

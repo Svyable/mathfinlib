@@ -112,10 +112,11 @@ theorem exists_productPricing_smul_add
     change (T : Measure _).map (snocEquiv Ω n) =
       a • (T₁ : Measure _).map (snocEquiv Ω n) + b • (T₂ : Measure _).map (snocEquiv Ω n)
     rw [hT, Measure.map_add _ _ (snocEquiv Ω n).measurable, Measure.map_smul, Measure.map_smul]
+    all_goals exact (snocEquiv Ω n).measurable.aemeasurable
 
 /-! ### The quote book -/
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*} [Fintype ι] [MeasurableSpace F]
 
 /-- No arbitrage over `n` dates with static net payoffs `g`: one static position and a predictable
 strategy with nonnegative total gain under every prior have no gain under any prior. -/
@@ -143,7 +144,7 @@ theorem NoSemistaticArbitrage.noDynamicArbitrage {n : ℕ} {g : ι → (Fin n �
     simpa only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero] using hpos Q hQ) P hP
   simpa only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero] using h0
 
-variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
+variable [FiniteDimensional ℝ F] [BorelSpace F]
 
 /-- The duality with a book, when each next quote is already priced or has both signs on the laws
 pricing the earlier ones. -/
@@ -239,7 +240,7 @@ private theorem viable_of_noSemistaticArbitrage
         ∃ Q ∈ B, (∫ ω, g i ω ∂(Q : Measure (Fin n → Ω))) < 0) := by
   classical
   induction hk : i.val using Nat.strong_induction_on generalizing i with
-  | h k ih =>
+  | ind k ih =>
     intro B
     by_contra hcon
     rw [not_or] at hcon

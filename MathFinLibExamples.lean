@@ -36,6 +36,7 @@ public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousDCF
 public import MathFinLibExamples.Applications.CommonShockBasketSwap
+public import MathFinLibExamples.Applications.CubicPayoffPremium
 public import MathFinLibExamples.Applications.CompensatedSmallJumps
 public import MathFinLibExamples.Applications.ConstantJumpCumulants
 public import MathFinLibExamples.Applications.ContinuousDriftHedge
@@ -98,7 +99,10 @@ public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
+public import MathFinLibExamples.Applications.ConstrainedShortfallCapital
+public import MathFinLibExamples.Applications.PerformanceAttribution
 public import MathFinLibExamples.Applications.HestonTwoDesks
+public import MathFinLibExamples.Applications.RoughHestonPricing
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
@@ -127,6 +131,7 @@ public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
 public import MathFinLibExamples.Applications.OrderFlow
+public import MathFinLibExamples.Applications.InventoryQuoteSkew
 public import MathFinLibExamples.Applications.OrthogonalCashShift
 public import MathFinLibExamples.Applications.ParallelPoolRouting
 public import MathFinLibExamples.Applications.PathwiseDelta
@@ -177,6 +182,7 @@ public import MathFinLibExamples.Applications.OvernightObservationRules
 public import MathFinLibExamples.Applications.InflationCashflows
 public import MathFinLibExamples.Applications.AccrualClockCaplet
 public import MathFinLibExamples.Applications.CrossCurrencyFunding
+public import MathFinLibExamples.Applications.CollateralBasisSwap
 public import MathFinLibExamples.Applications.LogStripPricing
 public import MathFinLibExamples.Applications.StableStraddleBound
 public import MathFinLibExamples.Applications.StopLossStartGain
@@ -198,6 +204,7 @@ public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.UnboundedExercise
 public import MathFinLibExamples.Applications.ExerciseInformationGap
+public import MathFinLibExamples.Applications.NondominatedExercise
 public import MathFinLibExamples.Applications.UnderfundedBinomialPut
 public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
@@ -320,6 +327,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CommonShockBasketSwap` prices a two-name first-to-default CDS. The shared
   shock gives one-year par spread `exp 3 − 1`, against `exp 4 − 1` for independent names
   with the same individual default laws.
+* `Applications.CubicPayoffPremium`: a symmetric stock increment with zero third moment still
+  gives a cubic payoff worth `260`, against `125` for the cube of the current price.
 * `Applications.ConstantJumpCumulants` recovers a constant log-price jump size from the ratio of
   consecutive cumulants starting at order three.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
@@ -538,9 +547,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
   instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
   risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.
-* `Applications.RoughHestonLimit`: a rough Heston pricer run with the exponent `H = 1/2` must return
-  the price of the Heston model, for every contract that pays at fixed dates and reads the asset
-  only.
+* `Applications.RoughHestonLimit`: exact agreement with Heston prices at `H = 1/2` for contracts
+  reading only the asset at fixed dates. At `H = 1/4`, the resolvent recovers the signed variance
+  drift and the cutoff variance paths have a common first-year sixth-moment increment bound.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random

@@ -1005,8 +1005,8 @@
         "formalization_status": "full",
         "formalization_scope": "The dates satisfy t_i <= T with at least one t_i < T, and spot and volatility are positive. The closed form of the conditional variance is proved for any weights whose basket of log-returns has positive variance. The price V itself is not computed in closed form, and no accuracy beyond the stated bound is claimed. The bound is weaker than the L1 estimate it is derived from, and than the Rogers-Shi form E[sqrt(Var(X | Z))], which is not proved. The continuous-fixing limit is not treated.",
         "provenance": {
-          "model": "GLM-5.3, claude-opus-5-6",
-          "note": "Drafted by GLM-5.3 and revised by Claude (Opus 5.6) under the contributor's direction."
+          "model": "GLM-5.3-flash, claude-opus-5-6",
+          "note": "Drafted by GLM-5.3-flash and revised by Claude (Opus 5.6) under the contributor's direction."
         }
       }
     }

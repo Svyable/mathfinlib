@@ -123,20 +123,14 @@ lemma memLp_exp_of_hasLaw_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
 /-- `exp(σ·X)` is square-integrable whenever the margin of `X` is standard normal. -/
 lemma memLp_exp_fst_of_margin {P : Measure (ℝ × ℝ)}
     (h : P.map Prod.fst = gaussianReal 0 1) (σ : ℝ) :
-    MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.1)) 2 P := by
-  have hg : (fun q : ℝ × ℝ ↦ Real.exp (σ * q.1))
-      = (fun z : ℝ ↦ Real.exp (σ * z)) ∘ Prod.fst := rfl
-  rw [hg, ← memLp_map_measure_iff (by fun_prop) (by fun_prop), h]
-  exact memLp_exp_gaussianReal σ
+    MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.1)) 2 P :=
+  memLp_exp_of_hasLaw_stdNormal ⟨by fun_prop, h⟩ σ
 
 /-- `exp(σ·Y)` is square-integrable whenever the margin of `Y` is standard normal. -/
 lemma memLp_exp_snd_of_margin {P : Measure (ℝ × ℝ)}
     (h : P.map Prod.snd = gaussianReal 0 1) (σ : ℝ) :
-    MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.2)) 2 P := by
-  have hg : (fun q : ℝ × ℝ ↦ Real.exp (σ * q.2))
-      = (fun z : ℝ ↦ Real.exp (σ * z)) ∘ Prod.snd := rfl
-  rw [hg, ← memLp_map_measure_iff (by fun_prop) (by fun_prop), h]
-  exact memLp_exp_gaussianReal σ
+    MemLp (fun q : ℝ × ℝ ↦ Real.exp (σ * q.2)) 2 P :=
+  memLp_exp_of_hasLaw_stdNormal ⟨by fun_prop, h⟩ σ
 
 /-- The lognormal mean along a coupling: `E[exp(σ·X)] = exp(σ²/2)` whenever the margin of `X`
 is standard normal. -/

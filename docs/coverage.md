@@ -24,6 +24,15 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Expected shortfall as a distortion (2027-01-01)
+
+- `mf-expected-shortfall-distortion` (`MathFinLib/Risk/DistortionRisk.lean`,
+  `distortionRisk_esDistortion`): on a finite probability space expected shortfall at level
+  `α ∈ (0, 1)` is the distortion risk measure of `u ↦ min (u / (1 − α)) 1`. The distortion is
+  concave (`isConcaveDistortion_esDistortion`), so the coherence of expected shortfall there is an
+  instance of `isCoherentRiskMeasure_distortionRisk`. The identity on a general probability space is not
+  proved.
+
 ## Prose read against the statements (2026-12-31)
 
 Every corpus entry, every blueprint node, the 819 docstrings that use strong wording (an equivalence,

@@ -286,12 +286,15 @@ theorem rough_cutoff_noise_first_year :
     (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)
     params.kappa params.theta params.xi 0.09
   obtain ⟨M, hMf, hM⟩ := hmom 2 (by norm_num) 1
-  refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV 1, ?_⟩
-  refine roughVarianceApprox_noise_recovery (H := 1 / 4) (δ := 1 / 16) (X := V) (T := 1)
-    (M := M.toNNReal) hB.nullAugmentation (hBc ()) (by norm_num)
-    (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09 (hV 1) fun s hs ↦ ?_
-  rw [ENNReal.coe_toNNReal hMf]
-  simpa only [ENNReal.rpow_two] using hM s hs
+  have hM2 : ∀ s ≤ (1 : ℝ≥0), ∫⁻ ω, ‖V s ω ()‖ₑ ^ 2 ∂Q ≤ (M.toNNReal : ℝ≥0∞) := by
+    intro s hs
+    rw [ENNReal.coe_toNNReal hMf]
+    simpa only [ENNReal.rpow_two] using hM s hs
+  obtain ⟨η, hη, heq⟩ := roughVarianceApprox_noise_recovery (H := 1 / 4) (δ := 1 / 16)
+    (X := V) (T := 1) (M := M.toNNReal) hB.nullAugmentation (hBc ()) (by norm_num)
+    (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09 (hV 1) hM2
+  exact ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV 1,
+    η, hη, heq⟩
 
 /-- All cutoffs of the desk variance share a fourth-moment bound at deterministic times in the
 first year on the same Brownian filtration. The bound is not a fourth moment of the path maximum. -/

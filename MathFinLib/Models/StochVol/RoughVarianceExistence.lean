@@ -91,7 +91,7 @@ process and the bracket have uniformly bounded fourth moments. -/
 private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {α : ℝ} (hα₁ : α < 1) (κ θ ξ : ℝ) (T : ℝ≥0)
     {M4 : ℝ≥0∞} (hM4 : M4 ≠ ∞) :
-    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ U : ι → Ω → C(Icc (0 : ℝ≥0) T, ℝ), (∀ i, Measurable (U i)) →
+    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ U : ι → Ω → HorizonPath T, (∀ i, Measurable (U i)) →
       (∀ i r, ∫⁻ ω, ‖U i ω r‖ₑ ^ (4 : ℝ) ∂μ ≤ M4) → ∀ i t,
         ∫⁻ ω, ‖resolvedPath α κ θ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C ∧
           ∫⁻ ω, ‖bracketPath ξ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C := by
@@ -130,9 +130,9 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
   have hCAtop : CA ≠ ∞ := ENNReal.mul_ne_top (hr4 ENNReal.coe_ne_top)
     (ENNReal.mul_ne_top (hr4 eNorm_ne_top) hM4)
   refine ⟨CΦ + CA, ENNReal.add_ne_top.2 ⟨hCΦtop, hCAtop⟩, fun U hUm hU i t ↦ ?_⟩
-  have hUX (s : ℝ≥0) : ∫⁻ ω, ‖U i ω (projIcc 0 T zero_le s)‖ₑ ^ (4 : ℝ) ∂μ ≤ M4 := hU _ _
-  have hUj : Measurable (Function.uncurry fun (s : ℝ≥0) ω ↦ ‖U i ω (projIcc 0 T zero_le s)‖ₑ) :=
-    (continuous_eval_projIcc.measurable.comp
+  have hUX (s : ℝ≥0) : ∫⁻ ω, ‖horizonProcess T s (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ M4 := hU _ _
+  have hUj : Measurable (Function.uncurry fun (s : ℝ≥0) ω ↦ ‖horizonProcess T s (U i ω)‖ₑ) :=
+    (continuous_horizonProcess.measurable.comp
       (((hUm i).comp measurable_snd).prodMk measurable_fst)).eNorm
   have htT : min t T ≤ T := min_le_right _ _
   have := hLfin (min t T)
@@ -140,8 +140,8 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
   constructor
   · refine le_trans ?_ (le_self_add : CΦ ≤ CΦ + CA)
     let F (u : ℝ≥0) (ω : Ω) : ℝ≥0∞ :=
-      ‖U i ω (projIcc 0 T zero_le (min t T - u))‖ₑ + ‖U i ω (projIcc 0 T zero_le 0)‖ₑ
-    let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖κ‖ₑ * (‖θ‖ₑ + ‖U i ω (projIcc 0 T zero_le s)‖ₑ)
+      ‖horizonProcess T (min t T - u) (U i ω)‖ₑ + ‖horizonProcess T 0 (U i ω)‖ₑ
+    let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖κ‖ₑ * (‖θ‖ₑ + ‖horizonProcess T s (U i ω)‖ₑ)
     have hFm : Measurable (Function.uncurry F) :=
       ((hUj).comp ((measurable_const.sub measurable_fst).prodMk measurable_snd)).add
         ((hUj).comp (measurable_const.prodMk measurable_snd))
@@ -149,7 +149,7 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
       (measurable_const.add (hUj)).const_mul _
     have hF4 (u : ℝ≥0) : ∫⁻ ω, F u ω ^ (4 : ℝ) ∂μ ≤ CF := by
       refine (lintegral_mono fun ω ↦ hadd4 _ _).trans ?_
-      have hm : Measurable fun ω ↦ ‖U i ω (projIcc 0 T zero_le (min t T - u))‖ₑ ^ (4 : ℝ) :=
+      have hm : Measurable fun ω ↦ ‖horizonProcess T (min t T - u) (U i ω)‖ₑ ^ (4 : ℝ) :=
         ((hUj).comp (measurable_prodMk_left (x := min t T - u))).pow_const _
       rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm]
       exact mul_le_mul' le_rfl (add_le_add (hUX _) (hUX _))
@@ -185,7 +185,7 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
         (ae_of_all _ hG4)).trans ?_
       exact mul_le_mul' (ENNReal.rpow_le_rpow (htime (min t T) htT) (by norm_num)) le_rfl
   · refine le_trans ?_ (le_add_self : CA ≤ CΦ + CA)
-    let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖ξ ^ 2‖ₑ * ‖U i ω (projIcc 0 T zero_le s)‖ₑ
+    let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖ξ ^ 2‖ₑ * ‖horizonProcess T s (U i ω)‖ₑ
     have hGm : Measurable (Function.uncurry G) := (hUj).const_mul _
     have hG4 (s : ℝ≥0) : ∫⁻ ω, G s ω ^ (4 : ℝ) ∂μ ≤ ‖ξ ^ 2‖ₑ ^ (4 : ℝ) * M4 := by
       simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
@@ -222,8 +222,8 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
           (fun _ x _ _ ↦ roughVarianceDiffusionApprox ξ δ (x ())))
         T (fun _ _ _ ↦ v₀) X →
       (∀ᵐ ω ∂Q, X 0 ω () = v₀) → (∀ t ≤ T, ∫⁻ ω, ‖X t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ M4) →
-      ∀ U : Ω → C(Icc (0 : ℝ≥0) T, ℝ), (∀ ω r, U ω r = X r ω ()) → Measurable U →
-        (∀ᵐ ω ∂Q, (∀ r, 0 ≤ U ω r) ∧ U ω (projIcc 0 T zero_le 0) = v₀) ∧
+      ∀ U : Ω → HorizonPath T, (∀ ω r, U ω r = X r ω ()) → Measurable U →
+        (∀ᵐ ω ∂Q, (∀ r, 0 ≤ U ω r) ∧ horizonProcess T 0 (U ω) = v₀) ∧
         ∃ M N : ℝ≥0 → Ω → ℝ,
           (∀ s t, s ≤ t → t ≤ T → Q[M t | nullAugmentation 𝓕 Q s] =ᵐ[Q] M s) ∧
           (∀ s t, s ≤ t → t ≤ T → Q[N t | nullAugmentation 𝓕 Q s] =ᵐ[Q] N s) ∧
@@ -238,7 +238,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩
   obtain ⟨CΦ, hCΦtop, hmom⟩ := exists_lintegral_resolvedPath_rpow_four_le (Ω := Ω)
-    (ι := {U : Ω → C(Icc (0 : ℝ≥0) T, ℝ) // Measurable U ∧
+    (ι := {U : Ω → HorizonPath T // Measurable U ∧
       ∀ r, ∫⁻ ω, ‖U ω r‖ₑ ^ (4 : ℝ) ∂Q ≤ M4}) (μ := Q) hα₁ κ θ ξ T hM4
   set c : ℝ := |κ| * T with hc
   have hc0 : 0 ≤ c := mul_nonneg (abs_nonneg _) T.coe_nonneg
@@ -253,8 +253,8 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hXc (ω : Ω) : Continuous fun s ↦ X s ω () := (continuous_apply _).comp (hX.continuous ω)
   have hXj : Measurable (Function.uncurry fun s ω ↦ X s ω ()) :=
     measurable_uncurry_of_continuous_of_measurable hXc hXmeas
-  have hUe (ω : Ω) (s : ℝ≥0) : U ω (projIcc 0 T zero_le s) = X (min s T) ω () := by
-    rw [hU, coe_projIcc_zero]
+  have hUe (ω : Ω) (s : ℝ≥0) : horizonProcess T s (U ω) = X (min s T) ω () := by
+    exact hU _ _
   have hUX (r : Icc (0 : ℝ≥0) T) : ∫⁻ ω, ‖U ω r‖ₑ ^ (4 : ℝ) ∂Q ≤ M4 := by
     simp only [hU]
     exact h4 _ r.2.2
@@ -385,11 +385,11 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
         isCompact_Icc).mono_set Ioc_subset_Icc_self
     constructor
     · have hL1 : (∫ u in Ioc 0 t,
-          (U ω (projIcc 0 T zero_le (t - u)) - U ω (projIcc 0 T zero_le 0)) ∂L) =
+          (horizonProcess T (t - u) (U ω) - horizonProcess T 0 (U ω)) ∂L) =
           ∫ u in Ioc 0 t, (X (t - u) ω () - v₀) ∂L := by
         refine setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
         simp only [hUe, min_eq_left (tsub_le_self.trans ht : t - u ≤ T), min_eq_left zero_le, h3]
-      have hL2 : (∫ s in Ioc 0 t, κ * (θ - U ω (projIcc 0 T zero_le s)) ∂timeMeasure) =
+      have hL2 : (∫ s in Ioc 0 t, κ * (θ - horizonProcess T s (U ω)) ∂timeMeasure) =
           ∫ s in Ioc 0 t, κ * (θ - X s ω ()) ∂timeMeasure := by
         refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
         simp only [hUe, min_eq_left (hs.2.trans ht)]
@@ -554,7 +554,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
       funext fun ω ↦ (sub_add_cancel _ _).symm
     rw [he]
     exact hdiff.add (hAi t)
-  have hpaths : ∀ᵐ ω ∂Q, (∀ r, 0 ≤ U ω r) ∧ U ω (projIcc 0 T zero_le 0) = v₀ := by
+  have hpaths : ∀ᵐ ω ∂Q, (∀ r, 0 ≤ U ω r) ∧ horizonProcess T 0 (U ω) = v₀ := by
     filter_upwards [hdec] with ω h
     refine ⟨fun r ↦ ?_, ?_⟩
     · rw [hU]
@@ -634,7 +634,7 @@ nonnegative start and `0 ≤ κ θ`, some law on `C([0, T], ℝ)` solves it: a w
 the cutoff solutions. -/
 theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ θ ξ v₀ : ℝ)
     (hv₀ : 0 ≤ v₀) (hκθ : 0 ≤ κ * θ) (T : ℝ≥0) :
-    ∃ P : Measure C(Icc (0 : ℝ≥0) T, ℝ),
+    ∃ P : Measure (HorizonPath T),
       IsProbabilityMeasure P ∧ IsRoughVarianceLaw H κ θ ξ v₀ T P := by
   have hα₁ : H + 1 / 2 < 1 := by linarith only [hH₂]
   -- the cutoff solutions
@@ -655,7 +655,7 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
     exact (measurable_pi_apply _).comp
       ((((hX d T).adapted r.1).mono ((nullAugmentation 𝓕 Q).le _)).measurable)
   -- a weakly convergent subsequence of the laws
-  let ν (n : ℕ) : ProbabilityMeasure C(Icc (0 : ℝ≥0) T, ℝ) :=
+  let ν (n : ℕ) : ProbabilityMeasure (HorizonPath T) :=
     ⟨Q.map (U (δ n)), ⟨by
       rw [Measure.map_apply (hUm _) MeasurableSet.univ, preimage_univ, measure_univ]⟩⟩
   have hcpt : IsCompact (closure (range ν)) := by
@@ -672,10 +672,9 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
   have hUad (n : ℕ) (s : ℝ≥0) :
       Measurable[(nullAugmentation 𝓕 Q) s] fun ω ↦ stopPath s (U (δ (φ n)) ω) := by
     refine measurable_stopPath_comp (m := (nullAugmentation 𝓕 Q) s) fun u hu ↦ ?_
-    simp only [hU]
+    simp only [horizonProcess, hU]
     refine (measurable_pi_apply _).comp
       ((((hX _ T).adapted _).mono ((nullAugmentation 𝓕 Q).mono ?_)).measurable)
-    rw [coe_projIcc_zero]
     exact (min_le_left _ _).trans hu
   have herr0 : Tendsto (fun n ↦ K * Real.sqrt (δ (φ n)).1) atTop (𝓝 0) := by
     have h := ((Real.continuous_sqrt.tendsto 0).comp (hδ0.comp hφ.tendsto_atTop)).const_mul K
@@ -687,20 +686,20 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
     simp only [hU]
     exact h4 _ _ r.2.2
   have h1C : 1 + C ≠ ∞ := ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hC⟩
-  have hlimit {F : ℝ≥0 → C(Icc (0 : ℝ≥0) T, ℝ) → ℝ} (hFc : ∀ t, Continuous (F t))
+  have hlimit {F : ℝ≥0 → HorizonPath T → ℝ} (hFc : ∀ t, Continuous (F t))
       (hFs : ∀ s t, t ≤ s → ∀ w, F t (stopPath s w) = F t w) (hFT : ∀ t, F t = F (min t T))
       {C2 : ℝ≥0∞} (hC2 : C2 ≠ ∞) (h2 : ∀ n t, ∫⁻ ω, ‖F t (U (δ (φ n)) ω)‖ₑ ^ 2 ∂Q ≤ C2)
       (Z : ℕ → ℝ≥0 → Ω → ℝ)
       (hZ : ∀ n s t, s ≤ t → t ≤ T → Q[Z n t | nullAugmentation 𝓕 Q s] =ᵐ[Q] Z n s)
       (hZe : ∀ n, ∀ t ≤ T, Integrable (Z n t) Q ∧
         ∫ ω, |F t (U (δ (φ n)) ω) - Z n t ω| ∂Q ≤ K * Real.sqrt (δ (φ n)).1) :
-      Martingale F (pathFiltration T) (P : Measure C(Icc (0 : ℝ≥0) T, ℝ)) :=
-    (martingale_pathFiltration_of_tendsto (fun n ↦ hUm (δ (φ n))) hUad (ν := ν ∘ φ)
+      Martingale F (horizonPathFiltration T) (P : Measure (HorizonPath T)) :=
+    (martingale_horizonPathFiltration_of_tendsto (fun n ↦ hUm (δ (φ n))) hUad (ν := ν ∘ φ)
       (fun _ ↦ rfl) hlim hFc hFs hFT hC2 h2 hZ (fun n t ht ↦ (hZe n t ht).1) fun t ht ↦
         squeeze_zero (fun _ ↦ integral_nonneg fun _ ↦ abs_nonneg _)
           (fun n ↦ (hZe n t ht).2) herr0).1
-  have hΦm : Martingale (resolvedPath (H + 1 / 2) κ θ) (pathFiltration T)
-      (P : Measure C(Icc (0 : ℝ≥0) T, ℝ)) :=
+  have hΦm : Martingale (resolvedPath (H + 1 / 2) κ θ) (horizonPathFiltration T)
+      (P : Measure (HorizonPath T)) :=
     hlimit (continuous_resolvedPath hα₁) (fun _ _ h w ↦ resolvedPath_stopPath h w)
       (fun t ↦ funext (resolvedPath_min t)) h1C
       (fun n t ↦ lintegral_sq_le_one_add (hmomU n t).1) M hM
@@ -709,7 +708,7 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
     have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 2) (by norm_num)
     simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
   have hNm : Martingale (fun t w ↦ resolvedPath (H + 1 / 2) κ θ t w ^ 2 - bracketPath ξ t w)
-      (pathFiltration T) (P : Measure C(Icc (0 : ℝ≥0) T, ℝ)) := by
+      (horizonPathFiltration T) (P : Measure (HorizonPath T)) := by
     refine hlimit (C2 := 2 * (C + (1 + C)))
       (fun t ↦ ((continuous_resolvedPath hα₁ t).pow 2).sub (continuous_bracketPath t))
       (fun s t h w ↦ by rw [resolvedPath_stopPath h, bracketPath_stopPath h])
@@ -732,29 +731,29 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
     exact mul_le_mul' le_rfl (add_le_add (hmomU n t).1 (add_le_add le_rfl (hmomU n t).2))
   refine ⟨?_, ⟨M4, hM4, fun r ↦ ?_⟩, hasMatrixBracket_resolvedPath hα₁ hΦm hNm⟩
   -- the limit law is carried by nonnegative paths from `v₀`
-  · let F : Set C(Icc (0 : ℝ≥0) T, ℝ) :=
-      {w | (∀ r, 0 ≤ w r) ∧ w (projIcc 0 T zero_le 0) = v₀}
+  · let F : Set (HorizonPath T) :=
+      {w | (∀ r, 0 ≤ w r) ∧ horizonProcess T 0 w = v₀}
     have hFc : IsClosed F := by
-      have h1 : IsClosed {w : C(Icc (0 : ℝ≥0) T, ℝ) | ∀ r, 0 ≤ w r} := by
+      have h1 : IsClosed {w : HorizonPath T | ∀ r, 0 ≤ w r} := by
         rw [ofPred_forall]
         exact isClosed_iInter fun r ↦ isClosed_le continuous_const (continuous_eval_const r)
       exact h1.inter (isClosed_eq (continuous_eval_const _) continuous_const)
-    have h1 (n : ℕ) : (ν (φ n) : Measure C(Icc (0 : ℝ≥0) T, ℝ)) F = 1 := by
+    have h1 (n : ℕ) : (ν (φ n) : Measure (HorizonPath T)) F = 1 := by
       change Q.map (U (δ (φ n))) F = 1
       rw [Measure.map_apply (hUm _) hFc.measurableSet, ← measure_univ (μ := Q)]
       exact measure_congr (eventuallyEqSet_univ.2 (hpos n))
     have h := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hlim hFc
     simp only [Function.comp_apply, h1, limsup_const] at h
-    change ∀ᵐ w ∂(P : Measure C(Icc (0 : ℝ≥0) T, ℝ)), w ∈ F
+    change ∀ᵐ w ∂(P : Measure (HorizonPath T)), w ∈ F
     rw [ae_iff]
     exact (prob_compl_eq_zero_iff hFc.measurableSet).2 (le_antisymm prob_le_one h)
   -- the fourth moments pass to the limit
   · have hsq (x : ℝ) : ‖x ^ 2‖ₑ ^ 2 = ‖x‖ₑ ^ (4 : ℝ) := by
       rw [eNorm_pow, ← pow_mul, rpow_four_eq_pow]
     have h := lintegral_enorm_sq_le_of_tendsto hlim
-      (φ := fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ w r ^ 2) (C := M4)
+      (φ := fun w : HorizonPath T ↦ w r ^ 2) (C := M4)
       ((continuous_eval_const _).pow 2) fun n ↦ by
-        have hm : Measurable fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ ‖w r ^ 2‖ₑ ^ 2 :=
+        have hm : Measurable fun w : HorizonPath T ↦ ‖w r ^ 2‖ₑ ^ 2 :=
           (((continuous_eval_const _).measurable.pow_const 2).eNorm).pow_const _
         change ∫⁻ w, ‖w r ^ 2‖ₑ ^ 2 ∂Q.map (U (δ (φ n))) ≤ M4
         rw [lintegral_map hm (hUm _)]

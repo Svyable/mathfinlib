@@ -9,6 +9,7 @@ public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Probability.Brownian.SDE.FractionalLocalItoResolvent
+public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 public import MathFinLib.Probability.Martingales.PathSpaceLimit
 
 /-!
@@ -62,18 +63,18 @@ variable {T : ℝ≥0} {α H κ θ ξ v₀ : ℝ}
 
 /-- `∫_(0,t] (w (t - u) - w 0) L(du) - ∫₀ᵗ κ (θ - w s) ds`, with `t` cut at `T` and `L` the
 resolvent measure of the fractional kernel of order `α`. -/
-def resolvedPath (α κ θ : ℝ) (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) : ℝ :=
-  (∫ u in Ioc 0 (min t T), (w (projIcc 0 T zero_le (min t T - u)) - w (projIcc 0 T zero_le 0))
+def resolvedPath (α κ θ : ℝ) (t : ℝ≥0) (w : HorizonPath T) : ℝ :=
+  (∫ u in Ioc 0 (min t T), (horizonProcess T (min t T - u) w - horizonProcess T 0 w)
       ∂fractionalResolventMeasure α)
-    - ∫ s in Ioc 0 (min t T), κ * (θ - w (projIcc 0 T zero_le s)) ∂timeMeasure
+    - ∫ s in Ioc 0 (min t T), κ * (θ - horizonProcess T s w) ∂timeMeasure
 
 /-- `∫₀ᵗ ξ² w s ds` on the positive part of the path, with `t` cut at `T`. -/
-def bracketPath (ξ : ℝ) (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) : ℝ :=
-  ∫ s in Ioc 0 (min t T), ξ ^ 2 * max (w (projIcc 0 T zero_le s)) 0 ∂timeMeasure
+def bracketPath (ξ : ℝ) (t : ℝ≥0) (w : HorizonPath T) : ℝ :=
+  ∫ s in Ioc 0 (min t T), ξ ^ 2 * max (horizonProcess T s w) 0 ∂timeMeasure
 
 /-- The loading `ξ √(w t)` on `[0, T]`, zero afterwards. -/
-def roughVarianceLoading (ξ : ℝ) (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) : ℝ :=
-  (Iic T).indicator (fun s ↦ ξ * Real.sqrt (w (projIcc 0 T zero_le s))) t
+def roughVarianceLoading (ξ : ℝ) (t : ℝ≥0) (w : HorizonPath T) : ℝ :=
+  (Iic T).indicator (fun s ↦ ξ * Real.sqrt (horizonProcess T s w)) t
 
 private theorem isFiniteMeasure_resolvent_Ioc (hα₁ : α < 1) (t : ℝ≥0) :
     IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 t)) := ⟨by
@@ -85,8 +86,9 @@ private theorem isFiniteMeasure_time_Ioc (t : ℝ≥0) :
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
   exact ENNReal.ofReal_lt_top⟩
 
-private theorem continuous_path (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
-    Continuous fun s ↦ w (projIcc 0 T zero_le s) := w.continuous.comp continuous_projIcc
+private theorem continuous_path (w : HorizonPath T) :
+    Continuous fun s ↦ horizonProcess T s w :=
+  continuous_horizonProcess.comp (Continuous.prodMk_right w)
 
 theorem continuous_resolvedPath (hα₁ : α < 1) (t : ℝ≥0) :
     Continuous (resolvedPath (T := T) α κ θ t) := by
@@ -94,34 +96,34 @@ theorem continuous_resolvedPath (hα₁ : α < 1) (t : ℝ≥0) :
   have := isFiniteMeasure_time_Ioc (min t T)
   refine (continuous_setIntegral_Ioc_of_uncurry (fractionalResolventMeasure α) (min t T) _ ?_).sub
     (continuous_setIntegral_Ioc_of_uncurry timeMeasure (min t T) _ ?_)
-  · exact (continuous_eval_projIcc.comp
+  · exact (continuous_horizonProcess.comp
       (continuous_fst.prodMk (continuous_const.sub continuous_snd))).sub
-        (continuous_eval_projIcc.comp (continuous_fst.prodMk continuous_const))
-  · exact continuous_const.mul (continuous_const.sub continuous_eval_projIcc)
+        (continuous_horizonProcess.comp (continuous_fst.prodMk continuous_const))
+  · exact continuous_const.mul (continuous_const.sub continuous_horizonProcess)
 
 theorem continuous_bracketPath (t : ℝ≥0) : Continuous (bracketPath (T := T) ξ t) := by
   have := isFiniteMeasure_time_Ioc (min t T)
   exact continuous_setIntegral_Ioc_of_uncurry timeMeasure (min t T) _
-    (continuous_const.mul (continuous_eval_projIcc.max continuous_const))
+    (continuous_const.mul (continuous_horizonProcess.max continuous_const))
 
-theorem resolvedPath_min (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem resolvedPath_min (t : ℝ≥0) (w : HorizonPath T) :
     resolvedPath α κ θ t w = resolvedPath α κ θ (min t T) w := by
   simp only [resolvedPath, min_assoc, min_self]
 
-theorem bracketPath_min (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem bracketPath_min (t : ℝ≥0) (w : HorizonPath T) :
     bracketPath ξ t w = bracketPath ξ (min t T) w := by
   simp only [bracketPath, min_assoc, min_self]
 
-theorem resolvedPath_zero (w : C(Icc (0 : ℝ≥0) T, ℝ)) : resolvedPath α κ θ 0 w = 0 := by
+theorem resolvedPath_zero (w : HorizonPath T) : resolvedPath α κ θ 0 w = 0 := by
   simp only [resolvedPath, min_eq_left (zero_le (a := T)), Ioc_self, Measure.restrict_empty,
     integral_zero_measure, sub_self]
 
 /-- The resolved process at `t` does not see the path after `t`. -/
-theorem resolvedPath_stopPath {s t : ℝ≥0} (hts : t ≤ s) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem resolvedPath_stopPath {s t : ℝ≥0} (hts : t ≤ s) (w : HorizonPath T) :
     resolvedPath α κ θ t (stopPath s w) = resolvedPath α κ θ t w := by
   have h {u : ℝ≥0} (hu : u ≤ t) :
-      stopPath s w (projIcc 0 T zero_le u) = w (projIcc 0 T zero_le u) :=
-    stopPath_apply_projIcc (hu.trans hts) w
+      horizonProcess T u (stopPath s w) = horizonProcess T u w :=
+    horizonProcess_stopPath (hu.trans hts) w
   unfold resolvedPath
   congr 1
   · refine setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
@@ -129,22 +131,22 @@ theorem resolvedPath_stopPath {s t : ℝ≥0} (hts : t ≤ s) (w : C(Icc (0 : �
   · refine setIntegral_congr_fun measurableSet_Ioc fun u hu ↦ ?_
     simp only [h (hu.2.trans (min_le_left t T))]
 
-theorem bracketPath_stopPath {s t : ℝ≥0} (hts : t ≤ s) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem bracketPath_stopPath {s t : ℝ≥0} (hts : t ≤ s) (w : HorizonPath T) :
     bracketPath ξ t (stopPath s w) = bracketPath ξ t w := by
   refine setIntegral_congr_fun measurableSet_Ioc fun u hu ↦ ?_
-  simp only [stopPath_apply_projIcc (hu.2.trans ((min_le_left t T).trans hts))]
+  simp only [horizonProcess_stopPath (hu.2.trans ((min_le_left t T).trans hts))]
 
 /-- The resolved process has continuous paths. -/
-theorem continuous_resolvedPath_time (hα₁ : α < 1) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem continuous_resolvedPath_time (hα₁ : α < 1) (w : HorizonPath T) :
     Continuous fun t ↦ resolvedPath α κ θ t w := by
-  let f (s : ℝ≥0) := w (projIcc 0 T zero_le s) - w (projIcc 0 T zero_le 0)
+  let f (s : ℝ≥0) := horizonProcess T s w - horizonProcess T 0 w
   have h1 : ContinuousOn (fun t ↦ ∫ u in Ioc 0 t, f (t - u) ∂fractionalResolventMeasure α)
       (Icc 0 T) :=
     continuousOn_fractionalResolvent_path hα₁
       ((continuous_path w).sub continuous_const).continuousOn (sub_self _)
   have h2 : Continuous fun t ↦
-      ∫ s in Ioc 0 t, κ * (θ - w (projIcc 0 T zero_le s)) ∂timeMeasure := by
-    have hc : Continuous fun s ↦ κ * (θ - w (projIcc 0 T zero_le s)) :=
+      ∫ s in Ioc 0 t, κ * (θ - horizonProcess T s w) ∂timeMeasure := by
+    have hc : Continuous fun s ↦ κ * (θ - horizonProcess T s w) :=
       continuous_const.mul (continuous_const.sub (continuous_path w))
     have h := Volterra.continuous_kernel_integral (k := fun _ ↦ 1) measurable_const
       (fun S ↦ by
@@ -154,42 +156,42 @@ theorem continuous_resolvedPath_time (hα₁ : α < 1) (w : C(Icc (0 : ℝ≥0) 
   exact (h1.comp_continuous (continuous_id.min continuous_const)
     fun t ↦ ⟨zero_le, min_le_right _ _⟩).sub (h2.comp (continuous_id.min continuous_const))
 
-theorem continuous_bracketPath_time (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
+theorem continuous_bracketPath_time (w : HorizonPath T) :
     Continuous fun t ↦ bracketPath ξ t w := by
   have h := Volterra.continuous_kernel_integral (k := fun _ ↦ 1) measurable_const
     (fun S ↦ by
       have := isFiniteMeasure_time_Ioc S
       exact integrable_const _)
     (continuous_const.mul ((continuous_path w).max continuous_const) :
-      Continuous fun s ↦ ξ ^ 2 * max (w (projIcc 0 T zero_le s)) 0)
+      Continuous fun s ↦ ξ ^ 2 * max (horizonProcess T s w) 0)
   simp only [one_mul] at h
   exact h.comp (continuous_id.min continuous_const)
 
 private theorem stronglyAdapted_sqrt_path (ξ : ℝ) :
-    StronglyAdapted (pathFiltration T) fun t w ↦ ξ * Real.sqrt (w (projIcc 0 T zero_le t)) :=
+    StronglyAdapted (horizonPathFiltration T) fun t w ↦ ξ * Real.sqrt (horizonProcess T t w) :=
   fun t ↦ (continuous_const.mul continuous_id.sqrt).comp_stronglyMeasurable
-    (stronglyAdapted_eval_pathFiltration t)
+    (stronglyAdapted_horizonProcess t)
 
-private theorem continuous_sqrt_path (ξ : ℝ) (w : C(Icc (0 : ℝ≥0) T, ℝ)) :
-    Continuous fun t ↦ ξ * Real.sqrt (w (projIcc 0 T zero_le t)) :=
+private theorem continuous_sqrt_path (ξ : ℝ) (w : HorizonPath T) :
+    Continuous fun t ↦ ξ * Real.sqrt (horizonProcess T t w) :=
   continuous_const.mul (continuous_path w).sqrt
 
 theorem pathwiseSquareIntegrable_roughVarianceLoading (T' : ℝ≥0) :
-    PathwiseSquareIntegrable (pathFiltration T) T' (roughVarianceLoading (T := T) ξ) := by
+    PathwiseSquareIntegrable (horizonPathFiltration T) T' (roughVarianceLoading (T := T) ξ) := by
   have hY := PathwiseSquareIntegrable.ofContinuous (T := T') (stronglyAdapted_sqrt_path (T := T) ξ)
     (continuous_sqrt_path ξ)
   refine ⟨?_, fun w ↦ ?_⟩
-  · let : MeasurableSpace (ℝ≥0 × C(Icc (0 : ℝ≥0) T, ℝ)) := (pathFiltration T).predictable
-    have hS : MeasurableSet (Prod.fst ⁻¹' Iic T : Set (ℝ≥0 × C(Icc (0 : ℝ≥0) T, ℝ))) :=
-      (WienerIntegralIto.measurable_fst_predictable (pathFiltration T)) measurableSet_Iic
+  · let : MeasurableSpace (ℝ≥0 × HorizonPath T) := (horizonPathFiltration T).predictable
+    have hS : MeasurableSet (Prod.fst ⁻¹' Iic T : Set (ℝ≥0 × HorizonPath T)) :=
+      (WienerIntegralIto.measurable_fst_predictable (horizonPathFiltration T)) measurableSet_Iic
     have he : Function.uncurry (roughVarianceLoading (T := T) ξ) =
         (Prod.fst ⁻¹' Iic T).indicator (Function.uncurry fun t w ↦
-          ξ * Real.sqrt (w (projIcc 0 T zero_le t))) := rfl
+          ξ * Real.sqrt (horizonProcess T t w)) := rfl
     change StronglyMeasurable (Function.uncurry (roughVarianceLoading (T := T) ξ))
     rw [he]
     exact StronglyMeasurable.indicator hY.predictable hS
   · have he : (fun s ↦ roughVarianceLoading ξ s w ^ 2) =
-        (Iic T).indicator fun s ↦ (ξ * Real.sqrt (w (projIcc 0 T zero_le s))) ^ 2 := by
+        (Iic T).indicator fun s ↦ (ξ * Real.sqrt (horizonProcess T s w)) ^ 2 := by
       funext s
       by_cases hs : s ∈ Iic T
       · simp only [roughVarianceLoading, indicator_of_mem hs]
@@ -199,18 +201,18 @@ theorem pathwiseSquareIntegrable_roughVarianceLoading (T' : ℝ≥0) :
 
 /-- If the resolved process and its square minus the bracket are martingales, then the resolved
 process is a continuous local martingale with loading `ξ √w`. -/
-theorem hasMatrixBracket_resolvedPath (hα₁ : α < 1) {P : Measure C(Icc (0 : ℝ≥0) T, ℝ)}
-    [IsFiniteMeasure P] (hM : Martingale (resolvedPath α κ θ) (pathFiltration T) P)
+theorem hasMatrixBracket_resolvedPath (hα₁ : α < 1) {P : Measure (HorizonPath T)}
+    [IsFiniteMeasure P] (hM : Martingale (resolvedPath α κ θ) (horizonPathFiltration T) P)
     (hN : Martingale (fun t w ↦ resolvedPath α κ θ t w ^ 2 - bracketPath ξ t w)
-      (pathFiltration T) P) :
-    HasMatrixBracket (pathFiltration T) P (fun _ : Unit ↦ resolvedPath α κ θ)
+      (horizonPathFiltration T) P) :
+    HasMatrixBracket (horizonPathFiltration T) P (fun _ : Unit ↦ resolvedPath α κ θ)
       (fun _ _ : Unit ↦ roughVarianceLoading ξ) := by
   have hbr : driftPath (fun s w ↦ ∑ _k : Unit,
       roughVarianceLoading ξ s w * roughVarianceLoading ξ s w) =
-      fun t (w : C(Icc (0 : ℝ≥0) T, ℝ)) ↦ bracketPath ξ t w := by
+      fun t (w : HorizonPath T) ↦ bracketPath ξ t w := by
     funext t w
     have he : (fun s ↦ ∑ _k : Unit, roughVarianceLoading ξ s w * roughVarianceLoading ξ s w) =
-        (Iic T).indicator fun s ↦ ξ ^ 2 * max (w (projIcc 0 T zero_le s)) 0 := by
+        (Iic T).indicator fun s ↦ ξ ^ 2 * max (horizonProcess T s w) 0 := by
       funext s
       rw [Fintype.sum_unique]
       by_cases hs : s ∈ Iic T
@@ -223,7 +225,7 @@ theorem hasMatrixBracket_resolvedPath (hα₁ : α < 1) {P : Measure C(Icc (0 : 
   refine ⟨fun _ ↦ hM.stronglyAdapted, fun _ w ↦ hc w, fun _ w ↦ resolvedPath_zero w,
     fun _ ↦ Martingale.IsLocalMartingale hM fun w ↦ (hc w).isCadlag,
     fun _ _ T' ↦ pathwiseSquareIntegrable_roughVarianceLoading T', fun _ _ ↦ ?_⟩
-  have he : (fun t (w : C(Icc (0 : ℝ≥0) T, ℝ)) ↦ resolvedPath α κ θ t w * resolvedPath α κ θ t w
+  have he : (fun t (w : HorizonPath T) ↦ resolvedPath α κ θ t w * resolvedPath α κ θ t w
       - driftPath (fun s w ↦ ∑ _k : Unit,
         roughVarianceLoading ξ s w * roughVarianceLoading ξ s w) t w) =
       fun t w ↦ resolvedPath α κ θ t w ^ 2 - bracketPath ξ t w := by
@@ -239,14 +241,14 @@ theorem hasMatrixBracket_resolvedPath (hα₁ : α < 1) {P : Measure C(Icc (0 : 
 `H`: its paths are nonnegative and start at `v₀`, their fourth moments are bounded, and the resolved
 process is a continuous local martingale with bracket `∫ ξ² w`. -/
 structure IsRoughVarianceLaw (H κ θ ξ v₀ : ℝ) (T : ℝ≥0)
-    (P : Measure C(Icc (0 : ℝ≥0) T, ℝ)) : Prop where
+    (P : Measure (HorizonPath T)) : Prop where
   /-- Almost every path is nonnegative and starts at `v₀`. -/
-  ae_nonneg_start : ∀ᵐ w ∂P, (∀ r, 0 ≤ w r) ∧ w (projIcc 0 T zero_le 0) = v₀
+  ae_nonneg_start : ∀ᵐ w ∂P, (∀ r, 0 ≤ w r) ∧ horizonProcess T 0 w = v₀
   /-- The fourth moments of the coordinates are bounded. -/
   moment : ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ r, ∫⁻ w, ‖w r‖ₑ ^ (4 : ℝ) ∂P ≤ C
   /-- The resolved process has loading `ξ √w` against a Brownian motion. -/
-  bracket : HasMatrixBracket (pathFiltration T) P (fun _ : Unit ↦ resolvedPath (H + 1 / 2) κ θ)
-    (fun _ _ : Unit ↦ roughVarianceLoading ξ)
+  bracket : HasMatrixBracket (horizonPathFiltration T) P
+    (fun _ : Unit ↦ resolvedPath (H + 1 / 2) κ θ) (fun _ _ : Unit ↦ roughVarianceLoading ξ)
 
 /-- The fourth moment of `V t - V 0` minus the convolution of the fractional kernel with the drift
 `κ (θ - V)` is bounded on `[0, T]` when the fourth moments of `V` are. -/
@@ -318,7 +320,7 @@ martingale problem of the rough variance gives a probability space, a Brownian m
 solution on `[0, T]` of the Volterra equation with the fractional kernel, drift `κ (θ - v)` and
 diffusion `ξ √v`. Almost surely the solution is nonnegative and starts at `v₀`, and its fourth
 moments are bounded. -/
-theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure C(Icc (0 : ℝ≥0) T, ℝ)}
+theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure (HorizonPath T)}
     [IsProbabilityMeasure P] (hP : IsRoughVarianceLaw H κ θ ξ v₀ T P) (hH : 0 < H)
     (hH₂ : H < 1 / 2) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
@@ -340,25 +342,25 @@ theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure C(Icc (0 : ℝ
   obtain ⟨Ω₁, _, P₁, _, 𝓕₁, π, hπ, -, hmeas, -, B₁, hB₁, hσ₁, hB₁c, -, hrep⟩ :=
     hP.bracket.exists_extension
   -- the solution on the extended space
-  let V (t : ℝ≥0) (z : Ω₁) : ℝ := π z (projIcc 0 T zero_le t)
+  let V (t : ℝ≥0) (z : Ω₁) : ℝ := horizonProcess T t (π z)
   have hVc (z : Ω₁) : Continuous fun t ↦ V t z := continuous_path (π z)
   have hVad : StronglyAdapted 𝓕₁ V := fun t ↦
-    (stronglyAdapted_eval_pathFiltration t).comp_measurable (hmeas t)
+    (stronglyAdapted_horizonProcess t).comp_measurable (hmeas t)
   have hVm (t : ℝ≥0) : Measurable (V t) :=
-    (continuous_eval_const (projIcc 0 T zero_le t)).measurable.comp hπ.measurable
+    (measurable_horizonProcess t).comp hπ.measurable
   have hV0 : ∀ᵐ z ∂P₁, (∀ t, 0 ≤ V t z) ∧ V 0 z = v₀ :=
     (hπ.quasiMeasurePreserving.ae hP.ae_nonneg_start).mono fun z h ↦ ⟨fun t ↦ h.1 _, h.2⟩
   have hVM (t : ℝ≥0) : ∫⁻ z, ‖V t z‖ₑ ^ (4 : ℝ) ∂P₁ ≤ M4 := by
-    have hm : Measurable fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦
-        ‖w (projIcc 0 T zero_le t)‖ₑ ^ (4 : ℝ) :=
-      ((continuous_eval_const _).measurable.eNorm).pow_const _
+    have hm : Measurable fun w : HorizonPath T ↦
+        ‖horizonProcess T t w‖ₑ ^ (4 : ℝ) :=
+      ((measurable_horizonProcess t).eNorm).pow_const _
     rw [hπ.lintegral_comp hm]
     exact h4 _
   -- the stochastic convolution equation
   set L := fractionalResolventMeasure α with hL
   have hKm := measurable_fractionalKernel α
-  let Y (t : ℝ≥0) (w : C(Icc (0 : ℝ≥0) T, ℝ)) : ℝ := ξ * Real.sqrt (w (projIcc 0 T zero_le t))
-  have hYc (w : C(Icc (0 : ℝ≥0) T, ℝ)) : Continuous fun t ↦ Y t w := continuous_sqrt_path ξ w
+  let Y (t : ℝ≥0) (w : HorizonPath T) : ℝ := ξ * Real.sqrt (horizonProcess T t w)
+  have hYc (w : HorizonPath T) : Continuous fun t ↦ Y t w := continuous_sqrt_path ξ w
   have hYp : StronglyMeasurable[𝓕₁.predictable] (Function.uncurry fun s z ↦ Y s (π z)) := by
     have had : StronglyAdapted 𝓕₁ fun s z ↦ Y s (π z) := fun t ↦
       (continuous_const.mul continuous_id.sqrt).comp_stronglyMeasurable (hVad t)

@@ -139,7 +139,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2027-01-01 — corpus 1725, modules 2149 — the rough Heston variance exists
+## 2027-01-01 — corpus 1725, modules 2150 — the rough Heston variance exists
 
 Three independent readers read the change with the lenses split among them: prose against statement and
 first principles; coherence and architecture; proofs, idiom and the application.
@@ -148,8 +148,12 @@ first principles; coherence and architecture; proofs, idiom and the application.
   solution is weak. The module, the entry and the node say so, and none calls it existence of the
   rough Heston model. Two lemmas on the cutoff solutions now name the moment bound they ask for.
 - **Coherence.** The path space, its filtration and the stopped paths moved out of the Wasserstein
-  module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. Continuity of
-  translation in `Lᵖ` and the elementary moment bounds are general lemmas now.
+  module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. The martingale
+  problem of the square-root equation is stochastic calculus, for a fractional kernel of any order
+  between `1/2` and `1`. It sits beside the square-root diffusion, in
+  `Probability/Brownian/SDE/SquareRootVolterraLaw.lean`, and the rough variance is its case `α = H +
+  1/2`. The chain-reach count found it filed under the Heston model, where no statement tied it to a
+  price. Continuity of translation in `Lᵖ` and the elementary moment bounds are general lemmas now.
 - **First principles.** One identity for square-root noise (`integral_eq_volterra_of_sqrt_noise`) gives
   the mean equation of a full rough Heston state and of the variance alone.
 - **Economy.** Two recovery lemmas at a fixed time that nothing used any more are gone.

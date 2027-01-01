@@ -12760,15 +12760,15 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.exists_isVolterraSolution_roughVariance
 
-/-- info: 'MathFinLib.Heston.exists_isRoughVarianceLaw' depends on axioms:
+/-- info: 'MathFinLib.Heston.exists_isSquareRootLaw' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.exists_isRoughVarianceLaw
+#print axioms MathFinLib.Heston.exists_isSquareRootLaw
 
-/-- info: 'MathFinLib.Heston.IsRoughVarianceLaw.exists_isVolterraSolution' depends on axioms:
+/-- info: 'MathFinLib.Volterra.IsSquareRootLaw.exists_isVolterraSolution' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.IsRoughVarianceLaw.exists_isVolterraSolution
+#print axioms MathFinLib.Volterra.IsSquareRootLaw.exists_isVolterraSolution
 
 /-- info: 'MathFinLib.martingale_horizonPathFiltration_of_tendsto' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

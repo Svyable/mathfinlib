@@ -944,6 +944,7 @@ graph TD
   hjbStationaryViscosity["The value of a discounted problem is the only bounded viscosity solution"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   martingaleRepresentationL1["Martingale representation without a second moment"]:::proved
+  roughHestonVarianceExistence["Weak existence of the rough Heston variance"]:::proved
   sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::proved
   sdeHolderSolution["Existence and uniqueness for a Hölder diffusion coefficient in dimension one"]:::proved
   sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
@@ -6280,6 +6281,29 @@ graph TD
   itoProductRule --> martingaleRepresentationL1
   martingaleRepresentationVector --> martingaleRepresentationL1
   stoppedLocalItoEnergy --> martingaleRepresentationL1
+  brownianFamily --> roughHestonVarianceExistence
+  brownianMotion --> roughHestonVarianceExistence
+  brownianNaturalFiltration --> roughHestonVarianceExistence
+  covariance --> roughHestonVarianceExistence
+  filteredBrownianMotion --> roughHestonVarianceExistence
+  fullHorizonItoIntegral --> roughHestonVarianceExistence
+  itoDifferential --> roughHestonVarianceExistence
+  itoIntegralClm --> roughHestonVarianceExistence
+  localItoPathwiseSquareIntegrable --> roughHestonVarianceExistence
+  localMartingale --> roughHestonVarianceExistence
+  martingale --> roughHestonVarianceExistence
+  matrixBracket --> roughHestonVarianceExistence
+  simpleItoIntegral --> roughHestonVarianceExistence
+  stochasticVolterraEquation --> roughHestonVarianceExistence
+  bracketCompensator --> roughHestonVarianceExistence
+  burkholderDavisGundy --> roughHestonVarianceExistence
+  doobRepresentation --> roughHestonVarianceExistence
+  isometryExtension --> roughHestonVarianceExistence
+  itoProcessLocalMartingaleIffZeroDrift --> roughHestonVarianceExistence
+  itoProductRule --> roughHestonVarianceExistence
+  stochasticFubini --> roughHestonVarianceExistence
+  stochasticVolterraLipschitz --> roughHestonVarianceExistence
+  stoppedLocalItoEnergy --> roughHestonVarianceExistence
   brownianFamily --> sdeFlowDerivative
   brownianMotion --> sdeFlowDerivative
   covariance --> sdeFlowDerivative
@@ -9045,6 +9069,7 @@ graph TD
 | `thm:hjb-stationary-viscosity` The value of a discounted problem is the only bounded viscosity solution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-stationary-viscosity%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:martingale-representation-l1` Martingale representation without a second moment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
+| `thm:rough-heston-variance-existence` Weak existence of the rough Heston variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arough-heston-variance-existence%22%20in%3Abody) |
 | `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:sde-holder-solution` Existence and uniqueness for a Hölder diffusion coefficient in dimension one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-holder-solution%22%20in%3Abody) |
 | `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |

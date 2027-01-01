@@ -453,6 +453,8 @@ public import MathFinLib.Probability.Brownian.SDE.HolderSolution
 -- Linear equations, the square-root diffusion
 public import MathFinLib.Probability.Brownian.SDE.LinearEquation
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
+public import MathFinLib.Probability.Brownian.SDE.SquareRootVolterraLaw
+public import MathFinLib.Probability.Brownian.SDE.SquareRootVolterraPath
 -- The Feynman–Kac formula, and its solutions that are exponentials of affine functions
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
@@ -1258,7 +1260,6 @@ public import MathFinLib.Models.StochVol.Heston
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
 public import MathFinLib.Models.StochVol.RoughVarianceExistence
-public import MathFinLib.Models.StochVol.RoughVarianceLaw
 public import MathFinLib.Models.StochVol.RoughVariancePositivity
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance

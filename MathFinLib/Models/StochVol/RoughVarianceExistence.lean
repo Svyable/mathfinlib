@@ -5,8 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.StochVol.RoughVarianceLaw
 public import MathFinLib.Models.StochVol.RoughVariancePositivity
+public import MathFinLib.Probability.Brownian.SDE.SquareRootVolterraLaw
 public import MathFinLib.Probability.Martingales.BracketCompensator
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 public import Mathlib.MeasureTheory.Measure.Prokhorov
@@ -31,7 +31,7 @@ martingale problem of the rough variance, and that problem gives back the equati
 
 ## Main results
 
-* `exists_isRoughVarianceLaw`: the martingale problem of the rough variance has a solution.
+* `exists_isSquareRootLaw`: the martingale problem of the rough variance has a solution.
 * `exists_isVolterraSolution_roughVariance`: weak existence of a nonnegative rough variance.
 
 ## References
@@ -52,7 +52,7 @@ noncomputable section
 namespace MathFinLib.Heston
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto MathFinLib.Volterra
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open MathFinLib.BracketCompensator (bracketProcess bracketProcess_eq bracketProcess_adapted
@@ -61,20 +61,6 @@ open MathFinLib.PointwiseBracket (bracketRep)
 open scoped NNReal ENNReal Topology
 
 variable {T : ℝ≥0}
-
-private theorem le_one_add (a : ℝ≥0∞) : a ≤ 1 + a ^ (4 : ℝ) := by
-  simpa only [pow_one, ENNReal.rpow_ofNat] using pow_le_one_add_pow (by norm_num : 1 ≤ 4) a
-
-private theorem sq_le_one_add (a : ℝ≥0∞) : a ^ 2 ≤ 1 + a ^ (4 : ℝ) := by
-  simpa only [ENNReal.rpow_ofNat] using pow_le_one_add_pow (by norm_num : 2 ≤ 4) a
-
-/-- A second moment is at most one plus the fourth moment. -/
-private theorem lintegral_sq_le_one_add {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {f : Ω → ℝ} {C : ℝ≥0∞}
-    (h : ∫⁻ ω, ‖f ω‖ₑ ^ (4 : ℝ) ∂μ ≤ C) : ∫⁻ ω, ‖f ω‖ₑ ^ 2 ∂μ ≤ 1 + C := by
-  refine (lintegral_mono fun ω ↦ sq_le_one_add _).trans ?_
-  rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-  exact add_le_add le_rfl h
 
 /-! ### Moments -/
 
@@ -297,11 +283,8 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
     have hb : ∫⁻ s, ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ∂μT ≤ ∫⁻ _, (1 + M4) ∂μT := by
       refine lintegral_mono_ae ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-      have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-        (Real.eNorm_abs _).trans_le (le_one_add _)
-      refine (lintegral_mono h1).trans ?_
-      rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-      exact add_le_add le_rfl (h4 s hs.2)
+      simpa only [Real.eNorm_abs, pow_one] using
+        lintegral_pow_le_one_add (m := 1) (by norm_num) (h4 s hs.2)
     refine hb.trans_lt ?_
     rw [lintegral_const]
     exact ENNReal.mul_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hM4.lt_top⟩)
@@ -311,12 +294,9 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
   have hWi : Integrable W Q := hfi.integral_prod_right
   have hXs (s : ℝ≥0) (hs : s ≤ T) : Integrable (fun ω ↦ |X s ω ()|) Q ∧
       ∫ ω, |X s ω ()| ∂Q ≤ 1 + M4.toReal := by
-    have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-      (Real.eNorm_abs _).trans_le (le_one_add _)
     have hb : ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ≤ 1 + M4 := by
-      refine (lintegral_mono h1).trans ?_
-      rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-      exact add_le_add le_rfl (h4 s hs)
+      simpa only [Real.eNorm_abs, pow_one] using
+        lintegral_pow_le_one_add (m := 1) (by norm_num) (h4 s hs)
     have hfin : 1 + M4 ≠ ∞ := ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩
     refine ⟨⟨(hXmeas s).abs.aestronglyMeasurable, hb.trans_lt hfin.lt_top⟩, ?_⟩
     rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ abs_nonneg _)
@@ -340,38 +320,6 @@ private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] 
   refine (integral_mono_ae hfi.integral_prod_left (integrable_const _) hb).trans_eq ?_
   rw [integral_const, hμT, smul_eq_mul]
   ring
-
-/-- The error of `x² - a` against `i² - b`, when `x - i` is `c δ`-small and `b - a` is `√δ W`-small
-for a cutoff `δ ≤ 1`. -/
-private theorem abs_sq_sub_sq_sub_le {x i a b c δ W : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
-    (hx : |x - i| ≤ c * δ) (hb : |b - a| ≤ Real.sqrt δ * W) :
-    |x ^ 2 - a - (i ^ 2 - b)| ≤ Real.sqrt δ * (2 * c * |x| + 3 * c ^ 2 + W) := by
-  have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hδ1
-  have hds : δ ≤ Real.sqrt δ := by
-    have h := Real.sq_sqrt hδ.le
-    nlinarith only [h, h1, Real.sqrt_nonneg δ]
-  set y := x - i with hy'
-  have hD : x ^ 2 - a - (i ^ 2 - b) = 2 * x * y - y ^ 2 + (b - a) := by
-    rw [hy']
-    ring
-  have h2xy : |2 * x * y| ≤ 2 * c * |x| * Real.sqrt δ := by
-    rw [abs_mul, abs_mul, abs_two]
-    have h := mul_le_mul_of_nonneg_left (hx.trans (mul_le_mul_of_nonneg_left hds hc))
-      (by positivity : (0 : ℝ) ≤ 2 * |x|)
-    linarith only [h]
-  have hy2 : |y ^ 2| ≤ 3 * c ^ 2 * Real.sqrt δ := by
-    rw [abs_pow]
-    have h := pow_le_pow_left₀ (abs_nonneg y) hx 2
-    have hdd : δ ^ 2 ≤ Real.sqrt δ := by
-      refine le_trans ?_ hds
-      nlinarith only [hδ.le, hδ1]
-    have h' := mul_le_mul_of_nonneg_left hdd (sq_nonneg c)
-    have h'' := mul_nonneg (sq_nonneg c) (Real.sqrt_nonneg δ)
-    rw [mul_pow] at h
-    linarith only [h, h', h'']
-  rw [hD]
-  refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) hb).trans ?_)
-  linarith only [h2xy, hy2]
 
 /-- For a solution of the cutoff equation with fourth moments at most `M4`, read as a random path:
 its paths are nonnegative and start at `v₀`, and the resolved process and its square minus the
@@ -446,9 +394,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hXsq (s : ℝ≥0) (hs : s ≤ T) :
       ∫⁻ ω, ‖X s ω ()‖ₑ ^ 2 ∂Q ≤ ((1 + M4).toNNReal : ℝ≥0∞) := by
     rw [ENNReal.coe_toNNReal (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩)]
-    refine (lintegral_mono fun ω ↦ sq_le_one_add _).trans ?_
-    rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-    exact add_le_add le_rfl (h4 s hs)
+    exact lintegral_pow_le_one_add (by norm_num) (h4 s hs)
   have hdec :
       ∀ᵐ ω ∂Q, (∀ t ≤ T, ∫ u in Ioc 0 t, (X (t - u) ω () - v₀) ∂L =
           (∫ s in Ioc 0 t, roughVarianceDriftApprox κ θ δ (X s ω ()) ∂timeMeasure) +
@@ -510,9 +456,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hint {f : Ω → ℝ} (hf : AEStronglyMeasurable f Q)
       (h : ∫⁻ ω, ‖f ω‖ₑ ^ (4 : ℝ) ∂Q ≤ CΦ) : Integrable f Q ∧ ∫ ω, |f ω| ∂Q ≤ KΦ := by
     have hb : ∫⁻ ω, ‖f ω‖ₑ ∂Q ≤ 1 + CΦ := by
-      refine (lintegral_mono fun ω ↦ le_one_add _).trans ?_
-      rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-      exact add_le_add le_rfl h
+      simpa only [pow_one] using lintegral_pow_le_one_add (m := 1) (by norm_num) h
     refine ⟨⟨hf, hb.trans_lt h1CΦ.lt_top⟩, ?_⟩
     simp only [← Real.norm_eq_abs]
     rw [integral_norm_eq_lintegral_eNorm hf]
@@ -554,9 +498,19 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
     refine ⟨hm, ?_⟩
     have hb : ∫⁻ ω, ‖resolvedPath (H + 1 / 2) κ θ t (U ω) ^ 2‖ₑ ∂Q ≤ 1 + CΦ := by
       simp only [eNorm_pow]
-      exact lintegral_sq_le_one_add (hΦ4 t)
+      exact lintegral_pow_le_one_add (by norm_num) (hΦ4 t)
     exact hb.trans_lt h1CΦ.lt_top
   have hsd := Real.sqrt_nonneg δ
+  have hsq {x i a b w : ℝ} (hx : |x - i| ≤ c * Real.sqrt δ) (hb : |b - a| ≤ Real.sqrt δ * w) :
+      |x ^ 2 - a - (i ^ 2 - b)| ≤ Real.sqrt δ * (2 * c * |x| + 3 * c ^ 2 + w) := by
+    have hc2 := mul_nonneg (sq_nonneg c) hsd
+    have h1 := mul_le_mul_of_nonneg_left hx (mul_nonneg zero_le_two (abs_nonneg x))
+    have h2 := pow_le_pow_left₀ (abs_nonneg _) hx 2
+    have h3 := mul_le_mul_of_nonneg_left (Real.sqrt_le_one.2 hδ1) hc2
+    rw [show x ^ 2 - a - (i ^ 2 - b) = 2 * x * (x - i) - (x - i) ^ 2 + (b - a) by ring]
+    refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) hb).trans ?_)
+    rw [abs_mul, abs_mul, abs_two, abs_pow]
+    linarith only [h1, h2, h3, hc2]
   refine ⟨hIi, hMqi, ?_, ?_⟩
   · have h : ∀ᵐ ω ∂Q, |resolvedPath (H + 1 / 2) κ θ t (U ω) - I t ω| ≤ c * Real.sqrt δ := by
       filter_upwards [hΦU t ht] with ω h
@@ -568,7 +522,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
         - (I t ω ^ 2 - br t ω)| ≤ Real.sqrt δ *
           (2 * c * |resolvedPath (H + 1 / 2) κ θ t (U ω)| + 3 * c ^ 2 + W ω) := by
       filter_upwards [hΦU t ht, hWb] with ω h1 h2
-      exact abs_sq_sub_sq_sub_le hc0 hδ hδ1 h1 (h2 t ht)
+      exact hsq (h1.trans hδc) (h2 t ht)
     have h1 : Integrable
         (fun ω ↦ 2 * c * |resolvedPath (H + 1 / 2) κ θ t (U ω)| + 3 * c ^ 2) Q :=
       ((hΦi t).1.abs.const_mul _).add (integrable_const _)
@@ -587,10 +541,10 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
 /-- **The martingale problem of the rough variance has a solution.** For `0 < H < 1/2`, a
 nonnegative start and `0 ≤ κ θ`, some law on `C([0, T], ℝ)` solves it. The proof takes a weak limit
 of the laws of the cutoff solutions. -/
-theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ θ ξ v₀ : ℝ)
+theorem exists_isSquareRootLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ θ ξ v₀ : ℝ)
     (hv₀ : 0 ≤ v₀) (hκθ : 0 ≤ κ * θ) (T : ℝ≥0) :
     ∃ P : Measure (HorizonPath T),
-      IsProbabilityMeasure P ∧ IsRoughVarianceLaw H κ θ ξ v₀ T P := by
+      IsProbabilityMeasure P ∧ IsSquareRootLaw (H + 1 / 2) κ θ ξ v₀ T P := by
   have hα₁ : H + 1 / 2 < 1 := by linarith only [hH₂]
   -- the cutoff solutions
   obtain ⟨Ω, _, Q, _, 𝓕, B, hB₀, hBc, -⟩ := exists_isBrownianFamily Unit
@@ -657,7 +611,7 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
       (P : Measure (HorizonPath T)) :=
     hlimit (continuous_resolvedPath hα₁) (fun _ _ h w ↦ resolvedPath_stopPath h w)
       (fun t ↦ funext (resolvedPath_min t)) h1C
-      (fun n t ↦ lintegral_sq_le_one_add (hmomU n t).1) M hM
+      (fun n t ↦ lintegral_pow_le_one_add (by norm_num) (hmomU n t).1) M hM
       fun n t ht ↦ ⟨(herr n t ht).1, (herr n t ht).2.2.1⟩
   have hNm : Martingale (fun t w ↦ resolvedPath (H + 1 / 2) κ θ t w ^ 2 - bracketPath ξ t w)
       (horizonPathFiltration T) (P : Measure (HorizonPath T)) := by
@@ -674,7 +628,7 @@ theorem exists_isRoughVarianceLaw {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) (κ
       refine (pow_le_pow_left' eNorm_sub_le 2).trans
         (((sq_add_two_le _ _).trans_eq (mul_add _ _ _).symm).trans ?_)
       rw [eNorm_pow, ← pow_mul, ENNReal.rpow_ofNat (‖resolvedPath _ _ _ _ _‖ₑ)]
-      exact mul_le_mul' le_rfl (add_le_add le_rfl (sq_le_one_add _))
+      exact mul_le_mul' le_rfl (add_le_add le_rfl (pow_le_one_add_rpow (by norm_num) _))
     have hm : Measurable fun ω ↦
         ‖resolvedPath (H + 1 / 2) κ θ t (U (δ (φ n)) ω)‖ₑ ^ (4 : ℝ) :=
       (((continuous_resolvedPath hα₁ t).measurable.comp (hUm _)).eNorm).pow_const _
@@ -730,7 +684,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
         T (fun _ _ _ ↦ v₀) V ∧
       (∀ᵐ ω ∂Q, (∀ t, 0 ≤ V t ω ()) ∧ V 0 ω () = v₀) ∧
       ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ t, ∫⁻ ω, ‖V t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ C := by
-  obtain ⟨P, _, hP⟩ := exists_isRoughVarianceLaw hH hH₂ κ θ ξ v₀ hv₀ hκθ T
-  exact hP.exists_isVolterraSolution hH hH₂
+  obtain ⟨P, _, hP⟩ := exists_isSquareRootLaw hH hH₂ κ θ ξ v₀ hv₀ hκθ T
+  exact hP.exists_isVolterraSolution (by linarith only [hH]) (by linarith only [hH₂])
 
 end MathFinLib.Heston

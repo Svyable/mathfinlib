@@ -853,8 +853,9 @@ moments.
 The coefficients cut off near zero are Lipschitz. Their solutions are nonnegative
 (`roughVarianceApprox_nonneg`) and have tight laws. Under a limit law the process resolved by the
 first-kind resolvent of `K`, and its square minus the bracket, are martingales
-(`exists_isRoughVarianceLaw`). That martingale problem gives a Brownian motion and the equation
-(`IsRoughVarianceLaw.exists_isVolterraSolution`).
+(`Heston.exists_isSquareRootLaw`). That martingale problem gives a Brownian motion and the equation,
+for any fractional kernel of order between `1/2` and `1`
+(`Volterra.IsSquareRootLaw.exists_isVolterraSolution`).
 
 Not proved: uniqueness in law or pathwise, a log-price driven with the variance, the characteristic
 function, any price, and general completely monotone kernels or several dimensions. These keep

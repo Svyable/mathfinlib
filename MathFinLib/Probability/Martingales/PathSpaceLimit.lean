@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Analysis.MomentWeakLimit
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
@@ -27,6 +28,8 @@ stopped path, and this property passes to weak limits of approximate martingales
 ## Main results
 
 * `stronglyAdapted_horizonProcess`: the coordinate process is adapted.
+* `MeasureTheory.setIntegral_preimage_eq_zero_of_forall_boundedContinuous`: a function orthogonal to
+  the bounded continuous functions of a map integrates to zero over the events of that map.
 * `martingale_horizonPathFiltration_of_forall_integral_eq`: the test by bounded continuous
   functions of the stopped path.
 * `martingale_horizonPathFiltration_of_tendsto`: let the laws of random paths converge weakly, and
@@ -137,24 +140,28 @@ theorem stronglyMeasurable_horizonPathFiltration {s : ℝ≥0} {F : HorizonPath 
   rw [hF']
   exact (hF.comp (Measurable.of_comap_le le_rfl)).stronglyMeasurable
 
-private theorem setIntegral_preimage_eq_zero {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
-    [BorelSpace E] [HasOuterApproxClosed E] {ν : Measure E} {c : E → E} (hc : Continuous c)
-    {h : E → ℝ} (hh : Integrable h ν) (h0 : ∀ g : E →ᵇ ℝ, ∫ w, g (c w) * h w ∂ν = 0)
-    {S : Set E} (hS : MeasurableSet S) : ∫ w in c ⁻¹' S, h w ∂ν = 0 := by
+/-- If an integrable `h` is orthogonal to every bounded continuous function of a continuous map `c`,
+its integral over the preimage under `c` of every measurable set is zero. -/
+theorem _root_.MeasureTheory.setIntegral_preimage_eq_zero_of_forall_boundedContinuous
+    {E F : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+    [TopologicalSpace F] [MeasurableSpace F] [BorelSpace F] [HasOuterApproxClosed F]
+    {ν : Measure E} {c : E → F} (hc : Continuous c) {h : E → ℝ} (hh : Integrable h ν)
+    (h0 : ∀ g : F →ᵇ ℝ, ∫ w, g (c w) * h w ∂ν = 0) {S : Set F} (hS : MeasurableSet S) :
+    ∫ w in c ⁻¹' S, h w ∂ν = 0 := by
   have hfin {k : E → ℝ} (hk : Integrable k ν) :
       IsFiniteMeasure ((ν.withDensity fun w ↦ ENNReal.ofReal (k w)).map c) := by
     have := isFiniteMeasure_withDensity_ofReal hk.2
     infer_instance
   have := hfin hh
   have : IsFiniteMeasure ((ν.withDensity fun w ↦ ENNReal.ofReal (-h w)).map c) := hfin hh.neg
-  have hint {k : E → ℝ} (hk : Integrable k ν) (g : E →ᵇ ℝ) :
+  have hint {k : E → ℝ} (hk : Integrable k ν) (g : F →ᵇ ℝ) :
       ∫ x, g x ∂(ν.withDensity fun w ↦ ENNReal.ofReal (k w)).map c =
         ∫ w, max (k w) 0 * g (c w) ∂ν := by
     rw [integral_map hc.measurable.aemeasurable g.continuous.aestronglyMeasurable,
       integral_withDensity_eq_integral_toReal_smul₀ hk.1.aemeasurable.ennreal_ofReal
         (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
     simp only [ENNReal.toReal_ofReal', smul_eq_mul]
-  have hi {k : E → ℝ} (hk : Integrable k ν) (g : E →ᵇ ℝ) :
+  have hi {k : E → ℝ} (hk : Integrable k ν) (g : F →ᵇ ℝ) :
       Integrable (fun w ↦ max (k w) 0 * g (c w)) ν :=
     hk.pos_part.mul_bdd (g.continuous.comp hc).aestronglyMeasurable
       (ae_of_all _ fun w ↦ g.norm_coe_le_norm _)
@@ -170,7 +177,7 @@ private theorem setIntegral_preimage_eq_zero {E : Type*} [TopologicalSpace E] [M
     rcases le_total 0 (h w) with hw | hw
     · rw [max_eq_right hw, max_eq_left (neg_nonpos.2 hw), sub_zero, mul_comm]
     · rw [max_eq_left hw, max_eq_right (neg_nonneg.2 hw), zero_sub, neg_neg, mul_comm]
-  have h1 := congrArg (fun m : Measure E ↦ m S) heq
+  have h1 := congrArg (fun m : Measure F ↦ m S) heq
   simp only [Measure.map_apply hc.measurable hS, withDensity_apply _ (hS.preimage hc.measurable)]
     at h1
   rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hh.restrict, h1, sub_self]
@@ -196,20 +203,10 @@ theorem martingale_horizonPathFiltration_of_forall_integral_eq
   refine ae_eq_condExp_of_forall_setIntegral_eq ((horizonPathFiltration T).le i) (hi _)
     (fun s _ _ ↦ (hi i).integrableOn) (fun s hs _ ↦ ?_) (hM i).aestronglyMeasurable
   obtain ⟨S, hS, rfl⟩ := hs
-  have h := setIntegral_preimage_eq_zero (continuous_stopPath i) ((hi (min j T)).sub (hi i))
-    (h0 i (min j T) hj (min_le_right _ _)) hS
+  have h := setIntegral_preimage_eq_zero_of_forall_boundedContinuous (continuous_stopPath i)
+    ((hi (min j T)).sub (hi i)) (h0 i (min j T) hj (min_le_right _ _)) hS
   rw [integral_sub' (hi (min j T)).integrableOn (hi i).integrableOn, sub_eq_zero] at h
   exact h.symm
-
-private theorem memLp_two_of_lintegral_enorm_sq_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {f : Ω → ℝ} (hf : AEStronglyMeasurable f μ) {C : ℝ≥0∞} (hC : C ≠ ∞)
-    (h : ∫⁻ ω, ‖f ω‖ₑ ^ 2 ∂μ ≤ C) : MemLp f 2 μ := by
-  refine (memLp_two_iff_integrable_sq hf).2 ⟨hf.pow 2, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun x ↦ sq_nonneg (f x))]
-  have he (x : ℝ) : ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := by
-    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
-  simp only [he]
-  exact h.trans_lt hC.lt_top
 
 /-- **Weak limits of approximate martingales.** Let the laws `ν n` of the random paths `U n`
 converge to `P`, with `U n` adapted to `𝓕`. Let `F t` be continuous on path space, non-anticipating
@@ -234,11 +231,14 @@ theorem martingale_horizonPathFiltration_of_tendsto {Ω : Type*} {mΩ : Measurab
   have hlaw (n : ℕ) (f : HorizonPath T → ℝ≥0∞) (hf : Measurable f) :
       ∫⁻ w, f w ∂(ν n : Measure _) = ∫⁻ ω, f (U n ω) ∂Q := by
     rw [hν, lintegral_map hf (hUm _)]
-  have hL2 (t : ℝ≥0) : MemLp (F t) 2 (P : Measure (HorizonPath T)) :=
-    memLp_two_of_lintegral_enorm_sq_le (hFc t).aestronglyMeasurable hC <|
+  have hL2 (t : ℝ≥0) : MemLp (F t) 2 (P : Measure (HorizonPath T)) := by
+    have h : ∫⁻ w, ‖F t w‖ₑ ^ 2 ∂(P : Measure (HorizonPath T)) ≤ C :=
       lintegral_enorm_sq_le_of_tendsto hlim (hFc t) fun n ↦ by
         rw [hlaw _ _ ((hFc t).measurable.eNorm.pow_const _)]
         exact h2 n t
+    refine (memLp_two_iff_integrable_sq (hFc t).aestronglyMeasurable).2
+      ⟨((hFc t).pow 2).aestronglyMeasurable, ?_⟩
+    simpa only [hasFiniteIntegral_iff_eNorm, eNorm_pow] using h.trans_lt hC.lt_top
   refine ⟨martingale_horizonPathFiltration_of_forall_integral_eq
     (fun t ↦ stronglyMeasurable_horizonPathFiltration (hFc t).measurable (hFs t t le_rfl))
     (fun t ↦ (hL2 t).integrable one_le_two) hFT fun s t hst ht g ↦ ?_, hL2⟩
@@ -275,10 +275,12 @@ theorem martingale_horizonPathFiltration_of_tendsto {Ω : Type*} {mΩ : Measurab
     have hZi {Y : Ω → ℝ} (hY : Integrable Y Q) : Integrable (fun ω ↦ Z ω * Y ω) Q :=
       hY.bdd_mul (hZ.mono (𝓕.le s) le_rfl).aestronglyMeasurable
         (ae_of_all _ fun _ ↦ g.norm_coe_le_norm _)
-    have hF (r : ℝ≥0) : Integrable (fun ω ↦ F r (U n ω)) Q :=
-      (memLp_two_of_lintegral_enorm_sq_le
-        ((hFc r).comp_aestronglyMeasurable (hUm n).aestronglyMeasurable) hC
-        (h2 n r)).integrable one_le_two
+    have hF (r : ℝ≥0) : Integrable (fun ω ↦ F r (U n ω)) Q := by
+      refine ⟨(hFc r).comp_aestronglyMeasurable (hUm n).aestronglyMeasurable, ?_⟩
+      have h := lintegral_pow_le_one_add (μ := Q) (m := 1) (by norm_num : ((1 : ℕ) : ℝ) ≤ 2)
+        (by simpa only [ENNReal.rpow_ofNat] using h2 n r)
+      simpa only [hasFiniteIntegral_iff_eNorm, pow_one] using
+        h.trans_lt (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hC.lt_top⟩)
     have hMs : ∫ ω, Z ω * M n t ω ∂Q = ∫ ω, Z ω * M n s ω ∂Q := by
       rw [← integral_mul_condExp (𝓕.le s) (hMi n t ht) hZ (C := ‖g‖)
         fun _ ↦ g.norm_coe_le_norm _]

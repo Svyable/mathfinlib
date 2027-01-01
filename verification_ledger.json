@@ -43515,6 +43515,34 @@
       "verified_at_commit": "ff71c22a0bd3b2ac02a6c40809b45800008e0f3a",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "sc-gaussian-initial-enlargement-information-drift": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 4
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "93dc61589629385b9bce8243c90500d90904eda7f5a1519532d5a692112245b0",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "874f78cd31fab93394e7861c2e3f64a660b8aa9a25bdc4f16865e53717a713bc",
+      "date": "2027-01-01",
+      "dependencies": "c022e513d9efb6445aaf769aa6c7be3d4aab75f68c53874fd0b5798a99ca865f",
+      "elapsed_s": 5.926100095000038,
+      "id": "sc-gaussian-initial-enlargement-information-drift",
+      "input_hash": "aa4a1b24d5d6fa13ab7f906858e1bee1e02c8ea860dd94d63f3488eb49aeaa91",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "23659bfdc6fc50249f50013990b87f6a2299d982fb20dcfd8e97ff5ced307abf",
+      "schema": 2,
+      "snippet": "b8f38e7f5252c53476e8c1a79d2b619bb34ed0207a8fe79ccb271ca244ffc387",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "b76052e2d2e09882e845699b71bf53544a6f8197",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "sc-general-semimartingale-integral": {
       "audit": {
         "anonymous": 0,

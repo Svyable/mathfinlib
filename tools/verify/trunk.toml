@@ -185,9 +185,10 @@ process_values = [
 transition_means = [
   "MathFinLib.feynmanKacValue",
 ]
-# The market price of risk of stocks: the exposure of least norm that explains their drift.
+# Market prices of risk: the exposure of least norm that explains the drift of stocks, and the
+# exposures of the two drivers of the two-currency market.
 risk_exposures = [
-  "MathFinLib.riskPrice",
+  "MathFinLib.riskPrice", "MathFinLib.QuantoParameters.priceOfRisk",
 ]
 # Early exercise premium above the unclipped payoff.
 difference = [

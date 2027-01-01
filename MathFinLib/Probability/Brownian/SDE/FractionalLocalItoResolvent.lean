@@ -44,7 +44,8 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Set Filter LocalIto
-open scoped NNReal ENNReal
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
@@ -188,6 +189,8 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
   let Y (u : ℝ≥0) (ω : Ω) := X (min u t₀) ω
   have hYc (ω : Ω) : Continuous fun u ↦ Y u ω := (hXc ω).comp (continuous_id.min continuous_const)
   refine continuous_iff_continuousAt.2 fun a ↦ ?_
+  have hd (u : ℝ≥0) : Measurable fun ω ↦ ‖Y u ω - Y a ω‖ₑ :=
+    ((hXm (min u t₀)).sub (hXm (min a t₀))).eNorm
   have hsq : Tendsto (fun u ↦ ∫⁻ ω, ‖Y u ω - Y a ω‖ₑ ^ 2 ∂μ) (𝓝 a) (𝓝 0) := by
     let K : ℝ≥0∞ := 2 ^ ((4 : ℝ) - 1) * (C + C)
     have hK : K ≠ ∞ := by
@@ -196,22 +199,21 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
     have hfour (u : ℝ≥0) : ∫⁻ ω, ‖Y u ω - Y a ω‖ₑ ^ (4 : ℝ) ∂μ ≤ K := by
       have hp (ω : Ω) : ‖Y u ω - Y a ω‖ₑ ^ (4 : ℝ) ≤
           2 ^ ((4 : ℝ) - 1) * (‖Y u ω‖ₑ ^ (4 : ℝ) + ‖Y a ω‖ₑ ^ (4 : ℝ)) :=
-        (ENNReal.rpow_le_rpow enorm_sub_le (by norm_num)).trans
+        (ENNReal.rpow_le_rpow eNorm_sub_le (by norm_num)).trans
           (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ (by norm_num))
       refine (lintegral_mono hp).trans ?_
       rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
-        ENNReal.ofNat_ne_top), lintegral_add_left ((hXm _).enorm.pow_const _)]
+        ENNReal.ofNat_ne_top), lintegral_add_left ((hXm _).eNorm.pow_const _)]
       exact mul_le_mul' le_rfl (add_le_add (h4 _ (min_le_right _ _)) (h4 _ (min_le_right _ _)))
     have htr (N : ℕ) : Tendsto (fun u ↦ ∫⁻ ω, min (‖Y u ω - Y a ω‖ₑ ^ 2) N ∂μ) (𝓝 a) (𝓝 0) := by
       have h := tendsto_lintegral_filter_of_dominated_convergence (μ := μ) (l := 𝓝 a)
         (F := fun u ω ↦ min (‖Y u ω - Y a ω‖ₑ ^ 2) (N : ℝ≥0∞)) (f := fun _ ↦ 0)
         (fun _ ↦ (N : ℝ≥0∞))
-        (Eventually.of_forall fun u ↦ (((hXm _).sub (hXm _)).enorm.pow_const 2).min
-          measurable_const)
+        (Eventually.of_forall fun u ↦ ((hd u).pow_const 2).min measurable_const)
         (Eventually.of_forall fun u ↦ ae_of_all _ fun ω ↦ min_le_right _ _)
         (by simp [ENNReal.mul_ne_top]) (ae_of_all _ fun ω ↦ by
           have hc : Continuous fun u ↦ min (‖Y u ω - Y a ω‖ₑ ^ 2) (N : ℝ≥0∞) :=
-            ((ENNReal.continuous_pow 2).comp ((hYc ω).sub continuous_const).enorm).min
+            ((ENNReal.continuous_pow 2).comp ((hYc ω).sub continuous_const).eNorm).min
               continuous_const
           simpa using hc.tendsto a)
       simpa using h
@@ -230,10 +232,10 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
             show d ^ 4 = d ^ 2 * d ^ 2 by ring]
           exact mul_le_mul' le_rfl h
       refine (lintegral_mono hp).trans ?_
-      rw [lintegral_add_left ((((hXm _).sub (hXm _)).enorm.pow_const 2).min measurable_const)]
+      rw [lintegral_add_left (((hd u).pow_const 2).min measurable_const)]
       refine add_le_add le_rfl ?_
       simp only [div_eq_mul_inv]
-      rw [lintegral_mul_const _ (((hXm _).sub (hXm _)).enorm.pow_const _)]
+      rw [lintegral_mul_const _ ((hd u).pow_const _)]
       exact mul_le_mul' (hfour u) le_rfl
     refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
     have hε2 : ε / 2 ≠ 0 := (ENNReal.half_pos hε.ne').ne'
@@ -281,12 +283,14 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
     measurable_uncurry_of_continuous_of_measurable hXc hXm
   have h2 (u : ℝ≥0) : MemLp (X (min u t₀)) 2 μ := by
     refine MemLp.mono_exponent (p := 2) (q := 4) ?_ (by norm_num)
-    refine ⟨(hXm _).aestronglyMeasurable, ?_⟩
+    change eLpNorm _ _ _ < _
     rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
       (hXm _).aestronglyMeasurable]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity)
       (ne_top_of_le_ne_top hC (h4 _ ((min_le_right _ _).trans ht₀)))
   let Xc (u : ℝ≥0) : Lp ℝ 2 μ := (h2 u).toLp (X (min u t₀))
+  have hXae (u : ℝ≥0) (hu : u ≤ t₀) : ⇑(Xc u) =ᵐ[μ] X u :=
+    (h2 u).coeFn_toLp.trans (Eventually.of_forall fun ω ↦ by rw [min_eq_left hu])
   have hXcc : Continuous Xc :=
     continuous_toLp_of_lintegral_four_le hXm hXc hC (fun t ht ↦ h4 t (ht.trans ht₀)) h2
   let hK := isVolterraKernel_fractionalKernel hα hα₁.le
@@ -357,9 +361,8 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
       have hχ := hint hXcc
       have hFm : Measurable (Function.uncurry F) :=
         hJ.comp ((measurable_const.sub measurable_fst).prodMk measurable_snd)
-      have hrep : ∀ᵐ u ∂ν, ⇑(Xc (r - u)) =ᵐ[μ] F u := ae_of_all _ fun u ↦ by
-        have h := (h2 (r - u)).coeFn_toLp
-        rwa [min_eq_left (tsub_le_self.trans hr)] at h
+      have hrep : ∀ᵐ u ∂ν, ⇑(Xc (r - u)) =ᵐ[μ] F u := ae_of_all _ fun u ↦
+        hXae _ (tsub_le_self.trans hr)
       have hj := StochasticFubini.jointIntegrable_of_integrable_lp _ hχ F
         hFm.aestronglyMeasurable hrep
       have hcoe := StochasticFubini.coeFn_integral_ae_eq _ hχ F hj hrep
@@ -375,10 +378,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
   -- hence its time integrals vanish, and so does it
   have hR0 : R t₀ = 0 := by
     rcases eq_or_ne t₀ 0 with h0 | h0
-    · have hX' : ⇑(Xc t₀) =ᵐ[μ] 0 := by
-        have h := (h2 t₀).coeFn_toLp
-        rw [min_self] at h
-        exact h.trans (by rw [h0]; exact hX0)
+    · have hX' : ⇑(Xc t₀) =ᵐ[μ] 0 := (hXae t₀ le_rfl).trans (by rw [h0]; exact hX0)
       have hI' : ⇑(I t₀) =ᵐ[μ] 0 := by
         have e : ∀ (a : ℝ≥0) (ha : a ≤ T), a = 0 → localItoMod hB (hP a ha) a =ᵐ[μ] 0 := by
           intro a ha h
@@ -442,9 +442,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
     rw [hF t₀ le_rfl, hF a hat.le, zero_add] at hsplit
     exact hp.ne hsplit
   have hXI : Xc t₀ = I t₀ := sub_eq_zero.1 hR0
-  have h := (h2 t₀).coeFn_toLp
-  rw [min_self] at h
-  refine h.symm.trans ?_
+  refine (hXae t₀ le_rfl).symm.trans ?_
   change ⇑(Xc t₀) =ᵐ[μ] _
   rw [hXI]
   exact hI t₀ le_rfl

@@ -16,7 +16,7 @@ How likely is it that the first is ever `k` times as rich as the second? At most
 the split, the drift and the horizon.
 
 In units of the second wealth the first is a nonnegative supermartingale from `1`
-(`LogOptimalNumeraire.exists_supermartingale_wealth_div`), and the maximal inequality bounds the
+(`ContinuousMarket.exists_supermartingale_wealth_div`), and the maximal inequality bounds the
 probability that it ever reaches `k`.
 
 **Inputs.** Constant coefficients with `σ ≠ 0`, a stock price `S₀ ≥ 0`, nonnegative holdings worth
@@ -40,7 +40,7 @@ log-optimal portfolio, numéraire portfolio, buy-and-hold, maximal inequality, M
 @[expose] public section
 
 open MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts.BlackScholes
-open MathFinLib.FilteredIto MathFinLib.LogOptimalNumeraire MathFinLib.MertonPortfolio
+open MathFinLib.FilteredIto MathFinLib.MertonPortfolio
 open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal
 

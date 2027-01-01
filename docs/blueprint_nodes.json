@@ -7707,7 +7707,7 @@
  {"uses": [],
   "title": "The quanto forward",
   "text":
-  "$S_0\\,e^{(r_d - \\rho\\sigma_S\\sigma_{FX})T}$: the forward of a foreign asset paid\n  in domestic currency at a fixed exchange rate, with the drift correction for the correlation\n  $\\rho$ between the asset and the exchange rate.",
+  "$S_0\\,e^{(r_f - \\rho\\sigma_S\\sigma_{FX})T}$: the forward of a foreign asset paid\n  in domestic currency at a fixed exchange rate. Here $r_f$ is the foreign interest rate, equal to\n  the domestic one in a model with one rate, and $\\rho$ is the correlation between the asset and the\n  exchange rate.",
   "name": "MathFinLib.quantoForward",
   "module": "MathFinLib.Models.BlackScholes.Dividends",
   "line": 185,
@@ -9139,7 +9139,7 @@
   "Let $Z_S$ and $Z_\\perp$ be independent standard normals, $S_T$ the\n  Black--Scholes price driven by $Z_S$, and weight outcomes by the density of the exchange rate,\n  whose noise has correlation $\\rho$ with $Z_S$. The discounted weighted mean of $(S_T - K)^+$ is\n  Black's formula on the quanto forward at the volatility $\\sigma_S$; the volatility of the exchange\n  rate enters only through the forward.",
   "name": "MathFinLib.quantoOption_eq_blackOnQuantoForward",
   "module": "MathFinLib.Models.BlackScholes.QuantoOption",
-  "line": 229,
+  "line": 243,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:quanto-call",

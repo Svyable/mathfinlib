@@ -280,7 +280,8 @@ theorem rough_cutoff_noise_first_year :
             fractionalKernel (1 / 4 + 1 / 2) (1 - u - s) *
               roughVarianceDriftApprox params.kappa params.theta (1 / 16) (V s ω ()) ∂timeMeasure)
           ∂fractionalResolventMeasure (1 / 4 + 1 / 2))
-          =ᵐ[Q] ItoIntegralCovariation.itoIsometry (hB.filtered ()) 1 η := by
+          =ᵐ[Q]
+            ItoIntegralCovariation.itoIsometry (μ := Q) (ℱ := 𝓕) (hB.filtered ()) 1 η := by
   obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
   obtain ⟨V, hV, -, hmom⟩ := exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right
     (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)

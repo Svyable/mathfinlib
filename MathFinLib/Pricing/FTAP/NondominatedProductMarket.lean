@@ -14,8 +14,8 @@ At date `t` the history is `a : Fin t → Ω`, and `𝒟 t` is the analytic grap
 for the next state. A prior over `n` dates is the product of an initial part with an allowed Markov
 kernel at every date. A pricing law is a product of conditional laws, each integrating and
 centring the next traded increment and dominated by an allowed law, and the product is itself
-dominated by one product prior. No single law need dominate the priors. Both families are built by adding one date at a
-time, so a statement about them is proved by induction on the number of dates.
+dominated by one product prior. No single law need dominate the priors. Both families are built by
+adding one date at a time, so a statement about them is proved by induction on the number of dates.
 
 The kernels here are Borel, with the graph constraint almost everywhere. A universally measurable
 selection has a Borel version under any given law, so it gives the same products.

@@ -174,7 +174,7 @@ private lemma indepFun_vasicekStepNoise {κ : ℝ} (hκ : 0 < κ) (σ : ℝ) (Δ
 /-- For a Brownian motion `B` with continuous paths, the noise of the first step is almost surely
 the residual `ouStepResidual` of one step from a constant start. -/
 theorem vasicekStepNoise_zero_ae_eq (r₀ θ σ κ : ℝ) (Δ : ℝ≥0) :
-    vasicekStepNoise κ σ B Δ 0 =ᵐ[μ] ouStepResidual hB r₀ θ σ κ Δ := by
+    vasicekStepNoise κ σ B Δ 0 =ᵐ[μ] ouStepResidual hB.toIsPreBrownianReal r₀ θ σ κ Δ := by
   filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBc κ σ Δ] with ω h
   have h0 : expWienerIntegral κ σ B 0 ω = 0 := by simp [expWienerIntegral]
   have hK : ouKernelLp κ Δ = kernelLp (continuous_exp_neg_mul_sub κ Δ) Δ := rfl

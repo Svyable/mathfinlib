@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2951 MathFinLib constants, 30 upstream). Citations
+corpus (2956 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -4996,6 +4996,26 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.QuadraticVariationL2.tendsto_qv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.QuadraticVariationL2.tendsto_qv
+
+/-- info: 'MathFinLib.QuantoParameters.foreignAsset_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.foreignAsset_eq
+
+/-- info: 'MathFinLib.QuantoParameters.integral_foreignAsset_eq_quantoForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.integral_foreignAsset_eq_quantoForward
+
+/-- info: 'MathFinLib.QuantoParameters.isBrownianOn_driver' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.isBrownianOn_driver
+
+/-- info: 'MathFinLib.QuantoParameters.isPricingMeasure_pricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.isPricingMeasure_pricingMeasure
+
+/-- info: 'MathFinLib.QuantoParameters.price_quantoCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.price_quantoCall
 
 /-- info: 'MathFinLib.Rates.ae_forall_eq_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

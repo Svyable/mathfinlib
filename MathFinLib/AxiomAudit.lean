@@ -6188,6 +6188,28 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.quantoOption_eq_blackOnQuantoForward
 
+/-! ### The quanto call in a two-currency market (2027-01-01) -/
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.isBrownianOn_familyGirsanovMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.isBrownianOn_familyGirsanovMeasure
+
+/-- info: 'MathFinLib.QuantoParameters.isPricingMeasure_pricingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.isPricingMeasure_pricingMeasure
+
+/-- info: 'MathFinLib.QuantoParameters.integral_foreignAsset_eq_quantoForward' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.integral_foreignAsset_eq_quantoForward
+
+/-- info: 'MathFinLib.QuantoParameters.price_quantoCall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.QuantoParameters.price_quantoCall
+
 /-! ### Monte Carlo variance reduction: control variates and antithetic payoffs
 (2026-11-30) -/
 

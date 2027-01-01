@@ -716,6 +716,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The quanto call in a two-currency market (2027-01-01)
+
+One `full` entry, `mf-quanto-two-currency-market`; the corpus goes from 1691 to 1692 entries and the
+full count from 1654 to 1655. Two Brownian motions of one family drive a foreign stock and an
+exchange rate with correlation `ρ`. `QuantoParameters.market`
+(`MathFinLib/Models/BlackScholes/QuantoGrounding.lean`) is the market of a domestic investor: the
+foreign account and the foreign stock, both converted at the exchange rate, against the domestic
+account. `isPricingMeasure_pricingMeasure` proves that the Girsanov measure of the market price of
+risk prices it. `foreignAsset_eq` and `isBrownianOn_driver` give the foreign stock the drift
+`r_f − ρ σ_S σ_X` under that measure, and `integral_foreignAsset_eq_quantoForward` gives its mean,
+`quantoForward` at the foreign rate. In `QuantoOption.lean`, `quantoCall` is the claim on the two
+traded assets and `price_quantoCall` its `Market.price`: Black's formula on the quanto forward,
+discounted at the domestic rate. The change of measure is Girsanov's theorem for a finite Brownian
+family and a constant vector (`Probability/Brownian/Girsanov/FamilyConstantTheta.lean`). The entry
+`mf-quanto-option`, with one rate and a posited density, stays as it is. Not proved: uniqueness of
+the pricing measure, and independence of the two corrected drivers under it.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

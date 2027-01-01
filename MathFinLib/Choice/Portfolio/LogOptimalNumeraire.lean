@@ -52,7 +52,8 @@ measure, and the measure with numéraire `N` is the physical measure.
 * `exists_numeraire`, `isSelfFinancingPortfolio_numeraire`: existence of `N`, and the portfolio
   whose wealth it is.
 * `fractionWealth_mertonFraction_eq`, `hasItoDifferential_fractionWealth`: in the Black–Scholes
-  market the wealth of the fraction `(m - r) / σ²` is such an `N`.
+  market the wealth of the fraction `(m - r) / σ²` from `w > 0` is such an `N`, for continuous
+  Brownian paths.
 * `martingale_bank_div_fractionWealth`, `martingale_stock_div_fractionWealth`,
   `numeraireMeasure_fractionWealth_eq`: the numéraire property there.
 
@@ -337,8 +338,8 @@ theorem fractionWealth_mertonFraction_eq (hσ : σ ≠ 0) (t : ℝ≥0) (ω : Ω
   ring
 
 /-- **The wealth of the fraction `(m - r) / σ²` solves the equation of `N`**, on the filtration with
-the null sets added: `dN = N ((r + θ²) dt + θ dW)` with `θ = (m - r) / σ`. So the results on Itô
-markets apply to it. -/
+the null sets added: `dN = N ((r + θ²) dt + θ dW)` with `θ = (m - r) / σ`. The Brownian motion has
+continuous paths. For `w > 0` the wealth is positive, and the results on Itô markets apply to it. -/
 theorem hasItoDifferential_fractionWealth (hB : IsFilteredPreBrownian W ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : σ ≠ 0) :
     HasItoDifferential ((IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)) T

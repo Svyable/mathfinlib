@@ -1839,7 +1839,7 @@ public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.PosSemidefCauchySchwarz
 -- Merton's portfolio problem: the constant fraction is optimal among all adapted strategies
 public import MathFinLib.Choice.Portfolio.MertonPortfolio
--- The log-optimal wealth as numéraire: every admissible wealth in its units is a supermartingale
+-- The log-optimal wealth as numéraire: prices and wealths in its units in continuous time
 public import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
 -- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
 public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness

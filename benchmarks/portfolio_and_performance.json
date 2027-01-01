@@ -3013,7 +3013,7 @@
         "formalization_scope": "One stock with constant coefficients, on any filtration for which the driver is a pre-Brownian motion. σ may be negative and the fraction may be negative or above one. That this fraction maximises the expected logarithm is MertonPortfolio.isGreatest_integral_log and is not restated. Long's paper was not opened for this entry. Lives in MathFinLib/Choice/Portfolio/LogOptimalNumeraire.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
-          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+          "note": "First version by GLM-5.3-flash; the statements and proofs as they stand by Claude (Opus 5.6), under the contributor's direction."
         }
       }
     },
@@ -3042,7 +3042,7 @@
         "formalization_scope": "Brownian motions with continuous paths on a filtration that contains the null sets. The coefficients need not be bounded. The local martingale agrees almost surely at all times with the ratio stopped at T. The bank account is one of the assets, with a = ρ and σ = 0. The portfolio statement asks for asset prices and a bank account without zeros, and for predictable prices, N and fractions. When θ is not a combination of the volatilities, N need not be a wealth, and the statement on expected logarithms is only an upper bound. Not proved: that the asset prices divided by N are true martingales, so that the bank account divided by N is the density of an equivalent martingale measure. Lives in MathFinLib/Choice/Portfolio/LogOptimalNumeraire.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
-          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+          "note": "First version by GLM-5.3-flash; the statements and proofs as they stand by Claude (Opus 5.6), under the contributor's direction."
         }
       }
     }

@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Does a shared jump make a first default more likely
+# Does a shared jump make a first default more likely?
 
 Two names have the same market survival curve `Q` and the same loading `a ≥ 0` on a factor that
 jumps and decays. Each intensity is `a Y_t + Zⁱ_t` with a deterministic `Zⁱ`, and the `Zⁱ` are

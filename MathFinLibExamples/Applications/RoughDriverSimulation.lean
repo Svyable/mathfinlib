@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Can finitely many Markov factors simulate a rough driver at every date
+# Can finitely many Markov factors simulate a rough driver at every date?
 
 A rough-volatility model is driven by `X_t = ∫₀ᵗ K(t - s) dB_s` with the fractional kernel of Hurst
 index `0 < H < 1/2`. The kernel is not a finite sum of exponentials, so a simulation replaces the

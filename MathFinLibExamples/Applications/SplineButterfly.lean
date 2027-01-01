@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Can a smooth curve through good call quotes contain an arbitrage
+# Can a smooth curve through good call quotes contain an arbitrage?
 
 A desk has four call quotes of one maturity, `12`, `4`, `2`, `0` at the strikes `90`, `100`, `110`,
 `120`. They do not rise with the strike and their slopes do not fall, so there is no arbitrage among

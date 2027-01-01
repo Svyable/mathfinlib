@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Is the long-run variance under the pricing measure higher than in the data
+# Is the long-run variance under the pricing measure higher than in the data?
 
 In the GJR-GARCH model the return over a period with variance `h` is `r + λ √h - h / 2 + √h ε`, with
 a standard normal shock `ε` and a unit risk premium `λ`. Option prices are computed under the

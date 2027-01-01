@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Is it worth waiting for a spread twice as wide
+# Is it worth waiting for a spread twice as wide?
 
 A trader sells a mean-reverting spread at the distance `d > 0` above its mean `θ` and closes when
 it first reaches the mean. The spread solves `dX = κ (θ - X) dt + σ dB`. A second trader waits for

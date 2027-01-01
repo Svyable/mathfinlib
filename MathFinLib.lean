@@ -269,6 +269,7 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralCut
 public import MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
+public import MathFinLib.Probability.Brownian.Wiener.BrownianNoise
 -- Structural / principle modules:
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
@@ -719,6 +720,7 @@ public import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 public import MathFinLib.Probability.Jumps.CompoundPoissonLaw
 public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFinLib.Probability.Gaussian.GaussianProcessOfKernel
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import MathFinLib.Probability.Gaussian.GaussianAbsTail
 public import MathFinLib.Probability.Gaussian.GaussianExtensionality
@@ -1110,6 +1112,7 @@ public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Models.BlackScholes.AsianMarket
 public import MathFinLib.Models.BlackScholes.AsianArithmeticAverageStrike
+public import MathFinLib.Models.BlackScholes.AsianConditionalVariance
 -- Geometric-average Asian: two-date log-driver is Gaussian with the covariance-sum variance
 public import MathFinLib.Models.BlackScholes.AsianGeometric
 -- Geometric-average Asian: n-date driver law + closed-form price via effective-BS reduction
@@ -2146,6 +2149,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDriftless
 
 -- analytic sets, upper semianalytic functions, measurable selection
 public import MathFinLib.Probability.Analysis.AnalyticSelection
@@ -2159,6 +2163,7 @@ public import MathFinLib.Probability.Laws.Entropy.Bounds
 public import MathFinLib.Probability.Laws.Entropy.Projection
 public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
+public import MathFinLib.Probability.Laws.Entropy.GaussianSignal
 
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
@@ -2198,6 +2203,7 @@ public import MathFinLib.Probability.Filtering.KalmanFilter
 
 -- calibration to three marginals and a conditional mean: the joint SPX/VIX problem
 public import MathFinLib.Probability.Analysis.SeparatedLimits
+public import MathFinLib.Probability.Analysis.SnocEquiv
 public import MathFinLib.Probability.Analysis.PrescribedMean
 public import MathFinLib.Probability.Analysis.SuperlinearWeight
 -- continuity in `Lᵖ` from a higher moment, through uniform integrability

@@ -91,14 +91,6 @@ uses = ["thm:stochastic-fubini", "thm:compensated-poisson-integral"]
 area = "probability/jumps"
 
 [[node]]
-label = "thm:log-optimal-numeraire"
-title = "Log-optimal portfolio is the numéraire in continuous time"
-statement = "In a continuous Itô market with bounded volatility and market price of risk, let V* be the wealth of the log-optimal strategy. For every admissible wealth V the ratio V/V* is a nonnegative local martingale under the physical measure, hence a supermartingale, and the traded prices divided by V* are martingales, so that the measure whose density is the bank account divided by V*, normalised at time zero, is an equivalent martingale measure. The finite-state, discrete-time case is thm:finite-dynamic-log-numeraire."
-uses = ["thm:change-of-numeraire", "def:continuous-self-financing", "thm:girsanov-continuous-emm", "thm:finite-dynamic-log-numeraire"]
-area = "choice/dynamic"
-core = ["mf-log-optimal-numeraire", "mf-ito-market-log-optimal-numeraire"]
-
-[[node]]
 label = "thm:convex-decay-no-manipulation"
 title = "Convex decay kernels admit no transaction-triggered manipulation"
 statement = "For a nonnegative nonincreasing convex decay kernel G on [0, ∞) and distinct trading times, the matrix G(|t_i − t_j|) is positive semidefinite, and for G nonconstant every schedule of least cost with a fixed total has all its trades of one sign."
@@ -322,14 +314,6 @@ uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zer
 core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
-
-[[node]]
-label = "thm:ito-integral-horizon-free"
-title = "The Itô integral of a continuous integrand on every horizon at once"
-statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."
-uses = ["def:ito-integral-clm", "thm:ito-formula-c2", "thm:ito-formula-jumps"]
-area = "probability/brownian"
-core = ["sc-local-ito-integral-operator", "mf-horizon-free-ito-formula"]
 
 [[node]]
 label = "thm:weak-forward-flow-gaussian"
@@ -2847,6 +2831,14 @@ uses = ["thm:snell-envelope", "def:snell-envelope"]
 area = "valuation/american"
 
 [[node]]
+label = "thm:binomial-share-bounds"
+title = "One-period binomial superhedging with a limited number of shares"
+statement = "Let S > 0 and 0 < d < R < u be the spot, the down factor, the bank factor and the up factor of one binomial period, let L ≤ H, and let a claim pay U after an up move and D after a down move, with replication cost P. A capital x finances a portfolio of δ ∈ [L, H] shares and a bank account that is worth at least U and D in the two states exactly when x ≥ max(P, (U − H S(u − R))/R, (D + L S(R − d))/R). This least capital is attained by the replicating number of shares moved to the nearest point of [L, H]."
+uses = ["def:super-replication", "def:crr-risk-neutral-probability"]
+area = "valuation/general"
+family = "trees"
+
+[[node]]
 label = "thm:binomial-game-option"
 title = "The price of a game option in the binomial market"
 statement = "In the binomial market with d < 1 + r < u and N steps, let Q be the martingale measure and 0 ≤ L ≤ U adapted discounted payoffs: the buyer who exercises at τ receives L_τ if τ ≤ σ, the seller who cancels at σ < τ pays U_σ. A hedge from x is a pair of a self-financing strategy with discounted wealth X, X_0 = x, and a stopping time σ with X_{σ∧n} ≥ U_σ 1{σ < n} + L_n 1{n ≤ σ} for all n ≤ N on every path. The least x from which there is a hedge is attained and equals the value V_0 of the Dynkin game of thm:dynkin-game-value under Q with ξ = L_N."
@@ -3228,14 +3220,6 @@ title = "Swing put with a refraction period"
 statement = "The supremum over ordered stopping times τ1,…,τm, at least δ apart, with rights allowed to lapse at T, of Σ E e^{−rτi}(K − X_{τi})⁺ for a Black–Scholes price X."
 uses = ["def:stopping-rule", "def:black-scholes-law"]
 area = "valuation/american"
-
-[[node]]
-label = "def:fractional-brownian-motion"
-title = "Fractional Brownian motion"
-statement = "For H in (0,1), fractional Brownian motion B^H is the centred Gaussian process with continuous paths, B^H_0 = 0 and E[B^H_s B^H_t] = (s^{2H} + t^{2H} − |t − s|^{2H})/2."
-uses = ["def:brownian-motion"]
-core = ["mf-fbm-not-semimartingale"]
-area = "probability/brownian"
 
 [[node]]
 label = "def:superlinear-friction-market"

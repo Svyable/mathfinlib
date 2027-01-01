@@ -299,6 +299,13 @@ import MathFinLib.Models.StochVol.Bates
 import MathFinLib.Pricing.ContinuousMarket
 import MathFinLib.Pricing.ContinuousSelfFinancing
 import MathFinLib.Pricing.SelfFinancingNumeraire
+import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
+import MathFinLib.Models.BlackScholes.QuantoGrounding
+import MathFinLib.Models.Rates.VasicekKalman
+import MathFinLib.Probability.Filtering.KalmanFilter
+import MathFinLib.Pricing.FTAP.Continuous.FractionalPrice
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine
+import MathFinLib.Probability.Gaussian.FractionalBrownianMotion
 import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
@@ -1110,6 +1117,17 @@ attribute [blueprint "thm:ito-formula-c2"
   the stochastic integral being the local Itô integral. Several states and predictable coefficients
   are `thm:ito-formula-predictable-coefficients`. -/)]
   MathFinLib.FilteredIto.ito_formula_brownian_localItoMod
+
+attribute [blueprint "thm:ito-integral-horizon-free"
+  (title := "The Itô integral of a continuous integrand on every horizon at once")
+  (uses := ["def:ito-integral-clm", "thm:ito-formula-c2"])
+  (statement := /-- Let the Brownian motions have continuous paths and the filtration contain the
+  null sets at time zero. For predictable $\sigma^j$ with almost surely continuous paths there is
+  one continuous local martingale $M$ on $[0,\infty)$ with $dM=\sum_j\sigma^j\,dB^j$ on every
+  $[0,T]$, and Itô's formula holds on $[0,\infty)$ for $X=x+\int a\,ds+M$, with $x$ known at time
+  zero and $a$ predictable and integrable on every horizon, for $f\in C^{1,2}$ on an open set that
+  $(t,X_t)$ almost surely never leaves. -/)]
+  MathFinLib.HasItoDifferential.exists_isLocalMartingale_ito_of_ae_continuous
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -3618,12 +3636,12 @@ attribute [blueprint "thm:asian-conditioning-bound"
   (title := "Conditional variance of the average-strike payoff difference")
   (uses := ["thm:asian-price-bounds"])
   (statement := /-- For the Black–Scholes discrete average-strike call with positive spot
-  and volatility, fixings up to $T$ and at least one before $T$, write $X = S_T - A$ and
-  condition on the standardized Brownian contrast $Z$. Twice the gap between the price
-  and the Gaussian conditioning lower bound is at most the discounted square root of
-  $E[\mathrm{Var}(X \mid Z)]$, and that conditional variance is the finite double sum of
-  conditional lognormal second moments at the fixing dates minus the squared conditional
-  mean. -/)]
+  and volatility, fixings up to $T$ and at least one before $T$, write $X = S_T - A$, with
+  signed weights $u_k$, forwards $F_k = S e^{r t_k}$ and conditional rates $c_k$ on the
+  standardized Brownian contrast $Z$. Twice the gap between the price and the Gaussian
+  conditioning lower bound is at most the discounted square root of
+  $E[\mathrm{Var}(X \mid Z)] = \sum_{i,j} u_i u_j F_i F_j
+  (e^{\sigma^2 \min(t_i,t_j)} - e^{c_i c_j})$. -/)]
   MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound
 
 attribute [blueprint "thm:implied-vol-existence"
@@ -4084,12 +4102,16 @@ attribute [blueprint "def:quanto-forward"
 
 attribute [blueprint "thm:quanto-call"
   (title := "The quanto call is Black on the quanto forward")
-  (statement := /-- Let $Z_S$ and $Z_\perp$ be independent standard normals, $S_T$ the
-  Black--Scholes price driven by $Z_S$, and weight outcomes by the density of the exchange rate,
-  whose noise has correlation $\rho$ with $Z_S$. Foreign and domestic rates are both $r_d$. The
-  discounted weighted mean of $(S_T - K)^+$ is Black's formula on the quanto forward at the
-  volatility $\sigma_S$; the volatility of the exchange rate enters only through the forward. -/)]
-  MathFinLib.quantoOption_eq_blackOnQuantoForward
+  (statement := /-- Two independent Brownian motions drive a foreign stock $S$, with spot
+  $S_0 > 0$ and volatility $\sigma_S > 0$, and an exchange rate with nonzero spot, volatility
+  $\sigma_X$ and correlation $\rho$ with the stock. The domestic rate is $r_d$, the foreign rate
+  $r_f$. Under the Girsanov measure of the market price of risk with horizon $H$, the claim
+  paying $(S_T - K)^+$ in domestic currency at $0 < T \le H$, with $K > 0$, is worth
+  $e^{-r_d T}(F\,\Phi(d_1) - K\,\Phi(d_2))$, where $F = S_0 e^{(r_f - \rho\sigma_S\sigma_X)T}$,
+  $d_1 = (\log(F/K) + \sigma_S^2 T/2)/(\sigma_S\sqrt T)$ and $d_2 = d_1 - \sigma_S\sqrt T$.
+  For $\sigma_X \ne 0$ and $\rho^2 < 1$ that measure prices the market
+  (`isPricingMeasure_pricingMeasure`). -/)]
+  MathFinLib.QuantoParameters.price_quantoCall
 
 -- ===== valuation/volatility: Volatility =====
 
@@ -4577,6 +4599,25 @@ attribute [blueprint "thm:vasicek-market"
   market uses $\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness
   of the pricing measure is not proved. -/)]
   MathFinLib.Rates.isPricingMeasure_vasicekMarket
+
+attribute [blueprint "thm:kalman-filter"
+  (title := "The Kalman filter is a conditional law")
+  (uses := ["def:covariance"])
+  (statement := /-- Let $x_{t+1} = c + \Phi x_t + w_t$ and $y_t = a + Bx_{t+1} + v_t$ in finite
+  dimensions, with $x_0 \sim N(m_0, P_0)$, $w_t \sim N(0, Q)$, $v_t \sim N(0, R)$ independent,
+  $P_0$, $Q$ positive semidefinite and $R$ positive definite. Then the law of $x_t$ given
+  $y_0, \dots, y_{t-1}$ is normal with the mean and the covariance of the Kalman recursion. -/)]
+  MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_state
+
+attribute [blueprint "thm:vasicek-kalman-filter"
+  (title := "Filtering the Vasicek short rate from noisy yields")
+  (uses := ["thm:kalman-filter", "thm:vasicek-short-rate-law", "thm:vasicek-market"])
+  (statement := /-- Let the Vasicek short rate, $\kappa > 0$, start at a constant, on continuous
+  Brownian paths, and let the zero yields of finitely many maturities be quoted at the times
+  $(k+1)\Delta$ with independent $N(0, R)$ errors, $R$ positive definite, independent of the path.
+  Then the law of $r_{t\Delta}$ given the first $t$ quotes is normal with the mean and the
+  covariance of the Kalman recursion. -/)]
+  MathFinLib.Rates.hasCondDistrib_shortRate_of_yields
 
 attribute [blueprint "thm:vasicek-price-solves-pde"
   (title := "The Vasicek market price solves the Vasicek PDE")
@@ -5806,7 +5847,7 @@ attribute [blueprint "thm:log-optimal-numeraire-one-period"
   every state, so $E_P[S_k(T)/W] = S_k(0)/w_0$ for every asset $k$
   (`integral_div_logOptimal_mul`): prices
   deflated by that wealth are $P$-martingales over the one period. The continuous-time
-  statement is `thm:log-optimal-numeraire`. -/)]
+  statement is \ref{thm:log-optimal-numeraire}. -/)]
   MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal
 
 attribute [blueprint "thm:expected-utility-integral"
@@ -5890,6 +5931,22 @@ attribute [blueprint "thm:finite-dynamic-log-numeraire"
   MathFinLib.martingale_div_dynamicLogOptimal
 -- ===== choice/equilibrium: Equilibrium =====
 
+attribute [blueprint "thm:log-optimal-numeraire"
+  (title := "Log-optimal portfolio is the numéraire in continuous time")
+  (statement := /-- In an Itô market let $\theta$ be a market price of risk and let $N>0$ solve
+  $dN=N((\rho+|\theta|^2)\,dt+\theta\cdot dB)$, with $\rho$ the interest rate. A nonnegative
+  self-financing wealth divided by $N$ is a local martingale and, if integrable at time zero, a
+  supermartingale (`ContinuousMarket.exists_supermartingale_wealth_div`). If $\theta$ and the
+  volatilities are predictable and bounded, the prices divided by $N$ are martingales when
+  integrable at time zero, and the measure with density $(\beta_T/N_T)/(\beta_0/N_0)$, $\beta$ the
+  bank account, is an equivalent martingale measure on $[0,T]$. When $\theta$ is a combination of the
+  volatilities, $N$ is the wealth of a portfolio and has the greatest expected logarithm
+  (`LogOptimalNumeraire.isSelfFinancingPortfolio_numeraire`,
+  `LogOptimalNumeraire.integral_log_wealth_le`, which ask in addition for nonzero prices,
+  predictable data and integrable logarithms). The case of finitely many dates and states is
+  \ref{thm:finite-dynamic-log-numeraire}. -/)]
+  MathFinLib.ContinuousMarket.isEMM_asset_div_bank
+
 attribute [blueprint "thm:capm-equilibrium"
   (title := "CAPM from market clearing")
   (statement := /-- Mean--variance investors with risk tolerances $t_k>0$ and a common
@@ -5952,7 +6009,7 @@ attribute [blueprint "thm:kelly-criterion"
   form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
   states (`kelly_log_le`). In continuous time with constant coefficients the best fraction for the
   logarithm is in \ref{thm:merton-adapted-strategies}. Prices in units of its wealth are
-  martingales (`LogOptimalNumeraire.martingale_stock_div_fractionWealth`). -/)]
+  martingales (\ref{thm:log-optimal-numeraire}). -/)]
   MathFinLib.kellyGrowth_deriv_at_kelly
 
 attribute [blueprint "thm:kelly-fixed-fraction-horizon"
@@ -8795,6 +8852,26 @@ attribute [blueprint "thm:bichteler-dellacherie"
   `isSemimartingale_of_isRealQuasimartingale`), in particular every càdlàg submartingale and
   supermartingale. -/)]
   MathFinLib.isSemimartingale_iff_bounded_in_probability
+
+attribute [blueprint "def:fractional-brownian-motion"
+  (title := "Fractional Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- A fractional Brownian motion with Hurst parameter $H$ is a centred Gaussian
+  process $B^H$ with almost surely continuous paths and
+  $E[B^H_sB^H_t]=(s^{2H}+t^{2H}-|t-s|^{2H})/2$. It exists for $0<H<1$
+  (`exists_isFractionalBrownianMotion`) and starts at $0$. For $H=1/2$ it is Brownian motion
+  (`isFractionalBrownianMotion_half_iff`). -/)]
+  MathFinLib.IsFractionalBrownianMotion
+
+attribute [blueprint "thm:fbm-not-semimartingale"
+  (title := "Fractional Brownian motion as a price gives a free lunch")
+  (uses := ["def:fractional-brownian-motion", "def:nflvr", "thm:bichteler-dellacherie"])
+  (statement := /-- Let $0<H<1$, $H\ne1/2$. A fractional Brownian motion is a semimartingale for no
+  filtration (`IsFractionalBrownianMotion.not_isSemimartingale`). A market whose prices in units of
+  the numéraire are continuous on $[0,T]$, $T>0$, one of them such a process, has a free lunch with
+  vanishing risk on $[0,T]$ for elementary trades and their admissible limits, without trading
+  costs. -/)]
+  MathFinLib.Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
 
 attribute [blueprint "def:compensator"
   (title := "Predictable compensator")

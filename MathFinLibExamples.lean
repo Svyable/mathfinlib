@@ -52,6 +52,7 @@ public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
+public import MathFinLibExamples.Applications.CredibilityRating
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
@@ -109,6 +110,7 @@ public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.InsiderSignal
 public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
@@ -149,6 +151,7 @@ public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutCoverCapital
 public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
+public import MathFinLibExamples.Applications.QuantoCorrelation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
@@ -281,6 +284,7 @@ public import MathFinLibExamples.Applications.TickDataVarianceSwap
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
 public import MathFinLibExamples.Applications.UniformFactor
 public import MathFinLibExamples.Applications.WiderSpreadEntry
+public import MathFinLibExamples.Applications.YieldFiltering
 
 /-!
 # Worked examples

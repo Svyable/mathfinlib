@@ -736,8 +736,8 @@ theorem value_barrierOption_knockIn (hB : IsBrownianReal W Q) (hW : ∀ t, Measu
           K * Real.exp (-r * T) * (Phi ((exerciseSide isCall).eta * bsd2 S K b σ T) -
             barrierSurvival (exerciseSide isCall) d S K H b σ t₁ T)) := by
   have hT := ht.trans_le htT
-  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ isCall
-    n K T
+  have hd (n : ℕ) := integrable_digitalPayoff_gbm (Q := Q) ⟨hB.toIsPreBrownianReal, hW⟩ S b σ
+    isCall n K T
   have h : HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
         (barrierOption d .knockIn isCall K H htT) +
       HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
@@ -807,8 +807,8 @@ value on the asset with the carry `r − q`. If all paths of `W` are continuous,
 the claim is known at the horizon `U`, where the pricing measures agree. -/
 theorem price_exDividend_barrierClaim_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
-    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U
-      R)
+    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω}
+    (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
     (q : ℝ) (c : BarrierClaim) (hU : c.maturity ≤ U) :
     (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q c) =
       HasCashflows.value (constGirsanovMeasure hW ((m - r) / σ) U)
@@ -935,8 +935,8 @@ the value on the asset with the carry `r − q`. The claim is the one knocked in
 spot. All paths of `W` are continuous. -/
 theorem price_exDividend_terminalClaim_of_isPricingMeasure (hW : IsMeasurablePathPreBrownian W μ)
     (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
-    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U
-      R)
+    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω}
+    (hR : (market μ hW.measurable S m r σ).IsPricingMeasure U R)
     (q : ℝ) (c : TerminalClaim Unit) (hU : c.maturity ≤ U) :
     (market μ hW.measurable S m r σ).price R (ExDividendClaim.mk q c) =
       HasCashflows.value (constGirsanovMeasure hW ((m - r) / σ) U)

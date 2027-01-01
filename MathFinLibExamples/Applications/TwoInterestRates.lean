@@ -303,8 +303,8 @@ theorem IsHedge.le_value {hW : IsMeasurablePathPreBrownian W μ}
   obtain ⟨-, -, hY2, hZ2, -, _, heq⟩ := isScalarBSDESolution_iff.1 h
   obtain ⟨hφp, hV⟩ := (isSelfFinancingPortfolio_iff (fun _ ↦ hWc)
     (hasItoDifferential_prices hW hWc T S₀ m σ r R)).1 hφ.selfFinancing
-  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ) μ T
-    m σ r R
+  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ)
+    μ T m σ r R
   let V := value S₀ m σ r R W φ
   let p (t : ℝ≥0) (ω : Ω) : ℝ := φ 0 t ω * pathAssets S₀ m σ W () t ω
   let D (t : ℝ≥0) (ω : Ω) : ℝ := -φ 2 t ω * Real.exp (R * t)
@@ -419,8 +419,8 @@ theorem ae_eq_singleRatePrice (hW : IsMeasurablePathPreBrownian W μ)
     funext _ _ y z
     simp only [hedgeDriver, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit]
     ring
-  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ) μ T
-    m σ ρ ρ
+  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ)
+    μ T m σ ρ ρ
   rw [hd] at h hK
   have key := h.mul_ae_eq_condExp (Γ := stateDensity m σ ρ W) (β := fun _ _ ↦ -ρ)
     (γ := fun _ _ _ ↦ -((m - ρ) / σ)) (φ := fun _ _ ↦ 0) (fun _ ↦ hWc) hK hξ
@@ -458,8 +458,8 @@ theorem exists_least_hedge (hW : IsMeasurablePathPreBrownian W μ)
       ∀ ρ ∈ Icc r R, ∀ t ≤ T, singleRatePrice μ hW.measurable T m σ ρ ξ t ≤ᵐ[μ] Y t := by
   have hrep := (hasPredictableRepresentation_natFiltration hW hWc T).nullAugmentation
   have h0 : nullsAlg mΩ μ ≤ nullAugmentation (natFiltration hW.measurable) μ 0 := le_sup_right
-  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ) μ T
-    m σ r R
+  obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hW.measurable) μ)
+    μ T m σ r R
   obtain ⟨Y, Z, h, -⟩ :=
     hK.exists_unique_isScalarBSDESolution hrep h0 (fun _ ↦ hWc) hξ hξ2
   refine ⟨Y, Z, h, ⟨_, isHedge_hedgeHoldings hW hWc hσ hS₀ h, value_hedgeHoldings hS₀ Y Z⟩,

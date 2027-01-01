@@ -158,16 +158,16 @@ lemma continuous_bankAccount (ω : Ω) : Continuous fun s ↦ M.bankAccount s ω
 lemma adapted_bankAccount (s : ℝ≥0) :
     StronglyMeasurable[(natFiltration hB.measurable s : MeasurableSpace Ω)] (M.bankAccount s) :=
   Real.continuous_exp.comp_stronglyMeasurable (stronglyAdapted_driftPath_of_continuous
-    (ℱ := natFiltration hB.measurable) (b := M.shortRate) adapted_shortRate h.continuous_shortRate
-      s)
+    (ℱ := natFiltration hB.measurable) (b := M.shortRate) adapted_shortRate
+      h.continuous_shortRate s)
 
 lemma continuous_discountedBond (T : ℝ≥0) (ω : Ω) :
     Continuous fun s ↦ M.discountedBond s T ω :=
   (h.continuous_bond T ω).div (h.continuous_bankAccount ω) fun _ ↦ (M.bankAccount_pos _ _).ne'
 
 lemma adapted_discountedBond (s T : ℝ≥0) :
-    StronglyMeasurable[(natFiltration hB.measurable s : MeasurableSpace Ω)] (M.discountedBond s T)
-        :=
+    StronglyMeasurable[(natFiltration hB.measurable s : MeasurableSpace Ω)]
+      (M.discountedBond s T) :=
   (h.adapted_bond s T).div (h.adapted_bankAccount s)
 
 /-- The initial bond price is deterministic. -/
@@ -200,8 +200,8 @@ theorem hasItoDifferential_log_bond :
   have hL := h.memLp_starVol T hT
   have hc (ω : Ω) : Continuous fun s ↦ M.shortRate s ω - M.starDrift s T ω :=
     (h.continuous_shortRate ω).sub (h.continuous_starDrift T hT ω)
-  have ha : StronglyAdapted (natFiltration hB.measurable) fun s ω ↦ M.shortRate s ω - M.starDrift s
-      T ω :=
+  have ha : StronglyAdapted (natFiltration hB.measurable) fun s ω ↦
+      M.shortRate s ω - M.starDrift s T ω :=
     fun s ↦ (adapted_shortRate s).sub (h.adapted_starDrift T hT s)
   refine HasItoDifferential.of_ae_eq_add_itoProcessCLM (T := H)
     (σ := fun s ω ↦ -M.starVol s T ω) (hB.isFilteredPreBrownian hB.measurable) h.continuous_path hT
@@ -217,8 +217,8 @@ theorem hasItoDifferential_log_bond :
   filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
       (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
       (h.jointIntegrable_stochTerm T hT t ht) _ hL.coeFn_toLp,
-    Lp.coeFn_neg (itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (hL.toLp _))] with ω
-        h1 h2
+    Lp.coeFn_neg (itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (hL.toLp _))]
+    with ω h1 h2
   rw [h1, sub_eq_add_neg]
   exact congrArg (Real.log (M.bond 0 T ω)
     + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure + ·)

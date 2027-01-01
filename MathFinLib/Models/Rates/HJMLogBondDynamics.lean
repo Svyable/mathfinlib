@@ -181,8 +181,8 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
       (trimMeasureT (μ := μ) H (natFiltration hB.measurable)))
     (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω) (timeMeasure.restrict (Ioc 0 T)) μ)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hB.measurable)))
-    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hB.measurable)] fun p ↦ M.starVol p.1 T p.2)
-      :
+    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hB.measurable)]
+      fun p ↦ M.starVol p.1 T p.2) :
     M.logBondNoise t T =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t g) := by
   have h1 := stochFubini_ofCLM (itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t) (fun w ↦
       M.volTrunc w) hφ M.truncVol hψ (ae_of_all _ M.volTrunc_ae) g
@@ -209,8 +209,8 @@ theorem log_bond_dynamics (ht : t ≤ T) (hT : T ≤ H)
       (trimMeasureT (μ := μ) H (natFiltration hB.measurable)))
     (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω) (timeMeasure.restrict (Ioc 0 T)) μ)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hB.measurable)))
-    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hB.measurable)] fun p ↦ M.starVol p.1 T p.2)
-      :
+    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hB.measurable)]
+      fun p ↦ M.starVol p.1 T p.2) :
     ∀ᵐ ω ∂μ, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)
       + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure
       - itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t g ω := by

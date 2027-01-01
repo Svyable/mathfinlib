@@ -114,8 +114,7 @@ noncomputable def price (μ : Measure Ω) [IsProbabilityMeasure μ]
 
 /-- **The repricing**: almost surely the shifted scenario's bond is the baseline bond times
 `exp(−0.002·((4 − B(4))/κ + B(4) B(1)))`. -/
-theorem bondPrice_shift [IsProbabilityMeasure μ] (hB : IsMeasurablePathPreBrownian B μ)
-    :
+theorem bondPrice_shift [IsProbabilityMeasure μ] (hB : IsMeasurablePathPreBrownian B μ) :
     ∀ᵐ ω ∂μ, 0 < price μ hB forcing ω ∧
       price μ hB shifted ω = price μ hB forcing ω * rexp (-priceExponent) := by
   filter_upwards [bondPrice_hullWhite hB continuous_forcing 0.2 0.01 0.03 (by norm_num)
@@ -162,8 +161,7 @@ theorem priceExponent_bounds : 0.0040 < priceExponent / 4 ∧ priceExponent / 4 
 
 /-- **The spread**: almost surely the four-year yield at year one is higher in the shifted
 scenario by between `40` and `47` basis points. -/
-theorem yieldSpread_bounds [IsProbabilityMeasure μ] (hB : IsMeasurablePathPreBrownian B μ)
-    :
+theorem yieldSpread_bounds [IsProbabilityMeasure μ] (hB : IsMeasurablePathPreBrownian B μ) :
     ∀ᵐ ω ∂μ,
       let spread := -log (price μ hB shifted ω) / 4 - -log (price μ hB forcing ω) / 4
       0.0040 < spread ∧ spread < 0.0047 := by

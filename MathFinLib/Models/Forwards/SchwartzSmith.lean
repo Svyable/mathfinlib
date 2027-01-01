@@ -248,8 +248,8 @@ private theorem hasLaw_linearCombination (hB₁ : IsMeasurablePathPreBrownian B�
     (A • k + Bc • w) hintu
   have hintv : ∫ s in Set.Ioc (0 : ℝ) ((t : ℝ)), ((C • w) s) ^ 2 ∂volume = C ^ 2 * (t : ℝ) := by
     rw [← lp_two_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hw2]
-  have hIv := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB₂.toIsPreBrownianReal t (C • w)
-    hintv
+  have hIv := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB₂.toIsPreBrownianReal t
+    (C • w) hintv
   have hinds := indepFun_wienerIntegral_of_indepFun hB₁ hB₂ hind t
     (A • k + Bc • w) (C • w)
   have hsum : HasLaw (fun ω ↦ (wienerIntegralLp B₁ hB₁.toIsPreBrownianReal t (A • k + Bc • w)) ω

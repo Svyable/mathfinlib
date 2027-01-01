@@ -469,8 +469,8 @@ theorem hoLee_isScalarSDESolution_shortRate (T : ℝ≥0) :
     IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hB.measurable)) (fun t _ ↦ θ t)
       (fun _ _ _ ↦ σ) T (fun _ ↦ r₀)
       (hoLee hB hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).shortRate := by
-  have h := isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hB.measurable) hBc hθ 0 σ
-      r₀ T
+  have h := isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hB.measurable) hBc hθ
+      0 σ r₀ T
   simp only [zero_mul, sub_zero] at h
   convert h using 1
   exact funext₂ fun t ω ↦ hoLee_shortRate_eq_gaussRatePath hB hBc H hθ σ r₀ t ω

@@ -138,8 +138,8 @@ theorem exists_hedge_payoff [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreB
         (fun i ↦ i.elim (fun _ _ ↦ 1) (pathAssets S₀ 0 σ W)) θ ∧
       ((fun ω ↦ θ none 0 ω + θ (some ()) 0 ω * pathAssets S₀ 0 σ W () 0 ω) =ᵐ[μ] fun _ ↦ √2) ∧
       (∀ t ≤ T, (fun ω ↦ θ none t ω + θ (some ()) t ω * pathAssets S₀ 0 σ W () t ω)
-        =ᵐ[μ] μ[fun ω ↦ payoff S₀ σ T (pathAssets S₀ 0 σ W () T ω) | natFiltration hW.measurable t])
-        ∧
+        =ᵐ[μ] μ[fun ω ↦ payoff S₀ σ T (pathAssets S₀ 0 σ W () T ω) |
+          natFiltration hW.measurable t]) ∧
       (fun ω ↦ θ none T ω + θ (some ()) T ω * pathAssets S₀ 0 σ W () T ω)
         =ᵐ[μ] fun ω ↦ payoff S₀ σ T (pathAssets S₀ 0 σ W () T ω) := by
   have hB := isBrownianFamily_natFiltration hW

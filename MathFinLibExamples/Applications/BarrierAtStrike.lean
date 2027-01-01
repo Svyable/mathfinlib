@@ -140,8 +140,8 @@ theorem price_wholeLife_le_price_window (hB : IsMeasurablePathPreBrownian W μ)
 until expiry costs between 9.60 and 9.61, at every volatility. -/
 theorem quote_wholeLife (hB : IsMeasurablePathPreBrownian W μ)
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
-    (hR : (market μ hB.measurable 100 m (4 / 100) σ).IsPricingMeasure U R) (hσ : 0 < σ) (hU : 1 ≤ U)
-      :
+    (hR : (market μ hB.measurable 100 m (4 / 100) σ).IsPricingMeasure U R) (hσ : 0 < σ)
+    (hU : 1 ≤ U) :
     price (μ := μ) hB.measurable R 100 90 m (4 / 100) σ true (le_refl 1) ∈ Set.Ioo 9.60 9.61 := by
   rw [price_wholeLife hB hWc hR (by norm_num) (by norm_num) hσ one_pos hU]
   have h₁ := Real.add_one_lt_exp (x := -(4 / 100)) (by norm_num)

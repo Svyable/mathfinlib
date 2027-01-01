@@ -281,8 +281,8 @@ theorem tendsto_americanPrice_crrMarket_europeanPutPayoff (hW : IsMeasurablePath
     (hQ' : (BlackScholes.market μ hW.measurable S₀ m r σ).IsPricingMeasure T Q') :
     Tendsto (fun n ↦ (Binomial.crrMarket (P n) S₀ r σ T n).americanPrice (Q n)
         (europeanPutPayoff K) T) atTop
-      (𝓝 ((BlackScholes.market μ hW.measurable S₀ m r σ).americanPrice Q' (europeanPutPayoff K) T))
-        :=
+      (𝓝 ((BlackScholes.market μ hW.measurable S₀ m r σ).americanPrice Q'
+        (europeanPutPayoff K) T)) :=
   tendsto_americanPrice_crrMarket hW hWcont hS₀ hσ hT (G := fun S ↦ max (K - S) 0)
     (fun _ _ _ ↦ rfl) (lipschitzWith_put_payoff_exp K).uniformContinuous
     (fun _ hS ↦ abs_put_payoff_le K hS.le) hQ hQ'

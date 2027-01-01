@@ -7,8 +7,8 @@ module
 
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
-public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import MathFinLib.Probability.Gaussian.IsonormalProcess
 public import MathFinLib.Probability.Martingales.DriftPath
@@ -54,11 +54,12 @@ Facts used in the proofs, stated for other uses:
 * `isGaussianProcess_of_forall_orthogonal`: variables in the closed linear span of a centred
   Gaussian process form a Gaussian process.
 * `isGaussianProcess_option_elim`, `integral_eval_add_noise_mul_eval`: a Brownian motion and an
-  independent Gaussian noise form a Gaussian process; the covariance of a noisy value with a value.
+  independent centred Gaussian noise form a Gaussian process; the covariance of a noisy value with a
+  value.
 * `integral_integral_inv_sub_min`: the double integral of `1/(c − min x s)` over `[0, m]²`.
-* `klDiv_map_prodMk_add_gaussian`: the mutual information between `X` and `f(X) + M`, with Gaussian
-  noise `M` independent of `X` and a Gaussian sum, is `½ log(c/a)` for the variances `c` and `a` of
-  the sum and the noise, both nonzero.
+* `klDiv_map_prodMk_add_gaussian`: the mutual information between `X` and `f(X) + M`, with centred
+  Gaussian noise `M` independent of `X` and a centred Gaussian sum, is `½ log(c/a)` for the
+  variances `c` and `a` of the sum and the noise, both nonzero.
 
 ## Scope
 
@@ -96,8 +97,8 @@ information, MSC 60G44, MSC 60J65, MSC 94A17
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Filter Set Topology InformationTheory
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton
+open MeasureTheory ProbabilityTheory Set InformationTheory
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton
   measurableEmbedding_nnrealCoe setIntegral_timeMeasure_Ioc_eq_intervalIntegral
   setIntegral_timeMeasure_add_left)
 open MathFinLib.AdaptedDrift

@@ -452,7 +452,8 @@ private theorem re_laplaceRhs_real (p : Parameters) (u z : ℝ) :
   have h : laplaceRhs p (u : ℂ) (z : ℂ) =
       ((laplaceA p * z ^ 2 + (p.rho * p.xi * u - p.kappa) * z + (u ^ 2 - u) / 2 : ℝ) : ℂ) := by
     unfold laplaceRhs laplaceB laplaceConstant
-    push_cast <;> rfl
+    push_cast
+    rfl
   rw [h, Complex.ofReal_re]
 
 private theorem roughRiccati_clipped_lipschitz (p : Parameters) (u : ℝ) {A : ℝ} (hA : 0 ≤ A) :

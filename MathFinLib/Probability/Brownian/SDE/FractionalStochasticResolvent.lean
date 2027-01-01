@@ -102,10 +102,10 @@ theorem integral_ito_fractionalKernel_resolvent {Ω : Type*} [mΩ : MeasurableSp
       ItoIntegralCovariation.itoIsometry hB T g := by
   let m := trimMeasureT (μ := μ) T ℱ
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 T)
-  letI : IsFiniteMeasure ν := ⟨by
+  let : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
-  letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   let ψ (u : ℝ≥0) (z : ℝ≥0 × Ω) := fractionalKernel α (T - u - z.1) * g z
   have hm : Measurable (Function.uncurry ψ) :=
     ((measurable_fractionalKernel _).comp ((measurable_const.sub measurable_fst).sub

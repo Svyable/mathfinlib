@@ -141,7 +141,7 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
       ItoIntegralCovariation.itoIsometry hB T
         ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 T)
-  letI : IsFiniteMeasure ν := ⟨by
+  let : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
   let I := (ItoIntegralCovariation.itoIsometry hB T).toContinuousLinearMap
@@ -245,7 +245,7 @@ private theorem continuous_toLp_of_lintegral_four_le {X : ℝ≥0 → Ω → ℝ
         (fun _ ↦ (N : ℝ≥0∞))
         (Eventually.of_forall fun u ↦ ((hd u).pow_const 2).min measurable_const)
         (Eventually.of_forall fun u ↦ ae_of_all _ fun ω ↦ min_le_right _ _)
-        (by simp [ENNReal.mul_ne_top]) (ae_of_all _ fun ω ↦ by
+        (by simp) (ae_of_all _ fun ω ↦ by
           have hc : Continuous fun u ↦ min (‖Y u ω - Y a ω‖ₑ ^ 2) (N : ℝ≥0∞) :=
             ((ENNReal.continuous_pow 2).comp ((hYc ω).sub continuous_const).eNorm).min
               continuous_const

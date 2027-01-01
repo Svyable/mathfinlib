@@ -58,8 +58,8 @@ mean has the value `0` on both desks.
   component, give path-integrable coefficients.
 * `MathFinLib.FilteredIto.isVolterraSolution_const_iff`: without the first time in the coefficients
   its solutions are those of the stochastic differential equation.
-* `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in two
-  markets whose assets follow the Heston equation with the same parameters and the same start.
+* `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in
+  two markets whose assets follow the Heston equation with the same parameters and the same start.
 
 * `MathFinLib.Heston.exists_isVolterraSolution_roughVariance`: weak existence of a nonnegative
   rough variance for `0 < H < 1/2`.
@@ -143,7 +143,7 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
   · have hs := hwindow 1 (show (0 : ℝ≥0) ≤ 1 from zero_le)
     norm_num at hs
     exact hs
-  · letI := hpoints
+  · let := hpoints
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
 
@@ -159,7 +159,7 @@ theorem recover_first_year_variance_drift :
   intro b L recovered
   have hb (s : ℝ≥0) : b s = -0.10 - 0.02 * (s : ℝ) := by
     norm_num [b, hestonDrift, params]
-    <;> ring
+    ring
   have hbc : Continuous b := by
     rw [show b = (fun s : ℝ≥0 ↦ -0.10 - 0.02 * (s : ℝ)) from funext hb]
     exact continuous_const.sub (continuous_const.mul continuous_subtype_val)
@@ -232,7 +232,8 @@ theorem rough_memory_first_year_bounds :
     linarith only [h, hhigh]
 
 /-- In the first year the same cutoff solutions share a fourth-moment bound at deterministic times
-and a sixth-moment bound on increments with exponent `3/2 > 1`. Neither bound is for a path maximum. -/
+and a sixth-moment bound on increments with exponent `3/2 > 1`. Neither bound is for a path
+maximum. -/
 theorem uniform_cutoff_variance_desk_with_increments :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
       (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)

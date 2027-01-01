@@ -57,10 +57,10 @@ theorem integral_fractionalResolvent_drift_convolution {α : ℝ} (hα : 0 < α)
   let μ := timeMeasure.restrict (Ioc 0 t)
   let ν := L.restrict (Ioc 0 t)
   let F (s u : ℝ≥0) := if s + u ≤ t then fractionalKernel α (t - (s + u)) * b s else 0
-  letI : IsFiniteMeasure μ := ⟨by
+  let : IsFiniteMeasure μ := ⟨by
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩
-  letI : IsFiniteMeasure ν := ⟨by
+  let : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono (Ioc_subset_Icc_self (a := 0) (b := t))).trans_lt
       (fractionalResolventMeasure_Icc_lt_top hα₁ t)⟩
@@ -131,7 +131,7 @@ theorem continuousOn_fractionalResolvent_path {α : ℝ} (hα : α < 1) {T : ℝ
     ContinuousOn (fun t ↦ ∫ u in Ioc 0 t, f (t - u) ∂fractionalResolventMeasure α) (Icc 0 T) := by
   let L := fractionalResolventMeasure α
   let ν := L.restrict (Ioc 0 T)
-  letI : IsFiniteMeasure ν := ⟨by
+  let : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα T)⟩
   let F (t : ℝ≥0) := f (min t T)

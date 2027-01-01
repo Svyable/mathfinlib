@@ -210,8 +210,6 @@ premium_flows = [
 ]
 # Coefficients in the DCF sum and the market maker's quadratic objective.
 coefficients = [
-  # the volatility-weighted excess drift; not a price of anything
-  "MathFinLib.LogOptimalNumeraire.marketPriceOfRisk",
   "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
 ]
 # The premium rates of the dividend problem, and the discounted mean of all premiums until the next

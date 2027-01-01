@@ -136,7 +136,7 @@ title = "Log-optimal portfolio is the numéraire in continuous time"
 statement = "In a continuous Itô market with bounded volatility and market price of risk, let V* be the wealth of the log-optimal strategy. For every admissible wealth V the ratio V/V* is a nonnegative local martingale under the physical measure, hence a supermartingale, and the traded prices divided by V* are martingales, so that the measure whose density is the bank account divided by V*, normalised at time zero, is an equivalent martingale measure. The finite-state, discrete-time case is thm:finite-dynamic-log-numeraire."
 uses = ["thm:change-of-numeraire", "def:continuous-self-financing", "thm:girsanov-continuous-emm", "thm:finite-dynamic-log-numeraire"]
 area = "choice/dynamic"
-core = ["mf-log-optimal-numeraire"]
+core = ["mf-log-optimal-numeraire", "mf-ito-market-log-optimal-numeraire"]
 
 [[node]]
 label = "thm:convex-decay-no-manipulation"

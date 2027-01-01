@@ -206,6 +206,162 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
 
 /-! ### The cutoff equations -/
 
+/-- **The drift error.** Let the nonnegative path `x` solve the resolved cutoff equation with noise
+term `n` at `t`, and let `w` be `x` read on `[0, T]`. Then the resolved process of `w` is within
+`|κ| T δ` of `n`. -/
+private theorem abs_resolvedPath_sub_le {α κ θ δ n : ℝ} {T t : ℝ≥0} {x : ℝ≥0 → ℝ}
+    {w : HorizonPath T} (hx : Continuous x) (h0 : ∀ s ≤ T, 0 ≤ x s)
+    (hw : ∀ s, horizonProcess T s w = x (min s T)) (hδ : 0 ≤ δ) (ht : t ≤ T)
+    (h : ∫ u in Ioc 0 t, (x (t - u) - x 0) ∂fractionalResolventMeasure α =
+      (∫ s in Ioc 0 t, roughVarianceDriftApprox κ θ δ (x s) ∂timeMeasure) + n) :
+    |resolvedPath α κ θ t w - n| ≤ |κ| * T * δ := by
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
+    rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
+    exact ENNReal.ofReal_lt_top⟩
+  have hint {f : ℝ≥0 → ℝ} (hf : Continuous f) : IntegrableOn f (Ioc 0 t) timeMeasure :=
+    (hf.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  have hdi : IntegrableOn (fun s ↦ roughVarianceDriftApprox κ θ δ (x s)) (Ioc 0 t) timeMeasure :=
+    hint ((lipschitzWith_roughVarianceDriftApprox κ θ δ).continuous.comp hx)
+  have hli : IntegrableOn (fun s ↦ κ * (θ - x s)) (Ioc 0 t) timeMeasure :=
+    hint (continuous_const.mul (continuous_const.sub hx))
+  have hL1 : (∫ u in Ioc 0 t, (horizonProcess T (t - u) w - horizonProcess T 0 w)
+      ∂fractionalResolventMeasure α) =
+        ∫ u in Ioc 0 t, (x (t - u) - x 0) ∂fractionalResolventMeasure α := by
+    refine setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
+    simp only [hw, min_eq_left (tsub_le_self.trans ht : t - u ≤ T), min_eq_left zero_le]
+  have hL2 : (∫ s in Ioc 0 t, κ * (θ - horizonProcess T s w) ∂timeMeasure) =
+      ∫ s in Ioc 0 t, κ * (θ - x s) ∂timeMeasure := by
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+    simp only [hw, min_eq_left (hs.2.trans ht)]
+  have he : resolvedPath α κ θ t w - n =
+      ∫ s in Ioc 0 t, (roughVarianceDriftApprox κ θ δ (x s) - κ * (θ - x s)) ∂timeMeasure := by
+    rw [integral_sub hdi hli]
+    simp only [resolvedPath, min_eq_left ht]
+    rw [hL1, hL2, h]
+    ring
+  have hb : ∀ᵐ s ∂timeMeasure.restrict (Ioc 0 t),
+      ‖roughVarianceDriftApprox κ θ δ (x s) - κ * (θ - x s)‖ ≤ |κ| * δ := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    have h := roughVarianceDriftApprox_error κ θ (x s) hδ
+    rwa [max_eq_left (h0 s (hs.2.trans ht)), ← Real.norm_eq_abs] at h
+  have h := norm_integral_le_of_norm_le_const hb
+  rw [Measure.real, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+    ENNReal.toReal_ofReal t.coe_nonneg, ← he, Real.norm_eq_abs] at h
+  refine h.trans ?_
+  rw [mul_right_comm]
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) (abs_nonneg _)) hδ
+
+/-- **The bracket error.** For a cutoff `δ ≤ 1` and a nonnegative path `x` read as `w` on `[0, T]`,
+the integral of the squared cutoff diffusion is within `√δ ∫₀ᵀ ξ² (2 + |x|)` of the bracket. -/
+private theorem abs_setIntegral_sq_sub_bracketPath_le {ξ δ : ℝ} {T t : ℝ≥0} {x : ℝ≥0 → ℝ}
+    {w : HorizonPath T} (hx : Continuous x) (h0 : ∀ s ≤ T, 0 ≤ x s)
+    (hw : ∀ s, horizonProcess T s w = x (min s T)) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (ht : t ≤ T) :
+    |(∫ s in Ioc 0 t, roughVarianceDiffusionApprox ξ δ (x s) ^ 2 ∂timeMeasure)
+        - bracketPath ξ t w| ≤
+      Real.sqrt δ * ∫ s in Ioc 0 T, ξ ^ 2 * (2 + |x s|) ∂timeMeasure := by
+  have hμle : timeMeasure.restrict (Ioc 0 t) ≤ timeMeasure.restrict (Ioc 0 T) :=
+    Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)
+  have hci {f : ℝ≥0 → ℝ} (hf : Continuous f) : Integrable f (timeMeasure.restrict (Ioc 0 T)) :=
+    (hf.continuousOn.integrableOn_compact (isCompact_Icc (a := 0) (b := T))).mono_set
+      Ioc_subset_Icc_self
+  have hA : bracketPath ξ t w = ∫ s in Ioc 0 t, ξ ^ 2 * x s ∂timeMeasure := by
+    unfold bracketPath
+    rw [min_eq_left ht]
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+    simp only [hw, min_eq_left (hs.2.trans ht)]
+    rw [max_eq_left (h0 s (hs.2.trans ht))]
+  have h1 : Integrable (fun s ↦ roughVarianceDiffusionApprox ξ δ (x s) ^ 2)
+      (timeMeasure.restrict (Ioc 0 t)) :=
+    (hci (((lipschitzWith_roughVarianceDiffusionApprox ξ hδ).continuous.comp hx).pow 2)
+      ).mono_measure hμle
+  have h2 : Integrable (fun s ↦ ξ ^ 2 * x s) (timeMeasure.restrict (Ioc 0 t)) :=
+    (hci (continuous_const.mul hx)).mono_measure hμle
+  have hg : Integrable (fun s ↦ Real.sqrt δ * (ξ ^ 2 * (2 + |x s|)))
+      (timeMeasure.restrict (Ioc 0 T)) :=
+    hci (continuous_const.mul (continuous_const.mul (continuous_const.add hx.abs)))
+  have hb : ∀ᵐ s ∂timeMeasure.restrict (Ioc 0 t),
+      ‖roughVarianceDiffusionApprox ξ δ (x s) ^ 2 - ξ ^ 2 * x s‖ ≤
+        Real.sqrt δ * (ξ ^ 2 * (2 + |x s|)) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    have hxs := h0 s (hs.2.trans ht)
+    rw [Real.norm_eq_abs, abs_of_nonneg hxs]
+    exact (roughVarianceDiffusionApprox_sq_error ξ hδ.le hδ1 hxs).trans_eq (by ring)
+  rw [hA, ← integral_sub h1 h2, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le (hg.mono_measure hμle) hb).trans ?_
+  rw [← integral_const_mul]
+  exact integral_mono_measure hμle (ae_of_all _ fun s ↦ by positivity) hg
+
+/-- The time integral `∫₀ᵀ ξ² (2 + |X s|) ds` is integrable with mean at most `ξ² T (3 + M4)`
+when the fourth moments of `X` are at most `M4`. -/
+private theorem integrable_setIntegral_affine {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {ξ : ℝ} {T : ℝ≥0} {X : ℝ≥0 → Ω → Unit → ℝ}
+    (hXj : Measurable (Function.uncurry fun s ω ↦ X s ω ())) {M4 : ℝ≥0∞} (hM4 : M4 ≠ ∞)
+    (h4 : ∀ t ≤ T, ∫⁻ ω, ‖X t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ M4) :
+    Integrable (fun ω ↦ ∫ s in Ioc 0 T, ξ ^ 2 * (2 + |X s ω ()|) ∂timeMeasure) Q ∧
+      ∫ ω, (∫ s in Ioc 0 T, ξ ^ 2 * (2 + |X s ω ()|) ∂timeMeasure) ∂Q
+        ≤ ξ ^ 2 * (T * (3 + M4.toReal)) := by
+  let μT := timeMeasure.restrict (Ioc 0 T)
+  have : IsFiniteMeasure μT := ⟨by
+    rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
+    exact ENNReal.ofReal_lt_top⟩
+  have hμT : μT.real univ = (T : ℝ) := by
+    rw [Measure.real, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+      ENNReal.toReal_ofReal T.coe_nonneg]
+  have hXmeas (s : ℝ≥0) : Measurable fun ω ↦ X s ω () := hXj.comp measurable_prodMk_left
+  let W (ω : Ω) : ℝ := ∫ s, ξ ^ 2 * (2 + |X s ω ()|) ∂μT
+  have hXi : Integrable (fun p : ℝ≥0 × Ω ↦ |X p.1 p.2 ()|) (μT.prod Q) := by
+    refine ⟨hXj.abs.aestronglyMeasurable, ?_⟩
+    change ∫⁻ p, ‖|X p.1 p.2 ()|‖ₑ ∂(μT.prod Q) < ∞
+    have hm : Measurable fun p : ℝ≥0 × Ω ↦ ‖|X p.1 p.2 ()|‖ₑ := hXj.abs.eNorm
+    rw [lintegral_prod _ hm.aemeasurable]
+    have hb : ∫⁻ s, ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ∂μT ≤ ∫⁻ _, (1 + M4) ∂μT := by
+      refine lintegral_mono_ae ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+      have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
+        (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
+      refine (lintegral_mono h1).trans ?_
+      rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
+      exact add_le_add le_rfl (h4 s hs.2)
+    refine hb.trans_lt ?_
+    rw [lintegral_const]
+    exact ENNReal.mul_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hM4.lt_top⟩)
+      (measure_lt_top _ _)
+  have hfi : Integrable (fun p : ℝ≥0 × Ω ↦ ξ ^ 2 * (2 + |X p.1 p.2 ()|)) (μT.prod Q) :=
+    ((integrable_const 2).add hXi).const_mul _
+  have hWi : Integrable W Q := hfi.integral_prod_right
+  have hXs (s : ℝ≥0) (hs : s ≤ T) : Integrable (fun ω ↦ |X s ω ()|) Q ∧
+      ∫ ω, |X s ω ()| ∂Q ≤ 1 + M4.toReal := by
+    have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
+      (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
+    have hb : ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ≤ 1 + M4 := by
+      refine (lintegral_mono h1).trans ?_
+      rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
+      exact add_le_add le_rfl (h4 s hs)
+    have hfin : 1 + M4 ≠ ∞ := ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩
+    refine ⟨⟨(hXmeas s).abs.aestronglyMeasurable, hb.trans_lt hfin.lt_top⟩, ?_⟩
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ abs_nonneg _)
+      (hXmeas s).abs.aestronglyMeasurable]
+    refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+    rw [ENNReal.ofReal_add zero_le_one ENNReal.toReal_nonneg, ENNReal.ofReal_one,
+      ENNReal.ofReal_toReal hM4]
+    refine (lintegral_mono fun ω ↦ ?_).trans hb
+    rw [Real.eNorm_eq_ofReal (abs_nonneg _)]
+  refine ⟨hWi, ?_⟩
+  change ∫ ω, W ω ∂Q ≤ _
+  have hsw : ∫ ω, W ω ∂Q = ∫ s, ∫ ω, ξ ^ 2 * (2 + |X s ω ()|) ∂Q ∂μT :=
+    (integral_integral_swap hfi).symm
+  rw [hsw]
+  have hb : ∀ᵐ s ∂μT, (∫ ω, ξ ^ 2 * (2 + |X s ω ()|) ∂Q) ≤ ξ ^ 2 * (3 + M4.toReal) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    obtain ⟨hi, hle⟩ := hXs s hs.2
+    rw [integral_const_mul, integral_add (integrable_const 2) hi, integral_const,
+      probReal_univ, one_smul]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hle]) (sq_nonneg _)
+  refine (integral_mono_ae hfi.integral_prod_left (integrable_const _) hb).trans_eq ?_
+  rw [integral_const, hμT, smul_eq_mul]
+  ring
+
 /-- For a solution of the cutoff equation with fourth moments at most `M4`, read as a random path:
 its paths are nonnegative and start at `v₀`, and the resolved process and its square minus the
 bracket are within `K √δ` in `L¹` of processes with the martingale property up to `T`. The constant
@@ -263,66 +419,9 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   have hA4 (t : ℝ≥0) : ∫⁻ ω, ‖bracketPath ξ t (U ω)‖ₑ ^ (4 : ℝ) ∂Q ≤ CΦ :=
     (hmom (fun i ↦ i.1) (fun i ↦ i.2.1) (fun i ↦ i.2.2) ⟨U, hUm, hUX⟩ t).2
   let σ (s : ℝ≥0) (ω : Ω) := roughVarianceDiffusionApprox ξ δ (X s ω ())
-  have hσsq {x : ℝ} (hx : 0 ≤ x) :
-      |roughVarianceDiffusionApprox ξ δ x ^ 2 - ξ ^ 2 * x| ≤
-        ξ ^ 2 * (Real.sqrt δ * (2 + x)) ∨ 1 < δ := by
-    rcases le_or_gt δ 1 with hd | hd
-    swap
-    · exact Or.inr hd
-    refine Or.inl ?_
-    have hd0 := hδ.le
-    have hsd : δ ≤ Real.sqrt δ := by
-      have h := Real.sq_sqrt hd0
-      have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hd
-      nlinarith only [h, h1, Real.sqrt_nonneg δ]
-    rw [roughVarianceDiffusionApprox, mul_pow, ← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg ξ)]
-    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg ξ)
-    rcases le_total x δ with h | h
-    · rw [max_eq_left h, sub_self, zero_pow two_ne_zero, zero_sub, abs_neg, abs_of_nonneg hx]
-      refine h.trans (hsd.trans ?_)
-      exact le_mul_of_one_le_right (Real.sqrt_nonneg _) (by linarith only [hx])
-    · rw [max_eq_right h]
-      have h1 := Real.sq_sqrt hx
-      have h2 := Real.sq_sqrt hd0
-      have h3 : Real.sqrt x ≤ (1 + x) / 2 := by
-        nlinarith only [h1, sq_nonneg (Real.sqrt x - 1)]
-      have h4 : (Real.sqrt x - Real.sqrt δ) ^ 2 - x
-          = δ - 2 * (Real.sqrt δ * Real.sqrt x) := by
-        rw [sub_sq, h1, h2]; ring
-      have h5 := mul_le_mul_of_nonneg_left h3 (Real.sqrt_nonneg δ)
-      have h6 := mul_nonneg (Real.sqrt_nonneg δ) (Real.sqrt_nonneg x)
-      have h7 := mul_nonneg (Real.sqrt_nonneg δ) hx
-      rw [h4, abs_le]
-      constructor <;> nlinarith only [h5, h6, h7, hsd, hd0]
-  have hσle (x : ℝ) :
-      ‖roughVarianceDiffusionApprox ξ δ x‖ₑ ^ 2 ≤ ‖ξ‖ₑ ^ 2 * (1 + ‖x‖ₑ ^ (4 : ℝ)) := by
-    have hr : |roughVarianceDiffusionApprox ξ δ x| ^ 2 ≤ |ξ| ^ 2 * (1 + |x| ^ 4) := by
-      rw [roughVarianceDiffusionApprox, abs_mul, mul_pow]
-      refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
-      have hd0 := hδ.le
-      have hm : δ ≤ max δ x := le_max_left _ _
-      have h0 : 0 ≤ Real.sqrt (max δ x) - Real.sqrt δ :=
-        sub_nonneg.2 (Real.sqrt_le_sqrt hm)
-      rw [abs_of_nonneg h0]
-      have h1 := Real.sq_sqrt (hd0.trans hm)
-      have h2 := Real.sq_sqrt hd0
-      have h3 : (Real.sqrt (max δ x) - Real.sqrt δ) ^ 2 ≤ max δ x - δ := by
-        have h4 := mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hm) (Real.sqrt_nonneg δ)
-        nlinarith only [h1, h2, h4]
-      have h5 : max δ x - δ ≤ |x| := by
-        rcases le_total x δ with h | h
-        · rw [max_eq_left h, sub_self]; exact abs_nonneg _
-        · rw [max_eq_right h]; linarith only [le_abs_self x, hd0]
-      refine h3.trans (h5.trans ?_)
-      nlinarith only [sq_nonneg (|x| ^ 2 - 1), sq_nonneg (|x| - 1), abs_nonneg x]
-    have h := ENNReal.ofReal_le_ofReal hr
-    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add zero_le_one (by positivity),
-      ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_pow (abs_nonneg _),
-      ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_one] at h
-    simpa only [Real.eNorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
-      ENNReal.rpow_natCast] using h
   have hσM (s : ℝ≥0) (hs : s ≤ T) : ∫⁻ ω, ‖σ s ω‖ₑ ^ 2 ∂Q ≤ ‖ξ‖ₑ ^ 2 * (1 + M4) := by
-    refine (lintegral_mono fun ω ↦ hσle (X s ω ())).trans ?_
+    refine (lintegral_mono fun ω ↦
+      roughVarianceDiffusionApprox_eNorm_sq_le ξ (X s ω ()) hδ.le).trans ?_
     rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top),
       lintegral_add_left measurable_const, lintegral_one, measure_univ]
     exact mul_le_mul' le_rfl (add_le_add le_rfl (h4 s hs))
@@ -373,151 +472,27 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
     ∫ s in Ioc 0 t, (roughVarianceDriftApprox κ θ δ (X s ω ())
       - κ * (θ - X s ω ())) ∂timeMeasure
   have hΦU (t : ℝ≥0) (ht : t ≤ T) :
-      ∀ᵐ ω ∂Q, resolvedPath (H + 1 / 2) κ θ t (U ω) = I t ω + e t ω ∧ |e t ω| ≤ c * δ := by
+      ∀ᵐ ω ∂Q, |resolvedPath (H + 1 / 2) κ θ t (U ω) - I t ω| ≤ c * δ := by
     filter_upwards [hdec, hI t ht] with ω ⟨h1, h2, h3⟩ h4'
-    have := htfin t
-    have hdi : IntegrableOn (fun s ↦ roughVarianceDriftApprox κ θ δ (X s ω ()))
-        (Ioc 0 t) timeMeasure :=
-      (((lipschitzWith_roughVarianceDriftApprox κ θ δ).continuous.comp
-        (hXc ω)).continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-    have hli : IntegrableOn (fun s ↦ κ * (θ - X s ω ())) (Ioc 0 t) timeMeasure :=
-      ((continuous_const.mul (continuous_const.sub (hXc ω))).continuousOn.integrableOn_compact
-        isCompact_Icc).mono_set Ioc_subset_Icc_self
-    constructor
-    · have hL1 : (∫ u in Ioc 0 t,
-          (horizonProcess T (t - u) (U ω) - horizonProcess T 0 (U ω)) ∂L) =
-          ∫ u in Ioc 0 t, (X (t - u) ω () - v₀) ∂L := by
-        refine setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
-        simp only [hUe, min_eq_left (tsub_le_self.trans ht : t - u ≤ T), min_eq_left zero_le, h3]
-      have hL2 : (∫ s in Ioc 0 t, κ * (θ - horizonProcess T s (U ω)) ∂timeMeasure) =
-          ∫ s in Ioc 0 t, κ * (θ - X s ω ()) ∂timeMeasure := by
-        refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-        simp only [hUe, min_eq_left (hs.2.trans ht)]
-      have he : e t ω = (∫ s in Ioc 0 t, roughVarianceDriftApprox κ θ δ (X s ω ())
-          ∂timeMeasure) - ∫ s in Ioc 0 t, κ * (θ - X s ω ()) ∂timeMeasure :=
-        integral_sub hdi hli
-      simp only [resolvedPath, min_eq_left ht]
-      rw [hL1, hL2, h1 t ht, he, h4']
-      ring
-    · have hb : ∀ᵐ s ∂timeMeasure.restrict (Ioc 0 t),
-          ‖roughVarianceDriftApprox κ θ δ (X s ω ()) - κ * (θ - X s ω ())‖ ≤
-            |κ| * δ := by
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        have hx := h2 s (hs.2.trans ht)
-        have hm : |X s ω () - max (X s ω () - δ) 0| ≤ δ := by
-          rcases le_total (X s ω () - δ) 0 with h | h
-          · rw [max_eq_right h, sub_zero, abs_of_nonneg hx]
-            linarith only [h]
-          · rw [max_eq_left h, sub_sub_cancel, abs_of_nonneg hδ.le]
-        rw [Real.norm_eq_abs, roughVarianceDriftApprox, ← mul_sub, abs_mul,
-          show θ - max (X s ω () - δ) 0 - (θ - X s ω ())
-            = X s ω () - max (X s ω () - δ) 0 by ring]
-        exact mul_le_mul_of_nonneg_left hm (abs_nonneg _)
-      have h := norm_integral_le_of_norm_le_const hb
-      rw [Measure.real, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
-        ENNReal.toReal_ofReal t.coe_nonneg] at h
-      refine h.trans ?_
-      rw [hc, mul_right_comm]
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) (abs_nonneg _)) hδ.le
+    refine abs_resolvedPath_sub_le (hXc ω) h2 (hUe ω) hδ.le ht ?_
+    rw [h3, h1 t ht, h4']
+
   have hW :
       ∃ W : Ω → ℝ, Integrable W Q ∧ ∫ ω, W ω ∂Q ≤ ξ ^ 2 * (T * (3 + M4.toReal)) ∧
-        (∀ ω, 0 ≤ W ω) ∧ ∀ᵐ ω ∂Q, ∀ t ≤ T, δ ≤ 1 →
-          |br t ω - bracketPath ξ t (U ω)| ≤ Real.sqrt δ * W ω := by
-    let μT := timeMeasure.restrict (Ioc 0 T)
-    have := htfin T
-    have hμT : μT.real univ = (T : ℝ) := by
-      rw [Measure.real, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
-        ENNReal.toReal_ofReal T.coe_nonneg]
-    let W (ω : Ω) : ℝ := ∫ s, ξ ^ 2 * (2 + |X s ω ()|) ∂μT
-    have hXi : Integrable (fun p : ℝ≥0 × Ω ↦ |X p.1 p.2 ()|) (μT.prod Q) := by
-      refine ⟨hXj.abs.aestronglyMeasurable, ?_⟩
-      change ∫⁻ p, ‖|X p.1 p.2 ()|‖ₑ ∂(μT.prod Q) < ∞
-      have hm : Measurable fun p : ℝ≥0 × Ω ↦ ‖|X p.1 p.2 ()|‖ₑ := hXj.abs.eNorm
-      rw [lintegral_prod _ hm.aemeasurable]
-      have hb : ∫⁻ s, ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ∂μT ≤ ∫⁻ _, (1 + M4) ∂μT := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-          (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
-        refine (lintegral_mono h1).trans ?_
-        rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-        exact add_le_add le_rfl (h4 s hs.2)
-      refine hb.trans_lt ?_
-      rw [lintegral_const]
-      exact ENNReal.mul_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hM4.lt_top⟩)
-        (measure_lt_top _ _)
-    have hfi : Integrable (fun p : ℝ≥0 × Ω ↦ ξ ^ 2 * (2 + |X p.1 p.2 ()|)) (μT.prod Q) :=
-      ((integrable_const 2).add hXi).const_mul _
-    have hWi : Integrable W Q := hfi.integral_prod_right
-    have hXs (s : ℝ≥0) (hs : s ≤ T) : Integrable (fun ω ↦ |X s ω ()|) Q ∧
-        ∫ ω, |X s ω ()| ∂Q ≤ 1 + M4.toReal := by
-      have h1 (ω : Ω) : ‖|X s ω ()|‖ₑ ≤ 1 + ‖X s ω ()‖ₑ ^ (4 : ℝ) :=
-        (Real.eNorm_abs _).trans_le (le_one_add_rpow_four _)
-      have hb : ∫⁻ ω, ‖|X s ω ()|‖ₑ ∂Q ≤ 1 + M4 := by
-        refine (lintegral_mono h1).trans ?_
-        rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
-        exact add_le_add le_rfl (h4 s hs)
-      have hfin : 1 + M4 ≠ ∞ := ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩
-      refine ⟨⟨(hXmeas s).abs.aestronglyMeasurable, hb.trans_lt hfin.lt_top⟩, ?_⟩
-      rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ abs_nonneg _)
-        (hXmeas s).abs.aestronglyMeasurable]
-      refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
-      rw [ENNReal.ofReal_add zero_le_one ENNReal.toReal_nonneg, ENNReal.ofReal_one,
-        ENNReal.ofReal_toReal hM4]
-      refine (lintegral_mono fun ω ↦ ?_).trans hb
-      rw [Real.eNorm_eq_ofReal (abs_nonneg _)]
-    refine ⟨W, hWi, ?_, fun ω ↦ integral_nonneg fun s ↦ by positivity, ?_⟩
-    · have hsw : ∫ ω, W ω ∂Q = ∫ s, ∫ ω, ξ ^ 2 * (2 + |X s ω ()|) ∂Q ∂μT :=
-        (integral_integral_swap hfi).symm
-      rw [hsw]
-      have hb : ∀ᵐ s ∂μT, (∫ ω, ξ ^ 2 * (2 + |X s ω ()|) ∂Q) ≤ ξ ^ 2 * (3 + M4.toReal) := by
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        obtain ⟨hi, hle⟩ := hXs s hs.2
-        rw [integral_const_mul, integral_add (integrable_const 2) hi, integral_const,
-          probReal_univ, one_smul]
-        exact mul_le_mul_of_nonneg_left (by linarith only [hle]) (sq_nonneg _)
-      refine (integral_mono_ae hfi.integral_prod_left (integrable_const _) hb).trans_eq ?_
-      rw [integral_const, hμT, smul_eq_mul]
-      ring
-    · filter_upwards [hdec, hφσ] with ω ⟨h1', h2, h3'⟩ h3 t ht hd
-      have hμle : timeMeasure.restrict (Ioc 0 t) ≤ μT :=
-        Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)
-      have hσc : Continuous fun s ↦ σ s ω :=
-        (lipschitzWith_roughVarianceDiffusionApprox ξ hδ).continuous.comp (hXc ω)
-      have hbr : br t ω = ∫ s in Ioc 0 t, σ s ω ^ 2 ∂timeMeasure := by
-        simp only [br]
-        rw [bracketProcess_eq (μ := Q) T φσ ht, bracketRep]
-        refine integral_congr_ae ?_
-        filter_upwards [ae_mono hμle h3] with s hs
-        rw [hs]
-      have hAe : bracketPath ξ t (U ω) = ∫ s in Ioc 0 t, ξ ^ 2 * X s ω () ∂timeMeasure := by
-        unfold bracketPath
-        rw [min_eq_left ht]
-        refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-        simp only [hUe, min_eq_left (hs.2.trans ht)]
-        rw [max_eq_left (h2 s (hs.2.trans ht))]
-      have hci {f : ℝ≥0 → ℝ} (hf : Continuous f) : Integrable f μT :=
-        (hf.continuousOn.integrableOn_compact (isCompact_Icc (a := 0) (b := T))).mono_set
-          Ioc_subset_Icc_self
-      have h1 : Integrable (fun s ↦ σ s ω ^ 2) (timeMeasure.restrict (Ioc 0 t)) :=
-        (hci (hσc.pow 2)).mono_measure hμle
-      have h1' : Integrable (fun s ↦ ξ ^ 2 * X s ω ()) (timeMeasure.restrict (Ioc 0 t)) :=
-        (hci (continuous_const.mul (hXc ω))).mono_measure hμle
-      have hg : Integrable (fun s ↦ Real.sqrt δ * (ξ ^ 2 * (2 + |X s ω ()|))) μT :=
-        hci (continuous_const.mul (continuous_const.mul (continuous_const.add (hXc ω).abs)))
-      have hb : ∀ᵐ s ∂timeMeasure.restrict (Ioc 0 t), ‖σ s ω ^ 2 - ξ ^ 2 * X s ω ()‖ ≤
-          Real.sqrt δ * (ξ ^ 2 * (2 + |X s ω ()|)) := by
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        have hx := h2 s (hs.2.trans ht)
-        rcases hσsq hx with h | h
-        · rw [Real.norm_eq_abs, abs_of_nonneg hx]
-          exact h.trans_eq (by ring)
-        · exact absurd hd (not_le.2 h)
-      rw [hbr, hAe, ← integral_sub h1 h1', ← Real.norm_eq_abs]
-      refine (norm_integral_le_of_norm_le (hg.mono_measure hμle) hb).trans ?_
-      rw [← integral_const_mul]
-      exact integral_mono_measure hμle (ae_of_all _ fun s ↦ by positivity) hg
+        ∀ᵐ ω ∂Q, ∀ t ≤ T, |br t ω - bracketPath ξ t (U ω)| ≤ Real.sqrt δ * W ω := by
+    obtain ⟨hWi, hWle⟩ := integrable_setIntegral_affine (ξ := ξ) (T := T) hXj hM4 h4
+    refine ⟨_, hWi, hWle, ?_⟩
+    filter_upwards [hdec, hφσ] with ω h h3
+    intro t ht
+    have hbr : br t ω = ∫ s in Ioc 0 t, σ s ω ^ 2 ∂timeMeasure := by
+      simp only [br]
+      rw [bracketProcess_eq (μ := Q) T φσ ht, bracketRep]
+      refine integral_congr_ae ?_
+      filter_upwards [ae_mono (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)) h3] with s hs
+      rw [hs]
+    rw [hbr]
+    exact abs_setIntegral_sq_sub_bracketPath_le (hXc ω) h.2.1 (hUe ω) hδ hδ1 ht
+
   have hδc : c * δ ≤ c * Real.sqrt δ ∧ Real.sqrt δ ≤ 1 ∧ δ ≤ Real.sqrt δ := by
     have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hδ1
     have h2 : δ ≤ Real.sqrt δ := by
@@ -539,7 +514,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
     ((continuous_resolvedPath hα₁ t).comp_aestronglyMeasurable hUm.aestronglyMeasurable) (hΦ4 t)
   have hAi (t : ℝ≥0) := (hint (f := fun ω ↦ bracketPath ξ t (U ω))
     ((continuous_bracketPath t).comp_aestronglyMeasurable hUm.aestronglyMeasurable) (hA4 t)).1
-  obtain ⟨W, hWi, hWle, hW0, hWb⟩ := hW
+  obtain ⟨W, hWi, hWle, hWb⟩ := hW
   have hbri (t : ℝ≥0) (ht : t ≤ T) : Integrable (br t) Q := by
     have hdiff : Integrable (fun ω ↦ br t ω - bracketPath ξ t (U ω)) Q := by
       refine (hWi.const_mul (Real.sqrt δ)).mono' ?_ ?_
@@ -549,7 +524,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
         exact hbm.sub (hAi t).1
       · filter_upwards [hWb] with ω h
         rw [Real.norm_eq_abs]
-        exact h t ht hδ1
+        exact h t ht
     have he : br t = fun ω ↦ (br t ω - bracketPath ξ t (U ω)) + bracketPath ξ t (U ω) :=
       funext fun ω ↦ (sub_add_cancel _ _).symm
     rw [he]
@@ -578,8 +553,7 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
   refine ⟨hIi, hMqi, ?_, ?_⟩
   · have h : ∀ᵐ ω ∂Q, |resolvedPath (H + 1 / 2) κ θ t (U ω) - I t ω| ≤ c * Real.sqrt δ := by
       filter_upwards [hΦU t ht] with ω h
-      rw [h.1, add_sub_cancel_left]
-      exact h.2.trans hδc.1
+      exact h.trans hδc.1
     refine (integral_mono_ae ((hΦi t).1.sub hIi).abs (integrable_const _) h).trans ?_
     rw [integral_const, probReal_univ, one_smul]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) hsd
@@ -587,12 +561,12 @@ private theorem exists_roughVarianceApprox_martingale_error {Ω : Type} [mΩ : M
         - (I t ω ^ 2 - br t ω)| ≤ Real.sqrt δ *
           (2 * c * |resolvedPath (H + 1 / 2) κ θ t (U ω)| + 3 * c ^ 2 + W ω) := by
       filter_upwards [hΦU t ht, hWb] with ω h1 h2
-      have hb := h2 t ht hδ1
+      have hb := h2 t ht
       obtain ⟨hcd, hs1, hds⟩ := hδc
       set x := resolvedPath (H + 1 / 2) κ θ t (U ω)
-      set y := e t ω
-      have hIe : I t ω = x - y := by rw [h1.1]; ring
-      have hy : |y| ≤ c * δ := h1.2
+      set y := x - I t ω with hy'
+      have hIe : I t ω = x - y := by rw [hy']; ring
+      have hy : |y| ≤ c * δ := h1
       have hD : x ^ 2 - bracketPath ξ t (U ω) - (I t ω ^ 2 - br t ω)
           = 2 * x * y - y ^ 2 + (br t ω - bracketPath ξ t (U ω)) := by
         rw [hIe]

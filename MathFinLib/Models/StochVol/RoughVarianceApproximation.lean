@@ -31,6 +31,8 @@ limiting weak solution.
 * `roughVarianceApprox_boundary`: the values of both coefficients below the cutoff.
 * `roughVarianceDriftApprox_error`, `roughVarianceDiffusionApprox_error`: uniform errors against
   the positive-part coefficients.
+* `roughVarianceDiffusionApprox_sq_error`, `roughVarianceDiffusionApprox_eNorm_sq_le`: the error of
+  the squared diffusion for a cutoff at most one, and its growth.
 * `roughVarianceApprox_error_heston`: the same bounds for the actual Heston variance row on
   nonnegative states.
 * `lipschitzWith_roughVarianceDriftApprox`, `lipschitzWith_roughVarianceDiffusionApprox`:
@@ -116,6 +118,65 @@ theorem roughVarianceApprox_error_heston (p : Parameters) (z : Fin 2 → ℝ) {�
       roughVarianceDriftApprox_error p.kappa p.theta (z 1) hδ
   · simpa [hestonDiffusion, hestonLoading, max_eq_left hz] using
       roughVarianceDiffusionApprox_error p.xi (z 1) hδ
+
+/-- For a cutoff `0 ≤ δ ≤ 1` and a nonnegative state, the squared diffusion differs from `ξ² v` by
+at most `ξ² √δ (2 + v)`. -/
+theorem roughVarianceDiffusionApprox_sq_error (ξ : ℝ) {δ x : ℝ} (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (hx : 0 ≤ x) :
+    |roughVarianceDiffusionApprox ξ δ x ^ 2 - ξ ^ 2 * x| ≤ ξ ^ 2 * (Real.sqrt δ * (2 + x)) := by
+  have hd0 := hδ
+  have hsd : δ ≤ Real.sqrt δ := by
+    have h := Real.sq_sqrt hd0
+    have h1 : Real.sqrt δ ≤ 1 := Real.sqrt_le_one.2 hδ1
+    nlinarith only [h, h1, Real.sqrt_nonneg δ]
+  rw [roughVarianceDiffusionApprox, mul_pow, ← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg ξ)]
+  refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg ξ)
+  rcases le_total x δ with h | h
+  · rw [max_eq_left h, sub_self, zero_pow two_ne_zero, zero_sub, abs_neg, abs_of_nonneg hx]
+    refine h.trans (hsd.trans ?_)
+    exact le_mul_of_one_le_right (Real.sqrt_nonneg _) (by linarith only [hx])
+  · rw [max_eq_right h]
+    have h1 := Real.sq_sqrt hx
+    have h2 := Real.sq_sqrt hd0
+    have h3 : Real.sqrt x ≤ (1 + x) / 2 := by
+      nlinarith only [h1, sq_nonneg (Real.sqrt x - 1)]
+    have h4 : (Real.sqrt x - Real.sqrt δ) ^ 2 - x
+        = δ - 2 * (Real.sqrt δ * Real.sqrt x) := by
+      rw [sub_sq, h1, h2]; ring
+    have h5 := mul_le_mul_of_nonneg_left h3 (Real.sqrt_nonneg δ)
+    have h6 := mul_nonneg (Real.sqrt_nonneg δ) (Real.sqrt_nonneg x)
+    have h7 := mul_nonneg (Real.sqrt_nonneg δ) hx
+    rw [h4, abs_le]
+    constructor <;> nlinarith only [h5, h6, h7, hsd, hd0]
+
+/-- The squared diffusion grows at most like `ξ² (1 + |v| ^ 4)`, uniformly in the cutoff. -/
+theorem roughVarianceDiffusionApprox_eNorm_sq_le (ξ x : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) :
+    ‖roughVarianceDiffusionApprox ξ δ x‖ₑ ^ 2 ≤ ‖ξ‖ₑ ^ 2 * (1 + ‖x‖ₑ ^ (4 : ℝ)) := by
+  have hr : |roughVarianceDiffusionApprox ξ δ x| ^ 2 ≤ |ξ| ^ 2 * (1 + |x| ^ 4) := by
+    rw [roughVarianceDiffusionApprox, abs_mul, mul_pow]
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+    have hd0 := hδ
+    have hm : δ ≤ max δ x := le_max_left _ _
+    have h0 : 0 ≤ Real.sqrt (max δ x) - Real.sqrt δ :=
+      sub_nonneg.2 (Real.sqrt_le_sqrt hm)
+    rw [abs_of_nonneg h0]
+    have h1 := Real.sq_sqrt (hd0.trans hm)
+    have h2 := Real.sq_sqrt hd0
+    have h3 : (Real.sqrt (max δ x) - Real.sqrt δ) ^ 2 ≤ max δ x - δ := by
+      have h4 := mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hm) (Real.sqrt_nonneg δ)
+      nlinarith only [h1, h2, h4]
+    have h5 : max δ x - δ ≤ |x| := by
+      rcases le_total x δ with h | h
+      · rw [max_eq_left h, sub_self]; exact abs_nonneg _
+      · rw [max_eq_right h]; linarith only [le_abs_self x, hd0]
+    refine h3.trans (h5.trans ?_)
+    nlinarith only [sq_nonneg (|x| ^ 2 - 1), sq_nonneg (|x| - 1), abs_nonneg x]
+  have h := ENNReal.ofReal_le_ofReal hr
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add zero_le_one (by positivity),
+    ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_pow (abs_nonneg _),
+    ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_one] at h
+  simpa only [Real.eNorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
+    ENNReal.rpow_natCast] using h
 
 /-- The drift approximation is globally Lipschitz with constant `|κ|`. -/
 theorem lipschitzWith_roughVarianceDriftApprox (κ θ δ : ℝ) :

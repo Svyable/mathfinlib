@@ -151,9 +151,10 @@ first principles; coherence and architecture; proofs, idiom and the application.
   module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. The martingale
   problem of the square-root equation is stochastic calculus, for a fractional kernel of any order
   between `1/2` and `1`. It sits beside the square-root diffusion, in
-  `Probability/Brownian/SDE/SquareRootVolterraLaw.lean`, and the rough variance is its case `α = H +
-  1/2`. The chain-reach count found it filed under the Heston model, where no statement tied it to a
-  price. Continuity of translation in `Lᵖ` and the elementary moment bounds are general lemmas now.
+  `Probability/Brownian/SDE/SquareRootVolterraLaw.lean`, and the rough variance is its case
+  `α = H + 1/2`. The chain-reach count found it filed under the Heston model, where no statement tied
+  it to a price. Continuity of translation in `Lᵖ` and the elementary moment bounds are general
+  lemmas now.
 - **First principles.** One identity for square-root noise (`integral_eq_volterra_of_sqrt_noise`) gives
   the mean equation of a full rough Heston state and of the variance alone.
 - **Economy.** Two recovery lemmas at a fixed time that nothing used any more are gone.

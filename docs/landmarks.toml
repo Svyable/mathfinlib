@@ -28,11 +28,11 @@ no path and no left limit leaves."""
 also = [
   "MathFinLib.IsFilteredPreBrownian.isLocalMartingale_ito",
   "MathFinLib.ito_formula_cadlag",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
+  "MathFinLib.FilteredIto.ito_formula_localState_c12",
+  "MathFinLib.FilteredIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_all",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised",
+  "MathFinLib.FilteredIto.ito_formula_all",
+  "MathFinLib.FilteredIto.ito_formula_localised",
 ]
 
 [[landmark]]
@@ -151,6 +151,37 @@ also = [
   "MathFinLib.exists_martingale_laws_of_not_replicated",
   "MathFinLib.exists_varianceOptimal_isLeast_brownian_price_bound",
 ]
+
+[[landmark]]
+decl = "MathFinLib.DCF.gordon_growth_iff_transversality"
+title = "DCF valuation: Gordon–Shapiro growth model"
+summary = """When the constant cost of capital k exceeds the constant cash-flow growth \
+rate g, a value process satisfying the one-period valuation recursion has the Gordon–Shapiro \
+value V_t = (1 + g)X_t / (k − g) at the given date t exactly when conditional transversality \
+holds there."""
+scope = """Discrete time, with 0 ≤ 1 + g < 1 + k. Cash flows and values are integrable, \
+and both are observed at date t. The growth and valuation recursions, \
+E_t^P[X_{t+1}] = (1 + g)X_t and E_t^P[X_{t+1} + V_{t+1}] = (1 + k)V_t, use the physical law P. \
+Transversality means that E_t^P[V_{t+n}] / (1 + k)^n tends to zero P-almost surely; a limit under \
+the risk-neutral law alone does not suffice. The theorem identifies a supplied value process."""
+
+[[landmark]]
+decl = "MathFinLib.DCF.milesEzzell_from_unlevered"
+title = "DCF valuation: Miles–Ezzell adjustment"
+summary = """Consider a firm that adjusts its outstanding debt at each valuation date to \
+maintain a predetermined debt ratio. If the unlevered cash flows are martingale-like and \
+interest payments are tax deductible, the weighted average cost of capital (WACC) is related \
+to the unlevered cost of capital k_t^U by the Miles–Ezzell adjustment \
+1 + WACCₜ = (1 + k_t^U)(1 − τ r_t l_t / (1 + r_t)), where τ denotes the corporate tax rate, \
+r_t the risk-free interest rate and l_t the debt ratio."""
+scope = """Discrete time with a finite lifetime. One law Q, equivalent to the physical \
+law P, prices both firms at the risk-free rate. The tax shield comes from interest on \
+risk-free debt, and after-tax unlevered cash flows satisfy E_t^P[X_{t+1}^U] = (1 + g_t)X_t^U. \
+The growth, rates and debt ratio may vary deterministically; the result assumes \
+nonvanishing values and gross factors where used. The tax rate is constant and both \
+terminal ex-payment values are zero. The conclusion is the subjective cost of capital \
+pairing unlevered payments with levered value before maturity, not the risk-neutral \
+adjusted rate."""
 
 [[landmark]]
 decl = "MathFinLib.coherentRisk_isLUB"
@@ -508,6 +539,17 @@ also = [
   "MathFinLib.exists_optimal_localizedGain",
   "MathFinLib.exists_optimal_admissibleGain",
 ]
+
+[[landmark]]
+decl = "MathFinLib.IsCadlagIncreasing.randomUtilityDuality_allDates_of_boundedInMeasure"
+title = "Stochastic-clock consumption duality under NUPBR"
+summary = """If admissible terminal wealth is bounded in probability at every finite horizon, \
+then the finite primal and dual values are conjugate, a single strategy finances the unique \
+optimal consumption across all dates, and the matched optional dual optimizer exhausts its budget."""
+scope = """Finitely many semimartingale price integrators, usual filtration conditions, trivial \
+initial information, a nonzero bounded clock, and the one-sided finiteness conditions for optional \
+random Inada utility. No equivalent local pricing law is assumed. Deflators give the dual \
+infimum; attainment is asserted in their closed solid hull, not among the deflators themselves."""
 
 [[landmark]]
 decl = "MathFinLib.exists_replicating_holdings_ae_unique"

@@ -839,6 +839,33 @@ Not proved: the statement for absolutely continuous strategies, temporary impact
 and impact that depends on the position. Blueprint: `thm:permanent-impact-linear`, which was a
 frontier node.
 
+### Superhedging over many dates without a dominating law (2027-01-01)
+
+Two `full` entries, on the nodes `thm:nondominated-finite-horizon-duality` and
+`thm:nondominated-semistatic-exercise-duality`.
+
+- **`mf-nondominated-finite-horizon-duality`** (`benchmarks/no_arbitrage.json`,
+  `Nondominated.pathSuperhedges_iff_forall_integral_le`): over `n` dates with standard Borel states,
+  where the laws allowed at each history form a nonempty set directed under absolute continuity with
+  an analytic graph, a capital superhedges a bounded upper semianalytic claim under every prior
+  exactly when it bounds the claim's mean under every product pricing law. No arbitrage is asked of
+  the whole market, and the histories where it fails locally are polar
+  (`NoDynamicArbitrage.localNoArbitrage`).
+- **`mf-nondominated-semistatic-exercise-duality`** (`benchmarks/american_options.json`,
+  `Nondominated.isLeast_american_capital`): with finitely many bounded quotes held statically, the
+  least capital of an American hedge that learns of exercise when it happens is attained, and is the
+  supremum of the exercised claim over the calibrated pricing laws of the market with exercise
+  notices.
+
+Not proved: that the product pricing laws are all the martingale laws dominated by a prior, over which
+the sources take the supremum; unbounded claims; and attainment of the supremum in general. The first
+two keep `thm:robust-ftap-nondominated` on the frontier.
+
+Worked example:
+[NondominatedAmericanHorizon](../MathFinLibExamples/Applications/NondominatedAmericanHorizon.lean), a
+market over two or more dates with no dominating law, where each fixed date is worth `1/2`, the hedge
+costs `3/4`, and a calibrated law with exercise notices attains that value.
+
 ### The Merton integro-differential equation (2026-12-31)
 
 Entry `mf-merton-pide` (`benchmarks/jumps_and_variance_swaps.json`, status `full`), module

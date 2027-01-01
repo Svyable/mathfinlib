@@ -725,7 +725,7 @@ exchange rate with correlation `ρ`. `QuantoParameters.market`
 foreign account and the foreign stock, both converted at the exchange rate, against the domestic
 account. `isPricingMeasure_pricingMeasure` proves that the Girsanov measure of the market price of
 risk prices it. `foreignAsset_eq` and `isBrownianOn_driver` give the foreign stock the drift
-`r_f − ρ σ_S σ_X` under that measure, and `integral_foreignAsset_eq_quantoForward` gives its mean,
+`rf − ρ σS σX` under that measure, and `integral_foreignAsset_eq_quantoForward` gives its mean,
 `quantoForward` at the foreign rate. In `QuantoOption.lean`, `quantoCall` is the claim on the two
 traded assets and `price_quantoCall` its `Market.price`: Black's formula on the quanto forward,
 discounted at the domestic rate. The change of measure is Girsanov's theorem for a finite Brownian

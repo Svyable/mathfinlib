@@ -32,23 +32,23 @@ quanto-adjusted drift `r_dom − ρ σ_S σ_FX` (`BSCallHyp.exists_of_physical`)
 `ρ σ_S σ_FX` in the dividend slot. The shift changes the drift and not the diffusion
 coefficient, so no FX volatility enters the `d`'s.
 
-**Scope of the joint-Gaussian statements.** They inherit the single-rate parametrization of `quantoForward` and
-`quantoForward_of_gaussian`: one rate `r_dom` plays both the foreign asset's pre-tilt drift
-and the domestic discounting — the specialization with equal foreign and domestic rates of
-the two-rate source (there `S` drifts at the foreign rate `r_f` pre-tilt and the payoff is
-discounted at the domestic rate `r_d`; in general `r_d − r_f + ρ σ_S σ_FX` sits in the
-dividend slot). The exchange rate is quoted domestic per foreign, which is what fixes the
-minus sign of the `−ρ σ_S σ_FX` adjustment.
+**Scope of the joint-Gaussian statements.** They inherit the single-rate parametrization of
+`quantoForward` and `quantoForward_of_gaussian`: one rate `r_dom` plays both the foreign asset's
+pre-tilt drift and the domestic discounting — the specialization with equal foreign and domestic
+rates of the two-rate source (there `S` drifts at the foreign rate `r_f` pre-tilt and the payoff is
+discounted at the domestic rate `r_d`; in general `r_d − r_f + ρ σ_S σ_FX` sits in the dividend
+slot). The exchange rate is quoted domestic per foreign, which is what fixes the minus sign of the
+`−ρ σ_S σ_FX` adjustment.
 
 `quantoOption_eq_blackOnQuantoForward` restates the closed form with the `d`'s evaluated on the
 quanto forward itself, making the price Black's formula on `quantoForward` literally.
 
 **In a market.** `quantoCall` is the same payoff as a claim on the two traded assets of the
 two-currency market `QuantoParameters.market`: the foreign stock in its own currency is the ratio of
-the two assets, times `e^{r_f T}`. There the rates `r_d` and `r_f` differ, no density is posited, and
+the two assets, times `e^{rf T}`. There the rates `rd` and `rf` differ, no density is posited, and
 the price of the claim under the domestic pricing measure is
-`e^{−r_d T}·(F·Φ(d₁) − K·Φ(d₂))` with `F = quantoForward S₀ r_f ρ σ_S σ_X T` and the `d`'s on `F` at
-the volatility `σ_S` (`QuantoParameters.price_quantoCall`).
+`e^{−rd T}·(F·Φ(d₁) − K·Φ(d₂))` with `F = quantoForward S₀ rf ρ σS σX T` and the `d`'s on `F` at
+the volatility `σS` (`QuantoParameters.price_quantoCall`).
 
 ## Main definitions
 
@@ -314,12 +314,12 @@ theorem quantoOption_eq_integral_numeraireMeasure
 
 /-! ### The quanto call in the two-currency market -/
 
-/-- **The quanto call as a claim on domestic assets.** Asset `0` is the foreign account, which starts
-at one unit of foreign currency and grows at the rate `r_f`, and asset `1` is the foreign stock, both
-in domestic currency. The stock in foreign currency is `e^{r_f T} x₁ / x₀`, and the claim pays its
+/-- **The quanto call as a claim on domestic assets.** Asset `0` is the foreign account, one unit of
+foreign currency at time zero that grows at the rate `rf`, and asset `1` is the foreign stock, both
+in domestic currency. The stock in foreign currency is `e^{rf T} x₁ / x₀`, and the claim pays its
 excess over `K` in domestic currency at `T`. -/
-noncomputable def quantoCall (r_f K : ℝ) (T : ℝ≥0) : Contracts.TerminalClaim (Fin 2) :=
-  ⟨T, fun x ↦ max (Real.exp (r_f * T) * (x 1 / x 0) - K) 0, by fun_prop⟩
+noncomputable def quantoCall (rf K : ℝ) (T : ℝ≥0) : Contracts.TerminalClaim (Fin 2) :=
+  ⟨T, fun x ↦ max (Real.exp (rf * T) * (x 1 / x 0) - K) 0, by fun_prop⟩
 
 namespace QuantoParameters
 
@@ -329,7 +329,7 @@ variable {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {W : Fin 2 → ℝ≥0
 in foreign currency. -/
 theorem quantoCall_payoff (hW : ∀ j, StronglyAdapted 𝓕 (W j)) (hX₀ : p.X₀ ≠ 0) (K : ℝ) (T : ℝ≥0)
     (ω : Ω) :
-    (quantoCall p.r_f K T).payoff (fun i ↦ (p.market P hW).asset i T ω)
+    (quantoCall p.rf K T).payoff (fun i ↦ (p.market P hW).asset i T ω)
       = max (p.foreignAsset W T ω - K) 0 := by
   have hX : p.exchangeRate W T ω ≠ 0 := mul_ne_zero hX₀ (Real.exp_pos _).ne'
   simp only [quantoCall, market, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -340,42 +340,42 @@ theorem quantoCall_payoff (hW : ∀ j, StronglyAdapted 𝓕 (W j)) (hX₀ : p.X�
 market, under the domestic pricing measure with a horizon `H ≥ T`, the claim that pays
 `max(S_T − K, 0)` in domestic currency is worth
 
-  `e^{−r_d T}·(F·Φ(d₁) − K·Φ(d₂))`,  `F = quantoForward S₀ r_f ρ σ_S σ_X T`,
+  `e^{−rd T}·(F·Φ(d₁) − K·Φ(d₂))`,  `F = quantoForward S₀ rf ρ σS σX T`,
 
-with `d₁ = (log(F/K) + σ_S² T/2)/(σ_S √T)` and `d₂ = d₁ − σ_S √T`. The physical drifts do not enter,
+with `d₁ = (log(F/K) + σS² T/2)/(σS √T)` and `d₂ = d₁ − σS √T`. The physical drifts do not enter,
 and the volatility of the exchange rate enters through `F` alone. That the measure prices the market
-is `isPricingMeasure_pricingMeasure`, under `σ_X ≠ 0` and `ρ² < 1`; the formula does not use these
+is `isPricingMeasure_pricingMeasure`, under `σX ≠ 0` and `ρ² < 1`; the formula does not use these
 two conditions. -/
 theorem price_quantoCall (h : FilteredIto.IsBrownianFamily W 𝓕 P) {K : ℝ} {T H : ℝ≥0} (hT : 0 < T)
-    (hTH : T ≤ H) (hS₀ : 0 < p.S₀) (hX₀ : p.X₀ ≠ 0) (hK : 0 < K) (hS : 0 < p.σ_S) :
-    (p.market P h.adapted).price (p.pricingMeasure P W H) (quantoCall p.r_f K T)
-      = Real.exp (-p.r_d * T) *
-        (quantoForward p.S₀ p.r_f p.ρ p.σ_S p.σ_X T *
-            Phi (bsd1 (quantoForward p.S₀ p.r_f p.ρ p.σ_S p.σ_X T) K 0 p.σ_S T)
-          - K * Phi (bsd2 (quantoForward p.S₀ p.r_f p.ρ p.σ_S p.σ_X T) K 0 p.σ_S T)) := by
+    (hTH : T ≤ H) (hS₀ : 0 < p.S₀) (hX₀ : p.X₀ ≠ 0) (hK : 0 < K) (hS : 0 < p.σS) :
+    (p.market P h.adapted).price (p.pricingMeasure P W H) (quantoCall p.rf K T)
+      = Real.exp (-p.rd * T) *
+        (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T *
+            Phi (bsd1 (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T) K 0 p.σS T)
+          - K * Phi (bsd2 (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T) K 0 p.σS T)) := by
   have := (p.isEquivProbMeasure_pricingMeasure h H).isProb
-  have hbs := bs_call_formula (K := K) (r := p.r_f - p.ρ * p.σ_S * p.σ_X) (T := (T : ℝ))
+  have hbs := bs_call_formula (K := K) (r := p.rf - p.ρ * p.σS * p.σX) (T := (T : ℝ))
     ⟨⟨hS₀, hS, NNReal.coe_pos.2 hT, p.hasLaw_driver_div_sqrt h 0 hT hTH⟩, hK⟩
-  obtain ⟨h1, h2⟩ := quantoBsds_eq_blackOnQuantoForward p.S₀ p.r_f K p.ρ p.σ_S p.σ_X T hS₀ hK
+  obtain ⟨h1, h2⟩ := quantoBsds_eq_blackOnQuantoForward p.S₀ p.rf K p.ρ p.σS p.σX T hS₀ hK
   rw [integral_const_mul] at hbs
-  have hE : Real.exp ((p.r_f - p.ρ * p.σ_S * p.σ_X) * T)
-      * Real.exp (-(p.r_f - p.ρ * p.σ_S * p.σ_X) * T) = 1 := by
+  have hE : Real.exp ((p.rf - p.ρ * p.σS * p.σX) * T)
+      * Real.exp (-(p.rf - p.ρ * p.σS * p.σX) * T) = 1 := by
     rw [← Real.exp_add, ← add_mul, add_neg_cancel, zero_mul, Real.exp_zero]
   have hpay (ω : Ω) : (p.market P h.adapted).deflator T ω
-        * (quantoCall p.r_f K T).payoff (fun i ↦ (p.market P h.adapted).asset i T ω)
-      = Real.exp (-p.r_d * T) * max (bsTerminal p.S₀ (p.r_f - p.ρ * p.σ_S * p.σ_X) p.σ_S T
+        * (quantoCall p.rf K T).payoff (fun i ↦ (p.market P h.adapted).asset i T ω)
+      = Real.exp (-p.rd * T) * max (bsTerminal p.S₀ (p.rf - p.ρ * p.σS * p.σX) p.σS T
           (p.driver W 0 T ω / Real.sqrt T) - K) 0 := by
     rw [Market.deflator_of_numeraire_exp (p.isMoneyMarket_market h.adapted),
       p.quantoCall_payoff h.adapted hX₀, p.foreignAsset_eq hS.ne',
       Contracts.BlackScholes.pathAssets_eq_bsTerminal _ hT]
   rw [← h1, ← h2, Market.price_terminalClaim]
   refine (integral_congr_ae (.of_forall hpay)).trans ?_
-  have hI := congrArg (Real.exp ((p.r_f - p.ρ * p.σ_S * p.σ_X) * T) * ·) hbs
+  have hI := congrArg (Real.exp ((p.rf - p.ρ * p.σS * p.σX) * T) * ·) hbs
   beta_reduce at hI
   rw [← mul_assoc, hE, one_mul] at hI
   rw [integral_const_mul, hI, quantoForward]
-  linear_combination (-(Real.exp (-p.r_d * T) * K
-    * Phi (bsd2 p.S₀ K (p.r_f - p.ρ * p.σ_S * p.σ_X) p.σ_S T))) * hE
+  linear_combination (-(Real.exp (-p.rd * T) * K
+    * Phi (bsd2 p.S₀ K (p.rf - p.ρ * p.σS * p.σX) p.σS T))) * hE
 
 end QuantoParameters
 

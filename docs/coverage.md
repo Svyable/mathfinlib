@@ -33,7 +33,8 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   `[0, T]` this martingale is the sum of the local Itô integrals. For the processes themselves this
   is `HasItoDifferential.exists_isLocalMartingale_forall`. Both are in
   `MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean`.
-- No second integral is defined, and the filtration need only contain the null sets at time zero.
+- The Brownian paths are continuous and the filtration contains the null sets at time zero. No
+  second integral is defined.
 - Not changed: self-financing and the hedge of a call are stated on `[0, T]`. For the stock `T` is
   free; for the call it is the maturity.
 - The corpus goes from 1691 to 1692 entries, and from 1654 to 1655 full proofs.

@@ -10,18 +10,20 @@ public import MathFinLib
 /-!
 # What a power perpetual has to pay
 
-A power perpetual is a contract without a maturity that is marked at a power `S^p` of the stock. A
-long position receives the change of the mark and pays funding: an amount proportional to the mark,
-per unit of time. Which rate of funding is fair?
+A power perpetual is a contract without a maturity that follows a power `S^p` of the stock. Here it
+is marked at `S^p`. The holder buys it at the mark, can sell it at the mark at any date, and pays
+funding until then: an amount proportional to the mark, per unit of time. Which rate of funding is
+fair?
 
 In the Black–Scholes model with the interest rate `r` the answer is
 
 `c = (p - 1) (r + p σ² / 2)`.
 
 With this rate the discounted mark is its start, plus the discounted funding paid so far, plus one
-continuous local martingale on `[0, ∞)` (`exists_isLocalMartingale_mark`). So what a long position
-gains after funding has no drift at any date. For `p = 1` nothing is paid. For `p = 2` the rate is
-`r + σ²` (`exists_isLocalMartingale_mark_sq`): the position is long the variance, and pays for it.
+continuous local martingale on `[0, ∞)` (`exists_isLocalMartingale_mark`). So the discounted gain of
+the holder after funding has no drift at any date. For `p = 1` the contract is the stock, and
+nothing is paid. For `p = 2` the rate is `r + σ²` (`exists_isLocalMartingale_mark_sq`): the holder
+is long the variance, and pays for it.
 
 The contract has no last date, so the statement should not have one. It comes from Itô's formula on
 the half-line, which gives one local martingale for all dates, and not one for each horizon.
@@ -33,14 +35,19 @@ the half-line, which gives one local martingale for all dates, and not one for e
 
 ## Limits
 
-The mark is given: it is not derived from the trades in the contract. The volatility and the
-interest rate are constant, and funding is paid continuously. The gain is a local martingale; it is
-not shown here to be a martingale, and the rate is not shown to be the only one.
+The mark is given: it is not derived from the trades in the contract. The holder pays the whole mark
+at the start. A position on margin, which only receives the changes of the mark, has no money tied
+up and would owe `r` more. The volatility and the interest rate are constant, and funding is paid
+continuously. The gain is a local martingale; it is not shown here to be a martingale, and the rate
+is not shown to be the only one.
 
 ## References
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   Theorem 3.3.6
+* D. White, D. Robinson, Z. Koticha, A. Leone, A. Gauba and A. Krishnan,
+  [*Power Perpetuals*](https://www.paradigm.xyz/2021/08/power-perpetuals), Paradigm, 2021, for the
+  contract. There the funding is the gap between the mark and `S^p`, paid once per period.
 
 ## Tags
 
@@ -85,9 +92,10 @@ private lemma hasC12OnReal_discounted_rpow (r p : ℝ) :
   ring
 
 /-- **The fair funding of a power perpetual.** Let `S` be the Black–Scholes stock with the drift `r`
-and the start `S₀ > 0`. There is one continuous local martingale `M` from `0` on `[0, ∞)` such that,
-almost surely, `e^{-rt} S_t^p = S₀^p + ∫₀ᵗ c e^{-rs} S_s^p ds + M_t` for all `t ≥ 0`, with
-`c = (p - 1) (r + p σ² / 2)`. -/
+and the start `S₀ > 0`, driven by a Brownian motion with continuous paths for a filtration that
+contains the null sets at time zero. There is one continuous local martingale `M` from `0` on
+`[0, ∞)` such that, almost surely, `e^{-rt} S_t^p = S₀^p + ∫₀ᵗ c e^{-rs} S_s^p ds + M_t` for all
+`t ≥ 0`, with `c = (p - 1) (r + p σ² / 2)`. -/
 theorem exists_isLocalMartingale_mark (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hS₀ : 0 < S₀) (r σ p : ℝ) :
     ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ (∀ ω, Continuous fun t ↦ M t ω) ∧
@@ -119,7 +127,8 @@ theorem exists_isLocalMartingale_mark (hB : IsFilteredPreBrownian B ℱ μ)
   linear_combination Real.exp (-r * s) * p * r * h1
     + Real.exp (-r * s) * p * (p - 1) * σ ^ 2 / 2 * h2
 
-/-- **The square of the stock pays `r + σ²`**: the case `p = 2`. -/
+/-- **The square of the stock pays `r + σ²`**: the case `p = 2` of `exists_isLocalMartingale_mark`,
+under the same hypotheses. -/
 theorem exists_isLocalMartingale_mark_sq (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hS₀ : 0 < S₀) (r σ : ℝ) :
     ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ (∀ ω, Continuous fun t ↦ M t ω) ∧

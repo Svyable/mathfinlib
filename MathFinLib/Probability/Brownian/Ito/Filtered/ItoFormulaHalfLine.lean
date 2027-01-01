@@ -19,11 +19,12 @@ from `0` with
 
 On every `[0, T]` it is the sum of the Itô integrals of the `σⱼ`, and this is stated as
 `dM = ∑ⱼ σⱼ dBʲ` on every horizon. `HasItoDifferential.ae_forall_eq` turns it into an equation
-with `localItoMod`, for any versions of the `σⱼ` that are square integrable in time on every path.
-No second integral is defined.
+with `localItoMod`, for any predictable versions of the `σⱼ` that are square integrable in time on
+every path. No second integral is defined.
 
-Itô's formula holds on every horizon, so it is such an equation on `[0, ∞)` too. The filtration
-contains the null sets at time zero; it need not be complete at later times or right-continuous.
+Itô's formula holds on every horizon, so it is such an equation on `[0, ∞)` too. The Brownian paths
+are continuous and the filtration contains the measurable null sets from time zero on. It need not
+be right-continuous.
 
 ## Main results
 
@@ -60,8 +61,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- **An Itô process on the half-line.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` on every `[0, T]`, with the
 same coefficients. There is one local martingale `M` on `[0, ∞)`, adapted, with every path
 continuous and started at `0`, such that `dM = ∑ⱼ σⱼ dBʲ` on every `[0, T]` and, almost surely,
-`X_t = X_0 + ∫₀ᵗ a ds + M_t` for all `t ≥ 0` at once. The filtration contains the null sets at time
-zero. -/
+`X_t = X_0 + ∫₀ᵗ a ds + M_t` for all `t ≥ 0` at once. The Brownian paths are continuous and the
+filtration contains the null sets at time zero. -/
 theorem exists_isLocalMartingale_forall (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
     (hX : ∀ T, HasItoDifferential hB T X a σ) :
@@ -101,8 +102,8 @@ never leaves. There is one local martingale `M` on `[0, ∞)`, adapted, with eve
 and started at `0`, such that, almost surely, for all `t ≥ 0` at once,
 `f(t, X_t) = f(0, X_0) + ∫₀ᵗ (∂ₜf + ∑ᵢ ∂ᵢf aⁱ + ½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ σⁱʲ σᵏʲ) ds + M_t`,
 and on every `[0, T]` it is the sum of Itô integrals `dM = ∑ⱼ (∑ᵢ ∂ᵢf σⁱʲ) dBʲ`. The derivatives
-are taken at `(s, X_s)`. Nothing is assumed about the growth of `f`. The filtration contains the
-null sets at time zero. -/
+are taken at `(s, X_s)`. Nothing is assumed about the growth of `f`. The Brownian paths are
+continuous and the filtration contains the null sets at time zero. -/
 theorem exists_isLocalMartingale_comp_time {ι : Type*} [Fintype ι] [DecidableEq ι]
     {X a : ι → ℝ≥0 → Ω → ℝ} {σ : ι → J → ℝ≥0 → Ω → ℝ} {f f_t : ℝ × (ι → ℝ) → ℝ}
     {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} {U : Set (ℝ × (ι → ℝ))}

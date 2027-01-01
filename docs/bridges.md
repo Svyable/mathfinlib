@@ -398,8 +398,9 @@ Bayes engine: if the density process `Z` and the product `Z·D` are both `P`-mar
 expectations (a Bayes pull-out via `condExp_mul_of_stronglyMeasurable_left`, plus a martingale
 set-integral). The BS instance feeds it two Wald exponentials — `Z = waldExponential(−θ)` and
 `Z·D = S_0·waldExponential(σ−θ)`, both `IsFilteredPreBrownian.waldExponential_isMartingale` (using
-`μ−r = σθ`); the one genuinely new estimate is the mixed-time integrability of `D_u·Z_T`, handled by
-AM–GM (`exp(σX_u)exp(−θX_T) ≤ exp(2σX_u)+exp(−2θX_T)`, each Gaussian-MGF-integrable).
+`μ−r = σθ`); the one further estimate is the mixed-time integrability of `D_u·Z_T`, by Cauchy–Schwarz
+(`integrable_exp_mul_exp`). The proof is done once, for a finite Brownian family and a vector `θ`, in
+`FamilyConstantTheta`.
 
 This partially wires the architecture doc's Girsanov seam (I↔II), on the **martingale side**. **The
 distributional side is now fully closed for constant θ** (`Btheta_isBrownianOn`, above): drift

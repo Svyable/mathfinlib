@@ -123,11 +123,8 @@ theorem Btheta_map_eq_gaussianReal
     (θ : ℝ) (T : ℝ≥0) {t : ℝ≥0} (htT : t ≤ T) :
     (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))).map
         (fun ω ↦ X t ω + θ * (t : ℝ))
-      = gaussianReal 0 t := by
-  obtain ⟨h0, hinc, -⟩ := Btheta_isBrownianOn (X := X) (𝓕 := 𝓕) (P := P) θ T
-  rw [← tsub_zero t, ← hinc zero_le htT, tsub_zero]
-  exact Measure.map_congr (h0.mono fun ω hω ↦ by
-    simp [show X 0 ω = 0 by simpa using hω])
+      = gaussianReal 0 t :=
+  (Btheta_isBrownianOn (𝓕 := 𝓕) θ T).map_eq_gaussianReal htT
 
 /-- **Constant-θ distributional Girsanov (increment law).** Under `Q`, the increment
 `B^θ_t − B^θ_s = (X_t + θ t) − (X_s + θ s)` has law `N(0, t−s)`, a clause of

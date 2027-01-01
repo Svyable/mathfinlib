@@ -40,6 +40,7 @@ martingale. The results for one driver in `GirsanovConstantTheta` are the case o
 * `IsBrownianFamily.setIntegral_exp_familyGirsanovMeasure`,
   `IsBrownianFamily.martingale_exp_familyGirsanovMeasure`: the exponential `Q`-martingales.
 * `IsBrownianFamily.isBrownianOn_familyGirsanovMeasure`: the `Q`-Brownian motions on `[0, H]`.
+* `IsBrownianOn.map_eq_gaussianReal`: the marginal law of a Brownian motion on `[0, H]`.
 
 ## References
 
@@ -61,6 +62,13 @@ open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   {𝓕 : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+
+/-- The marginal law `N(0, t)` for `t ≤ T`: it is the increment law from the zero start. -/
+theorem IsBrownianOn.map_eq_gaussianReal {Q : Measure Ω} {T t : ℝ≥0}
+    {Y : ℝ≥0 → Ω → ℝ}
+    (h : IsBrownianOn Q T Y) (htT : t ≤ T) : Q.map (Y t) = gaussianReal 0 t := by
+  rw [← tsub_zero t, ← h.2.1 zero_le htT, tsub_zero]
+  exact Measure.map_congr (h.1.mono fun ω hω ↦ by simp [hω])
 
 /-- **The Girsanov measure of a constant vector** `θ` with horizon `H`, for the drivers `B`:
 the density with respect to `P` is `exp(−∑ⱼ θⱼ Bʲ_H − |θ|² H/2)`. -/
@@ -121,22 +129,17 @@ theorem setIntegral_exp_familyGirsanovMeasure (h : IsBrownianFamily B 𝓕 P) (�
   simp only [Pi.neg_apply, neg_sq] at hZ
   have hZm : Measurable fun ω ↦ Real.exp
       (∑ j, -θ j * B j H ω - (∑ j, θ j ^ 2) * (H : ℝ) / 2) := by fun_prop
-  have hexp (c : J → ℝ) (t : ℝ≥0) : MemLp (fun ω ↦ Real.exp (∑ j, c j * B j t ω)) 2 P := by
-    refine (memLp_two_iff_integrable_sq (by fun_prop)).2 ?_
+  have h2 (c : J → ℝ) (t : ℝ≥0) : Integrable (fun ω ↦ Real.exp (2 * ∑ j, c j * B j t ω)) P := by
     refine (((h.martingale_exp_linearCombination (2 • c)).integrable t).const_mul
       (Real.exp ((∑ j, (2 • c) j ^ 2) * (t : ℝ) / 2))).congr (.of_forall fun ω ↦ ?_)
-    beta_reduce
-    rw [← Real.exp_add, ← Real.exp_nat_mul, Finset.mul_sum]
-    congr 1
-    simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_ofNat, mul_assoc]
-    ring
+    simp [← Real.exp_add, Finset.mul_sum, mul_assoc]
   have hmix (t : ℝ≥0) : Integrable (fun ω ↦
       Real.exp (∑ j, a j * (B j t ω + θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2)
         * Real.exp (∑ j, -θ j * B j H ω - (∑ j, θ j ^ 2) * (H : ℝ) / 2)) P := by
-    refine (((hexp a t).integrable_mul (hexp (-θ) H)).const_mul
+    refine ((integrable_exp_mul_exp (by fun_prop) (by fun_prop) (h2 a t) (h2 (-θ) H)).const_mul
       (Real.exp (∑ j, a j * (θ j * t) - (∑ j, a j ^ 2) * (t : ℝ) / 2
         - (∑ j, θ j ^ 2) * (H : ℝ) / 2))).congr (.of_forall fun ω ↦ ?_)
-    simp only [Pi.mul_apply, Pi.neg_apply, ← Real.exp_add, mul_add, Finset.sum_add_distrib]
+    simp only [Pi.neg_apply, ← Real.exp_add, mul_add, Finset.sum_add_distrib]
     congr 1
     ring
   refine ⟨fun t _ ↦ ?_, fun s t hst ht A hA ↦ ?_⟩

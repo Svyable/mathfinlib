@@ -297,13 +297,10 @@ theorem hasLaw_driver_div_sqrt (h : IsBrownianFamily W 𝓕 P) (j : Fin 2) {T H 
     (hTH : T ≤ H) :
     HasLaw (fun ω ↦ p.driver W j T ω / Real.sqrt T) (gaussianReal 0 1)
       (p.pricingMeasure P W H) := by
-  obtain ⟨h0, hinc, -⟩ := p.isBrownianOn_driver h j H
   have hm : Measurable (p.driver W j T) :=
     (((h.adapted j T).mono (𝓕.le T)).measurable).add_const _
-  have hlaw : HasLaw (p.driver W j T) (gaussianReal 0 T) (p.pricingMeasure P W H) := by
-    refine ⟨hm.aemeasurable, ?_⟩
-    rw [← tsub_zero T, ← hinc zero_le hTH, tsub_zero]
-    exact Measure.map_congr (h0.mono fun ω hω ↦ by simp [hω])
+  have hlaw : HasLaw (p.driver W j T) (gaussianReal 0 T) (p.pricingMeasure P W H) :=
+    ⟨hm.aemeasurable, (p.isBrownianOn_driver h j H).map_eq_gaussianReal hTH⟩
   simpa only [sub_zero] using hasLaw_sub_div_of_gaussianReal hlaw
     (Real.sqrt_pos.2 (NNReal.coe_pos.2 hT)) (Real.sq_sqrt T.coe_nonneg).symm
 
@@ -312,9 +309,14 @@ theorem hasLaw_driver_div_sqrt (h : IsBrownianFamily W 𝓕 P) (j : Fin 2) {T H 
 is `isPricingMeasure_pricingMeasure`, under `σX ≠ 0` and `ρ² < 1`; the mean does not use these two
 conditions. -/
 theorem integral_foreignAsset_eq_quantoForward (h : IsBrownianFamily W 𝓕 P) (hS : p.σS ≠ 0)
-    {T H : ℝ≥0} (hT : 0 < T) (hTH : T ≤ H) :
+    {T H : ℝ≥0} (hTH : T ≤ H) :
     ∫ ω, p.foreignAsset W T ω ∂p.pricingMeasure P W H
       = quantoForward p.S₀ p.rf p.ρ p.σS p.σX T := by
+  have := (p.isEquivProbMeasure_pricingMeasure h H).isProb
+  rcases eq_zero_or_pos T with rfl | hT
+  · refine (integral_congr_ae (g := fun _ ↦ p.S₀) ((p.isBrownianOn_driver h 0 H).1.mono
+      fun ω hω ↦ ?_)).trans (by simp [quantoForward])
+    simp [p.foreignAsset_eq hS, pathAssets, hω]
   have hZ := p.hasLaw_driver_div_sqrt h 0 hT hTH
   simp only [p.foreignAsset_eq hS, Contracts.BlackScholes.pathAssets_eq_bsTerminal _ hT]
   refine (hZ.integral_comp (f := bsTerminal p.S₀ (p.rf - p.ρ * p.σS * p.σX) p.σS T)

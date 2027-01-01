@@ -157,7 +157,7 @@ theorem ae_forall_integral_fractionalResolvent_eq_localItoMod (hB : IsFilteredPr
     exact e1.trans (e2.symm.trans (e3 t le_rfl))
   refine ae_forall_eq_of_continuousOn T ?_ (localItoMod_continuousOn hB hBc hg') hfix
   filter_upwards [hX0] with ω h0
-  letI : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 T)) := ⟨by
+  have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 T)) := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
@@ -169,7 +169,7 @@ theorem ae_forall_integral_fractionalResolvent_eq_localItoMod (hB : IsFilteredPr
       (fun t ht ↦ ae_of_all _ fun u ↦ hC _ ⟨zero_le, tsub_le_self.trans ht.2⟩)
       (integrable_const C)
       (ae_of_all _ fun u ↦ ((hXc ω).comp (continuous_id.sub continuous_const)).continuousOn)
-  refine hcont.congr fun t ht ↦ (setIntegral_eq_of_subset_of_forall_diff_eq_zero measurableSet_Ioc
+  refine hcont.congr fun t ht ↦ (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
     (Ioc_subset_Ioc_right ht.2) fun u hu ↦ ?_).symm
   have htu : t ≤ u := le_of_not_ge fun h ↦ hu.2 ⟨hu.1.1, h⟩
   rw [tsub_eq_zero_of_le htu, h0]

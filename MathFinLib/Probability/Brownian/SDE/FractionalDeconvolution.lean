@@ -60,7 +60,7 @@ theorem integral_fractionalKernel_mul_resolvent_convolution {α : ℝ} (hα : 0 
   rw [← integral_fractionalResolvent_drift_convolution hα hα₁ hf hfi]
   let μ := timeMeasure.restrict (Ioc 0 h)
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 h)
-  letI : IsFiniteMeasure ν := ⟨by
+  have : IsFiniteMeasure ν := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ h)⟩
   let F (s u : ℝ≥0) := if u ≤ s then fractionalKernel α (h - s) * f (s - u) else 0
@@ -159,7 +159,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
     · have hm : τ ∈ closure (Iio τ) := by
         rw [closure_Iio' ⟨0, pos_iff_ne_zero.2 h⟩]
         exact self_mem_Iic
-      exact closure_minimal (fun s (hs : s < τ) ↦ hpast s hs) (isClosed_le continuous_const hx) hm
+      exact closure_minimal (show Iio τ ⊆ {s | 0 ≤ x s} from hpast) (isClosed_le continuous_const hx) hm
   have hxτ : x τ = 0 := le_antisymm hτle hτge
   have hnn : ∀ s ≤ τ, 0 ≤ x s := fun s hs ↦
     hs.lt_or_eq.elim (hpast s) fun h ↦ h ▸ hτge
@@ -169,7 +169,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
   -- a window after `τ` on which the path is below `δ`
   obtain ⟨ε, hε, hεt, hεδ⟩ : ∃ ε : ℝ≥0, 0 < ε ∧ τ + ε ≤ t ∧ ∀ s ∈ Icc τ (τ + ε), x s ≤ δ := by
     have hn : {s | x s < δ} ∈ 𝓝 τ :=
-      (isOpen_lt hx continuous_const).mem_nhds (by simpa only [mem_setOf_eq, hxτ] using hδ)
+      (isOpen_lt hx continuous_const).mem_nhds (by simpa only [mem_ofPred_eq, hxτ] using hδ)
     obtain ⟨b, hb, hsub⟩ := exists_Ico_subset_of_mem_nhds hn ⟨t, hτt'⟩
     obtain ⟨c, hτc, hcb⟩ := exists_between (lt_min hb hτt')
     refine ⟨c - τ, tsub_pos_of_lt hτc, ?_, fun s hs ↦ ?_⟩
@@ -188,7 +188,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
   have hfe {v : ℝ≥0} (hv : v ≤ ε) : f v = x (τ + v) := by simp only [f, min_eq_left hv]
   -- its convolution with the resolvent
   let g (s : ℝ≥0) := ∫ u in Ioc 0 ε, f (s - u) ∂fractionalResolventMeasure α
-  letI : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 ε)) := ⟨by
+  have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 ε)) := ⟨by
     rw [Measure.restrict_apply_univ]
     exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ ε)⟩
   have hgc : Continuous g :=
@@ -198,7 +198,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
       (ae_of_all _ fun u ↦ hfc.comp (continuous_id.sub continuous_const))
   have hg {s : ℝ≥0} (hs : s ≤ ε) :
       g s = ∫ u in Ioc 0 s, f (s - u) ∂fractionalResolventMeasure α := by
-    refine setIntegral_eq_of_subset_of_forall_diff_eq_zero measurableSet_Ioc
+    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
       (Ioc_subset_Ioc_right hs) fun u hu ↦ ?_
     have hsu : s ≤ u := le_of_not_ge fun h ↦ hu.2 ⟨hu.1.1, h⟩
     rw [tsub_eq_zero_of_le hsu, hf0]
@@ -278,7 +278,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
       (fractionalKernel_antitoneOn hβ (by linarith) ha (ha.trans_le hb) hb)
       (hnn _ tsub_le_self)
   have hA : Monotone A := fun a b hab ↦
-    setIntegral_mono_set (hli b) (ae_of_all _ hl0) (Ioc_subset_Ioc_right hab).eventuallyLE
+    setIntegral_mono_set (hli b) (ae_of_all _ hl0) (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
   have hgm : ∀ a b : ℝ≥0, a ≤ b → b ≤ ε → g a ≤ g b := by
     intro a b hab hb
     rw [hdecomp (hab.trans hb), hdecomp hb]
@@ -325,7 +325,7 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
             mul_le_mul_of_nonneg_left (hgm _ _ (tsub_le_tsub_right hab w) (tsub_le_self.trans hb))
               (fractionalKernel_nonneg hα _)
       _ ≤ ∫ w in Ioc 0 b, k w * g (b - w) ∂timeMeasure := by
-          refine setIntegral_mono_set (hkg b b) ?_ (Ioc_subset_Ioc_right hab).eventuallyLE
+          refine setIntegral_mono_set (hkg b b) ?_ (ae_of_all _ fun _ h ↦ Ioc_subset_Ioc_right hab h)
           exact ae_of_all _ fun w ↦ mul_nonneg (fractionalKernel_nonneg hα _)
             (hgnn (tsub_le_self.trans hb))
   -- but the restarted path is negative somewhere in the window

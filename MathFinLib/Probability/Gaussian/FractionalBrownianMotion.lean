@@ -8,6 +8,7 @@ module
 public import BrownianMotion.Gaussian.BrownianMotion
 public import MathFinLib.Probability.Brownian.UnifPart
 public import MathFinLib.Probability.Gaussian.GaussianMoments
+public import MathFinLib.Probability.Gaussian.GaussianProcessOfKernel
 public import MathFinLib.Probability.Martingales.QuadraticSums
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -43,8 +44,6 @@ in `MathFinLib.Probability.Martingales.Semimartingale.FractionalBrownianMotion`.
 * `posSemidef_fbmCov`: the covariance is positive semidefinite for `0 < H < 1`, by the integrals
   `integrableOn_one_sub_cos_mul_rpow`, `integral_one_sub_cos_mul_rpow` and
   `integral_one_sub_cos_mul_rpow_pos`.
-* `exists_isGaussianProcess_of_posSemidef`: a positive semidefinite kernel is the covariance of a
-  centred Gaussian process.
 * `isFractionalBrownianMotion_half_iff`: the case `H = 1/2` is Brownian motion.
 * `fbmCov_self`, `IsFractionalBrownianMotion.memLp_two`,
   `IsFractionalBrownianMotion.ae_zero_eq_zero`: the variance, square-integrability and the start.
@@ -225,55 +224,6 @@ theorem isFractionalBrownianMotion_half_iff :
       rw [h.covariance_eval, hc]; simp, h.cont⟩
 
 /-! ### Existence -/
-
-/-- The centred Gaussian law on `ℝᴵ` with the covariance matrix of the kernel `K`. -/
-private noncomputable def kernelLaw {T : Type*} [DecidableEq T] (K : T → T → ℝ) (I : Finset T) :
-    Measure (I → ℝ) :=
-  (multivariateGaussian 0 (Matrix.of fun i j : I ↦ K i j)).map WithLp.ofLp
-
-/-- **A positive semidefinite kernel is the covariance of a centred Gaussian process**, realised as
-the coordinates on the space of all real functions. Nothing is said about the paths. -/
-theorem exists_isGaussianProcess_of_posSemidef {T : Type*} (K : T → T → ℝ)
-    (hK : ∀ I : Finset T, (Matrix.of fun i j : I ↦ K i j).PosSemidef) :
-    ∃ μ : Measure (T → ℝ), IsGaussianProcess (fun t ω ↦ ω t) μ ∧ (∀ t, ∫ ω, ω t ∂μ = 0) ∧
-      ∀ s t, cov[fun ω ↦ ω s, fun ω ↦ ω t; μ] = K s t := by
-  classical
-  have hFg (I : Finset T) : IsGaussian (kernelLaw K I) := by
-    change IsGaussian ((multivariateGaussian 0 _).map (EuclideanSpace.equiv I ℝ))
-    infer_instance
-  have hP : IsProjectiveMeasureFamily (α := fun _ : T ↦ ℝ) (kernelLaw K) := by
-    intro I J hJI
-    have h := (measurePreserving_restrict₂_multivariateGaussian (μ := 0) (hK I) hJI).map_eq
-    have e : (Finset.restrict₂ (π := fun _ ↦ ℝ) hJI) ∘ WithLp.ofLp
-        = WithLp.ofLp ∘ EuclideanSpace.restrict₂ hJI := by ext; simp
-    refine Eq.trans ?_ (Measure.map_map (f := (WithLp.ofLp : EuclideanSpace ℝ I → I → ℝ))
-      (Finset.measurable_restrict₂ hJI) (by fun_prop)).symm
-    rw [e, ← Measure.map_map (by fun_prop) (by fun_prop), h, map_zero]
-    rfl
-  obtain ⟨μ, hμ⟩ : ∃ μ, IsProjectiveLimit μ (kernelLaw K) :=
-    ⟨projectiveLimit _ hP, isProjectiveLimit_projectiveLimit hP⟩
-  have hI (I : Finset T) : HasLaw I.restrict (kernelLaw K I) μ :=
-    ⟨(Finset.measurable_restrict I).aemeasurable, hμ I⟩
-  refine ⟨μ, ⟨fun I ↦ ⟨(hI I).aemeasurable, by
-      have := hFg I; rw [← (hI I).map_eq] at this; exact this⟩⟩, fun t ↦ ?_,
-    fun s t ↦ ?_⟩
-  · have h := (hI {t}).integral_comp (f := fun x ↦ x ⟨t, by simp⟩)
-      (Measurable.aestronglyMeasurable (by fun_prop))
-    refine h.trans ?_
-    rw [kernelLaw, integral_map (by fun_prop) (Measurable.aestronglyMeasurable (by fun_prop))]
-    have h0 := measurePreserving_eval_multivariateGaussian (μ := 0) (hK {t}) (i := ⟨t, by simp⟩)
-    have h1 := integral_map (μ := multivariateGaussian 0 (Matrix.of fun i j : ({t} : Finset T) ↦
-      K i j)) (φ := fun x ↦ x ⟨t, by simp⟩) (f := id) (by fun_prop) (by fun_prop)
-    rw [h0.map_eq] at h1
-    refine h1.symm.trans ?_
-    simp
-  · have h := (hI {s, t}).covariance_fun_comp (f := fun x ↦ x ⟨s, by simp⟩)
-      (g := fun x ↦ x ⟨t, by simp⟩) (Measurable.aemeasurable (by fun_prop))
-      (Measurable.aemeasurable (by fun_prop))
-    refine h.trans ?_
-    rw [kernelLaw, covariance_map (Measurable.aestronglyMeasurable (by fun_prop))
-      (Measurable.aestronglyMeasurable (by fun_prop)) (by fun_prop)]
-    exact covariance_eval_multivariateGaussian (hK _) _ _
 
 /-- `(1 − cos (x u)) u⁻¹⁻²ᴴ` is integrable on `(0, ∞)` for `0 < H < 1`. -/
 lemma integrableOn_one_sub_cos_mul_rpow (hH : 0 < H) (hH' : H < 1) (x : ℝ) :

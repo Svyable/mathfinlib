@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Gaussian.FractionalBrownianMotion
 public import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie
 import MathFinLib.Probability.Laws.Estimation
@@ -32,7 +33,6 @@ definition allows `t Z` with `Z` standard normal, which is a semimartingale, so 
 
 ## Main results
 
-* `ofReal_sq_div_le_measure_half_le`: a form of the inequality of Paley and Zygmund.
 * `IsFractionalBrownianMotion.exists_simpleProcess_ofReal_le_measure`: the gain of the rule.
 * `IsFractionalBrownianMotion.exists_forall_le_measure_simpleInt`: the elementary integrals reach
   every level with a probability bounded below.
@@ -65,46 +65,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {H : ℝ}
   {B : ℝ≥0 → Ω → ℝ}
-
-/-- **A form of the inequality of Paley and Zygmund**: a square-integrable variable
-with mean at least `m ≥ 0` and mean square at most `K > 0` is at least `m / 2` with probability at
-least `m² / (4 K)`. -/
-theorem ofReal_sq_div_le_measure_half_le [IsProbabilityMeasure P] {S : Ω → ℝ} {m K : ℝ}
-    (hS : MemLp S 2 P) (hm : 0 ≤ m) (hK : 0 < K) (hmS : m ≤ ∫ ω, S ω ∂P)
-    (hSK : ∫ ω, S ω ^ 2 ∂P ≤ K) : ENNReal.ofReal (m ^ 2 / (4 * K)) ≤ P {ω | m / 2 ≤ S ω} := by
-  rcases hm.eq_or_lt with rfl | hm
-  · simp
-  set A : Set Ω := {ω | m / 2 ≤ S ω}
-  have hA : NullMeasurableSet A P := nullMeasurableSet_le aemeasurable_const hS.aemeasurable
-  have hi : Integrable (A.indicator fun _ ↦ (1 : ℝ)) P := (integrable_const 1).indicator₀ hA
-  have hAi : ∫ ω, A.indicator (fun _ ↦ (1 : ℝ)) ω ∂P = P.real A := by
-    rw [integral_indicator₀ hA, integral_const, measureReal_restrict_apply_univ, smul_eq_mul,
-      mul_one]
-  have hb : ∫ ω, S ω ∂P ≤ ∫ ω, (m / 2 + m / (4 * K) * S ω ^ 2
-      + K / m * A.indicator (fun _ ↦ (1 : ℝ)) ω) ∂P := by
-    refine integral_mono (hS.integrable one_le_two) (((integrable_const _).add
-      (hS.integrable_sq.const_mul _)).add (hi.const_mul _)) fun ω ↦ ?_
-    by_cases hω : ω ∈ A
-    · have h : 0 ≤ m / (4 * K) * (S ω - 2 * K / m) ^ 2 := by positivity
-      have e : m / (4 * K) * (S ω - 2 * K / m) ^ 2 = m / (4 * K) * S ω ^ 2 - S ω + K / m := by
-        field_simp; ring
-      simp only [indicator_of_mem hω, mul_one]
-      linarith
-    · have h : 0 ≤ m / (4 * K) * S ω ^ 2 := by positivity
-      simp only [indicator_of_notMem hω, mul_zero, add_zero]
-      linarith [not_le.1 (show ¬ m / 2 ≤ S ω from hω)]
-  rw [integral_add (f := fun ω ↦ m / 2 + m / (4 * K) * S ω ^ 2)
-      ((integrable_const _).add (hS.integrable_sq.const_mul _)) (hi.const_mul _),
-    integral_add (integrable_const _) (hS.integrable_sq.const_mul _), integral_const_mul,
-    integral_const_mul, hAi, integral_const, probReal_univ, one_smul] at hb
-  have h1 : m / (4 * K) * ∫ ω, S ω ^ 2 ∂P ≤ m / 4 :=
-    (mul_le_mul_of_nonneg_left hSK (by positivity)).trans_eq (by field_simp)
-  have h2 : m / 4 ≤ K / m * P.real A := by linarith
-  refine ENNReal.ofReal_le_of_le_toReal ?_
-  change _ ≤ P.real A
-  calc m ^ 2 / (4 * K) = m / K * (m / 4) := by ring
-    _ ≤ m / K * (K / m * P.real A) := by gcongr
-    _ = P.real A := by field_simp
 
 /-- The sign of `x`, with the value `1` at `0`. -/
 private noncomputable def side (x : ℝ) : ℝ := if 0 ≤ x then 1 else -1
@@ -271,22 +231,25 @@ theorem exists_simpleProcess_ofReal_le_measure (hB : IsFractionalBrownianMotion 
           simp only [hsq, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           ring
   have hπ := Real.pi_pos
-  have h := ofReal_sq_div_le_measure_half_le hSm (m := n * (|ρ| * (d ^ H * √(2 / Real.pi))))
-    (by positivity) (by positivity) hm.ge hK
+  have h := paleyZygmund hSm (θ := 1 / 2) (c := (n : ℝ) * (|ρ| * (d ^ H * √(2 / Real.pi))))
+    (by positivity) (by norm_num) (by norm_num) hm.ge hK
   have hsq : √(2 / Real.pi) / 2 = 1 / √(2 * Real.pi) := by
     rw [Real.sqrt_div' _ hπ.le, Real.sqrt_mul two_pos.le]
     have h2 := Real.sq_sqrt (two_pos (α := ℝ)).le
     field_simp
     exact h2
-  convert h using 2
-  · rw [mul_pow, mul_pow, mul_pow, sq_abs, Real.sq_sqrt (by positivity)]
-    field_simp
-    ring
-  · ext ω
-    rw [mem_ofPred_eq, mem_ofPred_eq, show n * (|ρ| * (d ^ H * √(2 / Real.pi))) / 2
+  have hhalf : |ρ| / √(2 * Real.pi) * (n * d ^ H)
+      = 1 / 2 * (n * (|ρ| * (d ^ H * √(2 / Real.pi)))) := by
+    rw [show 1 / 2 * (n * (|ρ| * (d ^ H * √(2 / Real.pi))))
       = n * (|ρ| * (d ^ H * (√(2 / Real.pi) / 2))) by ring, hsq]
-    rw [show |ρ| / √(2 * Real.pi) * (n * d ^ H)
-      = n * (|ρ| * (d ^ H * (1 / √(2 * Real.pi)))) by ring]
+    ring
+  rw [hhalf]
+  refine ENNReal.ofReal_le_of_le_toReal (le_of_mul_le_mul_left ?_
+    (show (0 : ℝ) < n ^ 2 * (d ^ H) ^ 2 by positivity))
+  refine le_of_eq_of_le ?_ h
+  rw [mul_pow, mul_pow, mul_pow, mul_pow, sq_abs, Real.sq_sqrt (by positivity)]
+  field_simp
+  ring
 
 /-- For `0 < H < 1`, `H ≠ 1/2`, `T > 0` and `B` adapted to `𝓕`, the elementary integrals over
 `[0, T]` of the simple `V` with `|V| ≤ 1` reach every level with a probability bounded below by one

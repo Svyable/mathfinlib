@@ -40,9 +40,8 @@ The standard normal law, its density and the law of an independent pair are writ
 * `ae_pi_gaussianReal_iff`: finitely many independent nondegenerate normal variables have, jointly,
   the null sets of Lebesgue measure.
 * `integrable_comp_add_gaussianReal`: `p(x + U)` is integrable when `|p y| ≤ A|y| + C` a.e.
-* `integrable_abs_add_mul_abs_add_mul_exp_neg_sq` and
-  `integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq`: a product of two affine functions of `|z|`
-  times `exp(−z²/4)`, resp. `exp(−b z²)` for `0 < b`, is integrable.
+* `integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq`: a product of two affine functions of `|z|`
+  times `exp(−b z²)`, for `0 < b`, is integrable.
 * `hasDerivAt_integral_comp_add_gaussianReal_of_le_exp`: `x ↦ E[p(x + U)]` has derivative
   `E[U p(x + U)]` when `|p y| ≤ A exp (B|y|)` a.e.
 * `hasDerivAt_integral_comp_add_gaussianReal`: the same under the linear bound `|p y| ≤ A|y| + C`.
@@ -169,12 +168,6 @@ lemma integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq (c d b : ℝ) (hb : 0 < 
       (ae_of_all _ fun z ↦ by simp only [Real.rpow_two])
   refine ((h2.add (h1.const_mul (c + d))).add (h0.const_mul (c * d))).congr (ae_of_all _ fun z ↦ ?_)
   simp only [Pi.add_apply]; rw [← sq_abs z]; ring
-
-/-- A product of two affine functions of `|z|` is integrable against `exp(−z²/4)`. -/
-lemma integrable_abs_add_mul_abs_add_mul_exp_neg_sq (c d : ℝ) :
-    Integrable fun z : ℝ ↦ (|z| + c) * (|z| + d) * Real.exp (-z ^ 2 / 4) :=
-  (integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq c d (1 / 4) (by norm_num)).congr
-    (ae_of_all _ fun z ↦ by simp only; rw [show -(1 / 4 : ℝ) * z ^ 2 = -z ^ 2 / 4 from by ring])
 
 /-- **The Gaussian smoothing of a function of exponential growth is differentiable**: if
 `|p y| ≤ A exp (B |y|)` almost everywhere, `x ↦ E[p(x + U)]` has derivative `E[U p(x + U)]` at every

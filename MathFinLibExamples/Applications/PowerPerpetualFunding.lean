@@ -16,7 +16,7 @@ funding until then: an amount proportional to the mark, per unit of time. At whi
 does the discounted gain have no drift?
 
 In the Black–Scholes model with the interest rate `r`, under the law that prices (the stock has the
-drift `r`), the answer is
+drift `r`), one such rate is
 
 `c = (p - 1) (r + p σ² / 2)`.
 

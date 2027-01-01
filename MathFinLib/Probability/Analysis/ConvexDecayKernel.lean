@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Analysis.Convex.Slope
-public import Mathlib.Analysis.Convex.StdSimplex
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -97,7 +96,7 @@ theorem exists_eq_add_sum_tent (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneO
         by_cases hcm : c = m
         · simp [w', hcm, ham.ne', add_mul]
         · simp [w', hca, hcm]
-      rw [sum_insert hans, h1, sum_add_distrib, sum_ite_eq' s m, if_pos hm]
+      rw [sum_insert hans, h1, sum_add_distrib, sum_ite_eq' s m, ite_eq_left hm]
       simp [w', hR, add_assoc]
     -- below `m` the representation is affine
     have haff (d : ℝ) (hd : d ≤ m) : R d + δ * max (m - d) 0 =
@@ -172,9 +171,9 @@ private theorem integrable_indicator_mul_indicator (a b c : ℝ) :
       (Set.Ico b (b + c)).indicator (1 : ℝ → ℝ) s := by
   have h : (fun s : ℝ ↦ (Set.Ico a (a + c)).indicator (1 : ℝ → ℝ) s *
       (Set.Ico b (b + c)).indicator (1 : ℝ → ℝ) s) =
-      (Set.Ico (max a b) (min (a + c) (b + c))).indicator fun _ ↦ 1 := by
+      (Set.Ico (max a b) (min (a + c) (b + c))).indicator fun _ ↦ (1 : ℝ) := by
     rw [← Set.Ico_inter_Ico]
-    exact (Set.inter_indicator_one).symm
+    exact (Set.inter_indicator_one (M₀ := ℝ)).symm
   rw [h, integrable_indicator_iff measurableSet_Ico]
   exact integrableOn_const (by simp)
 
@@ -224,7 +223,8 @@ theorem sum_tent_pos {t x : ι → ℝ} (ht : Function.Injective t) (hx : x ≠ 
   obtain ⟨r, hr, hr0, hrc⟩ := (hgap.and (Ioc_mem_nhdsGT hc)).exists
   have hval (s : ℝ) (hs : s ∈ Set.Ico (t i) (t i + r)) : occupation t x c s = x i := by
     rw [occupation, sum_eq_single_of_mem i (mem_univ i)]
-    · rw [Set.indicator_of_mem ⟨hs.1, hs.2.trans_le (by linarith)⟩]
+    · rw [Set.indicator_of_mem (show s ∈ Set.Ico (t i) (t i + c) from
+        ⟨hs.1, hs.2.trans_le (by linarith)⟩)]
       simp
     · intro j _ hji
       by_cases hj : x j = 0
@@ -377,8 +377,18 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
   classical
   let Q : (ι → ℝ) → ℝ := fun x ↦ ∑ i, ∑ j, x i * x j * G |t i - t j|
   have hQc : Continuous Q := by fun_prop
-  obtain ⟨y, hy, hmin⟩ := (isCompact_stdSimplex ℝ ι).exists_isMinOn
-    ⟨_, single_mem_stdSimplex ℝ (Classical.arbitrary ι)⟩ hQc.continuousOn
+  let K : Set (ι → ℝ) := Set.Ici 0 ∩ {x | ∑ i, x i = 1}
+  have hvertex (k : ι) : Pi.single k 1 ∈ K :=
+    ⟨Pi.single_nonneg.2 zero_le_one, by simp [Pi.single_apply]⟩
+  have hKc : IsCompact K := by
+    refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset
+      (isClosed_Ici.inter (isClosed_eq (by fun_prop) continuous_const)) fun x hx ↦ ⟨hx.1, ?_⟩
+    intro i
+    rw [Pi.one_apply, ← hx.2]
+    exact single_le_sum (fun j _ ↦ hx.1 j) (mem_univ i)
+  obtain ⟨y, hy, hmin⟩ := hKc.exists_isMinOn ⟨_, hvertex (Classical.arbitrary ι)⟩
+    hQc.continuousOn
+  have hy1 : ∑ i, y i = 1 := hy.2
   let g : ι → ℝ := fun k ↦ ∑ j, G |t k - t j| * y j
   let l := ∑ i, y i * g i
   -- moving towards the vertex `k` cannot lower the form
@@ -390,13 +400,15 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
       simp [Pi.single_apply]
     set q := ∑ i, ∑ j, d i * d j * G |t i - t j| with hq
     have hstep (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) : 0 ≤ 2 * ε * (g k - l) + ε ^ 2 * q := by
-      have hmem : (fun i ↦ y i + ε * d i) ∈ stdSimplex ℝ ι := by
-        have := convex_stdSimplex ℝ ι hy (single_mem_stdSimplex ℝ k) (sub_nonneg.2 h1) h0
-          (sub_add_cancel 1 ε)
-        convert! this using 1
-        ext i
-        simp only [d, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        ring
+      have hmem : (fun i ↦ y i + ε * d i) ∈ K := by
+        refine ⟨fun i ↦ ?_, ?_⟩
+        · have h2 := mul_nonneg (sub_nonneg.2 h1) (hy.1 i)
+          have h3 := mul_nonneg h0 ((hvertex k).1 i)
+          simp only [d, Pi.zero_apply, Pi.sub_apply] at h2 h3 ⊢
+          linarith
+        · simp only [Set.mem_setOf_eq, d, Pi.sub_apply, sum_add_distrib, ← mul_sum,
+            sum_sub_distrib, hy1]
+          simp [Pi.single_apply]
       have h := isMinOn_iff.1 hmin _ hmem
       simp only [Q] at h
       rw [quadForm_add_smul, hdir] at h
@@ -414,9 +426,9 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
     have h' : 0 ≤ ε * (2 * (g k - l) + ε * q) := by linarith [h, sq ε]
     have := nonneg_of_mul_nonneg_right h' hε0
     linarith
-  refine ⟨y, hy.1, hy.2, l, hl, fun k hk ↦ ?_⟩
+  refine ⟨y, hy.1, hy1, l, hl, fun k hk ↦ ?_⟩
   have hzero : ∑ i, y i * (g i - l) = 0 := by
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hy.2, one_mul]
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hy1, one_mul]
     exact sub_self _
   have := (sum_eq_zero_iff_of_nonneg fun i _ ↦
     mul_nonneg (hy.1 i) (sub_nonneg.2 (hl i))).1 hzero k (mem_univ k)
@@ -424,18 +436,19 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
 
 /-- A date off the support of the weights lies either between two neighbouring support dates or
 on one side of all of them. -/
-private theorem exists_neighbours {t y : ι → ℝ} (ht : Function.Injective t)
-    (hy : ∃ j, 0 < y j) {k : ι} (hk : ¬ 0 < y k) :
+private theorem exists_neighbours {κ : Type*} [Finite κ] {t y : κ → ℝ} (ht : Function.Injective t)
+    (hy : ∃ j, 0 < y j) {k : κ} (hk : ¬ 0 < y k) :
     (∃ l r, 0 < y l ∧ 0 < y r ∧ t l < t k ∧ t k < t r ∧
       ∀ j, 0 < y j → t j ≤ t l ∨ t r ≤ t j) ∨
     ∃ r, 0 < y r ∧ ∀ j, 0 < y j → |t r - t j| < |t k - t j| := by
   classical
-  have hne (j : ι) (hj : 0 < y j) : t j ≠ t k := fun h ↦ hk (ht h ▸ hj)
+  cases nonempty_fintype κ
+  have hne (j : κ) (hj : 0 < y j) : t j ≠ t k := fun h ↦ hk (ht h ▸ hj)
   let L := univ.filter fun j ↦ 0 < y j ∧ t j < t k
   let R := univ.filter fun j ↦ 0 < y j ∧ t k < t j
-  have hL (j : ι) : j ∈ L ↔ 0 < y j ∧ t j < t k := by simp [L]
-  have hR (j : ι) : j ∈ R ↔ 0 < y j ∧ t k < t j := by simp [R]
-  have hside (j : ι) (hj : 0 < y j) : j ∈ L ∨ j ∈ R := by
+  have hL (j : κ) : j ∈ L ↔ 0 < y j ∧ t j < t k := by simp [L]
+  have hR (j : κ) : j ∈ R ↔ 0 < y j ∧ t k < t j := by simp [R]
+  have hside (j : κ) (hj : 0 < y j) : j ∈ L ∨ j ∈ R := by
     rcases lt_or_gt_of_ne (hne j hj) with h | h
     · exact Or.inl ((hL j).2 ⟨hj, h⟩)
     · exact Or.inr ((hR j).2 ⟨hj, h⟩)
@@ -606,12 +619,10 @@ theorem isMinOn_quadForm_iff_eq_smul {t y : ι → ℝ}
       simp only [Pi.sub_apply, sum_sub_distrib, hx]
       rw [hVy, sub_self]
     have hp := hpos _ hd (sub_ne_zero.2 hne)
-    simp only at h
     rw [hgap x hx] at h
     linarith
   · rintro rfl
     refine ⟨hVy, isMinOn_iff.2 fun z hz ↦ ?_⟩
-    simp only
     rw [hgap z hz]
     by_cases hne : z = V • y
     · simp [hne]

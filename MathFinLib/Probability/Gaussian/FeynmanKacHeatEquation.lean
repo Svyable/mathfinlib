@@ -443,8 +443,8 @@ lemma integrable_exp_mul_poly_heatKernel {σ : ℝ} (hσ : 0 < σ) (c d : ℝ) :
 /-- **Integrability of a sub-Gaussian payoff against the shifted heat kernel.** For `t > 0`,
 `h` continuous with `|h z| ≤ eᶻ`, the integrand `z ↦ h z · K(t, z−x)` is Lebesgue-integrable —
 dominated by the envelope `eᶻ·((z−x)²+1)·K(t, z−x)` of `integrable_exp_mul_poly_heatKernel`. The
-"value at the base point" integrability shared by the time- and first-space-derivative lemmas
-`hasDerivAt_feynmanU_t` / `hasDerivAt_feynmanU_x` below. -/
+"value at the base point" integrability shared by the time derivative `hasDerivAt_feynmanU_t` and
+the derivative along a line `hasDerivAt_feynmanU_comp` below. -/
 lemma integrable_payoff_mul_heatKernel {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
     (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
     Integrable (fun z ↦ h z * heatKernel t (z - x)) volume := by
@@ -610,10 +610,10 @@ lemma curve_abs_ratio_le {v₀ v W W₀ d : ℝ} (hv₀ : 0 < v₀) (hvlo : v₀
 skeleton behind every derivative of a heat-flow integral `p ↦ ∫ z, h z · φ(p, z) dz`: given the
 family's pointwise derivative `φ′(p, ·)` on a ball around `p₀`, an integrable base point, and an
 integrable uniform dominating function for `h·φ′`, the integral is differentiable with
-`d/dp = ∫ h·φ′(p₀, ·)`. Specialising `φ` to `K(s, z−x)` (time) or `K(t, z−x')` (space, once and
-twice) recovers `hasDerivAt_phi` and `hasDerivAt_feynmanU_{t,x,xx}`, each supplying only its
-genuinely-distinct domination. The `h z`-factor is pulled through `HasDerivAt.const_mul`, so callers
-hand over the bare kernel-family derivative. -/
+`d/dp = ∫ h·φ′(p₀, ·)`. Specialising `φ` gives `hasDerivAt_phi`, `hasDerivAt_feynmanU_t`,
+`hasDerivAt_feynmanU_xx` and `hasDerivAt_feynmanU_comp`, each supplying only its own domination.
+The `h z`-factor is pulled through `HasDerivAt.const_mul`, so callers hand over the bare
+kernel-family derivative. -/
 theorem hasDerivAt_integral_mul_kernelFamily {h : ℝ → ℝ} (hhc : Continuous h)
     {φ φ' : ℝ → ℝ → ℝ} {p₀ r : ℝ} (hr : 0 < r)
     (hφc : ∀ p, Continuous (fun z ↦ φ p z)) (hφ'c : Continuous (fun z ↦ φ' p₀ z))

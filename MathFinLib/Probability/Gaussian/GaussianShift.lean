@@ -17,16 +17,16 @@ For `U ~ N(0, 1)` the law of `x + U` has the density `y ↦ ϕ(y − x)` and the
 measure, for every `x`. So an almost-everywhere property of the line passes to `x + U` and back,
 and the smoothed function `x ↦ E[p(x + U)]` moves its dependence on `x` into the smooth kernel.
 
-The standard normal law, its density and the law of an independent pair are written `γ`, `ρ` and
-`ν` in the scope `MathFinLib.StandardNormal`, declared here and opened where it is used.
-
-The smoothing of a Borel function `p` is therefore differentiable, with derivative `E[U p(x + U)]`:
+The smoothing of a Borel function `p` of exponential growth is therefore differentiable, with derivative `E[U p(x + U)]`:
 `hasDerivAt_integral_comp_add_gaussianReal_of_le_exp` assumes `|p y| ≤ A exp (B|y|)` almost
 everywhere, and `hasDerivAt_integral_comp_add_gaussianReal` the linear bound `|p y| ≤ A|y| + C`.
 `FeynmanKacHeatEquation.hasDerivAt_feynmanU_x_of_le_exp` is the heat-flow version at any variance,
 for a continuous function under the same exponential bound, and
 `FeynmanKacHeatEquation.hasDerivAt_feynmanU_x` is its case `|h z| ≤ exp z`. Here `p` need not be
 continuous, and the bound may fail on a null set.
+
+The standard normal law, its density and the law of an independent pair are written `γ`, `ρ` and
+`ν` in the scope `MathFinLib.StandardNormal`, declared here and opened where it is used.
 
 ## Main results
 

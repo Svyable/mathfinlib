@@ -12371,9 +12371,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_mertonCallFormula_mul_exp
 
-/-- info: 'MathFinLib.hasDerivAt_mertonCallFormula_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.hasDerivAt_mertonCallFormula_tau' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hasDerivAt_mertonCallFormula_maturity
+#print axioms MathFinLib.hasDerivAt_mertonCallFormula_tau
 
 /-- info: 'MathFinLib.mertonCallPrice_satisfies_pide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

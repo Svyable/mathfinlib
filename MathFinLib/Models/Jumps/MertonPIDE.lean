@@ -35,7 +35,7 @@ Poisson weights, the conditional spots `S e^{-kΛτ} (1 + k)ⁿ` and the conditi
   `(n + 1)`-jump price.
 * `integrable_mertonCallFormula_mul_exp`, `integral_mertonCallFormula_mul_exp`: the price after a
   jump is integrable, and its mean is the Poisson mean of the `(n + 1)`-jump prices.
-* `hasDerivAt_mertonCallFormula_maturity`: the derivative of the series in the time to maturity.
+* `hasDerivAt_mertonCallFormula_tau`: the derivative of the series in the time to maturity.
 * `mertonCallPrice_satisfies_pide`: the integro-differential equation for the call price.
 
 ## References
@@ -164,13 +164,13 @@ private noncomputable def mertonCallTermRate (S K r σ k δ : ℝ) (Λ : ℝ≥0
 rate `σ²` and the conditional spot at the rate `-kΛ` times itself. The contributions of `d₁` and
 `d₂` combine through `sϕ(d₁) = Ke^{-rt}ϕ(d₂)` (`bs_identity`), so only the derivative of
 `d₁ - d₂ = √(σ²t + nδ²)` remains. -/
-private lemma hasDerivAt_mertonCallTerm_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_mertonCallTerm_tau (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hk : -1 < k) (n : ℕ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun u ↦ mertonCallTerm S K r σ u k δ (Λ * u.toNNReal) n)
       (mertonCallTermRate S K r σ k δ Λ n t) t := by
   unfold mertonCallTermRate
   set s : ℝ → ℝ := fun u ↦ mertonSpot S k (Λ * u.toNNReal) n with hs_def
-  set w : ℝ → ℝ := fun u ↦ mertonVol σ δ u n * √u with hw_def
+  set w : ℝ → ℝ := fun u ↦ mertonVol σ δ u n * √u
   have hspos (u : ℝ) : 0 < s u := mertonSpot_pos hS hk _ n
   have hwpos : 0 < w t := mul_pos (mertonVol_pos hσ ht n) (Real.sqrt_pos.2 ht)
   have hw_eq {u : ℝ} (hu : 0 < u) : w u = √(σ ^ 2 * u + n * δ ^ 2) := by
@@ -215,7 +215,7 @@ private lemma hasDerivAt_mertonCallTerm_maturity (hS : 0 < S) (hK : 0 < K) (hσ 
     - σ ^ 2 / (2 * w t)) * hid
 
 /-- A bound for the derivative of the `n`-jump price, with `n` only in the conditional spot. -/
-private lemma abs_mertonCallTerm_maturity_le (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k)
+private lemma abs_mertonCallTerm_tau_le (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : -1 < k)
     (n : ℕ) {t : ℝ} (ht : 0 < t) :
     |mertonCallTermRate S K r σ k δ Λ n t|
       ≤ mertonSpot S k (Λ * t.toNNReal) n * (σ / (2 * √t) + |k| * Λ)
@@ -251,7 +251,7 @@ private lemma abs_mertonCallTerm_maturity_le (hS : 0 < S) (hK : 0 < K) (hσ : 0 
 /-- **Theta of the Merton series.** With `ΛT` expected jumps over the time to maturity `T`, the
 derivative of the call price in `T` is the Black–Scholes operator at the volatility `σ` and the
 drift `r - Λk`, applied through `mertonGamma` and `mertonDelta`, plus the jump integral. -/
-theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
+theorem hasDerivAt_mertonCallFormula_tau (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
     (hk : -1 < k) :
     HasDerivAt (fun u ↦ mertonCallFormula S K r σ u k δ (Λ * u.toNNReal))
       (1 / 2 * σ ^ 2 * S ^ 2 * mertonGamma S K r σ T k δ (Λ * T.toNNReal)
@@ -279,12 +279,12 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
     ring
   -- the bounds on `(T / 2, 2 T)`
   have hT2 : 0 < T / 2 := half_pos hT
-  set x : ℝ := Λ * (2 * T) with hx
+  set x : ℝ := Λ * (2 * T)
   have hx0 : 0 ≤ x := by positivity
   have h1k : 0 < 1 + k := by linarith
-  set B : ℝ := S * rexp (|k| * x) with hB
-  set D : ℝ := σ / (2 * √(T / 2)) + |k| * Λ with hD
-  set E : ℝ := |r| * (K * rexp (|r| * (2 * T))) with hE
+  set B : ℝ := S * rexp (|k| * x)
+  set D : ℝ := σ / (2 * √(T / 2)) + |k| * Λ
+  set E : ℝ := |r| * (K * rexp (|r| * (2 * T)))
   set q : ℕ → ℝ := fun n ↦ x ^ n / n ! with hq
   set p : ℕ → ℝ := fun n ↦ n * x ^ (n - 1) / n ! with hp
   have hpsucc (n : ℕ) : p (n + 1) = q n := by
@@ -305,7 +305,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
   have hderiv (n : ℕ) (t : ℝ) (ht : t ∈ Ioo (T / 2) (2 * T)) :
       HasDerivAt (fun u ↦ W n u * C n u)
         (Λ * (P n t - W n t) * C n t + W n t * A n t) t :=
-    (hweight n t).mul (hasDerivAt_mertonCallTerm_maturity hS hK hσ hk n (hT2.trans ht.1))
+    (hweight n t).mul (hasDerivAt_mertonCallTerm_tau hS hK hσ hk n (hT2.trans ht.1))
   have hbound (n : ℕ) (t : ℝ) (ht : t ∈ Ioo (T / 2) (2 * T)) :
       ‖Λ * (P n t - W n t) * C n t + W n t * A n t‖
         ≤ (Λ * B) * (p n * (1 + k) ^ n + q n * (1 + k) ^ n)
@@ -331,7 +331,7 @@ theorem hasDerivAt_mertonCallFormula_maturity (hS : 0 < S) (hK : 0 < K) (hσ : 0
     have hC0 : 0 ≤ C n t := mertonCallTerm_nonneg δ _ hS hK hσ ht0 hk n
     have hCB : C n t ≤ B * (1 + k) ^ n := (mertonCallTerm_le_spot δ _ hS hK hk n).trans hspot
     have hAB : |A n t| ≤ B * (1 + k) ^ n * D + E := by
-      refine (abs_mertonCallTerm_maturity_le hS hK hσ hk n ht0).trans (add_le_add
+      refine (abs_mertonCallTerm_tau_le hS hK hσ hk n ht0).trans (add_le_add
         (mul_le_mul hspot (add_le_add_left ?_ _) (by positivity) (by positivity)) ?_)
       · exact div_le_div_of_nonneg_left hσ.le (by positivity)
           (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ht.1.le) two_pos.le)
@@ -410,7 +410,7 @@ theorem mertonCallPrice_satisfies_pide {t : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ 
       V u s = mertonCallFormula s K r σ (T - u) k δ (Λ * (T - u).toNNReal) :=
     mertonCallPrice_eq_formula hs hK hσ (sub_pos.2 hu) hk
   have hjump (y : ℝ) := hV ht (mul_pos hS (Real.exp_pos y))
-  have hVt := ((hasDerivAt_mertonCallFormula_maturity (r := r) (δ := δ) (Λ := Λ) hS hK hσ hτ
+  have hVt := ((hasDerivAt_mertonCallFormula_tau (r := r) (δ := δ) (Λ := Λ) hS hK hσ hτ
     hk).comp t ((hasDerivAt_id t).const_sub T)).congr_of_eventuallyEq
       ((eventually_lt_nhds ht).mono fun u hu ↦ hV hu hS)
   refine ⟨?_, _, _, _, hVt, hasDerivAt_mertonCallPrice_spot hK hσ hτ hk hS,

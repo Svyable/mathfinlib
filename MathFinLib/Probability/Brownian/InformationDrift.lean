@@ -575,7 +575,6 @@ private theorem hasLaw_indepFun_core (δ : ℝ≥0) :
         hVA, sub_zero]
   have hUL : HasGaussianLaw (fun ω ↦ (U ω, L ω)) P := by
     simpa using hpair.hasGaussianLaw_prodMk (s := true) (t := false)
-  -- the means
   have hU0 : ∫ ω, U ω ∂P = 0 := by
     have h := hFub (memLp_const (1 : ℝ))
     simp_rw [hα, hL, integral_mul_informationDrift hW hN (memLp_const (1 : ℝ))] at h
@@ -585,7 +584,6 @@ private theorem hasLaw_indepFun_core (δ : ℝ≥0) :
     simp only [mul_one, one_mul, hL0, hW.integral_eval, sub_zero, mul_zero, integral_zero] at h
     rw [hU, integral_sub (hW.integrable_eval δ) (hAi.integrable one_le_two), hW.integral_eval]
     simpa using h
-  -- the covariance with the signal
   have hm : ((min τ δ : ℝ≥0) : ℝ) = min (τ : ℝ) δ := NNReal.coe_min τ δ
   have hmc : ((min τ δ : ℝ≥0) : ℝ) ≤ (τ : ℝ) + v := by
     rw [hm]; exact (min_le_left _ _).trans (by simp)
@@ -599,7 +597,6 @@ private theorem hasLaw_indepFun_core (δ : ℝ≥0) :
     simp only [hU, mul_sub]
     rw [integral_sub (hmul hLi (hWi δ)) (hmul hLi hAi), h1,
       integral_eval_add_noise_mul_eval hW hN hi, sub_self]
-  -- the variance
   have hWA : ∫ ω, W δ ω * A ω ∂P = ∫ x in (0 : ℝ)..(min τ δ : ℝ≥0),
       (1 - ((τ : ℝ) + v - (min τ δ : ℝ≥0)) * ((τ : ℝ) + v - x)⁻¹) := by
     rw [hFub (hWi δ), setIntegral_eq_intervalIntegral (T := τ) (fun s hs ↦ ?_) fun s hs ↦ ?_]
@@ -678,7 +675,6 @@ theorem klDiv_map_prodMk_add_gaussian [IsProbabilityMeasure P] {E : Type*}
       ((measurable_gaussianPDFReal 0 c).comp measurable_snd)
   have hr0 (p : E × ℝ) : 0 < r p :=
     div_pos (gaussianPDFReal_pos 0 a _ ha) (gaussianPDFReal_pos 0 c _ hc)
-  -- the density of the joint law
   have hJ : P.map (fun ω ↦ (X ω, L ω))
       = (μ.prod (gaussianReal 0 c)).withDensity fun p ↦ ENNReal.ofReal (r p) := by
     refine Measure.ext_of_lintegral _ fun g hg ↦ ?_
@@ -701,7 +697,6 @@ theorem klDiv_map_prodMk_add_gaussian [IsProbabilityMeasure P] {E : Type*}
     rw [gaussianPDF, gaussianPDF, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
     congr 1
     exact (mul_div_cancel₀ _ (gaussianPDFReal_pos 0 c l hc).ne').symm
-  -- the log likelihood ratio
   let F : E × ℝ → ℝ := fun p ↦
     1 / 2 * Real.log (c / a) - (p.2 - f p.1) ^ 2 / (2 * a) + p.2 ^ 2 / (2 * c)
   have hlog {a : ℝ≥0} (ha : a ≠ 0) (x : ℝ) : Real.log (gaussianPDFReal 0 a x)

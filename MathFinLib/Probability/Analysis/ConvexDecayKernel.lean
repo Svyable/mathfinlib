@@ -25,14 +25,16 @@ when `G` is nonnegative as well.
 The form has one minimizer at each prescribed sum, and it is a multiple of a single probability
 vector (`exists_weights_isMinOn_iff`). Nonnegative weights are not a constraint but a conclusion:
 a minimizer over the simplex has equal potentials on its support, and convexity between
-neighbouring support dates with monotonicity outside them keeps the potential at the remaining
-dates from being larger. For strictly convex `G` every weight is positive.
+neighbouring support dates with monotonicity outside them
+(`exists_abs_sub_eq_combination_or_lt`) keeps the potential at the remaining dates from being
+larger. For strictly convex `G` every weight is positive.
 
 ## Main results
 
 * `exists_eq_add_sum_tent`: the finite tent representation.
 * `quadForm_nonneg_of_sum_eq_zero`, `quadForm_pos_of_sum_eq_zero`: vectors of zero sum.
 * `quadForm_nonneg`, `quadForm_pos`: all vectors, for a nonnegative kernel.
+* `exists_quadForm_eq_add_sum_tent`: the form as a square plus a nonnegative combination of tents.
 * `exists_weights_potential_eq`: nonnegative weights of unit sum with equal potentials.
 * `exists_weights_isMinOn_iff`, `exists_pos_weights_isMinOn_iff`: the minimizers at every sum.
 
@@ -140,60 +142,43 @@ theorem exists_eq_add_sum_tent (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneO
       rw [hright, div_le_iff₀ (sub_pos.2 hlt)] at hslope
       linarith
 
-private theorem integral_indicator_mul_indicator (a b c : ℝ) :
-    ∫ s, (Set.Ico a (a + c)).indicator 1 s * (Set.Ico b (b + c)).indicator 1 s =
-      max (c - |a - b|) 0 := by
-  have h : (fun s : ℝ ↦ (Set.Ico a (a + c)).indicator (1 : ℝ → ℝ) s *
-      (Set.Ico b (b + c)).indicator (1 : ℝ → ℝ) s) =
-      (Set.Ico (max a b) (min (a + c) (b + c))).indicator 1 := by
-    rw [← Set.Ico_inter_Ico, Set.inter_indicator_one]
-    rfl
-  rw [h, integral_indicator_one measurableSet_Ico, Real.volume_real_Ico]
-  congr 1
-  rcases le_total a b with hab | hab
-  · rw [max_eq_right hab, min_eq_left (by linarith), abs_of_nonpos (by linarith)]
-    ring
-  · rw [max_eq_left hab, min_eq_right (by linarith), abs_of_nonneg (by linarith)]
-    ring
-
 /-- The step function that carries the weight `x i` during `[t i, t i + c)`. -/
 private noncomputable def occupation (t x : ι → ℝ) (c s : ℝ) : ℝ :=
   ∑ i, x i * (Set.Ico (t i) (t i + c)).indicator 1 s
 
 private theorem occupation_sq (t x : ι → ℝ) (c s : ℝ) :
     occupation t x c s ^ 2 = ∑ i, ∑ j, x i * x j *
-      ((Set.Ico (t i) (t i + c)).indicator 1 s * (Set.Ico (t j) (t j + c)).indicator 1 s) := by
+      (Set.Ico (max (t i) (t j)) (min (t i + c) (t j + c))).indicator 1 s := by
   rw [occupation, sq, sum_mul_sum]
-  exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
-
-private theorem integrable_indicator_mul_indicator (a b c : ℝ) :
-    Integrable fun s : ℝ ↦ (Set.Ico a (a + c)).indicator (1 : ℝ → ℝ) s *
-      (Set.Ico b (b + c)).indicator (1 : ℝ → ℝ) s := by
-  have h : (fun s : ℝ ↦ (Set.Ico a (a + c)).indicator (1 : ℝ → ℝ) s *
-      (Set.Ico b (b + c)).indicator (1 : ℝ → ℝ) s) =
-      (Set.Ico (max a b) (min (a + c) (b + c))).indicator fun _ ↦ (1 : ℝ) := by
-    rw [← Set.Ico_inter_Ico]
-    exact (Set.inter_indicator_one (M₀ := ℝ)).symm
-  rw [h, integrable_indicator_iff measurableSet_Ico]
-  exact integrableOn_const (by simp)
+  refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+  rw [← Set.Ico_inter_Ico, Set.inter_indicator_one, Pi.mul_apply]
+  ring
 
 private theorem integrable_occupation_sq (t x : ι → ℝ) (c : ℝ) :
     Integrable fun s ↦ occupation t x c s ^ 2 := by
   simp only [occupation_sq]
   exact integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-    (integrable_indicator_mul_indicator _ _ _).const_mul _
+    ((integrable_indicator_iff measurableSet_Ico).2
+      (integrableOn_const (C := (1 : ℝ)) (by simp))).const_mul _
 
 /-- The quadratic form of the tent `d ↦ max (c - d) 0` is the integral of the square of the step
 function that carries the weight `x i` during `[t i, t i + c)`. -/
 private theorem sum_tent_eq_integral (t x : ι → ℝ) (c : ℝ) :
     ∑ i, ∑ j, x i * x j * max (c - |t i - t j|) 0 = ∫ s, occupation t x c s ^ 2 := by
+  have hint (a b : ℝ) : Integrable ((Set.Ico a b).indicator (1 : ℝ → ℝ)) :=
+    (integrable_indicator_iff measurableSet_Ico).2 (integrableOn_const (C := (1 : ℝ)) (by simp))
   simp only [occupation_sq]
-  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-    (integrable_indicator_mul_indicator _ _ _).const_mul _]
+  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ (hint _ _).const_mul _]
   refine sum_congr rfl fun i _ ↦ ?_
-  rw [integral_finsetSum _ fun j _ ↦ (integrable_indicator_mul_indicator _ _ _).const_mul _]
-  exact sum_congr rfl fun j _ ↦ by
-    rw [integral_const_mul, integral_indicator_mul_indicator]
+  rw [integral_finsetSum _ fun j _ ↦ (hint _ _).const_mul _]
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [integral_const_mul, integral_indicator_one measurableSet_Ico, Real.volume_real_Ico]
+  congr 2
+  rcases le_total (t i) (t j) with h | h
+  · rw [max_eq_right h, min_eq_left (by linarith), abs_of_nonpos (by linarith)]
+    ring
+  · rw [max_eq_left h, min_eq_right (by linarith), abs_of_nonneg (by linarith)]
+    ring
 
 /-- The quadratic form of a tent is nonnegative. -/
 theorem sum_tent_nonneg (t x : ι → ℝ) (c : ℝ) :
@@ -257,7 +242,7 @@ theorem lt_apply_zero (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneOn G (Set.
 
 /-- The quadratic form as a square of the sum plus a nonnegative combination of tents. When the
 kernel is not constant some tent of positive width has a positive weight. -/
-private theorem exists_quadForm_eq (hG : ConvexOn ℝ (Set.Ici 0) G)
+theorem exists_quadForm_eq_add_sum_tent (hG : ConvexOn ℝ (Set.Ici 0) G)
     (hA : AntitoneOn G (Set.Ici 0)) (t : ι → ℝ) :
     ∃ e, 0 ≤ e ∧ ∃ (s : Finset ℝ) (w : ℝ → ℝ), (∀ c, 0 ≤ w c) ∧
       (∀ x : ι → ℝ, ∑ i, ∑ j, x i * x j * G |t i - t j| =
@@ -305,7 +290,7 @@ kernel is assumed. -/
 theorem quadForm_nonneg_of_sum_eq_zero (hG : ConvexOn ℝ (Set.Ici 0) G)
     (hA : AntitoneOn G (Set.Ici 0)) (t : ι → ℝ) {x : ι → ℝ} (hx : ∑ i, x i = 0) :
     0 ≤ ∑ i, ∑ j, x i * x j * G |t i - t j| := by
-  obtain ⟨e, -, s, w, hw, hQ, -⟩ := exists_quadForm_eq hG hA t
+  obtain ⟨e, -, s, w, hw, hQ, -⟩ := exists_quadForm_eq_add_sum_tent hG hA t
   rw [hQ, hx]
   have := sum_nonneg fun c (_ : c ∈ s) ↦ mul_nonneg (hw c) (sum_tent_nonneg t x c)
   simpa using this
@@ -316,7 +301,7 @@ theorem quadForm_pos_of_sum_eq_zero (hG : ConvexOn ℝ (Set.Ici 0) G)
     (hA : AntitoneOn G (Set.Ici 0)) (hne : ∃ e, 0 ≤ e ∧ G e ≠ G 0) {t : ι → ℝ}
     (ht : Function.Injective t) {x : ι → ℝ} (hx : ∑ i, x i = 0) (hx0 : x ≠ 0) :
     0 < ∑ i, ∑ j, x i * x j * G |t i - t j| := by
-  obtain ⟨e, -, s, w, hw, hQ, hpos⟩ := exists_quadForm_eq hG hA t
+  obtain ⟨e, -, s, w, hw, hQ, hpos⟩ := exists_quadForm_eq_add_sum_tent hG hA t
   obtain ⟨c, hc, hc0, hwc⟩ := hpos hne
   rw [hQ, hx]
   have := sum_pos' (fun c (_ : c ∈ s) ↦ mul_nonneg (hw c) (sum_tent_nonneg t x c))
@@ -327,7 +312,7 @@ theorem quadForm_pos_of_sum_eq_zero (hG : ConvexOn ℝ (Set.Ici 0) G)
 theorem quadForm_nonneg (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneOn G (Set.Ici 0))
     (h0 : ∀ d, 0 ≤ d → 0 ≤ G d) (t x : ι → ℝ) :
     0 ≤ ∑ i, ∑ j, x i * x j * G |t i - t j| := by
-  obtain ⟨e, he, s, w, hw, hQ, -⟩ := exists_quadForm_eq hG hA t
+  obtain ⟨e, he, s, w, hw, hQ, -⟩ := exists_quadForm_eq_add_sum_tent hG hA t
   rw [hQ]
   exact add_nonneg (mul_nonneg (h0 e he) (sq_nonneg _))
     (sum_nonneg fun c _ ↦ mul_nonneg (hw c) (sum_tent_nonneg t x c))
@@ -337,7 +322,7 @@ theorem quadForm_pos (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneOn G (Set.I
     (h0 : ∀ d, 0 ≤ d → 0 ≤ G d) (hne : ∃ e, 0 ≤ e ∧ G e ≠ G 0) {t : ι → ℝ}
     (ht : Function.Injective t) {x : ι → ℝ} (hx0 : x ≠ 0) :
     0 < ∑ i, ∑ j, x i * x j * G |t i - t j| := by
-  obtain ⟨e, he, s, w, hw, hQ, hpos⟩ := exists_quadForm_eq hG hA t
+  obtain ⟨e, he, s, w, hw, hQ, hpos⟩ := exists_quadForm_eq_add_sum_tent hG hA t
   obtain ⟨c, hc, hc0, hwc⟩ := hpos hne
   rw [hQ]
   exact add_pos_of_nonneg_of_pos (mul_nonneg (h0 e he) (sq_nonneg _))
@@ -346,7 +331,9 @@ theorem quadForm_pos (hG : ConvexOn ℝ (Set.Ici 0) G) (hA : AntitoneOn G (Set.I
 
 /-! ### Weights with equal potentials -/
 
-private theorem quadForm_add_smul (G : ℝ → ℝ) (t y d : ι → ℝ) (ε : ℝ) :
+/-- The form along the line `y + ε • d`, with its linear part written through the potentials
+`∑ⱼ G |tᵢ - tⱼ| yⱼ`. -/
+theorem quadForm_add_smul (G : ℝ → ℝ) (t y d : ι → ℝ) (ε : ℝ) :
     ∑ i, ∑ j, (y i + ε * d i) * (y j + ε * d j) * G |t i - t j| =
       ∑ i, ∑ j, y i * y j * G |t i - t j| +
         2 * ε * ∑ i, d i * ∑ j, G |t i - t j| * y j +
@@ -370,7 +357,7 @@ private theorem quadForm_add_smul (G : ℝ → ℝ) (t y d : ι → ℝ) (ε : �
 
 /-- A minimizer of the form over the simplex has equal potentials on its support and no smaller
 potential elsewhere. -/
-private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι → ℝ) :
+theorem exists_weights_potential_eq_on_support [Nonempty ι] (G : ℝ → ℝ) (t : ι → ℝ) :
     ∃ y : ι → ℝ, (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1 ∧ ∃ l : ℝ,
       (∀ k, l ≤ ∑ j, G |t k - t j| * y j) ∧
       ∀ k, 0 < y k → ∑ j, G |t k - t j| * y j = l := by
@@ -434,77 +421,58 @@ private theorem exists_simplex_weights [Nonempty ι] (G : ℝ → ℝ) (t : ι �
     mul_nonneg (hy.1 i) (sub_nonneg.2 (hl i))).1 hzero k (mem_univ k)
   exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hk.ne')
 
-/-- A date off the support of the weights lies either between two neighbouring support dates or
-on one side of all of them. -/
-private theorem exists_neighbours {κ : Type*} [Finite κ] {t y : κ → ℝ} (ht : Function.Injective t)
-    (hy : ∃ j, 0 < y j) {k : κ} (hk : ¬ 0 < y k) :
-    (∃ l r, 0 < y l ∧ 0 < y r ∧ t l < t k ∧ t k < t r ∧
-      ∀ j, 0 < y j → t j ≤ t l ∨ t r ≤ t j) ∨
-    ∃ r, 0 < y r ∧ ∀ j, 0 < y j → |t r - t j| < |t k - t j| := by
+/-- Two ways a point `t k` can see finitely many others. Either its distance to each of them is
+one and the same convex combination of the distances from its two neighbours among them, or it is
+farther from all of them than one of them is. -/
+theorem exists_abs_sub_eq_combination_or_lt {κ : Type*} [Finite κ] {t : κ → ℝ} {p : κ → Prop}
+    (hp : ∃ j, p j) {k : κ} (hk : ∀ j, p j → t j ≠ t k) :
+    (∃ a b, p a ∧ p b ∧ ∃ θ η : ℝ, 0 < θ ∧ 0 < η ∧ θ + η = 1 ∧ ∀ j, p j →
+      |t a - t j| ≠ |t b - t j| ∧ |t k - t j| = θ * |t a - t j| + η * |t b - t j|) ∨
+    ∃ r, p r ∧ ∀ j, p j → |t r - t j| < |t k - t j| := by
   classical
   cases nonempty_fintype κ
-  have hne (j : κ) (hj : 0 < y j) : t j ≠ t k := fun h ↦ hk (ht h ▸ hj)
-  let L := univ.filter fun j ↦ 0 < y j ∧ t j < t k
-  let R := univ.filter fun j ↦ 0 < y j ∧ t k < t j
-  have hL (j : κ) : j ∈ L ↔ 0 < y j ∧ t j < t k := by simp [L]
-  have hR (j : κ) : j ∈ R ↔ 0 < y j ∧ t k < t j := by simp [R]
-  have hside (j : κ) (hj : 0 < y j) : j ∈ L ∨ j ∈ R := by
-    rcases lt_or_gt_of_ne (hne j hj) with h | h
-    · exact Or.inl ((hL j).2 ⟨hj, h⟩)
-    · exact Or.inr ((hR j).2 ⟨hj, h⟩)
+  let L := univ.filter fun j ↦ p j ∧ t j < t k
+  let R := univ.filter fun j ↦ p j ∧ t k < t j
+  have hL (j : κ) : j ∈ L ↔ p j ∧ t j < t k := by simp [L]
+  have hR (j : κ) : j ∈ R ↔ p j ∧ t k < t j := by simp [R]
+  have hside (j : κ) (hj : p j) : j ∈ L ∨ j ∈ R :=
+    (lt_or_gt_of_ne (hk j hj)).imp (fun h ↦ (hL j).2 ⟨hj, h⟩) fun h ↦ (hR j).2 ⟨hj, h⟩
   rcases L.eq_empty_or_nonempty with hLe | hLn
   · have hRn : R.Nonempty := by
-      obtain ⟨j, hj⟩ := hy
+      obtain ⟨j, hj⟩ := hp
       exact ⟨j, (hside j hj).resolve_left (by simp [hLe])⟩
     obtain ⟨r, hr, hmin⟩ := exists_min_image R t hRn
     refine Or.inr ⟨r, ((hR r).1 hr).1, fun j hj ↦ ?_⟩
-    have hjR := (hside j hj).resolve_left (by simp [hLe])
-    have h1 := hmin j hjR
+    have h1 := hmin j ((hside j hj).resolve_left (by simp [hLe]))
     have h2 := ((hR r).1 hr).2
     rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
     linarith
-  obtain ⟨l, hl, hmax⟩ := exists_max_image L t hLn
+  obtain ⟨a, ha, hmax⟩ := exists_max_image L t hLn
+  obtain ⟨hpa, hak⟩ := (hL a).1 ha
   rcases R.eq_empty_or_nonempty with hRe | hRn
-  · refine Or.inr ⟨l, ((hL l).1 hl).1, fun j hj ↦ ?_⟩
-    have hjL := (hside j hj).resolve_right (by simp [hRe])
-    have h1 := hmax j hjL
-    have h2 := ((hL l).1 hl).2
+  · refine Or.inr ⟨a, hpa, fun j hj ↦ ?_⟩
+    have h1 := hmax j ((hside j hj).resolve_right (by simp [hRe]))
     rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
     linarith
-  obtain ⟨r, hr, hmin⟩ := exists_min_image R t hRn
-  exact Or.inl ⟨l, r, ((hL l).1 hl).1, ((hR r).1 hr).1, ((hL l).1 hl).2, ((hR r).1 hr).2,
-    fun j hj ↦ (hside j hj).imp (hmax j) (hmin j)⟩
-
-/-- Between two neighbouring support dates, each distance to the support is the same convex
-combination of the distances from the two neighbours. -/
-private theorem abs_sub_eq_combination {a b s u : ℝ} (hab : a < b) (has : a < s) (hsb : s < b)
-    (hu : u ≤ a ∨ b ≤ u) :
-    |s - u| = (b - s) / (b - a) * |a - u| + (s - a) / (b - a) * |b - u| := by
-  have hne : b - a ≠ 0 := (sub_pos.2 hab).ne'
-  rcases hu with hu | hu
-  · rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-    field_simp
+  obtain ⟨b, hb, hmin⟩ := exists_min_image R t hRn
+  obtain ⟨hpb, hkb⟩ := (hR b).1 hb
+  have hab : 0 < t b - t a := by linarith
+  have hne := hab.ne'
+  refine Or.inl ⟨a, b, hpa, hpb, (t b - t k) / (t b - t a), (t k - t a) / (t b - t a),
+    div_pos (by linarith) hab, div_pos (by linarith) hab, ?_, fun j hj ↦ ?_⟩
+  · rw [← add_div, div_eq_one_iff_eq hne]
     ring
-  · rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-    field_simp
-    ring
-
-private theorem sum_support_le {y a b : ι → ℝ} (hy : ∀ i, 0 ≤ y i)
-    (h : ∀ j, 0 < y j → a j ≤ b j) : ∑ j, a j * y j ≤ ∑ j, b j * y j :=
-  sum_le_sum fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
-    fun hj ↦ mul_le_mul_of_nonneg_right (h j hj) hj.le
-
-private theorem sum_support_lt {y a b : ι → ℝ} (hy : ∀ i, 0 ≤ y i) (hpos : ∃ j, 0 < y j)
-    (h : ∀ j, 0 < y j → a j < b j) : ∑ j, a j * y j < ∑ j, b j * y j := by
-  obtain ⟨j, hj⟩ := hpos
-  exact sum_lt_sum
-    (fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
-      fun hj ↦ mul_le_mul_of_nonneg_right (h j hj).le hj.le)
-    ⟨j, mem_univ j, mul_lt_mul_of_pos_right (h j hj) hj⟩
-
-private theorem exists_pos_of_sum_eq_one {y : ι → ℝ} (h1 : ∑ i, y i = 1) : ∃ j, 0 < y j := by
-  by_contra! h
-  linarith [sum_nonpos fun i (_ : i ∈ univ) ↦ h i]
+  · rcases (hside j hj).imp (hmax j) (hmin j) with h | h
+    · rw [abs_of_nonneg (by linarith : 0 ≤ t a - t j), abs_of_nonneg (by linarith : 0 ≤ t b - t j),
+        abs_of_nonneg (by linarith : 0 ≤ t k - t j)]
+      refine ⟨fun h' ↦ by linarith, ?_⟩
+      field_simp
+      ring
+    · rw [abs_of_nonpos (by linarith : t a - t j ≤ 0), abs_of_nonpos (by linarith : t b - t j ≤ 0),
+        abs_of_nonpos (by linarith : t k - t j ≤ 0)]
+      refine ⟨fun h' ↦ by linarith, ?_⟩
+      field_simp
+      ring
 
 /-- **Nonnegative weights that equalize the potential.** For a convex nonincreasing kernel and
 distinct dates, some probability vector `y` has the same potential `∑ⱼ G |tₖ - tⱼ| yⱼ` at every
@@ -513,32 +481,30 @@ theorem exists_weights_potential_eq [Nonempty ι] (hG : ConvexOn ℝ (Set.Ici 0)
     (hA : AntitoneOn G (Set.Ici 0)) {t : ι → ℝ} (ht : Function.Injective t) :
     ∃ y : ι → ℝ, (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1 ∧ ∃ l : ℝ,
       ∀ k, ∑ j, G |t k - t j| * y j = l := by
-  obtain ⟨y, hy, h1, l, hl, hsupp⟩ := exists_simplex_weights G t
+  obtain ⟨y, hy, h1, l, hl, hsupp⟩ := exists_weights_potential_eq_on_support G t
   refine ⟨y, hy, h1, l, fun k ↦ ?_⟩
   by_cases hk : 0 < y k
   · exact hsupp k hk
   refine le_antisymm ?_ (hl k)
-  rcases exists_neighbours ht (exists_pos_of_sum_eq_one h1) hk with
-    ⟨a, b, ha, hb, hak, hkb, hout⟩ | ⟨r, hr, hfar⟩
-  · have hab := hak.trans hkb
-    set θ := (t b - t k) / (t b - t a) with hθ
-    set η := (t k - t a) / (t b - t a) with hη
-    have hθ0 : 0 ≤ θ := div_nonneg (by linarith) (by linarith)
-    have hη0 : 0 ≤ η := div_nonneg (by linarith) (by linarith)
-    have hsum : θ + η = 1 := by
-      rw [hθ, hη, ← add_div, div_eq_one_iff_eq (by linarith : t b - t a ≠ 0)]
-      ring
-    calc ∑ j, G |t k - t j| * y j
+  have hex : ∃ j, 0 < y j := by
+    by_contra! h
+    linarith [sum_nonpos fun i (_ : i ∈ univ) ↦ h i]
+  have hle (f g : ι → ℝ) (h : ∀ j, 0 < y j → f j ≤ g j) : ∑ j, f j * y j ≤ ∑ j, g j * y j :=
+    sum_le_sum fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
+      fun hj ↦ mul_le_mul_of_nonneg_right (h j hj) hj.le
+  rcases exists_abs_sub_eq_combination_or_lt hex (fun j hj h ↦ hk (ht h ▸ hj)) with
+    ⟨a, b, ha, hb, θ, η, hθ, hη, hsum, hcomb⟩ | ⟨r, hr, hfar⟩
+  · calc ∑ j, G |t k - t j| * y j
         ≤ ∑ j, (θ * G |t a - t j| + η * G |t b - t j|) * y j :=
-          sum_support_le hy fun j hj ↦ by
-            rw [abs_sub_eq_combination hab hak hkb (hout j hj)]
-            exact hG.2 (abs_nonneg _) (abs_nonneg _) hθ0 hη0 hsum
+          hle _ _ fun j hj ↦ by
+            rw [(hcomb j hj).2]
+            exact hG.2 (abs_nonneg _) (abs_nonneg _) hθ.le hη.le hsum
       _ = θ * ∑ j, G |t a - t j| * y j + η * ∑ j, G |t b - t j| * y j := by
           rw [mul_sum, mul_sum, ← sum_add_distrib]
           exact sum_congr rfl fun j _ ↦ by ring
       _ = l := by rw [hsupp a ha, hsupp b hb, ← add_mul, hsum, one_mul]
   · rw [← hsupp r hr]
-    exact sum_support_le hy fun j hj ↦ hA (abs_nonneg _) (abs_nonneg _) (hfar j hj).le
+    exact hle _ _ fun j hj ↦ hA (abs_nonneg _) (abs_nonneg _) (hfar j hj).le
 
 /-- A strictly convex nonincreasing function is strictly decreasing. -/
 theorem strictAntiOn_of_strictConvexOn (hG : StrictConvexOn ℝ (Set.Ici 0) G)
@@ -555,37 +521,33 @@ theorem exists_pos_weights_potential_eq [Nonempty ι] (hG : StrictConvexOn ℝ (
     (hA : AntitoneOn G (Set.Ici 0)) {t : ι → ℝ} (ht : Function.Injective t) :
     ∃ y : ι → ℝ, (∀ i, 0 < y i) ∧ ∑ i, y i = 1 ∧ ∃ l : ℝ,
       ∀ k, ∑ j, G |t k - t j| * y j = l := by
-  obtain ⟨y, hy, h1, l, hl, hsupp⟩ := exists_simplex_weights G t
-  have hex := exists_pos_of_sum_eq_one h1
+  obtain ⟨y, hy, h1, l, hl, hsupp⟩ := exists_weights_potential_eq_on_support G t
+  have hex : ∃ j, 0 < y j := by
+    by_contra! h
+    linarith [sum_nonpos fun i (_ : i ∈ univ) ↦ h i]
   suffices hpos : ∀ k, 0 < y k from ⟨y, hpos, h1, l, fun k ↦ hsupp k (hpos k)⟩
   intro k
   by_contra hk
   refine (hl k).not_gt ?_
-  rcases exists_neighbours ht hex hk with ⟨a, b, ha, hb, hak, hkb, hout⟩ | ⟨r, hr, hfar⟩
-  · have hab := hak.trans hkb
-    set θ := (t b - t k) / (t b - t a) with hθ
-    set η := (t k - t a) / (t b - t a) with hη
-    have hθ0 : 0 < θ := div_pos (by linarith) (by linarith)
-    have hη0 : 0 < η := div_pos (by linarith) (by linarith)
-    have hsum : θ + η = 1 := by
-      rw [hθ, hη, ← add_div, div_eq_one_iff_eq (by linarith : t b - t a ≠ 0)]
-      ring
-    calc ∑ j, G |t k - t j| * y j
+  have hlt (f g : ι → ℝ) (h : ∀ j, 0 < y j → f j < g j) : ∑ j, f j * y j < ∑ j, g j * y j := by
+    obtain ⟨j, hj⟩ := hex
+    exact sum_lt_sum
+      (fun j _ ↦ (hy j).eq_or_lt.elim (fun h0 ↦ by simp [← h0])
+        fun hj ↦ mul_le_mul_of_nonneg_right (h j hj).le hj.le)
+      ⟨j, mem_univ j, mul_lt_mul_of_pos_right (h j hj) hj⟩
+  rcases exists_abs_sub_eq_combination_or_lt hex (fun j hj h ↦ hk (ht h ▸ hj)) with
+    ⟨a, b, ha, hb, θ, η, hθ, hη, hsum, hcomb⟩ | ⟨r, hr, hfar⟩
+  · calc ∑ j, G |t k - t j| * y j
         < ∑ j, (θ * G |t a - t j| + η * G |t b - t j|) * y j :=
-          sum_support_lt hy hex fun j hj ↦ by
-            rw [abs_sub_eq_combination hab hak hkb (hout j hj)]
-            refine hG.2 (abs_nonneg _) (abs_nonneg _) (fun h ↦ ?_) hθ0 hη0 hsum
-            rcases hout j hj with hj | hj
-            · rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at h
-              linarith
-            · rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)] at h
-              linarith
+          hlt _ _ fun j hj ↦ by
+            rw [(hcomb j hj).2]
+            exact hG.2 (abs_nonneg _) (abs_nonneg _) (hcomb j hj).1 hθ hη hsum
       _ = θ * ∑ j, G |t a - t j| * y j + η * ∑ j, G |t b - t j| * y j := by
           rw [mul_sum, mul_sum, ← sum_add_distrib]
           exact sum_congr rfl fun j _ ↦ by ring
       _ = l := by rw [hsupp a ha, hsupp b hb, ← add_mul, hsum, one_mul]
   · rw [← hsupp r hr]
-    exact sum_support_lt hy hex fun j hj ↦
+    exact hlt _ _ fun j hj ↦
       strictAntiOn_of_strictConvexOn hG hA (abs_nonneg _) (abs_nonneg _) (hfar j hj)
 
 /-! ### Minimizers at a prescribed sum -/

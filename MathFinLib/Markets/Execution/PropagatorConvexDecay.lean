@@ -158,21 +158,26 @@ theorem mul_nonneg_of_isMinOn_impactCost (hG : ConvexOn ℝ (Set.Ici 0) G)
 
 /-! ### Three equally spaced dates: convexity is what keeps the sign -/
 
-private theorem injective_three_dates {h : ℝ} (hh : 0 < h) :
-    Function.Injective (![0, h, 2 * h] : Fin 3 → ℝ) := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith
-
-private theorem sum_three_dates (G : ℝ → ℝ) {h : ℝ} (hh : 0 < h) (x : Fin 3 → ℝ) :
-    ∑ i, ∑ j, x i * x j * G |(![0, h, 2 * h] : Fin 3 → ℝ) i - (![0, h, 2 * h] : Fin 3 → ℝ) j| =
+private theorem quadForm_three_dates (G : ℝ → ℝ) {h : ℝ} (hh : 0 < h) (x : Fin 3 → ℝ) :
+    x ⬝ᵥ propagatorMatrix G ![0, h, 2 * h] *ᵥ x =
       (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) * G 0 + 2 * (x 0 * x 1 + x 1 * x 2) * G h +
         2 * (x 0 * x 2) * G (2 * h) := by
   have h1 : |h - 2 * h| = h := by rw [abs_of_neg (by linarith)]; ring
   have h2 : |2 * h - h| = h := by rw [abs_of_pos (by linarith)]; ring
   have h3 : |2 * h| = 2 * h := abs_of_pos (by linarith)
+  rw [quadForm_propagatorMatrix]
   simp only [Fin.sum_univ_three, cons_val_zero, cons_val_one, Matrix.cons_val, sub_self, abs_zero,
     zero_sub, sub_zero, abs_neg, h1, h2, h3, abs_of_pos hh]
   ring
+
+private theorem impactCost_three_dates (G : ℝ → ℝ) {h : ℝ} (hh : 0 < h) (x : Fin 3 → ℝ) :
+    impactCost G ![0, h, 2 * h] x =
+      1 / 2 * ((x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) * G 0 + 2 * (x 0 * x 1 + x 1 * x 2) * G h +
+        2 * (x 0 * x 2) * G (2 * h)) := by
+  have ht : Function.Injective (![0, h, 2 * h] : Fin 3 → ℝ) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith
+  rw [impactCost_eq_half_quadForm G ht, quadForm_three_dates G hh]
 
 /-- **The least-cost schedule at three equally spaced dates.** If every nonzero round trip at the
 dates `0, h, 2h` has positive cost, the least-cost schedule of total `V` is proportional to
@@ -183,7 +188,9 @@ theorem isMinOn_impactCost_three_dates_iff {h : ℝ} (hh : 0 < h)
     (∑ i, x i = V ∧ IsMinOn (impactCost G ![0, h, 2 * h]) {z | ∑ i, z i = V} x) ↔
       x = (V / (3 * G 0 + G (2 * h) - 4 * G h)) •
         ![G 0 - G h, G 0 + G (2 * h) - 2 * G h, G 0 - G h] := by
-  have ht := injective_three_dates hh
+  have ht : Function.Injective (![0, h, 2 * h] : Fin 3 → ℝ) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith
   have hpos' (z : Fin 3 → ℝ) (hz : ∑ i, z i = 0) (hz0 : z ≠ 0) :
       0 < ∑ i, ∑ j, z i * z j *
         G |(![0, h, 2 * h] : Fin 3 → ℝ) i - (![0, h, 2 * h] : Fin 3 → ℝ) j| := by
@@ -191,9 +198,9 @@ theorem isMinOn_impactCost_three_dates_iff {h : ℝ} (hh : 0 < h)
     rw [impactCost_eq_half_sum G ht] at this
     linarith
   have hD : 0 < 3 * G 0 + G (2 * h) - 4 * G h := by
-    have := hpos' ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
+    have := hpos ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
       (fun h0 ↦ by simpa using congrFun h0 0)
-    rw [sum_three_dates G hh] at this
+    rw [impactCost_three_dates G hh] at this
     simp only [cons_val_zero, cons_val_one, Matrix.cons_val] at this
     linarith
   set D := 3 * G 0 + G (2 * h) - 4 * G h with hDdef
@@ -226,7 +233,7 @@ theorem three_dates_nonneg_iff {h : ℝ} (hh : 0 < h)
       0 < (z 0 ^ 2 + z 1 ^ 2 + z 2 ^ 2) * G 0 + 2 * (z 0 * z 1 + z 1 * z 2) * G h +
         2 * (z 0 * z 2) * G (2 * h) := by
     have := hpos z hz hz0
-    rw [impactCost_eq_half_sum G (injective_three_dates hh), sum_three_dates G hh] at this
+    rw [impactCost_three_dates G hh] at this
     linarith
   have h1 := hform ![1, -1, 0] (by norm_num [Fin.sum_univ_three])
     (fun h0 ↦ by simpa using congrFun h0 0)
@@ -264,9 +271,9 @@ private theorem hingeKernel_two : hingeKernel 2 = 0 := by norm_num [hingeKernel]
 theorem posDef_propagatorMatrix_hingeKernel :
     (propagatorMatrix hingeKernel ![0, 1, 2]).PosDef := by
   refine posDef_iff_dotProduct_mulVec.2 ⟨propagatorMatrix_isHermitian _ _, fun {x} hx ↦ ?_⟩
-  have hform := sum_three_dates hingeKernel one_pos x
+  have hform := quadForm_three_dates hingeKernel one_pos x
   rw [mul_one, hingeKernel_zero, hingeKernel_one, hingeKernel_two] at hform
-  rw [star_trivial, quadForm_propagatorMatrix, hform]
+  rw [star_trivial, hform]
   have hsq : 0 < ∑ i, x i ^ 2 := by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
     exact sum_pos' (fun i _ ↦ sq_nonneg _) ⟨i, mem_univ i, sq_pos_iff.2 hi⟩
@@ -282,9 +289,10 @@ theorem hingeKernel_isMinOn_iff (V : ℝ) (x : Fin 3 → ℝ) :
       x = V • ![1, -1, 1] := by
   have hpos (z : Fin 3 → ℝ) (_ : ∑ i, z i = 0) (hz0 : z ≠ 0) :
       0 < impactCost hingeKernel ![0, 1, 2 * 1] z := by
-    rw [mul_one, impactCost_eq_half_quadForm _ (by simpa using injective_three_dates one_pos)]
+    have hform := quadForm_three_dates hingeKernel one_pos z
     have := posDef_propagatorMatrix_hingeKernel.dotProduct_mulVec_pos hz0
-    rw [star_trivial] at this
+    rw [star_trivial, ← mul_one (2 : ℝ), hform] at this
+    rw [impactCost_three_dates hingeKernel one_pos]
     linarith
   have h := isMinOn_impactCost_three_dates_iff one_pos hpos V x
   rw [mul_one, hingeKernel_zero, hingeKernel_one, hingeKernel_two] at h

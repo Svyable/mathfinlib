@@ -54,6 +54,7 @@ namespace MathFinLib.Heston
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
+open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal ENNReal Topology BoundedContinuousFunction
 
 /-! ### Paths on `[0, T]` -/
@@ -163,8 +164,9 @@ private theorem lintegral_rpow_four_weighted_le {Ω : Type*} [MeasurableSpace Ω
   have h2 : ∫⁻ u, ∫⁻ ω, w u * F u ω ^ (4 : ℝ) ∂μ ∂ν ≤ m * C := by
     rw [hm, ← lintegral_mul_const _ hw]
     refine lintegral_mono_ae (h.mono fun u hu ↦ ?_)
-    rw [lintegral_const_mul (w u)
-      ((hF.comp (measurable_const.prodMk measurable_id) : Measurable (F u)).pow_const _)]
+    have hm : Measurable fun ω ↦ F u ω ^ (4 : ℝ) :=
+      (hF.comp (measurable_prodMk_left (x := u))).pow_const _
+    rw [lintegral_const_mul (w u) hm]
     exact mul_le_mul' le_rfl hu
   refine (mul_le_mul' le_rfl h2).trans_eq ?_
   rw [← mul_assoc]
@@ -199,9 +201,9 @@ private theorem setIntegral_preimage_eq_zero {E : Type*} [TopologicalSpace E] [M
       (ν.withDensity fun w ↦ ENNReal.ofReal (-h w)).map c := by
     refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g ↦ ?_
     have hn : Integrable (fun w ↦ max (-h w) 0 * g (c w)) ν := hi hh.neg g
-    rw [hint hh, hint (k := fun w ↦ -h w) hh.neg, ← sub_eq_zero, ← integral_sub (hi hh g) hn,
-      ← h0 g]
-    refine integral_congr_ae (ae_of_all _ fun w ↦ ?_)
+    have hp : Integrable (fun w ↦ max (h w) 0 * g (c w)) ν := hi hh g
+    rw [hint hh, hint (k := fun w ↦ -h w) hh.neg, ← sub_eq_zero, ← integral_sub hp hn]
+    refine Eq.trans (integral_congr_ae (ae_of_all _ fun w ↦ ?_)) (h0 g)
     change max (h w) 0 * g (c w) - max (-h w) 0 * g (c w) = g (c w) * h w
     rw [← sub_mul, max_comm (h w), max_comm (-h w)]
     rcases le_total 0 (h w) with hw | hw
@@ -304,7 +306,8 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   have hUe (d) (ω : Ω) (s : ℝ≥0) : U d ω (clampT T s) = X d (min s T) ω () := hU _ _ _
   -- the laws and a weak limit
   let ν (n : ℕ) : ProbabilityMeasure C(Icc (0 : ℝ≥0) T, ℝ) :=
-    ⟨Q.map (U (δ n)), Measure.isProbabilityMeasure_map (hUm _).aemeasurable⟩
+    ⟨Q.map (U (δ n)), ⟨by
+      rw [Measure.map_apply (hUm _) MeasurableSet.univ, preimage_univ, measure_univ]⟩⟩
   have hcpt : IsCompact (closure (range ν)) := by
     refine isCompact_closure_of_isTightMeasureSet (htight.subset ?_)
     rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
@@ -399,14 +402,14 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add zero_le_one (by positivity),
       ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_pow (abs_nonneg _),
       ENNReal.ofReal_pow (abs_nonneg _), ENNReal.ofReal_one] at h
-    simpa only [Real.enorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
+    simpa only [Real.eNorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
       ENNReal.rpow_natCast] using h
   let Mσ : ℝ≥0∞ := ‖ξ‖ₑ ^ 2 * (1 + M4)
-  have hMσ : Mσ ≠ ∞ := ENNReal.mul_ne_top (ENNReal.pow_ne_top enorm_ne_top)
+  have hMσ : Mσ ≠ ∞ := ENNReal.mul_ne_top (ENNReal.pow_ne_top eNorm_ne_top)
     (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hM4⟩)
   have hσM (d) (s : ℝ≥0) (hs : s ≤ T) : ∫⁻ ω, ‖σ d s ω‖ₑ ^ 2 ∂Q ≤ Mσ := by
     refine (lintegral_mono fun ω ↦ hσle d (X d s ω ())).trans ?_
-    rw [lintegral_const_mul _ (measurable_const.add ((hXmeas d s).enorm.pow_const _)),
+    rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top),
       lintegral_add_left measurable_const, lintegral_one, measure_univ]
     exact mul_le_mul' le_rfl (add_le_add le_rfl (h4 d s hs))
   have hσp (d) : PathwiseSquareIntegrable (nullAugmentation 𝓕 Q) T (σ d) :=
@@ -518,7 +521,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     exact h4 d _ (min_le_right _ _)
   have hUj (d) : Measurable (Function.uncurry fun (s : ℝ≥0) ω ↦ ‖U d ω (clampT T s)‖ₑ) :=
     (continuous_ext.measurable.comp
-      (((hUm d).comp measurable_snd).prodMk measurable_fst)).enorm
+      (((hUm d).comp measurable_snd).prodMk measurable_fst)).eNorm
   set mL : ℝ≥0∞ := L (Ioc 0 T) with hmL
   have hmLtop : mL ≠ ∞ := by
     have := hLfin T
@@ -531,8 +534,8 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   have hr4 {a : ℝ≥0∞} (ha : a ≠ ∞) : a ^ (4 : ℝ) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) ha
   have hCFtop : CF ≠ ∞ := ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hM4, hM4⟩)
-  have hCGtop : CG ≠ ∞ := ENNReal.mul_ne_top (hr4 enorm_ne_top)
-    (ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hr4 enorm_ne_top, hM4⟩))
+  have hCGtop : CG ≠ ∞ := ENNReal.mul_ne_top (hr4 eNorm_ne_top)
+    (ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2 ⟨hr4 eNorm_ne_top, hM4⟩))
   have hCΦtop : CΦ ≠ ∞ := ENNReal.mul_ne_top h8 (ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top (hr4 hmLtop) hCFtop,
       ENNReal.mul_ne_top (hr4 ENNReal.coe_ne_top) hCGtop⟩)
@@ -557,7 +560,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       exact mul_le_mul' le_rfl (add_le_add (hUX d _) (hUX d _))
     have hG4 (s : ℝ≥0) : ∫⁻ ω, G s ω ^ (4 : ℝ) ∂Q ≤ CG := by
       simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
-      rw [lintegral_const_mul' _ _ (hr4 enorm_ne_top)]
+      rw [lintegral_const_mul' _ _ (hr4 eNorm_ne_top)]
       refine mul_le_mul' le_rfl ((lintegral_mono fun ω ↦ hadd4 _ _).trans ?_)
       rw [lintegral_const_mul' _ _ h8, lintegral_add_left measurable_const, lintegral_const,
         measure_univ, mul_one]
@@ -587,14 +590,14 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       exact mul_le_mul' (ENNReal.rpow_le_rpow (htime t ht) (by norm_num)) le_rfl
   set CA : ℝ≥0∞ := (T : ℝ≥0∞) ^ (4 : ℝ) * (‖ξ ^ 2‖ₑ ^ (4 : ℝ) * M4) with hCA
   have hCAtop : CA ≠ ∞ := ENNReal.mul_ne_top (hr4 ENNReal.coe_ne_top)
-    (ENNReal.mul_ne_top (hr4 enorm_ne_top) hM4)
+    (ENNReal.mul_ne_top (hr4 eNorm_ne_top) hM4)
   have hA4 (d : {δ : ℝ // 0 < δ}) (t : ℝ≥0) (ht : t ≤ T) :
       ∫⁻ ω, ‖A t (U d ω)‖ₑ ^ (4 : ℝ) ∂Q ≤ CA := by
     let G (s : ℝ≥0) (ω : Ω) : ℝ≥0∞ := ‖ξ ^ 2‖ₑ * ‖U d ω (clampT T s)‖ₑ
     have hGm : Measurable (Function.uncurry G) := (hUj d).const_mul _
     have hG4 (s : ℝ≥0) : ∫⁻ ω, G s ω ^ (4 : ℝ) ∂Q ≤ ‖ξ ^ 2‖ₑ ^ (4 : ℝ) * M4 := by
       simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
-      rw [lintegral_const_mul' _ _ (hr4 enorm_ne_top)]
+      rw [lintegral_const_mul' _ _ (hr4 eNorm_ne_top)]
       exact mul_le_mul' le_rfl (hUX d s)
     have hpt (ω : Ω) : ‖A t (U d ω)‖ₑ ≤ ∫⁻ s in Ioc 0 t, 1 * G s ω ∂timeMeasure := by
       simp only [one_mul]
@@ -616,7 +619,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       (h2 : ∀ d, ∫⁻ ω, ‖F (U d ω)‖ₑ ^ 2 ∂Q ≤ C2) (K : ℝ)
       (hK : ∀ n, |∫ ω, F (U (δ n) ω) ∂Q| ≤ K * Real.sqrt (δ n).1) : ∫ w, F w ∂P = 0 := by
     have ht := tendsto_integral_of_tendsto_of_lintegral_sq_le hlim hF hC2 fun n ↦ by
-      rw [Function.comp_apply, hlaw _ _ (hF.measurable.enorm.pow_const _)]
+      rw [Function.comp_apply, hlaw _ _ (hF.measurable.eNorm.pow_const _)]
       exact h2 _
     have h0 : Tendsto (fun n ↦ ∫ w, F w ∂(ν (φ n) : Measure _)) atTop (𝓝 0) := by
       have hs : Tendsto (fun n ↦ K * Real.sqrt (δ (φ n)).1) atTop (𝓝 0) := by
@@ -631,13 +634,13 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   have hsecond (F : C(Icc (0 : ℝ≥0) T, ℝ) → ℝ) (hF : Continuous F) (C2 : ℝ≥0∞) (hC2 : C2 ≠ ∞)
       (h2 : ∀ d, ∫⁻ ω, ‖F (U d ω)‖ₑ ^ 2 ∂Q ≤ C2) : MemLp F 2 P := by
     have h := lintegral_enorm_sq_le_of_tendsto hlim hF (C := C2) fun n ↦ by
-      rw [Function.comp_apply, hlaw _ _ (hF.measurable.enorm.pow_const _)]
+      rw [Function.comp_apply, hlaw _ _ (hF.measurable.eNorm.pow_const _)]
       exact h2 _
     refine (memLp_two_iff_integrable_sq hF.aestronglyMeasurable).2
       ⟨(hF.pow 2).aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun x ↦ sq_nonneg (F x))]
     have he (x : ℝ) : ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := by
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     simp only [he]
     exact h.trans_lt hC2.lt_top
   have hΦ2 (d : {δ : ℝ // 0 < δ}) (t : ℝ≥0) (ht : t ≤ T) :
@@ -665,7 +668,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       rw [hsqsq]
       exact mul_le_mul' le_rfl (add_le_add le_rfl (hsq4 _))
     have hm : Measurable fun ω ↦ ‖Φ t (U d ω)‖ₑ ^ (4 : ℝ) :=
-      (((hΦc t).measurable.comp (hUm d)).enorm).pow_const _
+      (((hΦc t).measurable.comp (hUm d)).eNorm).pow_const _
     refine (lintegral_mono hpt).trans ?_
     rw [lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_add_left hm,
       lintegral_add_left measurable_const, lintegral_one, measure_univ]
@@ -685,9 +688,9 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       rw [enorm_mul, mul_pow]
       exact mul_le_mul' (pow_le_pow_left' (hg _) 2)
         ((pow_le_pow_left' eNorm_sub_le 2).trans (hadd2 _ _))
-    have hm : Measurable fun ω ↦ ‖Y (U d ω)‖ₑ ^ 2 := ((hY.comp (hUm d)).enorm).pow_const _
+    have hm : Measurable fun ω ↦ ‖Y (U d ω)‖ₑ ^ 2 := ((hY.comp (hUm d)).eNorm).pow_const _
     refine (lintegral_mono hpt).trans ?_
-    rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top enorm_ne_top),
+    rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top),
       lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_add_left hm]
     exact mul_le_mul' le_rfl (mul_le_mul' le_rfl (add_le_add h h'))
   have hZ (g : C(Icc (0 : ℝ≥0) T, ℝ) →ᵇ ℝ) (s : ℝ≥0) (d : {δ : ℝ // 0 < δ}) :
@@ -733,7 +736,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     refine hlimit (fun w ↦ g (stopPath s w) * (Φ t w - Φ s w))
       ((g.continuous.comp (continuous_stopPath s)).mul ((hΦc t).sub (hΦc s)))
       (‖‖g‖‖ₑ ^ 2 * (2 * ((1 + CΦ) + (1 + CΦ))))
-      (ENNReal.mul_ne_top (ENNReal.pow_ne_top enorm_ne_top) (ENNReal.mul_ne_top
+      (ENNReal.mul_ne_top (ENNReal.pow_ne_top eNorm_ne_top) (ENNReal.mul_ne_top
         ENNReal.ofNat_ne_top (ENNReal.add_ne_top.2 ⟨h1CΦ, h1CΦ⟩)))
       (fun d ↦ htest g s d (Φ t) (Φ s) (hΦc t).measurable (hΦ2 d t ht) (hΦ2 d s hs))
       (‖g‖ * (2 * c)) fun n ↦ ?_
@@ -745,7 +748,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
         ⟨(((hΦc r).pow 2).comp_aestronglyMeasurable (hUm d).aestronglyMeasurable), ?_⟩)
       rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun x ↦ sq_nonneg (Φ r (U d x)))]
       have he (x : ℝ) : ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
       simp only [he]
       exact (hΦ2 d r hr).trans_lt h1CΦ.lt_top
     have hIi (r : ℝ≥0) : Integrable (I d r) Q := (hI2 d r).integrable one_le_two
@@ -787,7 +790,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     have hXi : Integrable (fun p : ℝ≥0 × Ω ↦ |X d p.1 p.2 ()|) (μT.prod Q) := by
       refine ⟨(hXj d).abs.aestronglyMeasurable, ?_⟩
       change ∫⁻ p, ‖|X d p.1 p.2 ()|‖ₑ ∂(μT.prod Q) < ∞
-      rw [lintegral_prod _ (hXj d).abs.enorm.aemeasurable]
+      rw [lintegral_prod _ (hXj d).abs.eNorm.aemeasurable]
       have hb : ∫⁻ s, ∫⁻ ω, ‖|X d s ω ()|‖ₑ ∂Q ∂μT ≤ ∫⁻ _, (1 + M4) ∂μT := by
         refine lintegral_mono_ae ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -839,7 +842,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       refine (integral_mono_ae hfi.integral_prod_left (integrable_const _) hb).trans_eq ?_
       rw [integral_const, hμT, smul_eq_mul]
       ring
-    · filter_upwards [hdec d, hφσ d] with ω ⟨-, h2, -⟩ h3 t ht hd
+    · filter_upwards [hdec d, hφσ d] with ω ⟨h1', h2, h3'⟩ h3 t ht hd
       have hμle : timeMeasure.restrict (Ioc 0 t) ≤ μT :=
         Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)
       have hσc : Continuous fun s ↦ σ d s ω :=
@@ -882,7 +885,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     refine hlimit (fun w ↦ g (stopPath s w) * (N t w - N s w))
       ((g.continuous.comp (continuous_stopPath s)).mul ((hNc t).sub (hNc s)))
       (‖‖g‖‖ₑ ^ 2 * (2 * (CN + CN)))
-      (ENNReal.mul_ne_top (ENNReal.pow_ne_top enorm_ne_top) (ENNReal.mul_ne_top
+      (ENNReal.mul_ne_top (ENNReal.pow_ne_top eNorm_ne_top) (ENNReal.mul_ne_top
         ENNReal.ofNat_ne_top (ENNReal.add_ne_top.2 ⟨hCNtop, hCNtop⟩)))
       (fun d ↦ htest g s d (N t) (N s) (hNc t).measurable (hN2 d t ht) (hN2 d s hs))
       (‖g‖ * (4 * c * KΦ + 6 * c ^ 2 + 2 * KW)) fun n ↦ ?_
@@ -895,7 +898,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
         ⟨((hY.pow 2).comp_aestronglyMeasurable (hUm d).aestronglyMeasurable), ?_⟩
       rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun x ↦ sq_nonneg (Y (U d x)))]
       have he (x : ℝ) : ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
       simp only [he]
       exact h.trans_lt hC2.lt_top
     have hΦi (r : ℝ≥0) (hr : r ≤ T) : Integrable (fun ω ↦ |Φ r (U d ω)|) Q :=
@@ -905,7 +908,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ abs_nonneg _) hm, hKΦ]
       refine ENNReal.toReal_mono h1CΦ ?_
       have h1 (ω : Ω) : ENNReal.ofReal |Φ r (U d ω)| ≤ 1 + ‖Φ r (U d ω)‖ₑ ^ (4 : ℝ) := by
-        rw [← Real.enorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
+        rw [← Real.eNorm_eq_ofReal_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
           ENNReal.rpow_natCast]
         rcases le_total (‖Φ r (U d ω)‖ₑ) 1 with h | h
         · exact h.trans le_self_add
@@ -1024,7 +1027,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       change Q.map (U (δ n)) F = 1
       rw [Measure.map_apply (hUm _) hFc.measurableSet]
       have h : ∀ᵐ ω ∂Q, ω ∈ U (δ n) ⁻¹' F := by
-        filter_upwards [hdec (δ n)] with ω ⟨-, h2, h3⟩
+        filter_upwards [hdec (δ n)] with ω ⟨h1', h2, h3⟩
         refine ⟨fun r ↦ ?_, ?_⟩
         · rw [hU]
           exact h2 _ r.2.2
@@ -1146,12 +1149,12 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
   have hVF : ∀ᵐ z ∂P₁, π z ∈ F := hπ.quasiMeasurePreserving.ae hPF
   have hVM (t : ℝ≥0) : ∫⁻ z, ‖V t z‖ₑ ^ (4 : ℝ) ∂P₁ ≤ M4 := by
     have hm : Measurable fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ ‖w (clampT T t)‖ₑ ^ (4 : ℝ) :=
-      ((continuous_eval_const _).measurable.enorm).pow_const _
+      ((continuous_eval_const _).measurable.eNorm).pow_const _
     rw [hπ.lintegral_comp hm]
     have h := lintegral_enorm_sq_le_of_tendsto hlim
       (φ := fun w : C(Icc (0 : ℝ≥0) T, ℝ) ↦ w (clampT T t) ^ 2) (C := M4)
       ((continuous_eval_const _).pow 2) fun n ↦ by
-        rw [Function.comp_apply, hlaw _ _ (((continuous_eval_const _).pow 2).measurable.enorm.pow_const _)]
+        rw [Function.comp_apply, hlaw _ _ (((continuous_eval_const _).pow 2).measurable.eNorm.pow_const _)]
         simp only [hsqsq]
         exact hUX _ t
     simpa only [hsqsq] using h
@@ -1213,7 +1216,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       refine mul_le_mul' le_rfl ?_
       have h3 : ‖Real.sqrt (V s z)‖ₑ ^ 2 ≤ ‖V s z‖ₑ := by
         rw [Real.enorm_eq_ofReal (Real.sqrt_nonneg _), ← ENNReal.ofReal_pow (Real.sqrt_nonneg _),
-          Real.sq_sqrt', Real.enorm_eq_ofReal_abs]
+          Real.sq_sqrt', Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (max_le (le_abs_self _) (abs_nonneg _))
       refine h3.trans ?_
       rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
@@ -1221,7 +1224,7 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
       · exact h.trans le_self_add
       · exact (le_self_pow₀ h (by norm_num)).trans le_add_self
     refine (lintegral_mono h1).trans ?_
-    rw [lintegral_const_mul _ (measurable_const.add ((hVm s).enorm.pow_const _)),
+    rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top),
       lintegral_add_left measurable_const, lintegral_one, measure_univ]
     exact mul_le_mul' le_rfl (add_le_add le_rfl (hVM s))
   let b (s : ℝ≥0) (z : Ω₁) : ℝ := κ * (θ - V s z)
@@ -1253,22 +1256,22 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     let G (s : ℝ≥0) (z : Ω₁) : ℝ≥0∞ := ‖κ‖ₑ * (‖θ‖ₑ + ‖V s z‖ₑ)
     have hGm : Measurable (Function.uncurry G) :=
       (measurable_const.add
-        (measurable_uncurry_of_continuous_of_measurable hVc hVm).enorm).const_mul _
+        (measurable_uncurry_of_continuous_of_measurable hVc hVm).eNorm).const_mul _
     have hG4 (s : ℝ≥0) : ∫⁻ z, G s z ^ (4 : ℝ) ∂P₁ ≤ CG := by
       simp only [G, ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 4 by norm_num)]
-      rw [lintegral_const_mul' _ _ (hr4 enorm_ne_top)]
+      rw [lintegral_const_mul' _ _ (hr4 eNorm_ne_top)]
       refine mul_le_mul' le_rfl ((lintegral_mono fun z ↦ hadd4 _ _).trans ?_)
       rw [lintegral_const_mul' _ _ h8, lintegral_add_left measurable_const, lintegral_const,
         measure_univ, mul_one]
       exact mul_le_mul' le_rfl (add_le_add le_rfl (hVM s))
     have hw : Measurable fun s ↦ ‖fractionalKernel α (t - s)‖ₑ :=
-      (hKm.comp (measurable_const.sub measurable_id)).enorm
+      (hKm.comp (measurable_const.sub measurable_id)).eNorm
     have hD4 : ∫⁻ z, (∫⁻ s in Ioc 0 t, ‖fractionalKernel α (t - s)‖ₑ * G s z ∂timeMeasure)
         ^ (4 : ℝ) ∂P₁ ≤ CD := by
       have := htfin t
       refine (lintegral_rpow_four_weighted_le hw hGm (ae_of_all _ hG4)).trans ?_
       refine mul_le_mul' (ENNReal.rpow_le_rpow ?_ (by norm_num)) le_rfl
-      rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp hKm.enorm]
+      rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp hKm.eNorm]
       exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
     have hpt (z : Ω₁) : ‖Z t z‖ₑ ≤ (‖V t z‖ₑ + ‖V 0 z‖ₑ) +
         ∫⁻ s in Ioc 0 t, ‖fractionalKernel α (t - s)‖ₑ * G s z ∂timeMeasure := by
@@ -1279,11 +1282,11 @@ theorem exists_isVolterraSolution_roughVariance {H : ℝ} (hH : 0 < H) (hH₂ : 
     refine (lintegral_mono fun z ↦ (ENNReal.rpow_le_rpow (hpt z) (by norm_num)).trans
       (hadd4 _ _)).trans ?_
     have hm1 : Measurable fun z ↦ (‖V t z‖ₑ + ‖V 0 z‖ₑ) ^ (4 : ℝ) :=
-      ((hVm t).enorm.add (hVm 0).enorm).pow_const _
+      ((hVm t).eNorm.add (hVm 0).eNorm).pow_const _
     rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm1]
     refine mul_le_mul' le_rfl (add_le_add ?_ hD4)
     refine (lintegral_mono fun z ↦ hadd4 _ _).trans ?_
-    have hm2 : Measurable fun z ↦ ‖V t z‖ₑ ^ (4 : ℝ) := (hVm t).enorm.pow_const _
+    have hm2 : Measurable fun z ↦ ‖V t z‖ₑ ^ (4 : ℝ) := (hVm t).eNorm.pow_const _
     rw [lintegral_const_mul' _ _ h8, lintegral_add_left hm2]
     exact mul_le_mul' le_rfl (add_le_add (hVM t) (hVM 0))
   have hres (t : ℝ≥0) (ht : t ≤ T) :

@@ -12351,4 +12351,44 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsRoughHestonState.isPricingMeasure_of_novikov
 
+/-- info: 'MathFinLib.FilteredIto.nonneg_of_monotone_fractionalDeconvolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.nonneg_of_monotone_fractionalDeconvolution
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_eq_of_zero_window' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_eq_of_zero_window
+
+/-- info: 'MathFinLib.FilteredIto.ae_forall_integral_fractionalResolvent_eq_localItoMod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ae_forall_integral_fractionalResolvent_eq_localItoMod
+
+/-- info: 'MathFinLib.FilteredIto.ae_eq_localItoMod_of_integral_fractionalResolvent' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ae_eq_localItoMod_of_integral_fractionalResolvent
+
+/-- info: 'MathFinLib.Heston.roughVarianceApprox_deconvolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceApprox_deconvolution
+
+/-- info: 'MathFinLib.Heston.roughVarianceApprox_nonneg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceApprox_nonneg
+
+/-- info: 'MathFinLib.tendsto_integral_of_tendsto_of_lintegral_sq_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_integral_of_tendsto_of_lintegral_sq_le
+
+/-- info: 'MathFinLib.Heston.exists_isVolterraSolution_roughVariance' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_isVolterraSolution_roughVariance
+
 end MathFinLib.AxiomAudit

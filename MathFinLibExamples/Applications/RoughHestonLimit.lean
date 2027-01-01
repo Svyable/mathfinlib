@@ -39,10 +39,13 @@ The first-year variance path laws are tight in uniform topology.
 At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states
 are at most `1/8`. At the first year, applying the resolvent to the cutoff solution after
 subtracting the forcing and the Volterra drift recovers its unweighted noise integral.
+The uncut variance equation has a weak nonnegative solution on the first year, whose integrated
+variance has a finite mean (`first_year_integrated_variance`).
 
 ## Scope
 
-For `H < 1/2` these checks do not give existence or uniqueness of a nonnegative uncut state.
+For `H < 1/2` existence is for the variance alone, and weak: nothing gives the log-price with it,
+and no uniqueness is proved.
 Each desk takes the expectation under the measure for which its state solves the equation;
 that the discounted asset is a martingale under it is not proved here. A payoff without a finite
 mean has the value `0` on both desks.
@@ -57,6 +60,9 @@ mean has the value `0` on both desks.
   its solutions are those of the stochastic differential equation.
 * `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in two
   markets whose assets follow the Heston equation with the same parameters and the same start.
+
+* `MathFinLib.Heston.exists_isVolterraSolution_roughVariance`: weak existence of a nonnegative
+  rough variance for `0 < H < 1/2`.
 
 ## References
 
@@ -399,5 +405,43 @@ theorem same_price {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : Measurabl
     (hc : c.FixedDated) : M.price Q c = M'.price Q' c :=
   have h := (isRoughState_one_half_iff hBc).1 hZ
   price_eq_of_solvesSDE params hBc hBc' h.1 h.2 hZ' hZ0 hN hN' hS hS' hc
+
+/-- **The desk's first-year integrated variance.** At `H = 1/4` the uncut variance equation has a
+weak solution on `[0, 1]` which is nonnegative at all times, and its integrated variance over the
+first year has a finite mean. Nothing is said about uniqueness. -/
+theorem first_year_integrated_variance :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+      (hB : IsBrownianFamily B ℱ Q) (V : ℝ≥0 → Ω → Unit → ℝ),
+      IsVolterraSolution hB
+        (convCoeff (roughVarianceKernel (1 / 4))
+          (fun _ v _ ↦ params.kappa * (params.theta - v ())))
+        (convCoeff (roughVarianceKernel (1 / 4))
+          (fun _ v _ _ ↦ params.xi * Real.sqrt (v ()))) 1 (fun _ _ _ ↦ 0.09) V ∧
+      (∀ᵐ ω ∂Q, ∀ t, 0 ≤ V t ω ()) ∧
+      ∫⁻ ω, ∫⁻ t in Set.Ioc 0 1, ‖V t ω ()‖ₑ ∂timeMeasure ∂Q ≠ ∞ := by
+  obtain ⟨Ω, _, Q, _, ℱ, B, hB, V, -, hV, hpos, C, hC, hmom⟩ :=
+    exists_isVolterraSolution_roughVariance (H := 1 / 4) (by norm_num) (by norm_num)
+      params.kappa params.theta params.xi 0.09 (by norm_num)
+      (mul_nonneg (by norm_num [params]) (by norm_num [params])) 1
+  refine ⟨Ω, _, Q, inferInstance, ℱ, B, hB, V, hV, hpos.mono fun _ h ↦ h.1, ?_⟩
+  have hm : Measurable (Function.uncurry fun t ω ↦ V t ω ()) :=
+    measurable_uncurry_of_continuous_of_measurable
+      (fun ω ↦ (continuous_apply ()).comp (hV.continuous ω))
+      fun t ↦ (measurable_pi_apply ()).comp ((hV.adapted t).mono (ℱ.le t)).measurable
+  have hb (t : ℝ≥0) : ∫⁻ ω, ‖V t ω ()‖ₑ ∂Q ≤ 1 + C := by
+    have h (ω : Ω) : ‖V t ω ()‖ₑ ≤ 1 + ‖V t ω ()‖ₑ ^ (4 : ℝ) := by
+      rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
+      rcases le_total ‖V t ω ()‖ₑ 1 with h | h
+      · exact h.trans le_self_add
+      · exact (le_self_pow₀ h (by norm_num)).trans le_add_self
+    refine (lintegral_mono h).trans ?_
+    rw [lintegral_add_left measurable_const, lintegral_one, measure_univ]
+    exact add_le_add le_rfl (hmom t)
+  rw [lintegral_lintegral_swap (f := fun ω t ↦ ‖V t ω ()‖ₑ)
+    (hm.comp measurable_swap).enorm.aemeasurable]
+  refine ne_top_of_le_ne_top ?_ (lintegral_mono hb)
+  rw [setLIntegral_const, timeMeasure_Ioc]
+  exact ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hC⟩) ENNReal.ofReal_ne_top
 
 end MathFinLib.Examples.RoughHestonLimit

@@ -25,6 +25,7 @@ It is the Esscher transform of a process with independent increments
 
 ## Main results
 
+* `integrable_exp_mul_sum_gaussian`: `exp (c (ε₀ + ⋯ + ε_{n−1}))` is integrable under `P`.
 * `isEquivProbMeasure_tilted_sum_gaussian`: `Q` is a probability measure equivalent to `P`.
 * `indep_tilted_sum_gaussian`: under `Q`, `ε_t` is independent of the first `t` variables.
 * `iIndepFun_add_tilted_sum_gaussian`: the `ε_t + λ` are independent under `Q`.
@@ -51,10 +52,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
   (hlaw : ∀ t, HasLaw (ε t) (gaussianReal 0 1) P)
 include hε hind hlaw
 
-private theorem integrable_exp_neg_mul_sum_gaussian (n : ℕ) :
-    Integrable (fun ω ↦ Real.exp (-lam * ∑ i ∈ range n, ε i ω)) P := by
-  have := hind.integrable_exp_mul_sum (t := -lam) hε (s := range n) fun i _ ↦ by
-    have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) (-lam)
+/-- The exponential of a multiple of `ε₀ + ⋯ + ε_{n−1}` is integrable, for independent standard
+normal `ε_t`. -/
+theorem integrable_exp_mul_sum_gaussian (c : ℝ) (n : ℕ) :
+    Integrable (fun ω ↦ Real.exp (c * ∑ i ∈ range n, ε i ω)) P := by
+  have := hind.integrable_exp_mul_sum (t := c) hε (s := range n) fun i _ ↦ by
+    have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) c
     rw [← (hlaw i).map_eq] at h
     exact h.comp_measurable (hε i)
   simpa only [Finset.sum_apply] using this
@@ -63,14 +66,14 @@ private theorem integrable_exp_neg_mul_sum_gaussian (n : ℕ) :
 measurable `ε_t` that are independent and standard normal under the probability measure `P`. -/
 theorem isEquivProbMeasure_tilted_sum_gaussian (n : ℕ) :
     IsEquivProbMeasure P (P.tilted fun ω ↦ -lam * ∑ i ∈ range n, ε i ω) :=
-  isEquivProbMeasure_tilted (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
+  isEquivProbMeasure_tilted (integrable_exp_mul_sum_gaussian hε hind hlaw (-lam) n)
 
 /-- Under `P` tilted by `exp (−λ (ε₀ + ⋯ + ε_{n−1}))` the variable `ε_t` is independent of the
 first `t` variables, for every `t`. -/
 theorem indep_tilted_sum_gaussian (n t : ℕ) :
     Indep (MeasurableSpace.comap (ε t) inferInstance) (incrementFiltration ε hε t)
       (P.tilted fun ω ↦ -lam * ∑ i ∈ range n, ε i ω) := by
-  have hint := integrable_exp_neg_mul_sum_gaussian (lam := lam) hε hind hlaw n
+  have hint := integrable_exp_mul_sum_gaussian hε hind hlaw (-lam) n
   have h1 : ∀ s : ℕ, (fun ω ↦ ∑ i ∈ range (s + 1), ε i ω - ∑ i ∈ range s, ε i ω) = ε s :=
     fun s ↦ funext fun ω ↦ sum_range_succ_sub_sum (ε · ω)
   rcases lt_or_ge t n with h | h
@@ -106,7 +109,7 @@ theorem hasLaw_add_tilted_sum_gaussian {n t : ℕ} (h : t < n) :
     (adapted_sum_incrementFiltration hε)
     (measurable_const_mul _) t.le_succ (indep_sum_sub_incrementFiltration hε hind t.le_succ)
     (indep_sum_sub_incrementFiltration hε hind h)
-    (integrable_exp_neg_mul_sum_gaussian hε hind hlaw n)
+    (integrable_exp_mul_sum_gaussian hε hind hlaw (-lam) n)
   have h1 : (fun ω ↦ ∑ i ∈ range (t + 1), ε i ω - ∑ i ∈ range t, ε i ω) = ε t :=
     funext fun ω ↦ sum_range_succ_sub_sum (ε · ω)
   rw [h1, (hlaw t).map_eq] at hmap

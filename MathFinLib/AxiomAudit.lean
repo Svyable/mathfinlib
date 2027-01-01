@@ -9932,6 +9932,11 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.signatureLevel
 
+/-- info: 'MathFinLib.hasCovariationAlong_signatureLevel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasCovariationAlong_signatureLevel
+
 /-- info: 'MathFinLib.iteratedIntegral_pathConcat' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

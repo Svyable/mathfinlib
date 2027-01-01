@@ -59,6 +59,7 @@ of this Wiener integral is not proved here.
 * `integral_sum_sub_sq`: the mean square error of a finite sum.
 * `variance_sum_ouFactor`: the variance of a finite sum with positive rates.
 * `exists_sum_integral_sq_le`: finite sums approximate `X` in mean square, uniformly on `[0, T]`.
+* `setIntegral_Ioc_comp_sub_left`: the integral over `(0, t]` of a function of `t - s`.
 * `memLp_fractionalKernel`: `s ↦ K(t - s)` is in `L²((0, t])` for `α = H + 1/2 > 1/2`.
 
 ## References
@@ -183,12 +184,12 @@ theorem integral_exp_mixingMeasure {H : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) {t :
 
 /-! ### The kernels as `L²` integrands -/
 
-/-- The integral over `(0, t]` of a function of `t - s`. -/
-private lemma setIntegral_comp_sub (t : ℝ≥0) (f : ℝ → ℝ) :
-    ∫ s in Ioc (0 : ℝ) t, f (t - s) = ∫ u in Ioc (0 : ℝ) t, f u := by
-  rw [← intervalIntegral.integral_of_le t.coe_nonneg,
-    ← intervalIntegral.integral_of_le t.coe_nonneg, intervalIntegral.integral_comp_sub_left]
-  simp
+/-- The integral over `(0, t]` does not change when time runs backwards from `t`. -/
+theorem _root_.MathFinLib.setIntegral_Ioc_comp_sub_left {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {t : ℝ} (ht : 0 ≤ t) (f : ℝ → E) :
+    ∫ s in Ioc 0 t, f (t - s) = ∫ u in Ioc 0 t, f u := by
+  rw [← intervalIntegral.integral_of_le ht, ← intervalIntegral.integral_of_le ht,
+    intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
 
 private lemma integrableOn_fractionalKernel_toNNReal_sq {α : ℝ} (hα : 1 / 2 < α) (t : ℝ≥0) :
     IntegrableOn (fun u : ℝ ↦ fractionalKernel α u.toNNReal ^ 2) (Ioc (0 : ℝ) t) := by
@@ -321,7 +322,8 @@ theorem hasLaw_wienerIntegralLp_fractionalKernelLp (hB : IsPreBrownianReal B μ)
   wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB t _ <| by
     have hα : (1 : ℝ) / 2 < H + 1 / 2 := by linarith
     rw [fractionalKernelLp, (memLp_fractionalKernel hα t).integral_sq_toLp,
-      setIntegral_comp_sub t fun u ↦ fractionalKernel (H + 1 / 2) u.toNNReal ^ 2,
+      setIntegral_Ioc_comp_sub_left t.coe_nonneg fun u ↦
+        fractionalKernel (H + 1 / 2) u.toNNReal ^ 2,
       integral_fractionalKernel_toNNReal_sq hα t, show 2 * (H + 1 / 2) - 1 = 2 * H by ring]
 
 omit [IsProbabilityMeasure μ] in
@@ -362,7 +364,7 @@ private lemma norm_sum_sub_sq {H : ℝ} (hH : 0 < H) {ι : Type*} (s : Finset ι
       = ∫ u in Ioc (0 : ℝ) t,
         (∑ i ∈ s, c i * Real.exp (-(x i * u))
           - fractionalKernel (H + 1 / 2) u.toNNReal) ^ 2 := by
-  rw [lp_two_norm_sq, ← setIntegral_comp_sub t fun u ↦
+  rw [lp_two_norm_sq, ← setIntegral_Ioc_comp_sub_left t.coe_nonneg fun u ↦
     (∑ i ∈ s, c i * Real.exp (-(x i * u)) - fractionalKernel (H + 1 / 2) u.toNNReal) ^ 2]
   refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_sub (∑ i ∈ s, c i • ouKernelLp (x i) t) (fractionalKernelLp hH t),

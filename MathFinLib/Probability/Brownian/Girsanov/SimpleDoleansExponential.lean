@@ -74,6 +74,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 variable [SigmaFiniteFiltration P 𝓕] {X : ℝ≥0 → Ω → ℝ}
   [hX : IsFilteredPreBrownian X 𝓕 P]
 
+omit [SigmaFiniteFiltration P 𝓕] in
 /-- **Conditional MGF of a Brownian increment against a random adapted multiplier.**
 For `c` `𝓕_r`-measurable and bounded, and `r ≤ t`,
 `𝔼[exp(c·(X_t − X_r)) | 𝓕_r] = exp(½ c² (t − r))` a.e.
@@ -114,6 +115,7 @@ theorem condExp_exp_adapted_mul_increment
     hf_int).trans (Filter.Eventually.of_forall fun ω ↦ ?_)
   simp only [integral_exp_mul_gaussianReal_zero, NNReal.coe_sub hrt]
 
+omit [SigmaFiniteFiltration P 𝓕] in
 /-- **The normalized cell factor conditionally integrates to `1`.** For `c` `𝓕_r`-measurable
 bounded and `r ≤ t`, `𝔼[exp(c·(X_t − X_r) − ½ c² (t − r)) | 𝓕_r] = 1` a.e. — the
 martingale-difference form of `condExp_exp_adapted_mul_increment`, obtained by pulling the

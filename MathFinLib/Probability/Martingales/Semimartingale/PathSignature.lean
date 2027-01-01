@@ -42,9 +42,9 @@ on the word.
 tensor exponential of its increment.
 
 **No covariation.** Seen as functions of the end of the interval, the coordinates of the signature
-are absolutely continuous too. Along grids whose steps tend to `0` they have covariation zero, each
-of them and each pair. The covariation is what enters the term of second order in Föllmer's formula
-(`HasCovariationAlong.ito_formula`).
+are absolutely continuous too, and so is every linear functional of a level. Along grids whose steps
+tend to `0` they have covariation zero, each of them and each pair. The covariation is what enters
+the term of second order in Föllmer's formula (`HasCovariationAlong.ito_formula`).
 
 ## Main definitions
 
@@ -70,7 +70,10 @@ of them and each pair. The covariation is what enters the term of second order i
 * `absolutelyContinuousOnInterval_iteratedIntegral`, `absolutelyContinuousOnInterval_pathConcat`:
   the iterated integrals and the concatenations of absolutely continuous paths are absolutely
   continuous.
-* `hasCovariationAlong_iteratedIntegral`: the coordinates of the signature have covariation zero.
+* `hasCovariationAlong_zero_of_absolutelyContinuousOnInterval`: absolutely continuous paths have
+  covariation zero.
+* `hasCovariationAlong_iteratedIntegral`, `hasCovariationAlong_signatureLevel`: so have the
+  coordinates of the signature, and the linear functionals of its levels.
 
 ## References
 
@@ -396,19 +399,49 @@ theorem signatureLevel_linear [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
 
 /-! ### Covariation -/
 
+/-- Absolutely continuous paths have covariation zero along all grids whose steps tend to `0`, each
+of them and each pair. -/
+theorem hasCovariationAlong_zero_of_absolutelyContinuousOnInterval {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
+    (hg : IsGridSequence g n) {T : ℝ≥0} {κ : Type*} {y : κ → ℝ → ℝ}
+    (hy : ∀ k, AbsolutelyContinuousOnInterval (y k) 0 T) :
+    HasCovariationAlong g n T (fun s k ↦ y k s) 0 := by
+  have hm : MapsTo ((↑) : ℝ≥0 → ℝ) (Icc 0 T) [[(0 : ℝ), T]] := fun s hs ↦ by
+    rw [uIcc_of_le T.coe_nonneg]
+    exact ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs.2⟩
+  exact hasCovariationAlong_zero_of_boundedVariationOn hg
+    (fun k ↦ (hy k).continuousOn.comp NNReal.continuous_coe.continuousOn hm)
+    fun k ↦ ne_top_of_le_ne_top (hy k).boundedVariationOn
+      (eVariationOn.comp_le_of_monotoneOn _ _ (NNReal.coe_mono.monotoneOn _) hm)
+
 /-- **The coordinates of the signature have covariation zero** on `[0, T]`, as functions of the end
 of the interval, along all grids whose steps tend to `0`. The family `w` picks any set of
 words. -/
 theorem hasCovariationAlong_iteratedIntegral {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ}
     (hg : IsGridSequence g n) {T : ℝ≥0}
     (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) {κ : Type*} (w : κ → List ι) :
-    HasCovariationAlong g n T (fun s k ↦ iteratedIntegral x 0 (w k) s) 0 := by
-  have h (w : List ι) := absolutelyContinuousOnInterval_iteratedIntegral hx w
-  have hm : MapsTo ((↑) : ℝ≥0 → ℝ) (Icc 0 T) [[(0 : ℝ), T]] := fun s hs ↦ by
-    rw [uIcc_of_le T.coe_nonneg]
-    exact ⟨s.coe_nonneg, NNReal.coe_le_coe.2 hs.2⟩
-  refine hasCovariationAlong_zero_of_boundedVariationOn hg (fun k ↦ (h (w k)).continuousOn.comp
-    NNReal.continuous_coe.continuousOn hm) fun k ↦ ne_top_of_le_ne_top (h (w k)).boundedVariationOn
-      (eVariationOn.comp_le_of_monotoneOn _ _ (NNReal.coe_mono.monotoneOn _) hm)
+    HasCovariationAlong g n T (fun s k ↦ iteratedIntegral x 0 (w k) s) 0 :=
+  hasCovariationAlong_zero_of_absolutelyContinuousOnInterval hg fun k ↦
+    absolutelyContinuousOnInterval_iteratedIntegral hx (w k)
+
+/-- **Linear functionals of the signature have covariation zero** on `[0, T]`, as functions of the
+end of the interval, along all grids whose steps tend to `0`. Each `ℓ k` is a linear form on the
+tensor algebra, read on the level `m k`. So the term of second order in Föllmer's formula
+(`HasCovariationAlong.ito_formula`) is zero for them. -/
+theorem hasCovariationAlong_signatureLevel [Fintype ι] [DecidableEq ι] {g : ℕ → ℕ → ℝ≥0}
+    {n : ℕ → ℕ} (hg : IsGridSequence g n) {T : ℝ≥0}
+    (hx : ∀ i, AbsolutelyContinuousOnInterval (x · i) 0 T) {κ : Type*} (m : κ → ℕ)
+    (ℓ : κ → TensorAlgebra ℝ (ι → ℝ) →ₗ[ℝ] ℝ) :
+    HasCovariationAlong g n T (fun s k ↦ ℓ k (signatureLevel x 0 s (m k))) 0 := by
+  refine hasCovariationAlong_zero_of_absolutelyContinuousOnInterval hg
+    (y := fun k t ↦ ℓ k (signatureLevel x 0 t (m k))) fun k ↦ ?_
+  have h : (fun t ↦ ℓ k (signatureLevel x 0 t (m k))) = ∑ w : Fin (m k) → ι, fun t ↦
+      ℓ k (TensorAlgebra.tprod ℝ (ι → ℝ) (m k) fun j ↦ Pi.single (w j) 1) *
+        iteratedIntegral x 0 (List.ofFn w) t := by
+    ext t
+    simp [signatureLevel, mul_comm]
+  rw [h]
+  exact Finset.sum_induction _ (AbsolutelyContinuousOnInterval · 0 (T : ℝ)) (fun _ _ ↦ .add)
+    (LipschitzWith.const 0).lipschitzOnWith.absolutelyContinuousOnInterval
+    fun w _ ↦ (absolutelyContinuousOnInterval_iteratedIntegral hx _).const_mul _
 
 end MathFinLib

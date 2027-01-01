@@ -10245,6 +10245,14 @@ attribute [blueprint "def:path-signature"
   are not covered. -/)]
   MathFinLib.signatureLevel
 
+attribute [blueprint "thm:signature-zero-covariation"
+  (title := "Linear functionals of a signature have no covariation")
+  (statement := /-- Let $x$ be an absolutely continuous path in $\mathbb R^\iota$ over $[0,T]$. Each linear
+  functional of a level of its signature, as a function of the end of the interval, has covariation
+  zero along grids whose steps tend to $0$, and so has each pair of them. The term of second order
+  in Föllmer's pathwise formula is then zero. -/)]
+  MathFinLib.hasCovariationAlong_signatureLevel
+
 attribute [blueprint "thm:hjm-short-rate"
   (title := "The short rate of an HJM model")
   (statement := /-- In an HJM model over a Brownian motion with continuous paths, with the initial curve, the

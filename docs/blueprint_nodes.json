@@ -7490,10 +7490,10 @@
    "def:covariance"],
   "title": "The Novikov density process is a martingale",
   "text":
-  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$. If $B$ has continuous paths, $Z$ has a\n  positive continuous version on the filtration augmented by the null events. It is the density\n  process (`def:density-process`) of the measure $Z_T\\,P$\n  (`exists_isDensityProcess_of_novikov`).",
+  "Let $B$ be pre-Brownian for $\\mathbb{F}$ and $\\theta$ predictable with\n  almost surely finite energy on $(0,T]$. If $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$,\n  the Doléans density $Z$ of $-\\theta$ satisfies $\\mathbb{E}[Z_t\\mid\\mathcal{F}_s]=Z_s$\n  almost surely for each deterministic pair $s\\le t\\le T$.",
   "name": "MathFinLib.novikovDensity_condExp_ae_eq",
   "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale",
-  "line": 180,
+  "line": 183,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:novikov-density-martingale",
@@ -12279,7 +12279,7 @@
   "Let $B$ be a Brownian motion relative to a filtration and let $\\theta$ be\n  predictable for that filtration, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$, $\\theta$ in $L^2$ on $[0,T]$.\n  Under $Q=Z_T\\,\\mu$, $Z_T$ the Doléans density of $-\\theta$, the drift-corrected process\n  $B+\\int_0^{\\cdot\\wedge T}\\theta\\,ds$ is a pre-Brownian motion relative to the same\n  filtration on all of $[0,\\infty)$. The measure depends on $T$. Bounded $\\theta$ is the special case\n  `Btheta_isFilteredPreBrownian_predictable_of_bdd`.",
   "name": "MathFinLib.isFilteredPreBrownian_of_novikov",
   "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov",
-  "line": 360,
+  "line": 362,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:girsanov-brownian-characterisation",
@@ -12594,16 +12594,15 @@
    "thm:dmw-multi-asset"],
   "title": "The second fundamental theorem on a general probability space",
   "text":
-  "For a finite horizon $T$ and an adapted price process in a finite-dimensional\n  real inner product space, no arbitrage and completeness hold exactly when the equivalent\n  martingale measures induce a unique law on $\\mathcal F_T$. The underlying probability\n  space can be infinite. The price need not be integrable under the reference measure.\n  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$\n  traded risks it also makes $\\mathcal F_T$, up to null events, a partition into at most\n  $(d+1)^T$ events of positive probability (`exists_partition_of_existsUnique_isEMM`).",
+  "For a finite horizon $T$ and an adapted price process in a finite-dimensional\n  real inner product space, no arbitrage and completeness hold exactly when the equivalent\n  martingale measures induce a unique law on $\\mathcal F_T$. The underlying probability\n  space can be infinite. The price need not be integrable under the reference measure.\n  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$\n  traded risks, $\\mathcal F_T$ is then generated, up to null events, by at most $(d+1)^T$ disjoint\n  events of positive probability (`exists_partition_of_existsUnique_isEMM`).",
   "name":
   "MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM",
   "module": "MathFinLib.Pricing.FTAP.MartingaleRepresentation",
-  "line": 385,
+  "line": 418,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:second-ftap-converse",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean"},
  {"uses":
   ["thm:margrabe",
    "thm:change-of-numeraire",
@@ -16397,4 +16396,27 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:rough-heston-variance-existence",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/RoughVarianceExistence.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/RoughVarianceExistence.lean"},
+ {"uses":
+  ["def:continuous-doleans-exponential",
+   "def:density-process",
+   "def:filtered-brownian-motion",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm",
+   "def:martingale",
+   "def:brownian-motion",
+   "thm:novikov-density-martingale",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:covariance"],
+  "title": "The continuous density process under Novikov's condition",
+  "text":
+  "Let $B$ be a Brownian motion for $\\mathbb F$ with continuous paths, and $\\theta$\n  predictable with almost surely finite energy on $(0,T]$ and\n  $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$. The measure $Q$ with the density\n  $\\exp(-\\int_0^T\\theta\\,dB-\\tfrac12\\int_0^T\\theta^2\\,ds)$ is a probability measure equivalent to\n  $P$. On $\\mathbb F$ augmented by the null events its density process has a version with positive\n  continuous paths, started at one and constant after $T$. At each $t\\le T$ it equals\n  $\\exp(-\\int_0^t\\theta\\,dB-\\tfrac12\\int_0^t\\theta^2\\,ds)$ almost surely. The filtration need not be\n  right-continuous.",
+  "name": "MathFinLib.exists_isDensityProcess_of_novikov",
+  "module": "MathFinLib.Probability.Brownian.Girsanov.NovikovContinuousDensity",
+  "line": 123,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:novikov-density-process",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovContinuousDensity.lean"}]

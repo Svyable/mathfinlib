@@ -49,8 +49,9 @@ moment bound on the densities:
 `θ` is predictable for a filtration `𝓕` relative to which `B` is a Brownian motion; Saporito's
 setting is the natural filtration. The condition is Novikov's at the horizon `T`, and the measure
 `Q = Z_T·μ` depends on `T`. The companion module
-`NovikovDensityMartingale` proves the two-time identity for `Z`, and `NovikovContinuousDensity` that
-`Z` has a continuous version, the density process of `Q`.
+`NovikovDensityMartingale` proves the two-time identity for `Z`. For a `B` with continuous paths,
+`NovikovContinuousDensity` gives `Z` a continuous version up to `T`; kept constant after `T`, it is
+the density process of `Q` on the filtration augmented by the null events.
 
 ## References
 

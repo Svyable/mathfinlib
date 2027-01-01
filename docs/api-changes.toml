@@ -3797,6 +3797,12 @@ before = ["MathFinLib.Probability.Laws.SemimartingaleWasserstein", "axiom", "593
 after = ["MathFinLib.Probability.Martingales.PathSpaceLimit", "axiom", "5930884733256587579", "umbrella"]
 reason = "The declaration moves to `Probability/Martingales/PathSpaceLimit.lean` with the same type. The old module and the umbrella still expose it."
 
+[[declaration]]
+name = "MathFinLib.exists_isDensityProcess_of_martingale_frozen"
+before = ["MathFinLib.Probability.Martingales.Semimartingale.FrozenDensity", "axiom", "2893554214935409146", "umbrella"]
+after = []
+reason = "Use `MathFinLib.isDensityProcess_of_martingale_frozen`, which has the same hypotheses and names the measure: `⟨_, isDensityProcess_of_martingale_frozen …⟩` is the former statement."
+
 [[reexport]]
 module = "MathFinLib.Insurance.Lundberg"
 dependency = "MathFinLib.Probability.Jumps.CompoundPoissonMGF"

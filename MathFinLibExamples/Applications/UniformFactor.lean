@@ -18,14 +18,15 @@ with arbitrary adapted prices.
 
 **The answer** (`uniformFactor_arbitrage_or_incomplete`): such a market either admits an
 arbitrage or leaves some claim unreplicable. Uniqueness of the pricing law on the terminal
-information would make that information a partition into at most `(d + 1) ^ T` atoms of
+information would leave that information with at most `(d + 1) ^ T` atoms of
 positive probability, so no terminal event of positive probability could be less likely than
 the least likely atom (`exists_pos_forall_le_measure_of_existsUnique_isEMM`). The events
 `[0, 1 / (n + 1)]` have positive probabilities tending to zero. The second fundamental theorem
 turns the failure of uniqueness into the dichotomy.
 
 The support bound for observable laws gives the same conclusion when the factor itself is
-observed. The argument here only uses the events `[0, 1 / (n + 1)]`, not the factor's law.
+observed. The argument here needs less: only that the events `[0, 1 / (n + 1)]` are observed and
+have positive probabilities tending to zero.
 
 The market is illustrative: frictionless trading in finitely many assets at finitely many
 dates. Nothing is said about which of the two failures occurs. The example imports the public
@@ -71,9 +72,12 @@ theorem uniformFactor_not_existsUnique_pricingLaw
   intro hu
   obtain ⟨ε, hε, h⟩ := exists_pos_forall_le_measure_of_existsUnique_isEMM (𝓕.le T) le_rfl hu
   have hle (n : ℕ) : ε ≤ ENNReal.ofReal (1 / (n + 1)) := by
-    have hn := factorLaw_Icc
+    have h1 := factorLaw_Icc
       ((div_le_one n.cast_add_one_pos).2 (le_add_of_nonneg_left n.cast_nonneg))
-    exact hn ▸ h _ (hobs n) (hn ▸ (ENNReal.ofReal_pos.2 (by positivity)).ne')
+    rw [← h1]
+    refine h _ (hobs n) ?_
+    rw [h1]
+    exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
   exact hε.not_ge <| (ge_of_tendsto' (ENNReal.tendsto_ofReal
     tendsto_one_div_add_atTop_nhds_zero_nat) hle).trans_eq ENNReal.ofReal_zero
 

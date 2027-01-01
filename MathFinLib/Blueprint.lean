@@ -89,6 +89,7 @@ import MathFinLib.Probability.Dependence.MarshallOlkin
 import MathFinLib.Models.Rates.KeyRateDuration
 import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovContinuousDensity
 import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
@@ -1142,11 +1143,20 @@ attribute [blueprint "thm:novikov-density-martingale"
   (statement := /-- Let $B$ be pre-Brownian for $\mathbb{F}$ and $\theta$ predictable with
   almost surely finite energy on $(0,T]$. If $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$,
   the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
-  almost surely for each deterministic pair $s\le t\le T$. If $B$ has continuous paths, $Z$ has a
-  positive continuous version on the filtration augmented by the null events. It is the density
-  process (`def:density-process`) of the measure $Z_T\,P$
-  (`exists_isDensityProcess_of_novikov`). -/)]
+  almost surely for each deterministic pair $s\le t\le T$. -/)]
   MathFinLib.novikovDensity_condExp_ae_eq
+
+attribute [blueprint "thm:novikov-density-process"
+  (title := "The continuous density process under Novikov's condition")
+  (statement := /-- Let $B$ be a Brownian motion for $\mathbb F$ with continuous paths, and $\theta$
+  predictable with almost surely finite energy on $(0,T]$ and
+  $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$. The measure $Q$ with the density
+  $\exp(-\int_0^T\theta\,dB-\tfrac12\int_0^T\theta^2\,ds)$ is a probability measure equivalent to
+  $P$. On $\mathbb F$ augmented by the null events its density process has a version with positive
+  continuous paths, started at one and constant after $T$. At each $t\le T$ it equals
+  $\exp(-\int_0^t\theta\,dB-\tfrac12\int_0^t\theta^2\,ds)$ almost surely. The filtration need not be
+  right-continuous. -/)]
+  MathFinLib.exists_isDensityProcess_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
@@ -2739,8 +2749,8 @@ attribute [blueprint "thm:second-ftap-converse"
   martingale measures induce a unique law on $\mathcal F_T$. The underlying probability
   space can be infinite. The price need not be integrable under the reference measure.
   Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$
-  traded risks it also makes $\mathcal F_T$, up to null events, a partition into at most
-  $(d+1)^T$ events of positive probability (`exists_partition_of_existsUnique_isEMM`). -/)]
+  traded risks, $\mathcal F_T$ is then generated, up to null events, by at most $(d+1)^T$ disjoint
+  events of positive probability (`exists_partition_of_existsUnique_isEMM`). -/)]
   MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
 
 attribute [blueprint "thm:grid-replication"

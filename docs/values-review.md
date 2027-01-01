@@ -139,6 +139,45 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1729, modules 2156 — two contributions joined to what was there
+
+#1579 (the continuous density under Novikov's condition) and #1568 (terminal information in a complete
+market). Three independent readers read both, and the changes made to join them to the library, with
+the lenses split among them: prose against statement and first principles; coherence and architecture;
+proofs, idiom and the application.
+
+- **First principles.** The worked example bounded the chance that a likelihood ratio reaches two, or
+  falls to one half, by one half. One half is already the probability that its drift is ever switched
+  on, so the bound said nothing there. The example is stated for any level `c` now, and its text says
+  that both bounds average over the paths on which the drift stays off.
+- **Prose against statement.** The texts said that the theory of a change of measure holds for the
+  Novikov density. The theorem of Girsanov and Meyer asks for a right-continuous filtration, which the
+  null augmentation need not be, so the texts name the theorems that do apply and say that this one
+  does not. The Girsanov landmark still said that the martingale property is not stated.
+- **Coherence.** A martingale that is constant after a horizon gives an equivalent law and is its
+  density process. That was one theorem, which hid the measure behind an existential, and the same
+  argument was written out in three other places. `isDensityProcess_of_martingale_frozen` names the
+  measure, and the four places use it.
+- **The map.** The density process was tied to Girsanov's theorem by prose alone. It has a node now,
+  `thm:novikov-density-process`, whose edges come from the proof.
+- **Economy.** The signal expansion of an indicator is one lemma (`Signals.exists_indicator_ae_eq`), used
+  four times.
+- **Use.** Exemplar: `uniformFactor_arbitrage_or_incomplete`. The argument inside the contributed
+  example is a fact about every complete market, and it is a theorem of the library now.
+
+### Ranked backlog
+
+1. The Novikov density on the usual augmentation, so that the theorem of Girsanov and Meyer applies to
+   drifts that are not locally bounded. [#1580]
+2. One construction of a regular version of `exp(−∫θ dB − ½∫θ²)`, for a square-integrable drift with no
+   Novikov condition. `exists_continuous_novikovDensity` and the private lemma behind
+   `GirsanovDensityProcess` each build one. [#1580]
+3. In a complete market every observable variable is almost surely constant on each event of the
+   partition. That would shorten the bounded hedge in `MartingaleRepresentation`. [#1580]
+4. Three proofs take more than thirty seconds each in the kernel, and the rest of their modules well
+   under one: `Lp.exists_bounded_dual`, `Lp.toL1_notMem_closure` and
+   `Lp.weakStarClosure_inter_closedBall_subset`. [#1580]
+
 ## 2027-01-01 — corpus 1727, modules 2155 — the rough Heston variance exists
 
 Three independent readers read the change with the lenses split among them: prose against statement and

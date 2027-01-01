@@ -121,7 +121,7 @@ theorem Signals.exists_indicator_ae_eq {P : @Measure Ω m0} {m : MeasurableSpace
     (D : Signals P m) {A : Set Ω} (hA : MeasurableSet[m] A) :
     ∃ a : D.ι → ℝ, A.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[P] fun ω ↦ ∑ i, a i * D.f i ω :=
   D.span _ (stronglyMeasurable_const.indicator hA)
-    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
+    ⟨1, fun _ ↦ (norm_indicator_le_norm_self _ _).trans norm_one.le⟩
 
 variable {n : ℕ} (G : ∀ s : Fin n, Signals P (𝓕 s))
     {J : Type} (b : Basis J ℝ F)
@@ -186,8 +186,7 @@ theorem setIntegral_smul_increment_eq_zero {z : Ω → ℝ} (hz : StronglyMeasur
   obtain ⟨C, hC⟩ := hb
   have hΔ : Integrable (S (s.val + 1) - S s) P := (hM.integrable _).sub (hM.integrable _)
   have hi := hΔ.bdd_smul C hz.aestronglyMeasurable (ae_of_all _ hC)
-  obtain ⟨a, ha⟩ := (G s).span (A.indicator (fun _ ↦ 1)) (stronglyMeasurable_const.indicator hA)
-    ⟨1, fun ω ↦ by by_cases h : ω ∈ A <;> simp [h]⟩
+  obtain ⟨a, ha⟩ := (G s).exists_indicator_ae_eq hA
   apply InnerProductSpace.ext_inner_left_basis b
   intro j
   let g (i : (G s).ι) (ω : Ω) := z ω * elementary G b S (some ⟨s, i, j⟩) ω
@@ -340,9 +339,9 @@ theorem encard_support_map_le_of_existsUnique_isEMM
   exact encard_support_map_le_of_indicator_mem_span_ae hI D.f
     (fun _ ↦ D.exists_indicator_ae_eq) hY
 
-/-- **Finite information.** With `d` traded risks over `T` periods, uniqueness of the martingale
-law on `I` forces at most `(d + 1) ^ T` disjoint events of positive probability to generate `I`
-modulo null sets. They cover almost every outcome, and every `I`-event is almost surely a union
+/-- **Finite information.** With `d` traded risks over `T` periods, if the martingale law on `I` is
+unique, then at most `(d + 1) ^ T` disjoint events of positive probability generate `I` modulo null
+sets. They cover almost every outcome, and every `I`-event is almost surely a union
 of some of them. -/
 theorem exists_partition_of_existsUnique_isEMM
     (hI : I ≤ m0) (hT : 𝓕 T ≤ I) (hu : ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim hI = ν) :
@@ -355,9 +354,9 @@ theorem exists_partition_of_existsUnique_isEMM
   exact exists_partition_of_indicator_mem_span_ae D.f fun _ ↦ D.exists_indicator_ae_eq
 
 /-- **No event is arbitrarily unlikely.** If the martingale law on `I` is unique, the `I`-events of
-positive probability have probability at least some `ε > 0`. So a market whose information holds
-events of arbitrarily small positive probability, such as an observed factor with a density, has
-more than one martingale law or none. -/
+positive probability have probability at least some `ε > 0`. So if the information holds events of
+arbitrarily small positive probability, as when a factor with a density is observed, there is more
+than one martingale law or none. -/
 theorem exists_pos_forall_le_measure_of_existsUnique_isEMM
     (hI : I ≤ m0) (hT : 𝓕 T ≤ I) (hu : ∃! ν, ∃ Q, IsEMM 𝓕 P S T Q ∧ Q.trim hI = ν) :
     ∃ ε > 0, ∀ B, MeasurableSet[I] B → P B ≠ 0 → ε ≤ P B := by

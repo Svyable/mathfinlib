@@ -852,8 +852,8 @@ frontier node.
 
 ### The density process under Novikov's condition (2027-01-01)
 
-One `full` entry, `gir-novikov-density-process` (`benchmarks/girsanov_finance.json`), on the nodes
-`thm:novikov-density-martingale` and `def:density-process`. Module
+One `full` entry, `gir-novikov-density-process` (`benchmarks/girsanov_finance.json`), on the node
+`thm:novikov-density-process`. Module
 `Probability/Brownian/Girsanov/NovikovContinuousDensity.lean`, contributed by Félix Alfonso Camacho
 Moya (#1579).
 
@@ -861,14 +861,22 @@ For a Brownian motion with continuous paths and a predictable `θ` under Novikov
 `exists_continuous_novikovDensity` gives a positive continuous martingale on the filtration augmented
 by the null events. It starts at one, is constant after `T`, and equals the explicit exponential
 almost surely at each time up to `T`. `exists_isDensityProcess_of_novikov` identifies it: it is the
-density process (`IsDensityProcess`) of the measure of `isFilteredPreBrownian_of_novikov`. So the
-theorems on a change of measure hold for this measure. An adapted càdlàg `X` is a local martingale
-for it if and only if `XZ` is one for the original law, and an integral operator for one law is one
-for the other.
+density process (`IsDensityProcess`) of the measure of `isFilteredPreBrownian_of_novikov`. So a
+càdlàg `X` adapted to the augmented filtration is a local martingale for this measure if and only if
+`XZ` is one for the original law (`IsDensityProcess.isLocalMartingale_iff`). The two laws are
+equivalent, so an integral operator for one is one for the other
+(`IsIntegralOperator.of_absolutelyContinuous`).
+
+Not proved: the same on a right-continuous filtration, which the theorem of Girsanov and Meyer asks
+for.
+
+`isDensityProcess_of_martingale_frozen` now names the measure given by a martingale that is constant
+after a horizon. This entry, the deflators with withdrawals, the capped-bracket exponential and the
+Föllmer–Schweizer density all use it.
 
 Worked example: [NovikovDigital](../MathFinLibExamples/Applications/NovikovDigital.lean). Watched up
-to time 4, the likelihood ratio of a triggered drift doubles with probability at most one half if
-there is no drift, and halves with probability at most one half if there is.
+to time 4, the likelihood ratio of a triggered drift reaches a level `c` with probability at most
+`1/c` under the original law, and falls to `1/c` with probability at most `1/c` under the tilted one.
 
 ### Terminal information in a complete market is a finite partition (2027-01-01)
 

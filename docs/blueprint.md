@@ -786,6 +786,7 @@ graph TD
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
   marketRiskParityCenteredVar["Risk parity equally allocates the centered VaR of a traded portfolio"]:::proved
   nondominatedSemistaticExerciseDuality["American superhedging with static quotes without a dominating law"]:::proved
+  novikovDensityProcess["The continuous density process under Novikov's condition"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
   schrodingerSpxVix["Schrödinger calibration of SPX/VIX: integrable potentials"]:::proved
@@ -4119,6 +4120,17 @@ graph TD
   upperSemianalytic --> nondominatedSemistaticExerciseDuality
   analyticSelection --> nondominatedSemistaticExerciseDuality
   nondominatedFiniteHorizonDuality --> nondominatedSemistaticExerciseDuality
+  brownianMotion --> novikovDensityProcess
+  continuousDoleansExponential --> novikovDensityProcess
+  covariance --> novikovDensityProcess
+  densityProcess --> novikovDensityProcess
+  filteredBrownianMotion --> novikovDensityProcess
+  fullHorizonItoIntegral --> novikovDensityProcess
+  itoIntegralClm --> novikovDensityProcess
+  martingale --> novikovDensityProcess
+  simpleItoIntegral --> novikovDensityProcess
+  isometryExtension --> novikovDensityProcess
+  novikovDensityMartingale --> novikovDensityProcess
   contract --> quotesMarketRealisation
   interpolationKnots --> quotesMarketRealisation
   market --> quotesMarketRealisation
@@ -8929,6 +8941,7 @@ graph TD
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
 | `thm:market-risk-parity-centered-var` Risk parity equally allocates the centered VaR of a traded portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-risk-parity-centered-var%22%20in%3Abody) |
 | `thm:nondominated-semistatic-exercise-duality` American superhedging with static quotes without a dominating law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anondominated-semistatic-exercise-duality%22%20in%3Abody) |
+| `thm:novikov-density-process` The continuous density process under Novikov's condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-process%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX: integrable potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |

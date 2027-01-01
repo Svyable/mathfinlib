@@ -159,8 +159,8 @@ theorem exists_pos_forall_le_measure_of_indicator_mem_span_ae
   refine ⟨Finset.univ.inf fun i ↦ P (A i),
     (Finset.lt_inf_iff ENNReal.zero_lt_top).2 fun i _ ↦ (hA i).2, fun B hB h ↦ ?_⟩
   obtain ⟨s, hs⟩ := hunion B hB
-  obtain ⟨j, hj⟩ : s.Nonempty := Set.nonempty_iff_ne_empty.2 fun h0 ↦ h <| by
-    simp [measure_congr hs, h0]
+  obtain ⟨ω, hω⟩ := nonempty_of_measure_ne_zero ((measure_congr hs).symm.trans_ne h)
+  obtain ⟨j, hj, -⟩ := Set.mem_iUnion₂.1 hω
   exact (Finset.inf_le (Finset.mem_univ j)).trans
     ((measure_mono (Set.subset_biUnion_of_mem hj)).trans_eq (measure_congr hs).symm)
 

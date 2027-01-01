@@ -1229,6 +1229,7 @@ public import MathFinLib.Models.LocalVol.DupireDiscounted
 public import MathFinLib.Models.StochVol.Heston
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
+public import MathFinLib.Models.StochVol.RoughVarianceExistence
 public import MathFinLib.Models.StochVol.RoughVariancePositivity
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance

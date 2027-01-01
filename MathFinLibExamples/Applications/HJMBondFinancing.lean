@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -28,6 +28,7 @@ canonical Brownian motion and expectations are under the model's measure.
 * `bankAccount_one_year`, `oneYearBondLoan_repaid`: zero volatility.
 * `oneYearBondLoan_stochastic`: volatility `0.01`.
 * `discountedBonds_isLocalMartingale`: every maturity up to a year, by the drift condition.
+* `integral_shortRate`: the expected short rate exceeds today's forward rate by `σ² t² / 2`.
 
 ## References
 
@@ -176,5 +177,40 @@ theorem discountedBonds_isLocalMartingale :
       continuous_initialCurve hsu]
     change (0.01 : ℝ) ^ 2 * ((u : ℝ) - s) = 0.01 * (0.01 * ((u : ℝ) - s))
     ring
+
+/-- **The expected short rate exceeds today's forward rate by `σ² t² / 2`**, at every date `t` and
+volatility `σ`, on the sample curve under the model's measure. The sample curve is the Ho–Lee curve
+with `θ(u) = 0.01 + σ² u` and `r₀ = 0.03`, so the short rate is the Ho–Lee short rate. This says
+nothing about the mean under any other measure. -/
+theorem integral_shortRate (σ : ℝ) (t : ℝ≥0) :
+    ∫ ω, (model σ).shortRate t ω ∂gaussianLimit = initialCurve t + σ ^ 2 * (t : ℝ) ^ 2 / 2 := by
+  set θ : ℝ → ℝ := fun u ↦ 0.01 + σ ^ 2 * u
+  have hθ : Continuous θ := by fun_prop
+  have hint (u : ℝ) : ∫ s in (0 : ℝ)..u, θ s = 0.01 * u + σ ^ 2 * u ^ 2 / 2 := by
+    rw [intervalIntegral.integral_add intervalIntegrable_const
+        (intervalIntegral.intervalIntegrable_id.const_mul _),
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_id,
+      smul_eq_mul]
+    ring
+  have hcurve : initialCurve = hoLeeCurve θ σ 0.03 := by
+    funext u
+    rw [initialCurve, hoLeeCurve, hint]
+    ring
+  have hr (ω : ℝ≥0 → ℝ) : (model σ).shortRate t ω
+      = initialCurve t + σ ^ 2 * (t : ℝ) ^ 2 / 2 + σ * (brownian t ω - brownian 0 ω) := by
+    simp only [model, hcurve]
+    rw [hoLee_shortRate_eq_gaussRatePath _ _ _ _ hθ,
+      MathFinLib.Rates.gaussRatePath_eq_add_integral hθ 0 σ 0.03 (continuous_brownian ω)]
+    simp only [zero_mul, sub_zero]
+    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral zero_le θ, NNReal.coe_zero, hint,
+      hoLeeCurve, hint]
+    ring
+  have hB (s : ℝ≥0) : Integrable (brownian s) gaussianLimit :=
+    (((hBrownian).isGaussianProcess.hasGaussianLaw_eval s).memLp_two).integrable one_le_two
+  have hd : Integrable (fun ω ↦ brownian t ω - brownian 0 ω) gaussianLimit := (hB t).sub (hB 0)
+  simp only [hr]
+  rw [integral_add (integrable_const _) (hd.const_mul σ), integral_const_mul,
+    integral_sub (hB t) (hB 0), (hBrownian).integral_eval, (hBrownian).integral_eval,
+    integral_const, probReal_univ, one_smul, sub_self, mul_zero, add_zero]
 
 end MathFinLib.Examples.HJMBondFinancing

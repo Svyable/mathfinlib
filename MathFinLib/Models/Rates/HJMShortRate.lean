@@ -25,8 +25,10 @@ theorem). Under the drift condition `α(s,u) = σ(s,u) σ*(s,u)` the term `α(t,
 short rate drifts at the slope of the forward curve.
 
 The derivatives are taken in integrated form: the coefficients are absolutely continuous in the
-maturity. Then so is the curve, `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du`, and `∂_T f` is a density,
-fixed up to a null set of maturities. `HJMModel.IsFwdDeriv` says which process `D` is a version of
+maturity. Then, at each date `t` and maturity `T`, `f(t,T) = f(t,t) + ∫_t^T ∂_T f(t,u) du` almost
+surely, where the null set may depend on `T`, and `∂_T f` is a density, fixed up to a null set of
+maturities.
+`HJMModel.IsFwdDeriv` says which process `D` is a version of
 it, by its value `f₀'(u) + ∫ α'(s,u) ds + ∫ σ'(s,u) dB_s`. The model determines `f(t,T)` only up to
 a null set for each `t` and `T`, so the continuity of the short rate is a hypothesis.
 

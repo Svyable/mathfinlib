@@ -190,6 +190,37 @@
       }
     },
     {
+      "id": "mf-flat-decay-no-critical-cost",
+      "name": "A price-impact kernel flat at zero has no critical transaction cost",
+      "description": "For a decay kernel that is strictly positive definite, nonnegative, nonincreasing and not constant on [0, ∞), with right derivative 0 at 0, for every weight c > 0 of the earlier orders and every quadratic transaction cost θ ≥ 0, there are finitely many trading dates at which one of the equilibrium fractions of the market impact game without risk aversion is negative.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.CriticalTransactionCost\n\nopen MathFinLib.Propagator\n\ntheorem flat_decay_no_critical_cost {G : ℝ → ℝ} {θ c : ℝ}\n    (hΓ : ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → (propagatorMatrix G t).PosDef)\n    (hG₀ : ∀ s, 0 ≤ s → 0 ≤ G s) (hanti : AntitoneOn G (Set.Ici 0))\n    (hne : ∃ s, 0 < s ∧ G s ≠ G 0) (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0)\n    (hc : 0 < c) (hθ : 0 ≤ θ) :\n    ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧\n      ∃ i, equilibriumFractions G θ c t i < 0 :=\n  MathFinLib.Propagator.exists_equilibriumFractions_neg hΓ hG₀ hanti hne hd hc hθ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Question 4.3. A. Schied and T. Zhang, A market impact game under transient price impact (2013).",
+        "citations": [
+          {
+            "key": "DeepRachev2026",
+            "locator": "Question 4.3"
+          },
+          {
+            "key": "SchiedZhang2013",
+            "locator": "Theorem 2.5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The dates depend on θ and lie close together; equidistant dates are not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-permanent-impact-linear",
       "name": "Permanent Price Impact Is Linear iff No Round Trip Has Negative Cost",
       "domain": "mathematical_finance",

@@ -11522,3 +11522,26 @@ index type and without finance.
 Not proved: the choice of the dates, the continuous-time limit, and nonlinear or cross impact.
 
 Worked example: [PowerLawExecution](../MathFinLibExamples/Applications/PowerLawExecution.lean).
+
+### No critical transaction cost for kernels flat at zero (2027-01-01)
+
+`mf-flat-decay-no-critical-cost` (`MathFinLib.Propagator.exists_equilibriumFractions_neg`,
+`MathFinLib/Markets/Execution/CriticalTransactionCost.lean`): in the market impact game without risk
+aversion, take a strictly positive definite, nonnegative, nonincreasing, nonconstant kernel with
+`G'(0+) = 0`. For every weight `c > 0` of the earlier orders and every quadratic cost `θ ≥ 0` there
+are trading dates at which one equilibrium fraction is negative. For two traders (`c = 2`) this
+answers Question 4.3 of Deep and Rachev, whose Theorem 2.1 gives the cost `|c - 1| / 4 · G 0` for
+convex kernels. The title of a note by Zixuan He (Zenodo 25131375, December 2026) announces a result
+of this kind for two traders; the archive no longer holds the note and its text was not seen. For
+`c = 1` the fractions are the only cheapest schedule of one trader under impact and the cost
+(`isMinOn_impactCost_add_iff`). A cost that excludes negative fractions on all grids can be lowered
+to `|c - 1| / 4 · G 0`, for every strictly positive definite kernel and `c ≥ 0`
+(`equilibriumFractions_nonneg_critical`). Blueprint: `thm:flat-decay-no-critical-cost`.
+
+The matrix statements are in `MathFinLib/Probability/Analysis/FlatDecayKernel.lean`, without finance,
+with the positive definiteness of the Gaussian kernel (`posDefKernel_gaussian`).
+
+Not proved: that the fractions are the Nash equilibrium of the game (Schied and Zhang), equidistant
+grids, so MF-OP-085 stays as it is, risk aversion, and which kernels have a critical cost.
+
+Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean).

@@ -212,7 +212,38 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The dates depend on θ and lie close together; equidistant dates are not treated.",
+        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The dates depend on θ and lie close together; for equidistant dates see mf-flat-decay-fine-grids.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-flat-decay-fine-grids",
+      "name": "For kernels flat at zero the transaction cost that is needed grows with the number of dates",
+      "description": "Let a decay kernel be strictly positive definite and nonnegative on [0, T], with a continuous derivative that is 0 at 0 and negative on (0, T]. For every weight c > 0 of the earlier orders there are κ, K > 0 such that on the grid kT/N, k = 0, …, N, every quadratic transaction cost θ ≥ 0 with G(0) + θ ≤ κN leaves a negative equilibrium fraction of the market impact game without risk aversion, and every θ ≥ 0 with G(0) + θ ≥ KN leaves none.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.CriticalTransactionCostFineGrid\n\nopen MathFinLib.Propagator\n\ntheorem flat_decay_fine_grids {G G' : ℝ → ℝ} {c T : ℝ}\n    (hΓ : ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → (propagatorMatrix G t).PosDef)\n    (hT : 0 < T) (hG₀ : ∀ s ∈ Set.Icc 0 T, 0 ≤ G s)\n    (hd : ∀ s ∈ Set.Icc 0 T, HasDerivWithinAt G (G' s) (Set.Icc 0 T) s)\n    (hG' : ContinuousOn G' (Set.Icc 0 T)) (h0 : G' 0 = 0) (hneg : ∀ s ∈ Set.Ioc 0 T, G' s < 0)\n    (hc : 0 < c) :\n    ∃ κ K, 0 < κ ∧ 0 < K ∧ ∀ (N : ℕ) (θ : ℝ), 0 < N → 0 ≤ θ →\n      (G 0 + θ ≤ κ * N →\n        ∃ i, equilibriumFractions G θ c (fun k : Fin (N + 1) ↦ (k : ℕ) * (T / N)) i < 0) ∧\n      (K * N ≤ G 0 + θ →\n        ∀ i, 0 ≤ equilibriumFractions G θ c (fun k : Fin (N + 1) ↦ (k : ℕ) * (T / N)) i) :=\n  MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds hΓ hT hG₀ hd hG' h0 hneg hc\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Deep and S. T. Rachev, The critical transaction cost in market impact games (2026), Question 4.3. A. Schied and T. Zhang, A market impact game under transient price impact (2013).",
+        "citations": [
+          {
+            "key": "DeepRachev2026",
+            "locator": "Question 4.3"
+          },
+          {
+            "key": "SchiedZhang2013",
+            "locator": "Theorem 2.5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The equilibrium fractions are defined by the linear equations of the game without risk aversion; that they are the Nash equilibrium is not proved, except that for c = 1 they are the cheapest schedule of one trader. The best constants κ and K are not computed. Kernels whose slope vanishes again after 0 are not treated.",
         "provenance": {
           "source": "mathfinlib",
           "model": "Claude",

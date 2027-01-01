@@ -11541,7 +11541,27 @@ to `|c - 1| / 4 · G 0`, for every strictly positive definite kernel and `c ≥ 
 The matrix statements are in `MathFinLib/Probability/Analysis/FlatDecayKernel.lean`, without finance,
 with the positive definiteness of the Gaussian kernel (`posDefKernel_gaussian`).
 
-Not proved: that the fractions are the Nash equilibrium of the game (Schied and Zhang), equidistant
-grids, so MF-OP-085 stays as it is, risk aversion, and which kernels have a critical cost.
+Not proved: that the fractions are the Nash equilibrium of the game (Schied and Zhang), risk
+aversion, and which kernels have a critical cost.
 
 Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean).
+
+### Fine grids and kernels flat at zero (2027-01-01)
+
+`mf-flat-decay-fine-grids` (`MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds`,
+`MathFinLib/Markets/Execution/CriticalTransactionCostFineGrid.lean`): let the kernel be strictly
+positive definite and nonnegative on `[0, T]`, with a continuous derivative that is `0` at `0` and
+negative on `(0, T]`. For every weight `c > 0` there are `κ, K > 0` such that on the grid `kT/N`,
+`k = 0, …, N`, every quadratic cost `θ ≥ 0` with `G 0 + θ ≤ κ N` leaves a negative equilibrium
+fraction and every `θ ≥ 0` with `G 0 + θ ≥ K N` leaves none. So at every fixed cost all grids with
+enough dates leave a negative fraction (`exists_forall_ge_equilibriumFractions_neg`), and so do all
+grids of `[0, T]` that are fine enough (`exists_rate_forall_equilibriumFractions_neg`). The Gaussian
+kernel is a case (`exists_forall_ge_equilibriumFractions_gaussian_neg`), so in MF-OP-085 condition
+(b) does not imply (c) for it, at any horizon and any cost. Deep and Rachev state counterexamples to
+the same implication. Blueprint: `thm:flat-decay-fine-grids`.
+
+The matrix statements are in `MathFinLib/Probability/Analysis/FlatDecayFineGrid.lean`, without
+finance; they do not need the kernel to be positive definite.
+
+Not proved: the best constants `κ` and `K`, and kernels whose slope vanishes again after `0`. The
+other implications of MF-OP-085 are not treated.

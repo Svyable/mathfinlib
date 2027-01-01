@@ -7425,6 +7425,11 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.exists_equilibriumFractions_neg
 
+/-- info: 'MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds
+
 /-- info: 'MathFinLib.lagrangian_FOC_of_variance_isMin' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

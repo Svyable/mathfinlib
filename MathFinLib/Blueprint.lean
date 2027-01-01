@@ -204,6 +204,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.CriticalTransactionCost
+import MathFinLib.Markets.Execution.CriticalTransactionCostFineGrid
 import MathFinLib.Markets.Execution.ObizhaevaWang
 import MathFinLib.Markets.Execution.PropagatorConvexDecay
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
@@ -7793,8 +7794,21 @@ attribute [blueprint "thm:flat-decay-no-critical-cost"
   which the solution of $Ax=\mathbf 1$, scaled to total one, has a negative entry. For $c=1$ the
   solution is the only schedule of least cost of one trader (`isMinOn_impactCost_add_iff`). That
   for two traders with equal positions ($c=2$) it gives the Nash equilibrium is a theorem of Schied
-  and Zhang, not proved here; equidistant grids are not treated. -/)]
+  and Zhang, not proved here. -/)]
   MathFinLib.Propagator.exists_equilibriumFractions_neg
+
+attribute [blueprint "thm:flat-decay-fine-grids"
+  (title := "For impact that starts to decay slowly, the cost that is needed grows with the number of dates")
+  (uses := ["thm:flat-decay-no-critical-cost"])
+  (statement := /-- Let $G\ge0$ have a continuous derivative on $[0,T]$ with $G'(0)=0$ and $G'<0$ on
+  $(0,T]$, and let $(G(|t_i-t_j|))_{ij}$ be positive definite for distinct times. For every $c>0$
+  there are $\kappa,K>0$ such that for all $N\ge1$ and $\theta\ge0$, at the times $t_k=kT/N$,
+  $k=0,\dots,N$, the solution of $Ax=\mathbf 1$ for the matrix $A$ of
+  `thm:flat-decay-no-critical-cost`, scaled to total one, has a negative entry if
+  $G(0)+\theta\le\kappa N$ and has none if $G(0)+\theta\ge KN$. The first part holds on every grid
+  of $[0,T]$ that is fine enough (`exists_rate_forall_equilibriumFractions_neg`). The best constants
+  are not stated. -/)]
+  MathFinLib.Propagator.exists_equilibriumFractions_equidistant_bounds
 
 attribute [blueprint "thm:obizhaeva-wang-grid"
   (title := "Obizhaeva–Wang execution on an equally spaced grid")

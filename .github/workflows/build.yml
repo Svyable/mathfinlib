@@ -106,18 +106,21 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Find the run that proposed this ledger
         # The writer below adds one commit, the receipts, to a tree this workflow has just
-        # accepted. Only a branch of this repository gets one, so only there is a run looked up.
+        # accepted. Only a branch of this repository gets one, so only there is a run looked up,
+        # and only among that branch's own: a fork's run on the same commit can claim anything.
         if: >-
           github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         shell: bash
         run: |
           parent=$(git rev-parse "$HEAD_SHA^")
-          for run in $(gh run list --workflow build.yml --event pull_request --commit "$parent" \
-              --limit 5 --json databaseId --jq '.[].databaseId'); do
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs"
+          for run in $(gh api "$runs?event=pull_request&head_sha=$parent&per_page=20" --jq '.workflow_runs[] |
+              select(.head_repository.full_name == env.GITHUB_REPOSITORY and .head_branch == env.HEAD_REF) | .id'); do
             if gh run download "$run" --name proposed-ledger --dir "$RUNNER_TEMP/accepted"; then break; fi
           done
       - name: Plan from trusted receipts (shadow until explicitly promoted)

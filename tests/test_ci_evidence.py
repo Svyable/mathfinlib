@@ -1,7 +1,9 @@
 """Acceptance depends on exact coverage, not just successful child processes."""
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 
 import pytest
 
@@ -156,3 +158,16 @@ def test_every_job_of_the_build_is_part_of_the_verdict():
     assert set(needs) == set(jobs) - {'reconcile', 'ledger', 'verification'}
     for name in needs:
         assert f'.{name}.result == ' in jobs['reconcile'], name
+
+
+def test_a_forks_run_is_never_taken_for_this_branchs_own(tmp_path):
+    """The lookup step, run as written: a fork may own a run on the same commit and forge its artifact."""
+    text = (Path(__file__).parents[1] / '.github/workflows/build.yml').read_text()
+    query = re.search(r"--jq '(\.workflow_runs\[\].*?)'\)", text, re.DOTALL)[1]
+    ours = {'full_name': 'owner/library'}
+    runs = [dict(id=1, head_repository={'full_name': 'fork/library'}, head_branch='topic'),
+            dict(id=2, head_repository=ours, head_branch='other'), dict(id=3, head_repository=None, head_branch='topic'),
+            dict(id=4, head_repository=ours, head_branch='topic')]
+    result = subprocess.run(['jq', query], input=json.dumps({'workflow_runs': runs}), text=True, capture_output=True,
+                            env={**os.environ, 'GITHUB_REPOSITORY': 'owner/library', 'HEAD_REF': 'topic'})
+    assert result.stdout.split() == ['4'], result.stderr

@@ -89,22 +89,11 @@ theorem integral_le_of_gain_superhedge [CompleteSpace F] {H : ∀ t, (Fin t → 
       rw [Measure.compProd] at h'
       simpa only [Kernel.const_apply, Kernel.prodMkLeft_apply, Function.comp_apply] using
         h'.integral_compProd
-    refine ih hQ hfouter ?_
-    filter_upwards [((Measure.integrable_compProd_iff hf.1).1 hf).1, hκ,
-      Measure.ae_ae_of_ae_compProd h] with a hfib hcent hle
-    obtain ⟨hI, h0, -⟩ := hcent
-    change Integrable (fun w ↦ Y n (a, w)) (κ a) at hI
-    change ∫ w, Y n (a, w) ∂κ a = 0 at h0
-    have hi := Integrable.const_inner (𝕜 := ℝ) (H n a) hI
-    calc
-      _ ≤ ∫ w, (x + gain Y H n a) + inner ℝ (H n a) (Y n (a, w)) ∂κ a := by
-        refine integral_mono_ae hfib ((integrable_const _).add hi) (hle.mono fun w hw ↦ ?_)
-        change f (Fin.snoc a w) ≤ x + gain Y H (n + 1) (Fin.snoc a w) at hw
-        rw [gain_snoc, ← add_assoc] at hw
-        exact hw
-      _ = x + gain Y H n a := by
-        rw [integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hI, h0,
-          inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
+    refine ih hQ hfouter (ae_integral_le_of_centred_superhedge (Y := Y n)
+      (g := fun a ↦ x + gain Y H n a) (H := H n) hf (hκ.mono fun _ ha ↦ ⟨ha.1, ha.2.1⟩)
+      (h.mono fun p hp ↦ ?_))
+    change f (snocEquiv Ω n p) ≤ x + gain Y H (n + 1) (Fin.snoc p.1 p.2) at hp
+    rwa [gain_snoc, ← add_assoc] at hp
 
 variable [StandardBorelSpace Ω] [Nonempty Ω] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F]

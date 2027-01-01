@@ -11507,7 +11507,9 @@ decay kernel and distinct dates there is one vector of nonnegative fractions suc
 trading those fractions of `V` is the only one of least impact cost among all signed schedules of
 total `V`. Round trips never have negative cost (`noRoundTripManipulation_of_convexOn`), and the
 propagator matrix is positive definite when the kernel is also nonnegative
-(`posDef_propagatorMatrix_of_convexOn`). For a strictly convex kernel every fraction is positive.
+(`posDef_propagatorMatrix_of_convexOn`). `mf-convex-decay-positive-semidefinite` records the other
+half of issue #176: a nonnegative convex nonincreasing kernel, constant ones included, has positive
+semidefinite propagator matrices and no price manipulation (`noPriceManipulation_of_convexOn`). For a strictly convex kernel every fraction is positive.
 Positive definiteness is not enough for one-signed orders: under the kernel `hingeKernel` the only
 least-cost purchase of one unit at the dates `0, 1, 2` is `1, -1, 1` (`hingeKernel_isMinOn_iff`), and
 at three equally spaced dates the sign condition is `2 G h ≤ G 0 + G (2h)`

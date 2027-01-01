@@ -1,0 +1,73 @@
+name: Native bounded-share superhedging proof
+on:
+  push:
+    branches: ["research/binomial-share-bounds-native-gate"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: ./.github/actions/lean-setup
+      - name: Exact source and focused native production build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "564139abdc7e24c12a342339c73c6d24a4edd2fb"
+          test "$(git rev-parse HEAD^^)" = "d4f2bf174615d2f52358d1fe5651955c06d719e6"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/BinomialShareBounds.lean)" = "f486c121c9b45d4f38dae7323d3e24b622810253"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/ShareBounds.lean)" = "ac9fca3a1753fdac45ae79e85fd891ffe7b1ad7a"
+          test "$(git rev-parse HEAD:MathFinLibExamples/Applications/BinomialShareBounds.lean)" = "8ef0e8d3d0551eae863967debf59943891cc94b7"
+          test "$(git rev-parse HEAD:MathFinLibTest/BinomialShareBounds.lean)" = "cc62037607e22a971fa0639dba38ce3fd8bf87f8"
+          test "$(git rev-parse HEAD:MathFinLib.lean)" = "62bdf678b62500663b39a5ce8b1c4e873427982b"
+          test "$(git rev-parse HEAD:MathFinLib/Blueprint.lean)" = "e0b4198f56b751cce9ba253859692f475572bee2"
+          test "$(git rev-parse HEAD:MathFinLibExamples.lean)" = "27f0f577c18744c3e38c63a6e8c55493cc1386b3"
+          test "$(git rev-parse HEAD:MathFinLibTest.lean)" = "6305e7fae5df87aa3e1779651d175604d84572a6"
+          test "$(git rev-parse HEAD:README.md)" = "af075686f6d92d174f51ea0602b6ec34b8d17520"
+          test "$(git rev-parse HEAD:docs/contributors.md)" = "7331c86ec9c817b4273ffca378f38e342888a494"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/SuperhedgingDuality.lean)" = "8644ec695dc486c84025eec6c5047a6c55f0a205"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/Model.lean)" = "b3392f5588fe7bfeee776b0afc805d3e54621e9a"
+          test "$(git rev-parse HEAD:lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git rev-parse HEAD:lake-manifest.json)" = "7562994375cd586d497942904277bf2bfc3cb788"
+          test "$(git rev-parse HEAD:lakefile.lean)" = "ba9439c477b4eec9b0f592915b8fabce5fdb4e26"
+          test "$(git rev-parse HEAD:.mailmap)" = "0a5ff44aaaf04b858da4e990552f9a388c163746"
+          lake build MathFinLib.Pricing.BinomialShareBounds MathFinLib.Models.Binomial.ShareBounds
+          lake env lean -DwarningAsError=true MathFinLib/Pricing/BinomialShareBounds.lean
+          lake env lean -DwarningAsError=true MathFinLib/Models/Binomial/ShareBounds.lean
+      - name: Named standard-only audit
+        run: |
+          set -euo pipefail
+          cat >/tmp/ShareBoundsAudit.lean <<'EOF'
+          import MathFinLib.Models.Binomial.ShareBounds
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_attained
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_attained
+          EOF
+          lake env lean -DwarningAsError=true /tmp/ShareBoundsAudit.lean | tee /tmp/share-bounds-audit.txt
+          python3 - <<'PY'
+          import re
+          txt=open('/tmp/share-bounds-audit.txt').read()
+          names=["MathFinLib.superReplicates_binomial_share_bounds_attained","MathFinLib.superReplicates_binomial_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_attained"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[(.*?)\]", txt, re.S)
+              if m:
+                  actual={a.strip() for a in m.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(name,actual)
+              else:
+                  assert f"'{name}' does not depend on any axioms" in txt,name
+          print(f'{len(names)} named standard-only audits passed')
+          PY
+      - name: Independent fresh native production replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh MathFinLib.Pricing.BinomialShareBounds
+          lake env leanchecker --fresh MathFinLib.Models.Binomial.ShareBounds

@@ -45,10 +45,10 @@ quanto forward itself, making the price Black's formula on `quantoForward` liter
 
 **In a market.** `quantoCall` is the same payoff as a claim on the two traded assets of the
 two-currency market `QuantoParameters.market`: the foreign stock in its own currency is the ratio of
-the two assets, times `e^{rf T}`. There the rates `rd` and `rf` differ, no density is posited, and
-the price of the claim under the domestic pricing measure is
-`e^{−rd T}·(F·Φ(d₁) − K·Φ(d₂))` with `F = quantoForward S₀ rf ρ σS σX T` and the `d`'s on `F` at
-the volatility `σS` (`QuantoParameters.price_quantoCall`).
+the two assets, times `e^{rf T}`. There the rates `rd` and `rf` may differ, no density is posited,
+and the price of the claim under the domestic pricing measure is `e^{−rd T}·(F·Φ(d₁) − K·Φ(d₂))`
+with `F = quantoForward S₀ rf ρ σS σX T` and the `d`'s on `F` at the volatility `σS`
+(`QuantoParameters.price_quantoCall`).
 
 ## Main definitions
 

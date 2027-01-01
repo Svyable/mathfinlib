@@ -5,10 +5,6 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Martingales.ChangeOfMeasure
-public import MathFinLib.Probability.Brownian.BrownianMartingale
-public import MathFinLib.Probability.Martingales.EquivMeasure
-public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFinLib.Probability.Brownian.Girsanov.FamilyConstantTheta
 
 /-!
@@ -35,13 +31,11 @@ both `P`-martingales; the engine turns `D_t = exp(a·B^θ_t − ½a² t)` into a
 here it is used at one member. The Black–Scholes discounted-price
 martingale `bs_discounted_isQMartingale` is this theorem at `a = σ`.
 
-The identity `E_Q[exp(a(B^θ_t − B^θ_s)) | 𝓕_s] = exp(½a²(t−s))` for all `a`, together with
-`B^θ_0 = 0`, determines every finite-dimensional law of `B^θ` on `[0,T]` as that of a `Q`-Brownian
-motion. The theorems below
-derive from it (through `ExpMartingaleQBrownian`) the marginal law, the `N(0,t−s)` increment law,
-and independent increments (`HasIndepIncrements`) on `[0,T]`; path continuity is not stated. This
-is the constant-θ case of the distributional Girsanov theorem, reached with the existing tower — no
-adapted-integrand Itô formula.
+The identity `E_Q[exp(a(B^θ_t − B^θ_s)) | 𝓕_s] = exp(½a²(t−s))` for all `a`, together with `B^θ_0 =
+0`, determines every finite-dimensional law of `B^θ` on `[0,T]` as that of a `Q`-Brownian motion:
+the marginal law, the `N(0,t−s)` increment law, and independent increments (`HasIndepIncrements`) on
+`[0,T]`; path continuity is not stated. This is the constant-θ case of the distributional Girsanov
+theorem, without an adapted-integrand Itô formula.
 
 ## Main results
 
@@ -98,81 +92,14 @@ theorem girsanovMeasure_isProbabilityMeasure
     ((FilteredIto.IsBrownianFamily.singleton hX).isEquivProbMeasure_familyGirsanovMeasure
       (fun _ ↦ θ) T).isProb
 
-/-- **The constant-θ drift-corrected process, packaged as exponential-martingale data.**
-For constant `θ`, the process `B^θ_u = X_u + θ u` is `𝓕`-adapted, starts at `0` a.e. under the
-Girsanov measure `Q = P.withDensity(exp(−θ X_T − ½θ² T))` (`X_0 = 0` a.e. `P`, `Q ≪ P`), and for
-every `a` the exponential `exp(a·B^θ − ½a²·)` is a `Q`-martingale on `[0,T]`
-(`expBtheta_isQMartingale`). This is exactly `IsExpQMartingale`, the hypothesis bundle consumed by
-the process-agnostic `isBrownianOn_of_expMartingale`. -/
-private theorem isExpQMartingale_Btheta
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {𝓕 : Filtration ℝ≥0 mΩ}
-    {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P] (θ : ℝ) (T : ℝ≥0) :
-    IsExpQMartingale
-      (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2)))
-      𝓕 (fun u ω ↦ X u ω + θ * (u : ℝ)) T := by
-  have hmeasX : ∀ v, Measurable (X v) := fun v ↦ ((hX.stronglyAdapted v).mono (𝓕.le v)).measurable
-  refine ⟨fun u ↦ (hX.stronglyAdapted u).add_const _, ?_, ?_⟩
-  · -- Zero start: `X_0 = 0` a.e. `P` (law `N(0,0) = δ₀`), transported to `Q ≪ P`.
-    have hX0P : P {ω | X 0 ω ≠ 0} = 0 := by
-      have hmap := Measure.map_apply (μ := P) (hmeasX 0) (measurableSet_singleton (0 : ℝ)).compl
-      rw [(hX.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
-          Measure.dirac_apply' _ (measurableSet_singleton (0 : ℝ)).compl] at hmap
-      have hpre : X 0 ⁻¹' {(0 : ℝ)}ᶜ = {ω | X 0 ω ≠ 0} := by ext ω; simp [Set.mem_preimage]
-      rw [hpre] at hmap
-      simpa using hmap.symm
-    have hQP : (P.withDensity fun ω ↦ ENNReal.ofReal
-        (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))) ≪ P :=
-      withDensity_absolutelyContinuous _ _
-    filter_upwards [hQP.ae_le (ae_iff.mpr hX0P)] with ω hω
-    simp [hω]
-  · intro a s t hst htT A hA
-    exact expBtheta_isQMartingale (P := P) (𝓕 := 𝓕) (X := X) θ a T hst htT hA
-
-/-- **Constant-θ distributional Girsanov (marginal law).** Under `Q = P.withDensity(exp(−θ X_T −
-½θ² T))`, the drift-corrected marginal `B^θ_t = X_t + θ t` has law `N(0, t)`. One application of the
-exponential characterization `map_eq_gaussianReal_of_expMartingale` to the constant-θ exponential
-martingale (`isExpQMartingale_Btheta`) — the same Bayes-engine + Wald-exponential mechanism, now
-routed through the reusable characterization instead of a bespoke chain. -/
-theorem Btheta_map_eq_gaussianReal
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {𝓕 : Filtration ℝ≥0 mΩ}
-    {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P]
-    (θ : ℝ) (T : ℝ≥0) {t : ℝ≥0} (htT : t ≤ T) :
-    (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))).map
-        (fun ω ↦ X t ω + θ * (t : ℝ))
-      = gaussianReal 0 t := by
-  have : IsProbabilityMeasure (P.withDensity fun ω ↦ ENNReal.ofReal
-      (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))) :=
-    girsanovMeasure_isProbabilityMeasure (X := X) (𝓕 := 𝓕) θ T
-  exact map_eq_gaussianReal_of_expMartingale (isExpQMartingale_Btheta (X := X) (𝓕 := 𝓕) θ T) htT
-
-/-- **Constant-θ distributional Girsanov (increment law).** Under `Q`, the increment
-`B^θ_t − B^θ_s = (X_t + θ t) − (X_s + θ s)` has law `N(0, t−s)`. One application of
-`increment_map_eq_gaussianReal_of_expMartingale`. -/
-theorem Btheta_increment_map_eq_gaussianReal
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {𝓕 : Filtration ℝ≥0 mΩ}
-    {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P]
-    (θ : ℝ) (T : ℝ≥0) {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T) :
-    (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))).map
-        (fun ω ↦ (X t ω + θ * (t : ℝ)) - (X s ω + θ * (s : ℝ)))
-      = gaussianReal 0 (t - s) := by
-  have : IsProbabilityMeasure (P.withDensity fun ω ↦ ENNReal.ofReal
-      (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))) :=
-    girsanovMeasure_isProbabilityMeasure (X := X) (𝓕 := 𝓕) θ T
-  exact increment_map_eq_gaussianReal_of_expMartingale
-      (isExpQMartingale_Btheta (X := X) (𝓕 := 𝓕) θ T) hst htT
-
 /-- **Constant-θ distributional Girsanov: `B^θ` has the increments of a `Q`-Brownian motion.** Under
 `Q = P.withDensity(exp(−θ X_T − ½θ² T))` the drift-corrected process `B^θ_t = X_t + θ t` has, on
 `[0,T]`: zero start `B^θ_0 = 0` a.e. `Q`, Gaussian increments `B^θ_t − B^θ_s ~ N(0, t−s)`, and
 independent increments (`HasIndepIncrements`). Together these fix every finite-dimensional law of
-`B^θ` under `Q` on `[0,T]` to that of a standard Brownian motion; path continuity is not stated. One
-application of `isBrownianOn_of_expMartingale` to the constant-θ exponential martingale
-(`isExpQMartingale_Btheta`), reached on the existing tower (Bayes engine + Wald exponentials) with
-no adapted-integrand Itô formula. The bounded-*adapted*-θ statements are delivered separately, by
-`GirsanovSimpleTheta` (piecewise-constant), `GirsanovAdaptedTheta` (bounded continuous adapted) and
+`B^θ` under `Q` on `[0,T]` to that of a standard Brownian motion; path continuity is not stated. It
+is the one-member case of `FilteredIto.IsBrownianFamily.isBrownianOn_familyGirsanovMeasure`. The
+bounded-*adapted*-θ statements are delivered separately, by `GirsanovSimpleTheta`
+(piecewise-constant), `GirsanovAdaptedTheta` (bounded continuous adapted) and
 `GirsanovPredictableTheta` (bounded predictable). -/
 theorem Btheta_isBrownianOn
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
@@ -182,9 +109,37 @@ theorem Btheta_isBrownianOn
     IsBrownianOn (P.withDensity fun ω ↦
       ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))) T
       fun t ω ↦ X t ω + θ * (t : ℝ) := by
-  have : IsProbabilityMeasure (P.withDensity fun ω ↦ ENNReal.ofReal
-      (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))) :=
-    girsanovMeasure_isProbabilityMeasure (X := X) (𝓕 := 𝓕) θ T
-  exact isBrownianOn_of_expMartingale (isExpQMartingale_Btheta (X := X) (𝓕 := 𝓕) θ T)
+  simpa [familyGirsanovMeasure] using
+    (FilteredIto.IsBrownianFamily.singleton hX).isBrownianOn_familyGirsanovMeasure
+      (fun _ ↦ θ) (c := fun _ ↦ 1) (by simp) T
+
+/-- **Constant-θ distributional Girsanov (marginal law).** Under `Q = P.withDensity(exp(−θ X_T − ½θ²
+T))`, the drift-corrected marginal `B^θ_t = X_t + θ t` has law `N(0, t)`. It is the increment from
+the zero start in `Btheta_isBrownianOn`. -/
+theorem Btheta_map_eq_gaussianReal
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ}
+    {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P]
+    (θ : ℝ) (T : ℝ≥0) {t : ℝ≥0} (htT : t ≤ T) :
+    (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))).map
+        (fun ω ↦ X t ω + θ * (t : ℝ))
+      = gaussianReal 0 t := by
+  obtain ⟨h0, hinc, -⟩ := Btheta_isBrownianOn (X := X) (𝓕 := 𝓕) (P := P) θ T
+  rw [← tsub_zero t, ← hinc zero_le htT, tsub_zero]
+  exact Measure.map_congr (h0.mono fun ω hω ↦ by
+    simp [show X 0 ω = 0 by simpa using hω])
+
+/-- **Constant-θ distributional Girsanov (increment law).** Under `Q`, the increment
+`B^θ_t − B^θ_s = (X_t + θ t) − (X_s + θ s)` has law `N(0, t−s)`, a clause of
+`Btheta_isBrownianOn`. -/
+theorem Btheta_increment_map_eq_gaussianReal
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ}
+    {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P]
+    (θ : ℝ) (T : ℝ≥0) {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T) :
+    (P.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * X T ω - θ ^ 2 * (T : ℝ) / 2))).map
+        (fun ω ↦ (X t ω + θ * (t : ℝ)) - (X s ω + θ * (s : ℝ)))
+      = gaussianReal 0 (t - s) :=
+  (Btheta_isBrownianOn (𝓕 := 𝓕) θ T).2.1 hst htT
 
 end MathFinLib

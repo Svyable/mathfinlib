@@ -83,11 +83,11 @@ theorem holdingTime_two_mul (hB : IsFilteredPreBrownian B ℱ μ)
   have hpos : 0 < ouPassageMean z := ouPassageMean_zero ▸ strictMono_ouPassageMean hz0
   have hlt : ouPassageMean z < ouPassageMean (2 * z) := strictMono_ouPassageMean (by linarith)
   have h := concaveOn_ouPassageMean.2 (mem_univ 0) (mem_univ (2 * z))
-    (a := 1 / 2) (b := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
   simp only [smul_eq_mul, ouPassageMean_zero, mul_zero, zero_add] at h
   rw [show (1 : ℝ) / 2 * (2 * z) = z by ring] at h
   refine ⟨div_pos hpos hκ, div_lt_div_of_pos_right hlt hκ, ?_⟩
-  rw [← mul_div_assoc]
+  rw [← mul_div_assoc 2 (ouPassageMean z)]
   exact div_le_div_of_nonneg_right (by linarith) hκ.le
 
 /-- **The wider entry earns at least as much per unit of expected holding time.** -/

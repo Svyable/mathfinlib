@@ -1022,7 +1022,11 @@ The delay bounds hold for any walk with independent integrable increments of one
 mean, and are in `MathFinLib/Probability/Discrete/WaldIdentity.lean`: Wald's identity for a stopping
 time of finite mean (`integral_sum_range_stoppingTime`), the bound `E[τ_a] ≤ (a + b)/E[min(X₀, b)]`
 for the first passage time (`integral_firstPassageTime_le`), and `E[τ_a] E[X₀]/a → 1`
-(`tendsto_integral_firstPassageTime_mul_div`). The application
+(`tendsto_integral_firstPassageTime_mul_div`). The false-alarm bound is that of a walk with
+`E[e^{X₀}] ≤ 1` (`measure_firstPassageTime_ne_top_le`, in
+`MathFinLib/Probability/Jumps/ExpMartingaleIndepIncrements.lean`). The mean of a random sum with an
+independent count is now a case of Wald's identity (`integral_compoundSum_of_indepFun`), and the
+compound-Poisson means follow from it. The application
 [`VolatilityDoublingDelay.lean`](../MathFinLibExamples/Applications/VolatilityDoublingDelay.lean)
 shows that the alarm for a doubled volatility at `α = 1/1024` needs more than eight returns on
 average.
@@ -1117,11 +1121,12 @@ Worked example: [ChainLadderReserve](../MathFinLibExamples/Applications/ChainLad
 ### The value of the shout floor (2026-12-31)
 
 Entry `mf-shout-floor-value` (`benchmarks/black_scholes.json`, status `full`), module
-`MathFinLib/Models/BlackScholes/ShoutFloorValue.lean`. For `r ≤ q`, the right to receive at a
-stopping time `θ ≤ T` the at-the-money put on the spot `S_θ` has the American price `S P(T)`, and
-shouting at once attains it (`americanPrice_shoutFloorExercise`,
+`MathFinLib/Models/BlackScholes/ShoutFloorValue.lean`. For `r ≤ q`, the right to receive
+`S_θ P(T − θ)` at a stopping time `θ ≤ T` of the holder's choosing has the American price `S P(T)`,
+and `θ = 0` attains it (`americanPrice_shoutFloorExercise`,
 `integral_exerciseValue_shoutFloor_zero`). The reward `S_t P(T − t)` is the market price at each
-fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`). The
+fixed `t ≤ T` of the put struck at `S_t`, under every pricing measure (`priceAt_spotStruckPut`); at a
+date the holder chooses it is the definition of the claim. The
 bound joins the monotonicity of `e^{qτ} P(τ)` (`shoutFloor_g_strictMonoOn`) to optional stopping for
 the discounted asset, and what every stopping rule pays is integrable
 (`integrable_exerciseValue_shoutFloor`). `strikeResetPut` writes the put whose strike is reset at a

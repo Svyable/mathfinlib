@@ -391,8 +391,8 @@ theorem lintegral_iSup_stateDensity_sq_ne_top (hW : IsMeasurablePathPreBrownian 
   have hE : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖H s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
     have h := memLp_trimMeasureT_gbmValue hB hWc T 1 (-ρ) θ
     have h2 := (memLp_two_iff_lintegral h.aestronglyMeasurable).1 h
-    rwa [lintegral_trimMeasureT ((isStronglyPredictable_gbmValue hB.stronglyAdapted hWc 1 (-ρ)
-      θ).eNorm.pow_const 2)] at h2
+    rwa [LocalIto.lintegral_trimMeasureT ((isStronglyPredictable_gbmValue hB.stronglyAdapted hWc 1
+      (-ρ) θ).eNorm.pow_const 2)] at h2
   have hcE (a : ℝ) : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖a * H s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
     simp only [eNorm_mul, mul_pow, lintegral_const_mul' _ _ (ENNReal.pow_ne_top eNorm_ne_top)]
     exact ENNReal.mul_ne_top (by finiteness) hE

@@ -53,6 +53,6 @@ theorem noManipulation_power_iff {p T : ℝ} (hT : 0 < T) :
   refine ⟨fun ⟨κ, h⟩ ↦ ?_, fun h ↦ ⟨1, fun u ↦ by simp [h]⟩⟩
   have h1 : 1 = κ := by simpa using h 1
   have h2 : (2 : ℝ) ^ p = 2 ^ (1 : ℝ) := by simpa [← h1] using h 2
-  exact (Real.rpow_right_inj₀ two_pos (by norm_num)).1 h2
+  exact (Real.rpow_right_inj two_pos (by norm_num)).1 h2
 
 end MathFinLib.Examples.PowerLawPermanentImpact

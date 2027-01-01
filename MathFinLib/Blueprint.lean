@@ -894,7 +894,10 @@ attribute [blueprint "thm:wald-identity"
   independent of $\mathcal F_k$. For a stopping time $\tau$ with $\mathbb E[\tau] < \infty$ the sum
   $\sum_{k<\tau}X_k$ is integrable with mean $\mathbb E[\tau]\,\mathbb E[X_0]$. If the $X_k$ are
   independent and $\mathbb E[X_0] > 0$, the mean first passage time of the walk above $a$ is then
-  $a/\mathbb E[X_0]$ to first order as $a \to \infty$ (`tendsto_integral_firstPassageTime_mul_div`). The version for a centred walk with
+  $a/\mathbb E[X_0]$ to first order as $a \to \infty$
+  (`tendsto_integral_firstPassageTime_mul_div`). An independent count $N$ is a stopping time of the
+  information that holds it from the start, which gives the mean of a random sum
+  (`integral_compoundSum_of_indepFun`). The version for a centred walk with
   $\mathbb E[\sqrt\tau] < \infty$ is not proved. -/)]
   MathFinLib.integral_sum_range_stoppingTime
 

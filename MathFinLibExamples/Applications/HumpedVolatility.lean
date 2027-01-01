@@ -70,7 +70,8 @@ private theorem hasDerivAt_g' (κ x : ℝ) :
   simp only [g, g']
   ring
 
-private theorem continuous_g' (κ : ℝ) : Continuous (g' κ) := by
+/-- The derivative of the hump is continuous. -/
+theorem continuous_g' (κ : ℝ) : Continuous (g' κ) := by
   unfold g'
   fun_prop
 

@@ -71,8 +71,8 @@ theorem hedgedCall_between_jumps (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hk : 
   have hgain (y : ℝ) : 0 ≤ V t (S * Real.exp y) - V t S - VS * (S * Real.exp y - S) := by
     linarith [hconv.add_deriv_mul_sub_le hS (mul_pos hS (Real.exp_pos y)) hVS]
   have hexp : Integrable (fun y ↦ Real.exp y - 1) (mertonLogJumpLaw k δ) := by
-    simpa using (integrable_exp_mul_gaussianReal (μ := Real.log (1 + k) - δ ^ 2 / 2)
-      (v := (δ ^ 2).toNNReal) 1).sub (integrable_const 1)
+    simpa [Pi.sub_def, mertonLogJumpLaw] using (integrable_exp_mul_gaussianReal
+      (μ := Real.log (1 + k) - δ ^ 2 / 2) (v := (δ ^ 2).toNNReal) 1).sub (integrable_const 1)
   have hsplit : ∫ y, (V t (S * Real.exp y) - V t S - VS * (S * Real.exp y - S))
       ∂mertonLogJumpLaw k δ
       = ∫ y, (V t (S * Real.exp y) - V t S) ∂mertonLogJumpLaw k δ - VS * S * k := by

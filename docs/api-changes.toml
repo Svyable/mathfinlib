@@ -112,3 +112,9 @@ name = "MathFinLib.Nondominated.superhedges_section_iff_upperExpectation_le"
 before = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "13460349143863214477", "umbrella"]
 after = ["MathFinLib.Pricing.FTAP.NondominatedSemistatic", "axiom", "17365084907221982726", "umbrella"]
 reason = "The integrable hedge bounds the extended upper expectation without a bounded Borel payoff. Omit the former hC payoff-bound argument."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice"
+before = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "2977881276148791303", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "14426354538885186487", "umbrella"]
+reason = "The bound on the expected exercise values is now proved. Drop the C and hC arguments and pass hcont, continuity of every driver path, after hWmeas."

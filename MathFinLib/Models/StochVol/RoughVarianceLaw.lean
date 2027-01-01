@@ -76,11 +76,6 @@ def bracketPath (ξ : ℝ) (t : ℝ≥0) (w : HorizonPath T) : ℝ :=
 def roughVarianceLoading (ξ : ℝ) (t : ℝ≥0) (w : HorizonPath T) : ℝ :=
   (Iic T).indicator (fun s ↦ ξ * Real.sqrt (horizonProcess T s w)) t
 
-private theorem isFiniteMeasure_resolvent_Ioc (hα₁ : α < 1) (t : ℝ≥0) :
-    IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 t)) := ⟨by
-  rw [Measure.restrict_apply_univ]
-  exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ t)⟩
-
 private theorem isFiniteMeasure_time_Ioc (t : ℝ≥0) :
     IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
@@ -92,7 +87,7 @@ private theorem continuous_path (w : HorizonPath T) :
 
 theorem continuous_resolvedPath (hα₁ : α < 1) (t : ℝ≥0) :
     Continuous (resolvedPath (T := T) α κ θ t) := by
-  have := isFiniteMeasure_resolvent_Ioc hα₁ (min t T)
+  have := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ (min t T)
   have := isFiniteMeasure_time_Ioc (min t T)
   refine (continuous_setIntegral_Ioc_of_uncurry (fractionalResolventMeasure α) (min t T) _ ?_).sub
     (continuous_setIntegral_Ioc_of_uncurry timeMeasure (min t T) _ ?_)
@@ -430,7 +425,7 @@ theorem IsRoughVarianceLaw.exists_isVolterraSolution {P : Measure (HorizonPath T
       (fun z ↦ ∫ u in Ioc 0 t, Z (t - u) z ∂L) =ᵐ[P₁]
         localItoMod (hB₁.filtered ()) hg'p t := by
     filter_upwards [hrep T ()] with z h
-    have := isFiniteMeasure_resolvent_Ioc hα₁ t
+    have := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ t
     have hint {f : ℝ≥0 → ℝ} (hf : Continuous f) :
         Integrable (fun u ↦ f (t - u)) (L.restrict (Ioc 0 t)) := by
       obtain ⟨N', hN'⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t)).exists_bound_of_continuousOn

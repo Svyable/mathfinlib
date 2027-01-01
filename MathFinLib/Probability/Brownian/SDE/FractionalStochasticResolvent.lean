@@ -54,40 +54,6 @@ open MeasureTheory Set Filter ProbabilityTheory
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped ENNReal NNReal Topology
 
-/-- Below order one, the fractional kernel vanishes at the truncated lag zero. -/
-theorem fractionalKernel_zero_of_lt_one {α : ℝ} (hα₁ : α < 1) :
-    fractionalKernel α 0 = 0 := by
-  rw [fractionalKernel, NNReal.coe_zero, Real.zero_rpow (sub_ne_zero.mpr hα₁.ne), zero_div]
-
-private theorem integral_fractionalKernel_resolventMeasure_on_horizon {α : ℝ}
-    (hα : 0 < α) (hα₁ : α < 1) {s t : ℝ≥0} (hst : s < t) :
-    IntegrableOn (fun u ↦ fractionalKernel α (t - u - s)) (Ioc 0 t)
-      (fractionalResolventMeasure α) ∧
-      (∫ u in Ioc 0 t, fractionalKernel α (t - u - s) ∂fractionalResolventMeasure α) = 1 := by
-  let L := fractionalResolventMeasure α
-  let ν := L.restrict (Ioc 0 t)
-  let A := Ioc 0 (t - s)
-  let k (u : ℝ≥0) := fractionalKernel α (t - s - u)
-  have hz := fractionalKernel_zero_of_lt_one hα₁
-  have hA : MeasurableSet A := measurableSet_Ioc
-  have hsub : ν.restrict A = L.restrict A :=
-    Measure.restrict_restrict_of_subset (Ioc_subset_Ioc_right tsub_le_self)
-  have he : (fun u ↦ fractionalKernel α (t - u - s)) =ᵐ[ν] A.indicator k := by
-    filter_upwards [ae_restrict_mem (μ := L) (s := Ioc 0 t) measurableSet_Ioc] with u hu
-    rw [tsub_right_comm]
-    by_cases h : u ∈ A
-    · rw [indicator_of_mem h]
-    · have hle : t - s ≤ u := le_of_not_ge fun hlt ↦ h ⟨hu.1, hlt⟩
-      rw [tsub_eq_zero_of_le hle, hz, indicator_of_notMem h]
-  obtain ⟨hi, hk⟩ := integral_fractionalKernel_resolventMeasure hα hα₁ (tsub_pos_of_lt hst)
-  have hi' : IntegrableOn k A ν := by
-    rw [IntegrableOn, hsub]
-    exact hi
-  refine ⟨(hi'.integrable_indicator hA).congr he.symm, ?_⟩
-  change (∫ u, fractionalKernel α (t - u - s) ∂ν) = 1
-  rw [integral_congr_ae he, integral_indicator hA, hsub]
-  exact hk
-
 /-- Under the indicated Bochner integrability of the family, applying the resolvent at time
 `T` to the Itô convolutions removes the fractional kernel. The representatives are zero on
 future times by the zero value of the fractional kernel at truncated lag zero. -/
@@ -102,9 +68,7 @@ theorem integral_ito_fractionalKernel_resolvent {Ω : Type*} [mΩ : MeasurableSp
       ItoIntegralCovariation.itoIsometry hB T g := by
   let m := trimMeasureT (μ := μ) T ℱ
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 T)
-  let : IsFiniteMeasure ν := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
+  let : IsFiniteMeasure ν := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ T
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   let ψ (u : ℝ≥0) (z : ℝ≥0 × Ω) := fractionalKernel α (T - u - z.1) * g z
   have hm : Measurable (Function.uncurry ψ) :=
@@ -120,7 +84,7 @@ theorem integral_ito_fractionalKernel_resolvent {Ω : Type*} [mΩ : MeasurableSp
   have hcol : ∀ᵐ z ∂m, Integrable (fun u ↦ ψ u z) ν ∧
       (∫ u, ψ u z ∂ν) = g z ∧ (∫ u, ‖ψ u z‖ ∂ν) = ‖g z‖ := by
     filter_upwards [ht] with z hz
-    obtain ⟨hi, he⟩ := integral_fractionalKernel_resolventMeasure_on_horizon hα hα₁ hz
+    obtain ⟨hi, he⟩ := integral_fractionalKernel_resolventMeasure_of_lt hα hα₁ hz
     change (∫ u, fractionalKernel α (T - u - z.1) ∂ν) = 1 at he
     refine ⟨hi.mul_const _, ?_, ?_⟩
     · simp only [ψ, integral_mul_const, he, one_mul]

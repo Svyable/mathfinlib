@@ -97,9 +97,8 @@ private theorem exists_lintegral_resolvedPath_rpow_four_le {Ω ι : Type*} [Meas
         ∫⁻ ω, ‖resolvedPath α κ θ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C ∧
           ∫⁻ ω, ‖bracketPath ξ t (U i ω)‖ₑ ^ (4 : ℝ) ∂μ ≤ C := by
   set L := fractionalResolventMeasure α with hL
-  have hLfin (t : ℝ≥0) : IsFiniteMeasure (L.restrict (Ioc 0 t)) := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ t)⟩
+  have hLfin (t : ℝ≥0) : IsFiniteMeasure (L.restrict (Ioc 0 t)) :=
+    isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ t
   have htfin (t : ℝ≥0) : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) := ⟨by
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc]
     exact ENNReal.ofReal_lt_top⟩

@@ -60,9 +60,7 @@ theorem integral_fractionalKernel_mul_resolvent_convolution {α : ℝ} (hα : 0 
   rw [← integral_fractionalResolvent_drift_convolution hα hα₁ hf hfi]
   let μ := timeMeasure.restrict (Ioc 0 h)
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 h)
-  have : IsFiniteMeasure ν := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ h)⟩
+  have : IsFiniteMeasure ν := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ h
   let F (s u : ℝ≥0) := if u ≤ s then fractionalKernel α (h - s) * f (s - u) else 0
   have hK : Integrable (fun s ↦ fractionalKernel α (h - s)) μ :=
     (measurePreserving_sub_left_timeMeasure h).integrable_comp_of_integrable
@@ -117,16 +115,6 @@ theorem integral_fractionalKernel_mul_resolvent_convolution {α : ℝ} (hα : 0 
       ← hmove.integral_comp hemb]
     simp only [add_tsub_cancel_left, tsub_add_eq_tsub_tsub]
   exact hleft.symm.trans (hsw.trans hright)
-
-/-- An integral against the resolvent measure is a time integral against the complementary
-fractional kernel. -/
-private theorem setIntegral_fractionalResolventMeasure {α : ℝ} (hα₁ : α < 1) (φ : ℝ≥0 → ℝ)
-    {s : Set ℝ≥0} (hs : MeasurableSet s) :
-    (∫ u in s, φ u ∂fractionalResolventMeasure α) =
-      ∫ u in s, fractionalKernel (1 - α) u * φ u ∂timeMeasure := by
-  rw [fractionalResolventMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
-    (measurable_fractionalKernel _).ennreal_ofReal (.of_forall fun _ ↦ ENNReal.ofReal_lt_top) _ hs]
-  simp only [ENNReal.toReal_ofReal (fractionalKernel_nonneg (sub_pos.mpr hα₁) _), smul_eq_mul]
 
 /-- **A path stays nonnegative if its deconvolution increases near the boundary.** Let `x` be
 continuous with `0 ≤ x 0`, let `δ > 0`, and let
@@ -189,9 +177,8 @@ theorem nonneg_of_monotone_fractionalDeconvolution {α : ℝ} (hα : 0 < α) (h�
   have hfe {v : ℝ≥0} (hv : v ≤ ε) : f v = x (τ + v) := by simp only [f, min_eq_left hv]
   -- its convolution with the resolvent
   let g (s : ℝ≥0) := ∫ u in Ioc 0 ε, f (s - u) ∂fractionalResolventMeasure α
-  have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 ε)) := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ ε)⟩
+  have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 ε)) :=
+    isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ ε
   have hgc : Continuous g :=
     continuous_of_dominated
       (fun s ↦ (hfc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable)

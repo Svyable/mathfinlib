@@ -120,9 +120,8 @@ theorem roughVarianceApprox_deconvolution (hB : IsBrownianFamily B ℱ μ)
     linarith only [he']
   filter_upwards [ae_forall_integral_fractionalResolvent_eq_localItoMod (hB.filtered ()) (hBc ())
     hα hα₁ hg hσM hZm hZc hσ hP hZ] with ω h t ht
-  have : IsFiniteMeasure ((fractionalResolventMeasure (H + 1 / 2)).restrict (Ioc 0 t)) := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ t)⟩
+  have : IsFiniteMeasure ((fractionalResolventMeasure (H + 1 / 2)).restrict (Ioc 0 t)) :=
+    isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ t
   have hi {f : ℝ≥0 → ℝ} (hf : Continuous f) :
       IntegrableOn (fun u ↦ f (t - u)) (Ioc 0 t) (fractionalResolventMeasure (H + 1 / 2)) := by
     obtain ⟨N, hN⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t)).exists_bound_of_continuousOn

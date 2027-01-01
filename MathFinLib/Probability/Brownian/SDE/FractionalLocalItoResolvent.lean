@@ -141,9 +141,7 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
       ItoIntegralCovariation.itoIsometry hB T
         ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) := by
   let ν := (fractionalResolventMeasure α).restrict (Ioc 0 T)
-  let : IsFiniteMeasure ν := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono Ioc_subset_Icc_self).trans_lt (fractionalResolventMeasure_Icc_lt_top hα₁ T)⟩
+  let : IsFiniteMeasure ν := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ T
   let I := (ItoIntegralCovariation.itoIsometry hB T).toContinuousLinearMap
   let φ := volterraLoading (isVolterraKernel_fractionalKernel hα hα₁.le)
     (fractionalKernel_zero_of_lt_one hα₁) hg hM
@@ -351,10 +349,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
   have hzero (r : ℝ≥0) (hr : r ≤ t₀) :
       (∫ u in Ioc 0 r, R (r - u) ∂fractionalResolventMeasure α) = 0 := by
     let ν := (fractionalResolventMeasure α).restrict (Ioc 0 r)
-    have : IsFiniteMeasure ν := ⟨by
-      rw [Measure.restrict_apply_univ]
-      exact (measure_mono Ioc_subset_Icc_self).trans_lt
-        (fractionalResolventMeasure_Icc_lt_top hα₁ r)⟩
+    have : IsFiniteMeasure ν := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ r
     have hint {Φ : ℝ≥0 → Lp ℝ 2 μ} (hΦ : Continuous Φ) : Integrable (fun u ↦ Φ (r - u)) ν := by
       obtain ⟨N, hN⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := r)).exists_bound_of_continuousOn
         hΦ.continuousOn
@@ -421,10 +416,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
       rw [← integral_fractionalKernel_mul_resolvent_convolution hα0 hα₁ hfc.measurable hfN h]
       refine setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ ?_
       have hs' : s ≤ t₀ := hs.2.trans hh
-      have : IsFiniteMeasure ((fractionalResolventMeasure α).restrict (Ioc 0 s)) := ⟨by
-        rw [Measure.restrict_apply_univ]
-        exact (measure_mono Ioc_subset_Icc_self).trans_lt
-          (fractionalResolventMeasure_Icc_lt_top hα₁ s)⟩
+      have := isFiniteMeasure_fractionalResolventMeasure_Ioc hα₁ s
       have hint : Integrable (fun u ↦ R (s - u))
           ((fractionalResolventMeasure α).restrict (Ioc 0 s)) := by
         obtain ⟨N', hN'⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := s)).exists_bound_of_continuousOn

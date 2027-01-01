@@ -10763,8 +10763,7 @@ value than the exact shifted-strike price the lower bound uses.
 ### The expected exercise values of the dividend call are at most the spot (2026-12-26)
 
 One `full` entry updated, `mf-american-call-dividends`, in
-`MathFinLib/Models/BlackScholes/American/AmericanCallDividends.lean`; corpus counts unchanged
-(still one `full` entry for this area's delta). The new `expectedExercise_le_spot` proves that
+`MathFinLib/Models/BlackScholes/American/AmericanCallDividends.lean`; corpus counts unchanged. The new `expectedExercise_le_spot` proves that
 in the Black-Scholes market under its Girsanov pricing measure every expected exercise value of
 the dividend-call family is at most the spot `S0`: the exercise value at each time is a call on
 the deflated asset at a nonnegative strike (the plain strike before the ex-date, the shifted

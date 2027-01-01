@@ -211,6 +211,7 @@ For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 t
   <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
   <a href="https://github.com/SymmetricSymplectic"><img src="https://github.com/SymmetricSymplectic.png?size=88" width="44" height="44" alt="Félix Alfonso Camacho Moya" title="Félix Alfonso Camacho Moya"></a>
   <a href="https://github.com/amadeorr5"><img src="https://github.com/amadeorr5.png?size=88" width="44" height="44" alt="Amadeo Rodríguez Ribas" title="Amadeo Rodríguez Ribas (GitHub: Amadeo Rodriguez Ribas)"></a>
+  <a href="https://github.com/hamadasamalous"><img src="https://github.com/hamadasamalous.png?size=88" width="44" height="44" alt="Hamada Samalous" title="Hamada Samalous"></a>
 </p>
 
 Raphael Coelho maintains the library. What each contributor did is in the

@@ -3748,3 +3748,9 @@ module = "MathFinLib.Probability.Jumps.CompoundSum"
 dependency = "MathFinLib.Probability.Analysis.IndepFreezing"
 base = "2174b60af4ebe174dd08460004cc83f9ba14a9dc"
 reason = "The moments of a random sum now come from Wald's identity. Import this module directly."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice"
+before = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "7129242967422294328", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "4250835162281502279", "umbrella"]
+reason = "The bound on the expected exercise values is now proved. Drop the C and hC arguments and pass hcont, continuity of every driver path, after hW."

@@ -3015,6 +3015,70 @@
       }
     },
     {
+      "id": "mf-scenario-cost-capacity",
+      "name": "What it costs not to know which scenario is true",
+      "description": "In a complete one-period market one of finitely many scenarios for the chances of the states is true. The least amount by which one payoff must fall short of the best expected log wealth in some scenario is the largest mutual information between scenario and state over all priors. The state prices do not enter.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Performance.ScenarioCost\n\nopen MathFinLib.ScenarioCost\n\ntheorem scenario_cost_capacity {Θ Ω : Type*} [Fintype Θ] [Fintype Ω] [Nonempty Θ]\n    {price : Ω → ℝ} {p : Θ → Ω → ℝ} (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ)) :\n    ∃ w : Θ → ℝ, IsLaw w ∧ (∀ v, IsLaw v → information v p ≤ information w p) ∧\n      IsLeast {c | ∃ W, IsAffordable price W ∧ (∀ θ, IsSolvent (p θ) W) ∧\n        ∀ θ, bestGrowth price (p θ) - growth (p θ) W ≤ c} (information w p) :=\n  MathFinLib.ScenarioCost.exists_isLeast_shortfall hprice hp\n"
+      },
+      "metadata": {
+        "reference": "T. M. Cover and J. A. Thomas, Elements of Information Theory (2006), Theorem 13.1.1, for codes, due to R. G. Gallager (1979) and B. Ya. Ryabko (1979); J. L. Kelly, A new interpretation of information rate (1956), for growth and information.",
+        "citations": [
+          {
+            "key": "CoverThomas2006",
+            "locator": "Theorem 13.1.1"
+          },
+          {
+            "key": "Gallager1979"
+          },
+          {
+            "key": "Ryabko1979"
+          },
+          {
+            "key": "Kelly1956"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many states and scenarios in a complete market with positive state prices. Payoffs are nonnegative and positive in every state which a scenario can reach, so that log wealth is finite there. Incomplete markets, transaction costs and infinitely many scenarios are not covered.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-scenario-cost-rounds",
+      "name": "Over many rounds, not knowing the scenario costs a bounded amount",
+      "description": "In n independent rounds of a complete market with one of m scenarios true in all rounds, one payoff on the histories has expected log wealth within log m of the best in every scenario, whatever n is.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Performance.ScenarioCost\n\nopen Real MathFinLib.ScenarioCost\n\ntheorem scenario_cost_rounds {Θ Ω : Type*} [Fintype Θ] [Fintype Ω] [Nonempty Θ]\n    {price : Ω → ℝ} {p : Θ → Ω → ℝ} (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ)) (n : ℕ) :\n    ∃ W : (Fin n → Ω) → ℝ, IsAffordable (fun x ↦ ∏ i, price (x i)) W ∧\n      (∀ θ, IsSolvent (fun x ↦ ∏ i, p θ (x i)) W) ∧\n      ∀ θ, n * bestGrowth price (p θ) - log (Fintype.card Θ) ≤\n        growth (fun x ↦ ∏ i, p θ (x i)) W :=\n  MathFinLib.ScenarioCost.exists_shortfall_rounds_le hprice hp n\n"
+      },
+      "metadata": {
+        "reference": "T. M. Cover and J. A. Thomas, Elements of Information Theory (2006), Chapter 13, for codes.",
+        "citations": [
+          {
+            "key": "CoverThomas2006",
+            "locator": "Chapter 13"
+          },
+          {
+            "key": "DavissonLeonGarcia1980"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many states and scenarios in a complete market with positive state prices. Payoffs are nonnegative and positive in every state which a scenario can reach, so that log wealth is finite there. The payoff is a claim on whole histories, priced by the product of the state prices; the trading strategy that replicates it is not constructed.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-fernholz-master-formula",
       "name": "Fernholz's master formula, additive and multiplicative",
       "domain": "mathematical_finance",

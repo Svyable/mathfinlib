@@ -423,6 +423,7 @@ import MathFinLib.Models.Binomial.AmericanMarket
 import MathFinLib.Models.Binomial.AmericanPutPremium
 import MathFinLib.Models.Rates.VasicekMarketPDE
 import MathFinLib.Choice.Performance.KellyNumeraire
+import MathFinLib.Choice.Performance.ScenarioCost
 import MathFinLib.Risk.JointElicitability
 import MathFinLib.Risk.CompleteMixability
 import MathFinLib.Risk.CompleteMixability.LargeN
@@ -10001,6 +10002,29 @@ attribute [blueprint "thm:universal-portfolio"
   infimum over such sequences of the ratio of final wealth to $\max_b S_n(b)$ is $1/V_n$, where
   $V_n = \sum_{n_0+\dots+n_d=n} \binom{n}{n_0,\dots,n_d} \prod_i (n_i/n)^{n_i}$. -/)]
   MathFinLib.universal_portfolio
+
+attribute [blueprint "thm:scenario-cost-capacity"
+  (title := "What it costs not to know which scenario is true")
+  (statement := /-- A complete one-period market has finitely many states with prices $\pi_\omega>0$.
+  One of finitely many scenarios $p_\theta$ for the chances of the states is true. Let $g(\theta)$
+  be the best expected log wealth of a payoff of cost at most one when $\theta$ is known
+  (`isGreatest_growth`). Then
+  \[\min_W\max_\theta\bigl(g(\theta)-E_\theta\log W\bigr)=\max_w I_w(\theta;\omega),\]
+  over payoffs $W\ge0$ of cost at most one that are positive where a scenario can lead, and over
+  priors $w$; $I_w$ is the mutual information. The prices do not enter. The value is at most
+  $\log m$ for $m$ scenarios (`exists_shortfall_le_log_card`) and no less when they exclude each
+  other (`exists_log_card_le_shortfall`). For codes this is the theorem of Gallager and
+  Ryabko. -/)]
+  MathFinLib.ScenarioCost.exists_isLeast_shortfall
+
+attribute [blueprint "thm:scenario-cost-rounds"
+  (title := "Over many rounds, not knowing the scenario costs a bounded amount")
+  (uses := ["thm:scenario-cost-capacity"])
+  (statement := /-- In $n$ independent rounds of the market of `thm:scenario-cost-capacity`, with one
+  of $m$ scenarios true in all rounds, one payoff on the histories, of cost at most one, has expected
+  log wealth at least $n\,g(\theta)-\log m$ in every scenario $\theta$. The loss does not grow with
+  $n$. -/)]
+  MathFinLib.ScenarioCost.exists_shortfall_rounds_le
 
 attribute [blueprint "thm:universal-portfolio-arbitrage-free"
   (title := "The best constant mix in a market without arbitrage")

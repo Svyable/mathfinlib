@@ -11630,3 +11630,25 @@ Not proved: mezzanine tranches, grades with different sizes or correlations insi
 factors, and random recovery.
 
 Worked example: [TwoLoansOneGrade](../MathFinLibExamples/Applications/TwoLoansOneGrade.lean).
+
+### One of a few scenarios is true (2027-01-02)
+
+`mf-scenario-cost-capacity` (`MathFinLib.ScenarioCost.exists_isLeast_shortfall`,
+`MathFinLib/Choice/Performance/ScenarioCost.lean`): in a complete one-period market with finitely
+many states, one of finitely many scenarios for the chances of the states is true. The least amount
+by which one payoff must fall short of the best expected log wealth in some scenario is the largest
+mutual information between scenario and state over all priors. The state prices do not enter. It is at
+most the log of the number of scenarios (`exists_shortfall_le_log_card`), and no less when no state
+is possible in two of them (`exists_log_card_le_shortfall`). Betting at even odds on a coin whose
+better side is unknown, every stake has nonpositive growth in one of the two cases
+(`coin_growth_nonpos`). Blueprint: `thm:scenario-cost-capacity`.
+
+`mf-scenario-cost-rounds` (`MathFinLib.ScenarioCost.exists_shortfall_rounds_le`): over `n`
+independent rounds the whole loss stays at most `log m` for `m` scenarios. `universal_portfolio`
+compares with the best constant mix in hindsight on every path; here the comparison is in
+expectation, with the best payoff for the true scenario. Blueprint: `thm:scenario-cost-rounds`.
+
+For codes the identity is the theorem of Gallager (1979) and Ryabko (1979).
+
+Not proved: incomplete markets, transaction costs, infinitely many scenarios, and the trading
+strategy behind the payoff on histories.

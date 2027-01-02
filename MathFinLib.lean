@@ -1908,6 +1908,7 @@ public import MathFinLib.Choice.Performance.DownsideMetrics
 public import MathFinLib.Choice.Performance.RelativeDrawdown
 public import MathFinLib.Choice.Performance.Kelly
 public import MathFinLib.Choice.Performance.KellyNumeraire
+public import MathFinLib.Choice.Performance.ScenarioCost
 public import MathFinLib.Choice.Performance.FracDiffWeights
 public import MathFinLib.Choice.Performance.LabelUniqueness
 public import MathFinLib.Choice.Performance.BetSizeSigmoid

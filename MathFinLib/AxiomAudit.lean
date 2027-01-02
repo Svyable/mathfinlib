@@ -7284,6 +7284,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_loss_pos_two_loans
 
+/-- info: 'MathFinLib.ScenarioCost.exists_isLeast_shortfall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ScenarioCost.exists_isLeast_shortfall
+
+/-- info: 'MathFinLib.ScenarioCost.exists_shortfall_rounds_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ScenarioCost.exists_shortfall_rounds_le
+
+/-- info: 'MathFinLib.ScenarioCost.exists_log_card_le_shortfall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ScenarioCost.exists_log_card_le_shortfall
+
+/-- info: 'MathFinLib.ScenarioCost.coin_growth_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ScenarioCost.coin_growth_nonpos
+
 /-! ### The survival model; Panjer's recursion for the aggregate loss (#116, #86)
 
 `survive_eq_exp_neg_integral_force` writes the survival probability as the exponential of the

@@ -2007,7 +2007,6 @@ public import MathFinLib.Insurance.DistortionReinsurance
 public import MathFinLib.Insurance.AnnuityValue
 -- The credibility premium projects the prediction of the next claim onto the sample mean
 public import MathFinLib.Insurance.CredibilityModel
-public import MathFinLib.Insurance.LatentMixture
 -- Exact credibility: in the normal-normal model the premium is the conditional expectation
 public import MathFinLib.Insurance.NormalNormalCredibility
 -- Primary and excess losses given a risk parameter: a correlation that is not monotone, MF-OP-117

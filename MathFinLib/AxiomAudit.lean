@@ -12053,10 +12053,10 @@ Schroder's identity between noncentral chi-squared laws. -/
 
 /-! ### Primary and excess losses (2026-12-25) -/
 
-/-- info: 'MathFinLib.mixtureLaw' depends on axioms:
+/-- info: 'MathFinLib.claimsLaw_eq_ofWeights' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.mixtureLaw
+#print axioms MathFinLib.claimsLaw_eq_ofWeights
 
 /-- info: 'MathFinLib.excessLoss' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

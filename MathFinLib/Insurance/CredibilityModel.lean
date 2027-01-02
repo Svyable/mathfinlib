@@ -9,6 +9,7 @@ public import MathFinLib.Choice.Portfolio.RegressionBeta
 public import MathFinLib.Choice.Portfolio.SingleIndexModel
 public import MathFinLib.Probability.Analysis.SnocEquiv
 public import MathFinLib.Probability.Analysis.CondExpAgree
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Integration
@@ -48,6 +49,8 @@ squared distance between the two.
 
 ## Main results
 
+* `claimsLaw_eq_ofWeights`: with finitely many parameters and claims, the joint law is the finite
+  mixture with the weights `π {θ} ∏ᵢ κ θ {xᵢ}`.
 * `integral_claim`, `integral_claim_mul_claim`: the means of one claim and of a product over two.
 * `covariance_claim_claim`: two claims covary through the parameter only.
 * `covariance_hypotheticalMean_shock`, `covariance_claim_shock_shock`, `variance_claim_shock`:
@@ -106,6 +109,21 @@ are independent with law `κ θ` given the parameter `θ`. -/
 noncomputable abbrev claimsLaw (n : ℕ) (π : Measure Θ) (κ : Kernel Θ Ξ) [IsMarkovKernel κ] :
     Measure (Θ × (Fin n → Ξ)) :=
   π ⊗ₘ iidClaims n κ
+
+/-- **The finite mixture.** With finitely many parameters and claims, the joint law gives the point
+`(θ, x)` the weight `π {θ} ∏ᵢ κ θ {xᵢ}`. -/
+theorem claimsLaw_eq_ofWeights [Fintype Θ] [Fintype Ξ] [MeasurableSingletonClass Θ]
+    [MeasurableSingletonClass Ξ] (π : Measure Θ) [IsFiniteMeasure π] (κ : Kernel Θ Ξ)
+    [IsMarkovKernel κ] :
+    claimsLaw n π κ
+      = Measure.ofWeights Finset.univ fun ω ↦ π.real {ω.1} * ∏ i, (κ ω.1).real {ω.2 i} := by
+  rw [← Measure.ofWeights_univ_real_singleton (claimsLaw n π κ)]
+  congr with ⟨θ, x⟩
+  rw [← Set.singleton_prod_singleton, measureReal_def,
+    Measure.compProd_apply_prod (measurableSet_singleton _) (measurableSet_singleton _),
+    lintegral_singleton, iidClaims_apply, Measure.pi_singleton, ENNReal.toReal_mul,
+    ENNReal.toReal_prod, mul_comm]
+  rfl
 
 /-- The hypothetical mean `m(θ) = ∫ v dκ(θ)`: the mean claim size given the parameter. It is `0`,
 without a meaning, at a `θ` where `v` is not integrable. -/

@@ -154,8 +154,10 @@ also the best affine predictor of the hypothetical mean (`credibilityPremium_mse
 
 The three entries `mf-buhlmann-single-index-shocks`, `mf-buhlmann-sample-mean-variance-covariance` and
 `mf-buhlmann-credibility-best-affine-predictor` were stated on finite spaces and are now stated for this
-model. The finite mixture keeps its law and the theorem that it is a case (`mixtureLaw_eq_claimsLaw`,
-`Insurance/LatentMixture.lean`); its own copies of the definitions and theorems are gone.
+model. With finitely many parameters and claims the model is a weighted sum of point masses
+(`claimsLaw_eq_ofWeights`), so the finite mixture and its copies of the definitions and theorems are gone.
+The library's counterexample to Hong's conjecture (`exists_primaryExcessCorrelation_not_monotone`) is
+stated in this model; its entry `mf-split-loss-correlation` keeps the weights of the pinned statement.
 
 Limits: unequal exposures and estimated parameters are not treated. Whether the prediction is itself
 affine in the sample mean is treated for normal claims only (`mf-normal-normal-credibility`).

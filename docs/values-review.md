@@ -139,7 +139,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2027-01-01 — corpus 1742, modules 2177 — fourteen contributions and the joints between them
+## 2027-01-01 — corpus 1742, modules 2176 — fourteen contributions and the joints between them
 
 Fourteen pull requests by one contributor (#1569–#1578, #1584, #1585, #1586, #1589): credibility,
 filtering, fractional Brownian motion, Itô's formula on the half-line, the information of a Gaussian
@@ -155,9 +155,11 @@ proofs, idiom and the applications.
   credibility. It is one theorem now (`condExp_eq_of_normal_equations`), for any number of variables and
   a covariance matrix that may be singular. For at least one claim, and claims that are not constant,
   the credibility premium is that posterior mean with the sample mean as its one view.
-- **Generality.** The general credibility model had left its finite copy standing, with eight definitions
-  and eleven theorems that only restated it. They are gone, and the three entries that used them are
-  stated for any prior and any kernel.
+- **Generality.** The general credibility model had left its finite copy standing, a module of its own.
+  With finitely many parameters and claims the general law is a weighted sum of point masses, which is
+  one theorem (`claimsLaw_eq_ofWeights`), so the module is gone. The three entries that used it are
+  stated for any prior and any kernel, and the counterexample to Hong's conjecture is stated in the
+  general model.
 - **Architecture.** General facts moved out of the files that first needed them: the history
   equivalence, the inequality of Paley and Zygmund, a Gaussian process with a given covariance, the
   mutual information of a Gaussian signal, an exercise right worth at most an asset. The indifference ask

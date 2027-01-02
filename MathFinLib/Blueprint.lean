@@ -5635,7 +5635,6 @@ attribute [blueprint "def:split-loss"
 
 attribute [blueprint "thm:split-loss-correlation"
   (title := "The primary loss of one claim and the excess loss of another")
-  (uses := ["def:latent-mixture"])
   (statement := /-- For claims that are independent given a risk parameter, the correlation of the
   primary loss of one claim with the excess loss of another can fall when the cap $C$ or the split
   point $K$ rises. With two classes of risk and three sizes of a claim it is $9/11$ at

@@ -9951,8 +9951,8 @@
           "exists_primaryExcessCorrelation_not_monotone",
           "primaryExcessCorrelation",
           "excessLoss",
-          "covariance_apply_apply_mixtureLaw",
-          "mixtureLaw"
+          "covariance_claim_claim",
+          "claimsLaw_eq_ofWeights"
         ],
         "lean_statement": {
           "status": "proved",

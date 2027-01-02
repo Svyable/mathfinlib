@@ -21,13 +21,13 @@ The claims of a risk are `Xᵢ = Θ + εᵢ`, where the risk parameter `Θ ~ N(m
 mean in any credibility model with `n ≥ 1` claims of finite second moment and `a ≠ 0`. In the
 normal-normal model it is also the conditional expectation `E[Θ | X₁, …, Xₙ]`, and the conditional
 expectation of the next claim. The model is the case of `claimsLaw` with the prior `N(m, a)` and a
-kernel with `κ θ = N(θ, s)`. For one observation, and positive variances, the formula is the
-Black–Litterman update of a single view (`condExp_eq_posteriorMean1d`).
+kernel with `κ θ = N(θ, s)`. For `n ≥ 1` claims that are not constant, the premium is the
+Black–Litterman update of a single view, the sample mean.
 
 The claims follow the single-index model with factor `Θ` and unit loadings, so
-`covariance_singleIndex` gives their covariances. The residual `Θ - a / (n a + s) ∑ᵢ Xᵢ` is then
-uncorrelated with every claim. It is jointly Gaussian with the claims, hence independent of them,
-and its conditional expectation is its mean.
+`covariance_singleIndex` gives their covariances. The coefficient `a / (n a + s)` of every claim
+then solves the normal equations, and Gaussian regression (`condExp_eq_of_normal_equations`) gives
+the conditional expectation.
 
 ## Main definitions
 
@@ -165,15 +165,22 @@ theorem credibilityPremium_gaussian (hκ : ∀ θ, κ θ = gaussianReal θ s) (�
 
 omit [IsMarkovKernel κ] in
 /-- The premium of the normal-normal model is the posterior mean of Black and Litterman: the prior
-is `N(m, a)` and the one view is the sample mean, whose noise has the variance `s / n`. -/
+is `N(m, a)` and the one view is the sample mean, whose noise has the variance `s / n`. There is at
+least one claim, and a claim is not constant. -/
 theorem credibilityPremium_gaussian_eq_posteriorMean1d (hκ : ∀ θ, κ θ = gaussianReal θ s)
-    (hn : 0 < n) (hs : 0 < s) (ω : ℝ × (Fin n → ℝ)) :
+    (hn : 0 < n) (h : a + s ≠ 0) (ω : ℝ × (Fin n → ℝ)) :
     credibilityPremium n (gaussianReal m a) κ id ω
       = posteriorMean1d m (sampleMean n id ω) a (s / n) := by
   have hn' : (0 : ℝ) < n := by positivity
-  have hs' : (0 : ℝ) < s := hs
-  have h1 : (n * a + s : ℝ) ≠ 0 := by positivity
-  have h2 : (a + s / n : ℝ) ≠ 0 := by positivity
+  have h1 : (n * a + s : ℝ) ≠ 0 := by
+    rcases pos_iff_ne_zero.2 h |> add_pos_iff.1 with ha | hs
+    · have : (0 : ℝ) < a := ha
+      positivity
+    · have : (0 : ℝ) < s := hs
+      positivity
+  have h2 : (a + s / n : ℝ) ≠ 0 := by
+    rw [show (a + s / n : ℝ) = (n * a + s) / n by field_simp]
+    positivity
   rw [credibilityPremium_gaussian hκ, posteriorMean1d, sampleMean]
   simp only [id_eq]
   field_simp

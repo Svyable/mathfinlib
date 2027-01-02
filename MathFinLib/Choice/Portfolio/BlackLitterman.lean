@@ -104,11 +104,11 @@ open MeasureTheory ProbabilityTheory
 
 /-- **A single noisy view.** If the prior and centered view noise are jointly Gaussian
 and uncorrelated, the conditional mean of the prior given their sum is the scalar
-Black–Litterman update. Both variances are positive. -/
+Black–Litterman update. The two variances are not both zero. -/
 theorem condExp_eq_posteriorMean1d {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {X ε : Ω → ℝ}
     (h : HasGaussianLaw (fun ω ↦ (X ω, ε ω)) P) (hX : Measurable X) (hε : Measurable ε)
-    (hm : P[ε] = 0) (hc : cov[X, ε; P] = 0) (hx : 0 < Var[X; P]) (he : 0 < Var[ε; P]) :
+    (hm : P[ε] = 0) (hc : cov[X, ε; P] = 0) (hv0 : Var[X; P] + Var[ε; P] ≠ 0) :
     P[X | MeasurableSpace.comap (X + ε) inferInstance] =ᵐ[P]
       fun ω ↦ posteriorMean1d P[X] (X ω + ε ω) Var[X; P] Var[ε; P] := by
   have hc' : cov[X, X + ε; P] = Var[X; P] := by

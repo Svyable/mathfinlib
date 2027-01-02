@@ -153,8 +153,8 @@ proofs, idiom and the applications.
 - **Coherence.** That coefficients solving the normal equations give the Gaussian conditional expectation
   was proved three times: for a pair, for the posterior mean of Black and Litterman, and for exact
   credibility. It is one theorem now (`condExp_eq_of_normal_equations`), for any number of variables and
-  a covariance matrix that may be singular. The credibility premium is that posterior mean with the
-  sample mean as its one view.
+  a covariance matrix that may be singular. For at least one claim, and claims that are not constant,
+  the credibility premium is that posterior mean with the sample mean as its one view.
 - **Generality.** The general credibility model had left its finite copy standing, with eight definitions
   and eleven theorems that only restated it. They are gone, and the three entries that used them are
   stated for any prior and any kernel.
@@ -183,6 +183,9 @@ proofs, idiom and the applications.
 5. Names for the basket and the contrast that the four statements of `AsianConditionalVariance` write
    out. [#1580]
 6. Under a random drift: uniqueness of the pricing measure for the natural filtration. [#1580]
+7. The price in Kyle's auctions by Gaussian regression. `efficient_of_isSolution` still shows by hand
+   that the gap to the value is independent of the order flow. It needs that independence for the
+   conditional variance as well, so the theorem should give the independence of the residual. [#1580]
 
 ## 2027-01-01 — corpus 1729, modules 2156 — two contributions joined to what was there
 

@@ -28,6 +28,9 @@ every observation has a second moment.
 
 ## Main results
 
+* `MathFinLib.isProbabilityMeasure_mixtureLaw`: the mixture is a probability measure.
+* `MathFinLib.IsLatentModel.isProbabilityMeasure_prior`, `MathFinLib.IsLatentModel.isMarkovKernel`:
+  the weights give a prior and a Markov kernel.
 * `MathFinLib.mixtureLaw_eq_claimsLaw`: the finite mixture is an instance of `claimsLaw`.
 
 ## References

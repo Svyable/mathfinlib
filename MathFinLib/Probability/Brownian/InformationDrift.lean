@@ -49,6 +49,9 @@ be excluded when `v = 0`.
   up to `t` and `L`, the relative entropy of their joint law with respect to the product of their
   laws.
 
+* `integral_integral_inv_sub_min`: the integral of `1/(c − min x s)` over the square `[0, m]²`, for
+  `0 ≤ m ≤ c`, which gives the variance above.
+
 ## Scope
 
 Every path of `B` is assumed continuous for the integrability of the paths of the drift and for the

@@ -345,7 +345,7 @@ theorem isMinOn_blLoss_condExp {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Meas
     ∀ᵐ ω ∂P, IsMinOn (fun y : ℝ ↦ (1 / 2) *
       ((y - P[X]) ^ 2 / Var[X; P] + (y - (X ω + ε ω)) ^ 2 / Var[ε; P]))
       Set.univ (P[X | MeasurableSpace.comap (X + ε) inferInstance] ω) := by
-  filter_upwards [condExp_eq_posteriorMean1d h hX hε hm hc hx he] with ω hω
+  filter_upwards [condExp_eq_posteriorMean1d h hX hε hm hc (add_pos hx he).ne'] with ω hω
   rw [hω]
   exact isMinOn_iff.2 fun y _ ↦ blackLitterman_one_dim_loss_le _ _ _ _ hx he y
 

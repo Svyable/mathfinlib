@@ -119,10 +119,10 @@ claims, has the same conditional expectation. The proof is Gaussian regression
 (`condExp_eq_of_normal_equations`, `Probability/Gaussian/GaussianRegression.lean`): coefficients that
 solve the normal equations give the conditional expectation of one of finitely many jointly Gaussian
 variables given the others. The bivariate formula (`dist-thm-B.1.3-conditional`) and the posterior mean of
-Black and Litterman (`condExp_eq_posteriorMean1d`) are cases of it too, and the premium is that posterior
-mean with the sample mean as the one view (`credibilityPremium_gaussian_eq_posteriorMean1d`). In the general model `claimsLaw` with
-the prior `N(m, a)` and the claim laws `N(θ, s)`, the conditional expectations of the risk parameter
-and of the next claim given the past claims are `credibilityPremium`
+Black and Litterman (`condExp_eq_posteriorMean1d`) are cases of it too. For `n ≥ 1` claims that are not
+constant the premium is that posterior mean with the sample mean as the one view
+(`credibilityPremium_gaussian_eq_posteriorMean1d`). In the general model `claimsLaw` with the prior
+`N(m, a)` and the claim laws `N(θ, s)`, the conditional expectations of the risk parameter and of the next claim given the past claims are `credibilityPremium`
 (`condExp_parameter_claimsLaw_gaussian`, `condExp_nextClaim_claimsLaw_gaussian`), so the premium has the
 least mean squared error among the square-integrable functions of the past claims
 (`integral_sq_nextClaim_sub_credibilityPremium_le`).
@@ -811,9 +811,9 @@ makes no efficiency claim about the fund.
 
 For one asset and a direct view, `condExp_eq_posteriorMean1d` identifies the conditional
 mean given the noisy view by Gaussian regression. The prior and the centered noise
-are jointly Gaussian and uncorrelated, with positive variances. The resulting
-conditional mean minimizes the Theil–Goldberger loss almost surely by the matrix
-result (`isMinOn_blLoss_condExp`). The scalar variance entry takes its formula as given.
+are jointly Gaussian and uncorrelated, with variances that are not both zero. If both
+are positive, the conditional mean minimizes the Theil–Goldberger loss almost surely by
+the matrix result (`isMinOn_blLoss_condExp`). The scalar variance entry takes its formula as given.
 For several views and positive definite covariances the normal equation follows from Bayes' rule for
 normal vectors (`map_prod_multivariateGaussian_eq_compProd`, `isBLPosteriorMean_gaussianGain`), and
 the posterior covariance is the inverse posterior precision (`gaussianUpdateCov_eq_inv`). The

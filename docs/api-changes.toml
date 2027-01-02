@@ -3843,7 +3843,7 @@ reason = "The bound on the expected exercise values is now proved. Drop the C an
 name = "MathFinLib.sampleMean"
 before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1961472494414971120", "umbrella"]
 after = ["MathFinLib.Insurance.CredibilityModel", "def", "1961472494414971120", "umbrella"]
-reason = "The sample mean moves with the general model. Both `import MathFinLib` and `import MathFinLib.Insurance.BuhlmannCredibility` still expose the same definition."
+reason = "The sample mean moves with the general model. Import `MathFinLib` or `MathFinLib.Insurance.CredibilityModel`; the definition is unchanged."
 
 [[declaration]]
 name = "MathFinLib.sum_pi_weight_mul_apply"

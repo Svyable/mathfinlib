@@ -156,7 +156,7 @@ proofs, idiom and the applications.
   a covariance matrix that may be singular. The credibility premium is that posterior mean with the
   sample mean as its one view.
 - **Generality.** The general credibility model had left its finite copy standing, with eight definitions
-  and eight theorems that only restated it. They are gone, and the three entries that used them are
+  and eleven theorems that only restated it. They are gone, and the three entries that used them are
   stated for any prior and any kernel.
 - **Architecture.** General facts moved out of the files that first needed them: the history
   equivalence, the inequality of Paley and Zygmund, a Gaussian process with a given covariance, the

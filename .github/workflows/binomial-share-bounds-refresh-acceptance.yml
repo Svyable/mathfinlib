@@ -1,0 +1,204 @@
+name: Native bounded-share refresh acceptance artifacts
+on:
+  push:
+    branches: ["research/binomial-share-bounds-refresh-acceptance"]
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BASE_SHA: "d3e38c603e10d079c1f6f53d51f34116cf25231a"
+      BASE_RUN: "53240003699"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Exact detached source and receiving pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "4a60dfae5c891d83f68c8db11cad0de3d2011590"
+          test "$(git rev-parse HEAD^1^1)" = "6ab17d92b3d041754dc12211cf53b52ad34cc3e8"
+          test "$(git rev-parse HEAD^1^2)" = "$BASE_SHA"
+          test "$(git rev-parse HEAD:.mailmap)" = "0a5ff44aaaf04b858da4e990552f9a388c163746"
+          test "$(git rev-parse HEAD:MathFinLib.lean)" = "c18613070c8a6b8d8b01feff5792ef46e88b89f2"
+          test "$(git rev-parse HEAD:MathFinLib/AxiomAudit.lean)" = "93aae651bfea458f193b947cda7dfae31d019ea9"
+          test "$(git rev-parse HEAD:MathFinLib/Blueprint.lean)" = "9e6cce234293cb8421ed1cb6e37895ae16e552ed"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/ShareBounds.lean)" = "c54921465b128ef8d1b279209faf5d6159df0167"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/BinomialShareBounds.lean)" = "7ac7a09f4b4fb33ff62adf70a51a6c2c405386f7"
+          test "$(git rev-parse HEAD:MathFinLibExamples.lean)" = "83607ef430a8ce85bea617f643e1ed0f1db2b123"
+          test "$(git rev-parse HEAD:MathFinLibExamples/Applications/BinomialShareBounds.lean)" = "8d8198d4509a55f87344953ab959d9860015caf6"
+          test "$(git rev-parse HEAD:MathFinLibTest.lean)" = "6305e7fae5df87aa3e1779651d175604d84572a6"
+          test "$(git rev-parse HEAD:MathFinLibTest/BinomialShareBounds.lean)" = "d062dde25cb0cb4e8d1a6009a4cc4394ce1996ea"
+          test "$(git rev-parse HEAD:README.md)" = "b14a93ba997e01f3f977f57fa62fb56458a11337"
+          test "$(git rev-parse HEAD:benchmarks/binomial.json)" = "52563c10666f40e34ca4f3118cd87ebfac8d218c"
+          test "$(git rev-parse HEAD:docs/blueprint_frontier.toml)" = "8b4a85bd45dcd32cee58b8270c6cc63d57ff74cc"
+          test "$(git rev-parse HEAD:docs/contributors.md)" = "173fc583ea293d30a63c04f5dd3829c0f4093b9d"
+          test "$(git rev-parse HEAD:MathFinLib/AxiomAuditGen.lean)" = "438a4ced729d3e6b718d39ae5c584ed3183bd7a1"
+          test "$(git rev-parse HEAD:docs/blueprint.md)" = "542ed19b231e49b5f6e4f16384d959e71592a6b0"
+          test "$(git rev-parse HEAD:docs/blueprint_nodes.json)" = "be875db6f15ae8cb3cc72f910152386071db6e22"
+          test "$(git rev-parse HEAD:verification_ledger.json)" = "d86395589d6f4e1bd6ba65213d9b0f8e3c25ac77"
+          test "$(git rev-parse HEAD:MathFinLib/Pricing/SuperhedgingDuality.lean)" = "8644ec695dc486c84025eec6c5047a6c55f0a205"
+          test "$(git rev-parse HEAD:MathFinLib/Models/Binomial/Model.lean)" = "b3392f5588fe7bfeee776b0afc805d3e54621e9a"
+          test "$(git rev-parse HEAD:lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git rev-parse HEAD:lake-manifest.json)" = "7562994375cd586d497942904277bf2bfc3cb788"
+          test "$(git rev-parse HEAD:lakefile.lean)" = "ba9439c477b4eec9b0f592915b8fabce5fdb4e26"
+          test "$(git rev-parse HEAD:tools/verify/axiom_audit_gen.py)" = "5ab7ba59fcf90a10b16a0f37c90e6f3696cf6864"
+          test "$(git rev-parse HEAD:tools/verify/ledger.py)" = "21520fbe7cacd2a009b1fe74f7b003e3a708f39e"
+          test "$(git rev-parse HEAD:tools/verify/ci_evidence.py)" = "86eef0ccf0f6271692e0631e45a2417dc0fd3533"
+          test "$(git rev-parse HEAD:tools/blueprint_render.py)" = "9d3edf37e5b424712ca4993ef6177f237d86dda5"
+          test "$(git rev-parse HEAD:.github/actions/lean-setup/action.yml)" = "4d7e126e0f88e1ac442afea108c8834b6def2b13"
+          python3 -m tools.verify.axiom_audit_gen --write
+          python3 -m tools.verify.axiom_audit_gen --check
+      - name: Validate exact upstream evidence and plan canonical stale receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/formal-applied-math/mathfinlib/actions/runs/$BASE_RUN" | jq -e --arg b "$BASE_SHA" '.head_sha == $b and .event == "push" and .head_branch == "main" and .conclusion == "success"'
+          gh api "repos/formal-applied-math/mathfinlib/actions/artifacts/18443508169" | jq -e '.name == "verification-evidence" and .expired == false and .digest == "sha256:7f07983395eff0c23f05df03cb5103391047dd0eeff38a163f38404db3a00a08"'
+          gh api "repos/formal-applied-math/mathfinlib/actions/artifacts/18443247853" | jq -e '.name == "decl-index" and .expired == false and .digest == "sha256:d6f14db44a32edeece1dedd649c045da71ddd6c1776f8a5d912e25efcd04b7a1"'
+          gh run download "$BASE_RUN" --repo formal-applied-math/mathfinlib --name verification-evidence --dir "$RUNNER_TEMP/baseline"
+          gh run download "$BASE_RUN" --repo formal-applied-math/mathfinlib --name decl-index --dir "$RUNNER_TEMP/base-index"
+          python3 -m tools.verify.ci_evidence validate "$RUNNER_TEMP/baseline" verification "$BASE_SHA"
+          python3 -m tools.verify.ci_evidence plan --base "$BASE_SHA" --reuse | tee "$RUNNER_TEMP/native-plan.log"
+          # A large stale inventory belongs in the repository's usual shard workflow,
+          # not this single focused runner. Stop, do not report a partial receipt.
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=json.loads(pathlib.Path('plan/ledger-plan.json').read_text())
+          print('Exact native stale-row selection:',p['selected'])
+          output=dict(line.split('=',1) for line in pathlib.Path(os.environ['GITHUB_OUTPUT']).read_text().splitlines() if '=' in line)
+          assert output['scope']=='stale' and 1 <= int(output['count']) <= 60, 'native sharded ledger verification required; no partial publication'
+          assert p['selected'] <= int(output['count']), 'masked plan lost stale entries'
+          PY
+          cp plan/verification_ledger.json verification_ledger.json
+      - uses: ./.github/actions/lean-setup
+      - name: Native full build and generated blueprint
+        run: |
+          set -euo pipefail
+          lake build
+          lake lint
+          lake build blueprint_export mathfinlib_index mathfinlib_proof_integrity
+          lake env lean -DautoImplicit=false -DwarningAsError=true MathFinLib/Pricing/BinomialShareBounds.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true MathFinLib/Models/Binomial/ShareBounds.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true MathFinLibExamples/Applications/BinomialShareBounds.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true MathFinLibTest/BinomialShareBounds.lean
+          lake exe blueprint_export MathFinLib.Blueprint > docs/blueprint_nodes.json
+          python3 tools/blueprint_render.py
+          python3 - <<'PY'
+          import json,tomllib
+          nodes=json.load(open('docs/blueprint_nodes.json'))
+          hit=[n for n in nodes if n['label']=='thm:binomial-share-bounds']
+          assert len(hit)==1 and hit[0]['name']=='MathFinLib.binomial_superReplication_share_bounds_iff' and hit[0]['leanOk'],hit
+          frontier=tomllib.load(open('docs/blueprint_frontier.toml','rb'))
+          assert not any(n['label']=='thm:binomial-share-bounds' for n in frontier.get('node',[]))
+          print('Exact canonical proved blueprint node; no duplicate frontier node')
+          PY
+      - name: Named standard-only client audits
+        run: |
+          set -euo pipefail
+          cat >/tmp/ShareBoundsAcceptance.lean <<'EOF'
+          import MathFinLibExamples.Applications.BinomialShareBounds
+          import MathFinLibTest.BinomialShareBounds
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_attained
+          #print axioms MathFinLib.superReplicates_binomial_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_iff
+          #print axioms MathFinLib.binomial_superReplication_share_bounds_attained
+          #print axioms MathFinLib.Examples.BinomialShareBounds.minimum_long_only_cap
+          #print axioms MathFinLibTest.BinomialShareBounds.forced_inventory_zero_claim
+          #print axioms MathFinLibTest.BinomialShareBounds.discounted_inventory_cap
+          EOF
+          lake env lean -DautoImplicit=false -DwarningAsError=true /tmp/ShareBoundsAcceptance.lean | tee /tmp/share-bounds-acceptance.txt
+          python3 - <<'PY'
+          import re
+          txt=open('/tmp/share-bounds-acceptance.txt').read()
+          names=["MathFinLib.superReplicates_binomial_share_bounds_attained","MathFinLib.superReplicates_binomial_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_iff","MathFinLib.binomial_superReplication_share_bounds_attained","MathFinLib.Examples.BinomialShareBounds.minimum_long_only_cap","MathFinLibTest.BinomialShareBounds.forced_inventory_zero_claim","MathFinLibTest.BinomialShareBounds.discounted_inventory_cap"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[(.*?)\]", txt, re.S)
+              if m:
+                  actual={a.strip() for a in m.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(name,actual)
+              else:
+                  assert f"'{name}' does not depend on any axioms" in txt,name
+          print(f'{len(names)} named standard-only audits passed')
+          PY
+      - name: Fresh kernel replay of exact proof and consumer modules
+        run: |
+          set -euo pipefail
+          for m in MathFinLib.Pricing.BinomialShareBounds MathFinLib.Models.Binomial.ShareBounds MathFinLibExamples.Applications.BinomialShareBounds MathFinLibTest.BinomialShareBounds; do
+            lake env leanchecker --verbose --fresh "$m" > "$RUNNER_TEMP/fresh-$m.log" 2>&1 || { tail -40 "$RUNNER_TEMP/fresh-$m.log"; exit 1; }
+            tail -3 "$RUNNER_TEMP/fresh-$m.log"
+          done
+      - name: Current native ledger generation (stateless compiled checker)
+        env:
+          LEDGER_EXEC_LOCAL: '1'
+        run: |
+          set -euo pipefail
+          python3 -m tools.verify.ledger verify --strict --exec --stale --fragment fragment-build.json --timeout 600
+          python3 -m tools.verify.ledger merge-fragments --strict --scope stale fragment-build.json
+          python3 -m tools.verify.ledger status --strict
+          python3 - <<'PY'
+          import json,os
+          rows=json.load(open('fragment-build.json'))
+          r=rows['mf-binomial-share-bounds']
+          assert r['verified_at_commit']==os.environ['GITHUB_SHA'],r
+          print('Native new benchmark receipt verified at exact acceptance head')
+          PY
+      - name: Native host tests, checked blueprint issue, proof and application inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATHFINLIB_INDEX_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --require-hashes -r requirements/verify.txt
+          python3 -m pytest tests/ -q -m 'not compiled' --strict-skips
+          python3 -m tools.verify.catedra check --base "$BASE_SHA"
+          python3 -m tools.verify.blueprint_issues check --repo formal-applied-math/mathfinlib --branch --pr 1598 --base "$BASE_SHA"
+          lake env bash -euc '
+            index=.lake/build/bin/mathfinlib_index
+            "$index" decl-index.json 4
+            "$index" --public-api api-index.json
+            "$index" frontier-index.json 1 MathFinLibFrontier
+            "$index" examples-index.json 1 MathFinLibExamples
+          '
+          python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-landmarks --require-consumers --revision "$GITHUB_SHA"
+          python3 -m tools.verify.ratchet check --index decl-index.json
+          python3 -m tools.verify.decl_index check decl-index.json
+          python3 -m tools.verify.decl_index check-frontier frontier-index.json
+          python3 -m tools.verify.public_api "$RUNNER_TEMP/base-index/api-index.json" api-index.json --base-revision "$BASE_SHA" --head-revision "$GITHUB_SHA" --changes docs/api-changes.toml
+          python3 -m tools.verify.decl_diff "$RUNNER_TEMP/base-index/decl-index.json" decl-index.json --names-on-toolchain-change
+          python3 -m tools.verify.proof_integrity --report proof-integrity.json --jobs 1 --revision "$GITHUB_SHA" --base "$BASE_SHA"
+          python3 -m pip install --quiet --require-hashes -r requirements/test.txt
+          export MATHFINLIB_TEST_INDEX_COMMAND="$PWD/.lake/build/bin/mathfinlib_index"
+          export MATHFINLIB_TEST_PROOF_INTEGRITY_COMMAND="$PWD/.lake/build/bin/mathfinlib_proof_integrity"
+          lake env python3 -m pytest -q -m compiled --strict-skips tests/test_downstream_compiled.py tests/test_proof_integrity.py tests/test_public_api.py tests/test_ledger*.py
+      - name: Genuine generated files and exact evidence artifact
+        run: |
+          set -euo pipefail
+          mkdir -p acceptance
+          git diff --exit-code -- . ':!MathFinLib/AxiomAuditGen.lean' ':!docs/blueprint_nodes.json' ':!docs/blueprint.md' ':!verification_ledger.json'
+          git diff -- MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md verification_ledger.json > acceptance/generated.patch
+          test -s acceptance/generated.patch
+          git diff --stat -- MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md verification_ledger.json
+          git hash-object MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md verification_ledger.json | tee acceptance/generated-git-blobs.txt
+          sha256sum MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md verification_ledger.json | tee acceptance/generated-sha256.txt
+          cp --parents MathFinLib/AxiomAuditGen.lean docs/blueprint_nodes.json docs/blueprint.md verification_ledger.json acceptance/
+          cp /tmp/share-bounds-acceptance.txt "$RUNNER_TEMP/native-plan.log" "$RUNNER_TEMP"/fresh-*.log fragment-build.json proof-integrity.json acceptance/
+          printf '%s\n' "$GITHUB_SHA" "$BASE_SHA" > acceptance/exact-heads.txt
+          git diff --exit-code -- MathFinLib/Models/Binomial/ShareBounds.lean MathFinLib/Pricing/BinomialShareBounds.lean MathFinLibExamples/Applications/BinomialShareBounds.lean MathFinLibTest/BinomialShareBounds.lean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bounded-share-refresh-generated
+          path: acceptance/
+          if-no-files-found: error

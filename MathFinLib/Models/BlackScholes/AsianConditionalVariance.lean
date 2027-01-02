@@ -62,12 +62,6 @@ noncomputable def condVarExpSum (S r σ : ℝ) {m : ℕ} (ts u : Fin m → ℝ) 
   let g := fun k ↦ u k * (S * Real.exp (r * ts k) * Real.exp (c k * z - c k ^ 2 / 2))
   ∑ i, ∑ j, g i * g j * (Real.exp (σ ^ 2 * min (ts i) (ts j) - c i * c j) - 1)
 
-/-- The basket as a weighted sum of exponentials `exp(σ W_{tₖ})`. -/
-private lemma basket_eq_sum_mul_exp {m : ℕ} (S r σ : ℝ) (ts : Fin m → ℝ≥0) (u w : Fin m → ℝ) :
-    ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * w k))
-      = ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ))) * Real.exp (σ * w k) :=
-  Finset.sum_congr rfl fun k _ ↦ by rw [Real.exp_add]; ring
-
 /-- `cov[σ W_s, σ W_t] = σ² min(s, t)`. -/
 private lemma covariance_const_mul_eval {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W P)
     (σ : ℝ) (s t : ℝ≥0) :
@@ -94,7 +88,7 @@ theorem condVar_ae_eq_condVarExpSum {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasura
   obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW ts u σ hvar
   set a := fun k ↦ u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ))) with ha
   have hX : X = fun ω ↦ ∑ k, a k * Real.exp (σ * W (ts k) ω) :=
-    funext fun ω ↦ basket_eq_sum_mul_exp S r σ ts u fun k ↦ W (ts k) ω
+    funext fun ω ↦ Finset.sum_congr rfl fun k _ ↦ by rw [Real.exp_add]; ring
   rw [hX]
   refine (condVar_sum_mul_exp_of_gaussianPairs hlaw hZm (fun k ω ↦ σ * W (ts k) ω) a
     (fun k ↦ (hk k).1) fun i j ↦ brownian_add_pair_gaussian hW.toIsPreBrownianReal ts u σ
@@ -126,8 +120,10 @@ theorem integral_condVarExpSum_eq {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurabl
   intro sd Z F c
   obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW ts u σ hvar
   set a := fun k ↦ u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ))) with ha
-  rw [← integral_congr_ae (condVar_ae_eq_condVarExpSum hW S r σ ts u hvar),
-    funext fun ω ↦ basket_eq_sum_mul_exp S r σ ts u fun k ↦ W (ts k) ω]
+  have hX : (fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ) + σ * W (ts k) ω)))
+      = fun ω ↦ ∑ k, a k * Real.exp (σ * W (ts k) ω) :=
+    funext fun ω ↦ Finset.sum_congr rfl fun k _ ↦ by rw [Real.exp_add]; ring
+  rw [← integral_congr_ae (condVar_ae_eq_condVarExpSum hW S r σ ts u hvar), hX]
   refine (integral_condVar_sum_mul_exp_of_gaussianPairs hlaw hZm (fun k ω ↦ σ * W (ts k) ω) a
     (fun k ↦ (hk k).1) fun i j ↦ brownian_add_pair_gaussian hW.toIsPreBrownianReal ts u σ
       (σ / sd) i j).trans ?_

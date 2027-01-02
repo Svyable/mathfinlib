@@ -172,7 +172,7 @@ private lemma setIntegral_eq_intervalIntegral {T t : ℝ≥0} {F : ℝ≥0 → �
 
 /-- The double integral of `1/(c − min x s)` over `[0, m]²` is twice the integral of
 `(m − x)/(c − x) = 1 − (c − m)/(c − x)`, also for `m = c`. -/
-private lemma integral_integral_inv_sub_min {c m : ℝ} (h0 : 0 ≤ m) (h : m ≤ c) :
+lemma integral_integral_inv_sub_min {c m : ℝ} (h0 : 0 ≤ m) (h : m ≤ c) :
     ∫ s in (0 : ℝ)..m, ∫ x in (0 : ℝ)..m, (c - min x s)⁻¹
       = 2 * ∫ x in (0 : ℝ)..m, (1 - (c - m) * (c - x)⁻¹) := by
   have hinv {s : ℝ} (h0 : 0 ≤ s) (h : s < c) :

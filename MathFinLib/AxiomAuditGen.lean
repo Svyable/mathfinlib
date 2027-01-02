@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3082 MathFinLib constants, 30 upstream). Citations
+corpus (3086 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -6941,6 +6941,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
 
+/-- info: 'MathFinLib.convexOrder_oneFactorLoss_gradeMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_oneFactorLoss_gradeMean
+
 /-- info: 'MathFinLib.convexOrder_sum_of_completelyMixable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_sum_of_completelyMixable
@@ -10013,6 +10017,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.lookbackFloatingCall_ge_bsCallFormula
 
+/-- info: 'MathFinLib.lossMean_le_gradeMean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lossMean_le_gradeMean
+
+/-- info: 'MathFinLib.lossMean_pair_le_average_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lossMean_pair_le_average_iff
+
 /-- info: 'MathFinLib.lowerSemicontinuous_uncurry_weakTransportCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.lowerSemicontinuous_uncurry_weakTransportCost
@@ -10192,6 +10204,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.measureReal_liDefaultTime_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_liDefaultTime_le
+
+/-- info: 'MathFinLib.measureReal_loss_pos_two_loans' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_loss_pos_two_loans
 
 /-- info: 'MathFinLib.measureReal_migrationLoss_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

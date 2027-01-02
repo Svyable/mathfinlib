@@ -1553,6 +1553,68 @@
       }
     },
     {
+      "id": "mf-class-average-mean-loss",
+      "name": "Class averages are the worst case for a convex mean loss",
+      "description": "Independent losses of sizes e_i ≥ 0, equal within each class of a partition, occur with chances p_i in [0, 1]. Giving every loss the average chance of its class does not lower the mean of φ(x + total loss) when φ has nondecreasing increments, as every convex function has. For two equal losses, averaging never lowers the mean at x, whatever the two chances, exactly when the second difference of φ there is nonnegative.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.AveragedLoss\n\nopen Finset MathFinLib\n\ntheorem class_average_mean_loss {ι κ : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq κ]\n    {b : ι → κ} {e p : ι → ℝ} {φ : ℝ → ℝ} (hφ : IncrementMono φ) (he : ∀ i, 0 ≤ e i)\n    (heb : ∀ i j, b i = b j → e i = e j) (hp : ∀ i, p i ∈ Set.Icc 0 1) (x : ℝ) :\n    lossMean φ e p univ x ≤ lossMean φ e (gradeMean b p) univ x :=\n  MathFinLib.lossMean_le_gradeMean hφ he heb hp x\n\ntheorem pair_average_mean_loss_iff (φ : ℝ → ℝ) (x s : ℝ) :\n    (∀ p : Fin 2 → ℝ, (∀ i, p i ∈ Set.Icc 0 1) →\n      lossMean φ (fun _ ↦ s) p univ x ≤\n        lossMean φ (fun _ ↦ s) (fun _ : Fin 2 ↦ (p 0 + p 1) / 2) univ x) ↔\n      φ (x + s) - φ x ≤ φ (x + s + s) - φ (x + s) :=\n  MathFinLib.lossMean_pair_le_average_iff φ x s\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "W. Hoeffding, On the distribution of the number of successes in independent trials, Ann. Math. Statist. 27 (1956), Theorem 3 (one class, unit sizes).",
+        "citations": [
+          {
+            "key": "Hoeffding1956",
+            "locator": "Theorem 3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many independent losses, each of a fixed size. Hoeffding's theorem is the case of one class and unit sizes; the classes and the sizes that differ between classes are this library's extension. The sizes must be equal within a class. When the inequality is strict is not stated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-grade-average-convex-order",
+      "name": "Averaging default probabilities within a rating grade raises the loss in convex order",
+      "description": "In the one-factor Gaussian threshold model let all loans of a rating grade have the same size and the same asset correlation; both may differ between grades. Giving every loan the average default probability of its grade raises the portfolio loss in convex order, so stop-loss premiums, expected shortfall and the expected loss of the most senior tranche are not understated. The probability of a loss can be: two independent loans at 20% and 60% have one with probability 68%, and 64% when both get 40%.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Credit.GradeAverage\n\nopen MeasureTheory ProbabilityTheory Set MathFinLib\n\nvariable {Ω ι κ : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  {F : Ω → ℝ}\n\ntheorem grade_average_convex_order [Fintype ι] [DecidableEq κ] {e ρ π : ι → ℝ} {ε : ι → Ω → ℝ}\n    {b : ι → κ} (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)\n    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hπ : ∀ i, π i ∈ Ioo 0 1)\n    (hρ0 : ∀ i, 0 ≤ ρ i) (hρ1 : ∀ i, ρ i < 1) (he : ∀ i, 0 ≤ e i)\n    (heb : ∀ i j, b i = b j → e i = e j) (hρb : ∀ i j, b i = b j → ρ i = ρ j) :\n    ConvexOrder (P.map (oneFactorLoss e ρ π F ε))\n      (P.map (oneFactorLoss e ρ (gradeMean b π) F ε)) :=\n  MathFinLib.convexOrder_oneFactorLoss_gradeMean hF hε hεind hFε hπ hρ0 hρ1 he heb hρb\n\ntheorem loss_probability_understated {ε : Fin 2 → Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)\n    (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hεind : iIndepFun ε P)\n    (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) :\n    P.real {ω | 0 < oneFactorLoss 1 0 ![1 / 5, 3 / 5] F ε ω} = 17 / 25 ∧\n      P.real {ω | 0 < oneFactorLoss 1 0 (gradeMean (fun _ ↦ ()) ![1 / 5, 3 / 5]) F ε ω} =\n        16 / 25 :=\n  MathFinLib.measureReal_loss_pos_two_loans hF hε hεind hFε\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, Loan portfolio value (2002) (the model); J. Ansari and E. Lütkebohmert, Robust Bernoulli mixture models for credit portfolio risk (2026) (convex order of Bernoulli mixtures with the same default probabilities); S. G. Hanson, M. H. Pesaran and T. Schuermann, Firm heterogeneity and credit risk diversification (2008) (large portfolios with different default thresholds).",
+        "citations": [
+          {
+            "key": "Vasicek2002",
+            "locator": "the model"
+          },
+          {
+            "key": "AnsariLutkebohmert2026",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "HansonPesaranSchuermann2008",
+            "locator": "heterogeneous default thresholds"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A finite portfolio over one horizon with one standard normal factor, loss given default fixed per loan, default probabilities strictly between 0 and 1 and asset correlations in [0, 1). Size and correlation must be equal within a grade. No statement is taken from the cited papers word for word. Mezzanine tranches, several factors and random recovery are not treated.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Statements, proofs and documentation drafted by Claude under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-cox-default-time-random-intensity",
       "name": "The Default Time with a Random Intensity, and the Value of a Claim Subject to Default",
       "description": "Let h be a progressive default intensity, almost surely nonnegative with a finite integral up to every date, and let the clock be a unit exponential variable. The default time τ is the first time ∫₀ᵗ h reaches the clock, and ⊤ if it never does. If the clock is independent of the market information 𝓕_t, then P(τ > t | 𝓕_t) = exp(−∫₀ᵗ h) almost surely. If it is independent of 𝓕_T, the short rate r is progressive and almost surely integrable up to T, and the assets are known at T, then a terminal claim X on them paid at T if τ > T is worth the claim discounted at the short rate plus the intensity: E[exp(−∫₀ᵀ r) X 1{τ > T}] = E[exp(−∫₀ᵀ (r + h)) X].",

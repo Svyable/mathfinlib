@@ -290,6 +290,7 @@ public import MathFinLib.Probability.Gaussian.ErrorFunction
 public import MathFinLib.Probability.Gaussian.NormalQuantile
 public import MathFinLib.Probability.Gaussian.NormalTail
 public import MathFinLib.Probability.Gaussian.NormalMillsRatio
+public import MathFinLib.Probability.Gaussian.AverageCrossing
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
 public import MathFinLib.Probability.Laws.StudentT
 public import MathFinLib.Probability.Laws.SymmetricCDF
@@ -315,6 +316,7 @@ public import MathFinLib.Probability.Dependence.KendallTau
 public import MathFinLib.Probability.Laws.ExtremeValue
 public import MathFinLib.Probability.Laws.ConvexOrder
 public import MathFinLib.Probability.Laws.ConvexOrderCalls
+public import MathFinLib.Probability.Laws.AveragedLoss
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CondExpPullOut
 public import MathFinLib.Probability.Analysis.CylinderApproximation
@@ -1851,6 +1853,7 @@ public import MathFinLib.Risk.Credit.OneFactorCopula
 public import MathFinLib.Risk.Credit.OneFactorMerton
 -- The ends of the one-factor family and the risk-neutral probability shift
 public import MathFinLib.Risk.Credit.OneFactorEnds
+public import MathFinLib.Risk.Credit.GradeAverage
 public import MathFinLib.Risk.DelbaenFatou
 
 -- Choice

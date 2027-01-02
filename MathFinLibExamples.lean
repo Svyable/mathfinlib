@@ -205,6 +205,7 @@ public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
+public import MathFinLibExamples.Applications.TwoLoansOneGrade
 public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
@@ -646,6 +647,9 @@ Each application states what the library supplies and what it does not.
   investors in two stocks, with their betas and market premium.
 * `Applications.TwoLoanCapital`: two loans with no 99% value-at-risk of their own can need one
   unit of capital together, and neither independence nor joint default shows it.
+* `Applications.TwoLoansOneGrade`: two loans of one rating grade with default probabilities 1% and
+  3%, both given the average 2%: at every asset correlation this does not understate the chance
+  that both default and does not overstate the chance that at least one does.
 * `Applications.TwoRateScenarios`: a mean-reverting rate gap that starts at one of two levels; the
   forward equation gives the integral of an unbounded function against its density at every date.
 

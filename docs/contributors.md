@@ -131,7 +131,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   `(a, b, 0)` class of claim counts.
 - [Sven Hardy Benson](https://github.com/Svyable) proved that convex decay of price impact admits no
   transaction-triggered manipulation, with the least-cost schedules, that kernels flat at zero
-  have no critical transaction cost and that some kernels that are not convex have one, and
-  formalized the Nash equilibrium of the market impact game, with AI assistance.
+  have no critical transaction cost and that some kernels that are not convex have one, and that
+  averaging default probabilities within a rating grade raises the portfolio loss in convex order,
+  and formalized the Nash equilibrium of the market impact game, with AI assistance.
 
 Each module's header names its authors.

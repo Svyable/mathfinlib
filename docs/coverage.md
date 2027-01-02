@@ -11604,3 +11604,29 @@ theorem of Schied and Zhang without risk aversion. Equal positions and two oppos
 Not proved: risk aversion, and strategies that react to the price.
 
 Worked example: [TwoSellers](../MathFinLibExamples/Applications/TwoSellers.lean).
+
+### One default probability for each rating grade (2027-01-01)
+
+`mf-grade-average-convex-order` (`MathFinLib.convexOrder_oneFactorLoss_gradeMean`,
+`MathFinLib/Risk/Credit/GradeAverage.lean`): in the one-factor Gaussian threshold model let all loans
+of a rating grade have the same size and the same asset correlation. Giving every loan the average
+default probability of its grade raises the portfolio loss in convex order. So the averages do not
+understate expected shortfall (`expectedShortfall_oneFactorLoss_le_gradeMean`) or the expected loss
+of the most senior tranche (`integral_seniorTranche_le_gradeMean`), and do not overstate the expected
+loss of the equity tranche (`integral_equityTranche_gradeMean_le`). The probability of a loss can be
+understated (`measureReal_loss_pos_two_loans`). Blueprint: `thm:grade-average-convex-order`.
+
+`mf-class-average-mean-loss` (`MathFinLib.lossMean_le_gradeMean`,
+`MathFinLib/Probability/Laws/AveragedLoss.lean`): the same for independent losses, without finance.
+Hoeffding's theorem of 1956 is the case of one class and unit sizes, which Charles Arnal formalized
+first, with its uniqueness, in atlas-lean (`equal_bias_convex_count_maximum`, pull request 39887).
+Blueprint: `thm:class-average-mean-loss`.
+
+The step between the two is that the conditional default probability at the average crosses the
+average conditional default probability once, from above (`gradeMean_oneFactorPD_crossing`, from
+`sum_Phi_sub_crossing` in `MathFinLib/Probability/Gaussian/AverageCrossing.lean`).
+
+Not proved: mezzanine tranches, grades with different sizes or correlations inside one grade, several
+factors, and random recovery.
+
+Worked example: [TwoLoansOneGrade](../MathFinLibExamples/Applications/TwoLoansOneGrade.lean).

@@ -120,6 +120,7 @@ import MathFinLib.Models.BlackScholes.HeynenKatValuation
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
+import MathFinLib.Probability.Laws.AveragedLoss
 import MathFinLib.Probability.Laws.Quantile
 import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
 import MathFinLib.Probability.Laws.QuantileConvergence
@@ -385,6 +386,7 @@ import MathFinLib.Risk.LawInvariance
 import MathFinLib.Risk.OptionalDecomposition
 import MathFinLib.Risk.ComponentVaR
 import MathFinLib.Risk.ContractRisk
+import MathFinLib.Risk.Credit.GradeAverage
 import MathFinLib.Risk.Credit.OneFactorCopula
 import MathFinLib.Risk.Credit.OneFactorMerton
 import MathFinLib.Risk.Credit.TrancheLeg
@@ -6883,6 +6885,31 @@ attribute [blueprint "thm:one-factor-copula-default"
   migration rows as marginals (`sum_jointMigration_right`). Weak convergence of the loss laws and
   the Heaviside limit at $\rho \to 1$ are not stated. -/)]
   MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds
+
+attribute [blueprint "thm:class-average-mean-loss"
+  (title := "Class averages are the worst case for a convex mean loss")
+  (statement := /-- Independent losses of sizes $e_i\ge0$ occur with chances $p_i\in[0,1]$, and the
+  sizes are equal within each class of a partition of the indices. Giving every loss the average
+  chance of its class does not lower $E[\varphi(x+\sum_i e_i\mathbf 1_i)]$ when the increments
+  $\varphi(x+s)-\varphi(x)$, $s\ge0$, are nondecreasing in $x$, as they are for every convex
+  $\varphi$ (`ConvexOn.incrementMono`). With one class and unit sizes this is Hoeffding's theorem of
+  1956. For two equal losses the condition is exact (`lossMean_pair_le_average_iff`). -/)]
+  MathFinLib.lossMean_le_gradeMean
+
+attribute [blueprint "thm:grade-average-convex-order"
+  (title := "Averaging default probabilities within a rating grade raises the loss in convex order")
+  (uses := ["def:convex-order", "thm:one-factor-copula-default", "thm:class-average-mean-loss"])
+  (statement := /-- In the one-factor Gaussian model, loan $i$ of size $e_i\ge0$ defaults when
+  $\sqrt{\rho_i}F+\sqrt{1-\rho_i}\,\varepsilon_i\le\Phi^{-1}(\pi_i)$, with $\pi_i\in(0,1)$ and
+  $0\le\rho_i<1$. Let $e_i$ and $\rho_i$ be equal within each rating grade. Then the portfolio loss
+  is below, in convex order, the loss of the portfolio in which every $\pi_i$ is replaced by the
+  average of its grade. So the averages do not understate expected shortfall
+  (`expectedShortfall_oneFactorLoss_le_gradeMean`) or the expected loss of the most senior tranche
+  (`integral_seniorTranche_le_gradeMean`), and do not overstate the expected loss of the equity
+  tranche (`integral_equityTranche_gradeMean_le`). They can understate the probability of a loss:
+  two independent loans at 20% and 60% have one with probability 68%, and 64% at the average
+  (`measureReal_loss_pos_two_loans`). -/)]
+  MathFinLib.convexOrder_oneFactorLoss_gradeMean
 
 attribute [blueprint "thm:aave-liquidation-kmv"
   (title := "Liquidation of a lending position is Merton default")

@@ -7269,6 +7269,21 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds
 
+/-- info: 'MathFinLib.lossMean_le_gradeMean' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lossMean_le_gradeMean
+
+/-- info: 'MathFinLib.convexOrder_oneFactorLoss_gradeMean' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_oneFactorLoss_gradeMean
+
+/-- info: 'MathFinLib.measureReal_loss_pos_two_loans' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_loss_pos_two_loans
+
 /-! ### The survival model; Panjer's recursion for the aggregate loss (#116, #86)
 
 `survive_eq_exp_neg_integral_force` writes the survival probability as the exponential of the

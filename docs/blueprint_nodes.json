@@ -10228,6 +10228,24 @@
   "label": "thm:variance-optimal-hedging",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VarianceOptimalHedge.lean"},
+ {"uses":
+  ["thm:class-average-mean-loss",
+   "def:quantile",
+   "thm:one-factor-copula-default",
+   "def:convex-order",
+   "def:standard-normal-cdf"],
+  "title":
+  "Averaging default probabilities within a rating grade raises the loss in convex order",
+  "text":
+  "In the one-factor Gaussian model, loan $i$ of size $e_i\\ge0$ defaults when\n  $\\sqrt{\\rho_i}F+\\sqrt{1-\\rho_i}\\,\\varepsilon_i\\le\\Phi^{-1}(\\pi_i)$, with $\\pi_i\\in(0,1)$ and\n  $0\\le\\rho_i<1$. Let $e_i$ and $\\rho_i$ be equal within each rating grade. Then the portfolio loss\n  is below, in convex order, the loss of the portfolio in which every $\\pi_i$ is replaced by the\n  average of its grade. So the averages do not understate expected shortfall\n  (`expectedShortfall_oneFactorLoss_le_gradeMean`) or the expected loss of the most senior tranche\n  (`integral_seniorTranche_le_gradeMean`), and do not overstate the expected loss of the equity\n  tranche (`integral_equityTranche_gradeMean_le`). They can understate the probability of a loss:\n  two independent loans at 20% and 60% have one with probability 68%, and 64% at the average\n  (`measureReal_loss_pos_two_loans`).",
+  "name": "MathFinLib.convexOrder_oneFactorLoss_gradeMean",
+  "module": "MathFinLib.Risk.Credit.GradeAverage",
+  "line": 256,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:grade-average-convex-order",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/GradeAverage.lean"},
  {"uses": ["def:local-martingale", "def:integral-operator", "def:martingale"],
   "title":
   "The integral against a local martingale with jumps is a local martingale",
@@ -11050,6 +11068,18 @@
   "label": "thm:ito-integral-martingale",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean"},
+ {"uses": [],
+  "title": "Class averages are the worst case for a convex mean loss",
+  "text":
+  "Independent losses of sizes $e_i\\ge0$ occur with chances $p_i\\in[0,1]$, and the\n  sizes are equal within each class of a partition of the indices. Giving every loss the average\n  chance of its class does not lower $E[\\varphi(x+\\sum_i e_i\\mathbf 1_i)]$ when the increments\n  $\\varphi(x+s)-\\varphi(x)$, $s\\ge0$, are nondecreasing in $x$, as they are for every convex\n  $\\varphi$ (`ConvexOn.incrementMono`). With one class and unit sizes this is Hoeffding's theorem of\n  1956. For two equal losses the condition is exact (`lossMean_pair_le_average_iff`).",
+  "name": "MathFinLib.lossMean_le_gradeMean",
+  "module": "MathFinLib.Probability.Laws.AveragedLoss",
+  "line": 284,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:class-average-mean-loss",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/AveragedLoss.lean"},
  {"uses":
   ["def:sabr-model",
    "thm:ito-formula-family-local-energy",

@@ -355,8 +355,9 @@ open MeasureTheory
 
 variable {Z : Type*} {mZ : MeasurableSpace Z} {μ : Measure Z}
 
-/-- The chance of an exact set of losses is integrable in the factor. -/
-private lemma integrable_prod_ite [DecidableEq ι] [IsFiniteMeasure μ] {q : ι → Z → ℝ}
+/-- The chance that, among the losses in `T`, exactly those in `S` occur is integrable in the
+factor. -/
+lemma integrable_prod_ite [DecidableEq ι] [IsFiniteMeasure μ] {q : ι → Z → ℝ}
     (hq : ∀ i, Measurable (q i)) (hqI : ∀ i z, q i z ∈ Set.Icc 0 1) (T S : Finset ι) :
     Integrable (fun z ↦ ∏ i ∈ T, if i ∈ S then q i z else 1 - q i z) μ := by
   have hm : Measurable fun z ↦ ∏ i ∈ T, if i ∈ S then q i z else 1 - q i z := by

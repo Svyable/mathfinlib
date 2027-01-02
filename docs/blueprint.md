@@ -190,6 +190,7 @@ graph TD
   carrMadan["Carr–Madan spanning identity"]:::proved
   changeOfNumeraire["Change of numéraire"]:::proved
   cirBondLoadings["CIR bond-price loadings"]:::proved
+  classAverageMeanLoss["Class averages are the worst case for a convex mean loss"]:::proved
   compoundPoissonMgf["Compound Poisson moment generating function"]:::proved
   coneSeparation["Separation theorem for closed convex cones"]:::proved
   dcfTrinomialFactors["Recombining trinomial cash-flow factors"]:::proved
@@ -605,6 +606,7 @@ graph TD
   generalAttainableClaim["Attainability of a claim on a general state space"]:::proved
   generalSemimartingaleIntegral["The stochastic integral against a semimartingale with jumps"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
+  gradeAverageConvexOrder["Averaging default probabilities within a rating grade raises the loss in convex order"]:::proved
   hedgedCoherentRiskLub["The common upper-price representation of hedged coherent risk"]:::proved
   hedgedPositionRisk["Risk of a hedged position"]:::proved
   hoeffdingCovarianceCopula["The covariance as an integral of the copula"]:::proved
@@ -2846,6 +2848,11 @@ graph TD
   market --> glostenMilgromQuote
   pricingMeasure --> glostenMilgromQuote
   conditionalExpectationPricingMeasure --> glostenMilgromQuote
+  convexOrder --> gradeAverageConvexOrder
+  quantile --> gradeAverageConvexOrder
+  standardNormalCdf --> gradeAverageConvexOrder
+  classAverageMeanLoss --> gradeAverageConvexOrder
+  oneFactorCopulaDefault --> gradeAverageConvexOrder
   coherentRiskMeasure --> hedgedCoherentRiskLub
   convexRiskMeasure --> hedgedCoherentRiskLub
   finiteGainPricing --> hedgedCoherentRiskLub
@@ -8303,6 +8310,7 @@ graph TD
 | `thm:carr-madan` Carr–Madan spanning identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acarr-madan%22%20in%3Abody) |
 | `thm:change-of-numeraire` Change of numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Achange-of-numeraire%22%20in%3Abody) |
 | `thm:cir-bond-loadings` CIR bond-price loadings | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-loadings%22%20in%3Abody) |
+| `thm:class-average-mean-loss` Class averages are the worst case for a convex mean loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aclass-average-mean-loss%22%20in%3Abody) |
 | `thm:compound-poisson-mgf` Compound Poisson moment generating function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acompound-poisson-mgf%22%20in%3Abody) |
 | `thm:cone-separation` Separation theorem for closed convex cones | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acone-separation%22%20in%3Abody) |
 | `thm:dcf-trinomial-factors` Recombining trinomial cash-flow factors | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-trinomial-factors%22%20in%3Abody) |
@@ -8718,6 +8726,7 @@ graph TD
 | `thm:general-attainable-claim` Attainability of a claim on a general state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ageneral-attainable-claim%22%20in%3Abody) |
 | `thm:general-semimartingale-integral` The stochastic integral against a semimartingale with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ageneral-semimartingale-integral%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
+| `thm:grade-average-convex-order` Averaging default probabilities within a rating grade raises the loss in convex order | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agrade-average-convex-order%22%20in%3Abody) |
 | `thm:hedged-coherent-risk-lub` The common upper-price representation of hedged coherent risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-coherent-risk-lub%22%20in%3Abody) |
 | `thm:hedged-position-risk` Risk of a hedged position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-position-risk%22%20in%3Abody) |
 | `thm:hoeffding-covariance-copula` The covariance as an integral of the copula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahoeffding-covariance-copula%22%20in%3Abody) |

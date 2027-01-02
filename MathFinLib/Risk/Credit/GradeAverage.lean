@@ -5,6 +5,7 @@ Authors: Sven Hardy Benson
 -/
 module
 
+public import MathFinLib.Probability.Analysis.CallPayoff
 public import MathFinLib.Probability.Gaussian.AverageCrossing
 public import MathFinLib.Probability.Laws.AveragedLoss
 public import MathFinLib.Risk.ConvexOrderSums
@@ -126,20 +127,6 @@ private lemma integral_defaultInd (hρ1 : ∀ i, ρ i < 1) (i : ι) (z : ℝ) :
   simp_rw [h]
   rw [integral_indicator_one measurableSet_Iic, oneFactorPD, Phi_def, measureReal_def]
 
-/-- The joint law of the factor and the individual terms is the product law. -/
-private lemma hasLaw_factor_prodMk [IsProbabilityMeasure P] (hF : HasLaw F (gaussianReal 0 1) P)
-    (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hεind : iIndepFun ε P)
-    (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) :
-    HasLaw (fun ω ↦ (F ω, fun i ↦ ε i ω))
-      ((gaussianReal 0 1).prod (Measure.pi fun _ : ι ↦ gaussianReal 0 1)) P := by
-  have hvec : AEMeasurable (fun ω i ↦ ε i ω) P :=
-    AEMeasurable.of_eval fun i ↦ (hε i).aemeasurable
-  refine ⟨hF.aemeasurable.prodMk hvec, ?_⟩
-  rw [(indepFun_iff_map_prod_eq_prod_map_map hF.aemeasurable hvec).1 hFε, hF.map_eq,
-    (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hε i).aemeasurable).1 hεind]
-  congr 1
-  exact congrArg Measure.pi (funext fun i ↦ (hε i).map_eq)
-
 /-- **The loss is a mixture over the factor.** In the one-factor Gaussian threshold model with
 sizes `e i`, default probabilities `π i` and asset correlations `ρ i < 1`, the mean of any function
 of the portfolio loss is the Gaussian integral of its mean over independent defaults with the
@@ -154,7 +141,16 @@ theorem integral_comp_oneFactorLoss [DecidableEq ι] [IsProbabilityMeasure P]
     (q := fun i (x : ℝ × (ι → ℝ)) ↦ defaultInd ρ π i x.1 (x.2 i))
     (fun i ↦ measurable_defaultInd i measurable_fst ((measurable_pi_apply i).comp measurable_snd))
     (fun i x ↦ defaultInd_mem i _ _) Finset.univ 0
-  have h1 := (hasLaw_factor_prodMk hF hε hεind hFε).integral_comp hint.aestronglyMeasurable
+  have hvec : AEMeasurable (fun ω i ↦ ε i ω) P :=
+    AEMeasurable.of_eval fun i ↦ (hε i).aemeasurable
+  have hlaw : HasLaw (fun ω ↦ (F ω, fun i ↦ ε i ω))
+      ((gaussianReal 0 1).prod (Measure.pi fun _ : ι ↦ gaussianReal 0 1)) P := by
+    refine ⟨hF.aemeasurable.prodMk hvec, ?_⟩
+    rw [(indepFun_iff_map_prod_eq_prod_map_map hF.aemeasurable hvec).1 hFε, hF.map_eq,
+      (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hε i).aemeasurable).1 hεind]
+    congr 1
+    exact congrArg Measure.pi (funext fun i ↦ (hε i).map_eq)
+  have h1 := hlaw.integral_comp hint.aestronglyMeasurable
   simp only [Function.comp_def] at h1
   simp_rw [comp_oneFactorLoss (φ := φ)]
   rw [h1, integral_prod _ hint]
@@ -287,11 +283,6 @@ theorem expectedShortfall_oneFactorLoss_le_gradeMean (hF : HasLaw F (gaussianRea
 
 /-! ### Tranches -/
 
-private lemma convexOn_posPart_sub (c : ℝ) : ConvexOn ℝ univ fun x : ℝ ↦ (x - c)⁺ := by
-  have h : ConvexOn ℝ univ fun x : ℝ ↦ x - c :=
-    (convexOn_id convex_univ).sub (concaveOn_const c convex_univ)
-  exact h.sup (convexOn_const 0 convex_univ)
-
 /-- **Grade averages do not understate the expected loss of the most senior tranche** `[a, d]`,
 whose detachment point `d` is at least the total size of the portfolio. -/
 theorem integral_seniorTranche_le_gradeMean (hF : HasLaw F (gaussianReal 0 1) P)
@@ -307,7 +298,7 @@ theorem integral_seniorTranche_le_gradeMean (hF : HasLaw F (gaussianReal 0 1) P)
       sub_zero, div_eq_inv_mul]
   simp_rw [h]
   exact integral_comp_oneFactorLoss_le_gradeMean hF hε hεind hFε hπ hρ0 hρ1 he heb hρb
-    ((convexOn_posPart_sub a).smul (inv_nonneg.2 (sub_pos.2 had).le))
+    ((convexOn_call_payoff_spot a).smul (inv_nonneg.2 (sub_pos.2 had).le))
 
 /-- **Grade averages understate the expected loss of the equity tranche** `[0, d]`, or leave it
 unchanged. -/
@@ -324,7 +315,7 @@ theorem integral_equityTranche_gradeMean_le (hF : HasLaw F (gaussianReal 0 1) P)
       div_eq_inv_mul]
     ring
   have hconv : ConvexOn ℝ univ fun x : ℝ ↦ d⁻¹ * ((x - d)⁺ - x) :=
-    ((convexOn_posPart_sub d).sub (concaveOn_id convex_univ)).smul (inv_nonneg.2 hd.le)
+    ((convexOn_call_payoff_spot d).sub (concaveOn_id convex_univ)).smul (inv_nonneg.2 hd.le)
   simp_rw [h]
   rw [integral_neg, integral_neg, neg_le_neg_iff]
   exact integral_comp_oneFactorLoss_le_gradeMean hF hε hεind hFε hπ hρ0 hρ1 he heb hρb hconv
